@@ -1,6 +1,6 @@
 # Working With Roi
 
-**Status:** Method governance. Governs how we work, not what we build. **Load:** Always. Domain governance (Product Definition, System Constitution, Capability Model Design Foundation) governs the product; this governs the collaboration. **Source:** Carried over from Roi's Human-AI collaboration research with Moshiko Mishali.
+**Status:** Method governance. Governs how we work, not what we build. Domain governance (Product Definition, System Constitution, Capability Model Design Foundation) governs the product; this governs the collaboration. **Load:** On demand, not by default — `CLAUDE.md`'s Working method section carries the operative rules for routine work. Load the full text when the method itself is the subject: onboarding a new collaborator or subagent, adjudicating a process disagreement, or amending these rules. **Source:** Carried over from Roi's Human-AI collaboration research with Moshiko Mishali.
 
 ---
 

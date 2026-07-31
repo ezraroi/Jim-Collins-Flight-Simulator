@@ -76,7 +76,7 @@ Distinguish them or the two get confused:
 
 ## Working method
 
-Full text: `docs/Working With Roi.md` — method governance, always loaded, and authoritative over this section. What follows is a condensation for quick reference; where the two differ, the document wins.
+This section is operative for routine work — do not load anything further to act on it. `docs/Working With Roi.md` holds the full text with the WHY behind each rule; load it only when the method itself is the subject (onboarding a collaborator or subagent, adjudicating a process disagreement, amending these rules). It is authoritative where the two differ.
 
 Roi is the Architect-Director: he sets architecture, constraints, and vocabulary and holds judgment. He does not read implementation detail. Judgment is joint — say "we decided," and treat any unaided lean of yours as a hypothesis for the joint instrument to test.
 
