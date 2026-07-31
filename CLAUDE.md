@@ -58,7 +58,7 @@ Domain objects are enumerated in Constitution §6 (stable, manually governed) an
 - **Runtime improvises language, never material reality** (Const §4.5, §8.3, AT-05).
 - **Complexity must be earned by evidence** (Const §4.1, AT-15). Before proposing any new intelligent component, show why an existing role, deterministic code, a declarative definition, or a manual process cannot carry the responsibility.
 - **Cross-role Collins grounding** (Const §6.8, AT-17). Any substantive Collins claim by any generative role must resolve to retrieved Collins evidence with provenance; where support is insufficient, qualify, defer, or withhold rather than assert. Source fact, Collins claim, simulator inference, scenario fact, and learner hypothesis stay distinct (PD §5.3 P13).
-- **The Atlas is a pointer, not the corpus** (PD §2.1, §7.1, App. B). The Jim Collins Graph Atlas is a navigation map into the AnyType graph; rich node bodies and live relations live in the graph itself (`mcp__anytype__*` tools reach it). A keyword match is not proof a concept applies, and the Atlas must not be assumed to hold complete case or tool content.
+- **The Atlas is a pointer, not the corpus** (PD §2.1, §7.1, App. B). The Jim Collins Graph Atlas is a navigation map into the AnyType graph; rich node bodies and live relations live in the graph itself (`mcp__anytype__*` tools reach it). A keyword match is not proof a concept applies, and the Atlas must not be assumed to hold complete case or tool content. The concrete index in this repo today (`docs/agents/jim-collins-atlas.md`, see Agent skills) is a design-time aid for grounding Collins claims during design work — not yet a product component; if the Atlas becomes a runtime dependency, that's a product decision to make explicitly, not to back into.
 - **Evidence before conclusion** (Const §4.4, §9.4). One flight is one performance sample, never a capability claim.
 - **Version-stamp everything** (Const §5.4). Generated artifacts retain references to the versions that produced them.
 - **Assurance class is stated, not assumed** (Const §4.7). Structurally enforced / mechanically auditable / semantically assessable / empirically validated. Do not present an empirically validated principle as mechanically guaranteed.
@@ -107,3 +107,7 @@ The five canonical roles, unchanged. See `docs/agents/triage-labels.md`.
 ### Domain docs
 
 Single-context. Vocabulary lives in the governing documents, not `CONTEXT.md`; `docs/adr/` holds the Constitution's DecisionRecords. See `docs/agents/domain.md`.
+
+### Jim Collins Atlas
+
+Load only when a task needs to ground a claim against the AnyType **JIM COLLINS** space (`mcp__anytype__*` tools) — never part of the always-loaded set. Auto-generated from the AnyType export; do not hand-edit, re-export and regenerate instead. Design-time navigational aid today, not a product component (see the Atlas invariant above). See `docs/agents/jim-collins-atlas.md`.
