@@ -1,0 +1,93 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repository is
+
+A design repository for the **Collins Strategic Flight Simulator** — a deliberate-practice system that develops Collins-informed strategic advisory capability through simulated flights. There is **no code, no build, no lint, no tests, no package manifest**. The artifacts are governing documents, and the work is designing the system, not implementing it yet.
+
+Both governing documents are deliberately implementation-neutral: they do not select a language, model, framework, database, interface, or deployment topology, and a session must not silently decide one.
+
+## Reading the documents
+
+`docs/` holds Markdown, read directly. The Product Definition and the Constitution are ~80KB each and paginate across several `Read` calls — section headings are preserved, so `Read` with an offset against a heading line is the efficient way back into a known section.
+
+Read the whole document. Search locates and falsifies; whether something is present, built, or anchored is a reading judgment, not a grep result (see Working method).
+
+## Authority order
+
+| Document | Status | Load when |
+|---|---|---|
+| `Collins Strategic Flight Simulator - Product Definition v0.1` | Highest product authority. Product constitution. | Any question of product intent, invariants, capabilities, arrival, evaluation authority |
+| `Jim Collins Flight Simulator - High-Level System Constitution v0.3` | Derived from and subordinate to PD v0.1. Final high-level design for Capability Model discovery. | Any question of system responsibilities, domain objects, role authority, information flow |
+| `Jim Collins Flight Simulator - Capability Model Design Foundation v0.2` | Subordinate to both. Authorizes the first capability probe; **not** a capability catalogue. | Capability Model work only |
+| `Collins Flight Simulator — External Lens on the High-Level Design` | One reader's analysis. **Not governance.** | Stress-testing a design decision |
+| `Behavioural-Spec Testing — What We Learned...` | Findings + method record. **Not governance.** | Designing how a behavioral constraint would be tested |
+
+**External Lens read Constitution v0.2, not v0.3.** Constitution §26 lists what v0.3 changed. Check every Lens concern against §26 before treating it as open — assurance classification, architectural selective blindness, Roi barred from the controller seat, evaluator-relationship logging, governance/provenance separation, and Field Evidence Records were all actioned in v0.3. Re-litigating them is a bug.
+
+**Behavioural-Spec Part II is gated.** Its §22 readiness gates (a Capability Definition, a Flight Package with a fixed Scenario World, a written role constitution, real flight transcripts) do not exist. Do not build a test harness against documents.
+
+## Where the work stands
+
+The next step, per Capability Model Design Foundation §17, is **Stage A: ontology-blind distinction elicitation** — three generated decision-point sets, Moshiko plus one independent reader, independent responses recorded before any discussion, scenario-author intent sealed in advance. Then a decision gate before any full probe.
+
+Explicitly, from §17: the next step is *"not another abstract Capability Model document and not a YAML schema."* That is the temptation a fresh session walks into.
+
+Two independent reads converge on the first empirical question worth answering — **is scaffold weight (not scaffold count) recoverable from a flight record?** External Lens "What this reader would want to know first"; Behavioural-Spec §22 Gate 5, which also gives the instrument: run flights by hand, author writes a sealed self-report before any grading, a fresh-context reader judges the transcript alone, compare. No code required.
+
+## System spine
+
+```
+Practice Selection Policy → Practice Brief → Package Designer → Flight Package
+  → schema validation → Package Quality Gate → manual approval (current policy, Const §15.2)
+  → Context Assembler → Run Harness ↔ Runtime
+  → Flight Run → Evaluator ∥ Session Analyzer → Feedback Record → Evidence Portfolio
+  → Learner Model → Learner Adaptation Overlay → back into selection
+```
+
+Domain objects are enumerated in Constitution §6 (stable, manually governed) and §8 (generated/runtime). Acceptance tests: Constitution §20 (AT-01..31), PD §23 (AT-01..16). Open questions: Constitution §21, PD §29. Anti-product states: PD §22.
+
+## Invariants that change what a session does
+
+- **Meaning is declarative, mechanics are code, judgment is LLM** (Const §5.3). Capability meaning, evaluation standards, and role contracts live in versioned artifacts — never buried in code or prompts. But this is not configuration-only programming: no giant YAML rule system, no policy DSL.
+- **Selective blindness is architecture, never instruction** (Const §6.9, §11.4, AT-25). A deterministic Context Assembler enforces each Role Input Contract. Never implement blindness as "you have received X, ignore it."
+- **Hypothesis-blind package generation** (Const §8.1). The Practice Brief carries structural test conditions, never the predicted learner failure.
+- **Runtime improvises language, never material reality** (Const §4.5, §8.3, AT-05).
+- **Complexity must be earned by evidence** (Const §4.1, AT-15). Before proposing any new intelligent component, show why an existing role, deterministic code, a declarative definition, or a manual process cannot carry the responsibility.
+- **Cross-role Collins grounding** (Const §6.8, AT-17). Any substantive Collins claim by any generative role must resolve to retrieved Collins evidence with provenance; where support is insufficient, qualify, defer, or withhold rather than assert. Source fact, Collins claim, simulator inference, scenario fact, and learner hypothesis stay distinct (PD §5.3 P13).
+- **The Atlas is a pointer, not the corpus** (PD §2.1, §7.1, App. B). The Jim Collins Graph Atlas is a navigation map into the AnyType graph; rich node bodies and live relations live in the graph itself (`mcp__anytype__*` tools reach it). A keyword match is not proof a concept applies, and the Atlas must not be assumed to hold complete case or tool content.
+- **Evidence before conclusion** (Const §4.4, §9.4). One flight is one performance sample, never a capability claim.
+- **Version-stamp everything** (Const §5.4). Generated artifacts retain references to the versions that produced them.
+- **Assurance class is stated, not assumed** (Const §4.7). Structurally enforced / mechanically auditable / semantically assessable / empirically validated. Do not present an empirically validated principle as mechanically guaranteed.
+
+## Two senses of "agent"
+
+Distinguish them or the two get confused:
+
+- **Product roles** — Package Designer, Runtime, Evaluator, Session Analyzer, Learner Model. These are responsibilities with fresh contexts and input contracts. They are *not* a requirement for separate software agents (PD §15), Sparring and Coaching are behavioral patterns of one Runtime LLM (Const §13.1, AT-04), and the Evidence Portfolio is not an LLM at all (Const §16.3).
+- **Design-time subagents** — Claude Code agents we define to do the design work itself (cold reads, elicitation, independent critique). These exist to enforce blindness during design, not to mirror the product architecture.
+
+## Live tensions — do not resolve silently
+
+- PD §8's seven primary capabilities remain operative until formally amended (CMDF §14.2). Combining, splitting, or removing one requires evidence, an explicit decision, a PD amendment, and a Decision Record.
+- Capability Definitions are person-independent (CMDF §2.2), but PD v0.1 is still Roi-specific in product language. The broader learner requires a later PD amendment — not a silent adoption.
+- Transfer and Adaptive Response appear as both capabilities and evidence qualifications. CMDF §14.2: a reason to test them, not to delete them by assertion.
+
+## Working method
+
+Full text: `docs/Working With Roi.md` — method governance, always loaded, and authoritative over this section. What follows is a condensation for quick reference; where the two differ, the document wins.
+
+Roi is the Architect-Director: he sets architecture, constraints, and vocabulary and holds judgment. He does not read implementation detail. Judgment is joint — say "we decided," and treat any unaided lean of yours as a hypothesis for the joint instrument to test.
+
+- **Lay the floor before forks.** Before options or drafts: what the target requires → what we have → the governing constraint. Get agreement on that first. The foundation very often resolves the forks by itself.
+- **Onboard → Plan → Execute.** Read the named documents, explain your understanding back *before* proposing. Written plan, reviewed, then phase-by-phase execution. When asked to plan, strategize, or think — do not launch agents or start building.
+- **Decide the foundation first, on the merits.** "Leanest intervention that could work" is a tell that a locked decision is being shielded rather than tested.
+- **Adjudicate jointly.** Per finding: restate → verdict and reasoning → named fix and layer → stop and decide together → only then apply. Never adjudicate and apply in one pass. Map every numbered memo item to where it landed, including items deliberately not actioned.
+- **Blindness is enforced by infrastructure.** A cold read, an independent critique, an elicitation that must not see the answer key — separate session or subagent, never an instruction to yourself. Disclose any contributor and its permitted inputs *in advance*.
+- **Read; don't grep.** Search locates and falsifies. Whether something is present, built, or anchored is a reading judgment.
+- **Pre-register the pass condition** before running a check, then log fresh findings rather than chasing them.
+- **Governance economy.** Always-loaded documents carry current governing meaning, not accumulated history. Amend by clean replacement; push the why into a Decision Record or the Validation Register (Const §5.5, §19.7).
+- **Vocabulary is architecture.** Use the documents' terms exactly — Flight, Flight Package, Scenario World, Practice Family, Practice Brief, arrival, productive stopping, scaffold, Assistance Profile. When a term changes, sweep it everywhere in one pass.
+
+Roi wants honest advisory, not agreement. State the risk plainly and let him decide. Report structural failure rather than defend a repair; "this is the weakest of the batch" is acceptable, a defence is not.
