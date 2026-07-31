@@ -23,7 +23,7 @@ Two further documents are **not governance** and hold no authority over the abov
 - **External Lens on the High-Level Design** — one reader's analysis, offered with counter-arguments attached. Note: it reviews Constitution **v0.2**; §26 of v0.3 lists what has since been actioned.
 - **Behavioural-Spec Testing** — a findings and method record for testing whether a written constitution can hold an LLM's behavior at runtime. Its test design is gated behind readiness conditions that do not yet exist.
 
-**Working With Roi** governs the collaboration method rather than the product.
+**Working With Roi** governs the collaboration method rather than the product. **`validation-register.md`** tracks what the governing documents deliberately left unsettled — 48 open hypotheses, questions, and readiness gates, with their current position and what would settle each.
 
 ## Where the work stands
 

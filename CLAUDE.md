@@ -34,7 +34,9 @@ The next step, per Capability Model Design Foundation §17, is **Stage A: ontolo
 
 Explicitly, from §17: the next step is *"not another abstract Capability Model document and not a YAML schema."* That is the temptation a fresh session walks into.
 
-Two independent reads converge on the first empirical question worth answering — **is scaffold weight (not scaffold count) recoverable from a flight record?** External Lens "What this reader would want to know first"; Behavioural-Spec §22 Gate 5, which also gives the instrument: run flights by hand, author writes a sealed self-report before any grading, a fresh-context reader judges the transcript alone, compare. No code required.
+Open hypotheses, questions, and readiness gates are tracked in `docs/validation-register.md` (48 items, seeded from the four documents). Cite items by prefixed ID — `SC-OQ-15`, `PD-OQ-10` — because the source documents collide on bare `OQ-nn`.
+
+Two independent reads converge on the first empirical question worth answering — **is scaffold weight (not scaffold count) recoverable from a flight record?** (`BST-G-05` / `SC-OQ-15`, upstream of much of the register.) External Lens "What this reader would want to know first"; Behavioural-Spec §22 Gate 5, which also gives the instrument: run flights by hand, author writes a sealed self-report before any grading, a fresh-context reader judges the transcript alone, compare. No code required.
 
 ## System spine
 
@@ -87,7 +89,7 @@ Roi is the Architect-Director: he sets architecture, constraints, and vocabulary
 - **Blindness is enforced by infrastructure.** A cold read, an independent critique, an elicitation that must not see the answer key — separate session or subagent, never an instruction to yourself. Disclose any contributor and its permitted inputs *in advance*.
 - **Read; don't grep.** Search locates and falsifies. Whether something is present, built, or anchored is a reading judgment.
 - **Pre-register the pass condition** before running a check, then log fresh findings rather than chasing them.
-- **Governance economy.** Always-loaded documents carry current governing meaning, not accumulated history. Amend by clean replacement; push the why into a Decision Record or the Validation Register (Const §5.5, §19.7).
+- **Governance economy.** Always-loaded documents carry current governing meaning, not accumulated history. Amend by clean replacement; push the why into a Decision Record (`docs/adr/`) or the Validation Register (`docs/validation-register.md`) — Const §5.5, §19.7.
 - **Vocabulary is architecture.** Use the documents' terms exactly — Flight, Flight Package, Scenario World, Practice Family, Practice Brief, arrival, productive stopping, scaffold, Assistance Profile. When a term changes, sweep it everywhere in one pass.
 
 Roi wants honest advisory, not agreement. State the risk plainly and let him decide. Report structural failure rather than defend a repair; "this is the weakest of the batch" is acceptable, a defence is not.
