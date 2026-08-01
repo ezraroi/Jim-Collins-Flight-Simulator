@@ -18,13 +18,15 @@ Read the whole document. Search locates and falsifies; whether something is pres
 
 | Document | Status | Load when |
 |---|---|---|
-| `Collins Strategic Flight Simulator - Product Definition v0.1` | Highest product authority. Product constitution. | Any question of product intent, invariants, capabilities, arrival, evaluation authority |
-| `Jim Collins Flight Simulator - High-Level System Constitution v0.3` | Derived from and subordinate to PD v0.1. Final high-level design for Capability Model discovery. | Any question of system responsibilities, domain objects, role authority, information flow |
-| `Jim Collins Flight Simulator - Capability Model Design Foundation v0.2` | Subordinate to both. Authorizes the first capability probe; **not** a capability catalogue. | Capability Model work only |
-| `Collins Flight Simulator — External Lens on the High-Level Design` | One reader's analysis. **Not governance.** | Stress-testing a design decision |
-| `Behavioural-Spec Testing — What We Learned...` | Findings + method record. **Not governance.** | Designing how a behavioral constraint would be tested |
+| **Product Definition** · `docs/product-definition.md` | Highest product authority. Product constitution. | Any question of product intent, invariants, capabilities, arrival, evaluation authority |
+| **System Constitution** · `docs/system-constitution.md` | Derived from and subordinate to the Product Definition. Final high-level design for Capability Model discovery. | Any question of system responsibilities, domain objects, role authority, information flow |
+| **Capability Model Design Foundation** · `docs/capability-model-design-foundation.md` | Subordinate to both. Authorizes the first capability probe; **not** a capability catalogue. | Capability Model work only |
+| **External Lens** · `docs/external-lens.md` | One reader's analysis. **Not governance.** | Stress-testing a design decision |
+| **Behavioural-Spec Testing** · `docs/behavioural-spec-testing.md` | Findings + method record. **Not governance.** | Designing how a behavioral constraint would be tested |
 
-**External Lens read Constitution v0.2, not v0.3.** Constitution §26 lists what v0.3 changed. Check every Lens concern against §26 before treating it as open — assurance classification, architectural selective blindness, Roi barred from the controller seat, evaluator-relationship logging, governance/provenance separation, and Field Evidence Records were all actioned in v0.3. Re-litigating them is a bug.
+**A document is addressed by its role, never by its version** — see Working method. Each document states its current version in its own header block; no filename or reference here carries one, so a version bump changes the document and nothing that points at it.
+
+**External Lens read an earlier Constitution (v0.2).** The Constitution's §26 lists what changed since. Check every Lens concern against §26 before treating it as open — architectural selective blindness, Roi barred from the controller seat, evaluator-relationship logging, governance/provenance separation, and Field Evidence Records were all actioned. Re-litigating them is a bug. **One exception: assurance classification (§26 item 3) overclaimed** — the four-class taxonomy was defined and never applied, and no clause in either governing document carries a class. That gap is live work, settled in [#4](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/4) and [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9), open in [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10); do not shut those tickets down as re-litigation. **The seal's mechanism is in-situ prose, never a class letter** (#9) — §26.3's replacement must not claim requirements are *classified*.
 
 **Behavioural-Spec Part II is gated.** Its §22 readiness gates (a Capability Definition, a Flight Package with a fixed Scenario World, a written role constitution, real flight transcripts) do not exist. Do not build a test harness against documents.
 
@@ -73,12 +75,12 @@ Distinguish them or the two get confused:
 ## Live tensions — do not resolve silently
 
 - PD §8's seven primary capabilities remain operative until formally amended (CMDF §14.2). Combining, splitting, or removing one requires evidence, an explicit decision, a PD amendment, and a Decision Record.
-- Capability Definitions are person-independent (CMDF §2.2), but PD v0.1 is still Roi-specific in product language. The broader learner requires a later PD amendment — not a silent adoption.
+- Capability Definitions are person-independent (CMDF §2.2), but the Product Definition is still Roi-specific in product language. The broader learner requires a later PD amendment — not a silent adoption.
 - Transfer and Adaptive Response appear as both capabilities and evidence qualifications. CMDF §14.2: a reason to test them, not to delete them by assertion.
 
 ## Working method
 
-This section is operative for routine work — do not load anything further to act on it. `docs/Working With Roi.md` holds the full text with the WHY behind each rule; load it only when the method itself is the subject (onboarding a collaborator or subagent, adjudicating a process disagreement, amending these rules). It is authoritative where the two differ.
+This section is operative for routine work — do not load anything further to act on it. `docs/working-with-roi.md` holds the full text with the WHY behind each rule; load it only when the method itself is the subject (onboarding a collaborator or subagent, adjudicating a process disagreement, amending these rules). It is authoritative where the two differ.
 
 Roi is the Architect-Director: he sets architecture, constraints, and vocabulary and holds judgment. He does not read implementation detail. Judgment is joint — say "we decided," and treat any unaided lean of yours as a hypothesis for the joint instrument to test.
 
@@ -90,6 +92,7 @@ Roi is the Architect-Director: he sets architecture, constraints, and vocabulary
 - **Read; don't grep.** Search locates and falsifies. Whether something is present, built, or anchored is a reading judgment.
 - **Pre-register the pass condition** before running a check, then log fresh findings rather than chasing them.
 - **Governance economy.** Always-loaded documents carry current governing meaning, not accumulated history. Amend by clean replacement; push the why into a Decision Record (`docs/adr/`) or the Validation Register (`docs/validation-register.md`) — Const §5.5, §19.7.
+- **A document is named for its role; the version lives inside it.** Filenames are role slugs (`docs/system-constitution.md`), never versioned. A document states its own version in its header block, and git holds the history. Applies to every new document and every reference to one: cite the role, never the version. Const §5.4 is satisfied by the version *field*, not the filename — a version stamp is a fact about a document, not its identity. Keep a version in prose only when it is a substantive claim (*"External Lens read v0.2"*, a provenance stamp), never as a way of naming the current document.
 - **Vocabulary is architecture.** Use the documents' terms exactly — Flight, Flight Package, Scenario World, Practice Family, Practice Brief, arrival, productive stopping, scaffold, Assistance Profile. When a term changes, sweep it everywhere in one pass.
 
 Roi wants honest advisory, not agreement. State the risk plainly and let him decide. Report structural failure rather than defend a repair; "this is the weakest of the batch" is acceptable, a defence is not.

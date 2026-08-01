@@ -60,6 +60,10 @@ Every significant piece of work runs this loop.
 
 **Every document declares at the top when it should be loaded.** (Why: the loading decision belongs to the author, not to a future reader guessing.)
 
+**A document is named for its role; the version lives inside it.** Filenames are role slugs — `docs/system-constitution.md`, never `... Constitution v0.3.md` — and no reference to a document carries a version number either. The document states its own version in its header block; git holds the history. Applies to every new document and every reference to one. Keep a version in prose only where it is a substantive claim (*"External Lens read v0.2"*, a provenance stamp), never as a way of naming the current document.
+
+(Why: three reasons, and maintenance is the weakest. First, a versioned filename promises an archive that does not exist — only one file per document is ever on disk, so the version in the name indexes nothing, and a reader chasing v0.2 is helped not at all. Second, the version is already stated inside the file, so the filename duplicates a field that exists — and duplication is where drift comes from. Third, Constitution §5.4 requires documents be *versioned* and generated artifacts *retain references to the versions that produced them*; every item in its traceability list is a **field**, never a filename. Version-stamping is satisfied by the header, so putting it in the name buys nothing and costs a sweep of every reference at each bump. A version stamp is a fact about a document, not its identity.)
+
 **Vocabulary is architecture.** Naming is a first-order decision, evaluated by "does this term encourage the behavior we want?" When a term changes, sweep it everywhere in one coordinated pass — never leave two names for one concept alive. When coining or renaming, **mine the material's own words first**: the best name is usually the word the work already runs on, and going native makes propagation surgical instead of a rewrite.
 
 ## 5. Decide the foundation first

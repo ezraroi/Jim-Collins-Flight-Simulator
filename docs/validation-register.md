@@ -28,9 +28,9 @@ IDs are prefixed by source document because the source documents collide: `OQ-03
 
 | Prefix | Source |
 |---|---|
-| `PD-` | Product Definition v0.1 |
-| `SC-` | High-Level System Constitution v0.3 |
-| `CM-` | Capability Model Design Foundation v0.2 |
+| `PD-` | Product Definition |
+| `SC-` | System Constitution |
+| `CM-` | Capability Model Design Foundation |
 | `BST-` | Behavioural-Spec Testing (findings record, not governance) |
 
 Numbers preserve each source's own numbering where the source has one. Cite the prefixed ID everywhere — issues, ADRs, commits.
@@ -47,7 +47,7 @@ Sourced from the documents, not inferred:
 
 ---
 
-## Product Definition v0.1 — §29
+## Product Definition — §29
 
 | ID | Type | Question or hypothesis | Current position | Validation path | Status |
 |---|---|---|---|---|---|
@@ -68,7 +68,7 @@ Sourced from the documents, not inferred:
 
 ---
 
-## High-Level System Constitution v0.3 — §21
+## System Constitution — §21
 
 §21's stated validation path for all of these: *"The following remain open and must be learned through actual flights."* Where the Constitution states a current position, it is recorded; where it does not, the cell is `—` rather than invented.
 
@@ -76,7 +76,7 @@ Sourced from the documents, not inferred:
 |---|---|---|---|---|
 | SC-OQ-01 | Open question | Productive-struggle detection — how reliably can the Runtime determine whether another challenge or scaffold will remain productive? | — | Open |
 | SC-OQ-02 | Open question | Session duration and modality — how long do useful flights naturally take, and how do voice and text change the experience? | No architectural timing limit is adopted yet | Open |
-| SC-OQ-03 | Open question | Capability Model — what are the correct primary capabilities, sub-capabilities, boundaries, maturity descriptions, canonical attractive failures, evaluator authority, and evidence standards? | Deferred to dedicated design; CMDF v0.2 authorizes one probe | Open |
+| SC-OQ-03 | Open question | Capability Model — what are the correct primary capabilities, sub-capabilities, boundaries, maturity descriptions, canonical attractive failures, evaluator authority, and evidence standards? | Deferred to dedicated design; CMDF authorizes one probe | Open |
 | SC-OQ-04 | Open question | Repeated-evidence sufficiency — what pattern of repeated evidence, under what variation and support conditions, justifies increasingly confident capability hypotheses without false precision? | Avoid false precision such as one universal repetition count | Open |
 | SC-OQ-05 | Open question | Practice Family grammar — which deliberate-practice mechanisms are reusable enough to become predefined families? | Promotion is manual (§6.3) | Open |
 | SC-OQ-06 | Open question | Variation dimensions — which dimensions create genuine transfer and which create only cosmetic novelty? | — | Open |
@@ -101,7 +101,7 @@ Sourced from the documents, not inferred:
 
 ---
 
-## Capability Model Design Foundation v0.2 — §15
+## Capability Model Design Foundation — §15
 
 Validation path for all of these: Stage A ontology-blind elicitation, then the first end-to-end capability probe (§13, §17). CMDF §13.4 requires that *"the probe must be allowed to revise the capability, the admission logic, or this foundation."*
 

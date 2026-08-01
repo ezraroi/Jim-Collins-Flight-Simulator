@@ -14,8 +14,8 @@ If any of these don't exist, **proceed silently**. Don't flag their absence; don
 
 There is no `CONTEXT.md`. This repo's vocabulary is already governed, and lives in:
 
-- **Product Definition v0.1 §4** — glossary: Flight, Scene, Cold/independent attempt, Scaffold, Arrival, Productive stopping, Conversational grounding, Advisory move, Transfer, Medison-shaped simulation, Learner-model hypothesis.
-- **High-Level System Constitution v0.3 §6** — stable domain foundations, and **§8** — generated and runtime domain objects.
+- **Product Definition §4** (`docs/product-definition.md`) — glossary: Flight, Scene, Cold/independent attempt, Scaffold, Arrival, Productive stopping, Conversational grounding, Advisory move, Transfer, Medison-shaped simulation, Learner-model hypothesis.
+- **System Constitution §6** (`docs/system-constitution.md`) — stable domain foundations, and **§8** — generated and runtime domain objects.
 
 Use those terms exactly. Vocabulary is architecture here: never leave two names for one concept alive. If the concept you need isn't in the governing documents yet, that's a signal — either you're inventing language the project doesn't use (reconsider) or there's a real gap (say so; don't quietly coin a term).
 
