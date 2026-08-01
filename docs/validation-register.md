@@ -93,6 +93,7 @@ Sourced from the documents, not inferred:
 | SC-OQ-17 | Open question | Evaluator relationship drift — what pattern of disputes, corrections, deference, or disengagement would justify explicit product-health intervention? | Signals logged, not interpreted; no drift-detection agent initially (§16.7) | Open |
 | SC-OQ-18 | Open question | Field evidence use — how should uncontrolled real-world episodes influence Capability Model revision and learner synthesis without being overread? | Ingestion begins now; Flight 3 remains deferred (§16.8) | Open |
 | SC-OQ-19 | Open question | Capability fidelity threshold — what evidence shows that PD §8 fidelity has stopped being sufficient for package targeting, so the package ← capability link must tighten to a real Capability Definition? | **The scaffolding's removal condition.** #5 held §6.2 and §6.3 as binding, satisfied at PD §8 fidelity, on the ground that the capability model is *volatile* rather than that the coupling is wrong. Directional: fidelity rises, never falls. Read off real flights — which flight-time facts turn out to need the capability and which do not | Open |
+| SC-OQ-20 | Open question | Approver disclosure — what may a package approver see and still fly that package, and who approves Roi's packages when he is the only person in the repo? | **Created by a decision.** §14 bars the learner from the controller, package-approval, scaffold-permission and self-classification seats *during his own flight*; §15.2 makes approval manual; #6 settled that Moshiko never operates the system. The clause asks whether the flight record is still evidence, not whether the flyer can compartmentalise. Seats are in scope for the seal; storage and interface mechanism is not | Open — [#12](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/12) |
 | SC-H-01 | Hypothesis | Initial practice selection should use simple coverage-aware random exploration — not pure random selection, not a rigid one-pass round robin (§9.2) | Stated as an initial strategy, not a permanent product law | Open |
 | SC-D-01 | Defect | §26 item 3 reports assurance classification as delivered in v0.3. It was not applied — a taxonomy was defined and never attached to anything | §4.7 defines four classes; **zero** of the Constitution's 37 Invariants and 68 MUSTs carries one, and PD never uses the word | **Settled — finding recorded.** Correction lands in the seal; see Findings |
 
@@ -101,6 +102,8 @@ Sourced from the documents, not inferred:
 > `SC-D-01` is not a question the documents asked. It is a **Defect** — a governing document's self-report falsified by reading the document. Recorded here because §4.6 requires the system to seek evidence that weakens its own claims, and a register holding only open questions cannot carry that.
 >
 > `SC-OQ-19` is not in §21's list. It was **created by a decision** — #5 accepted a lowered fidelity as temporary, and a temporary reading with no recorded removal condition silently becomes permanent. The register is where that condition lives.
+>
+> `SC-OQ-20` is not in §21's list either. It was **forced by #6** — deciding that both owners fly leaves the Constitution's one named seat-bar with no mechanism and no second approver, in a repo with one person in it.
 
 ---
 
@@ -122,6 +125,9 @@ Validation path for all of these: Stage A ontology-blind elicitation, then the f
 | CM-OQ-05 | Open question | Which assistance kinds preserve which types of evidence? | Open |
 | CM-OQ-06 | Open question | When does role context merely change manifestation, and when does it require different capability structure? | Open |
 | CM-OQ-07 | Open question | Which first capability best tests both authoring legitimacy and practice-system usefulness? | Open — the selection question Stage A exists to inform |
+| CM-D-01 | Defect | Human blindness is procedurally maintained and unenforceable, but is written in language that borrows Constitution §6.9's architectural guarantee. §13.1 constrains the *material*; §13.2 *records* who saw what and in what order. Nothing makes a human reader's blindness enforceable | **Finding recorded; probably unfixable by design** — a person cannot be architecturally blinded. Per #9 the failure mode is silence, so the seal states the assurance rather than letting these clauses sit adjacent to §6.9 and inherit its confidence. See Findings |
+
+> `CM-D-01` is not a question CMDF asked. It is a **Defect** in the same sense as `SC-D-01` — an asymmetry found by reading, between the standard the documents enforce on their own components and the one they rely on for their most important human reader.
 
 ---
 
@@ -191,3 +197,21 @@ Each entry records the item ID, what was done, what was found, confidence, and a
 **Two statuses this finding does *not* change.** `BST-G-01` (at least one Capability Definition) remains **Not met** — it gates Behavioural-Spec Part II, not flights, and #5 does not flip it. And the **PD parent** for §6.2/§6.3 is PD §4.1's definition of a Flight (*"a bounded deliberate-practice session in which Roi performs a target strategic capability"*), with §10.2 (*"Each flight defines its target capability"*) and §15.1 (*"exercise defined capabilities"*) as descriptive echoes. So this is **not** a column-5 derivation failure — but the parent is a *definition* rather than a stated principle, which is a column-5 input for the Constitution §6 cluster.
 
 **Correction to the record.** The map's gist of #4 reads *"§2 lets no Decision narrow an Invariant."* §2 defines four statement types and three normative terms and states **no authority relation** between them; the Decision/Invariant difference is implied (*"a design choice currently adopted"* against *"a rule every implementation must preserve"*), not stated. #4's conclusion is unaffected — it argued from the absence of a precedence provision, which is correct — but the gist overstates what §2 says.
+
+### `CM-D-01` — human blindness is procedural, in language borrowed from an architectural guarantee
+
+**Date:** 2026-08-01 · **Source:** GitHub [#6](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/6) (map [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3), sealing PD v1.0 and Constitution v1.0)
+
+**What was done.** Read Constitution §6.9 against CMDF §13.1, §13.2, §5.3 and acceptance test 7, while deciding whether Moshiko can be a product co-lead, a flyer, and a Stage A blind reader at once.
+
+**What was found.**
+
+1. **The two standards are not the same, and the documents do not say so.** Constitution §6.9 makes selective blindness **architectural** for LLM roles — *"It MUST NOT depend on an LLM being instructed to ignore information it has already received."* For the human reader there is no equivalent: CMDF §13.1 constrains what the **material** may name, and §13.2 **records** *"who saw what and in what order."* A constraint on artifacts plus an audit log is weaker than instruction-based blindness, not stronger — it depends on nobody handing the reader the wrong thing.
+2. **The gap is probably not closable.** A person cannot be architecturally blinded. This is a defect in what the documents *claim*, not in what they *do*.
+3. **The exposed surface is narrow, and #6 narrowed it further.** Moshiko's entire interface to the project is artifacts the team authors — questions, feedback forms, composed tasks. Two channels carry no authored artifact: **conversation**, and **live flight output**. The second was closed by #6's decision that Roi composes Moshiko's flight feedback rather than the system emitting it. The first is open and has already been used.
+
+**Confidence.** High for 1 and 3 — both are directly checkable. Medium for 2, which is a judgment about what enforcement can reach, not a reading of the text.
+
+**Consequence for the seal.** Per #9, the failure mode a governing document commits is a weaker warrant in stronger language, and silence is how it happens. Clauses that rely on human blindness — CMDF §13.1, §13.2, §5.3, acceptance test 7 — must **state** that their blindness is procedurally maintained and unenforceable, rather than sit adjacent to §6.9 and inherit its confidence. CMDF's disposition shape is already different from PD's and the Constitution's (no Invariants, no MUSTs), and [#8](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/8) decides whether it is dispositioned in this pass at all.
+
+**Also recorded.** Design-intent conversations with Moshiko about the product's idea and direction have already happened, off any log. §13.2 wants *"who saw what and in what order."* This belongs in the Stage A development record as a known weakening of that reader's coldness, alongside the pattern-recognition caveat already held there.
