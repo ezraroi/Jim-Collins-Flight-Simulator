@@ -165,11 +165,13 @@ Each entry records the item ID, what was done, what was found, confidence, and a
 
 **Consequences accepted (#4).** PD v1.0 gains two non-overlapping clauses — one in §5.3 governing what the *system* asserts (Constitution §8-class artifacts), one top-level governing how a *governing document's* rules can be known to be met (§6-class artifacts). PD states outcomes only; the taxonomy stays in the Constitution as its own mechanism. §23 and §26.3 are corrected in the seal, and PD's own clauses enter the disposition surface.
 
-**Decision Record.** Deferred by design — the map's Notes place one ADR at the seal handoff covering the whole pass, per Constitution §5.5.
+**Decision Record.** Granularity now open. The map originally placed one ADR at a handoff covering the whole pass; [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) made editing continuous rather than a single replacement at the end, so how many Decision Records the pass produces is undecided. Constitution §5.5 still governs.
 
 **How the correction lands (#9, settled).** **In-situ prose, not a class letter.** A clause is treated when its assurance class and responsible authority are not recoverable from the clause itself — silence counts, not only active overclaiming, because in a MUST-uniform document ambiguity resolves *upward*. Estimated ~10 of the 37 Invariants are self-identifying today and the rest are silent; that figure is an **unverified estimate over Invariants only, MUSTs unscanned**, and the trigger does not rest on it. The fix is words in the clause on the §11.4 model, naming how the rule is known, who judges it, and what is open; **no A/B/C/D letter is attached to any clause and no class is stored.** So §26.3's replacement text must not claim requirements are *classified* — the taxonomy stays descriptive in §4.7, and what v1.0 delivers is that each treated clause *states its own warrant*. §4.7 is itself amended to name that form, which its Invariant 1 has been silent about.
 
-**Still open.** [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) every clause or only important ones · [#11](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/11) whether the document set gets reorganized.
+**Coverage settled (#10).** **Every** normative clause in both documents, not only important ones. The three *"important"* citations — §4.7's Decision, §6.2, §26.3 — govern downstream artifacts or are a falsified changelog line; §4.7 Invariant 1 and AT-24 carry no importance limiter. The unverified *"~10 of 37 self-identifying"* estimate above still stands as an estimate; #10 did not measure it, but did establish that the Invariant and MUST counts **overlap heavily** — nearly half the Constitution's MUST-lines sit inside an Invariant or Decision wrapper — so any figure treating them as disjoint populations is inflated.
+
+**Still open.** [#11](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/11) whether the document set gets reorganized · [#13](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/13) where the semantic layer over `docs/` lives.
 
 ### `SC-OQ-19` — the package↔capability link is scaffolding, not permanent architecture
 
@@ -188,7 +190,7 @@ Each entry records the item ID, what was done, what was found, confidence, and a
 
 **Consequences accepted (#5).** §6.2 and §6.3 both **bind for the seal**, satisfied at PD §8 fidelity, with the fidelity reading recorded as **temporary scaffolding**. No Invariant is deferred. **Stage A is not a precondition of the MVP**; the capability probe stays out of scope. The reasoning is *volatility*, not coupling — the capability model is core **and** unauthored — which is why this is a disposition rather than a Constitution amendment. Standing rule until a Capability Definition exists: **aim by default, aim with PD §8 as-is, and do not tighten the downstream links that are loose by design.**
 
-**Decision Record.** Deferred by design — the map's Notes place one ADR at the seal handoff covering the whole pass, per Constitution §5.5.
+**Decision Record.** Granularity now open. The map originally placed one ADR at a handoff covering the whole pass; [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) made editing continuous rather than a single replacement at the end, so how many Decision Records the pass produces is undecided. Constitution §5.5 still governs.
 
 **Raised, not settled.** The disposition schema has **no slot for `Decision`**, though §2 defines four statement types and §6.2's clause is one; and the Invariant and MUST counts are **not disjoint** — both §6.2 and §6.3 nest a MUST inside a Decision/Invariant wrapper, so the ~200-row estimate is unreliable in an unknown direction. Both raised on [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10). Separately, §6.2's `Decision` is **stricter** than §6.3's `Invariant` (*"at least one defined **primary** capability"* against *"a defined capability"*) — a flag for the Constitution §6 cluster.
 
@@ -215,3 +217,25 @@ Each entry records the item ID, what was done, what was found, confidence, and a
 **Consequence for the seal.** Per #9, the failure mode a governing document commits is a weaker warrant in stronger language, and silence is how it happens. Clauses that rely on human blindness — CMDF §13.1, §13.2, §5.3, acceptance test 7 — must **state** that their blindness is procedurally maintained and unenforceable, rather than sit adjacent to §6.9 and inherit its confidence. CMDF's disposition shape is already different from PD's and the Constitution's (no Invariants, no MUSTs), and [#8](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/8) decides whether it is dispositioned in this pass at all.
 
 **Also recorded.** Design-intent conversations with Moshiko about the product's idea and direction have already happened, off any log. §13.2 wants *"who saw what and in what order."* This belongs in the Stage A development record as a known weakening of that reader's coldness, alongside the pattern-recognition caveat already held there.
+
+### `SC-D-02` — §6.2 offers assurance classification for *important* evidence rules and never states §4.7's floor
+
+**Date:** 2026-08-01 · **Source:** GitHub [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) (map [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3))
+
+**What was found.** §6.2's `CapabilityDefinition` content list carries one assurance item — *"assurance classification for **important** evidence rules"* — and it is the **only** assurance item in the list. §4.7 Invariant 1 sets a floor with no importance limiter: *"Constitutional requirements **and capability-evidence rules** MUST state how their compliance can be known."* AT-24 says the same for *"a"* capability-evidence criterion. Read together, §6.2 describes an artifact in which non-important evidence rules carry no assurance statement at all.
+
+**Not a contradiction — a silence about the floor.** §4.7's Decision (SHOULD, *important rules*, three structured fields) and Invariant 1 (all rules, state how known) are coherent as written: the Invariant is the floor, the Decision is a structured overlay on a narrower set. §6.2 implements the overlay and omits the floor. Per [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9), silence about a warrant is precisely the failure mode, because in a MUST-uniform document ambiguity resolves upward.
+
+**Status.** Open. Column-5 flag to be raised when the Constitution §6 cluster is worked. Not urgent — no `CapabilityDefinition` exists yet, so nothing is currently authored against the defective list.
+
+**Confidence.** High. Directly checkable against §6.2, §4.7 and AT-24.
+
+### Register coverage gap — Hypothesis statements are under-registered
+
+**Date:** 2026-08-01 · **Source:** GitHub [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10)
+
+The Product Definition and the System Constitution carry **5 `**Hypothesis.**` statements between them** (PD 3, Constitution 2). This register holds **one** — `SC-H-01` — and has no `PD-H` prefix at all.
+
+#10 routed Hypothesis and Open question statements here rather than into the disposition table, on the grounds that §5.5 and §19.7 make this their home and that duplicating them into a worklist which dissolves at the end of the pass is governance bloat. That routing only works if coverage is real. **Each cluster session therefore cross-checks the Hypothesis and Open question statements in its cluster against this register and registers what is missing.** Whether the 12 `PD-OQ` and 20 `SC-OQ` entries fully cover the documents' Open questions is unverified.
+
+**Status.** Open, worked incrementally by the cluster passes.
