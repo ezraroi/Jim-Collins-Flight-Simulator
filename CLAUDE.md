@@ -1,6 +1,6 @@
-# CLAUDE.md
+# Repository instructions
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Guidance for any coding agent working in this repository. `AGENTS.md` is a symlink to this file — one set of instructions, no sync to maintain.
 
 ## What this repository is
 
@@ -70,7 +70,7 @@ Domain objects are enumerated in Constitution §6 (stable, manually governed) an
 Distinguish them or the two get confused:
 
 - **Product roles** — Package Designer, Runtime, Evaluator, Session Analyzer, Learner Model. These are responsibilities with fresh contexts and input contracts. They are *not* a requirement for separate software agents (PD §15), Sparring and Coaching are behavioral patterns of one Runtime LLM (Const §13.1, AT-04), and the Evidence Portfolio is not an LLM at all (Const §16.3).
-- **Design-time subagents** — Claude Code agents we define to do the design work itself (cold reads, elicitation, independent critique). These exist to enforce blindness during design, not to mirror the product architecture.
+- **Design-time subagents** — agents we define in the harness to do the design work itself (cold reads, elicitation, independent critique). These exist to enforce blindness during design, not to mirror the product architecture.
 
 ## Live tensions — do not resolve silently
 

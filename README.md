@@ -35,4 +35,4 @@ Two independent reviews converge on the first empirical question worth answering
 
 ## For agents
 
-`CLAUDE.md` carries the operating context: authority order and load-when guidance, the system spine, the invariants that change what a session does, live tensions not to resolve silently, and the working method.
+`CLAUDE.md` carries the operating context: authority order and load-when guidance, the system spine, the invariants that change what a session does, live tensions not to resolve silently, and the working method. It is tool-neutral, and `AGENTS.md` is a symlink to it — one set of instructions for every agent, with no copy to keep in sync.
