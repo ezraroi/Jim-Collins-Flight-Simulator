@@ -93,8 +93,11 @@ Sourced from the documents, not inferred:
 | SC-OQ-17 | Open question | Evaluator relationship drift — what pattern of disputes, corrections, deference, or disengagement would justify explicit product-health intervention? | Signals logged, not interpreted; no drift-detection agent initially (§16.7) | Open |
 | SC-OQ-18 | Open question | Field evidence use — how should uncontrolled real-world episodes influence Capability Model revision and learner synthesis without being overread? | Ingestion begins now; Flight 3 remains deferred (§16.8) | Open |
 | SC-H-01 | Hypothesis | Initial practice selection should use simple coverage-aware random exploration — not pure random selection, not a rigid one-pass round robin (§9.2) | Stated as an initial strategy, not a permanent product law | Open |
+| SC-D-01 | Defect | §26 item 3 reports assurance classification as delivered in v0.3. It was not applied — a taxonomy was defined and never attached to anything | §4.7 defines four classes; **zero** of the Constitution's 37 Invariants and 68 MUSTs carries one, and PD never uses the word | **Settled — finding recorded.** Correction lands in the seal; see Findings |
 
 > `SC-H-01` is not in §21's list. It is a standalone **Hypothesis** in §9.2, surfaced by sweeping the document for hypothesis statements.
+>
+> `SC-D-01` is not a question the documents asked. It is a **Defect** — a governing document's self-report falsified by reading the document. Recorded here because §4.6 requires the system to seek evidence that weakens its own claims, and a register holding only open questions cannot carry that.
 
 ---
 
@@ -135,4 +138,26 @@ These are preconditions, not questions. Each is settled by existing, not by bein
 
 ## Findings
 
-Nothing settled yet. Each entry records the item ID, what was done, what was found, confidence, and any resulting Decision Record.
+Each entry records the item ID, what was done, what was found, confidence, and any resulting Decision Record.
+
+### `SC-D-01` — §26.3 overclaimed assurance classification
+
+**Date:** 2026-08-01 · **Source:** GitHub [#4](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/4) (map [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3), sealing PD v1.0 and Constitution v1.0)
+
+**What was done.** Read Constitution §4.7, AT-24, §23, §25.20 and §26 against the full normative surface of both governing documents, to decide whether §4.7's classification requirement binds the Constitution's own text.
+
+**What was found.**
+
+1. **§26 item 3 is false as written.** It reports that *"important requirements are classified as structurally enforced, mechanically auditable, semantically assessable, or empirically validated."* No requirement in either document is so classified. §4.7 defines the taxonomy and gives four illustrative examples; that is the whole of it. §25 item 20's definition-of-done asks only that a future conversation can explain *how the classes distinguish* rules — which the taxonomy satisfies — so the gap was never caught.
+2. **§4.7's Invariant binds the Constitution's own normative text.** §2 defines an Invariant as *"a rule every implementation must preserve"*; v0.3 contains no precedence provision permitting a **Decision** to narrow one. §4.7's narrow Decision governs where a class is *attached downstream*, not who is exempt.
+3. **§23 mislabels §4.7.** It lists assurance classification under *"This constitution extends the Product Definition by making explicit."* Only the **four-class taxonomy** is an extension. The principle already exists in PD — §1.5 (*"MUST NOT describe strong simulator performance as proven consulting competence"*) and §5.3 P10 (*"distinguish direct assessment from contestable professional judgment"*). One principle across three domains: **do not let a weaker epistemic warrant pass as a stronger one.**
+
+**Confidence.** High for 1 and 2 — both are directly checkable against the text. High for 3, with the caveat that "P10 and §1.5 parent §4.7" is a reading of shared principle, not an explicit derivation either document states.
+
+**Consequences accepted (#4).** PD v1.0 gains two non-overlapping clauses — one in §5.3 governing what the *system* asserts (Constitution §8-class artifacts), one top-level governing how a *governing document's* rules can be known to be met (§6-class artifacts). PD states outcomes only; the taxonomy stays in the Constitution as its own mechanism. §23 and §26.3 are corrected in the seal, and PD's own clauses enter the disposition surface.
+
+**Decision Record.** Deferred by design — the map's Notes place one ADR at the seal handoff covering the whole pass, per Constitution §5.5.
+
+**How the correction lands (#9, settled).** **In-situ prose, not a class letter.** A clause is treated when its assurance class and responsible authority are not recoverable from the clause itself — silence counts, not only active overclaiming, because in a MUST-uniform document ambiguity resolves *upward*. Estimated ~10 of the 37 Invariants are self-identifying today and the rest are silent; that figure is an **unverified estimate over Invariants only, MUSTs unscanned**, and the trigger does not rest on it. The fix is words in the clause on the §11.4 model, naming how the rule is known, who judges it, and what is open; **no A/B/C/D letter is attached to any clause and no class is stored.** So §26.3's replacement text must not claim requirements are *classified* — the taxonomy stays descriptive in §4.7, and what v1.0 delivers is that each treated clause *states its own warrant*. §4.7 is itself amended to name that form, which its Invariant 1 has been silent about.
+
+**Still open.** [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) every clause or only important ones · [#11](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/11) whether the document set gets reorganized.
