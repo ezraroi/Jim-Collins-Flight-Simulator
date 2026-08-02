@@ -1,6 +1,6 @@
 # Validation Register
 
-**Status:** Live tracking artifact. Not governance — holds no authority over the Product Definition, the System Constitution, or the Capability Model Design Foundation. **Load:** On demand, when planning what to test next, when a flight or probe produces a finding, or when deciding what blocks what. Not always-loaded. **Required by:** Constitution §5.5 and §19.7.
+**Status:** Live tracking artifact. **Required by:** Constitution §5.5 and §19.7.
 
 ---
 
@@ -17,7 +17,7 @@ The governing documents deliberately mark claims as **Hypothesis** and **Open qu
 - **This register is authoritative for status.** The source documents remain authoritative for the question as authored. They keep their lists as written; this file tracks what has happened to them.
 - **An item is permanent.** It moves between states; it is not deleted. Findings that failed are preserved — Constitution §4.6 requires the system to seek evidence that weakens its hypotheses, and a register that only retains successes cannot do that.
 - **Issues are the active queue, not the record.** When an item becomes live work it gets a GitHub issue citing its ID; when the work resolves, the finding is written back here and the issue closes.
-- **If a finding changes governance, it becomes a Decision Record** in `docs/adr/`, and the item here points at it. Register → issue → finding → ADR.
+- **If a finding changes governance, it becomes a DecisionRecord**, and the item here points at it. Register → issue → finding → DecisionRecord.
 - **Never resolve an item silently.** An item moves to Settled only with a stated finding and a source.
 
 **States:** `Open` · `Active` (has an issue) · `Settled` (finding recorded) · `Retired` (no longer meaningful; reason stated).
@@ -33,7 +33,7 @@ IDs are prefixed by source document because the source documents collide: `OQ-03
 | `CM-` | Capability Model Design Foundation |
 | `BST-` | Behavioural-Spec Testing (findings record, not governance) |
 
-Numbers preserve each source's own numbering where the source has one. Cite the prefixed ID everywhere — issues, ADRs, commits.
+Numbers preserve each source's own numbering where the source has one. Cite the prefixed ID everywhere — issues, DecisionRecords, commits.
 
 ---
 
@@ -96,6 +96,7 @@ Sourced from the documents, not inferred:
 | SC-OQ-20 | Open question | Approver disclosure — what may a package approver see and still fly that package, and who approves Roi's packages when he is the only person in the repo? | **Created by a decision.** §14 bars the learner from the controller, package-approval, scaffold-permission and self-classification seats *during his own flight*; §15.2 makes approval manual; #6 settled that Moshiko never operates the system. The clause asks whether the flight record is still evidence, not whether the flyer can compartmentalise. Seats are in scope for the seal; storage and interface mechanism is not | Open — [#12](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/12) |
 | SC-H-01 | Hypothesis | Initial practice selection should use simple coverage-aware random exploration — not pure random selection, not a rigid one-pass round robin (§9.2) | Stated as an initial strategy, not a permanent product law | Open |
 | SC-D-01 | Defect | §26 item 3 reports assurance classification as delivered in v0.3. It was not applied — a taxonomy was defined and never attached to anything | §4.7 defines four classes; **zero** of the Constitution's 37 Invariants and 68 MUSTs carries one, and PD never uses the word | **Settled — finding recorded.** Correction lands in the seal; see Findings |
+| SC-D-02 | Defect | The Constitution carries two names for one governed concept: §19.7 defines `DecisionRecord`, while §5.5's consequent and §24 write "Decision Record" | Three occurrences: `DecisionRecord` once, "Decision Record(s)" twice. CMDF §14.2 also writes "Decision Record", so the split propagates downward — and into anything quoting either | **Open.** A live *vocabulary is architecture* violation inside a governing document; the fix is a one-term sweep and belongs to the seal, not to a derived artifact |
 
 > `SC-H-01` is not in §21's list. It is a standalone **Hypothesis** in §9.2, surfaced by sweeping the document for hypothesis statements.
 >
@@ -153,7 +154,7 @@ Each entry records the item ID, what was done, what was found, confidence, and a
 
 **Date:** 2026-08-01 · **Source:** GitHub [#4](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/4) (map [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3), sealing PD v1.0 and Constitution v1.0)
 
-**What was done.** Read Constitution §4.7, AT-24, §23, §25.20 and §26 against the full normative surface of both governing documents, to decide whether §4.7's classification requirement binds the Constitution's own text.
+**What was done.** Read Constitution §4.7, AT-24, §23, §25.20 and §26 against the full normative surface of the Product Definition and the Constitution, to decide whether §4.7's classification requirement binds the Constitution's own text.
 
 **What was found.**
 
@@ -165,7 +166,7 @@ Each entry records the item ID, what was done, what was found, confidence, and a
 
 **Consequences accepted (#4).** PD v1.0 gains two non-overlapping clauses — one in §5.3 governing what the *system* asserts (Constitution §8-class artifacts), one top-level governing how a *governing document's* rules can be known to be met (§6-class artifacts). PD states outcomes only; the taxonomy stays in the Constitution as its own mechanism. §23 and §26.3 are corrected in the seal, and PD's own clauses enter the disposition surface.
 
-**Decision Record.** Granularity now open. The map originally placed one ADR at a handoff covering the whole pass; [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) made editing continuous rather than a single replacement at the end, so how many Decision Records the pass produces is undecided. Constitution §5.5 still governs.
+**DecisionRecord.** Granularity now open. The map originally placed one DecisionRecord at a handoff covering the whole pass; [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) made editing continuous rather than a single replacement at the end, so how many DecisionRecords the pass produces is undecided. Constitution §5.5 still governs.
 
 **How the correction lands (#9, settled).** **In-situ prose, not a class letter.** A clause is treated when its assurance class and responsible authority are not recoverable from the clause itself — silence counts, not only active overclaiming, because in a MUST-uniform document ambiguity resolves *upward*. Estimated ~10 of the 37 Invariants are self-identifying today and the rest are silent; that figure is an **unverified estimate over Invariants only, MUSTs unscanned**, and the trigger does not rest on it. The fix is words in the clause on the §11.4 model, naming how the rule is known, who judges it, and what is open; **no A/B/C/D letter is attached to any clause and no class is stored.** So §26.3's replacement text must not claim requirements are *classified* — the taxonomy stays descriptive in §4.7, and what v1.0 delivers is that each treated clause *states its own warrant*. §4.7 is itself amended to name that form, which its Invariant 1 has been silent about.
 
@@ -190,7 +191,7 @@ Each entry records the item ID, what was done, what was found, confidence, and a
 
 **Consequences accepted (#5).** §6.2 and §6.3 both **bind for the seal**, satisfied at PD §8 fidelity, with the fidelity reading recorded as **temporary scaffolding**. No Invariant is deferred. **Stage A is not a precondition of the MVP**; the capability probe stays out of scope. The reasoning is *volatility*, not coupling — the capability model is core **and** unauthored — which is why this is a disposition rather than a Constitution amendment. Standing rule until a Capability Definition exists: **aim by default, aim with PD §8 as-is, and do not tighten the downstream links that are loose by design.**
 
-**Decision Record.** Granularity now open. The map originally placed one ADR at a handoff covering the whole pass; [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) made editing continuous rather than a single replacement at the end, so how many Decision Records the pass produces is undecided. Constitution §5.5 still governs.
+**DecisionRecord.** Granularity now open. The map originally placed one DecisionRecord at a handoff covering the whole pass; [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) made editing continuous rather than a single replacement at the end, so how many DecisionRecords the pass produces is undecided. Constitution §5.5 still governs.
 
 **Raised, not settled.** The disposition schema has **no slot for `Decision`**, though §2 defines four statement types and §6.2's clause is one; and the Invariant and MUST counts are **not disjoint** — both §6.2 and §6.3 nest a MUST inside a Decision/Invariant wrapper, so the ~200-row estimate is unreliable in an unknown direction. Both raised on [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10). Separately, §6.2's `Decision` is **stricter** than §6.3's `Invariant` (*"at least one defined **primary** capability"* against *"a defined capability"*) — a flag for the Constitution §6 cluster.
 

@@ -1,6 +1,6 @@
 # Behavioural-Spec Testing — What We Learned, and How to Design the Tests Later
 
-**Status:** Findings record and method document. Not governance. Holds no authority over the Product Definition or the System Constitution. **Date:** 28 July 2026 **Written for:** a future working session, in a different project, with no memory of the conversation that produced this. Everything needed to act on it is contained here. **Why it exists:** the tests described in Part II are *not worth running yet* — there is no product to run them against, only documents. This records the method while it is fresh, and states the conditions under which running it becomes worthwhile.
+**Status:** Findings record and test-method document. **Date:** 28 July 2026 **Written for:** a future working session, in a different project, with no memory of the conversation that produced this. Everything needed to act on it is contained here. **Why it exists:** the tests described in Part II are *not worth running yet* — there is no product to run them against, only documents. This records the method while it is fresh, and states the conditions under which running it becomes worthwhile.
 
 ---
 

@@ -1,6 +1,6 @@
 # Collins Flight Simulator — External Lens on the High-Level Design
 
-**Status:** One reader's analysis. Not a verdict, not governance. **Date:** 28 July 2026 **Inputs read:** Collins Strategic Flight Simulator — Product Definition v0.1; Jim Collins Flight Simulator — High-Level System Constitution v0.2. Both read in full. **Purpose:** To be thought about honestly in the design conversation that produced v0.2 — including being argued down.
+**Status:** One reader's analysis. Not a verdict. **Date:** 28 July 2026 **Inputs read:** Collins Strategic Flight Simulator — Product Definition v0.1; Jim Collins Flight Simulator — High-Level System Constitution v0.2. Both read in full. **Purpose:** To be thought about honestly in the design conversation that produced v0.2 — including being argued down.
 
 ---
 

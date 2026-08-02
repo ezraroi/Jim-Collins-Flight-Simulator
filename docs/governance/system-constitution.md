@@ -5,7 +5,6 @@
 **Status:** Final high-level system-design constitution for Capability Model discovery  
 **Date:** 28 July 2026  
 **Owner:** Roi  
-**Relationship to Product Definition:** Derived from, and subordinate to, the Collins Strategic Flight Simulator Product Definition v0.1. It does not replace the Product Definition.  
 **Technical status:** Architecture-guiding and technology-neutral. It defines responsibilities, domain objects, authority boundaries, information flows, and constitutional design principles. It does not select a programming language, model provider, agent framework, database, interface, or deployment topology.
 
 ---

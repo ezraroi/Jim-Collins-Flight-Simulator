@@ -1,0 +1,57 @@
+# Documents
+
+What each document in this repository is for, when to load it, and what governs what.
+
+This file and `CLAUDE.md` are the **only always-loaded documents** — by convention, enforced by a pointer in `CLAUDE.md` rather than by the harness. **Everything listed below loads on request or after discussion**, never on an agent's own judgment of relevance. Constitution §5.5: *"Human-readable and LLM-readable does not mean universally or permanently loaded. Context assembly MUST be purpose-specific."*
+
+**How this index works.** Each entry is one sentence that both describes the document and says when to open it — those are the same fact. A document's own version, date, status and purpose live in its header block; its kind is the folder it sits in.
+
+**What this file owns:** everything true of the document *set* rather than of one document — authority rank, when to load, how to read across them, how to cite across them. What it must not hold is anything a single document already states about itself.
+
+**A document is named for its role; the version lives inside it.** Filenames are role slugs — `governance/system-constitution.md`, never `… Constitution v0.3.md` — and no reference to a document carries a version number either. The document states its own version in its header block and git holds the history, so a version bump changes the document and nothing that points at it. A version appears in prose only where it is a substantive claim (*"External Lens read v0.2"*, a provenance stamp), never as a way of naming the current document.
+
+**The folders layer by rate of change.** `governance/` changes rarely and by amendment; `method/` the same, on the collaboration rather than the product; `validation/` changes as evidence arrives; `decisions/` only ever grows; `tooling/` tracks whatever tools we happen to use and carries no product meaning. The layering is what tells you at a glance which decisions are settled and which are still open.
+
+---
+
+## `governance/` — binds
+
+The product's governing documents, in authority order. The ordering is **derived**, not quoted: the Constitution validates against the Product Definition (§23), and the Capability Model Design Foundation defers to both (§2.1, §14.2).
+
+That a lower document may specialize what sits above it but never weaken or contradict it is **our standing decision — no governing document states it.** Whether it should be stated, and where, is open in [#11](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/11). Constitution §7.1 is *evaluation authority inheritance* and governs runtime artifacts, not documents; do not cite it here.
+
+1. **[Product Definition](governance/product-definition.md)** — highest product authority, with nothing above it: any question of product intent, invariants, capabilities, arrival, or evaluation authority.
+2. **[System Constitution](governance/system-constitution.md)** — derived from and subordinate to the Product Definition: any question of system responsibilities, domain objects, role authority, or information flow.
+3. **[Capability Model Design Foundation](governance/capability-model-design-foundation.md)** — subordinate to both, and not a capability catalogue: Capability Model work only.
+
+The first two are ~80KB each and paginate across several `Read` calls. Section headings are preserved, so `Read` with an offset against a heading line is the efficient way back into a known section.
+
+## `validation/` — binds nothing; authoritative for status only
+
+What the governing documents deliberately left open. The source documents remain authoritative for each question as authored; these track what has happened to it.
+
+- **[Validation Register](validation/validation-register.md)** — anything the governing documents left unsettled: what to test next, what a finding changed, what blocks what. Cite items by prefixed ID (`SC-OQ-15`, `PD-OQ-10`), because the source documents collide on bare `OQ-nn`.
+- **[Behavioural-Spec Testing](validation/behavioural-spec-testing.md)** — designing how a behavioral constraint would be tested, or judging whether it can be tested yet.
+
+## `method/` — binds, on the collaboration rather than the product
+
+- **[Working With Roi](method/working-with-roi.md)** — why a method rule exists, and the rules that apply only when the method itself is the subject: onboarding a collaborator or subagent, adjudicating a process disagreement, amending the rules. The rules binding routine work live in `CLAUDE.md`.
+
+## `tooling/` — binds an agent's use of a tool, never the product
+
+- **[Issue tracker](tooling/issue-tracker.md)** — how this repository's tracker is addressed: `gh` CLI conventions and wayfinding operations.
+- **[Triage labels](tooling/triage-labels.md)** — the label strings this tracker actually uses.
+- **[Domain docs](tooling/domain.md)** — how engineering skills consume this repository's documentation, and where its vocabulary lives.
+- **[Jim Collins Atlas](tooling/jim-collins-atlas.md)** — grounding a Collins claim against the AnyType **JIM COLLINS** space. Auto-generated from an export; do not hand-edit.
+
+## `decisions/` — binds
+
+**DecisionRecords** (Constitution §19.7): the concise rationale and consequences for a change to governance or domain definitions. Constitution §5.5 and Capability Model Design Foundation §14.2 both route change *through* one, so a DecisionRecord is part of how a change is authorized, not documentation of it afterward.
+
+**The folder does not exist yet** — there are no DecisionRecords. It is created with the first one.
+
+## Un-kinded — binds nothing
+
+- **[External Lens](external-lens.md)** — stress-testing a design decision against an outside reading.
+
+**Not yet a kind.** One file is not a kind, and naming a category from a single member invents it to hold its example. This gets a folder when a second document of the same shape exists.

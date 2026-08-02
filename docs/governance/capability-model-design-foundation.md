@@ -6,7 +6,6 @@
 **Date:** 29 July 2026  
 **Product owner:** Roi  
 **Supersedes:** Capability Model Design Foundation v0.1  
-**Authority:** Subordinate to Product Definition v0.1 and High-Level System Constitution v0.3. This document does not silently amend either governing document.  
 **Purpose:** Establish the minimum coherent theory, authority boundaries, authoring method, and probe process required to develop the first provisional Capability Definition.
 
 ---
