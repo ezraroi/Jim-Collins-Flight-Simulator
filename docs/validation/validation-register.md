@@ -63,6 +63,7 @@ Sourced from the documents, not inferred:
 | PD-OQ-10 | Open question | When should Flight 3 become active? | When real cases emerge naturally | Revisit after recurring advisory work begins | Open |
 | PD-OQ-11 | Open question | How frequently should uncued transfer assessments occur? | Periodically, not every session | Test learning and frustration trade-offs | Open |
 | PD-OQ-12 | Hypothesis | Scenario targets should be concept neighborhoods, not one hidden label | Supported by both mock flights | Validate across complex cases | Open |
+| PD-OQ-13 | Open question | Is the pilot's in-scene role a seat, as the pilot itself is? §4.1 makes the **pilot** a seat but leaves *"within a scene the pilot plays an advisor"* as essence | **Created by a decision.** Roi, working [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7): *"we start with Advisor/consult (me for now) but later it might be also for CEO."* **Ruled out of scope for this phase and the MVP**, so PD is sealed with `advisor` as the essence | Reaches §1.2, §1.5, §4.9 and §9.5. Because it pressures §9.5 (**Advisory intervention craft**), a change runs CMDF §14.2's full procedure for the seven capabilities, plus a PD amendment and a DecisionRecord | Open — deferred by decision |
 
 > **Note on PD-OQ-10.** External Lens §7 argues the stated premise for deferring Flight 3 — too few real advisory episodes — may have expired, and that Flight 3 is the only format with an external forcing function. Not governance; recorded here as a challenge to the current position.
 
@@ -105,6 +106,8 @@ Sourced from the documents, not inferred:
 > `SC-OQ-19` is not in §21's list. It was **created by a decision** — #5 accepted a lowered fidelity as temporary, and a temporary reading with no recorded removal condition silently becomes permanent. The register is where that condition lives.
 >
 > `SC-OQ-20` is not in §21's list either. It was **forced by #6** — deciding that both owners fly leaves the Constitution's one named seat-bar with no mechanism and no second approver, in a repo with one person in it.
+>
+> `PD-OQ-13` is not in §30's list. It was **created by a decision** to *defer* — and a deferral with no recorded consequence silently becomes a permanent shape. The consequence is binding on four future clusters: those reaching §1.2, §1.5, §4.9 and §9.5 **must not** treat *"advisory"* as a defect to correct. It is registered here rather than only on map [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3), whose **Out of scope** section never graduates and is discarded when the map closes.
 
 ---
 
@@ -189,6 +192,24 @@ Each entry records the item ID, what was done, what was found, confidence, and a
 **Confidence.** High that the sequencing changed; this is a record of what was done, not a judgment that the prose is right.
 
 **Instruction to #7.** Read §13.3, §26.7 and §27.3 before writing any treatment. Either adopt their shape as the pattern or revise it and sweep these three.
+
+**Outcome (#7, 2026-08-03): adopted, no sweep.** All three pass the pattern #7 set. §13.3 names its judge and its open question; the two canonical examples deny the firmer reading (*"a reading of the route, not a measurement"*). Nothing was swept back.
+
+### The warrant pattern is the Product Definition's, and the Constitution's must be wider
+
+**Date:** 2026-08-03 · **Source:** GitHub [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7) · **Bears on:** the Constitution pass, [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9)
+
+**The pattern #7 set**, recorded in full in `disposition.md`: *read alone, does the clause say how compliance is known and who judges it? Where it doesn't, state it. Where the clause's language points to a firmer warrant than it has, say what it is not.* It is a **test, not a template** — Constitution §4.7's Decision names three fields and DR-0002 records that PD §6 deliberately dropped that enumeration, so treatments run from zero sentences to two, by what is actually missing.
+
+**What the Constitution pass must not inherit.** That pattern is **one-directional**, because PD §6 forbids only overclaiming: *"A rule MUST NOT read as better warranted than it is."* Constitution §4.7 Invariant 1 forbids something wider — *"The same normative language MUST NOT imply that every rule is assured in the same way"* — which catches **underclaiming** too.
+
+**Consequence, and it falsifies a premise both #9 and #7 carried.** §11.4 is named by both as *the model* for in-situ prose. It is a model for the **Constitution's** rule and **not** for PD's: *"Selective blindness MUST be testable by inspecting the assembled context or its manifest. It is not a behavioral promise made by the receiving LLM"* corrects a reader **upward**, toward a firmer warrant than the language suggests. A reader who takes selective blindness as an instruction the LLM is trusted to honour is *underrating* the rule. PD cannot adopt the wider version — `docs/README.md` records PD as *"highest product authority, with nothing above it"*, so no document's needs could license PD to state an obligation broader than §6.
+
+**Why this is registered rather than left in the disposition header.** Per [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10), Constitution sessions read the Constitution in full **plus PD's rows** — not the disposition header and not #7's comments. A correction recorded only where that pass will not look is `SC-D-01`'s failure repeated.
+
+**Three refinements to the pattern, each earned from a worked clause.** Fused clauses **split only where a separable firm half exists** (P3 split; P7 did not, because *"burden MUST remain light"* has no content without its qualifier; P4 fused on a **time-scale** seam and needed no split at all). **Name the judge where an actor exists**, otherwise name what the judgment rests on — §6 cannot name an actor without reaching into `method/`, which its own second paragraph disclaims. And **where a clause governs documents rather than the system, the `binds` test does not apply and the verdict is still `yes`** — the Constitution has a far larger population of these.
+
+**Confidence.** High on the directional split — both rules are quoted directly. High on §11.4's direction, which is a reading of one sentence and was checked twice; the alternative reading is that the sentence names the *responsible authority* rather than the warrant's strength, and under either reading it is not an instance of PD's rule.
 
 ### `SC-OQ-19` — the package↔capability link is scaffolding, not permanent architecture
 
