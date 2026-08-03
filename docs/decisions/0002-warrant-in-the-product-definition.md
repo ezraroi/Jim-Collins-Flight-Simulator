@@ -4,7 +4,7 @@
 **Date:** 3 August 2026
 **Decided by:** Roi (Architect-Director)
 **Ticket:** [#15](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/15) · **Source decision:** [#4](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/4) · **Map:** [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3)
-**Changes:** Product Definition; Capability Model Design Foundation (references only)
+**Changes:** Product Definition; Capability Model Design Foundation, `CLAUDE.md`, Validation Register, External Lens (references only)
 
 ---
 
@@ -26,7 +26,7 @@ The Product Definition gains **two non-overlapping clauses**, and one word.
 
 **P15 is broad, not narrow.** A narrower clause scoped to the gap actually found — the system's claims about its own process (arrival, scaffold weight, productive stopping) — was rejected on two grounds. It is scoped by enumeration, so every new artifact needs a new clause. And it is the only version that can never make §5.3 *smaller*: once the general rule is stated, later work can ask whether each specific one still earns its place.
 
-**The gap was verified before the clause was written, not assumed.** §14's three authority levels are scoped entirely to judgments about the *pilot's response*; P10 governs *evaluations*. Nothing governed the system's claims about **the flight itself** — that arrival was reached, that scaffolding was light rather than substantial. §12.3 named no judge and no instrument.
+**The gap was verified before the clause was written, not assumed.** §15's three authority levels (§14 before this change) are scoped entirely to judgments about the *pilot's response*; P10 governs *evaluations*. Nothing governed the system's claims about **the flight itself** — that arrival was reached, that scaffolding was light rather than substantial. §13.3 named no judge and no instrument.
 
 **Ground Control was consulted as a lens** and its evidence is recorded because part of it cuts against this decision. Its highest document delegates downward in one sentence, states a mechanism only where one genuinely exists, and has **no general clause requiring rules to state their own warrant**. It is also roughly one-eighth the Product Definition's length. The escalation past it is deliberate and was argued in #4: this document set already defines normative keywords and four statement types. **The precedent is a floor of what worked, not a ceiling on rigor.**
 
@@ -40,7 +40,7 @@ The Product Definition gains **two non-overlapping clauses**, and one word.
 
 **That prose is provisional.** [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9) decided the in-situ pattern emerges from the first disposition cluster. Sweeping now made this ticket, not that one, the first place the pattern is written. It is surfaced for review before #7 proceeds, and #9's revision rule applies: a revision to the pattern sweeps back over every treatment already written.
 
-**No acceptance test was added.** §23's tests are product-behaviour tests, so §6 would not fit among them, and P15 is already demonstrated in three places. If #7 finds P15 hard to apply, a test can be earned then.
+**No acceptance test was added.** §24's tests are product-behaviour tests, so §6 would not fit among them, and P15 is already demonstrated in three places. If #7 finds P15 hard to apply, a test can be earned then.
 
 ## Open, not decided here
 
