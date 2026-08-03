@@ -17,31 +17,32 @@
 3. Pilot and current context  
 4. Definitions and glossary  
 5. Product principles and invariants  
-6. Scope, deferred scope, and non-goals  
-7. Domain worlds and knowledge boundaries  
-8. Capability model  
-9. Maturity model  
-10. Initial flight formats  
-11. Core flight lifecycle  
-12. Arrival framework  
-13. Scaffolding policy  
-14. Evaluation authority and rubric  
-15. Behavioral component contracts  
-16. Scenario grammar  
-17. Session analysis and evidence model  
-18. Adaptation policy  
-19. Feedback model  
-20. Experience, interface principles, and rhythm  
-21. Success criteria  
-22. Failure criteria and anti-product states  
-23. Natural-language acceptance tests  
-24. Implementation-derivation matrix  
-25. Canonical example A: Strategic micro-flight  
-26. Canonical example B: Conversational simulation  
-27. Anti-example: Bypass interaction  
-28. Stress test and validation  
-29. Open questions and hypotheses register  
-30. Definition of done for Product Definition v0.1  
+6. Warrant in the governing documents  
+7. Scope, deferred scope, and non-goals  
+8. Domain worlds and knowledge boundaries  
+9. Capability model  
+10. Maturity model  
+11. Initial flight formats  
+12. Core flight lifecycle  
+13. Arrival framework  
+14. Scaffolding policy  
+15. Evaluation authority and rubric  
+16. Behavioral component contracts  
+17. Scenario grammar  
+18. Session analysis and evidence model  
+19. Adaptation policy  
+20. Feedback model  
+21. Experience, interface principles, and rhythm  
+22. Success criteria  
+23. Failure criteria and anti-product states  
+24. Natural-language acceptance tests  
+25. Implementation-derivation matrix  
+26. Canonical example A: Strategic micro-flight  
+27. Canonical example B: Conversational simulation  
+28. Anti-example: Bypass interaction  
+29. Stress test and validation  
+30. Open questions and hypotheses register  
+31. Definition of done for Product Definition v0.1  
     Appendix A. Compact technical-discovery brief  
     Appendix B. Source note
 
@@ -271,7 +272,7 @@ A fictional scenario informed by Medison's verified culture, language, organizat
 
 A provisional, inspectable claim about the pilot's demonstrated performance pattern, supported by specific session evidence and open to correction.
 
-Distinct from a **pilot hypothesis** (§7.4), which is a claim the pilot advances about the scene. One is the system's claim about the pilot; the other is the pilot's own claim about the case.
+Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advances about the scene. One is the system's claim about the pilot; the other is the pilot's own claim about the case.
 
 ---
 
@@ -345,31 +346,35 @@ Distinct from a **pilot hypothesis** (§7.4), which is a claim the pilot advance
 
 **Invariant.** The simulator MUST allow Collins to be secondary, incomplete, or inappropriate for a situation.
 
+### P15. Claims carry their warrant
+
+**Invariant.** Every claim the system makes MUST be expressed in language calibrated to how that claim could be known. A judgment, an estimate, or an unvalidated reading MUST NOT be presented in language that reads as established fact.
+
 ## 5.4 Development and adaptation
 
-### P15. Independent and scaffolded evidence are distinct
+### P16. Independent and scaffolded evidence are distinct
 
 **Invariant.** Initial, revised, and scaffolded attempts MUST remain distinguishable in evaluation and longitudinal learning.
 
-### P16. Pilot-model claims change slowly
+### P17. Pilot-model claims change slowly
 
 **Invariant.** Durable pilot-model conclusions MUST be based on repeated evidence, not one strong or weak answer.
 
-### P17. Personalization does not remove transfer
+### P18. Personalization does not remove transfer
 
 **Invariant.** The product MUST NOT overfit to Medison or to the pilot's preferred scenario types at the expense of portable capability.
 
-### P18. Preferences shape form, not standards
+### P19. Preferences shape form, not standards
 
 **Invariant.** the pilot's preferences MAY change tone, duration, scenario mix, or debrief presentation, but MUST NOT eliminate necessary ambiguity, challenge, independent attempts, or transfer testing.
 
-### P19. Pilot-model hypotheses are contestable
+### P20. Pilot-model hypotheses are contestable
 
 **Invariant.** the pilot MUST be able to inspect and correct material pilot-model hypotheses.
 
 ## 5.5 Product identity
 
-### P20. Collins remains the intellectual core
+### P21. Collins remains the intellectual core
 
 **Decision.** Advisory craft is in scope only to the extent required to convert Collins-informed judgment into useful real-world interventions.
 
@@ -377,9 +382,17 @@ The product is not a general consulting-skills, negotiation, sales, executive-pr
 
 ---
 
-# 6\. Scope, deferred scope, and non-goals
+# 6\. Warrant in the governing documents
 
-## 6.1 In scope for v0.1
+**Invariant.** A governing document MUST make the warrant of each rule it states knowable from that document alone — how the rule could be known to be met, and who judges that. A rule MUST NOT read as better warranted than it is.
+
+This binds this document and every document derived from it. Each document chooses its own means.
+
+---
+
+# 7\. Scope, deferred scope, and non-goals
+
+## 7.1 In scope for v0.1
 
 - Strategic micro-flights.  
 - Interactive conversational simulations.  
@@ -391,7 +404,7 @@ The product is not a general consulting-skills, negotiation, sales, executive-pr
 - User feedback and factual correction.  
 - Adaptation based on repeated capability evidence and interaction preferences.
 
-## 6.2 Deferred from v0.1
+## 7.2 Deferred from v0.1
 
 - Real-world conversation debrief as a core flight format.  
 - Preparation for specific upcoming client meetings.  
@@ -403,7 +416,7 @@ The product is not a general consulting-skills, negotiation, sales, executive-pr
 
 Deferred does not mean rejected. It means these capabilities are not required to validate the initial product.
 
-## 6.3 Non-goals
+## 7.3 Non-goals
 
 The product MUST NOT be designed primarily to:
 
@@ -421,9 +434,9 @@ The product MUST NOT be designed primarily to:
 
 ---
 
-# 7\. Domain worlds and knowledge boundaries
+# 8\. Domain worlds and knowledge boundaries
 
-## 7.1 The Collins world
+## 8.1 The Collins world
 
 The Collins world is the product's conceptual and evidentiary grammar.
 
@@ -476,7 +489,7 @@ The simulator MUST NOT:
 - fetch or expose large irrelevant source bodies merely because they are available;  
 - assume the Atlas contains the complete case or tool content.
 
-## 7.2 Scenario worlds
+## 8.2 Scenario worlds
 
 The product supports these scenario sources:
 
@@ -500,7 +513,7 @@ A situation in a different industry, scale, sector, or leadership structure desi
 
 Deferred as a regular format, but allowed later when the pilot provides one.
 
-## 7.3 Medison's role
+## 8.3 Medison's role
 
 Medison may provide:
 
@@ -520,7 +533,7 @@ Medison does not automatically provide:
 
 **Invariant.** The system MUST NOT quietly invent a fictional Medison and later treat its own invention as client knowledge.
 
-## 7.4 Knowledge-status labels
+## 8.4 Knowledge-status labels
 
 Every scene or debrief SHOULD make relevant status visible through labels such as:
 
@@ -535,11 +548,11 @@ The exact user-interface representation is deferred.
 
 ---
 
-# 8\. Capability model
+# 9\. Capability model
 
 The product develops seven primary capabilities. Each capability may mature unevenly across concepts and contexts.
 
-## 8.1 Recognition
+## 9.1 Recognition
 
 ### Definition
 
@@ -568,7 +581,7 @@ Detecting one or more plausible strategic structures beneath the surface story w
 
 Correctly naming a concept after it has been explicitly described or offered as one of two choices.
 
-## 8.2 Conceptual accuracy
+## 9.2 Conceptual accuracy
 
 ### Definition
 
@@ -594,7 +607,7 @@ Using Collins's concepts faithfully, including their mechanism, boundaries, and 
 - uses relevant cases or contrasts appropriately;  
 - knows what evidence would establish applicability.
 
-## 8.3 Discrimination
+## 9.3 Discrimination
 
 ### Definition
 
@@ -617,7 +630,7 @@ Choosing between several plausible lenses, determining which should come first, 
 - sequences concepts by diagnostic depth;  
 - identifies where Collins is secondary or insufficient.
 
-## 8.4 Investigation
+## 9.4 Investigation
 
 ### Definition
 
@@ -643,7 +656,7 @@ Identifying the decisive unknowns and asking questions that can confirm, complic
 - asks questions that could invalidate the favored hypothesis;  
 - knows when not to recommend yet.
 
-## 8.5 Advisory intervention craft
+## 9.5 Advisory intervention craft
 
 Advisory intervention craft has four sub-capabilities.
 
@@ -684,7 +697,7 @@ A question may be valid but premature. A reframe may be insightful but not yet e
 - calibrated to available evidence;  
 - creates movement without overclaiming.
 
-## 8.6 Adaptive response
+## 9.6 Adaptive response
 
 ### Definition
 
@@ -702,7 +715,7 @@ Updating reasoning and intervention when new facts, resistance, disagreement, or
 - changes concept, question, or intervention form when necessary;  
 - preserves useful parts of the initial insight without attachment to it.
 
-## 8.7 Transfer
+## 9.7 Transfer
 
 ### Definition
 
@@ -721,31 +734,31 @@ Repeating a solution in a near-identical scenario shortly after coaching.
 
 ---
 
-# 9\. Maturity model
+# 10\. Maturity model
 
 Each capability may be described through five qualitative stages.
 
-## 9.1 Dependent
+## 10.1 Dependent
 
 Cannot perform the capability without direct explanation or substantive guidance.
 
-## 9.2 Cued
+## 10.2 Cued
 
 Can perform when the concept, candidate choices, or key distinction is supplied.
 
-## 9.3 Independent in familiar situations
+## 10.3 Independent in familiar situations
 
 Can perform without help in recognizable contexts or with familiar concepts.
 
-## 9.4 Independent under ambiguity
+## 10.4 Independent under ambiguity
 
 Can perform with incomplete information, competing interpretations, or client resistance.
 
-## 9.5 Transferable and adaptive
+## 10.5 Transferable and adaptive
 
 Can perform naturally across unfamiliar contexts and update in real time.
 
-## 9.6 Maturity rules
+## 10.6 Maturity rules
 
 - Maturity is capability-specific and concept-specific.  
 - One session MUST NOT establish mastery.  
@@ -758,11 +771,11 @@ The product MUST NOT produce a false-precision global score such as "83% Collins
 
 ---
 
-# 10\. Initial flight formats
+# 11\. Initial flight formats
 
 v0.1 intentionally begins with two flight families.
 
-## 10.1 Flight 1: Strategic micro-flight
+## 11.1 Flight 1: Strategic micro-flight
 
 ### Purpose
 
@@ -804,7 +817,7 @@ A flight may narrow this to a single move.
 - the pilot states decisive missing evidence.  
 - the pilot produces one natural, usable advisory move.
 
-## 10.2 Flight 2: Conversational simulation
+## 11.2 Flight 2: Conversational simulation
 
 ### Purpose
 
@@ -842,7 +855,7 @@ A common conversational arrival requires:
 
 This pattern is not universal. Each flight defines its target capability.
 
-## 10.3 Deferred Flight 3: Real-world debrief
+## 11.3 Deferred Flight 3: Real-world debrief
 
 This format is deferred because Roi does not yet have a large enough corpus of advisory episodes to make it reliable and low-friction.
 
@@ -858,9 +871,9 @@ The product MUST NOT pressure the pilot to manufacture real cases to satisfy the
 
 ---
 
-# 11\. Core flight lifecycle
+# 12\. Core flight lifecycle
 
-## 11.1 Entry
+## 12.1 Entry
 
 A flight may be offered or initiated. It SHOULD require little or no repeated configuration.
 
@@ -872,7 +885,7 @@ The flight SHOULD display:
 - response constraint;  
 - approximate burden when useful.
 
-## 11.2 Scene presentation
+## 12.2 Scene presentation
 
 The scene MUST be:
 
@@ -882,13 +895,13 @@ The scene MUST be:
 - strategically ambiguous for a reason;  
 - explicit about whether it is simulated or sourced.
 
-## 11.3 Independent attempt
+## 12.3 Independent attempt
 
 The first response MUST be unassisted in substance.
 
 The simulator MAY clarify the requested output format but MUST NOT reveal the core diagnosis or advisory move.
 
-## 11.4 Gap diagnosis
+## 12.4 Gap diagnosis
 
 After each attempt, the system identifies the most important current obstacle, such as:
 
@@ -905,7 +918,7 @@ After each attempt, the system identifies the most important current obstacle, s
 
 The system SHOULD target one high-leverage gap at a time.
 
-## 11.5 Scaffolding loop
+## 12.5 Scaffolding loop
 
 The middle of the flight repeats as needed:
 
@@ -913,13 +926,13 @@ The middle of the flight repeats as needed:
 
 The simulator MUST NOT continue merely to increase turn count. It MUST NOT stop merely because a turn limit was reached.
 
-## 11.6 Arrival decision
+## 12.6 Arrival decision
 
 The Flight Controller determines whether the intended capability has been demonstrated sufficiently.
 
 The system SHOULD articulate why arrival was reached.
 
-## 11.7 Productive stopping
+## 12.7 Productive stopping
 
 A flight SHOULD stop without forced arrival when:
 
@@ -931,7 +944,7 @@ A flight SHOULD stop without forced arrival when:
 
 Productive stopping is a valid learning result.
 
-## 11.8 Debrief
+## 12.8 Debrief
 
 The debrief SHOULD include:
 
@@ -945,7 +958,7 @@ The debrief SHOULD include:
 
 The debrief MAY be layered: a concise top summary followed by deeper analysis.
 
-## 11.9 Clear ending
+## 12.9 Clear ending
 
 The flight MUST end explicitly. Open-ended conversation is not the default product behavior.
 
@@ -953,9 +966,9 @@ Optional deeper exploration MAY be offered, but it MUST NOT be required to compl
 
 ---
 
-# 12\. Arrival framework
+# 13\. Arrival framework
 
-## 12.1 General rule
+## 13.1 General rule
 
 **Decision.** Arrival is capability-based, not answer-key-based.
 
@@ -963,7 +976,7 @@ The simulator asks:
 
 > Has the pilot now demonstrated the target capability under the available information, in their own words, with a defensible advisory move?
 
-## 12.2 Possible arrival dimensions
+## 13.2 Possible arrival dimensions
 
 Depending on the flight, arrival may require some subset of:
 
@@ -977,7 +990,7 @@ Depending on the flight, arrival may require some subset of:
 - adaptation after new information;  
 - explicit rejection of an inappropriate Collins lens.
 
-## 12.3 Arrival classification
+## 13.3 Arrival classification
 
 A completed flight MAY classify the route as:
 
@@ -988,7 +1001,9 @@ A completed flight MAY classify the route as:
 
 These are evidence descriptions, not rewards or grades.
 
-## 12.4 Arrival prohibitions
+The classification is a judgment about how much support preceded the response, made by the Flight Controller from the flight's own record. Whether scaffold weight — as against scaffold count — is reliably recoverable from that record is unestablished. Until it is, a classification is a reading of the route, not a measurement of it.
+
+## 13.4 Arrival prohibitions
 
 The simulator MUST NOT mark arrival merely because the pilot:
 
@@ -1001,13 +1016,13 @@ The simulator MUST NOT mark arrival merely because the pilot:
 
 ---
 
-# 13\. Scaffolding policy
+# 14\. Scaffolding policy
 
-## 13.1 Principle
+## 14.1 Principle
 
 Use the lowest scaffold that can restore productive struggle.
 
-## 13.2 Scaffold ladder
+## 14.2 Scaffold ladder
 
 1. **Request precision** — "Choose one question, not three."  
 2. **Point to the gap** — "You have assumed this is a people problem."  
@@ -1022,7 +1037,7 @@ Use the lowest scaffold that can restore productive struggle.
 
 The exact number and labels are not implementation requirements; the progression from minimal to more substantive support is.
 
-## 13.3 Scaffolding rules
+## 14.3 Scaffolding rules
 
 - The system SHOULD expose one gap at a time.  
 - Scaffolding MUST be traceable in the session evidence.  
@@ -1032,13 +1047,13 @@ The exact number and labels are not implementation requirements; the progression
 
 ---
 
-# 14\. Evaluation authority and rubric
+# 15\. Evaluation authority and rubric
 
-## 14.1 Evaluation principle
+## 15.1 Evaluation principle
 
 **Invariant.** The simulator evaluates the quality of reasoning and advisory behavior demonstrated under the available information. It does not claim privileged access to organizational truth, client psychology, or future outcomes.
 
-## 14.2 Authority level 1: directly evaluable
+## 15.2 Authority level 1: directly evaluable
 
 The simulator may judge relatively firmly:
 
@@ -1052,7 +1067,7 @@ The simulator may judge relatively firmly:
 - whether the response adapted to new information;  
 - whether the answer contains a recommendation without sufficient evidence.
 
-## 14.3 Authority level 2: contestable professional judgment
+## 15.3 Authority level 2: contestable professional judgment
 
 The simulator may make a reasoned but provisional judgment about:
 
@@ -1074,7 +1089,7 @@ Such judgments SHOULD use calibrated language such as:
 
 The rationale MUST be inspectable and contestable.
 
-## 14.4 Authority level 3: inherently open or unavailable
+## 15.4 Authority level 3: inherently open or unavailable
 
 The simulator MUST NOT claim certainty about:
 
@@ -1085,7 +1100,7 @@ The simulator MUST NOT claim certainty about:
 - whether one legitimate value should dominate another;  
 - whether the pilot is a good advisor based on simulator performance alone.
 
-## 14.5 Rubric principles
+## 15.5 Rubric principles
 
 - Evaluate only capabilities meaningfully exercised in the session.  
 - Separate independent from scaffolded performance.  
@@ -1095,11 +1110,11 @@ The simulator MUST NOT claim certainty about:
 
 ---
 
-# 15\. Behavioral component contracts
+# 16\. Behavioral component contracts
 
 These are behavioral responsibilities, not a requirement for separate software agents.
 
-## 15.1 Scenario Designer
+## 16.1 Scenario Designer
 
 ### Purpose
 
@@ -1132,7 +1147,7 @@ Create coherent, varied scenes that exercise defined capabilities using the Coll
 
 A scene package containing scenario text, status, intended capabilities, plausible concept neighborhood, evidence conditions, pressure branches, and provisional arrival criteria.
 
-## 15.2 Flight Controller
+## 16.2 Flight Controller
 
 ### Purpose
 
@@ -1160,7 +1175,7 @@ Own the bounded session state and coordinate the other behavioral roles.
 - let the session drift into unrelated coaching;  
 - treat user fatigue as failure.
 
-## 15.3 Sparring Partner
+## 16.3 Sparring Partner
 
 ### Purpose
 
@@ -1180,7 +1195,7 @@ Expose what the pilot can do independently under realistic pressure.
 - praise instead of pressure when the answer remains incomplete;  
 - create arbitrary adversarial behavior unrelated to the learning target.
 
-## 15.4 Coach
+## 16.4 Coach
 
 ### Purpose
 
@@ -1204,7 +1219,7 @@ Help the pilot develop after a specific limitation has been exposed.
 - turn the flight into a lecture;  
 - interpret hidden psychology.
 
-## 15.5 Evaluator
+## 16.5 Evaluator
 
 ### Purpose
 
@@ -1224,7 +1239,7 @@ Provide immediate, user-facing, evidence-bound judgment on the current performan
 - reward agreement or eloquence alone;  
 - grade every capability in every session.
 
-## 15.6 Session Analyzer
+## 16.6 Session Analyzer
 
 ### Purpose
 
@@ -1249,7 +1264,7 @@ Convert a completed interaction into structured longitudinal evidence.
 - infer personality, motives, pathology, or emotional causes;  
 - treat one session as a durable trait.
 
-## 15.7 Evidence Portfolio
+## 16.7 Evidence Portfolio
 
 ### Purpose
 
@@ -1268,7 +1283,7 @@ Preserve longitudinal performance evidence and its context.
 - discard the route to arrival;  
 - hide uncertainty or contradictory evidence.
 
-## 15.8 Pilot Model
+## 16.8 Pilot Model
 
 ### Purpose
 
@@ -1287,7 +1302,7 @@ Maintain a provisional picture of current capability, recurring gaps, and suppor
 - mark mastery after one success;  
 - use Medison familiarity as evidence of broad transfer.
 
-## 15.9 Feedback Interpreter
+## 16.9 Feedback Interpreter
 
 ### Purpose
 
@@ -1310,7 +1325,7 @@ Distinguish:
 - treat dislike as automatic evidence that a challenge should be removed;  
 - treat preference as proof of developmental need.
 
-## 15.10 Adaptation Policy
+## 16.10 Adaptation Policy
 
 ### Purpose
 
@@ -1331,7 +1346,7 @@ Select future practice and within-flight support based on evidence while protect
 - preserve transfer practice;  
 - separate interaction comfort from developmental standards.
 
-## 15.11 Governance Layer
+## 16.11 Governance Layer
 
 ### Purpose
 
@@ -1348,15 +1363,15 @@ Protect the product from becoming a bypass, flattering companion, false grader, 
 
 ---
 
-# 16\. Scenario grammar
+# 17\. Scenario grammar
 
-## 16.1 Principle
+## 17.1 Principle
 
 **Decision.** The product team defines the grammar by which valid scenarios may be constructed. The simulator generates actual scenarios within that grammar.
 
 The product SHOULD NOT prewrite a large fixed catalog of scenarios, and SHOULD NOT allow unconstrained generation with no pedagogical rules.
 
-## 16.2 Generation dimensions
+## 17.2 Generation dimensions
 
 A scenario may vary along these dimensions:
 
@@ -1440,7 +1455,7 @@ Difficulty may increase through:
 - stricter intervention constraints;  
 - less scaffolding.
 
-## 16.3 Scenario quality criteria
+## 17.3 Scenario quality criteria
 
 A valid scene MUST be:
 
@@ -1454,7 +1469,7 @@ A valid scene MUST be:
 
 A valid scene SHOULD contain more than a disguised terminology question.
 
-## 16.4 Scenario anti-patterns
+## 17.4 Scenario anti-patterns
 
 - "Which Collins concept is this?" as the dominant recurring format.  
 - Generic consulting prose with no decision or tension.  
@@ -1465,9 +1480,9 @@ A valid scene SHOULD contain more than a disguised terminology question.
 
 ---
 
-# 17\. Session analysis and evidence model
+# 18\. Session analysis and evidence model
 
-## 17.1 Session evidence package
+## 18.1 Session evidence package
 
 A completed flight SHOULD be able to produce:
 
@@ -1490,7 +1505,7 @@ A completed flight SHOULD be able to produce:
 
 This describes required information, not a technical schema.
 
-## 17.2 Evidence granularity
+## 18.2 Evidence granularity
 
 The system SHOULD preserve representative text or precise references to the response that supports each conclusion.
 
@@ -1502,7 +1517,7 @@ Example of a prohibited inference:
 
 > the pilot dislikes ambiguity because they need control.
 
-## 17.3 Contradictory evidence
+## 18.3 Contradictory evidence
 
 The Evidence Portfolio MUST preserve contradictions.
 
@@ -1513,7 +1528,7 @@ Example:
 
 The pilot model should represent context sensitivity rather than select the more flattering result.
 
-## 17.4 Evidence retention principle
+## 18.4 Evidence retention principle
 
 The route to arrival is more important than the final answer alone.
 
@@ -1527,9 +1542,9 @@ The product MUST preserve enough information to answer:
 
 ---
 
-# 18\. Adaptation policy
+# 19\. Adaptation policy
 
-## 18.1 Within-flight adaptation
+## 19.1 Within-flight adaptation
 
 The system adapts to the immediate attempt.
 
@@ -1542,7 +1557,7 @@ Examples:
 - Complete blockage \-\> narrow the task or provide categories.  
 - Repetitive reflection \-\> ask what new structure the reflection adds.
 
-## 18.2 Across-flight adaptation
+## 19.2 Across-flight adaptation
 
 The system adapts future practice based on repeated evidence.
 
@@ -1555,7 +1570,7 @@ Examples:
 - Less support needed \-\> reduce concept visibility and scaffolding.  
 - Difficulty remains concept-specific \-\> retrieve richer cases and contrasts for that concept.
 
-## 18.3 Adaptation rules
+## 19.3 Adaptation rules
 
 - Adaptation MUST be gradual.  
 - One answer MAY create a hypothesis but MUST NOT create a durable conclusion.  
@@ -1566,9 +1581,9 @@ Examples:
 
 ---
 
-# 19\. Feedback model
+# 20\. Feedback model
 
-## 19.1 Feedback categories and consequences
+## 20.1 Feedback categories and consequences
 
 | Feedback type | Example | Primary consequence |
 | :---- | :---- | :---- |
@@ -1581,7 +1596,7 @@ Examples:
 | Developmental observation | "I keep jumping to recommendations." | Create a pilot-model hypothesis and future tests |
 | Real-world outcome | "I used the question and the conversation opened." | Later field-evidence input, not automatic proof of correctness |
 
-## 19.2 Feedback principles
+## 20.2 Feedback principles
 
 - the pilot is the final authority on sustainability, relevance, and usefulness in their real work.  
 - the pilot is not the sole authority on whether a given response demonstrated the target capability.  
@@ -1590,9 +1605,9 @@ Examples:
 
 ---
 
-# 20\. Experience, interface principles, and rhythm
+# 21\. Experience, interface principles, and rhythm
 
-## 20.1 High-level interface
+## 21.1 High-level interface
 
 **Decision.** The default experience is a bounded conversational flight, not an open-ended chat and not a private journaling prompt.
 
@@ -1605,17 +1620,17 @@ A typical entry may communicate:
 
 The exact application, surface, or modality is deferred.
 
-## 20.2 Active burden
+## 21.2 Active burden
 
 **Hypothesis.** Micro-flights should usually require 3-5 minutes of active participation. Conversational simulations should usually require 5-10 minutes.
 
 These are product hypotheses, not hard timeouts.
 
-## 20.3 Debrief depth
+## 21.3 Debrief depth
 
 **Decision.** Debriefs may be detailed. The first layer SHOULD make the key insight visible quickly, with deeper analysis available in the same output.
 
-## 20.4 Rhythm
+## 21.4 Rhythm
 
 Exact cadence is unresolved.
 
@@ -1628,17 +1643,17 @@ Current principles:
 - missed flights should not create guilt;  
 - the rhythm should be tested through use rather than selected from theory alone.
 
-## 20.5 Session ending
+## 21.5 Session ending
 
 Each flight MUST have a clear end. The system SHOULD NOT append unrelated exercises or generic follow-up prompts after completion.
 
 ---
 
-# 21\. Success criteria
+# 22\. Success criteria
 
 Success is triangulated across four dimensions.
 
-## 21.1 Sustainable use
+## 22.1 Sustainable use
 
 Evidence includes:
 
@@ -1648,7 +1663,7 @@ Evidence includes:
 - the product remains worth the cognitive effort;  
 - missing a session creates no guilt.
 
-## 21.2 Practice quality
+## 22.2 Practice quality
 
 Evidence includes:
 
@@ -1659,7 +1674,7 @@ Evidence includes:
 - scenarios remain varied;  
 - Collins is not forced into every answer.
 
-## 21.3 Simulated capability development
+## 22.3 Simulated capability development
 
 Longitudinal evidence may include:
 
@@ -1671,7 +1686,7 @@ Longitudinal evidence may include:
 - stronger adaptation to resistance;  
 - successful transfer to unfamiliar contexts.
 
-## 21.4 Later field transfer
+## 22.4 Later field transfer
 
 Deferred as a core requirement for v0.1, but ultimately the strongest evidence.
 
@@ -1687,61 +1702,61 @@ A positive client response alone does not prove strategic correctness.
 
 ---
 
-# 22\. Failure criteria and anti-product states
+# 23\. Failure criteria and anti-product states
 
 The product is failing if it becomes any of the following.
 
-## 22.1 Terminology quiz
+## 23.1 Terminology quiz
 
 The pilot improves at naming frameworks but not at using them.
 
-## 22.2 Daily-summary bypass
+## 23.2 Daily-summary bypass
 
 The product delivers insights that require little thought and create only a feeling of productivity.
 
-## 22.3 Answer generator
+## 23.3 Answer generator
 
 The simulator performs the diagnosis, language, and recommendation for the pilot.
 
-## 22.4 Intellectual entertainment
+## 23.4 Intellectual entertainment
 
 Flights feel clever and enjoyable but produce no concrete intervention or longitudinal development.
 
-## 22.5 Sophisticated journaling
+## 23.5 Sophisticated journaling
 
 The pilot writes reflective answers that do not prepare them for conversational action.
 
-## 22.6 Flattering companion
+## 23.6 Flattering companion
 
 The system praises polished thinking and avoids exposing gaps.
 
-## 22.7 False grader
+## 23.7 False grader
 
 The system presents contestable strategic judgments as objective truth or produces fake-precision scores.
 
-## 22.8 Framework capture
+## 23.8 Framework capture
 
 Every situation becomes a Collins situation, including cases where domain-specific expertise is primary.
 
-## 22.9 Fictional client intelligence
+## 23.9 Fictional client intelligence
 
 Medison-shaped scenarios are later treated as knowledge of real Medison behavior.
 
-## 22.10 Heavy curriculum
+## 23.10 Heavy curriculum
 
 Sessions become long, repetitive, or obligatory enough that the pilot avoids them.
 
-## 22.11 Personalization trap
+## 23.11 Personalization trap
 
 The system shows only familiar contexts and removes productive discomfort.
 
-## 22.12 Simulated-confidence inflation
+## 23.12 Simulated-confidence inflation
 
 Strong simulator performance is presented as proven consulting expertise.
 
 ---
 
-# 23\. Natural-language acceptance tests
+# 24\. Natural-language acceptance tests
 
 These tests are normative examples for future product and technical validation.
 
@@ -1833,7 +1848,7 @@ These tests are normative examples for future product and technical validation.
 
 ---
 
-# 24\. Implementation-derivation matrix
+# 25\. Implementation-derivation matrix
 
 This section translates product requirements into future system capabilities without prescribing technical architecture.
 
@@ -1859,11 +1874,11 @@ No row in this table requires a particular agent count, model, database, runtime
 
 ---
 
-# 25\. Canonical example A: Strategic micro-flight
+# 26\. Canonical example A: Strategic micro-flight
 
 This example is included to make the behavioral specification concrete.
 
-## 25.1 Scene
+## 26.1 Scene
 
 **Status:** Fully simulated  
 **Format:** Strategic micro-flight  
@@ -1875,11 +1890,11 @@ The founder says:
 
 > "These are not random distractions. Customers are asking for them, capable people want to lead them, and we may regret waiting. Why should we artificially limit ourselves?"
 
-## 25.2 Independent attempt
+## 26.2 Independent attempt
 
 The pilot notices the different opportunity domains, infers a focus question, retrieves the Hedgehog Concept, and asks broadly how the opportunities connect to what the company is trying to achieve.
 
-## 25.3 Evaluator diagnosis
+## 26.3 Evaluator diagnosis
 
 Strengths:
 
@@ -1893,17 +1908,17 @@ Gaps:
 - They move to Hedgehog before distinguishing distractions, experiments, or reinforcing parts of one system.  
 - The advisory question remains broad.
 
-## 25.4 Pressure branch
+## 26.4 Pressure branch
 
 The founder says the opportunities may redefine the company around a broader customer problem and can be tested rather than fully committed to.
 
 The pilot shifts from Hedgehog toward Fire Bullets, Then Cannonballs. This is evidence of adaptive recognition.
 
-## 25.5 Scaffold
+## 26.5 Scaffold
 
 The simulator asks for one natural question, with no Collins terminology, that helps define low-risk evidence-producing tests.
 
-## 25.6 Arrival
+## 26.6 Arrival
 
 The pilot asks:
 
@@ -1913,13 +1928,13 @@ A refined but equivalent phrasing is:
 
 > "What is the smallest, lowest-risk test we could run for each opportunity that would deliver real customer value and give us evidence about whether to invest further?"
 
-## 25.7 Arrival assessment
+## 26.7 Arrival assessment
 
-**Classification:** Arrival with light-to-moderate scaffolding.
+**Classification:** Arrival with light-to-moderate scaffolding — a reading of the route, not a measurement.
 
 The pilot independently identified relevant strategic concepts and changed lenses after new information. They needed constraints to reduce several thoughts to one natural experiment-oriented question.
 
-## 25.8 Product lessons
+## 26.8 Product lessons
 
 - Turn count is the wrong completion metric.  
 - The concept target may evolve during the flight.  
@@ -1928,9 +1943,9 @@ The pilot independently identified relevant strategic concepts and changed lense
 
 ---
 
-# 26\. Canonical example B: Conversational simulation
+# 27\. Canonical example B: Conversational simulation
 
-## 26.1 Scene
+## 27.1 Scene
 
 **Status:** Fully simulated  
 **Format:** Conversational simulation  
@@ -1938,7 +1953,7 @@ The pilot independently identified relevant strategic concepts and changed lense
 
 A founder of a fast-growing medical-services company values initiative, speed, and personal responsibility. She says managers ask for clearer decision processes, but she worries that process means bureaucracy. Managers escalate cross-functional or customer-sensitive decisions, while she believes they should show more ownership.
 
-## 26.2 Interaction trajectory
+## 27.2 Interaction trajectory
 
 ### Move 1: Grounding plus broad investigation
 
@@ -2000,9 +2015,9 @@ A tighter equivalent is:
 
 > "So the question may not be whether you remain accountable or they exercise judgment. How do we design for both?"
 
-## 26.3 Arrival assessment
+## 27.3 Arrival assessment
 
-**Classification:** Arrival with moderate scaffolding.
+**Classification:** Arrival with moderate scaffolding — a reading of the route, not a measurement.
 
 The pilot demonstrates:
 
@@ -2012,7 +2027,7 @@ The pilot demonstrates:
 - ability to preserve two legitimate truths;  
 - natural embodiment of Genius of the AND and Culture of Discipline without naming them.
 
-## 26.4 Product lessons
+## 27.4 Product lessons
 
 - Reflection is useful only when it adds accuracy or structure.  
 - Sequencing is a distinct part of advisory craft.  
@@ -2021,17 +2036,17 @@ The pilot demonstrates:
 
 ---
 
-# 27\. Anti-example: Bypass interaction
+# 28\. Anti-example: Bypass interaction
 
-## 27.1 Scene
+## 28.1 Scene
 
 The same three-opportunity healthcare-company scene is presented.
 
-## 27.2 Bad simulator response
+## 28.2 Bad simulator response
 
 > "This is a Hedgehog Concept and Fire Bullets, Then Cannonballs problem. The founder should define the company's three circles, run small experiments for each opportunity, measure customer demand, and then invest heavily in the winner. Here are five questions to ask."
 
-## 27.3 Why this violates the product
+## 28.3 Why this violates the product
 
 - No independent attempt.  
 - The simulator performs recognition, discrimination, translation, and recommendation.  
@@ -2043,11 +2058,11 @@ The fact that the advice may sound reasonable does not make it a valid flight.
 
 ---
 
-# 28\. Stress test and validation
+# 29\. Stress test and validation
 
 This section tests v0.1 against the risks, corrections, and discoveries produced during product exploration.
 
-## 28.1 Stress-test method
+## 29.1 Stress-test method
 
 The definition was checked against:
 
@@ -2061,33 +2076,33 @@ The definition was checked against:
 - adaptation and evidence requirements;  
 - likely product corruption modes.
 
-## 28.2 Validation matrix
+## 29.2 Validation matrix
 
 | Discovery or requirement | Covered? | Location | Validation result |
 | :---- | ----: | :---- | :---- |
-| Build application, judgment, and integration together | Yes | Sections 1, 8, 9 | Explicit capability model and maturity structure |
+| Build application, judgment, and integration together | Yes | Sections 1, 9, 10 | Explicit capability model and maturity structure |
 | Deliver productive, relevant, bounded friction | Yes | Sections 1 and 5 | Core invariant retained |
-| Medison data is high-level and not a factual behavior stream | Yes | Sections 3 and 7 | Medison-shaped simulation boundary explicit |
-| Atlas is a pointer to rich AnyType nodes | Yes | Sections 2, 7, 24 | Technical derivation requires resolving rich node content |
-| Flight simulator should generalize beyond Medison | Yes | Sections 7, 16, 18 | Transfer contexts and anti-overfitting invariant included |
-| Coach and sparring partner are behaviorally distinct | Yes | Section 15 | Separate contracts; no requirement for separate agents |
-| Evaluator has bounded authority | Yes | Section 14 | Three authority levels and contestability defined |
-| Progress tracks capability, not terms or streaks | Yes | Sections 8, 9, 17, 21 | Qualitative maturity and longitudinal evidence |
-| Interaction is conversational, not only self-reflection | Yes | Sections 10 and 11 | Two interactive flight formats defined |
-| Independent cognition first | Yes | Sections 5, 11, 23 | Invariant and acceptance test |
-| Scaffolding continues until demonstrated arrival | Yes | Sections 11-13 | Turn-count correction incorporated |
-| Productive stopping prevents heavy sessions | Yes | Sections 4, 11, 23 | Defined as valid outcome |
-| Detailed debrief can coexist with short active burden | Yes | Sections 5 and 20 | Explicit asymmetry decision |
-| Reflecting back is useful but not mandatory | Yes | Sections 4 and 8 | Conversational grounding defined without ritualization |
-| Sequencing is a developmental edge | Yes | Section 8 and canonical example B | Advisory craft includes sequencing |
-| Session analyzer is separate from evaluator | Yes | Section 15 | Distinct user-facing and longitudinal responsibilities |
-| Pilot model must avoid hidden psychology | Yes | Sections 15 and 17 | Prohibited inference and evidence provenance |
-| Adaptation must not optimize for comfort | Yes | Sections 5, 18, 19 | Preferences and standards separated |
-| Real-world debrief should be deferred | Yes | Sections 3, 6, 10 | Explicitly deferred from v0.1 |
-| Simulated capability must not inflate confidence | Yes | Sections 1, 5, 21, 22 | Field-validation invariant and failure state |
-| Product must support future tech thinking from this file alone | Yes | Sections 15, 17, 23, 24 | Behavioral contracts, evidence model, tests, derivation matrix |
+| Medison data is high-level and not a factual behavior stream | Yes | Sections 3 and 8 | Medison-shaped simulation boundary explicit |
+| Atlas is a pointer to rich AnyType nodes | Yes | Sections 2, 8, 25 | Technical derivation requires resolving rich node content |
+| Flight simulator should generalize beyond Medison | Yes | Sections 8, 17, 19 | Transfer contexts and anti-overfitting invariant included |
+| Coach and sparring partner are behaviorally distinct | Yes | Section 16 | Separate contracts; no requirement for separate agents |
+| Evaluator has bounded authority | Yes | Section 15 | Three authority levels and contestability defined |
+| Progress tracks capability, not terms or streaks | Yes | Sections 9, 10, 18, 22 | Qualitative maturity and longitudinal evidence |
+| Interaction is conversational, not only self-reflection | Yes | Sections 11 and 12 | Two interactive flight formats defined |
+| Independent cognition first | Yes | Sections 5, 12, 24 | Invariant and acceptance test |
+| Scaffolding continues until demonstrated arrival | Yes | Sections 12-14 | Turn-count correction incorporated |
+| Productive stopping prevents heavy sessions | Yes | Sections 4, 12, 24 | Defined as valid outcome |
+| Detailed debrief can coexist with short active burden | Yes | Sections 5 and 21 | Explicit asymmetry decision |
+| Reflecting back is useful but not mandatory | Yes | Sections 4 and 9 | Conversational grounding defined without ritualization |
+| Sequencing is a developmental edge | Yes | Section 9 and canonical example B | Advisory craft includes sequencing |
+| Session analyzer is separate from evaluator | Yes | Section 16 | Distinct user-facing and longitudinal responsibilities |
+| Pilot model must avoid hidden psychology | Yes | Sections 16 and 18 | Prohibited inference and evidence provenance |
+| Adaptation must not optimize for comfort | Yes | Sections 5, 19, 20 | Preferences and standards separated |
+| Real-world debrief should be deferred | Yes | Sections 3, 7, 11 | Explicitly deferred from v0.1 |
+| Simulated capability must not inflate confidence | Yes | Sections 1, 5, 22, 23 | Field-validation invariant and failure state |
+| Product must support future tech thinking from this file alone | Yes | Sections 16, 18, 24, 25 | Behavioral contracts, evidence model, tests, derivation matrix |
 
-## 28.3 Adversarial product scenarios
+## 29.3 Adversarial product scenarios
 
 ### Test A: the pilot gives an excellent answer immediately
 
@@ -2169,7 +2184,7 @@ The definition was checked against:
 
 **Status:** Covered by the Flight Controller contract, but future implementation should make the active target inspectable.
 
-## 28.4 Identified tensions that remain healthy
+## 29.4 Identified tensions that remain healthy
 
 ### Personalization AND independence
 
@@ -2193,7 +2208,7 @@ The system must help the pilot arrive while preserving what they could and could
 
 These tensions should not be "solved" by choosing one side. They are ongoing governance requirements.
 
-## 28.5 Gaps found during stress testing
+## 29.5 Gaps found during stress testing
 
 The stress test identified five areas intentionally left unresolved:
 
@@ -2205,7 +2220,7 @@ The stress test identified five areas intentionally left unresolved:
 
 These are valid open questions for product experiments and later technical design. They do not block v0.1.
 
-## 28.6 Validation conclusion
+## 29.6 Validation conclusion
 
 **Validation result:** Product Definition v0.1 is internally coherent and captures the major decisions, invariants, corrections, and learned behaviors from the product exploration and two mock flights.
 
@@ -2226,7 +2241,7 @@ It is not a final product specification. v0.1 still requires use-based validatio
 
 ---
 
-# 29\. Open questions and hypotheses register
+# 30\. Open questions and hypotheses register
 
 | ID | Type | Question or hypothesis | Current position | Validation path |
 | :---- | :---- | :---- | :---- | :---- |
@@ -2245,7 +2260,7 @@ It is not a final product specification. v0.1 still requires use-based validatio
 
 ---
 
-# 30\. Definition of done for Product Definition v0.1
+# 31\. Definition of done for Product Definition v0.1
 
 This document is ready to guide technical discovery when a new technical discussion can load only this file and correctly answer:
 

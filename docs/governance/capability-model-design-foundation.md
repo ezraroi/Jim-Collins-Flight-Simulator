@@ -268,7 +268,7 @@ A dispositional construct would need to earn inclusion through trainability, obs
 
 Independence, assistance level, variation distance, and transfer qualify the evidential value of performance. They should not automatically become peer capabilities.
 
-This remains a hypothesis to test against Product Definition §8, especially its treatment of Transfer and Adaptive Response.
+This remains a hypothesis to test against Product Definition §9, especially its treatment of Transfer and Adaptive Response.
 
 ---
 
@@ -301,7 +301,7 @@ Before a provisional capability can be promoted into a governed primary capabili
 - the episode may come from Moshiko's experience, another legitimate source, or later field material;  
 - identity, sector, and confidential details should be removed when they are not required for the distinction.
 
-A capability probe may begin before this grounding is complete, but it remains **exploratory** and cannot supersede Product Definition §8 or govern production flights.
+A capability probe may begin before this grounding is complete, but it remains **exploratory** and cannot supersede Product Definition §9 or govern production flights.
 
 This interprets Constitution §6.2 without turning private pilot data into a runtime dependency.
 
@@ -479,7 +479,7 @@ Prepare three or four short generated decision-point sets. Each set should conta
 The material must not name:
 
 - a capability;  
-- Product Definition §8's seven capabilities;  
+- Product Definition §9's seven capabilities;  
 - the provisional admission criteria;  
 - the intended distinction behind the set.
 
@@ -516,12 +516,12 @@ This creates parsimony pressure without prematurely turning the admission criter
 
 Only after Stage A should the design team:
 
-1. compare elicited distinctions with Product Definition §8 and Collins source structure;  
+1. compare elicited distinctions with Product Definition §9 and Collins source structure;  
 2. apply the provisional admission criteria;  
 3. identify disagreements and missing anchors;  
 4. select one capability for the full probe.
 
-The selected capability may be one already proposed in Product Definition §8, a revised construct, or a newly named candidate. Stage A does not automatically override current governance.
+The selected capability may be one already proposed in Product Definition §9, a revised construct, or a newly named candidate. Stage A does not automatically override current governance.
 
 ## 13.4 Stage C — end-to-end capability probe
 
@@ -550,7 +550,7 @@ What remains person-specific is deliberate: PD §3.1–§3.3 holds facts about t
 
 ## 14.2 Current seven capabilities
 
-Product Definition §8's seven primary capabilities remain operative until formally superseded.
+Product Definition §9's seven primary capabilities remain operative until formally superseded.
 
 Combining, removing, reclassifying, or replacing one requires:
 
@@ -602,7 +602,7 @@ This is intended as a compatible operational interpretation of Constitution §6.
 ## 15.3 Open questions
 
 - What is the correct first set of primary capabilities?  
-- Which of Product Definition §8's seven survive, change level, combine, or split?  
+- Which of Product Definition §9's seven survive, change level, combine, or split?  
 - How should conceptual Collins fluency and practical strategic judgment divide or compose?  
 - What repeated evidence pattern strengthens a hypothesis for each capability?  
 - Which assistance kinds preserve which types of evidence?  
@@ -673,7 +673,7 @@ Capability Model Design Foundation v0.2 is complete when it:
 - separates person-independence from unproven role-genericity;  
 - provides a minimum probe definition rather than a maximal template;  
 - restores ontology-blind elicitation before probe selection;  
-- preserves the authority of Product Definition §8 until formal amendment;  
+- preserves the authority of Product Definition §9 until formal amendment;  
 - identifies one concrete next experiment rather than another abstraction phase.
 
 This document authorizes the first capability probe. It does not authorize a complete capability catalogue.  
