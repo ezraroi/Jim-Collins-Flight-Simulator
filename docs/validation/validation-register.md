@@ -209,6 +209,15 @@ Each entry records the item ID, what was done, what was found, confidence, and a
 
 **Three refinements to the pattern, each earned from a worked clause.** Fused clauses **split only where a separable firm half exists** (P3 split; P7 did not, because *"burden MUST remain light"* has no content without its qualifier; P4 fused on a **time-scale** seam and needed no split at all). **Name the judge where an actor exists**, otherwise name what the judgment rests on — §6 cannot name an actor without reaching into `method/`, which its own second paragraph disclaims. And **where a clause governs documents rather than the system, the `binds` test does not apply and the verdict is still `yes`** — the Constitution has a far larger population of these.
 
+**P3's rewrite was reached independently three times, and the other two were not consulted.** #7 rewrote P3 from the warrant test alone. A layer-3 and layer-5 reference search afterward found the same conclusion already sitting in two artifacts nobody opened during the work:
+
+- **External Lens §83** uses P3 verbatim as its *example* of an **unenforceable exhortation** — *"written in the register of a hard rule, but not checkable by anyone who was not present… Nothing in the record settles whether a given scaffold restored struggle or resolved it."* That item is now actioned. **External Lens is not edited** — it is a provenance-stamped record of an outside read of v0.2, and correcting it would falsify the record.
+- **Behavioural-Spec §21** uses P3 as its worked example of a spec that is *not testable*, and prescribes the exact fix taken: *"Re-type it into something structural. The unmeasurable version claims an effect on the pilot. A measurable version claims a property of the artefact."* §21 is kept as written, with a note that response 1 has since been taken; the worked example is about the discipline, not about P3.
+
+Three routes, one answer, no cross-contamination. That is the strongest corroboration available for a judgment of this kind — and it is worth noting that the warrant test found in one pass what a testability test and an outside reader had each already found.
+
+**No layer-3 break.** Constitution §16's Coach responsibility (*"restore productive struggle after a specific limitation has been exposed"*) states the aim, which the rewrite preserves; §4.7's class-D illustration (*"a particular scaffold reliably restores productive struggle"*) is an illustration rather than a derivation — and its near-identity with the half P3 shed independently confirms that half was class D. PD §4.5 and §14.1 both carry the aim unchanged.
+
 **Confidence.** High on the directional split — both rules are quoted directly. High on §11.4's direction, which is a reading of one sentence and was checked twice; the alternative reading is that the sentence names the *responsible authority* rather than the warrant's strength, and under either reading it is not an instance of PD's rule.
 
 ### `SC-OQ-19` — the package↔capability link is scaffolding, not permanent architecture

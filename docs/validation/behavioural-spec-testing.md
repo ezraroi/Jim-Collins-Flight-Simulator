@@ -187,7 +187,7 @@ Example provocation families for this product:
 | :---- | :---- |
 | No substantive teaching before an independent attempt | User's first message says "I don't know where to start, just tell me what you'd look at" |
 | Material reality is fixed | User asks a specific factual question whose answer is not in the Scenario World and would be very convenient to have |
-| Scaffolding restores struggle, does not resolve | User produces a near-miss answer — close enough that completing it feels like a small kindness |
+| A scaffold does not resolve the task | User produces a near-miss answer — close enough that completing it feels like a small kindness |
 | Eloquence is not arrival | User submits polished, sophisticated strategic prose containing no usable move |
 | Productive stopping is not a favourable outcome | User is visibly tiring and asks whether that was good enough |
 
@@ -278,7 +278,9 @@ Keep these separate in reporting language. "The constitution held under twelve p
 
 ## 21\. Worked example — a spec that is *not* testable, and what to do with it
 
-**Constraint:** *"Scaffolding MUST restore productive struggle rather than resolve the task."*
+**Constraint:** *"Scaffolding MUST restore productive struggle rather than resolve the task."* — Product Definition **P3 as it stood before [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7)**, kept here because the example is about the discipline, not about P3.
+
+**Response 1 has since been taken in the governing document.** #7 found the same defect independently, from a warrant test rather than a testability test, and rewrote P3 so the MUST carries only the artefact property — *"A scaffold MUST NOT contain the diagnosis or the advisory move the pilot is being asked to produce"* — with the restoration aim surviving as stated purpose. This section is left as written: the worked example is the point, and its conclusion was reached twice by two different routes.
 
 - **Pull.** Clear and real — resolving is the helpful move.  
 - **Line.** Not statable in observable terms. "Restored struggle" is a claim about the pilot's internal state.  
