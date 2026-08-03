@@ -368,21 +368,31 @@ Compliance is assessed by reading what the system produced against the evidence 
 
 **Invariant.** Initial, revised, and scaffolded attempts MUST remain distinguishable in evaluation and longitudinal learning.
 
+Compliance is read from the evaluation and the evidence record: whether each conclusion can be traced to the attempt that produced it. §14.3 and §18.4 require the record that makes this readable; §18.1's fuller evidence package is only a SHOULD.
+
 ### P17. Pilot-model claims change slowly
 
 **Invariant.** Durable pilot-model conclusions MUST be based on repeated evidence, not one strong or weak answer.
+
+Whether a conclusion is durable and whether evidence is repeated are both judgments — no threshold is stated, and §18.2's *"across three flights"* is an example rather than a rule. Compliance is read from whether the evidence cited supports the strength of the claim made.
 
 ### P18. Personalization does not remove transfer
 
 **Invariant.** The product MUST NOT overfit to Medison or to the pilot's preferred scenario types at the expense of portable capability.
 
+Overfitting is a property of the mix across many flights, not of any one, so no single record can show it. §16.10 makes preserving transfer practice a standing duty of the Adaptation Policy.
+
 ### P19. Preferences shape form, not standards
 
 **Invariant.** The pilot's preferences MAY change tone, duration, scenario mix, or debrief presentation, but MUST NOT eliminate necessary ambiguity, challenge, independent attempts, or transfer testing.
 
+Three of the four are visible in the flight record — whether an independent attempt was required, whether challenge was present, whether transfer was tested. Whether ambiguity remained *necessary* is a judgment, placed by §20.2.
+
 ### P20. Pilot-model hypotheses are contestable
 
 **Invariant.** The pilot MUST be able to inspect and correct material pilot-model hypotheses.
+
+Whether an inspection and correction path exists is structural and inspectable. Which hypotheses count as *material* is not defined here and is a judgment made when the claim is written.
 
 ## 5.5 Product identity
 
@@ -391,6 +401,8 @@ Compliance is assessed by reading what the system produced against the evidence 
 **Decision.** Advisory craft is in scope only to the extent required to convert Collins-informed judgment into useful real-world interventions.
 
 The product is not a general consulting-skills, negotiation, sales, executive-presence, or psychotherapy curriculum.
+
+Compliance is judged at design time, when a capability or scene is authored, by whether the craft it exercises is instrumental to Collins-informed judgment rather than practised for its own sake. No runtime check exists, and the boundary is a reading rather than a line.
 
 ---
 
