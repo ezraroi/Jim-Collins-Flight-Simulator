@@ -350,6 +350,8 @@ Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advance
 
 **Invariant.** Every claim the system makes MUST be expressed in language calibrated to how that claim could be known. A judgment, an estimate, or an unvalidated reading MUST NOT be presented in language that reads as established fact.
 
+Compliance is assessed by reading what the system produced against the evidence behind it, and remains contestable. It is not a guarantee any component can make about itself.
+
 ## 5.4 Development and adaptation
 
 ### P16. Independent and scaffolded evidence are distinct
@@ -384,9 +386,11 @@ The product is not a general consulting-skills, negotiation, sales, executive-pr
 
 # 6\. Warrant in the governing documents
 
-**Invariant.** A governing document MUST make the warrant of each rule it states knowable from that document alone — how the rule could be known to be met, and who judges that. A rule MUST NOT read as better warranted than it is.
+**Invariant.** A governing document MUST make the warrant of each rule it states knowable from that document alone. A rule MUST NOT read as better warranted than it is.
 
-This binds this document and every document derived from it. Each document chooses its own means.
+This binds this document and every document that governs the product beneath it. It does not reach documents about how the work is done. Each chooses its own means.
+
+Compliance is judged by reading: whether a reader of the document alone can tell how each rule is known. **No mechanical check exists**, so coverage rests on review rather than on inspection — this section's weakest point, stated rather than left silent.
 
 ---
 

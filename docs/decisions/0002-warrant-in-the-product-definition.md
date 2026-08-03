@@ -38,6 +38,10 @@ The Product Definition gains **two non-overlapping clauses**, and one word.
 
 **The document is swept into compliance in the same pass.** §13.3 (formerly §12.3) now states who judges an arrival classification, from what, and what remains open. Both canonical examples state that a classification is a reading of the route rather than a measurement.
 
+**Both new clauses state their own warrant.** A clause creating the obligation and then sitting silent is #9's failure mode exactly, so P15 and §6 were treated in the same pass as the rest. §6 also **drops the enumeration of fields** an earlier draft carried (*how known, who judges*): naming fields is a form-prescription, and PD states outcomes. `warrant` carries them. The Constitution's mechanism keeps all three fields as its own choice.
+
+**§6's reach is the product, not the work.** It binds the documents that govern the product beneath PD; it does not reach `method/`, which governs how Roi and a collaborator work. Stated because `governing document` is used in §6 and defined nowhere — the term's edges are [#11](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/11)'s, and until they are drawn §6 says in its own words what it does and does not reach. Consequence: **CMDF is now bound by a PD Invariant it does not satisfy**, which changes [#8](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/8)'s scope.
+
 **That prose is provisional.** [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9) decided the in-situ pattern emerges from the first disposition cluster. Sweeping now made this ticket, not that one, the first place the pattern is written. It is surfaced for review before #7 proceeds, and #9's revision rule applies: a revision to the pattern sweeps back over every treatment already written.
 
 **No acceptance test was added.** §24's tests are product-behaviour tests, so §6 would not fit among them, and P15 is already demonstrated in three places. If #7 finds P15 hard to apply, a test can be earned then.
