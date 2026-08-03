@@ -63,6 +63,8 @@ Normative terms have precise meanings:
 
 Examples clarify the specification but are not the only valid product behavior.
 
+Section, principle, and test numbers are stable identifiers. Gaps in a sequence are deliberate — a removed item's number is not reused, so a citation always resolves to the same rule.
+
 ---
 
 # 1\. Executive definition
@@ -107,6 +109,8 @@ The number of interaction turns is not fixed. The loop is governed by demonstrat
 **Invariant.** The simulator develops and evaluates **simulated advisory readiness**. Only real advisory work can validate field performance.
 
 The product MUST NOT describe strong simulator performance as proven consulting competence.
+
+Compliance with that prohibition is read from what the product says about itself — debrief language, arrival statements, any summary of progress — against the distinction sentence 1 draws. The reading is available to anyone who sees the output, and no clause here places it with a particular reader.
 
 ---
 
@@ -280,7 +284,7 @@ Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advance
 
 **Invariant.** The system MUST require the pilot to perform the substantive interpretation and advisory move themselves.
 
-Whether the pilot performed the work is read from the flight record. The clear violation — the system supplying the interpretation or the move — is detectable as answer leakage (§16.11); the marginal one, where scaffolding left too little of the work to be the pilot's own, is a contestable judgment and shares P3's open question.
+Whether the pilot performed the work is read from the flight record. The clear violation — the system supplying the interpretation or the move — is visible there; §16.11's answer-leakage check reaches it only before the independent attempt, so leakage inside a scaffold or a coaching turn is caught by reading rather than by that check. The marginal violation, where scaffolding left too little of the work to be the pilot's own, is a contestable judgment and shares P3's open question.
 
 ### P2. Independent cognition first
 
@@ -292,11 +296,11 @@ The ordering is visible in the flight record: whether substantive teaching prece
 
 **Invariant.** A scaffold MUST NOT contain the diagnosis or the advisory move the pilot is being asked to produce.
 
-Its purpose is to restore productive struggle. Whether a given scaffold did so is judged after the fact from the pilot's next attempt, and whether a flight record reliably distinguishes restored struggle from a resolved task is unestablished.
+The prohibition above is checkable on the scaffold itself, before it is delivered. Its purpose — restoring productive struggle — is not: whether a given scaffold did so is judged after the fact from the pilot's next attempt, and whether a flight record reliably distinguishes restored struggle from a resolved task is unestablished.
 
 ### P4. Coaching returns to performance
 
-**Invariant.** A coaching explanation MUST normally be followed by another attempt. Teaching MUST NOT become the default final activity.
+**Invariant.** A coaching explanation MUST be followed by another attempt, unless the flight is ending in arrival or productive stopping. Teaching MUST NOT become the default final activity.
 
 Two claims on different time scales. That an attempt followed a given coaching explanation is visible in a single flight record; that teaching has not become the *default* final activity is a pattern claim, readable only across repeated flights.
 
@@ -312,7 +316,7 @@ Compliance is read by checking an arrival decision against the response it rests
 
 **Invariant.** The default active participation burden MUST remain light enough that the pilot is likely to begin and complete the flight.
 
-This binds the design of the default flight. Whether it has been met is judged by the pilot, from whether they in fact begin and complete flights over repeated use; the burden ranges this document proposes are unvalidated hypotheses (§11.1, §11.2, §21.2).
+This binds the design of the default flight, yet nothing about a proposed design can be tested against it in advance. The evidence is whether the pilot in fact begins and completes flights over repeated use; whether the burden that produced it is sustainable is the pilot's judgment (§20.2). The burden ranges this document proposes are unvalidated hypotheses (§11.1, §11.2, §21.2).
 
 ### P9. No guilt mechanics
 
@@ -364,13 +368,13 @@ Compliance is assessed by reading what the system produced against the evidence 
 
 **Invariant.** Initial, revised, and scaffolded attempts MUST remain distinguishable in evaluation and longitudinal learning.
 
-Compliance is read from the evaluation and the evidence record: whether each conclusion can be traced to the attempt that produced it. §14.3 and §18.4 require the record that makes this readable; §18.1's fuller evidence package is only a SHOULD.
+Compliance is read from the evaluation and the evidence record: whether each conclusion can be traced to the attempt that produced it. The record this depends on is required at MUST strength — §14.3's traceable scaffolding and §18.4's preservation rule — though §18.1's fuller evidence package is only a SHOULD.
 
 ### P17. Pilot-model claims change slowly
 
 **Invariant.** Durable pilot-model conclusions MUST be based on repeated evidence, not one strong or weak answer.
 
-Whether a conclusion is durable and whether evidence is repeated are both judgments — no threshold is stated, and §18.2's *"across three flights"* is an example rather than a rule. Compliance is read from whether the evidence cited supports the strength of the claim made.
+Whether a conclusion is durable and whether evidence is repeated are both judgments — no threshold is stated, and §18.2's *"across three flights"* is an example rather than a rule. Compliance is read from the evidence a conclusion cites: whether it spans more than one flight.
 
 ### P18. Personalization does not remove transfer
 
@@ -396,13 +400,13 @@ Whether an inspection and correction path exists is structural and inspectable. 
 
 **Decision.** Advisory craft is in scope only to the extent required to convert Collins-informed judgment into useful real-world interventions.
 
-The product is not a general consulting-skills, negotiation, sales, executive-presence, or psychotherapy curriculum.
-
 Compliance is judged at design time, when a capability or scene is authored, by whether the craft it exercises is instrumental to Collins-informed judgment rather than practised for its own sake. No runtime check exists, and the boundary is a reading rather than a line.
 
 ---
 
 # 6\. Warrant in the governing documents
+
+A rule's **warrant** is how anyone could know whether it has been met.
 
 **Invariant.** A governing document MUST make the warrant of each rule it states knowable from that document alone. A rule MUST NOT read as better warranted than it is.
 
@@ -452,7 +456,8 @@ The product MUST NOT be designed primarily to:
 - create a single numerical fluency score;  
 - optimize engagement at the expense of development;  
 - become a generic journaling assistant;  
-- become a general-purpose business chatbot.
+- become a general-purpose business chatbot;  
+- become a general consulting-skills, negotiation, sales, executive-presence, or psychotherapy curriculum.
 
 ---
 
