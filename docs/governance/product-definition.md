@@ -284,9 +284,13 @@ Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advance
 
 **Invariant.** The system MUST require the pilot to perform the substantive interpretation and advisory move themselves.
 
+Whether the pilot performed the work is read from the flight record. The clear violation — the system supplying the interpretation or the move — is detectable as answer leakage (§16.11); the marginal one, where scaffolding left too little of the work to be the pilot's own, is a contestable judgment and shares P3's open question.
+
 ### P2. Independent cognition first
 
 **Invariant.** The system MUST obtain a genuine independent attempt before providing substantive teaching, unless the scene lacks enough information for any meaningful attempt.
+
+The ordering is visible in the flight record: whether substantive teaching preceded the first attempt. Whether that attempt was genuine rather than nominal is a judgment made from the response itself.
 
 ### P3. Scaffolding does not resolve the task
 
@@ -298,9 +302,13 @@ Its purpose is to restore productive struggle. Whether a given scaffold did so i
 
 **Invariant.** A coaching explanation MUST normally be followed by another attempt. Teaching MUST NOT become the default final activity.
 
+Two claims on different time scales. That an attempt followed a given coaching explanation is visible in a single flight record; that teaching has not become the *default* final activity is a pattern claim, readable only across repeated flights.
+
 ### P5. Eloquence is not competence
 
 **Invariant.** The system MUST NOT reward polished strategic language as arrival when the pilot has not produced a usable advisory move or defensible reasoning.
+
+Compliance is read by checking an arrival decision against the response it rests on: whether a usable move or defensible reasoning is present. Both are contestable judgments, not bright lines.
 
 ## 5.2 Interaction and burden
 
