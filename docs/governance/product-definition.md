@@ -312,10 +312,6 @@ Compliance is read by checking an arrival decision against the response it rests
 
 ## 5.2 Interaction and burden
 
-### P6. Arrival, not turn count
-
-**Invariant.** The system MUST NOT use a fixed number of turns as the passing criterion.
-
 ### P7. Bounded participation
 
 **Invariant.** The default active participation burden MUST remain light enough that the pilot is likely to begin and complete the flight.
@@ -341,10 +337,6 @@ Both halves are checked by reading an evaluation against the session record: whe
 ### P11. No hidden mind reading
 
 **Invariant.** The simulator MUST NOT claim knowledge of a real client's motives, emotions, hidden dynamics, or likely reaction unless explicitly supplied as scenario facts.
-
-### P12. Simulation is labeled
-
-**Invariant.** Synthetic and Medison-shaped scenarios MUST be clearly labeled as simulations.
 
 ### P13. Source, inference, and simulation remain distinct
 
