@@ -18,7 +18,8 @@ This file names documents by role and never by path, and never states when to lo
 
 Naming is a first-order decision, evaluated by *"does this term encourage the behavior we want?"*
 
-- **Use the documents' terms exactly** — Flight, Flight Package, Scenario World, Practice Family, Practice Brief, arrival, productive stopping, scaffold, Assistance Profile. If the concept you need isn't in the governing documents, either you're inventing language the project doesn't use, or there's a real gap — say so; don't quietly coin.
+- **Use the documents' terms exactly** — Pilot, Flight, Flight Package, Scenario World, Practice Family, Practice Brief, arrival, productive stopping, scaffold, Assistance Profile. If the concept you need isn't in the governing documents, either you're inventing language the project doesn't use, or there's a real gap — say so; don't quietly coin.
+- **The person who flies is the `pilot`** (PD §4.1) — a seat, never a name. `learner` is retired; Roi is the *first pilot* (PD §3.1) and the Architect-Director, and those are different roles. Distinguish a **pilot hypothesis** (a claim the pilot makes about the scene, PD §7.4) from a **pilot-model hypothesis** (the system's claim about the pilot, PD §4.12) — one word once meant both.
 - **When coining or renaming, mine the material's own words first.**
 - **Never leave two names for one concept alive.** When a term changes, sweep it everywhere in one coordinated pass.
 - **A name may be deferred.** One member is not a kind; wait for the second.
@@ -41,7 +42,7 @@ Practice Selection Policy → Practice Brief → Package Designer → Flight Pac
   → schema validation → Package Quality Gate → manual approval (current policy, Const §15.2)
   → Context Assembler → Run Harness ↔ Runtime
   → Flight Run → Evaluator ∥ Session Analyzer → Feedback Record → Evidence Portfolio
-  → Learner Model → Learner Adaptation Overlay → back into selection
+  → Pilot Model → Pilot Adaptation Overlay → back into selection
 ```
 
 Domain objects are enumerated in Constitution §6 (stable, manually governed) and §8 (generated/runtime). Acceptance tests: Constitution §20 (AT-01..31), PD §23 (AT-01..16). Open questions: Constitution §21, PD §29. Anti-product states: PD §22.
@@ -50,12 +51,12 @@ Domain objects are enumerated in Constitution §6 (stable, manually governed) an
 
 - **Meaning is declarative, mechanics are code, judgment is LLM** (Const §5.3). Capability meaning, evaluation standards, and role contracts live in versioned artifacts — never buried in code or prompts. But this is not configuration-only programming: no giant YAML rule system, no policy DSL.
 - **Selective blindness is architecture, never instruction** (Const §6.9, §11.4, AT-25). A deterministic Context Assembler enforces each Role Input Contract. Never implement blindness as "you have received X, ignore it."
-- **Moshiko's channel is authored artifacts only** ([#6](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/6)). He is a product co-lead **and** a Stage A blind reader who never operates the system and never works in this repo — his whole interface is questions, feedback forms, and composed tasks. CMDF §13.1 forbids **Stage A elicitation material** from naming a capability, PD §8's seven, the admission criteria, or the intended distinction; #6 extends that outward to **every channel** — nothing reaching him on any channel may carry those, sealed scenario intent, or design rationale. The clause governs the material; the outward scope is a decision, not a citation. He flies as a learner (Const §14, §16.8), and **Roi composes his flight feedback** rather than the system emitting it — an Evaluation Report inherits from the Capability Definition (§7.1) and would name the forbidden list. His authority is **content, never structure or governance** (Const §6.2): route *"is this sound?"* to him, never *"is this allowed?"*. Unlike §6.9's, this blindness is procedural and unenforceable (`CM-D-01`) — cheap to protect, unrecoverable once lost.
-- **Hypothesis-blind package generation** (Const §8.1). The Practice Brief carries structural test conditions, never the predicted learner failure.
+- **Moshiko's channel is authored artifacts only** ([#6](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/6)). He is a product co-lead **and** a Stage A blind reader who never operates the system and never works in this repo — his whole interface is questions, feedback forms, and composed tasks. CMDF §13.1 forbids **Stage A elicitation material** from naming a capability, PD §8's seven, the admission criteria, or the intended distinction; #6 extends that outward to **every channel** — nothing reaching him on any channel may carry those, sealed scenario intent, or design rationale. The clause governs the material; the outward scope is a decision, not a citation. He flies as a pilot (Const §14, §16.8), and **Roi composes his flight feedback** rather than the system emitting it — an Evaluation Report inherits from the Capability Definition (§7.1) and would name the forbidden list. His authority is **content, never structure or governance** (Const §6.2): route *"is this sound?"* to him, never *"is this allowed?"*. Unlike §6.9's, this blindness is procedural and unenforceable (`CM-D-01`) — cheap to protect, unrecoverable once lost.
+- **Hypothesis-blind package generation** (Const §8.1). The Practice Brief carries structural test conditions, never the predicted pilot failure.
 - **Only the package is coupled to the capability** (Const §6.2, §6.3). Flights are **aimed** — aim with **PD §8 as-is**, and never manufacture a CMDF §11.1 definition to make a flight legal. Everything downstream — stopping authority, Runtime, Session Analyzer — is loose *by design, not by omission*: **do not tighten it.** The lowered fidelity is scaffolding, and directional — it rises, never falls. Derivation and the standing objection to it are in the Validation Register under `SC-OQ-19` ([#5](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/5)).
 - **Runtime improvises language, never material reality** (Const §4.5, §8.3, AT-05).
 - **Complexity must be earned by evidence** (Const §4.1, AT-15). Before proposing any new intelligent component, show why an existing role, deterministic code, a declarative definition, or a manual process cannot carry the responsibility. This governs adding *mechanism* — it is not a licence to avoid adding a word.
-- **Cross-role Collins grounding** (Const §6.8, AT-17). Any substantive Collins claim by any generative role must resolve to retrieved Collins evidence with provenance; where support is insufficient, qualify, defer, or withhold rather than assert. Source fact, Collins claim, simulator inference, scenario fact, and learner hypothesis stay distinct (PD §5.3 P13).
+- **Cross-role Collins grounding** (Const §6.8, AT-17). Any substantive Collins claim by any generative role must resolve to retrieved Collins evidence with provenance; where support is insufficient, qualify, defer, or withhold rather than assert. Source fact, Collins claim, simulator inference, scenario fact, and pilot hypothesis stay distinct (PD §5.3 P13).
 - **The Atlas is a pointer, not the corpus** (PD §2.1, §7.1, App. B). The Jim Collins Graph Atlas is a navigation map into the AnyType graph; rich node bodies and live relations live in the graph itself (`mcp__anytype__*` tools reach it). A keyword match is not proof a concept applies, and the Atlas must not be assumed to hold complete case or tool content. The concrete index in this repo today is a design-time aid for grounding Collins claims during design work — not yet a product component; if the Atlas becomes a runtime dependency, that's a product decision to make explicitly, not to back into.
 - **Evidence before conclusion** (Const §4.4, §9.4). One flight is one performance sample, never a capability claim.
 - **Version-stamp everything** (Const §5.4). Generated artifacts retain references to the versions that produced them.
@@ -65,13 +66,12 @@ Domain objects are enumerated in Constitution §6 (stable, manually governed) an
 
 Distinguish them or the two get confused:
 
-- **Product roles** — Package Designer, Runtime, Evaluator, Session Analyzer, Learner Model. These are responsibilities with fresh contexts and input contracts. They are *not* a requirement for separate software agents (PD §15), Sparring and Coaching are behavioral patterns of one Runtime LLM (Const §13.1, AT-04), and the Evidence Portfolio is not an LLM at all (Const §16.3).
+- **Product roles** — Package Designer, Runtime, Evaluator, Session Analyzer, Pilot Model. These are responsibilities with fresh contexts and input contracts. They are *not* a requirement for separate software agents (PD §15), Sparring and Coaching are behavioral patterns of one Runtime LLM (Const §13.1, AT-04), and the Evidence Portfolio is not an LLM at all (Const §16.3).
 - **Design-time subagents** — agents we define in the harness to do the design work itself (cold reads, elicitation, independent critique). These exist to enforce blindness during design, not to mirror the product architecture.
 
 ## Live tensions — do not resolve silently
 
 - PD §8's seven primary capabilities remain operative until formally **superseded** (CMDF §14.2). **Combining, removing, reclassifying, or replacing** one requires evidence from capability work, an explicit decision, a Product Definition amendment, a DecisionRecord, and downstream review.
-- Capability Definitions are person-independent (CMDF §2.2), but the Product Definition is still Roi-specific in product language. The broader learner requires a later PD amendment — not a silent adoption.
 - Transfer and Adaptive Response appear as both capabilities and evidence qualifications. CMDF §14.2: a reason to test them, not to delete them by assertion.
 
 ## Governing-document work

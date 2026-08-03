@@ -22,7 +22,7 @@ The governing design question is:
 
 The current answer is structural rather than catalogical:
 
-> The Capability Model is a governed, declarative, provisional measurement theory of the portable human capacities through which Jim Collins changes how a learner perceives, investigates, distinguishes, judges, and responds in realistic organizational situations.
+> The Capability Model is a governed, declarative, provisional measurement theory of the portable human capacities through which Jim Collins changes how a pilot perceives, investigates, distinguishes, judges, and responds in realistic organizational situations.
 
 The Capability Model will govern:
 
@@ -30,29 +30,29 @@ The Capability Model will govern:
 - what a Flight Package must make observable;  
 - what an Evaluator may and may not infer;  
 - how assistance and variation qualify evidence;  
-- how repeated Session Evidence may support increasingly confident but non-precise learner hypotheses.
+- how repeated Session Evidence may support increasingly confident but non-precise pilot-model hypotheses.
 
 The Capability Model is not:
 
 - a catalogue of Collins concepts;  
 - a complete theory of consulting, leadership, or management excellence;  
-- a list of Roi's weaknesses;  
+- a list of one pilot's weaknesses;  
 - a curriculum sequence;  
 - a personality model;  
 - a scoring rubric hidden inside prompts;  
 - a claim that simulation performance proves field competence.
 
-The first learner and validation user remains Roi. Capability meaning and standards, however, must not be Roi-specific.
+The first pilot and validation user remains Roi. Capability meaning and standards, however, must not be Roi-specific.
 
 The next step is a small ontology-blind elicitation with Moshiko and one independent reader, followed by selection and development of one provisional Capability Definition. The elicitation constrains and disrupts the design team's constructs; it does not determine the ontology by itself.
 
 ---
 
-# 2\. Product and learner frame
+# 2\. Product and pilot frame
 
 ## 2.1 Current governing scope
 
-Product Definition v0.1 currently defines the product around Roi's Collins-informed strategic advisory readiness and names Roi as the sole primary user for v0.1.
+The Product Definition defines the product around **the pilot's** Collins-informed strategic advisory readiness. Pilot is a seat (PD §4.1); PD §3.1 names Roi as the first pilot and the sole pilot for v0.1, and holds what is true of that person rather than what is required of whoever flies.
 
 That remains governing until formally amended.
 
@@ -60,9 +60,9 @@ That remains governing until formally amended.
 
 **Decision.** Capability Definitions will be person-independent.
 
-They will describe portable capacities relevant to the developmental use case, not Roi's personality, current weaknesses, clients, or professional history.
+They will describe portable capacities relevant to the developmental use case, not any individual pilot's personality, current weaknesses, clients, or professional history.
 
-The intended future learner is:
+The pilot this product eventually serves is:
 
 > A person who wants to internalize Jim Collins's ideas and develop the ability to apply them as disciplined strategic judgment in realistic organizational situations.
 
@@ -70,7 +70,7 @@ This broader product intention requires an eventual Product Definition amendment
 
 ## 2.3 Role portability
 
-**Hypothesis.** A shared core Capability Model may later serve learners acting as advisors, consultants, founders, CEOs, or managers because the underlying strategic capacity may remain stable while its legitimate expression changes with role and authority.
+**Hypothesis.** A shared core Capability Model may later serve pilots acting as advisors, consultants, founders, CEOs, or managers because the underlying strategic capacity may remain stable while its legitimate expression changes with role and authority.
 
 This has not yet been demonstrated.
 
@@ -85,9 +85,9 @@ Person-independence is a decision. Cross-role validity remains an empirical hypo
 
 ## 2.4 Desired transformation
 
-The simulator aims to move the learner from external or inconsistent Collins knowledge toward Collins-informed strategic practice.
+The simulator aims to move the pilot from external or inconsistent Collins knowledge toward Collins-informed strategic practice.
 
-> Collins changes how the learner perceives, investigates, distinguishes, judges, and responds—not merely what vocabulary the learner can retrieve.
+> Collins changes how the pilot perceives, investigates, distinguishes, judges, and responds—not merely what vocabulary the pilot can retrieve.
 
 Mature practice also includes recognizing when Collins is secondary, insufficient, or inappropriate.
 
@@ -103,7 +103,7 @@ It defines the portable human capacities the simulator intends to strengthen.
 
 ## 3.2 Deliberate-practice authority
 
-It constrains what Practice Families and Flight Packages must require the learner to do. A flight must expose the target capability rather than merely mention a Collins topic.
+It constrains what Practice Families and Flight Packages must require the pilot to do. A flight must expose the target capability rather than merely mention a Collins topic.
 
 ## 3.3 Evaluation authority
 
@@ -126,7 +126,7 @@ It must not use a universal repetition count or precise capability score without
 
 Its meaning is inherited by:
 
-> Capability Definition → Practice Family → Flight Package → Evaluation Contract → Session Evidence Package → Learner Model
+> Capability Definition → Practice Family → Flight Package → Evaluation Contract → Session Evidence Package → Pilot Model
 
 Downstream artifacts may specialize the capability for a practice mechanism or scene. They may not redefine it.
 
@@ -164,7 +164,7 @@ The architectural decision is declarative governance, not YAML. The system must 
 
 A capability is inferred from performance. It is not directly observed as an internal possession.
 
-The simulator may observe what the learner:
+The simulator may observe what the pilot:
 
 - notices;  
 - asks;  
@@ -176,7 +176,7 @@ The simulator may observe what the learner:
 - revises after contradiction or resistance;  
 - produces independently or after assistance.
 
-The Learner Model may later maintain a contextual, provisional capability hypothesis. It must not convert the capability into a precise internal score.
+The Pilot Model may later maintain a contextual, provisional capability hypothesis. It must not convert the capability into a precise internal score.
 
 ## 5.2 Provisional admission criteria
 
@@ -190,7 +190,7 @@ It remains meaningful across changes in organization, industry, vocabulary, surf
 
 ### Performance expression
 
-It can become visible through learner behavior in a controlled flight.
+It can become visible through pilot behavior in a controlled flight.
 
 ### Multiple legitimate manifestations
 
@@ -202,7 +202,7 @@ Its presence or absence materially changes the quality of Collins-informed strat
 
 ### Trainability
 
-The simulator can create repeated, bounded opportunities that exercise it without doing the substantive work for the learner.
+The simulator can create repeated, bounded opportunities that exercise it without doing the substantive work for the pilot.
 
 ### Evidence distinguishability
 
@@ -224,7 +224,7 @@ Treating the construct as an independent capability changes at least one of:
 - assistance interpretation;  
 - evaluation authority;  
 - transfer test;  
-- learner adaptation.
+- pilot adaptation.
 
 If a proposed distinction creates no operational difference, it has not earned separate primary-capability status.
 
@@ -240,7 +240,7 @@ The purpose of blindness is not to pretend the designers have no prior theory. I
 
 ## 6.1 Collins concept
 
-A Collins concept is intellectual source material. A capability concerns what the learner can do with Collins-informed judgment.
+A Collins concept is intellectual source material. A capability concerns what the pilot can do with Collins-informed judgment.
 
 Knowing the definition of the Hedgehog Concept is not itself a primary capability.
 
@@ -292,7 +292,7 @@ No contributor is the sole authority.
 
 ### Practice-grounding decision
 
-**Decision.** The simulator does not require access to learner-owned records, but authoring a strategic-practice capability must not rely only on generated material and theoretical synthesis.
+**Decision.** The simulator does not require access to pilot-owned records, but authoring a strategic-practice capability must not rely only on generated material and theoretical synthesis.
 
 Before a provisional capability can be promoted into a governed primary capability, its source basis must include appropriate non-synthetic grounding:
 
@@ -303,14 +303,14 @@ Before a provisional capability can be promoted into a governed primary capabili
 
 A capability probe may begin before this grounding is complete, but it remains **exploratory** and cannot supersede Product Definition §8 or govern production flights.
 
-This interprets Constitution §6.2 without turning private learner data into a runtime dependency.
+This interprets Constitution §6.2 without turning private pilot data into a runtime dependency.
 
 ## 7.2 Simulator performance evidence
 
 This evidence is produced inside controlled flights:
 
 - Flight Package and fixed Scenario World;  
-- independent learner attempt;  
+- independent pilot attempt;  
 - Runtime moves and revealed facts;  
 - Assistance Profile;  
 - perturbations and resistance;  
@@ -320,13 +320,13 @@ This evidence is produced inside controlled flights:
 
 It answers:
 
-> What did the learner demonstrate in this controlled situation, by what route, and under what support conditions?
+> What did the pilot demonstrate in this controlled situation, by what route, and under what support conditions?
 
-## 7.3 External learner field evidence
+## 7.3 Field evidence from outside the simulator
 
-Evidence from the learner's actual work outside the simulator is outside the active v0.1 runtime and learner-evaluation scope.
+Evidence from the pilot's actual work outside the simulator is outside the active v0.1 runtime and pilot-evaluation scope.
 
-The simulator does not require calendars, emails, meeting recordings, client transcripts, organizational systems, or other privately owned learner data.
+The simulator does not require calendars, emails, meeting recordings, client transcripts, organizational systems, or other privately owned pilot data.
 
 Optional field evidence may later support transfer validation. It is not required to run the first product.
 
@@ -336,7 +336,7 @@ Optional field evidence may later support transfer validation. It is not require
 
 ## 8.1 Person-independent standards
 
-**Decision.** The same Capability Definition and evidence standard apply to Roi and a future learner pursuing the same developmental use case.
+**Decision.** The same Capability Definition and evidence standard apply to Roi and a future pilot pursuing the same developmental use case.
 
 Personalization may affect:
 
@@ -352,9 +352,9 @@ Personalization must not redefine competence.
 
 ## 8.2 Controlled Runtime context
 
-The Runtime interacts with the learner through the current Flight Package, applicable role constitution, permitted learner overlay, and current run state.
+The Runtime interacts with the pilot through the current Flight Package, applicable role constitution, permitted pilot overlay, and current run state.
 
-It does not require unrelated private learner information.
+It does not require unrelated private pilot information.
 
 Independent judging components remain decoupled from the Runtime's private hypotheses and receive only their authorized evidence bundle.
 
@@ -364,7 +364,7 @@ Independent judging components remain decoupled from the Runtime's private hypot
 
 Conceptual Collins fluency and practical strategic judgment must relate without collapsing into each other.
 
-A learner may:
+A pilot may:
 
 - explain Collins accurately but respond poorly;  
 - make a strong general strategic move while distorting Collins;  
@@ -411,7 +411,7 @@ Records support supplied during the run. The Capability Definition states how re
 
 Records observed performance, route, assistance, ambiguity, and what the session cannot establish.
 
-## Learner Model
+## Pilot Model
 
 Synthesizes repeated Session Evidence into contextual, provisional hypotheses while preserving contradictions, variation, assistance conditions, missing evidence, and transfer limits.
 
@@ -446,7 +446,7 @@ The following may remain incomplete during probe 1 unless the probe makes them n
 - exhaustive transfer dimensions;  
 - manifestations across every professional role;  
 - complete assurance mapping;  
-- detailed learner-adaptation rules;  
+- detailed pilot-adaptation rules;  
 - final YAML representation;  
 - catalogue-level hierarchy or composition.
 
@@ -474,7 +474,7 @@ The first capability must not be selected and defined solely from the designers'
 
 ## 13.1 Stage A — ontology-blind distinction elicitation
 
-Prepare three or four short generated decision-point sets. Each set should contain enough organizational context, an information state, and two or more plausible learner responses or next moves.
+Prepare three or four short generated decision-point sets. Each set should contain enough organizational context, an information state, and two or more plausible pilot responses or next moves.
 
 The material must not name:
 
@@ -542,9 +542,11 @@ The probe must be allowed to revise the capability, the admission logic, or this
 
 # 14\. Governance position
 
-## 14.1 Product target versus initial learner
+## 14.1 Product target versus the first pilot
 
-Current PD v0.1 remains Roi-specific in product language. The person-independent capability design and broader intended learner require a later Product Definition amendment and Decision Record.
+The Product Definition is no longer person-specific in product language: its rules attach to the **pilot** seat (PD §4.1), and PD §3.1 records Roi as the first pilot rather than as the definitional user. Capability design was already person-independent (§2.2), so the two now agree.
+
+What remains person-specific is deliberate: PD §3.1–§3.3 holds facts about the first pilot, and §2.1's premise that a rich Collins knowledge environment already exists is a fact about this deployment, not a product assumption.
 
 ## 14.2 Current seven capabilities
 
@@ -564,8 +566,8 @@ The apparent dual treatment of Transfer and Adaptive Response as both capabiliti
 
 This document resolves the previous ambiguity as follows:
 
-- external learner field evidence is not a v0.1 runtime requirement;  
-- private learner records are not required;  
+- external pilot field evidence is not a v0.1 runtime requirement;  
+- private pilot records are not required;  
 - practical capability authorship nevertheless requires appropriate non-synthetic grounding before promotion;  
 - structurally abstracted or de-identified episodes satisfy this role without becoming product dependencies;  
 - exploratory probes may begin with generated material but cannot become governed primary capabilities on generated material alone.
@@ -582,8 +584,8 @@ This is intended as a compatible operational interpretation of Constitution §6.
 - Capability Definitions are versioned and person-independent.  
 - The product develops doing, not merely knowing.  
 - Capability-authoring evidence and simulator-performance evidence remain separate.  
-- The simulator does not require private learner-owned systems or records.  
-- External learner field evidence is outside active v0.1 runtime and evaluation scope.  
+- The simulator does not require private pilot-owned systems or records.  
+- External pilot field evidence is outside active v0.1 runtime and evaluation scope.  
 - A governed strategic-practice capability cannot be promoted from generated and theoretical material alone.  
 - The first probe uses a minimum definition rather than a complete nineteen-field schema.  
 - Ontology-blind elicitation precedes probe selection.  

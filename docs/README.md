@@ -48,7 +48,9 @@ What the governing documents deliberately left open. The source documents remain
 
 **DecisionRecords** (Constitution §19.7): the concise rationale and consequences for a change to governance or domain definitions. Constitution §5.5 and Capability Model Design Foundation §14.2 both route change *through* one, so a DecisionRecord is part of how a change is authorized, not documentation of it afterward.
 
-**The folder does not exist yet** — there are no DecisionRecords. It is created with the first one.
+Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence is the order decisions were taken.
+
+- **[DR-0001 — The person who flies is the pilot](decisions/0001-the-pilot-seat.md)** — why `learner` was retired, what the seat is, and the two senses of *hypothesis* it separated.
 
 ## Un-kinded — binds nothing
 

@@ -111,15 +111,15 @@ Each component MUST have:
 
 ## 4.4 Evidence before conclusion
 
-**Invariant.** Raw performance and route evidence MUST exist before longitudinal learner conclusions are synthesized.
+**Invariant.** Raw performance and route evidence MUST exist before longitudinal pilot conclusions are synthesized.
 
 ## 4.5 Runtime language may vary; material reality may not
 
-**Invariant.** The Runtime may improvise dialogue, tone, continuity, and phrasing. It MUST NOT improvise material scenario reality in response to Roi’s behavior.
+**Invariant.** The Runtime may improvise dialogue, tone, continuity, and phrasing. It MUST NOT improvise material scenario reality in response to the pilot's behavior.
 
 ## 4.6 Self-correcting, not self-confirming
 
-**Invariant.** The system must seek evidence that may weaken its learner hypotheses, not only evidence that confirms them.
+**Invariant.** The system must seek evidence that may weaken its pilot-model hypotheses, not only evidence that confirms them.
 
 ## 4.7 Assurance classification
 
@@ -201,7 +201,7 @@ Examples:
 - evaluation rubrics;  
 - variation dimensions;  
 - package-quality criteria;  
-- learner adaptation overlays.
+- pilot adaptation overlays.
 
 ### Code owns mechanics
 
@@ -222,7 +222,7 @@ Examples:
 Examples:
 
 - designing a coherent flight;  
-- interpreting a learner response;  
+- interpreting a pilot response;  
 - selecting a meaningful challenge;  
 - producing natural client dialogue;  
 - evaluating reasoning;  
@@ -246,8 +246,8 @@ A completed session SHOULD remain traceable to:
 - Runtime Constitution and prompt version;  
 - Evaluator Constitution and prompt version;  
 - Session Analyzer Constitution and prompt version;  
-- Learner Model Constitution and prompt version;  
-- Learner Adaptation Overlay version;  
+- Pilot Model Constitution and prompt version;  
+- Pilot Adaptation Overlay version;  
 - underlying Collins evidence identifiers;  
 - the final assembled role context where operationally feasible.
 
@@ -260,7 +260,7 @@ The documentation system separates:
 - **governance** — current rules, authority, and contracts;  
 - **decision records** — why a governing decision changed;  
 - **validation register** — hypotheses, experiments, failures, findings, and status;  
-- **generated evidence** — packages, runs, evaluations, analyses, and learner snapshots.
+- **generated evidence** — packages, runs, evaluations, analyses, and Pilot Model Snapshots.
 
 A constitution MAY summarize the rationale necessary to interpret a rule. It SHOULD link to, rather than reproduce, extensive history or repeated argument.
 
@@ -354,7 +354,7 @@ A Practice Family defines:
 
 Example:
 
-> Diagnose under constrained action: the learner forms a diagnosis, the obvious intervention becomes unavailable, and the learner must distinguish what changed in the diagnosis from what changed in the available move.
+> Diagnose under constrained action: the pilot forms a diagnosis, the obvious intervention becomes unavailable, and the pilot must distinguish what changed in the diagnosis from what changed in the available move.
 
 **Decision.** A Flight Package MAY instantiate a predefined Practice Family.
 
@@ -380,11 +380,11 @@ Stable prompts and behavioral contracts for:
 - Runtime;  
 - Evaluator;  
 - Session Analyzer;  
-- Learner Model.
+- Pilot Model.
 
 Role Constitutions contain product laws and authority boundaries.
 
-They MUST NOT be rewritten automatically by the Learner Model or overridden by free-text personalization.
+They MUST NOT be rewritten automatically by the Pilot Model or overridden by free-text personalization.
 
 ## 6.6 Variation Policy
 
@@ -395,7 +395,7 @@ Potential dimensions include:
 - organizational form;  
 - industry or sector;  
 - organization size;  
-- Roi’s advisory role;  
+- the pilot's advisory role;  
 - client authority;  
 - decision type;  
 - pressure mechanism;  
@@ -415,7 +415,7 @@ Defines the semantic standards a generated Flight Package must meet before use.
 
 Defines what constitutes a substantive Collins claim and how every generative role must ground such claims.
 
-**Invariant.** Any substantive Collins claim produced by the Package Designer, Runtime, Evaluator, Session Analyzer, or Learner Model MUST resolve to retrieved Collins evidence with provenance.
+**Invariant.** Any substantive Collins claim produced by the Package Designer, Runtime, Evaluator, Session Analyzer, or Pilot Model MUST resolve to retrieved Collins evidence with provenance.
 
 When sufficient support is unavailable, the component MUST qualify, defer, or withhold the claim rather than assert it confidently.
 
@@ -433,7 +433,7 @@ It may specify:
 - permitted fields;  
 - forbidden artifacts or conclusions;  
 - version requirements;  
-- allowed Learner Adaptation Overlay fields;  
+- allowed Pilot Adaptation Overlay fields;  
 - whether prior role outputs may be included;  
 - retention and audit requirements for the assembled context.
 
@@ -522,7 +522,7 @@ The Evaluator MAY assess:
 - whether new evidence was integrated;  
 - whether the proposed move follows from the diagnosis;  
 - whether uncertainty was handled appropriately;  
-- whether the learner answered the actual advisory task.
+- whether the pilot answered the actual advisory task.
 
 The Evaluator MUST NOT assert as objective truth:
 
@@ -530,7 +530,7 @@ The Evaluator MUST NOT assert as objective truth:
 - the one correct strategic interpretation;  
 - that a recommendation will succeed;  
 - that a simulated client would react in a particular way in reality;  
-- a stable learner trait from one flight.
+- a stable pilot trait from one flight.
 
 ---
 
@@ -555,7 +555,7 @@ A `PracticeBrief` may contain:
 
 ### Hypothesis-blind package generation
 
-**Invariant.** The Practice Brief MUST NOT tell the Package Designer the predicted learner failure or dispositional learner hypothesis it is intended to confirm or disconfirm.
+**Invariant.** The Practice Brief MUST NOT tell the Package Designer the predicted pilot failure or dispositional pilot-model hypothesis it is intended to confirm or disconfirm.
 
 Safe inputs include:
 
@@ -567,12 +567,12 @@ Safe inputs include:
 
 Unsafe inputs include:
 
-- Roi tends to capitulate to powerful people;  
-- Roi avoids conflict;  
-- Roi will probably jump to recommendations;  
-- create a flight that confirms the current learner hypothesis.
+- the pilot tends to capitulate to powerful people;  
+- the pilot avoids conflict;  
+- the pilot will probably jump to recommendations;  
+- create a flight that confirms the current pilot-model hypothesis.
 
-The Package Designer receives structural test conditions, not the expected learner outcome.
+The Package Designer receives structural test conditions, not the expected pilot outcome.
 
 ## 8.2 Flight Package
 
@@ -589,7 +589,7 @@ A Flight Package references:
 It contains:
 
 - initial scene;  
-- Roi’s role;  
+- the pilot's role;  
 - the consequential tension, decision, or next action;  
 - the fixed Scenario World;  
 - revealable and unavailable information;  
@@ -614,7 +614,7 @@ It distinguishes:
 - permissible client behavior;  
 - source status.
 
-**Invariant.** Runtime language may be improvised. Material Scenario World facts may not be retrofitted to Roi’s questions or performance.
+**Invariant.** Runtime language may be improvised. Material Scenario World facts may not be retrofitted to the pilot's questions or performance.
 
 The Scenario World may contain bounded ranges or explicitly unknown information. It does not require a fully scripted conversation or exhaustive branch tree.
 
@@ -622,7 +622,7 @@ The Scenario World may contain bounded ranges or explicitly unknown information.
 
 A concrete pressure, fact, resistance, or constraint introduced during the Flight Run.
 
-Its conversational wording may adapt to Roi’s response. Its material meaning must remain consistent with the Flight Package.
+Its conversational wording may adapt to the pilot's response. Its material meaning must remain consistent with the Flight Package.
 
 ## 8.5 Interaction Requirements
 
@@ -702,17 +702,17 @@ The structured post-flight evidence produced by an independent Session Analyzer 
 
 ## 8.11 Feedback Record
 
-A structured record of Roi’s factual corrections, disputes, experience feedback, developmental observations, and later real-world outcomes.
+A structured record of the pilot's factual corrections, disputes, experience feedback, developmental observations, and later real-world outcomes.
 
 ## 8.12 Evidence Portfolio
 
 The deterministic longitudinal store of Session Evidence Packages and related artifacts.
 
-## 8.13 Learner Model Snapshot
+## 8.13 Pilot Model Snapshot
 
 A versioned, provisional synthesis over accumulated evidence.
 
-## 8.14 Learner Adaptation Overlay
+## 8.14 Pilot Adaptation Overlay
 
 A bounded, inspectable, schema-validated object describing permitted personalization for future practice.
 
@@ -720,14 +720,14 @@ A bounded, inspectable, schema-validated object describing permitted personaliza
 
 A structured account of what support the system supplied before a revised performance.
 
-An `AssistanceProfile` records assistance by kind rather than pretending to calculate an exact percentage of learner contribution.
+An `AssistanceProfile` records assistance by kind rather than pretending to calculate an exact percentage of pilot contribution.
 
 Initial categories are:
 
 - **procedural support** — constrains format, sequence, or response burden without supplying substantive reasoning;  
 - **attention-directing support** — points to an omission, assumption, or unresolved stage of reasoning;  
 - **discriminative support** — introduces a distinction or competing interpretation needed to restructure the problem;  
-- **conceptual support** — teaches or reminds the learner of Collins content or another substantive mechanism;  
+- **conceptual support** — teaches or reminds the pilot of Collins content or another substantive mechanism;  
 - **solution-bearing support** — supplies a material part of the diagnosis, reasoning, or advisory move.
 
 The profile retains the exact scaffold text, timing, reason, and the attempt that followed.
@@ -742,10 +742,10 @@ It may contain:
 
 - source and date;  
 - what happened;  
-- what Roi knew at the time;  
-- what Roi said or did;  
+- what the pilot knew at the time;  
+- what the pilot said or did;  
 - what happened afterward;  
-- Roi's interpretation;  
+- the pilot's interpretation;  
 - Moshiko's or another participant's perspective when available;  
 - missing perspectives and uncertainty;  
 - candidate capability relevance;  
@@ -768,7 +768,7 @@ Possible policy implementations include:
 - manual selection;  
 - coverage-aware random exploration;  
 - repeated-sampling sequences;  
-- learner-model-informed selection;  
+- pilot-model-informed selection;  
 - future adaptive curriculum selection.
 
 ## 9.2 Initial strategy
@@ -782,7 +782,7 @@ The policy should:
 - avoid uncontrolled clustering;  
 - avoid recently overused scenario structures where practical;  
 - preserve unpredictability;  
-- avoid acting on presumed learner weaknesses before evidence exists.
+- avoid acting on presumed pilot weaknesses before evidence exists.
 
 This is an initial strategy, not a permanent product law.
 
@@ -799,7 +799,7 @@ Repetition without breadth produces overfitting and confirmation bias.
 
 ## 9.4 Evidence map before strengths map
 
-**Invariant.** Early longitudinal reporting MUST describe evidence coverage before claiming learner strength or weakness.
+**Invariant.** Early longitudinal reporting MUST describe evidence coverage before claiming pilot strength or weakness.
 
 Early reporting may state:
 
@@ -816,11 +816,11 @@ It MUST NOT infer stable capability strength from a small, narrow, or uneven sam
 
 ## 9.5 Later adaptation
 
-The Learner Model MAY later recommend that the selection policy:
+The Pilot Model MAY later recommend that the selection policy:
 
 - emphasize a capability with insufficient independent evidence;  
 - retest a scaffold-dependent capability;  
-- test a provisional learner hypothesis through structurally neutral conditions;  
+- test a provisional pilot-model hypothesis through structurally neutral conditions;  
 - increase transfer distance;  
 - vary the authority relationship;  
 - reduce concept visibility;  
@@ -829,7 +829,7 @@ The Learner Model MAY later recommend that the selection policy:
 
 **Invariant.** Adaptive selection MUST preserve broad exploration, contradictory testing, and occasional retesting of apparent strengths.
 
-The Learner Model must not monopolize future practice around its own prior hypotheses.
+The Pilot Model must not monopolize future practice around its own prior hypotheses.
 
 ---
 
@@ -917,10 +917,10 @@ Independent components SHOULD initially receive only the information required fo
 Examples:
 
 - The Package Quality Gate inspects the generated package, not the Package Designer’s hidden reasoning.  
-- The Package Designer receives structural test conditions, not the Learner Model’s predicted failure.  
+- The Package Designer receives structural test conditions, not the Pilot Model’s predicted failure.  
 - The Evaluator inspects the Capability Definition, Flight Package, and Flight Run, not the Runtime LLM’s private developmental hypothesis.  
 - The Session Analyzer inspects the package, transcript, and deterministic event log without being anchored by the Evaluator’s conclusion.  
-- The Learner Model may synthesize independent reports only after those reports have been produced separately.
+- The Pilot Model may synthesize independent reports only after those reports have been produced separately.
 
 ## 11.4 Architectural context assembly
 
@@ -932,14 +932,14 @@ It is responsible for:
 - loading only permitted artifacts and fields;  
 - excluding forbidden conclusions and hidden reasoning;  
 - validating artifact and prompt versions;  
-- applying only permitted Learner Adaptation Overlay fields;  
+- applying only permitted Pilot Adaptation Overlay fields;  
 - retaining the final assembled context or a reproducible manifest for audit.
 
 **Invariant.** Selective blindness MUST be testable by inspecting the assembled context or its manifest. It is not a behavioral promise made by the receiving LLM.
 
-## 11.5 Prior learner snapshots
+## 11.5 Prior Pilot Model Snapshots
 
-The Learner Model MAY receive prior Learner Model Snapshots, but they MUST be labeled as provisional claims with:
+The Pilot Model MAY receive prior Pilot Model Snapshots, but they MUST be labeled as provisional claims with:
 
 - confidence;  
 - supporting evidence;  
@@ -995,8 +995,8 @@ Create a coherent Flight Package from:
 - create hidden-answer concept quizzes;  
 - rely on one magic undisclosed fact;  
 - make the package a fact-hunting puzzle;  
-- infer learner psychology;  
-- receive or optimize for a predicted learner failure;  
+- infer pilot psychology;  
+- receive or optimize for a predicted pilot failure;  
 - overfit to recent familiar scenarios;  
 - silently weaken Capability Definition standards.
 
@@ -1014,7 +1014,7 @@ It receives:
 - Flight Package;  
 - Collins Evidence Bundle required for runtime use;  
 - current deterministic run state;  
-- permitted Learner Adaptation Overlay fields;  
+- permitted Pilot Adaptation Overlay fields;  
 - current transcript.
 
 It does not perform final evaluation or longitudinal analysis.
@@ -1022,16 +1022,16 @@ It does not perform final evaluation or longitudinal analysis.
 ### MUST
 
 - preserve material Scenario World reality;  
-- keep source fact, simulation fact, inference, and learner hypothesis distinct;  
+- keep source fact, simulation fact, inference, and pilot hypothesis distinct;  
 - use Sparring and Coaching according to the runtime contract;  
 - ground substantive Collins claims;  
-- return to learner performance after substantive coaching;  
+- return to pilot performance after substantive coaching;  
 - state uncertainty when evidence is insufficient;  
 - preserve clear session boundaries.
 
 ### MUST NOT
 
-- retro-fit facts to Roi’s questions;  
+- retro-fit facts to the pilot's questions;  
 - assert unsupported Collins content;  
 - quietly lower the target standard;  
 - label its own behavior as final evidence of capability;  
@@ -1093,16 +1093,16 @@ It produces separately labeled:
 
 It MUST NOT:
 
-- treat one session as a durable learner trait;  
+- treat one session as a durable pilot trait;  
 - inherit evaluator conclusions before performing its own extraction;  
 - infer personality, motives, pathology, or hidden emotional causes;  
 - assert unsupported Collins claims.
 
-## 12.5 Learner Model LLM
+## 12.5 Pilot Model LLM
 
 ### Purpose
 
-Periodically synthesize accumulated evidence into provisional longitudinal learner hypotheses and adaptation recommendations.
+Periodically synthesize accumulated evidence into provisional longitudinal pilot-model hypotheses and adaptation recommendations.
 
 It uses a fresh context.
 
@@ -1112,7 +1112,7 @@ It may inspect:
 - Evaluation Reports;  
 - Feedback Records;  
 - contradictory evidence;  
-- prior Learner Model Snapshots labeled as provisional;  
+- prior Pilot Model Snapshots labeled as provisional;  
 - Capability Definitions.
 
 It produces:
@@ -1122,7 +1122,7 @@ It produces:
 - supporting and contradictory evidence;  
 - gaps in evidence coverage;  
 - hypotheses requiring retest or retirement;  
-- recommended Learner Adaptation Overlay;  
+- recommended Pilot Adaptation Overlay;  
 - recommended Practice Selection changes.
 
 Initially, its output is advisory and inspectable.
@@ -1165,7 +1165,7 @@ Purpose:
 - restore productive struggle after a specific limitation has been exposed;  
 - provide the smallest effective scaffold;  
 - correct a blocking conceptual distortion;  
-- return Roi to performance.
+- return the pilot to performance.
 
 Coaching MUST NOT:
 
@@ -1206,10 +1206,10 @@ The runtime prompt and structured Runtime Move SHOULD make these distinctions ex
 
 The behavioral Flight Controller responsibility is implemented as a hybrid. The Runtime LLM occupies the semantic Flight Controller seat:
 
-- the **Runtime LLM** interprets the learner, chooses the semantic next move, and proposes whether to continue, spar, coach, or stop;  
+- the **Runtime LLM** interprets the pilot, chooses the semantic next move, and proposes whether to continue, spar, coach, or stop;  
 - a thin deterministic **Run Harness** owns mechanical state, architectural constraints, and the immutable event record.
 
-Roi is the learner and MUST NOT occupy the controller, package-approval, scaffold-permission, or self-classification seat during his own flight. Moshiko may independently use the product as a learner and provide validation evidence, but is not required to operate Roi's runs.
+The pilot MUST NOT occupy the controller, package-approval, scaffold-permission, or self-classification seat during their own flight. Who occupies the pilot seat is stated in Product Definition §3.1, not here. Moshiko may independently use the product as a pilot and provide validation evidence, but is not required to operate anyone else's runs.
 
 The Run Harness is responsible for:
 
@@ -1234,7 +1234,7 @@ The LLM decides what is conversationally and developmentally useful within the p
 
 ## 14.1 Productive stopping
 
-Productive stopping is an honest session ending before arrival because further interaction is no longer producing useful struggle, burden has become excessive, direct teaching would dominate, or Roi chooses to stop.
+Productive stopping is an honest session ending before arrival because further interaction is no longer producing useful struggle, burden has become excessive, direct teaching would dominate, or the pilot chooses to stop.
 
 The authority flow is:
 
@@ -1332,7 +1332,7 @@ The system SHOULD preserve:
 - whether the Runtime could use the package coherently;  
 - whether the target capability became observable;  
 - whether the Evaluator or Session Analyzer exposed package defects;  
-- Roi’s relevance, burden, and productive-friction feedback;  
+- the pilot's relevance, burden, and productive-friction feedback;  
 - later classification of false approval, false rejection, or missed failure mode.
 
 A degenerate flight may indicate:
@@ -1344,7 +1344,7 @@ A degenerate flight may indicate:
 - a Runtime defect;  
 - an interface or burden problem.
 
-It must not automatically be interpreted as a learner failure.
+It must not automatically be interpreted as a pilot failure.
 
 No separate calibration agent is required initially.
 
@@ -1358,7 +1358,7 @@ Evaluator and Session Analyzer are separate responsibilities with separate fresh
 
 ### Evaluator
 
-Audience: Roi  
+Audience: the pilot  
 Time horizon: current flight  
 Purpose: immediate judgment and developmental feedback
 
@@ -1368,7 +1368,7 @@ Audience: longitudinal system
 Time horizon: future practice  
 Purpose: structured evidence extraction
 
-## 16.2 Evidence before learner conclusions
+## 16.2 Evidence before pilot conclusions
 
 The system preserves:
 
@@ -1382,7 +1382,7 @@ The system preserves:
 - Feedback Record;  
 - disagreements among interpretations.
 
-Only after these artifacts exist may the Learner Model synthesize durable hypotheses.
+Only after these artifacts exist may the Pilot Model synthesize durable hypotheses.
 
 ## 16.3 Evidence Portfolio
 
@@ -1395,7 +1395,7 @@ It is a provenance-preserving store that:
 - indexes evidence by capability, Practice Family, context, concept, and support level;  
 - permits later re-analysis;  
 - keeps independent and scaffolded evidence separate;  
-- retains prior Learner Model Snapshots;  
+- retains prior Pilot Model Snapshots;  
 - links package-gate decisions to run outcomes.
 
 It MUST NOT reduce development to one global score.
@@ -1424,14 +1424,14 @@ The Evaluator and Session Analyzer use the exact event record to distinguish:
 - what was present independently;  
 - what the Runtime introduced;  
 - what changed after each intervention;  
-- whether the learner contributed new reasoning beyond the scaffold;  
+- whether the pilot contributed new reasoning beyond the scaffold;  
 - what remains unknowable from the record.
 
-They MUST NOT assign a fabricated numerical percentage of learner contribution.
+They MUST NOT assign a fabricated numerical percentage of pilot contribution.
 
 A post-scaffold arrival may be real and developmentally valuable while remaining insufficient evidence of independent capability.
 
-**Hypothesis.** A fresh Evaluator and Session Analyzer can recover a useful Assistance Profile from the complete run record. This MUST be validated empirically in early manual or prototype flights before longitudinal learner claims rely heavily on it.
+**Hypothesis.** A fresh Evaluator and Session Analyzer can recover a useful Assistance Profile from the complete run record. This MUST be validated empirically in early manual or prototype flights before longitudinal pilot claims rely heavily on it.
 
 ## 16.6 Feedback types and authority
 
@@ -1463,7 +1463,7 @@ Example:
 
 > The Runtime misrepresented SMaC.
 
-Treatment: retrieve and re-examine the relevant Collins evidence. Neither learner nor system wins automatically without evidence.
+Treatment: retrieve and re-examine the relevant Collins evidence. Neither pilot nor system wins automatically without evidence.
 
 #### Criterion or product-design dispute
 
@@ -1487,23 +1487,23 @@ Example:
 
 > This was irrelevant, unnecessarily heavy, or not useful to my real work.
 
-Treatment: Roi has high authority over sustainability, relevance, burden, and real-world usefulness. This may change delivery or scenario design without automatically lowering developmental standards.
+Treatment: the pilot has high authority over sustainability, relevance, burden, and real-world usefulness. This may change delivery or scenario design without automatically lowering developmental standards.
 
 **Invariant.** Feedback MUST NOT be silently overwritten, automatically accepted in every domain, or treated as resistance merely because it disagrees with the system.
 
 ## 16.7 Evaluator relationship health
 
-The system SHOULD log, without immediately interpreting as a learner trait:
+The system SHOULD log, without immediately interpreting as a pilot trait:
 
 - frequency and type of evaluation disputes;  
 - evaluator corrections;  
 - unresolved contested judgments;  
-- Roi's usefulness and fairness feedback;  
+- the pilot's usefulness and fairness feedback;  
 - instances where evidence or retest resolved disagreement.
 
 The purpose is to detect possible product drift toward evaluator distrust or evaluator deference over time.
 
-**Decision.** No dedicated drift-detection agent is required initially. These signals are retained for later product-health review and Learner Model synthesis where appropriate.
+**Decision.** No dedicated drift-detection agent is required initially. These signals are retained for later product-health review and Pilot Model synthesis where appropriate.
 
 ## 16.8 Field evidence ingestion
 
@@ -1521,15 +1521,15 @@ They MUST remain distinguishable from controlled Flight Runs and MUST NOT be tre
 
 **Decision.** Flight 3 remains deferred as a core deliberate-practice format. Field evidence ingestion begins earlier and does not require activating Flight 3\.
 
-Initial validation MAY include separate product runs by Roi and Moshiko. Their records remain separate learner contexts. Moshiko's experience is valuable domain evidence, but his performance MUST NOT be treated as an unquestionable gold-standard answer.
+Initial validation MAY include separate product runs by Roi and Moshiko. Their records remain separate per-pilot contexts. Moshiko's experience is valuable domain evidence, but his performance MUST NOT be treated as an unquestionable gold-standard answer.
 
 ---
 
-# 17\. Learner Model and bounded adaptation
+# 17\. Pilot Model and bounded adaptation
 
 ## 17.1 Purpose
 
-The Learner Model is a long-term, self-correcting adaptation layer.
+The Pilot Model is a long-term, self-correcting adaptation layer.
 
 It should gradually improve:
 
@@ -1544,13 +1544,13 @@ It should gradually improve:
 
 ## 17.2 Self-correcting, not self-reinforcing
 
-**Invariant.** The Learner Model MUST preserve and actively consider:
+**Invariant.** The Pilot Model MUST preserve and actively consider:
 
 - contradictory evidence;  
 - contexts where a pattern does not appear;  
 - uncertainty;  
 - alternate explanations;  
-- Roi’s disputes and corrections;  
+- the pilot's disputes and corrections;  
 - evidence-coverage gaps;  
 - conditions under which a hypothesis should be retested or retired.
 
@@ -1566,16 +1566,16 @@ The system has three prompt-context layers:
 2. **Flight-Specific Context**  
    Flight Package, Scenario World, Collins Evidence Bundle, Evaluation Contract, and current run state.  
      
-3. **Learner Adaptation Overlay**  
+3. **Pilot Adaptation Overlay**  
    Evidence-bound, inspectable personalization fields.
 
-The Learner Model may influence the third layer.
+The Pilot Model may influence the third layer.
 
 It may not rewrite or functionally override the first layer.
 
-## 17.4 Closed Learner Adaptation Overlay
+## 17.4 Closed Pilot Adaptation Overlay
 
-**Invariant.** The Learner Adaptation Overlay MUST use a closed, schema-validated set of fields rather than unconstrained free text.
+**Invariant.** The Pilot Adaptation Overlay MUST use a closed, schema-validated set of fields rather than unconstrained free text.
 
 Potential fields include:
 
@@ -1592,8 +1592,8 @@ Potential fields include:
 The overlay MUST NOT contain instructions such as:
 
 - lower the arrival standard;  
-- assume the learner hypothesis is true;  
-- avoid challenging Roi;  
+- assume the pilot-model hypothesis is true;  
+- avoid challenging the pilot;  
 - reinterpret disagreement as failure;  
 - ignore contradictory evidence;  
 - override role authority;  
@@ -1603,7 +1603,7 @@ Role Constitutions and prompt assembly logic MUST define which overlay fields ea
 
 ## 17.5 Initial authority
 
-**Decision.** The initial Learner Model implementation examines accumulated objects and reports what it would adapt.
+**Decision.** The initial Pilot Model implementation examines accumulated objects and reports what it would adapt.
 
 It does not automatically apply all recommendations.
 
@@ -1621,7 +1621,7 @@ Its output may include:
 
 ## 17.6 Later authority
 
-After real-use validation, explicitly safe fields in the Learner Adaptation Overlay MAY be applied automatically.
+After real-use validation, explicitly safe fields in the Pilot Adaptation Overlay MAY be applied automatically.
 
 Any such authority must remain:
 
@@ -1668,7 +1668,7 @@ initially manual or coverage-aware random
 
 Practice Brief
 
-structural test conditions, not predicted learner failure
+structural test conditions, not predicted pilot failure
 
         │
 
@@ -1768,7 +1768,7 @@ user-facing                  evidence-facing
 
                       ▼
 
-             Learner Model LLM
+             Pilot Model LLM
 
           fresh periodic synthesis
 
@@ -1776,7 +1776,7 @@ user-facing                  evidence-facing
 
                       ▼
 
-       Learner Adaptation Overlay
+       Pilot Adaptation Overlay
 
           closed, inspectable schema
 
@@ -1802,7 +1802,7 @@ Source-controlled text or structured-text artifacts:
 - Runtime Constitution;  
 - Evaluator Constitution;  
 - Session Analyzer Constitution;  
-- Learner Model Constitution;  
+- Pilot Model Constitution;  
 - role prompt templates;  
 - Role Input Contracts.
 
@@ -1825,7 +1825,7 @@ Explicit strategy implementations:
 
 - Practice Selection Policy;  
 - package approval policy;  
-- learner synthesis cadence;  
+- pilot synthesis cadence;  
 - transfer-selection strategy;  
 - adaptation authority policy.
 
@@ -1863,7 +1863,7 @@ LLMs:
 - choose semantic challenges and scaffolds;  
 - evaluate performance;  
 - extract evidence;  
-- synthesize learner hypotheses.
+- synthesize pilot-model hypotheses.
 
 ## 19.6 Generated evidence and artifacts
 
@@ -1876,8 +1876,8 @@ Immutable or versioned runtime artifacts:
 - Evaluation Report;  
 - Session Evidence Package;  
 - Feedback Record;  
-- Learner Model Snapshot;  
-- Learner Adaptation Overlay;  
+- Pilot Model Snapshot;  
+- Pilot Adaptation Overlay;  
 - Assistance Profile;  
 - Field Evidence Record.
 
@@ -1887,7 +1887,7 @@ Source-controlled but not always-loaded supporting artifacts:
 
 - `ValidationRegister` — open hypotheses, experiments, test cases, results, failures, confidence, and next action;  
 - `DecisionRecord` — concise rationale and consequences for a change to governance or domain definitions;  
-- calibration datasets for Runtime, Quality Gate, Evaluator, Analyzer, and Learner Model prompts.
+- calibration datasets for Runtime, Quality Gate, Evaluator, Analyzer, and Pilot Model prompts.
 
 These records preserve history without turning governing constitutions into project diaries.
 
@@ -1923,7 +1923,7 @@ These records preserve history without turning governing constitutions into proj
 
 ## AT-05 Fixed material reality
 
-**Given** Roi asks an unexpected question  
+**Given** the pilot asks an unexpected question  
 **Then** the Runtime may adapt language and dialogue  
 **But** may not invent a material fact outside the Scenario World.
 
@@ -1951,23 +1951,23 @@ These records preserve history without turning governing constitutions into proj
 
 **Given** one unusually strong or weak flight  
 **Then** the system may record the performance  
-**But** must not create a durable learner capability conclusion.
+**But** must not create a durable pilot capability conclusion.
 
-## AT-10 Learner disagreement
+## AT-10 Pilot disagreement
 
-**Given** Roi disputes an evaluation or learner hypothesis  
+**Given** the pilot disputes an evaluation or pilot-model hypothesis  
 **Then** the disagreement must be typed and preserved with the evidence  
 **And** must be handled according to its authority domain rather than automatically accepted or rejected.
 
 ## AT-11 No autonomous constitutional drift
 
-**Given** the Learner Model recommends adaptation  
+**Given** the Pilot Model recommends adaptation  
 **Then** it may produce a closed, inspectable overlay  
 **But** may not rewrite or functionally override core role constitutions or authority boundaries.
 
 ## AT-12 Replaceable selection
 
-**Given** the system changes from coverage-aware random selection to learner-informed selection  
+**Given** the system changes from coverage-aware random selection to pilot-informed selection  
 **Then** Package Designer and Runtime contracts should remain unchanged.
 
 ## AT-13 Quality-gated generation
@@ -1988,7 +1988,7 @@ These records preserve history without turning governing constitutions into proj
 
 ## AT-16 Eloquent non-performance
 
-**Given** Roi produces a well-organized, articulate answer  
+**Given** the pilot produces a well-organized, articulate answer  
 **But** provides no usable move, commitment, or decisive investigation required by the capability  
 **Then** the Evaluator MUST NOT classify arrival.
 
@@ -2000,10 +2000,10 @@ These records preserve history without turning governing constitutions into proj
 
 ## AT-18 Hypothesis-blind package design
 
-**Given** the Learner Model recommends testing a provisional pattern  
+**Given** the Pilot Model recommends testing a provisional pattern  
 **When** the Package Designer receives the Practice Brief  
 **Then** it receives structural test conditions  
-**And** must not receive the predicted learner failure as a fact to confirm.
+**And** must not receive the predicted pilot failure as a fact to confirm.
 
 ## AT-19 Evaluation inheritance
 
@@ -2026,7 +2026,7 @@ These records preserve history without turning governing constitutions into proj
 
 ## AT-22 Closed adaptation overlay
 
-**Given** the Learner Model produces personalization recommendations  
+**Given** the Pilot Model produces personalization recommendations  
 **Then** only schema-permitted fields may enter Package Designer or Runtime context  
 **And** free-text instructions may not override role constitutions.
 
@@ -2034,7 +2034,7 @@ These records preserve history without turning governing constitutions into proj
 
 **Given** an approved package produces a degenerate or invalid flight  
 **Then** the downstream outcome must remain linked to the gate verdict  
-**And** the failure must be considered a possible Quality Gate defect rather than automatically a learner failure.
+**And** the failure must be considered a possible Quality Gate defect rather than automatically a pilot failure.
 
 ## AT-24 Assurance transparency
 
@@ -2048,10 +2048,10 @@ These records preserve history without turning governing constitutions into proj
 **Then** a deterministic Context Assembler must enforce its Role Input Contract  
 **And** the resulting context or manifest must show that forbidden artifacts were not supplied.
 
-## AT-26 Learner is not controller
+## AT-26 Pilot is not controller
 
-**Given** Roi is performing a Flight Run  
-**Then** he must not approve live scaffolds, reveal hidden facts, classify his own support level, or decide compliance for that run.
+**Given** the pilot is performing a Flight Run  
+**Then** they must not approve live scaffolds, reveal hidden facts, classify their own support level, or decide compliance for that run.
 
 ## AT-27 Assistance attribution
 
@@ -2075,7 +2075,7 @@ These records preserve history without turning governing constitutions into proj
 
 **Given** an evaluation is disputed, corrected, accepted, or resolved through retest  
 **Then** that event must remain available for later product-health analysis  
-**And** must not automatically become a learner-trait claim.
+**And** must not automatically become a pilot-trait claim.
 
 ## AT-31 Governance economy
 
@@ -2123,17 +2123,17 @@ How much manual review or repair will generated packages require?
 
 How should the system present and use disagreement between independent post-flight judgments?
 
-## OQ-09 Learner Model update cadence
+## OQ-09 Pilot Model update cadence
 
-When is enough related evidence available to justify a new Learner Model Snapshot?
+When is enough related evidence available to justify a new Pilot Model Snapshot?
 
 ## OQ-10 Adaptation authority
 
-Which Learner Adaptation Overlay fields may eventually be applied automatically?
+Which Pilot Adaptation Overlay fields may eventually be applied automatically?
 
 ## OQ-11 Selection-strategy transition
 
-What evidence should trigger movement from broad exploration toward more learner-informed selection?
+What evidence should trigger movement from broad exploration toward more pilot-informed selection?
 
 ## OQ-12 Evidence Extractor separation
 
@@ -2153,7 +2153,7 @@ Can independent Evaluator and Session Analyzer contexts reliably distinguish pro
 
 ## OQ-16 Runtime constitution reliability
 
-Can one Runtime Constitution reliably preserve productive friction, avoid overhelping, ground Collins claims, and stop honestly across varied packages and learner responses?
+Can one Runtime Constitution reliably preserve productive friction, avoid overhelping, ground Collins claims, and stop honestly across varied packages and pilot responses?
 
 ## OQ-17 Evaluator relationship drift
 
@@ -2161,7 +2161,7 @@ What pattern of disputes, corrections, deference, or disengagement would justify
 
 ## OQ-18 Field evidence use
 
-How should uncontrolled real-world episodes influence Capability Model revision and learner synthesis without being overread?
+How should uncontrolled real-world episodes influence Capability Model revision and pilot synthesis without being overread?
 
 ---
 
@@ -2182,7 +2182,7 @@ This constitution does not decide:
 - number of services;  
 - whether definitions use Markdown, YAML, JSON, or another representation;  
 - exact selection percentages;  
-- exact learner thresholds;  
+- exact pilot thresholds;  
 - exact repetition counts;  
 - exact flight duration;  
 - automatic package approval;  
@@ -2202,9 +2202,9 @@ This constitution is consistent with the Product Definition because it preserves
 - evidence-bound evaluation;  
 - separation of source, inference, and simulation;  
 - independent and scaffolded evidence;  
-- slowly changing learner claims;  
+- slowly changing pilot claims;  
 - transfer rather than Medison overfitting;  
-- contestable learner hypotheses;  
+- contestable pilot-model hypotheses;  
 - behavioral component responsibilities without assuming an agent topology;  
 - structured session evidence;  
 - replaceable adaptation policy;  
@@ -2226,7 +2226,7 @@ This constitution extends the Product Definition by making explicit:
 - cross-role Collins grounding;  
 - Interaction Requirements instead of fixed time or turn envelopes;  
 - stopping-authority separation;  
-- a closed Learner Adaptation Overlay;  
+- a closed Pilot Adaptation Overlay;  
 - a Package Quality Gate and calibration loop;  
 - typed disagreement and feedback authority;  
 - assurance classification;  
@@ -2295,7 +2295,7 @@ Mitigation:
 
 ### Confirmation-bias adaptation
 
-The Learner Model may repeatedly seek evidence for its own hypotheses.
+The Pilot Model may repeatedly seek evidence for its own hypotheses.
 
 Mitigation:
 
@@ -2412,12 +2412,12 @@ The high-level constitution is complete when a future design conversation can co
 4. Why Sparring and Coaching are not separate agents?  
 5. What deterministic state surrounds Runtime?  
 6. How a capability becomes a Practice Brief and Flight Package?  
-7. Why the Package Designer must be blind to predicted learner failure?  
+7. Why the Package Designer must be blind to predicted pilot failure?  
 8. How generated packages are quality-gated and the gate is calibrated?  
 9. How evaluation authority flows from Capability to Family to Package?  
 10. How evaluation differs from session analysis?  
 11. Why the Evidence Portfolio is not an LLM?  
-12. How the Learner Model adapts without rewriting or overriding the product constitution?  
+12. How the Pilot Model adapts without rewriting or overriding the product constitution?  
 13. How initial exploration supports both broad coverage and repeated sampling?  
 14. How scenario variety is controlled beyond cosmetic novelty?  
 15. How Runtime Collins claims remain grounded?  
@@ -2428,7 +2428,7 @@ The high-level constitution is complete when a future design conversation can co
 20. How assurance classes distinguish enforceable, auditable, semantic, and empirical rules?  
 21. How scaffold assistance is represented without false numerical precision?  
 22. Why selective blindness is enforced by deterministic Role Input Contracts?  
-23. Why Roi cannot act as controller or gate during his own run?  
+23. Why the pilot cannot act as controller or gate during their own run?  
 24. How Field Evidence Records are used without activating Flight 3 or overclaiming causality?  
 25. Where validation history and decision provenance live without bloating the constitution?
 
@@ -2447,11 +2447,11 @@ Compared with v0.2, this version adds or clarifies:
 3. important requirements are classified as structurally enforced, mechanically auditable, semantically assessable, or empirically validated;  
 4. selective blindness is implemented through deterministic Role Input Contracts and Context Assembly, not prompt obedience;  
 5. the Flight Controller responsibility is hybrid: Runtime LLM for semantic control and a deterministic Run Harness for mechanics and evidence;  
-6. Roi may not occupy the controller or gate seat during his own run;  
+6. The pilot may not occupy the controller or gate seat during their own run;  
 7. Assistance Profiles classify procedural, attention-directing, discriminative, conceptual, and solution-bearing support without fake percentage attribution;  
 8. scaffold-attribution recoverability is an explicit early validation hypothesis;  
 9. Field Evidence Records begin now as a separate evidence source while Flight 3 remains deferred as a core format;  
-10. evaluator distrust and evaluator deference are logged as product-health signals, not immediately interpreted as learner traits;  
+10. evaluator distrust and evaluator deference are logged as product-health signals, not immediately interpreted as pilot traits;  
 11. governance, decision provenance, validation history, and generated evidence are separated to control document bloat;  
 12. the constitution is designated the final high-level design for Capability Model discovery, subject only to genuine contradictions exposed by later work or evidence.
 

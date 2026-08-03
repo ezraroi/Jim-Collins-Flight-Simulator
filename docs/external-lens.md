@@ -24,7 +24,7 @@ Findings from these reads are marked **\[evidenced\]**. Everything else is marke
 
 Several moves here are unusually disciplined and should not be traded away while fixing anything below:
 
-- **Hypothesis-blind package generation** (v0.2 §8.1). Most adaptive-practice systems feed the learner model's prediction into the content generator and then count the confirmation as evidence. This closes that loop before it opens.  
+- **Hypothesis-blind package generation** (v0.2 §8.1). Most adaptive-practice systems feed the pilot model's prediction into the content generator and then count the confirmation as evidence. This closes that loop before it opens.  
 - **Selective blindness** (§11.3) — recognising that a fresh context is not independence if the input carries the conclusion.  
 - **The Evaluator / Session Analyzer split** — one faces the user, one faces the record, neither inherits the other's verdict.  
 - **"Evidence map before strengths map"** (§9.4).  
@@ -64,7 +64,7 @@ The scaffold ladder plus the Controller's scaffold log are the design's attempt 
 
 The same structure appears here, against PD §22.3 (answer generator) and §22.6 (flattering companion). It is a recurring shape in this author's governance, not a one-off.
 
-**Strongest counter.** The scaffold log is not the only signal. A fresh-context Session Analyzer can compare the independent attempt against the post-scaffold attempt and ask what *new* content the user contributed. Repeated across flights and structurally similar scenarios, the pattern may separate the two cases even when any single transcript cannot. This is plausible — but it is a hypothesis, currently untested, and everything downstream (the learner model, adaptation, the whole evidence portfolio) rests on it.
+**Strongest counter.** The scaffold log is not the only signal. A fresh-context Session Analyzer can compare the independent attempt against the post-scaffold attempt and ask what *new* content the user contributed. Repeated across flights and structurally similar scenarios, the pattern may separate the two cases even when any single transcript cannot. This is plausible — but it is a hypothesis, currently untested, and everything downstream (the pilot model, adaptation, the whole evidence portfolio) rests on it.
 
 **Suggested consequence.** The first flights should not be aimed at developing Collins fluency. They should be aimed at answering *whether scaffold weight is recoverable from the record at all.* This is answerable in a handful of manual sessions, requires no code, and if the answer is no, no amount of constitutional refinement repairs it.
 

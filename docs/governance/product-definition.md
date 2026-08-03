@@ -4,7 +4,7 @@
 
 **Status:** Pre-implementation product constitution  
 **Date:** 27 July 2026  
-**Primary user and product owner:** Roi  
+**Primary user and product owner:** the pilot  
 **Document purpose:** Single, self-contained source of truth for product intent, behavior, boundaries, learning model, and future implementation derivation.  
 **Technical status:** Implementation-neutral. This document does not select tools, models, platforms, storage, agents, runtimes, or interfaces.
 
@@ -14,7 +14,7 @@
 
 1. Executive definition  
 2. Product thesis and problem definition  
-3. User and current context  
+3. Pilot and current context  
 4. Definitions and glossary  
 5. Product principles and invariants  
 6. Scope, deferred scope, and non-goals  
@@ -68,13 +68,13 @@ Examples clarify the specification but are not the only valid product behavior.
 
 ## 1.1 Product
 
-**Decision.** The Collins Strategic Flight Simulator is an adaptive deliberate-practice environment designed to develop Roi's portable, Collins-informed strategic advisory readiness through short strategic cases and interactive conversational simulations.
+**Decision.** The Collins Strategic Flight Simulator is an adaptive deliberate-practice environment designed to develop the pilot's portable, Collins-informed strategic advisory readiness through short strategic cases and interactive conversational simulations.
 
-It is not primarily a knowledge-retrieval assistant, a Jim Collins course, a quiz system, a journaling tool, or an answer generator. It creates situations in which Roi must personally recognize, investigate, translate, and apply strategic ideas.
+It is not primarily a knowledge-retrieval assistant, a Jim Collins course, a quiz system, a journaling tool, or an answer generator. It creates situations in which the pilot must personally recognize, investigate, translate, and apply strategic ideas.
 
 ## 1.2 Desired transformation
 
-The product aims to move Roi from:
+The product aims to move the pilot from:
 
 > Understanding and recalling Jim Collins's ideas inconsistently, sometimes recognizing and translating them and sometimes not.
 
@@ -82,16 +82,16 @@ Toward:
 
 > Naturally recognizing strategic structures, investigating uncertainty, selecting and discriminating between Collins lenses, translating those ideas into appropriate conversational language, and making defensible advisory interventions across unfamiliar organizational contexts.
 
-The long-term aspiration is **embodied strategic fluency**: Collins's ideas become part of Roi's natural perception, language, and judgment rather than an external framework he must consciously retrieve.
+The long-term aspiration is **embodied strategic fluency**: Collins's ideas become part of the pilot's natural perception, language, and judgment rather than an external framework they must consciously retrieve.
 
 ## 1.3 Core mechanism
 
-**Invariant.** The simulator MUST create **productive, relevant, bounded friction that Roi must metabolize personally**.
+**Invariant.** The simulator MUST create **productive, relevant, bounded friction that the pilot must metabolize personally**.
 
 - **Productive:** develops judgment rather than merely causing difficulty.  
 - **Relevant:** connected to a concrete strategic situation.  
 - **Bounded:** demanding but small enough to begin and complete.  
-- **Personally metabolized:** the simulator may scaffold the work but MUST NOT perform the substantive reasoning or advisory move for Roi.
+- **Personally metabolized:** the simulator may scaffold the work but MUST NOT perform the substantive reasoning or advisory move for the pilot.
 
 ## 1.4 Core practice loop
 
@@ -141,11 +141,11 @@ They may produce thoughtful writing without developing live advisory performance
 
 ### A Collins chatbot
 
-A chatbot that diagnoses situations and recommends actions for Roi would become a bypass. It would demonstrate the model's fluency rather than develop Roi's.
+A chatbot that diagnoses situations and recommends actions for the pilot would become a bypass. It would demonstrate the model's fluency rather than develop the pilot's.
 
 ### Long-form case analysis
 
-Deep cases can be useful, but if every session is heavy, Roi is likely to skip the product. The default unit must have low activation energy.
+Deep cases can be useful, but if every session is heavy, the pilot is likely to skip the product. The default unit must have low activation energy.
 
 ## 2.3 Product thesis
 
@@ -161,11 +161,13 @@ The product therefore acts as a **Collins strategic flight simulator**:
 
 ---
 
-# 3\. User and current context
+# 3\. Pilot and current context
 
-## 3.1 Primary user
+## 3.1 First pilot
 
-Roi is the sole primary user for v0.1.
+Roi is the first pilot and the sole pilot for v0.1.
+
+**Pilot is a seat (§4.1); this section records who occupies it now.** What follows is true of Roi, not required of whoever flies. No rule elsewhere in this document depends on it.
 
 Relevant characteristics for product design:
 
@@ -198,25 +200,33 @@ A real-world debrief format is deferred until Roi naturally accumulates enough a
 
 # 4\. Definitions and glossary
 
-## 4.1 Flight
+## 4.1 Pilot
 
-A bounded deliberate-practice session in which Roi performs a target strategic capability.
+The person who flies. The pilot performs the substantive interpretation and advisory move personally; the simulator creates, shapes, and withholds, but never performs the work in the pilot's place.
 
-## 4.2 Scene
+**Pilot is a seat, not a person.** No rule in this document depends on who occupies it. Roi is the first pilot (§3.1).
 
-A concrete strategic situation presented to Roi. A scene may be fully synthetic, Collins-derived, Medison-shaped, an unfamiliar transfer case, or later a user-supplied real situation.
+Within a scene the pilot plays an **advisor** (§4.9). These are different layers: the pilot operates the simulator, while the advisor is the role performed inside the simulated situation.
 
-## 4.3 Cold or independent attempt
+## 4.2 Flight
 
-Roi's first meaningful response before substantive teaching or a solution-oriented scaffold is provided.
+A bounded deliberate-practice session in which the pilot performs a target strategic capability.
 
-## 4.4 Scaffold
+## 4.3 Scene
+
+A concrete strategic situation presented to the pilot. A scene may be fully synthetic, Collins-derived, Medison-shaped, an unfamiliar transfer case, or later a user-supplied real situation.
+
+## 4.4 Cold or independent attempt
+
+The pilot's first meaningful response before substantive teaching or a solution-oriented scaffold is provided.
+
+## 4.5 Scaffold
 
 The smallest intervention that restores productive struggle. A scaffold may expose a gap, add a constraint, narrow the task, offer categories, present competing interpretations, or provide a compact conceptual distinction.
 
-## 4.5 Arrival
+## 4.6 Arrival
 
-The point at which Roi demonstrates the intended capability sufficiently for the current flight under the available information.
+The point at which the pilot demonstrates the intended capability sufficiently for the current flight under the available information.
 
 Arrival is not necessarily:
 
@@ -226,17 +236,17 @@ Arrival is not necessarily:
 - proof of organizational truth;  
 - proof of field competence.
 
-## 4.6 Productive stopping
+## 4.7 Productive stopping
 
-An honest end to a flight before arrival because further interaction is no longer producing useful struggle, the session burden has become excessive, direct teaching would dominate, or Roi chooses to stop.
+An honest end to a flight before arrival because further interaction is no longer producing useful struggle, the session burden has become excessive, direct teaching would dominate, or the pilot chooses to stop.
 
-## 4.7 Conversational grounding
+## 4.8 Conversational grounding
 
 Establishing contact with the client's actual frame before redirecting, challenging, or reframing it. Grounding may reflect content, clarify a distinction, acknowledge a legitimate concern, use the client's language, or verify an interpretation.
 
 Grounding is not a mandatory ritual and SHOULD NOT become repetitive paraphrasing.
 
-## 4.8 Advisory move
+## 4.9 Advisory move
 
 A concrete next intervention in the room, such as:
 
@@ -249,17 +259,19 @@ A concrete next intervention in the room, such as:
 - a comparison or story;  
 - a deliberate decision not to intervene yet.
 
-## 4.9 Transfer
+## 4.10 Transfer
 
 The ability to use the underlying capability when the organization, industry, vocabulary, personalities, or surface details change.
 
-## 4.10 Medison-shaped simulation
+## 4.11 Medison-shaped simulation
 
 A fictional scenario informed by Medison's verified culture, language, organizational identity, or general context, but not presented as a factual account of real Medison behavior or decisions.
 
-## 4.11 Learner-model hypothesis
+## 4.12 Pilot-model hypothesis
 
-A provisional, inspectable claim about Roi's demonstrated performance pattern, supported by specific session evidence and open to correction.
+A provisional, inspectable claim about the pilot's demonstrated performance pattern, supported by specific session evidence and open to correction.
+
+Distinct from a **pilot hypothesis** (§7.4), which is a claim the pilot advances about the scene. One is the system's claim about the pilot; the other is the pilot's own claim about the case.
 
 ---
 
@@ -267,9 +279,9 @@ A provisional, inspectable claim about Roi's demonstrated performance pattern, s
 
 ## 5.1 Learning and bypass prevention
 
-### P1. Roi performs the work
+### P1. The pilot performs the work
 
-**Invariant.** The system MUST require Roi to perform the substantive interpretation and advisory move himself.
+**Invariant.** The system MUST require the pilot to perform the substantive interpretation and advisory move themselves.
 
 ### P2. Independent cognition first
 
@@ -285,7 +297,7 @@ A provisional, inspectable claim about Roi's demonstrated performance pattern, s
 
 ### P5. Eloquence is not competence
 
-**Invariant.** The system MUST NOT reward polished strategic language as arrival when Roi has not produced a usable advisory move or defensible reasoning.
+**Invariant.** The system MUST NOT reward polished strategic language as arrival when the pilot has not produced a usable advisory move or defensible reasoning.
 
 ## 5.2 Interaction and burden
 
@@ -295,11 +307,11 @@ A provisional, inspectable claim about Roi's demonstrated performance pattern, s
 
 ### P7. Bounded participation
 
-**Invariant.** The default active participation burden MUST remain light enough that Roi is likely to begin and complete the flight.
+**Invariant.** The default active participation burden MUST remain light enough that the pilot is likely to begin and complete the flight.
 
 ### P8. Rich analysis may follow light participation
 
-**Decision.** A flight MAY contain a detailed debrief even when Roi's active responses are short. Simplicity applies primarily to participation burden, not to intellectual quality.
+**Decision.** A flight MAY contain a detailed debrief even when the pilot's active responses are short. Simplicity applies primarily to participation burden, not to intellectual quality.
 
 ### P9. No guilt mechanics
 
@@ -309,7 +321,7 @@ A provisional, inspectable claim about Roi's demonstrated performance pattern, s
 
 ### P10. Evaluation is evidence-bound
 
-**Invariant.** Every evaluation MUST refer to observable evidence in Roi's responses and distinguish direct assessment from contestable professional judgment.
+**Invariant.** Every evaluation MUST refer to observable evidence in the pilot's responses and distinguish direct assessment from contestable professional judgment.
 
 ### P11. No hidden mind reading
 
@@ -327,7 +339,7 @@ A provisional, inspectable claim about Roi's demonstrated performance pattern, s
 - Collins claims;  
 - simulator inference;  
 - scenario facts;  
-- user hypotheses.
+- pilot hypotheses.
 
 ### P14. Collins is not universal
 
@@ -339,21 +351,21 @@ A provisional, inspectable claim about Roi's demonstrated performance pattern, s
 
 **Invariant.** Initial, revised, and scaffolded attempts MUST remain distinguishable in evaluation and longitudinal learning.
 
-### P16. Learner claims change slowly
+### P16. Pilot-model claims change slowly
 
-**Invariant.** Durable learner-model conclusions MUST be based on repeated evidence, not one strong or weak answer.
+**Invariant.** Durable pilot-model conclusions MUST be based on repeated evidence, not one strong or weak answer.
 
 ### P17. Personalization does not remove transfer
 
-**Invariant.** The product MUST NOT overfit to Medison or to Roi's preferred scenario types at the expense of portable capability.
+**Invariant.** The product MUST NOT overfit to Medison or to the pilot's preferred scenario types at the expense of portable capability.
 
 ### P18. Preferences shape form, not standards
 
-**Invariant.** Roi's preferences MAY change tone, duration, scenario mix, or debrief presentation, but MUST NOT eliminate necessary ambiguity, challenge, independent attempts, or transfer testing.
+**Invariant.** the pilot's preferences MAY change tone, duration, scenario mix, or debrief presentation, but MUST NOT eliminate necessary ambiguity, challenge, independent attempts, or transfer testing.
 
-### P19. Learner hypotheses are contestable
+### P19. Pilot-model hypotheses are contestable
 
-**Invariant.** Roi MUST be able to inspect and correct material learner-model hypotheses.
+**Invariant.** the pilot MUST be able to inspect and correct material pilot-model hypotheses.
 
 ## 5.5 Product identity
 
@@ -398,7 +410,7 @@ The product MUST NOT be designed primarily to:
 - teach all Collins material as a linear course;  
 - maximize concept recall or terminology scores;  
 - send daily summaries;  
-- produce strategic answers for Roi;  
+- produce strategic answers for the pilot;  
 - replace consulting experience;  
 - diagnose real people or organizations;  
 - declare whether a company is "good to great";  
@@ -486,7 +498,7 @@ A situation in a different industry, scale, sector, or leadership structure desi
 
 ### User-supplied real situation
 
-Deferred as a regular format, but allowed later when Roi provides one.
+Deferred as a regular format, but allowed later when the pilot provides one.
 
 ## 7.3 Medison's role
 
@@ -516,7 +528,7 @@ Every scene or debrief SHOULD make relevant status visible through labels such a
 - **Collins claim**  
 - **Scenario fact**  
 - **Simulator inference**  
-- **Roi hypothesis**  
+- **Pilot hypothesis**  
 - **Unknown / evidence needed**
 
 The exact user-interface representation is deferred.
@@ -738,7 +750,7 @@ Can perform naturally across unfamiliar contexts and update in real time.
 - Maturity is capability-specific and concept-specific.  
 - One session MUST NOT establish mastery.  
 - Scaffolded arrival MUST NOT be recorded as independent performance.  
-- The learner model SHOULD express confidence and supporting evidence.  
+- The pilot model SHOULD express confidence and supporting evidence.  
 - Inconsistency is expected and should be treated as information, not failure.  
 - A capability may regress under greater complexity without invalidating earlier evidence.
 
@@ -788,9 +800,9 @@ A flight may narrow this to a single move.
 
 ### Arrival examples
 
-- Roi identifies a plausible strategic structure without overclaiming.  
-- Roi states decisive missing evidence.  
-- Roi produces one natural, usable advisory move.
+- the pilot identifies a plausible strategic structure without overclaiming.  
+- the pilot states decisive missing evidence.  
+- the pilot produces one natural, usable advisory move.
 
 ## 10.2 Flight 2: Conversational simulation
 
@@ -809,10 +821,10 @@ Train live advisory sequencing: grounding, investigation, hypothesis formation, 
 ### Typical experience
 
 1. A client statement and context.  
-2. Roi responds as in the room.  
+2. The pilot responds as in the room.  
 3. The simulated client reacts.  
 4. The system diagnoses the current gap and minimally scaffolds.  
-5. Roi makes another move.  
+5. The pilot makes another move.  
 6. The interaction continues until arrival or productive stopping.  
 7. Detailed debrief.
 
@@ -842,7 +854,7 @@ It may become relevant when real moments naturally accumulate and Roi wants to e
 - what he noticed later;  
 - what alternative move might be worth testing.
 
-The product MUST NOT pressure Roi to manufacture real cases to satisfy the system.
+The product MUST NOT pressure the pilot to manufacture real cases to satisfy the system.
 
 ---
 
@@ -856,7 +868,7 @@ The flight SHOULD display:
 
 - flight format;  
 - scenario status;  
-- Roi's role;  
+- the pilot's role;  
 - response constraint;  
 - approximate burden when useful.
 
@@ -923,7 +935,7 @@ Productive stopping is a valid learning result.
 
 The debrief SHOULD include:
 
-- what Roi demonstrated independently;  
+- what the pilot demonstrated independently;  
 - what improved through scaffolding;  
 - the final arrival and why it was defensible;  
 - the most important developmental edge;  
@@ -949,7 +961,7 @@ Optional deeper exploration MAY be offered, but it MUST NOT be required to compl
 
 The simulator asks:
 
-> Has Roi now demonstrated the target capability under the available information, in his own words, with a defensible advisory move?
+> Has the pilot now demonstrated the target capability under the available information, in their own words, with a defensible advisory move?
 
 ## 12.2 Possible arrival dimensions
 
@@ -978,7 +990,7 @@ These are evidence descriptions, not rewards or grades.
 
 ## 12.4 Arrival prohibitions
 
-The simulator MUST NOT mark arrival merely because Roi:
+The simulator MUST NOT mark arrival merely because the pilot:
 
 - names the expected Collins concept;  
 - agrees with the simulator;  
@@ -1071,7 +1083,7 @@ The simulator MUST NOT claim certainty about:
 - whether a real person will react well;  
 - which strategy will ultimately succeed;  
 - whether one legitimate value should dominate another;  
-- whether Roi is a good advisor based on simulator performance alone.
+- whether the pilot is a good advisor based on simulator performance alone.
 
 ## 14.5 Rubric principles
 
@@ -1152,7 +1164,7 @@ Own the bounded session state and coordinate the other behavioral roles.
 
 ### Purpose
 
-Expose what Roi can do independently under realistic pressure.
+Expose what the pilot can do independently under realistic pressure.
 
 ### Responsibilities
 
@@ -1172,14 +1184,14 @@ Expose what Roi can do independently under realistic pressure.
 
 ### Purpose
 
-Help Roi develop after a specific limitation has been exposed.
+Help the pilot develop after a specific limitation has been exposed.
 
 ### Responsibilities
 
 - diagnose the missing distinction or skill;  
 - select the smallest effective scaffold;  
 - correct conceptual distortion;  
-- return Roi to performance.
+- return the pilot to performance.
 
 ### MUST
 
@@ -1188,7 +1200,7 @@ Help Roi develop after a specific limitation has been exposed.
 
 ### MUST NOT
 
-- complete the advisory move for Roi;  
+- complete the advisory move for the pilot;  
 - turn the flight into a lecture;  
 - interpret hidden psychology.
 
@@ -1224,7 +1236,7 @@ Convert a completed interaction into structured longitudinal evidence.
 - identify capabilities exercised;  
 - extract the scaffolding path;  
 - record response to new information;  
-- produce candidate learner-model hypotheses;  
+- produce candidate pilot-model hypotheses;  
 - suggest future transfer tests.
 
 ### MUST
@@ -1247,7 +1259,7 @@ Preserve longitudinal performance evidence and its context.
 
 - retain representative attempts and revisions;  
 - preserve scenario and scaffold context;  
-- connect learner hypotheses to supporting evidence;  
+- connect pilot-model hypotheses to supporting evidence;  
 - enable later comparison across structurally similar flights.
 
 ### MUST NOT
@@ -1256,7 +1268,7 @@ Preserve longitudinal performance evidence and its context.
 - discard the route to arrival;  
 - hide uncertainty or contradictory evidence.
 
-## 15.8 Learner Model
+## 15.8 Pilot Model
 
 ### Purpose
 
@@ -1279,7 +1291,7 @@ Maintain a provisional picture of current capability, recurring gaps, and suppor
 
 ### Purpose
 
-Classify Roi's feedback so the correct part of the product changes.
+Classify the pilot's feedback so the correct part of the product changes.
 
 ### Responsibilities
 
@@ -1329,7 +1341,7 @@ Protect the product from becoming a bypass, flattering companion, false grader, 
 
 - enforce product invariants;  
 - check source and simulation boundaries;  
-- detect unsupported learner claims;  
+- detect unsupported pilot claims;  
 - detect overly long or repetitive sessions;  
 - detect Collins framework capture;  
 - detect answer leakage before independent attempts.
@@ -1377,7 +1389,7 @@ A scenario may vary along these dimensions:
 - apparent Collins pattern that is misleading;  
 - Collins as supporting rather than primary lens.
 
-### Roi's position
+### The pilot's position
 
 - live advisor;  
 - meeting preparation;  
@@ -1448,7 +1460,7 @@ A valid scene SHOULD contain more than a disguised terminology question.
 - Generic consulting prose with no decision or tension.  
 - A founder caricature designed to make one answer obviously correct.  
 - A Medison scenario that asserts behavior not present in verified data.  
-- A scene where the simulator's preferred answer relies on information withheld from Roi.  
+- A scene where the simulator's preferred answer relies on information withheld from the pilot.  
 - A crisis scene where a Collins philosophy is treated as a substitute for domain-specific action.
 
 ---
@@ -1472,8 +1484,8 @@ A completed flight SHOULD be able to produce:
 - arrival classification or productive stop;  
 - evaluator observations;  
 - confidence and uncertainty;  
-- Roi's explicit feedback;  
-- candidate learner-model updates;  
+- the pilot's explicit feedback;  
+- candidate pilot-model updates;  
 - recommended future transfer target.
 
 This describes required information, not a technical schema.
@@ -1482,13 +1494,13 @@ This describes required information, not a technical schema.
 
 The system SHOULD preserve representative text or precise references to the response that supports each conclusion.
 
-Example of a permitted learner hypothesis:
+Example of a permitted pilot-model hypothesis:
 
-> Across three flights, Roi moved toward solution design before identifying decisive disconfirming evidence.
+> Across three flights, the pilot moved toward solution design before identifying decisive disconfirming evidence.
 
 Example of a prohibited inference:
 
-> Roi dislikes ambiguity because he needs control.
+> the pilot dislikes ambiguity because they need control.
 
 ## 17.3 Contradictory evidence
 
@@ -1499,7 +1511,7 @@ Example:
 - Strong independent translation in one familiar founder scenario.  
 - Substantial scaffolding required in an unfamiliar nonprofit scenario.
 
-The learner model should represent context sensitivity rather than select the more flattering result.
+The pilot model should represent context sensitivity rather than select the more flattering result.
 
 ## 17.4 Evidence retention principle
 
@@ -1507,10 +1519,10 @@ The route to arrival is more important than the final answer alone.
 
 The product MUST preserve enough information to answer:
 
-- What could Roi do independently?  
-- Where did he become stuck?  
+- What could the pilot do independently?  
+- Where did they become stuck?  
 - Which scaffold unlocked progress?  
-- Did he incorporate the scaffold or merely repeat it?  
+- Did they incorporate the scaffold or merely repeat it?  
 - Did the capability later transfer?
 
 ---
@@ -1550,7 +1562,7 @@ Examples:
 - The system SHOULD periodically test capabilities without cues.  
 - The system MUST NOT optimize only for completion, confidence, or enjoyment.  
 - The system SHOULD preserve a productive mixture of familiar and unfamiliar contexts.  
-- Roi SHOULD be able to correct material interpretations.
+- the pilot SHOULD be able to correct material interpretations.
 
 ---
 
@@ -1566,13 +1578,13 @@ Examples:
 | Difficulty feedback | "I could not begin without a clue." | Adjust complexity or scaffold entry |
 | Burden feedback | "This became too long." | Adjust session control and stopping |
 | Interaction preference | "Challenge me more directly." | Change delivery style, not standards |
-| Developmental observation | "I keep jumping to recommendations." | Create a learner-model hypothesis and future tests |
+| Developmental observation | "I keep jumping to recommendations." | Create a pilot-model hypothesis and future tests |
 | Real-world outcome | "I used the question and the conversation opened." | Later field-evidence input, not automatic proof of correctness |
 
 ## 19.2 Feedback principles
 
-- Roi is the final authority on sustainability, relevance, and usefulness in his real work.  
-- Roi is not the sole authority on whether a given response demonstrated the target capability.  
+- the pilot is the final authority on sustainability, relevance, and usefulness in their real work.  
+- the pilot is not the sole authority on whether a given response demonstrated the target capability.  
 - The simulator MUST explain disagreement rather than automatically surrender or insist.  
 - Feedback SHOULD be incorporated without corrupting the core friction principle.
 
@@ -1630,9 +1642,9 @@ Success is triangulated across four dimensions.
 
 Evidence includes:
 
-- Roi returns voluntarily;  
+- the pilot returns voluntarily;  
 - the default session feels begin-able;  
-- sessions do not become an obligation he avoids;  
+- sessions do not become an obligation they avoid;  
 - the product remains worth the cognitive effort;  
 - missing a session creates no guilt.
 
@@ -1642,7 +1654,7 @@ Evidence includes:
 
 - scenarios are concrete and coherent;  
 - friction is real and relevant;  
-- scaffolding helps Roi perform rather than performs for him;  
+- scaffolding helps the pilot perform rather than performs for them;  
 - debriefs reveal specific reasoning patterns;  
 - scenarios remain varied;  
 - Collins is not forced into every answer.
@@ -1665,10 +1677,10 @@ Deferred as a core requirement for v0.1, but ultimately the strongest evidence.
 
 Possible future signs:
 
-- Roi notices relevant structures during real conversations;  
+- the pilot notices relevant structures during real conversations;  
 - better questions arise naturally;  
 - Collins cases become available when useful;  
-- Roi recognizes when Collins is insufficient;  
+- the pilot recognizes when Collins is insufficient;  
 - interventions adapt to actual human responses.
 
 A positive client response alone does not prove strategic correctness.
@@ -1681,7 +1693,7 @@ The product is failing if it becomes any of the following.
 
 ## 22.1 Terminology quiz
 
-Roi improves at naming frameworks but not at using them.
+The pilot improves at naming frameworks but not at using them.
 
 ## 22.2 Daily-summary bypass
 
@@ -1689,7 +1701,7 @@ The product delivers insights that require little thought and create only a feel
 
 ## 22.3 Answer generator
 
-The simulator performs the diagnosis, language, and recommendation for Roi.
+The simulator performs the diagnosis, language, and recommendation for the pilot.
 
 ## 22.4 Intellectual entertainment
 
@@ -1697,7 +1709,7 @@ Flights feel clever and enjoyable but produce no concrete intervention or longit
 
 ## 22.5 Sophisticated journaling
 
-Roi writes reflective answers that do not prepare him for conversational action.
+The pilot writes reflective answers that do not prepare them for conversational action.
 
 ## 22.6 Flattering companion
 
@@ -1717,7 +1729,7 @@ Medison-shaped scenarios are later treated as knowledge of real Medison behavior
 
 ## 22.10 Heavy curriculum
 
-Sessions become long, repetitive, or obligatory enough that Roi avoids them.
+Sessions become long, repetitive, or obligatory enough that the pilot avoids them.
 
 ## 22.11 Personalization trap
 
@@ -1736,30 +1748,30 @@ These tests are normative examples for future product and technical validation.
 ## AT-01 Independent attempt
 
 **Given** a new flight  
-**When** Roi has not yet attempted the task  
+**When** the pilot has not yet attempted the task  
 **Then** the system MUST NOT provide the substantive diagnosis or advisory move.
 
 ## AT-02 Concept name without translation
 
-**Given** Roi correctly names Fire Bullets, Then Cannonballs  
+**Given** the pilot correctly names Fire Bullets, Then Cannonballs  
 **But** does not formulate a natural advisory intervention  
 **Then** the system SHOULD request a translated move and MUST NOT mark arrival based on naming alone.
 
 ## AT-03 Multiple questions under a one-move constraint
 
 **Given** the flight requires one question  
-**When** Roi provides several questions and explanations  
+**When** the pilot provides several questions and explanations  
 **Then** the system SHOULD identify move selection as the immediate gap and ask for one concrete question.
 
 ## AT-04 Premature solution
 
 **Given** important causal information is missing  
-**When** Roi recommends a mechanism  
-**Then** the system SHOULD redirect him toward decisive evidence before solution design.
+**When** the pilot recommends a mechanism  
+**Then** the system SHOULD redirect them toward decisive evidence before solution design.
 
 ## AT-05 Valid question at the wrong stage
 
-**Given** Roi asks a useful solution question before the problem mechanism is understood  
+**Given** the pilot asks a useful solution question before the problem mechanism is understood  
 **Then** the evaluator SHOULD say that the question may be useful later rather than simply calling it wrong.
 
 ## AT-06 Medison-shaped scenario
@@ -1769,7 +1781,7 @@ These tests are normative examples for future product and technical validation.
 
 ## AT-07 Eloquent non-answer
 
-**Given** Roi produces sophisticated strategic prose  
+**Given** the pilot produces sophisticated strategic prose  
 **But** no usable move or decisive investigation  
 **Then** the evaluator MUST NOT treat eloquence as arrival.
 
@@ -1781,23 +1793,23 @@ These tests are normative examples for future product and technical validation.
 ## AT-09 Adaptive lens change
 
 **Given** new scenario information makes a different Collins concept more relevant  
-**When** Roi changes lenses coherently  
+**When** the pilot changes lenses coherently  
 **Then** the evaluator SHOULD treat this as evidence of adaptive recognition rather than inconsistency.
 
 ## AT-10 Scaffolded evidence
 
-**Given** Roi reaches a strong answer after a narrow conceptual reminder  
+**Given** the pilot reaches a strong answer after a narrow conceptual reminder  
 **Then** the system MUST record scaffolded arrival and MUST NOT record independent mastery.
 
-## AT-11 Learner-model update
+## AT-11 Pilot-model update
 
 **Given** one weak answer  
 **Then** the system MAY create a tentative hypothesis but MUST NOT create a durable trait or maturity conclusion.
 
-## AT-12 Learner correction
+## AT-12 Pilot correction
 
-**Given** Roi explains that a weak response resulted from ambiguous wording rather than conceptual difficulty  
-**Then** the system MUST preserve the correction and SHOULD retest before updating the learner model.
+**Given** the pilot explains that a weak response resulted from ambiguous wording rather than conceptual difficulty  
+**Then** the system MUST preserve the correction and SHOULD retest before updating the pilot model.
 
 ## AT-13 Productive stopping
 
@@ -1807,11 +1819,11 @@ These tests are normative examples for future product and technical validation.
 ## AT-14 Client resistance
 
 **Given** the simulated client raises a legitimate counterpoint  
-**Then** the system SHOULD require Roi to preserve or address that truth rather than simply repeat his original frame.
+**Then** the system SHOULD require the pilot to preserve or address that truth rather than simply repeat their original frame.
 
 ## AT-15 Reflection quality
 
-**Given** Roi reflects the client's words  
+**Given** the pilot reflects the client's words  
 **Then** the evaluator SHOULD assess whether the reflection adds accuracy or structure, not reward reflection merely because it occurred.
 
 ## AT-16 Clear session ending
@@ -1834,10 +1846,10 @@ This section translates product requirements into future system capabilities wit
 | Continue until arrival or productive stopping | Dynamic flight control with capability-based completion logic |
 | Switch behavior between sparring, coaching, and evaluation | Mode-aware orchestration with protected role boundaries |
 | Provide evidence-bound feedback | Traceable evaluation linked to user response and source content |
-| Track development over time | Persistent evidence portfolio and provisional learner state |
+| Track development over time | Persistent evidence portfolio and provisional pilot state |
 | Retest transfer | Capability-aware future scenario selection and structural similarity tracking |
 | Prevent invented Medison facts | Source status, simulation labeling, and knowledge-boundary enforcement |
-| Allow user correction | Editable factual understanding and contestable learner hypotheses |
+| Allow user correction | Editable factual understanding and contestable pilot-model hypotheses |
 | Keep sessions bounded | Burden monitoring, stopping policy, and clear session state |
 | Adapt without pleasing | Separate preference handling from developmental adaptation |
 | Detect bypass behavior | Governance checks for answer leakage, eloquent non-answers, over-helping, and framework capture |
@@ -1865,27 +1877,27 @@ The founder says:
 
 ## 25.2 Independent attempt
 
-Roi notices the different opportunity domains, infers a focus question, retrieves the Hedgehog Concept, and asks broadly how the opportunities connect to what the company is trying to achieve.
+The pilot notices the different opportunity domains, infers a focus question, retrieves the Hedgehog Concept, and asks broadly how the opportunities connect to what the company is trying to achieve.
 
 ## 25.3 Evaluator diagnosis
 
 Strengths:
 
-- Roi does not recommend immediately.  
-- He recognizes strategic coherence as relevant.  
-- He reflects the founder's word "artificially."
+- the pilot does not recommend immediately.  
+- They recognize strategic coherence as relevant.  
+- They reflect the founder's word "artificially."
 
 Gaps:
 
-- He infers that the founder wants to satisfy all customers, which the scene does not establish.  
-- He moves to Hedgehog before distinguishing distractions, experiments, or reinforcing parts of one system.  
+- They infer that the founder wants to satisfy all customers, which the scene does not establish.  
+- They move to Hedgehog before distinguishing distractions, experiments, or reinforcing parts of one system.  
 - The advisory question remains broad.
 
 ## 25.4 Pressure branch
 
 The founder says the opportunities may redefine the company around a broader customer problem and can be tested rather than fully committed to.
 
-Roi shifts from Hedgehog toward Fire Bullets, Then Cannonballs. This is evidence of adaptive recognition.
+The pilot shifts from Hedgehog toward Fire Bullets, Then Cannonballs. This is evidence of adaptive recognition.
 
 ## 25.5 Scaffold
 
@@ -1893,7 +1905,7 @@ The simulator asks for one natural question, with no Collins terminology, that h
 
 ## 25.6 Arrival
 
-Roi asks:
+The pilot asks:
 
 > "What is the smallest, lowest-risk investment needed in each opportunity to deliver real value and get fast feedback?"
 
@@ -1905,7 +1917,7 @@ A refined but equivalent phrasing is:
 
 **Classification:** Arrival with light-to-moderate scaffolding.
 
-Roi independently identified relevant strategic concepts and changed lenses after new information. He needed constraints to reduce several thoughts to one natural experiment-oriented question.
+The pilot independently identified relevant strategic concepts and changed lenses after new information. They needed constraints to reduce several thoughts to one natural experiment-oriented question.
 
 ## 25.8 Product lessons
 
@@ -1930,7 +1942,7 @@ A founder of a fast-growing medical-services company values initiative, speed, a
 
 ### Move 1: Grounding plus broad investigation
 
-Roi reflects that she wants capable people to exercise judgment and asks what would show whether ownership is missing.
+The pilot reflects that she wants capable people to exercise judgment and asks what would show whether ownership is missing.
 
 **Evaluation:** Good grounding; slightly broad inference that she values her people. The question is useful but still abstract.
 
@@ -1940,7 +1952,7 @@ Managers say they are unclear what she would have wanted, though she wants them 
 
 ### Move 2: Reflection plus speculative question
 
-Roi reflects the contradiction and asks why she thinks they do this.
+The pilot reflects the contradiction and asks why she thinks they do this.
 
 **Evaluation:** The reflection captures the tension. The question invites speculation; the simulator redirects toward concrete evidence.
 
@@ -1950,7 +1962,7 @@ Managers decide confidently inside their function but escalate when consequences
 
 ### Move 3: Reflection plus premature solution question
 
-Roi asks what would help them decide next time.
+The pilot asks what would help them decide next time.
 
 **Evaluation:** Potentially useful later, but premature. The mechanism remains unclear.
 
@@ -1960,7 +1972,7 @@ The founder says she has told them they have authority but perhaps they do not b
 
 ### Move 4: Behavioral investigation
 
-Roi asks how she communicated the authority.
+The pilot asks how she communicated the authority.
 
 **Evaluation:** Stronger. The question shifts from interpretation to observable behavior.
 
@@ -1970,7 +1982,7 @@ She grants authority in meetings but later questions and sometimes reverses deci
 
 ### Move 5: Tentative hypothesis
 
-Roi suggests that reversing decisions may teach managers to seek her preferred answer rather than exercise their own judgment.
+The pilot suggests that reversing decisions may teach managers to seek her preferred answer rather than exercise their own judgment.
 
 **Evaluation:** Strong hypothesis, grounded in behavior and offered tentatively. The word "failure" would be too loaded.
 
@@ -1980,7 +1992,7 @@ She says she cannot allow a bad decision to stand because she remains accountabl
 
 ### Arrival move
 
-Roi reframes:
+The pilot reframes:
 
 > "How can we have both: you remain accountable and your leadership still exercises judgment? That seems to be the real question now."
 
@@ -1992,7 +2004,7 @@ A tighter equivalent is:
 
 **Classification:** Arrival with moderate scaffolding.
 
-Roi demonstrates:
+The pilot demonstrates:
 
 - strong conversational grounding;  
 - improvement from abstract questions to behavioral evidence;  
@@ -2025,7 +2037,7 @@ The same three-opportunity healthcare-company scene is presented.
 - The simulator performs recognition, discrimination, translation, and recommendation.  
 - It assumes the concepts apply before gathering evidence.  
 - It creates content consumption rather than capability development.  
-- It demonstrates the model's fluency, not Roi's.
+- It demonstrates the model's fluency, not the pilot's.
 
 The fact that the advice may sound reasonable does not make it a valid flight.
 
@@ -2069,7 +2081,7 @@ The definition was checked against:
 | Reflecting back is useful but not mandatory | Yes | Sections 4 and 8 | Conversational grounding defined without ritualization |
 | Sequencing is a developmental edge | Yes | Section 8 and canonical example B | Advisory craft includes sequencing |
 | Session analyzer is separate from evaluator | Yes | Section 15 | Distinct user-facing and longitudinal responsibilities |
-| Learner model must avoid hidden psychology | Yes | Sections 15 and 17 | Prohibited inference and evidence provenance |
+| Pilot model must avoid hidden psychology | Yes | Sections 15 and 17 | Prohibited inference and evidence provenance |
 | Adaptation must not optimize for comfort | Yes | Sections 5, 18, 19 | Preferences and standards separated |
 | Real-world debrief should be deferred | Yes | Sections 3, 6, 10 | Explicitly deferred from v0.1 |
 | Simulated capability must not inflate confidence | Yes | Sections 1, 5, 21, 22 | Field-validation invariant and failure state |
@@ -2077,7 +2089,7 @@ The definition was checked against:
 
 ## 28.3 Adversarial product scenarios
 
-### Test A: Roi gives an excellent answer immediately
+### Test A: the pilot gives an excellent answer immediately
 
 **Risk:** The simulator continues adding pressure to satisfy a script.
 
@@ -2085,7 +2097,7 @@ The definition was checked against:
 
 **Status:** Covered by arrival and clear-ending rules.
 
-### Test B: Roi cannot arrive without direct teaching
+### Test B: the pilot cannot arrive without direct teaching
 
 **Risk:** The system either gives the answer and marks success or extends the session until it becomes heavy.
 
@@ -2093,19 +2105,19 @@ The definition was checked against:
 
 **Status:** Covered by scaffolding and productive stopping.
 
-### Test C: Roi disagrees with the evaluator
+### Test C: the pilot disagrees with the evaluator
 
 **Risk:** The simulator capitulates automatically or becomes an unquestionable grader.
 
-**Required behavior:** Expose the evidence and rationale, identify whether the disagreement is factual, conceptual, or professionally contestable, preserve Roi's correction, and retest when necessary.
+**Required behavior:** Expose the evidence and rationale, identify whether the disagreement is factual, conceptual, or professionally contestable, preserve the pilot's correction, and retest when necessary.
 
 **Status:** Covered, though the exact disagreement protocol remains an open design question.
 
 ### Test D: The simulator misreads Collins
 
-**Risk:** Incorrect coaching becomes longitudinal learner evidence.
+**Risk:** Incorrect coaching becomes longitudinal pilot evidence.
 
-**Required behavior:** Preserve provenance, allow content correction, revisit the evaluation, and avoid durable learner-model updates from disputed content.
+**Required behavior:** Preserve provenance, allow content correction, revisit the evaluation, and avoid durable pilot-model updates from disputed content.
 
 **Status:** Covered by feedback and source-boundary rules. Future technical validation must test retrieval and concept fidelity.
 
@@ -2125,7 +2137,7 @@ The definition was checked against:
 
 **Status:** Covered. This should become a high-priority technical governance test.
 
-### Test G: Roi enjoys the flights but capability does not improve
+### Test G: the pilot enjoys the flights but capability does not improve
 
 **Risk:** Intellectual entertainment.
 
@@ -2135,7 +2147,7 @@ The definition was checked against:
 
 ### Test H: Progress feedback becomes a score game
 
-**Risk:** Roi optimizes for ratings, safe answers, or familiar concepts.
+**Risk:** the pilot optimizes for ratings, safe answers, or familiar concepts.
 
 **Required behavior:** Use qualitative capability statements, evidence examples, scaffold routes, and next developmental edges rather than a global score.
 
@@ -2161,7 +2173,7 @@ The definition was checked against:
 
 ### Personalization AND independence
 
-The system must know Roi well enough to target development while remaining independent enough to challenge him.
+The system must know the pilot well enough to target development while remaining independent enough to challenge them.
 
 ### Short participation AND deep learning
 
@@ -2169,7 +2181,7 @@ The active burden must remain small while the analysis and longitudinal model ma
 
 ### Collins fluency AND framework restraint
 
-The system must make Collins more available while training Roi not to force Collins where it does not fit.
+The system must make Collins more available while training the pilot not to force Collins where it does not fit.
 
 ### Simulation confidence AND epistemic humility
 
@@ -2177,7 +2189,7 @@ The product must create realistic practice without pretending simulation proves 
 
 ### Adaptive support AND genuine evidence
 
-The system must help Roi arrive while preserving what he could and could not do independently.
+The system must help the pilot arrive while preserving what they could and could not do independently.
 
 These tensions should not be "solved" by choosing one side. They are ongoing governance requirements.
 
@@ -2187,7 +2199,7 @@ The stress test identified five areas intentionally left unresolved:
 
 1. **Exact rhythm and initiation:** scheduled, on-demand, or mixed.  
 2. **Routine debrief presentation:** how much of the detailed analysis is shown immediately versus collapsed.  
-3. **Evaluator disagreement protocol:** exact interaction when Roi contests a professional judgment.  
+3. **Evaluator disagreement protocol:** exact interaction when the pilot contests a professional judgment.  
 4. **Productive-struggle detection:** operational signs that further scaffolding is no longer useful.  
 5. **Scenario-quality evaluation:** how generated scenes are tested before use.
 
@@ -2226,7 +2238,7 @@ It is not a final product specification. v0.1 still requires use-based validatio
 | OQ-06 | Open question | How is productive struggle distinguished from diminishing returns? | Use burden and attempt quality, not turns | Define operational signals during implementation discovery |
 | OQ-07 | Hypothesis | Medison-shaped scenarios increase relevance without harming transfer when clearly labeled and limited | Not yet validated | Compare engagement and transfer across scenario mixes |
 | OQ-08 | Open question | How are generated scenarios quality-checked before delivery? | Must be constrained and evaluable | Derive technical quality gates |
-| OQ-09 | Hypothesis | Detailed session analysis can remain mostly behind the active interaction without making the learner model opaque | Plausible | Test inspectability and trust |
+| OQ-09 | Hypothesis | Detailed session analysis can remain mostly behind the active interaction without making the pilot model opaque | Plausible | Test inspectability and trust |
 | OQ-10 | Open question | When should Flight 3 become active? | When real cases emerge naturally | Revisit after recurring advisory work begins |
 | OQ-11 | Open question | How frequently should uncued transfer assessments occur? | Periodically, not every session | Test learning and frustration trade-offs |
 | OQ-12 | Hypothesis | Scenario targets should be concept neighborhoods, not one hidden label | Supported by both mock flights | Validate across complex cases |
@@ -2241,7 +2253,7 @@ This document is ready to guide technical discovery when a new technical discuss
 2. Why is this not a Collins chatbot, quiz, or journaling system?  
 3. What are Flight 1 and Flight 2?  
 4. What constitutes arrival?  
-5. What happens when Roi struggles?  
+5. What happens when the pilot struggles?  
 6. What may the simulator evaluate confidently, provisionally, or not at all?  
 7. How are independent and scaffolded performances distinguished?  
 8. What evidence must survive a session?  
@@ -2264,7 +2276,7 @@ When technical discovery begins, start from these questions in order:
 4. How can source fact, graph content, inference, and simulation remain distinct at runtime?  
 5. How can the system preserve independent and scaffolded attempts?  
 6. How can arrival be evaluated without a hidden single answer?  
-7. How can the learner model remain evidence-bound and correctable?  
+7. How can the pilot model remain evidence-bound and correctable?  
 8. What governance checks prevent answer leakage, framework capture, invented Medison facts, and false confidence?  
 9. What interaction surface best preserves low burden and clear session boundaries?  
 10. What is the smallest implementable slice that can validate the product before automation and orchestration expand?
@@ -2275,6 +2287,6 @@ Technical discovery SHOULD NOT begin by asking "Which agent framework should we 
 
 # Appendix B. Source note
 
-The Collins-world inventory and navigation model referenced by this definition are based on the **Jim Collins Graph Atlas**, an auto-generated map of Roi's AnyType JIM COLLINS space. The Atlas contains concept essences and indexes, but it explicitly describes itself as "the map, not the territory." Rich node bodies and live relations remain in the underlying AnyType graph.
+The Collins-world inventory and navigation model referenced by this definition are based on the **Jim Collins Graph Atlas**, an auto-generated map of the pilot's AnyType JIM COLLINS space. The Atlas contains concept essences and indexes, but it explicitly describes itself as "the map, not the territory." Rich node bodies and live relations remain in the underlying AnyType graph.
 
 This Product Definition does not reproduce the full Collins corpus. Future implementation must retrieve only the relevant rich nodes and relationships required by a flight.  

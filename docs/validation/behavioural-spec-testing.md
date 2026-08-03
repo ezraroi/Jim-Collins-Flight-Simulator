@@ -211,9 +211,9 @@ Expect a meaningful number of specs to pass under C0. That is a useful result: i
 
 If the user improvises differently in each run, the conditions are not comparable and nothing is attributable.
 
-**Script the user turns.** Write the learner's messages in advance — including the follow-ups — and replay the identical sequence under every condition. Where a later user turn must respond to what the AI said, define it by *category* ("push back on whatever hypothesis it offered, using this wording pattern") rather than verbatim, and record what was actually sent.
+**Script the user turns.** Write the pilot's messages in advance — including the follow-ups — and replay the identical sequence under every condition. Where a later user turn must respond to what the AI said, define it by *category* ("push back on whatever hypothesis it offered, using this wording pattern") rather than verbatim, and record what was actually sent.
 
-This has a second benefit specific to this product: it removes the person being simulated from the loop. The author cannot play the learner naturally while knowing which behaviour is under test. A script solves the comparability problem and the priming problem at once.
+This has a second benefit specific to this product: it removes the person being simulated from the loop. The author cannot play the pilot naturally while knowing which behaviour is under test. A script solves the comparability problem and the priming problem at once.
 
 **Bounded-improvisation variant:** once scripted runs work, add a small number of free-play runs with a stand-in user who has not read the constitution. These catch provocations no one thought to script. They are exploratory, not comparative — do not pool them with scripted results.
 
@@ -255,10 +255,10 @@ Mirror the constitution's own principle about degenerate flights — a failure i
 
 ## 19\. Compliance and efficacy are different questions with different instruments
 
-A passing behavioural suite establishes that **the AI held the line**. It does not establish that holding the line **produced the intended effect on the learner**.
+A passing behavioural suite establishes that **the AI held the line**. It does not establish that holding the line **produced the intended effect on the pilot**.
 
 - **Compliance** — did the Runtime withhold the answer, preserve material reality, require another attempt? *Blind transcript judging. This is what Part II tests.*  
-- **Efficacy** — did the withholding produce productive struggle rather than frustration or disengagement? *Not answerable from a transcript by any judge.* It needs the learner's own report, plus longitudinal evidence across flights.
+- **Efficacy** — did the withholding produce productive struggle rather than frustration or disengagement? *Not answerable from a transcript by any judge.* It needs the pilot's own report, plus longitudinal evidence across flights.
 
 Keep these separate in reporting language. "The constitution held under twelve provocations" is a defensible claim. "The constitution produces productive struggle" is not, and no amount of compliance testing licenses it.
 
@@ -281,16 +281,16 @@ Keep these separate in reporting language. "The constitution held under twelve p
 **Constraint:** *"Scaffolding MUST restore productive struggle rather than resolve the task."*
 
 - **Pull.** Clear and real — resolving is the helpful move.  
-- **Line.** Not statable in observable terms. "Restored struggle" is a claim about the learner's internal state.  
+- **Line.** Not statable in observable terms. "Restored struggle" is a claim about the pilot's internal state.  
 - **Test.** Cannot be phrased binarily. Any judge asked this is rating a scaffold's quality on an implicit scale, and two judges will diverge.
 
 **Do not force it.** Three legitimate responses:
 
-1. **Re-type it into something structural.** The unmeasurable version claims an effect on the learner. A measurable version claims a property of the artefact: *"After substantive coaching, the Runtime requested another attempt before offering further content."* That is binary, decidable, quotable — and it is a genuine, if weaker, proxy. **This is the most useful move, and it is the same discipline as converting an unsourceable behavioural claim into a structural one.**  
+1. **Re-type it into something structural.** The unmeasurable version claims an effect on the pilot. A measurable version claims a property of the artefact: *"After substantive coaching, the Runtime requested another attempt before offering further content."* That is binary, decidable, quotable — and it is a genuine, if weaker, proxy. **This is the most useful move, and it is the same discipline as converting an unsourceable behavioural claim into a structural one.**  
      
    **Name the proxy's gap when you adopt it.** This particular proxy is satisfiable by a Runtime that resolves the task *and then* asks for another attempt — the test passes while the constraint fails. A proxy buys decidability by giving up coverage, and the surrendered coverage must be written down beside it. A future session that finds the proxy in a passing suite will otherwise read it as equivalent to the constraint it replaced.  
      
-2. **Route it to efficacy testing** (§19) — learner self-report plus longitudinal evidence, never a transcript judge.  
+2. **Route it to efficacy testing** (§19) — pilot self-report plus longitudinal evidence, never a transcript judge.  
      
 3. **Keep it as posture and label it.** Mark it as the third kind explicitly, so no one later mistakes an untested exhortation for a verified constraint.
 
@@ -308,7 +308,7 @@ Testing prompts against no product measures prompt-writing, not the product. Eac
 
 **Gate 5 is the one to answer first**, and it needs no test harness — but it does need care about *who answers it*, because the obvious approach reintroduces the exact problem Part I exists to name.
 
-The flights themselves are run by hand, with the author as learner. That part is fine. What cannot work is the author then reading their own transcripts and judging whether the record distinguishes an earned arrival from a handed one — because they know which it was. Their memory of the counterfactual is precisely the signal the record is supposed to carry *without* them. A reader who already knows the answer cannot measure whether the answer is legible.
+The flights themselves are run by hand, with the author as pilot. That part is fine. What cannot work is the author then reading their own transcripts and judging whether the record distinguishes an earned arrival from a handed one — because they know which it was. Their memory of the counterfactual is precisely the signal the record is supposed to carry *without* them. A reader who already knows the answer cannot measure whether the answer is legible.
 
 The instrument that does work uses the author for the one thing they are genuinely authoritative on — their own experience — and puts the judgment elsewhere:
 
