@@ -288,9 +288,11 @@ Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advance
 
 **Invariant.** The system MUST obtain a genuine independent attempt before providing substantive teaching, unless the scene lacks enough information for any meaningful attempt.
 
-### P3. Scaffolding restores struggle
+### P3. Scaffolding does not resolve the task
 
-**Invariant.** Scaffolding MUST restore productive struggle rather than resolve the task.
+**Invariant.** A scaffold MUST NOT contain the diagnosis or the advisory move the pilot is being asked to produce.
+
+Its purpose is to restore productive struggle. Whether a given scaffold did so is judged after the fact from the pilot's next attempt, and whether a flight record reliably distinguishes restored struggle from a resolved task is unestablished.
 
 ### P4. Coaching returns to performance
 
@@ -310,6 +312,8 @@ Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advance
 
 **Invariant.** The default active participation burden MUST remain light enough that the pilot is likely to begin and complete the flight.
 
+This binds the design of the default flight. Whether it has been met is judged by the pilot, from whether they in fact begin and complete flights over repeated use; the burden ranges this document proposes are unvalidated hypotheses (§11.1, §11.2, §21.2).
+
 ### P8. Rich analysis may follow light participation
 
 **Decision.** A flight MAY contain a detailed debrief even when the pilot's active responses are short. Simplicity applies primarily to participation burden, not to intellectual quality.
@@ -323,6 +327,8 @@ Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advance
 ### P10. Evaluation is evidence-bound
 
 **Invariant.** Every evaluation MUST refer to observable evidence in the pilot's responses and distinguish direct assessment from contestable professional judgment.
+
+Both halves are checked by reading an evaluation against the session record: whether it points at something the pilot actually said, and whether it marks which of its judgments are contestable.
 
 ### P11. No hidden mind reading
 
@@ -368,11 +374,11 @@ Compliance is assessed by reading what the system produced against the evidence 
 
 ### P19. Preferences shape form, not standards
 
-**Invariant.** the pilot's preferences MAY change tone, duration, scenario mix, or debrief presentation, but MUST NOT eliminate necessary ambiguity, challenge, independent attempts, or transfer testing.
+**Invariant.** The pilot's preferences MAY change tone, duration, scenario mix, or debrief presentation, but MUST NOT eliminate necessary ambiguity, challenge, independent attempts, or transfer testing.
 
 ### P20. Pilot-model hypotheses are contestable
 
-**Invariant.** the pilot MUST be able to inspect and correct material pilot-model hypotheses.
+**Invariant.** The pilot MUST be able to inspect and correct material pilot-model hypotheses.
 
 ## 5.5 Product identity
 

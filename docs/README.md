@@ -51,6 +51,7 @@ What the governing documents deliberately left open. The source documents remain
 Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence is the order decisions were taken.
 
 - **[DR-0001 — The person who flies is the pilot](decisions/0001-the-pilot-seat.md)** — why `learner` was retired, what the seat is, and the two senses of *hypothesis* it separated.
+- **[DR-0002 — Warrant in the Product Definition](decisions/0002-warrant-in-the-product-definition.md)** — why PD gained P15 and §6, and why PD says `warrant` while the Constitution keeps `assurance`.
 
 ## Un-kinded — binds nothing
 
