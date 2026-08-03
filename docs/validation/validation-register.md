@@ -57,7 +57,7 @@ Sourced from the documents, not inferred:
 | PD-OQ-04 | Open question | How much routine debrief detail should be immediately visible? | Detailed analysis is valuable; layering may help | Compare full versus layered debriefs | Open |
 | PD-OQ-05 | Open question | How should evaluator disagreement be resolved? | Evidence and rationale must be exposed | Design and test disagreement flights | Open |
 | PD-OQ-06 | Open question | How is productive struggle distinguished from diminishing returns? | Use burden and attempt quality, not turns | Define operational signals during implementation discovery | Open |
-| PD-OQ-07 | Hypothesis | Medison-shaped scenarios increase relevance without harming transfer when clearly labeled and limited | Not yet validated | Compare engagement and transfer across scenario mixes | Open |
+| PD-OQ-07 | Hypothesis | Medison-shaped scenarios increase relevance without harming transfer when clearly labeled and limited | **Withdrawn — the subject was removed from the product.** Medison-shaped simulation is no longer a scenario source (DR-0003), so there is nothing left to validate | None. Retained rather than deleted because the register records status, and a hypothesis that stopped being live is a status | Withdrawn |
 | PD-OQ-08 | Open question | How are generated scenarios quality-checked before delivery? | Must be constrained and evaluable | Derive technical quality gates | Open |
 | PD-OQ-09 | Hypothesis | Detailed session analysis can remain mostly behind the active interaction without making the pilot model opaque | Plausible | Test inspectability and trust | Open |
 | PD-OQ-10 | Open question | When should Flight 3 become active? | When real cases emerge naturally | Revisit after recurring advisory work begins | Open |

@@ -53,6 +53,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 
 - **[DR-0001 — The person who flies is the pilot](decisions/0001-the-pilot-seat.md)** — why `learner` was retired, what the seat is, and the two senses of *hypothesis* it separated.
 - **[DR-0002 — Warrant in the Product Definition](decisions/0002-warrant-in-the-product-definition.md)** — why PD gained P15 and §6, and why PD says `warrant` while the Constitution keeps `assurance`.
+- **[DR-0003 — Medison leaves the product](decisions/0003-medison-leaves-the-product.md)** — why Medison-shaped simulation was removed as a scenario source, what was generalized instead of dropped, and what stayed because it is a fact about a person.
 
 ## Un-kinded — binds nothing
 

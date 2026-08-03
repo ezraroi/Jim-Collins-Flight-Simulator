@@ -2203,7 +2203,7 @@ This constitution is consistent with the Product Definition because it preserves
 - separation of source, inference, and simulation;  
 - independent and scaffolded evidence;  
 - slowly changing pilot claims;  
-- transfer rather than Medison overfitting;  
+- transfer rather than familiar-context overfitting;  
 - contestable pilot-model hypotheses;  
 - behavioral component responsibilities without assuming an agent topology;  
 - structured session evidence;  

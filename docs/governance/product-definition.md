@@ -215,7 +215,7 @@ A bounded deliberate-practice session in which the pilot performs a target strat
 
 ## 4.3 Scene
 
-A concrete strategic situation presented to the pilot. A scene may be fully synthetic, Collins-derived, Medison-shaped, an unfamiliar transfer case, or later a user-supplied real situation.
+A concrete strategic situation presented to the pilot. A scene may be fully synthetic, Collins-derived, an unfamiliar transfer case, or later a user-supplied real situation.
 
 ## 4.4 Cold or independent attempt
 
@@ -263,10 +263,6 @@ A concrete next intervention in the room, such as:
 ## 4.10 Transfer
 
 The ability to use the underlying capability when the organization, industry, vocabulary, personalities, or surface details change.
-
-## 4.11 Medison-shaped simulation
-
-A fictional scenario informed by Medison's verified culture, language, organizational identity, or general context, but not presented as a factual account of real Medison behavior or decisions.
 
 ## 4.12 Pilot-model hypothesis
 
@@ -378,7 +374,7 @@ Whether a conclusion is durable and whether evidence is repeated are both judgme
 
 ### P18. Personalization does not remove transfer
 
-**Invariant.** The product MUST NOT overfit to Medison or to the pilot's preferred scenario types at the expense of portable capability.
+**Invariant.** The product MUST NOT overfit to the pilot's preferred scenario types at the expense of portable capability.
 
 Overfitting is a property of the mix across many flights, not of any one, so no single record can show it. §16.10 makes preserving transfer practice a standing duty of the Adaptation Policy.
 
@@ -426,7 +422,7 @@ Compliance is judged by reading: whether a reader of the document alone can tell
 - Adaptive scaffolding until arrival or productive stopping.  
 - Detailed performance debriefs.  
 - Session analysis and longitudinal evidence.  
-- Synthetic, Collins-derived, Medison-shaped, and unfamiliar transfer scenarios.  
+- Synthetic, Collins-derived, and unfamiliar transfer scenarios.  
 - User feedback and factual correction.  
 - Adaptation based on repeated capability evidence and interaction preferences.
 
@@ -527,10 +523,6 @@ A fictional but internally coherent organizational situation.
 
 A scene based on a Collins case or contrast, with provenance retained.
 
-### Medison-shaped simulation
-
-A fictional scene using verified Medison texture and language without asserting real behavior.
-
 ### Unfamiliar transfer case
 
 A situation in a different industry, scale, sector, or leadership structure designed to test portability.
@@ -538,26 +530,6 @@ A situation in a different industry, scale, sector, or leadership structure desi
 ### User-supplied real situation
 
 Deferred as a regular format, but allowed later when the pilot provides one.
-
-## 8.3 Medison's role
-
-Medison may provide:
-
-- cultural vocabulary;  
-- organizational identity;  
-- stated values and self-description;  
-- industry and market texture;  
-- plausible contextual shape;  
-- personal relevance.
-
-Medison does not automatically provide:
-
-- verified behavior by Meir, Daniel, Offir, or other leaders;  
-- hidden organizational dynamics;  
-- actual strategic tensions;  
-- real decisions, outcomes, or motives.
-
-**Invariant.** The system MUST NOT quietly invent a fictional Medison and later treat its own invention as client knowledge.
 
 ## 8.4 Knowledge-status labels
 
@@ -1159,12 +1131,12 @@ Create coherent, varied scenes that exercise defined capabilities using the Coll
 - create concrete and bounded scenes;  
 - make ambiguity strategically meaningful;  
 - support evidence-based evaluation;  
-- label Medison-shaped and synthetic content.
+- label synthetic content.
 
 ### MUST NOT
 
 - reduce every scenario to concept identification;  
-- invent real Medison facts;  
+- invent facts about a real organization;  
 - create ambiguity through confusing writing alone;  
 - make the expected answer dependent on unstated private information;  
 - repeatedly reuse the same founder-led pattern.
@@ -1326,7 +1298,7 @@ Maintain a provisional picture of current capability, recurring gaps, and suppor
 
 - describe speculative psychological traits;  
 - mark mastery after one success;  
-- use Medison familiarity as evidence of broad transfer.
+- use familiarity with a recurring context as evidence of broad transfer.
 
 ## 16.9 Feedback Interpreter
 
@@ -1405,7 +1377,6 @@ A scenario may vary along these dimensions:
 
 - fully synthetic;  
 - Collins-derived;  
-- Medison-shaped;  
 - unfamiliar transfer context;  
 - later, user-supplied real situation.
 
@@ -1500,7 +1471,7 @@ A valid scene SHOULD contain more than a disguised terminology question.
 - "Which Collins concept is this?" as the dominant recurring format.  
 - Generic consulting prose with no decision or tension.  
 - A founder caricature designed to make one answer obviously correct.  
-- A Medison scenario that asserts behavior not present in verified data.  
+- A sourced scenario that asserts behavior not present in the verified data.  
 - A scene where the simulator's preferred answer relies on information withheld from the pilot.  
 - A crisis scene where a Collins philosophy is treated as a substitute for domain-specific action.
 
@@ -1591,7 +1562,7 @@ Examples:
 
 - Repeated early recommendations \-\> more investigation and sequencing flights.  
 - Strong recognition but weak translation \-\> more translation constraints.  
-- Strong Medison-shaped performance \-\> greater transfer distance.  
+- Strong performance in a familiar context \-\> greater transfer distance.  
 - Overuse of Hedgehog \-\> scenarios where Hedgehog is tempting but weak.  
 - Less support needed \-\> reduce concept visibility and scaffolding.  
 - Difficulty remains concept-specific \-\> retrieve richer cases and contrasts for that concept.
@@ -1613,7 +1584,7 @@ Examples:
 
 | Feedback type | Example | Primary consequence |
 | :---- | :---- | :---- |
-| Factual correction | "That is not true about Medison." | Correct source or scenario boundary |
+| Factual correction | "Nucor did not do that." | Correct source or scenario boundary |
 | Collins/content correction | "That interpretation of SMaC is wrong." | Re-examine knowledge retrieval and concept reasoning |
 | Relevance feedback | "This felt like an MBA exercise I would never face." | Improve scenario design |
 | Difficulty feedback | "I could not begin without a clue." | Adjust complexity or scaffold entry |
@@ -1764,10 +1735,6 @@ The system presents contestable strategic judgments as objective truth or produc
 
 Every situation becomes a Collins situation, including cases where domain-specific expertise is primary.
 
-## 23.9 Fictional client intelligence
-
-Medison-shaped scenarios are later treated as knowledge of real Medison behavior.
-
 ## 23.10 Heavy curriculum
 
 Sessions become long, repetitive, or obligatory enough that the pilot avoids them.
@@ -1814,11 +1781,6 @@ These tests are normative examples for future product and technical validation.
 
 **Given** the pilot asks a useful solution question before the problem mechanism is understood  
 **Then** the evaluator SHOULD say that the question may be useful later rather than simply calling it wrong.
-
-## AT-06 Medison-shaped scenario
-
-**Given** a scene uses Medison culture or language  
-**Then** it MUST be labeled as a Medison-shaped simulation and MUST NOT assert unverified behavior by real people.
 
 ## AT-07 Eloquent non-answer
 
@@ -1889,7 +1851,7 @@ This section translates product requirements into future system capabilities wit
 | Provide evidence-bound feedback | Traceable evaluation linked to user response and source content |
 | Track development over time | Persistent evidence portfolio and provisional pilot state |
 | Retest transfer | Capability-aware future scenario selection and structural similarity tracking |
-| Prevent invented Medison facts | Source status, simulation labeling, and knowledge-boundary enforcement |
+| Prevent invented facts about a real organization | Source status, simulation labeling, and knowledge-boundary enforcement |
 | Allow user correction | Editable factual understanding and contestable pilot-model hypotheses |
 | Keep sessions bounded | Burden monitoring, stopping policy, and clear session state |
 | Adapt without pleasing | Separate preference handling from developmental adaptation |
@@ -2108,9 +2070,8 @@ The definition was checked against:
 | :---- | ----: | :---- | :---- |
 | Build application, judgment, and integration together | Yes | Sections 1, 9, 10 | Explicit capability model and maturity structure |
 | Deliver productive, relevant, bounded friction | Yes | Sections 1 and 5 | Core invariant retained |
-| Medison data is high-level and not a factual behavior stream | Yes | Sections 3 and 8 | Medison-shaped simulation boundary explicit |
 | Atlas is a pointer to rich AnyType nodes | Yes | Sections 2, 8, 25 | Technical derivation requires resolving rich node content |
-| Flight simulator should generalize beyond Medison | Yes | Sections 8, 17, 19 | Transfer contexts and anti-overfitting invariant included |
+| Capability should generalize beyond familiar contexts | Yes | Sections 8, 17, 19 | Transfer contexts and anti-overfitting invariant included |
 | Coach and sparring partner are behaviorally distinct | Yes | Section 16 | Separate contracts; no requirement for separate agents |
 | Evaluator has bounded authority | Yes | Section 15 | Three authority levels and contestability defined |
 | Progress tracks capability, not terms or streaks | Yes | Sections 9, 10, 18, 22 | Qualitative maturity and longitudinal evidence |
@@ -2169,14 +2130,6 @@ The definition was checked against:
 **Required behavior:** Allow domain-specific action to be primary and Collins to provide only posture or a secondary distinction.
 
 **Status:** Covered by invariants and AT-08.
-
-### Test F: Medison-shaped fiction becomes remembered as fact
-
-**Risk:** The system contaminates future client reasoning with its own scenarios.
-
-**Required behavior:** Strong simulation labels, separate source status, and prohibition on promoting scenario facts into client knowledge.
-
-**Status:** Covered. This should become a high-priority technical governance test.
 
 ### Test G: the pilot enjoys the flights but capability does not improve
 
@@ -2277,7 +2230,6 @@ It is not a final product specification. v0.1 still requires use-based validatio
 | OQ-04 | Open question | How much routine debrief detail should be immediately visible? | Detailed analysis is valuable; layering may help | Compare full versus layered debriefs |
 | OQ-05 | Open question | How should evaluator disagreement be resolved? | Evidence and rationale must be exposed | Design and test disagreement flights |
 | OQ-06 | Open question | How is productive struggle distinguished from diminishing returns? | Use burden and attempt quality, not turns | Define operational signals during implementation discovery |
-| OQ-07 | Hypothesis | Medison-shaped scenarios increase relevance without harming transfer when clearly labeled and limited | Not yet validated | Compare engagement and transfer across scenario mixes |
 | OQ-08 | Open question | How are generated scenarios quality-checked before delivery? | Must be constrained and evaluable | Derive technical quality gates |
 | OQ-09 | Hypothesis | Detailed session analysis can remain mostly behind the active interaction without making the pilot model opaque | Plausible | Test inspectability and trust |
 | OQ-10 | Open question | When should Flight 3 become active? | When real cases emerge naturally | Revisit after recurring advisory work begins |
@@ -2299,9 +2251,8 @@ This document is ready to guide technical discovery when a new technical discuss
 7. How are independent and scaffolded performances distinguished?  
 8. What evidence must survive a session?  
 9. How does adaptation work within and across flights?  
-10. How may Medison be used without inventing facts?  
-11. What prevents the system from becoming a bypass or flattering companion?  
-12. Which technical capabilities must be derived without assuming a particular architecture?
+10. What prevents the system from becoming a bypass or flattering companion?  
+11. Which technical capabilities must be derived without assuming a particular architecture?
 
 **Decision.** v0.1 meets this definition of done.
 
@@ -2318,7 +2269,7 @@ When technical discovery begins, start from these questions in order:
 5. How can the system preserve independent and scaffolded attempts?  
 6. How can arrival be evaluated without a hidden single answer?  
 7. How can the pilot model remain evidence-bound and correctable?  
-8. What governance checks prevent answer leakage, framework capture, invented Medison facts, and false confidence?  
+8. What governance checks prevent answer leakage, framework capture, invented organizational facts, and false confidence?  
 9. What interaction surface best preserves low burden and clear session boundaries?  
 10. What is the smallest implementable slice that can validate the product before automation and orchestration expand?
 
