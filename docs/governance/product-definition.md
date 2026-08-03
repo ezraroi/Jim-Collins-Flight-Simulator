@@ -382,7 +382,7 @@ Overfitting is a property of the mix across many flights, not of any one, so no 
 
 **Invariant.** The pilot's preferences MAY change tone, duration, scenario mix, or debrief presentation, but MUST NOT eliminate necessary ambiguity, challenge, independent attempts, or transfer testing.
 
-Three of the four are visible in the flight record — whether an independent attempt was required, whether challenge was present, whether transfer was tested. Whether ambiguity remained *necessary* is a judgment, placed by §20.2.
+Three of the four are visible in the flight record — whether an independent attempt was required, whether challenge was present, whether transfer was tested. Whether ambiguity remained *necessary* is a judgment against the flight's target capability, in the sense §12.2 requires of a scene: ambiguous for a reason. No clause places that judgment with an actor.
 
 ### P20. Pilot-model hypotheses are contestable
 

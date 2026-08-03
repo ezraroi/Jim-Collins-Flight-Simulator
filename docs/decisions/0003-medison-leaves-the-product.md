@@ -40,5 +40,6 @@ The scenario source was a **relevance device** — real organizational texture t
 
 ## Open, not decided here
 
+- **Whether this bumps PD's version.** The header still reads v0.1, and this is the second substantive amendment since. v1.0 is the map's to set, as DR-0002 also recorded.
 - **Whether §3.2 earns its place at all.** It is biographical, and §3.1 already states that no rule depends on it. That is a placement question, and §3 currently sits in no cluster — the hole in the map's fog recorded in this ticket.
 - **Whether removing the relevance device costs engagement.** Medison-shaped scenes were a bet on personal relevance. Nothing replaces it, and no evidence said the bet was wrong — only that the boundary cost was not worth paying. Worth watching once flights are real.
