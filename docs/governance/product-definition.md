@@ -318,13 +318,11 @@ Compliance is read by checking an arrival decision against the response it rests
 
 This binds the design of the default flight. Whether it has been met is judged by the pilot, from whether they in fact begin and complete flights over repeated use; the burden ranges this document proposes are unvalidated hypotheses (§11.1, §11.2, §21.2).
 
-### P8. Rich analysis may follow light participation
-
-**Decision.** A flight MAY contain a detailed debrief even when the pilot's active responses are short. Simplicity applies primarily to participation burden, not to intellectual quality.
-
 ### P9. No guilt mechanics
 
 **Invariant.** The product MUST NOT depend on punitive streaks, shame, or missed-session pressure.
+
+Two of the three are inspectable in the product's design — whether a streak or a missed-session prompt exists at all. Whether something shames is read from the pilot's experience of it, and the pilot is the judge (§20.2).
 
 ## 5.3 Epistemic integrity
 
@@ -338,6 +336,8 @@ Both halves are checked by reading an evaluation against the session record: whe
 
 **Invariant.** The simulator MUST NOT claim knowledge of a real client's motives, emotions, hidden dynamics, or likely reaction unless explicitly supplied as scenario facts.
 
+Compliance is read by checking a claim against the scene's stated facts. Whether a statement claims knowledge or offers a calibrated reading (§15.3) is a judgment, not a bright line.
+
 ### P13. Source, inference, and simulation remain distinct
 
 **Invariant.** The system MUST preserve the difference between:
@@ -348,9 +348,13 @@ Both halves are checked by reading an evaluation against the session record: whe
 - scenario facts;  
 - pilot hypotheses.
 
+Compliance is read from the artifact: whether a scene or debrief lets a reader tell which kind each statement is. Where status is not made visible — §8.4 is a SHOULD — preservation is not recoverable from the record, and the difference may have been kept with no way to confirm it.
+
 ### P14. Collins is not universal
 
 **Invariant.** The simulator MUST allow Collins to be secondary, incomplete, or inappropriate for a situation.
+
+Two readings on different scales. Whether a given evaluation penalised the pilot for setting Collins aside is visible in one flight record; whether the product as a whole allows it is a pattern claim over the scenario mix, which §16.11 makes the Governance Layer's standing check rather than any single flight's.
 
 ### P15. Claims carry their warrant
 
@@ -2102,7 +2106,7 @@ The definition was checked against:
 | Independent cognition first | Yes | Sections 5, 12, 24 | Invariant and acceptance test |
 | Scaffolding continues until demonstrated arrival | Yes | Sections 12-14 | Turn-count correction incorporated |
 | Productive stopping prevents heavy sessions | Yes | Sections 4, 12, 24 | Defined as valid outcome |
-| Detailed debrief can coexist with short active burden | Yes | Sections 5 and 21 | Explicit asymmetry decision |
+| Detailed debrief can coexist with short active burden | Yes | Sections 11 and 21 | Explicit asymmetry decision |
 | Reflecting back is useful but not mandatory | Yes | Sections 4 and 9 | Conversational grounding defined without ritualization |
 | Sequencing is a developmental edge | Yes | Section 9 and canonical example B | Advisory craft includes sequencing |
 | Session analyzer is separate from evaluator | Yes | Section 16 | Distinct user-facing and longitudinal responsibilities |
