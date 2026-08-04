@@ -140,6 +140,7 @@ Downstream artifacts may specialize the capability for a practice mechanism or s
 
 Capability meaning must not be:
 
+- written as free-form prose, the way PD and Constitution principles are;  
 - buried inside prompts;  
 - inferred dynamically by an LLM;  
 - silently encoded in application code;  
@@ -150,7 +151,7 @@ Each Capability Definition must be human-readable, LLM-readable, source-controll
 
 ## 4.2 Representation
 
-YAML is the leading implementation candidate, but representation format remains deferred.
+Structure is decided; format is not. §4.1's ban on free-form prose already commits a Capability Definition to being a structured artifact — what stays open is which structure. YAML is the leading implementation candidate, but the representation format remains deferred.
 
 The architectural decision is declarative governance, not YAML. The system must not become a giant configuration language or policy DSL.
 
@@ -336,7 +337,7 @@ Optional field evidence may later support transfer validation. It is not require
 
 ## 8.1 Person-independent standards
 
-**Decision.** The same Capability Definition and evidence standard apply to Roi and a future pilot pursuing the same developmental use case.
+**Decision.** The same Capability Definition and evidence standard apply to whoever occupies the pilot seat, now or later, pursuing the same developmental use case.
 
 Personalization may affect:
 
