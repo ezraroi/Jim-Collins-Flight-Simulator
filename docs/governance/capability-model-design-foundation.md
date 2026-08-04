@@ -231,7 +231,7 @@ If a proposed distinction creates no operational difference, it has not earned s
 
 ## 5.3 Use during blind elicitation
 
-The design team may retain these criteria while preparing the first elicitation. They must not be shown to Moshiko or the independent reader during the ontology-blind pass.
+The design team may retain these criteria while preparing the first elicitation. They must not be shown to Moshiko or the independent reader during the ontology-blind pass. This is the same procedural blindness §13.2 describes — held by the design team, not architecturally enforced.
 
 The purpose of blindness is not to pretend the designers have no prior theory. It is to prevent contributors from merely mapping generated material onto the designers' named constructs.
 
@@ -484,6 +484,8 @@ The material must not name:
 - the provisional admission criteria;  
 - the intended distinction behind the set.
 
+This constrains the authored material. It is not an architectural guarantee that Moshiko or the independent reader has not encountered the distinction some other way — see §13.2.
+
 Moshiko and one independent reader examine the material separately and answer:
 
 - What materially differs between these responses?  
@@ -495,7 +497,7 @@ Moshiko and one independent reader examine the material separately and answer:
 
 The purpose is to elicit distinctions and scenario defects before a construct is named. It is not to discover an objective ontology from generated cases.
 
-The scenario author records the intended manipulation or design rationale before judging begins. That rationale remains hidden from the readers and is compared with what they actually noticed afterward.
+The scenario author records the intended manipulation or design rationale before judging begins. That rationale remains hidden from the readers and is compared with what they actually noticed afterward — the same procedural blindness §13.2 describes, not an architectural guarantee.
 
 ## 13.2 Method protections
 
@@ -508,6 +510,8 @@ The exercise records:
 - disagreements;  
 - scenario-realism concerns;  
 - where outcome, style, or missing context altered judgment.
+
+**This blindness is procedural, not architectural.** Unlike Constitution §6.9's for an LLM role, it cannot be enforced by construction — a person cannot be architecturally blinded. It depends on the design team preparing material that does not leak the distinction (§13.1) and on nobody discussing it with a reader outside the record. What this section provides is a constraint on the material plus an audit trail of who saw what and when: enough to make a lapse visible after the fact, not enough to make one impossible. Conversation is the channel this cannot close.
 
 For every candidate distinction, the design partner must attempt to explain it using an already-proposed distinction or reclassify it as a behavior, condition, outcome, concept, or style preference.
 
@@ -622,7 +626,7 @@ This foundation succeeds only if:
 4. Naming the correct Collins concept does not automatically count as capability.  
 5. A fluent final answer after solution-bearing assistance is not treated as independent capability.  
 6. One successful flight cannot establish stable capability or field competence.  
-7. Moshiko can contribute practical distinctions before being shown the designers' capability label.  
+7. Moshiko can contribute practical distinctions before being shown the designers' capability label (tests procedural compliance with §13.1/§13.2, not an architectural guarantee).  
 8. Generated probes are treated as tests of constructs, not as their sole evidence base.  
 9. The first probe can expose that two proposed capabilities are redundant or at different logical levels.  
 10. The first probe is allowed to revise this foundation rather than being forced to fit it.
@@ -642,7 +646,7 @@ It is to run **Stage A: the ontology-blind distinction elicitation** at minimum 
 - three generated decision-point sets;  
 - Moshiko and one independent reader;  
 - independent responses before discussion;  
-- sealed scenario-author intent;  
+- sealed scenario-author intent (procedural, per §13.2 — not architecturally enforced);  
 - one short synthesis of candidate distinctions, realism defects, disagreements, and redundancy challenges.
 
 ## Decision gate afterward
