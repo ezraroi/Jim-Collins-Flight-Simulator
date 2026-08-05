@@ -17,7 +17,7 @@
 3. Pilot and current context  
 4. Definitions and glossary  
 5. Product principles and invariants  
-6. Warrant in the governing documents  
+6. Governing documents  
 7. Scope, deferred scope, and non-goals  
 8. Domain worlds and knowledge boundaries  
 9. Capability model  
@@ -51,7 +51,7 @@
 This document distinguishes four statement types:
 
 - **Decision** — current product behavior that v0.1 adopts.  
-- **Invariant** — a non-negotiable rule that every implementation must preserve.  
+- **Invariant** — a non-negotiable rule that must be preserved. Nearly all govern the product; §6's govern the governing documents.  
 - **Hypothesis** — a current belief that still requires use-based validation.  
 - **Open question** — intentionally unresolved; technical design must not silently answer it.
 
@@ -404,15 +404,17 @@ Compliance is judged at design time, when a capability or scene is authored, by 
 
 ---
 
-# 6\. Warrant in the governing documents
+# 6\. Governing documents
 
-A rule's **warrant** is how anyone could know whether it has been met.
+A **governing document** is a document that states rules the product must satisfy. A rule's **warrant** is how anyone could know whether it has been met.
 
-**Invariant.** A governing document MUST make the warrant of each rule it states knowable from that document alone. A rule MUST NOT read as better warranted than it is.
-
-This binds this document and every document that governs the product beneath it. It does not reach documents about how the work is done. Each chooses its own means.
+**Invariant.** A governing document MUST make the warrant of each rule it states knowable from that document alone. A rule MUST NOT read as better warranted than it is. Each document chooses its own means.
 
 Compliance is judged by reading: whether a reader of the document alone can tell how each rule is known. **No mechanical check exists**, so coverage rests on review rather than on inspection — this section's weakest point, stated rather than left silent.
+
+**Invariant.** A governing document MAY specialize what a document above it states. It MUST NOT weaken or contradict it. No governing document is above this one.
+
+Compliance is a condition of writing or amending a governing document, not something recovered by comparing documents afterward. It rests on the same review, and the line between specializing and weakening is a judgment rather than a bright line.
 
 ---
 

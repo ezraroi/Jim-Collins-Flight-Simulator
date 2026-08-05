@@ -4,7 +4,7 @@ Guidance for any coding agent working in this repository. `AGENTS.md` is a symli
 
 ## What this repository is
 
-A design repository for the **Collins Strategic Flight Simulator** — a deliberate-practice system that develops Collins-informed strategic advisory capability through simulated flights. There is **no code, no build, no lint, no tests, no package manifest**. The artifacts are governing documents, and the work is designing the system, not implementing it yet.
+A design repository for the **Collins Strategic Flight Simulator** — a deliberate-practice system that develops Collins-informed strategic advisory capability through simulated flights. There is **no code, no build, no lint, no tests, no package manifest**. The artifacts are documents — chiefly the governing ones — and the work is designing the system, not implementing it yet.
 
 The governing documents are deliberately implementation-neutral: they do not select a language, model, framework, database, interface, or deployment topology, and a session must not silently decide one.
 
@@ -60,6 +60,7 @@ Domain objects are enumerated in Constitution §6 (stable, manually governed) an
 - **The Atlas is a pointer, not the corpus** (PD §2.1, §8.1, App. B). The Jim Collins Graph Atlas is a navigation map into the AnyType graph; rich node bodies and live relations live in the graph itself (`mcp__anytype__*` tools reach it). A keyword match is not proof a concept applies, and the Atlas must not be assumed to hold complete case or tool content. The concrete index in this repo today is a design-time aid for grounding Collins claims during design work — not yet a product component; if the Atlas becomes a runtime dependency, that's a product decision to make explicitly, not to back into.
 - **Evidence before conclusion** (Const §4.4, §9.4). One flight is one performance sample, never a capability claim.
 - **Version-stamp everything** (Const §5.4). Generated artifacts retain references to the versions that produced them.
+- **The documents rank, and the rule is now stated** (PD §6). A **`governing document`** is one that *states rules the product must satisfy* — which puts DecisionRecords, the Validation Register, External Lens and `method/` outside, because they quote rules rather than state them, or govern the work rather than the product. A lower one **MAY specialize what sits above it and MUST NOT weaken or contradict it**, and nothing governs PD. **Compliance is a condition of writing or amending a document, never a comparison run afterward.** Which documents fill the order is `docs/README.md`'s. **Const §7.1 is the same shape over runtime artifacts and is not §6's child** — do not cite it for documents.
 - **Warrant is stated, not assumed.** PD owns the principle — **§6**: a governing document's rules must be knowable from that document alone, and a rule MUST NOT read as better warranted than it is; **P15**: no claim the system makes may be stated in language stronger than how it could be known. The Constitution owns the mechanism under the name `assurance` (Const §4.7): structurally enforced / mechanically auditable / semantically assessable / empirically validated. Do not present an empirically validated principle as mechanically guaranteed.
 
 ## Two senses of "agent"

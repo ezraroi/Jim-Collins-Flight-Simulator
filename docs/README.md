@@ -16,11 +16,11 @@ This file and `CLAUDE.md` are the **only always-loaded documents** — by conven
 
 ## `governance/` — binds
 
-The product's governing documents, in authority order. The ordering is **derived**, not quoted: the Constitution validates against the Product Definition (§23), and the Capability Model Design Foundation defers to both (§2.1, §14.2).
+The product's governing documents, in authority order. **The rule the order runs on is [Product Definition §6](governance/product-definition.md)** — a lower document may specialize what sits above it, never weaken or contradict it — which is also where `governing document` is defined and where the Product Definition states that nothing governs it. **Which documents fill the order is derived**, not quoted: the Constitution validates against the Product Definition (§23), and the Capability Model Design Foundation defers to both (§2.1, §14.2).
 
-That a lower document may specialize what sits above it but never weaken or contradict it is **our standing decision — no governing document states it.** Whether it should be stated, and where, is open in [#11](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/11). Constitution §7.1 is *evaluation authority inheritance* and governs runtime artifacts, not documents; do not cite it here.
+Constitution §7.1 is the same shape over **runtime artifacts** — Capability Definition → Practice Family → Flight Package → Evaluator — and neither it nor §6 derives from the other. For documents, cite §6.
 
-1. **[Product Definition](governance/product-definition.md)** — highest product authority, with nothing above it: any question of product intent, invariants, capabilities, arrival, or evaluation authority.
+1. **[Product Definition](governance/product-definition.md)** — highest product authority: any question of product intent, invariants, capabilities, arrival, or evaluation authority.
 2. **[System Constitution](governance/system-constitution.md)** — derived from and subordinate to the Product Definition: any question of system responsibilities, domain objects, role authority, or information flow.
 3. **[Capability Model Design Foundation](governance/capability-model-design-foundation.md)** — subordinate to both, and not a capability catalogue: Capability Model work only.
 
@@ -54,6 +54,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0001 — The person who flies is the pilot](decisions/0001-the-pilot-seat.md)** — why `learner` was retired, what the seat is, and the two senses of *hypothesis* it separated.
 - **[DR-0002 — Warrant in the Product Definition](decisions/0002-warrant-in-the-product-definition.md)** — why PD gained P15 and §6, and why PD says `warrant` while the Constitution keeps `assurance`.
 - **[DR-0003 — Medison leaves the product](decisions/0003-medison-leaves-the-product.md)** — why Medison-shaped simulation was removed as a scenario source, what was generalized instead of dropped, and what stayed because it is a fact about a person.
+- **[DR-0004 — The governing-document set](decisions/0004-the-governing-document-set.md)** — what makes a document a governing document, why the boundary is a property rather than a list, and why `Constitution` is reserved to two of them.
 
 ## Un-kinded — binds nothing
 

@@ -6,7 +6,7 @@ It is deliberately not a Collins chatbot, course, quiz, or summarizer. Those del
 
 ## Status
 
-**Design phase. No code.** The artifacts here are governing documents, and they are implementation-neutral by design — no language, model, framework, database, interface, or deployment topology has been selected, and none should be chosen as a side effect of other work.
+**Design phase. No code.** The artifacts here are documents, and the governing ones are implementation-neutral by design — no language, model, framework, database, interface, or deployment topology has been selected, and none should be chosen as a side effect of other work.
 
 ## The documents
 
