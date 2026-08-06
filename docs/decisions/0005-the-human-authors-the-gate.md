@@ -4,7 +4,7 @@
 **Date:** 6 August 2026
 **Decided by:** Roi (Architect-Director)
 **Ticket:** [#12](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/12) · **Register:** `SC-OQ-20` · **Map:** [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3)
-**Changes:** none executed here. Resolves System Constitution §22's deferred *automatic package approval*; five clause edits are handed to the `Constitution §2–§17` cluster.
+**Changes:** none executed here. Resolves System Constitution §22's deferred *automatic package approval*; five clause edits are handed to the `System Constitution §2–§17` cluster.
 
 ---
 
@@ -16,7 +16,7 @@
 
 **A rejected package is regenerated, never hand-edited by someone who may fly it.** Revision is the one remaining point where a person reads a scene.
 
-**This resolves Constitution §22's deferred *automatic package approval***, explicitly rather than as a side effect.
+**This resolves System Constitution §22's deferred *automatic package approval***, explicitly rather than as a side effect.
 
 **Consequently §14's package-approval seat is empty by architecture**, as the controller seat is empty by definition.
 
@@ -35,7 +35,7 @@
 
 **Two seats fall to their own definitions; two do not, and for opposite reasons.** Only one carried the ticket's question.
 
-The four also split the same way on assurance. In the designed system the Runtime holds the controller seat and the Run Harness simply never offers the pilot the other two. Package-approval cannot be denied that way in any system: it happens before the Context Assembler exists, and its violation is *a person having read something*. §6.9's architectural guarantee does not reach it — which makes §14 an instance of `CM-D-01` inside the Constitution, a human-blindness rule in the register of an architectural one. [#16](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/16) swept for exactly this and reported PD and the Constitution clean; that sweep was keyed on the word `blind`, which §14 never uses.
+The four also split the same way on assurance. In the designed system the Runtime holds the controller seat and the Run Harness simply never offers the pilot the other two. Package-approval cannot be denied that way in any system: it happens before the Context Assembler exists, and its violation is *a person having read something*. §6.9's architectural guarantee does not reach it — which makes §14 an instance of `CM-D-01` inside the System Constitution, a human-blindness rule in the register of an architectural one. [#16](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/16) swept for exactly this and reported PC and the System Constitution clean; that sweep was keyed on the word `blind`, which §14 never uses.
 
 ### What approval disclosed
 
@@ -75,7 +75,7 @@ It loses on two counts. The post-flight read supplies that input **better** — 
 
 ## Consequences
 
-**Five clause edits, handed to the `Constitution §2–§17` cluster rather than made here:** §15.2's step 3 · §18's `Manual Approval Initially` flow node · §15.5's *"manual approval, rejection, or revision"* line · §22's deferred item · §14's sentence, which now has no live seat in it.
+**Five clause edits, handed to the `System Constitution §2–§17` cluster rather than made here:** §15.2's step 3 · §18's `Manual Approval Initially` flow node · §15.5's *"manual approval, rejection, or revision"* line · §22's deferred item · §14's sentence, which now has no live seat in it.
 
 **§15.1 survives untouched** — *"must not proceed directly to Runtime without quality review"* is satisfied by §15.3 and §15.4. The quality review was never the human.
 
@@ -83,13 +83,13 @@ It loses on two counts. The post-flight read supplies that input **better** — 
 
 **[#6](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/6) is strengthened, not strained.** Moshiko's entire channel is authored artifacts; authoring the Package Quality Rubric and capability content is exactly that, and it never puts him in front of an instance.
 
-**Two seat names in §14 are defined nowhere** — `scaffold-permission` and `self-classification` appear in that one sentence and nowhere else in either document. A MUST NOT over undefined vocabulary. Routed to the Constitution cluster.
+**Two seat names in §14 are defined nowhere** — `scaffold-permission` and `self-classification` appear in that one sentence and nowhere else in either document. A MUST NOT over undefined vocabulary. Routed to the System Constitution cluster.
 
 **Sequencing.** [#18](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/18)'s rename and this decision's handover **both edit §18's flow diagram**. #18 goes first — it changes no meaning — so the cluster edits renamed text once.
 
 ## Open, not decided here
 
-- **Who decides arrival — PD and the Constitution disagree.** PD §12.6, §13.3 and §16.2 give it to the **Flight Controller**; Constitution §14.1 gives it to the **independent Evaluator**. Found next to the self-classification seat, too large to ride inside this record. [#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20).
-- **Whether §14's sentence survives at all.** With no live seat left, that is a placement verdict and belongs to the Constitution cluster, not to this ticket. The bar itself is not in question.
+- **Who decides arrival — PC and the System Constitution disagree.** PC §12.6, §13.3 and §16.2 give it to the **Flight Controller**; System Constitution §14.1 gives it to the **independent Evaluator**. Found next to the self-classification seat, too large to ride inside this record. [#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20).
+- **Whether §14's sentence survives at all.** With no live seat left, that is a placement verdict and belongs to the System Constitution cluster, not to this ticket. The bar itself is not in question.
 - **`SC-OQ-07` and `SC-OQ-13` stay Open**, and this decision raises their stakes: the gate's reliability is now the only thing standing between generation and a flight.
-- **§4.1 item 4's silence about its own purpose** — a warrant row for the Constitution cluster.
+- **§4.1 item 4's silence about its own purpose** — a warrant row for the System Constitution cluster.

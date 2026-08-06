@@ -52,7 +52,7 @@ The next step is a small ontology-blind elicitation with Moshiko and one indepen
 
 ## 2.1 Current governing scope
 
-The Product Definition defines the product around **the pilot's** Collins-informed strategic advisory readiness. Pilot is a seat (PD §4.1); PD §3.1 names Roi as the first pilot and the sole pilot for v0.1, and holds what is true of that person rather than what is required of whoever flies.
+The Product Constitution defines the product around **the pilot's** Collins-informed strategic advisory readiness. Pilot is a seat (PC §4.1); PC §3.1 names Roi as the first pilot and the sole pilot for v0.1, and holds what is true of that person rather than what is required of whoever flies.
 
 That remains governing until formally amended.
 
@@ -66,7 +66,7 @@ The pilot this product eventually serves is:
 
 > A person who wants to internalize Jim Collins's ideas and develop the ability to apply them as disciplined strategic judgment in realistic organizational situations.
 
-This broader product intention requires an eventual Product Definition amendment. It is not silently adopted here as current product scope.
+This broader product intention requires an eventual Product Constitution amendment. It is not silently adopted here as current product scope.
 
 ## 2.3 Role portability
 
@@ -140,7 +140,7 @@ Downstream artifacts may specialize the capability for a practice mechanism or s
 
 Capability meaning must not be:
 
-- written as free-form prose, the way PD and Constitution principles are;  
+- written as free-form prose, the way Product Constitution and System Constitution principles are;  
 - buried inside prompts;  
 - inferred dynamically by an LLM;  
 - silently encoded in application code;  
@@ -269,7 +269,7 @@ A dispositional construct would need to earn inclusion through trainability, obs
 
 Independence, assistance level, variation distance, and transfer qualify the evidential value of performance. They should not automatically become peer capabilities.
 
-This remains a hypothesis to test against Product Definition §9, especially its treatment of Transfer and Adaptive Response.
+This remains a hypothesis to test against Product Constitution §9, especially its treatment of Transfer and Adaptive Response.
 
 ---
 
@@ -302,9 +302,9 @@ Before a provisional capability can be promoted into a governed primary capabili
 - the episode may come from Moshiko's experience, another legitimate source, or later field material;  
 - identity, sector, and confidential details should be removed when they are not required for the distinction.
 
-A capability probe may begin before this grounding is complete, but it remains **exploratory** and cannot supersede Product Definition §9 or govern production flights.
+A capability probe may begin before this grounding is complete, but it remains **exploratory** and cannot supersede Product Constitution §9 or govern production flights.
 
-This interprets Constitution §6.2 without turning private pilot data into a runtime dependency.
+This interprets System Constitution §6.2 without turning private pilot data into a runtime dependency.
 
 ## 7.2 Simulator performance evidence
 
@@ -353,7 +353,7 @@ Personalization must not redefine competence.
 
 ## 8.2 Controlled Runtime context
 
-The Runtime interacts with the pilot through the current Flight Package, applicable role constitution, permitted pilot overlay, and current run state.
+The Runtime interacts with the pilot through the current Flight Package, applicable role Contract, permitted pilot overlay, and current run state.
 
 It does not require unrelated private pilot information.
 
@@ -420,7 +420,7 @@ Synthesizes repeated Session Evidence into contextual, provisional hypotheses wh
 
 # 11\. Minimum structure for the first capability probe
 
-The eventual governed Capability Definition may require the full content listed in Constitution §6.2. The first probe should not manufacture nineteen polished fields before evidence exists.
+The eventual governed Capability Definition may require the full content listed in System Constitution §6.2. The first probe should not manufacture nineteen polished fields before evidence exists.
 
 ## 11.1 Required for probe 1
 
@@ -480,7 +480,7 @@ Prepare three or four short generated decision-point sets. Each set should conta
 The material must not name:
 
 - a capability;  
-- Product Definition §9's seven capabilities;  
+- Product Constitution §9's seven capabilities;  
 - the provisional admission criteria;  
 - the intended distinction behind the set.
 
@@ -511,7 +511,7 @@ The exercise records:
 - scenario-realism concerns;  
 - where outcome, style, or missing context altered judgment.
 
-**This blindness is procedural, not architectural.** Unlike Constitution §6.9's for an LLM role, it cannot be enforced by construction — a person cannot be architecturally blinded. It depends on the design team preparing material that does not leak the distinction (§13.1) and on nobody discussing it with a reader outside the record. What this section provides is a constraint on the material plus an audit trail of who saw what and when: enough to make a lapse visible after the fact, not enough to make one impossible. Conversation is the channel this cannot close.
+**This blindness is procedural, not architectural.** Unlike System Constitution §6.9's for an LLM role, it cannot be enforced by construction — a person cannot be architecturally blinded. It depends on the design team preparing material that does not leak the distinction (§13.1) and on nobody discussing it with a reader outside the record. What this section provides is a constraint on the material plus an audit trail of who saw what and when: enough to make a lapse visible after the fact, not enough to make one impossible. Conversation is the channel this cannot close.
 
 For every candidate distinction, the design partner must attempt to explain it using an already-proposed distinction or reclassify it as a behavior, condition, outcome, concept, or style preference.
 
@@ -521,12 +521,12 @@ This creates parsimony pressure without prematurely turning the admission criter
 
 Only after Stage A should the design team:
 
-1. compare elicited distinctions with Product Definition §9 and Collins source structure;  
+1. compare elicited distinctions with Product Constitution §9 and Collins source structure;  
 2. apply the provisional admission criteria;  
 3. identify disagreements and missing anchors;  
 4. select one capability for the full probe.
 
-The selected capability may be one already proposed in Product Definition §9, a revised construct, or a newly named candidate. Stage A does not automatically override current governance.
+The selected capability may be one already proposed in Product Constitution §9, a revised construct, or a newly named candidate. Stage A does not automatically override current governance.
 
 ## 13.4 Stage C — end-to-end capability probe
 
@@ -549,19 +549,19 @@ The probe must be allowed to revise the capability, the admission logic, or this
 
 ## 14.1 Product target versus the first pilot
 
-The Product Definition is no longer person-specific in product language: its rules attach to the **pilot** seat (PD §4.1), and PD §3.1 records Roi as the first pilot rather than as the definitional user. Capability design was already person-independent (§2.2), so the two now agree.
+The Product Constitution is no longer person-specific in product language: its rules attach to the **pilot** seat (PC §4.1), and PC §3.1 records Roi as the first pilot rather than as the definitional user. Capability design was already person-independent (§2.2), so the two now agree.
 
-What remains person-specific is deliberate: PD §3.1–§3.3 holds facts about the first pilot, and §2.1's premise that a rich Collins knowledge environment already exists is a fact about this deployment, not a product assumption.
+What remains person-specific is deliberate: PC §3.1–§3.3 holds facts about the first pilot, and §2.1's premise that a rich Collins knowledge environment already exists is a fact about this deployment, not a product assumption.
 
 ## 14.2 Current seven capabilities
 
-Product Definition §9's seven primary capabilities remain operative until formally superseded.
+Product Constitution §9's seven primary capabilities remain operative until formally superseded.
 
 Combining, removing, reclassifying, or replacing one requires:
 
 - evidence from capability work;  
 - an explicit decision;  
-- Product Definition amendment;  
+- Product Constitution amendment;  
 - a Decision Record;  
 - downstream review.
 
@@ -577,7 +577,7 @@ This document resolves the previous ambiguity as follows:
 - structurally abstracted or de-identified episodes satisfy this role without becoming product dependencies;  
 - exploratory probes may begin with generated material but cannot become governed primary capabilities on generated material alone.
 
-This is intended as a compatible operational interpretation of Constitution §6.2, not an architecture change.
+This is intended as a compatible operational interpretation of System Constitution §6.2, not an architecture change.
 
 ---
 
@@ -607,7 +607,7 @@ This is intended as a compatible operational interpretation of Constitution §6.
 ## 15.3 Open questions
 
 - What is the correct first set of primary capabilities?  
-- Which of Product Definition §9's seven survive, change level, combine, or split?  
+- Which of Product Constitution §9's seven survive, change level, combine, or split?  
 - How should conceptual Collins fluency and practical strategic judgment divide or compose?  
 - What repeated evidence pattern strengthens a hypothesis for each capability?  
 - Which assistance kinds preserve which types of evidence?  
@@ -678,7 +678,7 @@ Capability Model Design Foundation v0.2 is complete when it:
 - separates person-independence from unproven role-genericity;  
 - provides a minimum probe definition rather than a maximal template;  
 - restores ontology-blind elicitation before probe selection;  
-- preserves the authority of Product Definition §9 until formal amendment;  
+- preserves the authority of Product Constitution §9 until formal amendment;  
 - identifies one concrete next experiment rather than another abstraction phase.
 
 This document authorizes the first capability probe. It does not authorize a complete capability catalogue.  

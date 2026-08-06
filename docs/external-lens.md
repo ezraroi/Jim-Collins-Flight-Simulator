@@ -1,6 +1,6 @@
 # Collins Flight Simulator — External Lens on the High-Level Design
 
-**Status:** One reader's analysis. Not a verdict. **Date:** 28 July 2026 **Inputs read:** Collins Strategic Flight Simulator — Product Definition v0.1; Jim Collins Flight Simulator — High-Level System Constitution v0.2. Both read in full. **Purpose:** To be thought about honestly in the design conversation that produced v0.2 — including being argued down.
+**Status:** One reader's analysis. Not a verdict. **Date:** 28 July 2026 **Inputs read:** Collins Strategic Flight Simulator — Product Constitution v0.1; Jim Collins Flight Simulator — System Constitution v0.2. Both read in full. **Purpose:** To be thought about honestly in the design conversation that produced v0.2 — including being argued down.
 
 ---
 
@@ -29,14 +29,14 @@ Several moves here are unusually disciplined and should not be traded away while
 - **The Evaluator / Session Analyzer split** — one faces the user, one faces the record, neither inherits the other's verdict.  
 - **"Evidence map before strengths map"** (§9.4).  
 - **Interaction Requirements replacing turn/time envelopes** (§8.5).  
-- **The "does not count as evidence" clauses** (PD §9) — sharper than the positive criteria and harder to write.  
+- **The "does not count as evidence" clauses** (PC §9) — sharper than the positive criteria and harder to write.  
 - **Productive-stopping authority split** (§14.1) — proposed by one party, ended by another, classified by a third.
 
 ---
 
 ## 1\. The Capability Model has to be authored by someone who is not yet fluent in the domain it measures
 
-**What the design says.** Evaluation authority inherits: Capability Definition → Practice Family → Flight Package → Evaluator (v0.2 §7.1). Lower levels "MUST NOT weaken, remove, or contradict" what sits above. The Capability Model itself is deferred to the next design phase (§6.2, OQ-03). PD §3.1 states the user "is not yet fully fluent across the Jim Collins framework."
+**What the design says.** Evaluation authority inherits: Capability Definition → Practice Family → Flight Package → Evaluator (v0.2 §7.1). Lower levels "MUST NOT weaken, remove, or contradict" what sits above. The Capability Model itself is deferred to the next design phase (§6.2, OQ-03). PC §3.1 states the user "is not yet fully fluent across the Jim Collins framework."
 
 **The concern \[lens\].** The Capability Definition sits at the top of the authority chain, and nothing in the system can evaluate anything until it exists. Its author is, by the product's own description, the person whose fluency is under development. So the system's ceiling is the author's current articulation of what good advisory judgment looks like — which is precisely the thing the product exists to improve. Blind spots encoded at design time become arrival criteria, and the Evaluator will then certify performance against them.
 
@@ -52,7 +52,7 @@ This is not an argument against the sequencing, which is correct. It is an argum
 
 ## 2\. An earned arrival and a handed arrival can read identically in the transcript
 
-**What the design says.** PD §5.1 P1 requires the user to perform the substantive work; P3 requires scaffolding to restore struggle rather than resolve the task; §12.3 classifies arrivals by scaffold level; §13.2 defines a ten-rung scaffold ladder; v0.2 §14 has the Flight Controller log scaffold history. The Evaluator then classifies the run from that record (§14.1).
+**What the design says.** PC §5.1 P1 requires the user to perform the substantive work; P3 requires scaffolding to restore struggle rather than resolve the task; §12.3 classifies arrivals by scaffold level; §13.2 defines a ten-rung scaffold ladder; v0.2 §14 has the Flight Controller log scaffold history. The Evaluator then classifies the run from that record (§14.1).
 
 **The concern.** Consider a flight where the Runtime supplies a scaffold carrying, say, sixty per cent of the diagnosis, the user completes the remaining sentence, and the transcript shows the user producing a defensible advisory move. A second flight where the user produced the same move unaided. **The two transcripts can look the same.** The independent Evaluator reads a record, not the counterfactual.
 
@@ -62,7 +62,7 @@ The scaffold ladder plus the Controller's scaffold log are the design's attempt 
 
 > "the document's whole rhetorical stance is empirical falsifiability … yet its most safety-critical rule … is precisely the one rule whose compliance **cannot** be verified by reading the finished \[artefact\] … **the text can read identically either way.** The document doesn't acknowledge this gap itself."
 
-The same structure appears here, against PD §23.3 (answer generator) and §23.6 (flattering companion). It is a recurring shape in this author's governance, not a one-off.
+The same structure appears here, against PC §23.3 (answer generator) and §23.6 (flattering companion). It is a recurring shape in this author's governance, not a one-off.
 
 **Strongest counter.** The scaffold log is not the only signal. A fresh-context Session Analyzer can compare the independent attempt against the post-scaffold attempt and ask what *new* content the user contributed. Repeated across flights and structurally similar scenarios, the pattern may separate the two cases even when any single transcript cannot. This is plausible — but it is a hypothesis, currently untested, and everything downstream (the pilot model, adaptation, the whole evidence portfolio) rests on it.
 
@@ -74,13 +74,13 @@ The same structure appears here, against PD §23.3 (answer generator) and §23.6
 
 ## 3\. The invariants are not all the same kind of thing, and are listed as if they were
 
-**What the design says.** PD §5 lists P1–P20 as a flat sequence of invariants and decisions. v0.2 carries comparable flat MUST / MUST NOT tables per role (§12).
+**What the design says.** PC §5 lists P1–P20 as a flat sequence of invariants and decisions. v0.2 carries comparable flat MUST / MUST NOT tables per role (§12).
 
 **The concern.** Sorting these by *how compliance could be verified* produces three distinct kinds, currently indistinguishable in presentation:
 
 1. **Architecturally enforceable** — compliance is decided by whatever assembles the context, not by any role's behaviour. Example: which artefacts the Evaluator receives (§12.3).  
-2. **Artefact-checkable** — a binary test can be run against the transcript after the fact. Example: PD P15 (independent and scaffolded attempts remain distinguishable); AT-16 (clear session ending).  
-3. **Unenforceable exhortation** — written in the register of a hard rule, but not checkable by anyone who was not present. Example: PD P3, *"Scaffolding MUST restore productive struggle rather than resolve the task."* Nothing in the record settles whether a given scaffold restored struggle or resolved it.
+2. **Artefact-checkable** — a binary test can be run against the transcript after the fact. Example: PC P15 (independent and scaffolded attempts remain distinguishable); AT-16 (clear session ending).  
+3. **Unenforceable exhortation** — written in the register of a hard rule, but not checkable by anyone who was not present. Example: PC P3, *"Scaffolding MUST restore productive struggle rather than resolve the task."* Nothing in the record settles whether a given scaffold restored struggle or resolved it.
 
 Kind 3 is not useless — it does real work as posture. But listed beside kinds 1 and 2 under the same "Invariant" label, it creates a false impression that the system is more constrained than it is.
 
@@ -94,7 +94,7 @@ Kind 3 is not useless — it does real work as posture. But listed beside kinds 
 
 Best applied *while* authoring the Capability Model, not as a cleanup pass on v0.1 — because "is this checkable, and by what?" is precisely how one writes an Evaluation Contract that is not an exhortation.
 
-**Strongest counter.** Premature triage could push the design toward only what is mechanically checkable, hollowing out the product's actual purpose — a system optimising for measurable compliance is exactly PD §23.7 (false grader). The triage must classify constraints, never select which ones to keep.
+**Strongest counter.** Premature triage could push the design toward only what is mechanically checkable, hollowing out the product's actual purpose — a system optimising for measurable compliance is exactly PC §23.7 (false grader). The triage must classify constraints, never select which ones to keep.
 
 **Status:** \[lens\] for the application here; \[evidenced\] for the third kind being a real and recognisable category in this author's writing.
 
@@ -132,7 +132,7 @@ If that distinction is already blurred in a document where the stakes are low, i
 
 > "None names a third-party auditor distinct from the acting agent and the human — enforcement in all four is either self-check-in-the-moment or a human gate. No document describes a scheduled or independent compliance review."
 
-That mechanism has worked well everywhere it has been used. It is unavailable here for one reason only: in every prior case the author is the *reader* of the AI's output, whereas in this product the output is a *verdict on the author*. PD §20.2 already anticipates this — "Roi is not the sole authority on whether a given response demonstrated the target capability" — but the system has to supply the impartial party that clause presupposes.
+That mechanism has worked well everywhere it has been used. It is unavailable here for one reason only: in every prior case the author is the *reader* of the AI's output, whereas in this product the output is a *verdict on the author*. PC §20.2 already anticipates this — "Roi is not the sole authority on whether a given response demonstrated the target capability" — but the system has to supply the impartial party that clause presupposes.
 
 **Strongest counter.** The gap may be smaller than it looks. Most constraints are fully determined at design time (Scenario World immutability, revealable-versus-unavailable facts, blindness boundaries, the Evaluation Contract's binary tests) and need no live adjudication at all. The genuinely live judgments — is this still productive struggle? — do not require the user *during* the flight; they require an independent reader *after* it. The Evaluator already is that reader. On this reading, the concern reduces to concern 2: whether the record it reads carries enough signal.
 
@@ -142,7 +142,7 @@ That mechanism has worked well everywhere it has been used. It is unavailable he
 
 ## 6\. Nothing watches for drift in the user's relationship to the Evaluator
 
-**What the design says.** PD §15 sets three authority levels and requires Level-2 judgments to be inspectable and contestable. §19.2 and v0.2 §16.5 type the disagreements and preserve both rationales.
+**What the design says.** PC §15 sets three authority levels and requires Level-2 judgments to be inspectable and contestable. §19.2 and v0.2 §16.5 type the disagreements and preserve both rationales.
 
 **The concern \[lens\].** These handle individual disputes well. Over months, two drifts are available and neither is detected:
 
@@ -159,13 +159,13 @@ The typed-disagreement machinery records instances. Nothing aggregates them into
 
 ## 7\. The Flight 3 deferral rests on a premise that appears to have expired
 
-**What the design says.** PD §3.2–3.3 defer the real-world debrief format because the user "does not yet have a substantial history of advisory or consulting engagements," and §10.3 states the corpus of real episodes is too small to make the format reliable.
+**What the design says.** PC §3.2–3.3 defer the real-world debrief format because the user "does not yet have a substantial history of advisory or consulting engagements," and §10.3 states the corpus of real episodes is too small to make the format reliable.
 
 **The concern.** That premise looks out of date. There are multiple live advisory relationships with a single client organisation, a consulting proposal in play with a second stakeholder there, a separate prior engagement, and — most relevantly — an already-built and twice-validated high-friction elicitation ritual that turns real client meetings into metabolised written notes. The substrate for Flight 3 exists and is already being produced for other reasons.
 
-**Why it matters structurally \[lens\].** PD §22.1 makes voluntary return a success criterion, and PD §2.2 warns against formats heavy enough to be skipped. The two formats retained for v0.1 both depend on the user choosing to practise. The deferred format is the only one with an *external* forcing function — the meetings happen regardless. The design has deferred the format that does not require willpower and shipped the two that do.
+**Why it matters structurally \[lens\].** PC §22.1 makes voluntary return a success criterion, and PC §2.2 warns against formats heavy enough to be skipped. The two formats retained for v0.1 both depend on the user choosing to practise. The deferred format is the only one with an *external* forcing function — the meetings happen regardless. The design has deferred the format that does not require willpower and shipped the two that do.
 
-**Strongest counter.** Flight 3's deferral is also justified on developmental grounds, not only volume: real episodes are unrepeatable, uncontrolled, and cannot be varied to test transfer (PD §18, §18.2). A curriculum built on them would overfit to whatever happened to occur. That is a good reason to keep Flight 3 secondary — but it is a different reason than the one given, and it argues for a smaller role rather than deferral.
+**Strongest counter.** Flight 3's deferral is also justified on developmental grounds, not only volume: real episodes are unrepeatable, uncontrolled, and cannot be varied to test transfer (PC §18, §18.2). A curriculum built on them would overfit to whatever happened to occur. That is a good reason to keep Flight 3 secondary — but it is a different reason than the one given, and it argues for a smaller role rather than deferral.
 
 **Status:** \[lens\] on the structural point; the staleness of the stated premise is checkable against the record.
 
@@ -188,10 +188,10 @@ The typed-disagreement machinery records instances. Nothing aggregates them into
 Ordered by how much depends on the answer:
 
 1. **Is scaffold weight recoverable from a flight record?** (Concern 2.) Answerable in a handful of manually run flights. If no, the evidence model needs rethinking before anything is built.  
-2. **Can the Runtime's behavioural patterns actually be held by a constitution?** Answerable by running the same scenario against several role constitutions and evaluating what the AI did — a specification-and-test problem, not an engineering one.  
+2. **Can the Runtime's behavioural patterns actually be held by a constitution?** Answerable by running the same scenario against several role Contracts and evaluating what the AI did — a specification-and-test problem, not an engineering one.  
 3. **Can the Capability Model be induced from external material** (the Collins diagnostic Tools; real advisory episodes) rather than written from introspection? (Concern 1.)
 
-None of these requires selecting a framework, a model, a database or an interface. All three are consistent with the instruction in PD Appendix A that technical discovery should not begin from tooling.
+None of these requires selecting a framework, a model, a database or an interface. All three are consistent with the instruction in PC Appendix A that technical discovery should not begin from tooling.
 
 ---
 

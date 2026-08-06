@@ -2,13 +2,13 @@
 
 What each document in this repository is for, when to load it, and what governs what.
 
-This file and `CLAUDE.md` are the **only always-loaded documents** — by convention, enforced by a pointer in `CLAUDE.md` rather than by the harness. **Everything listed below loads on request or after discussion**, never on an agent's own judgment of relevance. Constitution §5.5: *"Human-readable and LLM-readable does not mean universally or permanently loaded. Context assembly MUST be purpose-specific."*
+This file and `CLAUDE.md` are the **only always-loaded documents** — by convention, enforced by a pointer in `CLAUDE.md` rather than by the harness. **Everything listed below loads on request or after discussion**, never on an agent's own judgment of relevance. System Constitution §5.5: *"Human-readable and LLM-readable does not mean universally or permanently loaded. Context assembly MUST be purpose-specific."*
 
 **How this index works.** Each entry is one sentence that both describes the document and says when to open it — those are the same fact. A document's own version, date, status and purpose live in its header block; its kind is the folder it sits in.
 
 **What this file owns:** everything true of the document *set* rather than of one document — authority rank, when to load, how to read across them, how to cite across them. What it must not hold is anything a single document already states about itself.
 
-**A document is named for its role; the version lives inside it.** Filenames are role slugs — `governance/system-constitution.md`, never `… Constitution v0.3.md` — and no reference to a document carries a version number either. The document states its own version in its header block and git holds the history, so a version bump changes the document and nothing that points at it. A version appears in prose only where it is a substantive claim (*"External Lens read v0.2"*, a provenance stamp), never as a way of naming the current document.
+**A document is named for its role; the version lives inside it.** Filenames are role slugs — `governance/system-constitution.md`, never `… System Constitution v0.3.md` — and no reference to a document carries a version number either. The document states its own version in its header block and git holds the history, so a version bump changes the document and nothing that points at it. A version appears in prose only where it is a substantive claim (*"External Lens read v0.2"*, a provenance stamp), never as a way of naming the current document.
 
 **The folders layer by rate of change.** `governance/` changes rarely and by amendment; `method/` the same, on the collaboration rather than the product; `validation/` changes as evidence arrives; `decisions/` only ever grows; `tooling/` tracks whatever tools we happen to use and carries no product meaning. The layering is what tells you at a glance which decisions are settled and which are still open.
 
@@ -16,12 +16,12 @@ This file and `CLAUDE.md` are the **only always-loaded documents** — by conven
 
 ## `governance/` — binds
 
-The product's governing documents, in authority order. **The rule the order runs on is [Product Definition §6](governance/product-definition.md)** — a lower document may specialize what sits above it, never weaken or contradict it — which is also where `governing document` is defined and where the Product Definition states that nothing governs it. **Which documents fill the order is derived**, not quoted: the Constitution validates against the Product Definition (§23), and the Capability Model Design Foundation defers to both (§2.1, §14.2).
+The product's governing documents, in authority order. **The rule the order runs on is [Product Constitution §6](governance/product-constitution.md)** — a lower document may specialize what sits above it, never weaken or contradict it — which is also where `governing document` is defined and where the Product Constitution states that nothing governs it. **Which documents fill the order is derived**, not quoted: the System Constitution validates against the Product Constitution (§23), and the Capability Model Design Foundation defers to both (§2.1, §14.2).
 
-Constitution §7.1 is the same shape over **runtime artifacts** — Capability Definition → Practice Family → Flight Package → Evaluator — and neither it nor §6 derives from the other. For documents, cite §6.
+System Constitution §7.1 is the same shape over **runtime artifacts** — Capability Definition → Practice Family → Flight Package → Evaluator — and neither it nor §6 derives from the other. For documents, cite §6.
 
-1. **[Product Definition](governance/product-definition.md)** — highest product authority: any question of product intent, invariants, capabilities, arrival, or evaluation authority.
-2. **[System Constitution](governance/system-constitution.md)** — derived from and subordinate to the Product Definition: any question of system responsibilities, domain objects, role authority, or information flow.
+1. **[Product Constitution](governance/product-constitution.md)** — highest product authority: any question of product intent, invariants, capabilities, arrival, or evaluation authority.
+2. **[System Constitution](governance/system-constitution.md)** — derived from and subordinate to the Product Constitution: any question of system responsibilities, domain objects, role authority, or information flow.
 3. **[Capability Model Design Foundation](governance/capability-model-design-foundation.md)** — subordinate to both, and not a capability catalogue: Capability Model work only.
 
 The first two are ~80KB each and paginate across several `Read` calls. Section headings are preserved, so `Read` with an offset against a heading line is the efficient way back into a known section.
@@ -30,9 +30,9 @@ The first two are ~80KB each and paginate across several `Read` calls. Section h
 
 What the governing documents deliberately left open. The source documents remain authoritative for each question as authored; these track what has happened to it.
 
-- **[Validation Register](validation/validation-register.md)** — anything the governing documents left unsettled: what to test next, what a finding changed, what blocks what. Cite items by prefixed ID (`SC-OQ-15`, `PD-OQ-10`), because the source documents collide on bare `OQ-nn`.
+- **[Validation Register](validation/validation-register.md)** — anything the governing documents left unsettled: what to test next, what a finding changed, what blocks what. Cite items by prefixed ID (`SC-OQ-15`, `PC-OQ-10`), because the source documents collide on bare `OQ-nn`.
 - **[Behavioural-Spec Testing](validation/behavioural-spec-testing.md)** — designing how a behavioral constraint would be tested, or judging whether it can be tested yet.
-- **[Disposition](validation/disposition.md)** — the seal pass's worklist: every normative clause of the Product Definition and the Constitution, with its warrant treatment, whether it binds the MVP, and whether it earns its place. Its header holds the warrant pattern every cluster session applies. A worklist, not governance — the amended documents bind, and this becomes the audit trail behind the DecisionRecords.
+- **[Disposition](validation/disposition.md)** — the seal pass's worklist: every normative clause of the Product Constitution and the System Constitution, with its warrant treatment, whether it binds the MVP, and whether it earns its place. Its header holds the warrant pattern every cluster session applies. A worklist, not governance — the amended documents bind, and this becomes the audit trail behind the DecisionRecords.
 
 ## `method/` — binds, on the collaboration rather than the product
 
@@ -47,14 +47,18 @@ What the governing documents deliberately left open. The source documents remain
 
 ## `decisions/` — binds
 
-**DecisionRecords** (Constitution §19.7): the concise rationale and consequences for a change to governance or domain definitions. Constitution §5.5 and Capability Model Design Foundation §14.2 both route change *through* one, so a DecisionRecord is part of how a change is authorized, not documentation of it afterward.
+**DecisionRecords** (System Constitution §19.7): the concise rationale and consequences for a change to governance or domain definitions. System Constitution §5.5 and Capability Model Design Foundation §14.2 both route change *through* one, so a DecisionRecord is part of how a change is authorized, not documentation of it afterward.
 
 Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence is the order decisions were taken.
 
 - **[DR-0001 — The person who flies is the pilot](decisions/0001-the-pilot-seat.md)** — why `learner` was retired, what the seat is, and the two senses of *hypothesis* it separated.
-- **[DR-0002 — Warrant in the Product Definition](decisions/0002-warrant-in-the-product-definition.md)** — why PD gained P15 and §6, and why PD says `warrant` while the Constitution keeps `assurance`.
+- **[DR-0002 — Warrant in the Product Constitution](decisions/0002-warrant-in-the-product-constitution.md)** — why PC gained P15 and §6, and why PC says `warrant` while the System Constitution keeps `assurance`.
 - **[DR-0003 — Medison leaves the product](decisions/0003-medison-leaves-the-product.md)** — why Medison-shaped simulation was removed as a scenario source, what was generalized instead of dropped, and what stayed because it is a fact about a person.
 - **[DR-0004 — The governing-document set](decisions/0004-the-governing-document-set.md)** — what makes a document a governing document, why the boundary is a property rather than a list, and why `Constitution` is reserved to two of them.
+- **[DR-0005 — The human authors the gate](decisions/0005-the-human-authors-the-gate.md)** — why nobody approves a package instance, and where the human read moved instead.
+- **[DR-0006 — The rename sweep](decisions/0006-the-rename-sweep.md)** — how `Constitution` was reserved to two documents, why twelve normative clauses had to be edited to keep their reach, and where `PC`/`SC` came from.
+
+**Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 
 ## Un-kinded — binds nothing
 

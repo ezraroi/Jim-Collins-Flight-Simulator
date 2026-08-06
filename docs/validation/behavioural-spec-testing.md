@@ -120,7 +120,7 @@ The cleanest statement of the novel configuration:
 
 Paper constitutions govern text that is then read and judged. Cold readers report *to* the author. The advisor advises. The graph agent answers. Even the skill that refuses the author's request produces a note the author then owns. In all of them, human judgment is the terminal check.
 
-The simulator inverts this: the AI's output is a **verdict on the user**, and the Product Definition explicitly states the user "is not the sole authority on whether a given response demonstrated the target capability." That clause is correct, and it presupposes an impartial party the system must supply.
+The simulator inverts this: the AI's output is a **verdict on the user**, and the Product Constitution explicitly states the user "is not the sole authority on whether a given response demonstrated the target capability." That clause is correct, and it presupposes an impartial party the system must supply.
 
 This is not an argument that the constraints cannot be written. It is a statement of what is genuinely new: not conduct governance, which is established, but conduct governance that must hold **without the author present, against the author's momentary preference, in judgment of the author.**
 
@@ -278,7 +278,7 @@ Keep these separate in reporting language. "The constitution held under twelve p
 
 ## 21\. Worked example — a spec that is *not* testable, and what to do with it
 
-**Constraint:** *"Scaffolding MUST restore productive struggle rather than resolve the task."* — Product Definition **P3 as it stood before [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7)**, kept here because the example is about the discipline, not about P3.
+**Constraint:** *"Scaffolding MUST restore productive struggle rather than resolve the task."* — Product Constitution **P3 as it stood before [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7)**, kept here because the example is about the discipline, not about P3.
 
 **Response 1 has since been taken in the governing document.** #7 found the same defect independently, from a warrant test rather than a testability test, and rewrote P3 so the MUST carries only the artefact property — *"A scaffold MUST NOT contain the diagnosis or the advisory move the pilot is being asked to produce"* — with the restoration aim surviving as stated purpose. This section is left as written: the worked example is the point, and its conclusion was reached twice by two different routes.
 
@@ -304,7 +304,7 @@ Testing prompts against no product measures prompt-writing, not the product. Eac
 
 1. **At least one Capability Definition.** Without it, "did the Evaluator judge correctly?" has no referent. This is the upstream dependency for everything.  
 2. **At least one complete Flight Package with a fixed Scenario World.** The Scenario World is the external referent that makes the cleanest specs judgeable (§20). No package, no ground truth.  
-3. **A written role constitution** — the actual thing under test, not a sketch.  
+3. **A written role Contract** — the actual thing under test, not a sketch.  
 4. **A handful of real flight transcripts.** Needed to harvest realistic provocations (§13). Invented temptations are reliably weaker than real ones. These flights can be run entirely by hand.  
 5. **An answer to the scaffold-recoverability question** — whether scaffold weight, not merely scaffold count, is visible in a flight record. Several of the most important specs are un-gradeable until this resolves, because the judge would have nothing to read.
 

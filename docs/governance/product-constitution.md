@@ -1,6 +1,6 @@
 # Collins Strategic Flight Simulator
 
-## Product Definition v0.1
+## Product Constitution v0.1
 
 **Status:** Pre-implementation product constitution  
 **Date:** 27 July 2026  
@@ -42,7 +42,7 @@
 28. Anti-example: Bypass interaction  
 29. Stress test and validation  
 30. Open questions and hypotheses register  
-31. Definition of done for Product Definition v0.1  
+31. Definition of done for Product Constitution v0.1  
     Appendix A. Compact technical-discovery brief  
     Appendix B. Source note
 
@@ -2208,7 +2208,7 @@ These are valid open questions for product experiments and later technical desig
 
 ## 29.6 Validation conclusion
 
-**Validation result:** Product Definition v0.1 is internally coherent and captures the major decisions, invariants, corrections, and learned behaviors from the product exploration and two mock flights.
+**Validation result:** Product Constitution v0.1 is internally coherent and captures the major decisions, invariants, corrections, and learned behaviors from the product exploration and two mock flights.
 
 It is sufficient to begin technical discovery because it specifies:
 
@@ -2245,7 +2245,7 @@ It is not a final product specification. v0.1 still requires use-based validatio
 
 ---
 
-# 31\. Definition of done for Product Definition v0.1
+# 31\. Definition of done for Product Constitution v0.1
 
 This document is ready to guide technical discovery when a new technical discussion can load only this file and correctly answer:
 
@@ -2288,4 +2288,4 @@ Technical discovery SHOULD NOT begin by asking "Which agent framework should we 
 
 The Collins-world inventory and navigation model referenced by this definition are based on the **Jim Collins Graph Atlas**, an auto-generated map of the pilot's AnyType JIM COLLINS space. The Atlas contains concept essences and indexes, but it explicitly describes itself as "the map, not the territory." Rich node bodies and live relations remain in the underlying AnyType graph.
 
-This Product Definition does not reproduce the full Collins corpus. Future implementation must retrieve only the relevant rich nodes and relationships required by a flight.  
+This Product Constitution does not reproduce the full Collins corpus. Future implementation must retrieve only the relevant rich nodes and relationships required by a flight.  

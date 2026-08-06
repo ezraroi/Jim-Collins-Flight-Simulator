@@ -1,6 +1,6 @@
 # Jim Collins Flight Simulator
 
-## High-Level System Constitution v0.3
+## System Constitution v0.3
 
 **Status:** Final high-level system-design constitution for Capability Model discovery  
 **Date:** 28 July 2026  
@@ -123,7 +123,7 @@ Each component MUST have:
 
 ## 4.7 Assurance classification
 
-**Invariant.** Constitutional requirements and capability-evidence rules MUST state how their compliance can be known. The same normative language MUST NOT imply that every rule is assured in the same way.
+**Invariant.** Requirements stated in a Constitution or a role Contract, and capability-evidence rules, MUST state how their compliance can be known. The same normative language MUST NOT imply that every rule is assured in the same way.
 
 Four assurance classes are recognized:
 
@@ -153,7 +153,7 @@ Example: a particular scaffold reliably restores productive struggle rather than
 
 **Invariant.** Assurance classification is descriptive, not a hierarchy of importance. The product MUST NOT discard essential but semantically or empirically assessed requirements merely because they cannot be mechanically proven.
 
-**Decision.** Capability Definitions, Practice Families, Evaluation Contracts, and role constitutions SHOULD attach an assurance class, responsible authority, and uncertainty treatment to important rules.
+**Decision.** Capability Definitions, Practice Families, Evaluation Contracts, and role Contracts SHOULD attach an assurance class, responsible authority, and uncertainty treatment to important rules.
 
 ---
 
@@ -197,7 +197,7 @@ Examples:
 - Capability Definitions;  
 - Practice Family Definitions;  
 - Flight Format Definitions;  
-- role constitutions;  
+- role Contracts;  
 - evaluation rubrics;  
 - variation dimensions;  
 - package-quality criteria;  
@@ -231,7 +231,7 @@ Examples:
 
 ## 5.4 Source control, versioning, and assembled-context traceability
 
-All constitutions, prompts, domain definitions, policies, schemas, and rubrics MUST be source-controlled and versioned.
+All Constitutions, role Contracts, prompts, domain definitions, policies, schemas, and rubrics MUST be source-controlled and versioned.
 
 Generated artifacts MUST retain references to the versions that produced them.
 
@@ -243,17 +243,17 @@ A completed session SHOULD remain traceable to:
 - Variation Policy version;  
 - Flight Package version;  
 - Package Quality Rubric and prompt version;  
-- Runtime Constitution and prompt version;  
-- Evaluator Constitution and prompt version;  
-- Session Analyzer Constitution and prompt version;  
-- Pilot Model Constitution and prompt version;  
+- Runtime Contract and prompt version;  
+- Evaluator Contract and prompt version;  
+- Session Analyzer Contract and prompt version;  
+- Pilot Model Contract and prompt version;  
 - Pilot Adaptation Overlay version;  
 - underlying Collins evidence identifiers;  
 - the final assembled role context where operationally feasible.
 
 ## 5.5 Governance economy and provenance separation
 
-**Invariant.** Always-loaded constitutions and definitions SHOULD contain current governing meaning, not accumulated project history.
+**Invariant.** Always-loaded Constitutions, role Contracts, and definitions SHOULD contain current governing meaning, not accumulated project history.
 
 The documentation system separates:
 
@@ -262,9 +262,9 @@ The documentation system separates:
 - **validation register** — hypotheses, experiments, failures, findings, and status;  
 - **generated evidence** — packages, runs, evaluations, analyses, and Pilot Model Snapshots.
 
-A constitution MAY summarize the rationale necessary to interpret a rule. It SHOULD link to, rather than reproduce, extensive history or repeated argument.
+A Constitution or role Contract MAY summarize the rationale necessary to interpret a rule. It SHOULD link to, rather than reproduce, extensive history or repeated argument.
 
-**Decision.** The Product Definition and High-Level System Constitution remain stable, economical governing documents. Capability, Practice Family, schema, prompt, and validation work live in dedicated artifacts loaded only when relevant.
+**Decision.** The Product Constitution and System Constitution remain stable, economical governing documents. Capability, Practice Family, schema, prompt, and validation work live in dedicated artifacts loaded only when relevant.
 
 **Invariant.** Human-readable and LLM-readable does not mean universally or permanently loaded. Context assembly MUST be purpose-specific.
 
@@ -371,7 +371,7 @@ Defines the interaction form, such as:
 
 A Flight Format defines general interaction grammar and modality assumptions. It does not own the developmental target or impose a universal time limit.
 
-## 6.5 Role Constitutions
+## 6.5 Role Contracts
 
 Stable prompts and behavioral contracts for:
 
@@ -382,7 +382,7 @@ Stable prompts and behavioral contracts for:
 - Session Analyzer;  
 - Pilot Model.
 
-Role Constitutions contain product laws and authority boundaries.
+Role Contracts contain product laws and authority boundaries.
 
 They MUST NOT be rewritten automatically by the Pilot Model or overridden by free-text personalization.
 
@@ -1010,7 +1010,7 @@ The Runtime LLM is stateful within the current Flight Run only.
 
 It receives:
 
-- Runtime Constitution;  
+- Runtime Contract;  
 - Flight Package;  
 - Collins Evidence Bundle required for runtime use;  
 - current deterministic run state;  
@@ -1127,7 +1127,7 @@ It produces:
 
 Initially, its output is advisory and inspectable.
 
-It does not autonomously rewrite system prompts or product constitutions.
+It does not autonomously rewrite system prompts or role Contracts.
 
 ---
 
@@ -1209,7 +1209,7 @@ The behavioral Flight Controller responsibility is implemented as a hybrid. The 
 - the **Runtime LLM** interprets the pilot, chooses the semantic next move, and proposes whether to continue, spar, coach, or stop;  
 - a thin deterministic **Run Harness** owns mechanical state, architectural constraints, and the immutable event record.
 
-The pilot MUST NOT occupy the controller, package-approval, scaffold-permission, or self-classification seat during their own flight. Who occupies the pilot seat is stated in Product Definition §3.1, not here. Moshiko may independently use the product as a pilot and provide validation evidence, but is not required to operate anyone else's runs.
+The pilot MUST NOT occupy the controller, package-approval, scaffold-permission, or self-classification seat during their own flight. Who occupies the pilot seat is stated in Product Constitution §3.1, not here. Moshiko may independently use the product as a pilot and provide validation evidence, but is not required to operate anyone else's runs.
 
 The Run Harness is responsible for:
 
@@ -1556,11 +1556,11 @@ It should gradually improve:
 
 It MUST NOT repeatedly generate flights that merely confirm its own previous interpretation.
 
-## 17.3 Stable constitution, flight context, and adaptation overlay
+## 17.3 Stable Role Contract, flight context, and adaptation overlay
 
 The system has three prompt-context layers:
 
-1. **Stable Role Constitution**  
+1. **Stable Role Contract**  
    Manually governed product laws and authority.  
      
 2. **Flight-Specific Context**  
@@ -1597,9 +1597,9 @@ The overlay MUST NOT contain instructions such as:
 - reinterpret disagreement as failure;  
 - ignore contradictory evidence;  
 - override role authority;  
-- modify constitutional prompts.
+- modify role Contracts.
 
-Role Constitutions and prompt assembly logic MUST define which overlay fields each role may consume.
+Role Contracts and prompt assembly logic MUST define which overlay fields each role may consume.
 
 ## 17.5 Initial authority
 
@@ -1630,7 +1630,7 @@ Any such authority must remain:
 - versioned;  
 - reversible;  
 - evidence-linked;  
-- unable to modify constitutional prompts.
+- unable to modify role Contracts.
 
 ---
 
@@ -1644,7 +1644,7 @@ Practice Families
 
 Flight Formats
 
-Role Constitutions
+Role Contracts
 
 Role Input Contracts
 
@@ -1792,17 +1792,17 @@ Governance applies across the entire system. It is not a separate conversational
 
 # 19\. Separation of definitions, policy, logic, intelligence, and evidence
 
-## 19.1 Constitutions and prompts
+## 19.1 Constitutions, Contracts, and prompts
 
 Source-controlled text or structured-text artifacts:
 
 - Product Constitution;  
-- Package Designer Constitution;  
-- Package Quality Gate Constitution;  
-- Runtime Constitution;  
-- Evaluator Constitution;  
-- Session Analyzer Constitution;  
-- Pilot Model Constitution;  
+- Package Designer Contract;  
+- Package Quality Gate Contract;  
+- Runtime Contract;  
+- Evaluator Contract;  
+- Session Analyzer Contract;  
+- Pilot Model Contract;  
 - role prompt templates;  
 - Role Input Contracts.
 
@@ -1889,7 +1889,7 @@ Source-controlled but not always-loaded supporting artifacts:
 - `DecisionRecord` — concise rationale and consequences for a change to governance or domain definitions;  
 - calibration datasets for Runtime, Quality Gate, Evaluator, Analyzer, and Pilot Model prompts.
 
-These records preserve history without turning governing constitutions into project diaries.
+These records preserve history without turning governing Constitutions and Contracts into project diaries.
 
 ---
 
@@ -1959,11 +1959,11 @@ These records preserve history without turning governing constitutions into proj
 **Then** the disagreement must be typed and preserved with the evidence  
 **And** must be handled according to its authority domain rather than automatically accepted or rejected.
 
-## AT-11 No autonomous constitutional drift
+## AT-11 No autonomous role-Contract drift
 
 **Given** the Pilot Model recommends adaptation  
 **Then** it may produce a closed, inspectable overlay  
-**But** may not rewrite or functionally override core role constitutions or authority boundaries.
+**But** may not rewrite or functionally override core role Contracts or authority boundaries.
 
 ## AT-12 Replaceable selection
 
@@ -2028,7 +2028,7 @@ These records preserve history without turning governing constitutions into proj
 
 **Given** the Pilot Model produces personalization recommendations  
 **Then** only schema-permitted fields may enter Package Designer or Runtime context  
-**And** free-text instructions may not override role constitutions.
+**And** free-text instructions may not override role Contracts.
 
 ## AT-23 Quality Gate calibration
 
@@ -2038,7 +2038,7 @@ These records preserve history without turning governing constitutions into proj
 
 ## AT-24 Assurance transparency
 
-**Given** a constitutional rule or capability-evidence criterion  
+**Given** a rule stated in a Constitution or a role Contract, or a capability-evidence criterion  
 **Then** its assurance class and responsible authority must be identifiable  
 **And** the system must not present an empirically validated principle as mechanically guaranteed.
 
@@ -2151,9 +2151,9 @@ Which technical tools best support the defined responsibilities without adding u
 
 Can independent Evaluator and Session Analyzer contexts reliably distinguish procedural, discriminative, conceptual, and solution-bearing support from the complete event record?
 
-## OQ-16 Runtime constitution reliability
+## OQ-16 Runtime Contract reliability
 
-Can one Runtime Constitution reliably preserve productive friction, avoid overhelping, ground Collins claims, and stop honestly across varied packages and pilot responses?
+Can one Runtime Contract reliably preserve productive friction, avoid overhelping, ground Collins claims, and stop honestly across varied packages and pilot responses?
 
 ## OQ-17 Evaluator relationship drift
 
@@ -2192,9 +2192,9 @@ These must be derived later from validated product needs.
 
 ---
 
-# 23\. Validation against Product Definition v0.1
+# 23\. Validation against Product Constitution v0.1
 
-This constitution is consistent with the Product Definition because it preserves:
+This constitution is consistent with the Product Constitution because it preserves:
 
 - productive, relevant, bounded friction;  
 - independent cognition before substantive help;  
@@ -2210,7 +2210,7 @@ This constitution is consistent with the Product Definition because it preserves
 - replaceable adaptation policy;  
 - implementation derivation from product requirements.
 
-This constitution extends the Product Definition by making explicit:
+This constitution extends the Product Constitution by making explicit:
 
 - the fresh-context independence principle;  
 - selective blindness among LLM responsibilities;  
@@ -2278,7 +2278,7 @@ Human-readable prompts can still become opaque when split excessively.
 
 Mitigation:
 
-- maintain one authoritative constitution per role;  
+- maintain one authoritative Contract per role;  
 - make prompt composition inspectable;  
 - retain final assembled prompts where feasible.
 
@@ -2394,7 +2394,7 @@ Mitigation:
 
 ## 24.3 Final validation judgment
 
-**Decision.** This constitution is sufficiently coherent, complete, implementation-neutral, simple, and aligned with the Product Definition to serve as the final high-level system design for Capability Model discovery and initial vertical-slice validation.
+**Decision.** This constitution is sufficiently coherent, complete, implementation-neutral, simple, and aligned with the Product Constitution to serve as the final high-level system design for Capability Model discovery and initial vertical-slice validation.
 
 It is not a complete technical architecture.
 
@@ -2404,7 +2404,7 @@ It is a stable foundation from which the Capability Model and later technical di
 
 # 25\. Definition of done before Capability Model design
 
-The high-level constitution is complete when a future design conversation can correctly answer:
+This constitution is complete when a future design conversation can correctly answer:
 
 1. What is declarative and what belongs in code?  
 2. Which responsibilities use LLMs?  
@@ -2417,7 +2417,7 @@ The high-level constitution is complete when a future design conversation can co
 9. How evaluation authority flows from Capability to Family to Package?  
 10. How evaluation differs from session analysis?  
 11. Why the Evidence Portfolio is not an LLM?  
-12. How the Pilot Model adapts without rewriting or overriding the product constitution?  
+12. How the Pilot Model adapts without rewriting or overriding the role Contracts?  
 13. How initial exploration supports both broad coverage and repeated sampling?  
 14. How scenario variety is controlled beyond cosmetic novelty?  
 15. How Runtime Collins claims remain grounded?  
@@ -2432,7 +2432,7 @@ The high-level constitution is complete when a future design conversation can co
 24. How Field Evidence Records are used without activating Flight 3 or overclaiming causality?  
 25. Where validation history and decision provenance live without bloating the constitution?
 
-**Decision.** High-Level System Constitution v0.3 meets this definition of done.
+**Decision.** System Constitution v0.3 meets this definition of done.
 
 The next design phase is the **Capability Model**, beginning with its design method and one provisional capability—not immediate catalogue production.
 

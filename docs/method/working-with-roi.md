@@ -55,11 +55,11 @@ Roi caught exactly this: *"'leanest intervention that could work'… does not so
 
 **Why use the documents' terms exactly:** the vocabulary is the design. A synonym introduced in passing does not sit beside the governed term — it competes with it, and a later reader cannot tell which one the system runs on.
 
-**Why never two names for one concept:** two names make every search half-blind and every sweep incomplete, and the split propagates into everything that quotes either. It is cheap to prevent and expensive to unwind — the Constitution's own `DecisionRecord` / *"Decision Record"* split (`SC-D-02`) is what that costs.
+**Why never two names for one concept:** two names make every search half-blind and every sweep incomplete, and the split propagates into everything that quotes either. It is cheap to prevent and expensive to unwind — the System Constitution's own `DecisionRecord` / *"Decision Record"* split (`SC-D-02`) is what that costs.
 
 **Why mine the material's own words:** the best name is usually the word the work already runs on, and going native makes propagation surgical instead of a rewrite.
 
-**Why adding vocabulary is not a cost to be minimised:** an agent reaching for *"this invents nothing"* is running a cost argument where a merits argument belongs. Constitution §4.1's *complexity must be earned* governs adding **mechanism**, not adding words. Roi: *"language is critical.. so not adding vocabulary by removing 'resolution' or precision we did more harm, no?"*
+**Why adding vocabulary is not a cost to be minimised:** an agent reaching for *"this invents nothing"* is running a cost argument where a merits argument belongs. System Constitution §4.1's *complexity must be earned* governs adding **mechanism**, not adding words. Roi: *"language is critical.. so not adding vocabulary by removing 'resolution' or precision we did more harm, no?"*
 
 **Why a name may be deferred:** naming a category from a single member invents the category to hold its example. Waiting for the second member is how you find out whether the category is real.
 
@@ -75,7 +75,7 @@ Roi caught exactly this: *"'leanest intervention that could work'… does not so
 
 The convention itself is a fact about the document set and lives in `docs/README.md`. **Why**, three reasons, of which maintenance is the weakest:
 
-First, a versioned filename promises an archive that does not exist — only one file per document is ever on disk, so the version in the name indexes nothing, and a reader chasing v0.2 is helped not at all. Second, the version is already stated inside the file, so the filename duplicates a field that exists — and duplication is where drift comes from. Third, Constitution §5.4 requires documents be *versioned* and generated artifacts *retain references to the versions that produced them*; every item in its traceability list is a **field**, never a filename. Version-stamping is satisfied by the header, so putting it in the name buys nothing and costs a sweep of every reference at each bump.
+First, a versioned filename promises an archive that does not exist — only one file per document is ever on disk, so the version in the name indexes nothing, and a reader chasing v0.2 is helped not at all. Second, the version is already stated inside the file, so the filename duplicates a field that exists — and duplication is where drift comes from. Third, System Constitution §5.4 requires documents be *versioned* and generated artifacts *retain references to the versions that produced them*; every item in its traceability list is a **field**, never a filename. Version-stamping is satisfied by the header, so putting it in the name buys nothing and costs a sweep of every reference at each bump.
 
 A version stamp is a fact about a document, not its identity.
 
