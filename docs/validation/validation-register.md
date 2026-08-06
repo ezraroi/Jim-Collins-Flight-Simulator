@@ -413,3 +413,35 @@ The Product Constitution and the System Constitution carry **5 `**Hypothesis.**`
 **Status.** Fixed in CMDF. Three items routed to the `SC §2–§17` cluster; one rule logged as a candidate.
 
 **Confidence.** High on the four restatements — each was read against its parent clause before being cut. Medium on the completeness of the sort: the states/quotes test was applied by reading, and a fifth restatement of a clause I did not think to check against would not have surfaced.
+
+---
+
+## `CM-D-03` — cold read of #19's shed: the citation names the clause nearest in topic, not the one carrying the force
+
+**Instrument.** Two fresh-context readers, neither having seen the work being built, given copies in an isolated directory with no `decisions/`, no `validation/`, no map, no ticket and no git — `CM-D-02` names all four restatements, so repo access would have destroyed the blindness. Neither was told that anything had changed or that any clause was under suspicion. **Reader A: CMDF alone**, asked whether each rule states how compliance is known — which is PC §6's own test. **Reader B: CMDF plus both Constitutions**, asked to walk every outward pointer to the cited clause and check it.
+
+**Pre-registered pass condition, and the result.** (1) No rule with unrecoverable warrant that the document has not already marked as a judgment — **failed**. (2) Every shed citation resolves — **failed**. (3) Nothing lost entirely in the shed — **failed**. **The read did not clear.**
+
+**The finding, in Reader B's words:** *"When a rule exists above in more than one place at more than one strength, the pointer names the clause that is **nearest in topic** rather than the one that **carries the force."*** It hit four pointers identically, and it is PC §6's failure committed by the fix for PC §6's failure — a wrong pointer presents a SHOULD as an Invariant.
+
+**What was wrong, all of it created by #19 and all now fixed.**
+
+- **§8.2 → System Constitution §6.9.** §6.9 states *how* blindness is enforced; it names neither the Evaluator nor what any component receives. The Evaluator rule is **§12.3** at MUST (*"MUST NOT inherit Runtime context or private Runtime hypotheses"*); the generic form is **§11.3 at SHOULD**. Both verified against the text. The worst of the four: the shed replaced a weak restatement with a pointer that overclaimed.
+- **§3.5 → §7.1.** The chain has six links; §7.1 governs four, and §7.2 — never cited — governs inherited attractive failures, the field §10 and §11.1 both assign. **Session Evidence Package and Pilot Model are in no inheritance rule anywhere**, now stated as a gap in the set.
+- **§2.2 → §7.1**, for *"requires more than one source"*, which §7.1 does not say (*"Sources **may** include"*). **One defect with the next**, not two: §7.1 carried *"No contributor is the sole authority"* **verbatim from System Constitution §6.2 with its MUST dropped**, and §2.2 leaned on the weakened copy.
+- **§6.5** restates **System Constitution §7.3** — *"The Evaluator MUST NOT assert as objective truth: … a stable pilot trait from one flight"* — with *"as objective truth"* dropped. **`CM-D-02` checked §6.5 against PC P17 and kept it on the difference; it never checked §7.3.**
+- **§11.1's relaxation** was measured against §4.7's *Decision* (SHOULD) when §4.7's *Invariant* (MUST, *"capability-evidence rules"*) is what binds items 4, 5, 7 and 8. Resolved: the relaxation reaches the **catalogue**, not the per-rule warrant, which each evidence rule carries in-situ.
+- **§13's *"only two terms"* was falsified by prose #19 wrote in the same pass** — *"the reviewing author"* (§2.2), *"whoever reviews the definition"* (§4.1, §11.2). Swept to `design team`.
+- Smaller, each narrowed to what the source supports: §4.1 over-read §12.2's receipt list as a prohibition; §3.4 and §5.1's compliance notes were stricter than the rules they checked; §3.2's timing is §15.1's, not §15.4's; §2.4's §6.1 cite governs what counts as a capability, not what a definition admits as evidence; §1 asserted a drift claim unverifiable from the document set.
+
+**So the restatement count was six, not four.** `CM-D-02`'s stated confidence — *"a fifth restatement of a clause I did not think to check against would not have surfaced"* — was the right risk, named before the read and realised by it.
+
+**Ruled: the citation-quality rule stays local.** CMDF §1 now carries it — *a citation names the clause that carries the force, not the one nearest in topic, and says at what strength.* It is **not** promoted to PC §6 yet, and the *"do not restate even faithfully"* rule is **not** adopted. The reason is the asymmetry this read produced: a drifted restatement is visible in the document being read, while a wrong pointer sends a reader to a clause that looks authoritative and silently is not. Both failure modes are now evidenced in one document from one pass, so mandating citation without governing its quality would trade the visible failure for the invisible one. The Constitution clusters will generate far more citation traffic than CMDF did; that is the evidence to promote or drop it on.
+
+**Not fixed, and out of #19's scope** — pre-existing in CMDF, surfaced by Reader A: §16's ten acceptance tests and §17's five gate criteria carry no judge and no timing, and they are the two sections a reader acts on · §13.1's reader questions supply the shape of the constructs §5.3 forbids showing · Moshiko is both an authoring source (§7.1, §13.4) and a Stage A blind reader (§13.1), so a distinction he produces can later be grounded by an episode from him · §7.1's confidentiality clause is a SHOULD over third-party client material · §4.2 contradicts itself on whether structure is decided · §11.2 defers *"final YAML representation"*, presuming the format §4.2 defers · `probe` carries two senses · `CM-H-04` does not exist and CMDF states no gap convention.
+
+**Routed to the Constitution clusters, not touched:** **[#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20) independently confirmed by a cold reader**, who adds that **System Constitution §14.1's own Invariant forbids PC's answer** · **PC §16.11's Governance Layer has no System Constitution component**, though P1's and P14's warrant notes both lean on it · **`Scenario World` names two concepts** — PC §8.2's provenance taxonomy against System Constitution §8.3's per-flight fact set · **arrival labels are four in PC §13.3 and five in System Constitution §14.1**, and PC's own §26.7 and §27.3 use two labels PC never defines · **PC §3.1's *"No rule elsewhere in this document depends on it"* is falsified by PC §11.3 and §29.1**, which defer a flight format on a fact about the current occupant · the System Constitution's title disagrees with **its own §1 opening line**.
+
+**Status.** Fixed in CMDF. Six items routed; eight logged as pre-existing.
+
+**Confidence.** High on the four citation repairs — every source clause was read and quoted before the edit. Medium on completeness of the pre-existing list, which is one reader's pass over a document neither reader had a stake in.

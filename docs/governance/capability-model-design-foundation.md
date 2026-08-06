@@ -28,7 +28,9 @@ Normative terms:
 
 Where a rule's warrant is not recoverable from the rule itself, this document states it in the text of the rule. Where compliance is a judgment rather than a check, the rule says so.
 
-**This document states only rules it owns.** Where a rule it would otherwise repeat is already stated by a document above it, this one cites rather than restates — a second statement of one rule drifts from the first, and each of the four this document previously carried had already drifted.
+**This document states only rules it owns.** Where a rule it would otherwise repeat is already stated by a document above it, this one cites rather than restates, because a second statement of one rule drifts from the first.
+
+**A citation names the clause that carries the force, not the one nearest in topic.** Where a rule exists above at more than one strength, the citation says which — and if the binding form is a SHOULD, this document does not present it as more.
 
 ---
 
@@ -46,7 +48,7 @@ That remains governing until formally amended.
 
 They describe portable capacities relevant to the developmental use case, not any individual pilot's personality, current weaknesses, clients, or professional history.
 
-Compliance is read from the Capability Definition itself: whether any part of it names or is scoped to a particular person. The reviewing author judges it, and the judgment is contestable at its edge — a definition can be person-shaped without naming a person, by abstracting a capacity from the first pilot's own profile. That failure is not detectable by inspection, which is why §7.1 requires more than one source and §13 places elicitation before construct naming.
+Compliance is read from the Capability Definition itself: whether any part of it names or is scoped to a particular person. The design team judges it, and the judgment is contestable at its edge — a definition can be person-shaped without naming a person, by abstracting a capacity from the first pilot's own profile. That failure is not detectable by inspection. What guards it is System Constitution §6.2's authorship Invariant, which forbids authoring the initial Capability Model from one person's introspection or one LLM's synthesis alone, and §13 below, which places elicitation before construct naming.
 
 The pilot this product eventually serves is:
 
@@ -73,7 +75,7 @@ Person-independence is a decision. Cross-role validity remains an empirical hypo
 
 **Decision.** The product develops doing, not merely knowing. The simulator aims to move the pilot from external or inconsistent Collins knowledge toward Collins-informed strategic practice.
 
-This is the premise the whole model rests on rather than a rule anything checks: it is met or missed in what a Capability Definition admits as evidence, which §6.1 and §9 govern directly.
+This is the premise the whole model rests on rather than a rule anything checks: it is met or missed in what a Capability Definition admits as evidence, which §9 governs directly.
 
 > Collins changes how the pilot perceives, investigates, distinguishes, judges, and responds—not merely what vocabulary the pilot can retrieve.
 
@@ -103,7 +105,7 @@ It defines the portable human capacities the simulator intends to strengthen.
 
 It constrains what Practice Families and Flight Packages require the pilot to do. A flight MUST expose the target capability rather than merely mention a Collins topic.
 
-Compliance is assessed by reading the Flight Package against the Capability Definition it targets: whether the scene forces the capacity to be exercised, or only makes the topic available to talk about. This is a semantic judgment and it is where a package most plausibly fails while looking correct; System Constitution §15.4 places it with the Package Quality Gate before a flight runs.
+Compliance is assessed by reading the Flight Package against the Capability Definition it targets: whether the scene forces the capacity to be exercised, or only makes the topic available to talk about. This is a semantic judgment and it is where a package most plausibly fails while looking correct. System Constitution §15.4 gives capability alignment to the Package Quality Gate, and §15.1 is what requires the review to happen before Runtime.
 
 ## 3.3 Evaluation authority
 
@@ -122,7 +124,7 @@ It states a provisional hypothesis about what repeated pattern across contexts, 
 
 It MUST NOT use a universal repetition count or precise capability score without later evidence.
 
-This one is checkable by inspection: a Capability Definition either states a fixed number of repetitions or a numeric score, or it does not.
+Part of this is checkable by inspection — a Capability Definition either states a numeric capability score or it does not. The other part is not: whether a stated repetition count is *universal* rather than scoped, and whether later evidence has arrived to license it, are both judgments made against the evidence at the time.
 
 ## 3.5 Governance source
 
@@ -130,7 +132,7 @@ Its meaning is inherited by:
 
 > Capability Definition → Practice Family → Flight Package → Evaluation Contract → Session Evidence Package → Pilot Model
 
-What a downstream artifact may and may not do to an inherited standard is System Constitution §7.1's Invariant, not this document's.
+What a downstream artifact may and may not do to an inherited standard is System Constitution §7.1's Invariant, not this document's, and §7.2's for inherited attractive failures. **Both reach only as far as the Evaluation Contract.** Nothing above states what a Session Evidence Package or a Pilot Model may do to an inherited standard — the last two links of the chain above inherit meaning with no rule governing the inheritance, which is a gap in the set rather than a rule this document withholds.
 
 ---
 
@@ -138,11 +140,11 @@ What a downstream artifact may and may not do to an inherited standard is System
 
 ## 4.1 Governed capability content
 
-That a Capability Definition is an explicit, versioned, declarative artifact — human-readable and LLM-readable, source-controlled, traceable into what it generates, and owned by the declarative layer rather than by prompts, application code, or an LLM's dynamic inference — is System Constitution §5.1, §5.2, §5.3 and §5.4. The Runtime cannot alter one during a flight because it never receives one (System Constitution §12.2). This section states only what those do not reach.
+That a Capability Definition is an explicit, versioned, declarative artifact — human-readable and LLM-readable, source-controlled, traceable into what it generates, and owned by the declarative layer rather than by prompts, application code, or an LLM's dynamic inference — is System Constitution §5.1, §5.2, §5.3 and §5.4. The Runtime is not listed among the components that receive one (System Constitution §12.2), though that list is stated as description rather than as a prohibition. This section states only what those do not reach.
 
 **Decision.** Capability meaning MUST NOT be written as free-form prose, the way Product Constitution and System Constitution principles are, nor scattered across ungoverned examples.
 
-Compliance is read from the artifact: whether capability meaning sits in named, addressable parts, or has to be reconstructed by a reader out of paragraphs and worked examples. The boundary between a structured artifact whose fields hold prose and free-form prose under headings is a judgment made by whoever reviews the definition, and it is where this rule is most plausibly lost while looking satisfied.
+Compliance is read from the artifact: whether capability meaning sits in named, addressable parts, or has to be reconstructed by a reader out of paragraphs and worked examples. The boundary between a structured artifact whose fields hold prose and free-form prose under headings is a judgment made by the design team, and it is where this rule is most plausibly lost while looking satisfied.
 
 ## 4.2 Representation
 
@@ -174,7 +176,7 @@ The simulator may observe what the pilot:
 - revises after contradiction or resistance;  
 - produces independently or after assistance.
 
-The Pilot Model MAY later maintain a contextual, provisional capability hypothesis. It MUST NOT convert the capability into a precise internal score. Like §3.4's rule over the definition, this one is checkable by inspection — a stored score is either there or it is not.
+The Pilot Model MAY later maintain a contextual, provisional capability hypothesis. It MUST NOT convert the capability into a precise internal score. Whether a stored value exists is checkable by inspection; whether it is *precise* in the sense this forbids — as against a coarse, contestable band — is a judgment about the value's claimed resolution.
 
 ## 5.2 Provisional admission criteria
 
@@ -264,7 +266,7 @@ Dispositional language such as courage, humility, curiosity, or wisdom is not au
 
 A dispositional construct would need to earn inclusion through trainability, observable performance expression, evidence distinguishability, and operational separation.
 
-The Evaluator MUST NOT assert a stable trait from one flight. This is narrower than Product Constitution P17, which governs durable pilot-model conclusions from repeated evidence: the rule here is about the Evaluator and about *traits*, and it is read from the Evaluation Report itself — whether a claim is written about the performance or about the person.
+That the Evaluator may not assert a stable pilot trait from one flight is System Constitution §7.3's, where it sits in the list of things the Evaluator MUST NOT assert **as objective truth**. That qualifier is the rule's actual shape and is not restated here.
 
 ## 6.6 Evidence or maturity condition
 
@@ -294,7 +296,7 @@ Sources may include:
 - independent critical review;  
 - later simulator findings.
 
-No contributor is the sole authority.
+That no contributor is the sole authority, and that disagreement, uncertainty and source boundaries MUST remain visible, is System Constitution §6.2.
 
 ### Practice-grounding decision
 
@@ -364,7 +366,7 @@ The Runtime interacts with the pilot through the current Flight Package, applica
 
 It does not require unrelated private pilot information.
 
-That independent judging components are decoupled from the Runtime's private hypotheses and receive only their authorized evidence bundle is System Constitution §6.9's Invariant, where it is an architectural property enforced by context assembly rather than a design intention. Stating it again here, in weaker language, is what this document previously did.
+That the Evaluator MUST NOT inherit Runtime context or private Runtime hypotheses is System Constitution §12.3. That independent components receive only what their role requires is System Constitution §11.3, and it is stated there at **SHOULD** — the two are not equally binding, and this document does not present them as though they were. System Constitution §6.9 governs how such blindness is enforced rather than what is blinded, and System Constitution §11.4 makes it testable from the assembled context.
 
 ---
 
@@ -446,7 +448,9 @@ The first provisional definition MUST contain only the smallest set needed to te
 9. **Source basis and disagreement** — which claims derive from Collins, practice, psychology, or product inference; unresolved disagreements remain visible.  
 10. **Longitudinal and revision hypothesis** — what repeated pattern might strengthen or weaken confidence, and what findings would revise the definition.
 
-Whether a Capability Definition attaches an assurance class, responsible authority, and uncertainty treatment to important rules is System Constitution §4.7's Decision and §6.2's field list. What this section adds is the relaxation: a complete assurance catalogue is not required for the exploratory probe.
+Whether a Capability Definition attaches an assurance class, responsible authority, and uncertainty treatment to important rules is System Constitution §4.7's Decision, at SHOULD, and §6.2's field list. What this section adds is the relaxation: **a complete assurance catalogue is not required for the exploratory probe.**
+
+**The relaxation reaches the catalogue and not the individual rule.** System Constitution §4.7's *Invariant* binds capability-evidence rules at MUST — they must state how their compliance can be known — and items 4, 5, 7 and 8 above are where such rules live. So no separate assurance field is needed and the minimum stays a minimum, but each evidence rule the probe definition states carries its own warrant in the rule, the way this document's do.
 
 Compliance with the minimum above is checkable by inspection — the ten items are present or they are not. What it cannot check is whether a present field is *substantive*, which is §11.2's rule.
 
@@ -464,7 +468,7 @@ The following may remain incomplete during probe 1 unless the probe makes them n
 
 A field MUST be completed because it constrains practice or evidence — not because a template contains an empty box.
 
-Whether a completed field constrains anything is a judgment, made by whoever reviews the definition and contestable. No inspection distinguishes a field that does work from one filled to look finished; what makes the judgment possible is that §11.1's set is small enough for every field to be argued for individually.
+Whether a completed field constrains anything is a judgment, made by the design team and contestable. No inspection distinguishes a field that does work from one filled to look finished; what makes the judgment possible is that §11.1's set is small enough for every field to be argued for individually.
 
 ---
 
@@ -492,7 +496,7 @@ Nothing enforces this but the sequence itself: a catalogue authored before the p
 
 Compliance is auditable from the record §13.2 requires — whether elicitation happened, and in what order relative to naming. What it cannot establish is whether the elicitation was genuinely ontology-blind, which §13.2 states is procedural and unenforceable.
 
-**Who does this work.** The **design team** is the collective accountable for capability design and for the blindness §13.2 describes. The **scenario author** is a function within it — whoever authored a given decision-point set, recorded per set because §13.2's audit trail depends on it. These are the only two terms this document uses for the work; System Constitution §6.2's *"Roi and the design partner"* names the individuals filling the team.
+**Who does this work.** The **design team** is the collective accountable for capability design, for reviewing a Capability Definition against the rules in this document, and for the blindness §13.2 describes. The **scenario author** is a function within it — whoever authored a given decision-point set, recorded per set because §13.2's audit trail depends on it. This document uses no other term for the work. System Constitution §6.2's *"Roi and the design partner"* names the individuals filling the team, and gives Moshiko a distinct seat as domain-authoring partner for capability content.
 
 ## 13.1 Stage A — ontology-blind distinction elicitation
 
