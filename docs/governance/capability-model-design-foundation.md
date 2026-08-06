@@ -1,50 +1,34 @@
-# Jim Collins Flight Simulator
+# Collins Strategic Flight Simulator
 
-## Capability Model Design Foundation v0.2
+## Capability Model Design Foundation v0.3
 
-**Status:** Closed design foundation — ready for first capability probe; not a capability catalogue  
-**Date:** 29 July 2026  
+**Status:** Design foundation — authorizes the first capability probe; not a capability catalogue  
+**Date:** 6 August 2026  
 **Product owner:** Roi  
-**Supersedes:** Capability Model Design Foundation v0.1  
+**Supersedes:** Capability Model Design Foundation v0.2  
 **Purpose:** Establish the minimum coherent theory, authority boundaries, authoring method, and probe process required to develop the first provisional Capability Definition.
 
 ---
 
-# 1\. Executive conclusion
+# 1\. Document conventions
 
-We have not yet designed the complete Capability Model.
+This document distinguishes three statement types.
 
-We have designed enough of its foundation to begin one real end-to-end capability probe without first inventing a catalogue or a large ontology.
+- **Decision** — a design choice currently adopted.  
+- **Hypothesis** — a current belief that still requires use-based validation.  
+- **Open question** — intentionally unresolved; design and implementation must not silently answer it.
 
-The governing design question is:
+This document states no `Invariant`s. Where a rule is non-negotiable, the document above it states so.
 
-> **What must a person learn to do—not merely know—to use Jim Collins deeply and responsibly in practice?**
+Normative terms:
 
-The current answer is structural rather than catalogical:
+- **MUST / MUST NOT** — mandatory or prohibited.  
+- **SHOULD / SHOULD NOT** — expected unless a justified exception preserves the product purpose.  
+- **MAY** — optional.
 
-> The Capability Model is a governed, declarative, provisional measurement theory of the portable human capacities through which Jim Collins changes how a pilot perceives, investigates, distinguishes, judges, and responds in realistic organizational situations.
+Where a rule's warrant is not recoverable from the rule itself, this document states it in the text of the rule. Where compliance is a judgment rather than a check, the rule says so.
 
-The Capability Model will govern:
-
-- what the simulator deliberately exercises;  
-- what a Flight Package must make observable;  
-- what an Evaluator may and may not infer;  
-- how assistance and variation qualify evidence;  
-- how repeated Session Evidence may support increasingly confident but non-precise pilot-model hypotheses.
-
-The Capability Model is not:
-
-- a catalogue of Collins concepts;  
-- a complete theory of consulting, leadership, or management excellence;  
-- a list of one pilot's weaknesses;  
-- a curriculum sequence;  
-- a personality model;  
-- a scoring rubric hidden inside prompts;  
-- a claim that simulation performance proves field competence.
-
-The first pilot and validation user remains Roi. Capability meaning and standards, however, must not be Roi-specific.
-
-The next step is a small ontology-blind elicitation with Moshiko and one independent reader, followed by selection and development of one provisional Capability Definition. The elicitation constrains and disrupts the design team's constructs; it does not determine the ontology by itself.
+**This document states only rules it owns.** Where a rule it would otherwise repeat is already stated by a document above it, this one cites rather than restates — a second statement of one rule drifts from the first, and each of the four this document previously carried had already drifted.
 
 ---
 
@@ -58,9 +42,11 @@ That remains governing until formally amended.
 
 ## 2.2 Capability-design intention
 
-**Decision.** Capability Definitions will be person-independent.
+**Decision.** Capability Definitions MUST be person-independent.
 
-They will describe portable capacities relevant to the developmental use case, not any individual pilot's personality, current weaknesses, clients, or professional history.
+They describe portable capacities relevant to the developmental use case, not any individual pilot's personality, current weaknesses, clients, or professional history.
+
+Compliance is read from the Capability Definition itself: whether any part of it names or is scoped to a particular person. The reviewing author judges it, and the judgment is contestable at its edge — a definition can be person-shaped without naming a person, by abstracting a capacity from the first pilot's own profile. That failure is not detectable by inspection, which is why §7.1 requires more than one source and §13 places elicitation before construct naming.
 
 The pilot this product eventually serves is:
 
@@ -85,7 +71,9 @@ Person-independence is a decision. Cross-role validity remains an empirical hypo
 
 ## 2.4 Desired transformation
 
-The simulator aims to move the pilot from external or inconsistent Collins knowledge toward Collins-informed strategic practice.
+**Decision.** The product develops doing, not merely knowing. The simulator aims to move the pilot from external or inconsistent Collins knowledge toward Collins-informed strategic practice.
+
+This is the premise the whole model rests on rather than a rule anything checks: it is met or missed in what a Capability Definition admits as evidence, which §6.1 and §9 govern directly.
 
 > Collins changes how the pilot perceives, investigates, distinguishes, judges, and responds—not merely what vocabulary the pilot can retrieve.
 
@@ -95,6 +83,16 @@ Mature practice also includes recognizing when Collins is secondary, insufficien
 
 # 3\. The job of the Capability Model
 
+The governing design question is:
+
+> **What must a person learn to do—not merely know—to use Jim Collins deeply and responsibly in practice?**
+
+The answer is structural rather than catalogical:
+
+> The Capability Model is a governed, declarative, provisional measurement theory of the portable human capacities through which Jim Collins changes how a pilot perceives, investigates, distinguishes, judges, and responds in realistic organizational situations.
+
+It is not a catalogue of Collins concepts, a complete theory of consulting, leadership, or management excellence, a list of one pilot's weaknesses, a curriculum sequence, a personality model, a scoring rubric hidden inside prompts, or a claim that simulation performance proves field competence.
+
 The model performs five connected jobs.
 
 ## 3.1 Developmental target
@@ -103,7 +101,9 @@ It defines the portable human capacities the simulator intends to strengthen.
 
 ## 3.2 Deliberate-practice authority
 
-It constrains what Practice Families and Flight Packages must require the pilot to do. A flight must expose the target capability rather than merely mention a Collins topic.
+It constrains what Practice Families and Flight Packages require the pilot to do. A flight MUST expose the target capability rather than merely mention a Collins topic.
+
+Compliance is assessed by reading the Flight Package against the Capability Definition it targets: whether the scene forces the capacity to be exercised, or only makes the topic available to talk about. This is a semantic judgment and it is where a package most plausibly fails while looking correct; System Constitution §15.4 places it with the Package Quality Gate before a flight runs.
 
 ## 3.3 Evaluation authority
 
@@ -120,7 +120,9 @@ It defines:
 
 It states a provisional hypothesis about what repeated pattern across contexts, variation, and assistance conditions could strengthen or weaken confidence in the capability.
 
-It must not use a universal repetition count or precise capability score without later evidence.
+It MUST NOT use a universal repetition count or precise capability score without later evidence.
+
+This one is checkable by inspection: a Capability Definition either states a fixed number of repetitions or a numeric score, or it does not.
 
 ## 3.5 Governance source
 
@@ -128,32 +130,25 @@ Its meaning is inherited by:
 
 > Capability Definition → Practice Family → Flight Package → Evaluation Contract → Session Evidence Package → Pilot Model
 
-Downstream artifacts may specialize the capability for a practice mechanism or scene. They may not redefine it.
+What a downstream artifact may and may not do to an inherited standard is System Constitution §7.1's Invariant, not this document's.
 
 ---
 
 # 4\. Declarative-domain decision
 
-## 4.1 Governed product content
+## 4.1 Governed capability content
 
-**Decision.** Capability Definitions are explicit, versioned, declarative domain artifacts.
+That a Capability Definition is an explicit, versioned, declarative artifact — human-readable and LLM-readable, source-controlled, traceable into what it generates, and owned by the declarative layer rather than by prompts, application code, or an LLM's dynamic inference — is System Constitution §5.1, §5.2, §5.3 and §5.4. The Runtime cannot alter one during a flight because it never receives one (System Constitution §12.2). This section states only what those do not reach.
 
-Capability meaning must not be:
+**Decision.** Capability meaning MUST NOT be written as free-form prose, the way Product Constitution and System Constitution principles are, nor scattered across ungoverned examples.
 
-- written as free-form prose, the way Product Constitution and System Constitution principles are;  
-- buried inside prompts;  
-- inferred dynamically by an LLM;  
-- silently encoded in application code;  
-- scattered across ungoverned examples;  
-- changed by the Runtime during a flight.
-
-Each Capability Definition must be human-readable, LLM-readable, source-controlled, versioned, and traceable into generated artifacts.
+Compliance is read from the artifact: whether capability meaning sits in named, addressable parts, or has to be reconstructed by a reader out of paragraphs and worked examples. The boundary between a structured artifact whose fields hold prose and free-form prose under headings is a judgment made by whoever reviews the definition, and it is where this rule is most plausibly lost while looking satisfied.
 
 ## 4.2 Representation
 
 Structure is decided; format is not. §4.1's ban on free-form prose already commits a Capability Definition to being a structured artifact — what stays open is which structure. YAML is the leading implementation candidate, but the representation format remains deferred.
 
-The architectural decision is declarative governance, not YAML. The system must not become a giant configuration language or policy DSL.
+The architectural decision is declarative governance, not YAML.
 
 ---
 
@@ -164,6 +159,8 @@ The architectural decision is declarative governance, not YAML. The system must 
 > A capability is a portable human capacity to produce a class of strategically relevant perceptions, inquiries, distinctions, judgments, choices, or actions under meaningful variation.
 
 A capability is inferred from performance. It is not directly observed as an internal possession.
+
+**Hypothesis.** A capability is best treated as a portable capacity rather than a prescribed behavior. This shapes the definition above and is not yet established; the first probe is what tests it. Registered as `CM-H-01`.
 
 The simulator may observe what the pilot:
 
@@ -177,7 +174,7 @@ The simulator may observe what the pilot:
 - revises after contradiction or resistance;  
 - produces independently or after assistance.
 
-The Pilot Model may later maintain a contextual, provisional capability hypothesis. It must not convert the capability into a precise internal score.
+The Pilot Model MAY later maintain a contextual, provisional capability hypothesis. It MUST NOT convert the capability into a precise internal score. Like §3.4's rule over the definition, this one is checkable by inspection — a stored score is either there or it is not.
 
 ## 5.2 Provisional admission criteria
 
@@ -207,6 +204,8 @@ The simulator can create repeated, bounded opportunities that exercise it withou
 
 ### Evidence distinguishability
 
+**Hypothesis.** This is the most load-bearing of the admission criteria — unestablished, and registered as `CM-H-02`.
+
 The definition can distinguish evidence for the capability from:
 
 - adjacent capability performance;  
@@ -231,9 +230,9 @@ If a proposed distinction creates no operational difference, it has not earned s
 
 ## 5.3 Use during blind elicitation
 
-The design team may retain these criteria while preparing the first elicitation. They must not be shown to Moshiko or the independent reader during the ontology-blind pass. This is the same procedural blindness §13.2 describes — held by the design team, not architecturally enforced.
+The design team MAY retain these criteria while preparing the first elicitation. They MUST NOT be shown to Moshiko or the independent reader during the ontology-blind pass. This is the same procedural blindness §13.2 describes — held by the design team, not architecturally enforced.
 
-The purpose of blindness is not to pretend the designers have no prior theory. It is to prevent contributors from merely mapping generated material onto the designers' named constructs.
+The purpose of blindness is not to pretend the design team has no prior theory. It is to prevent contributors from merely mapping generated material onto the design team's named constructs.
 
 ---
 
@@ -263,17 +262,23 @@ A correct answer, successful conversation, or positive result is not automatical
 
 Dispositional language such as courage, humility, curiosity, or wisdom is not automatically forbidden. It does not belong in the primary Capability Model merely because it sounds developmentally valuable.
 
-A dispositional construct would need to earn inclusion through trainability, observable performance expression, evidence distinguishability, and operational separation. The Evaluator remains prohibited from asserting a stable trait from one flight.
+A dispositional construct would need to earn inclusion through trainability, observable performance expression, evidence distinguishability, and operational separation.
+
+The Evaluator MUST NOT assert a stable trait from one flight. This is narrower than Product Constitution P17, which governs durable pilot-model conclusions from repeated evidence: the rule here is about the Evaluator and about *traits*, and it is read from the Evaluation Report itself — whether a claim is written about the performance or about the person.
 
 ## 6.6 Evidence or maturity condition
 
-Independence, assistance level, variation distance, and transfer qualify the evidential value of performance. They should not automatically become peer capabilities.
+Independence, assistance level, variation distance, and transfer qualify the evidential value of performance. They SHOULD NOT automatically become peer capabilities.
 
-This remains a hypothesis to test against Product Constitution §9, especially its treatment of Transfer and Adaptive Response.
+**Hypothesis.** That these are evidence qualifications rather than peer capabilities is unestablished, and Product Constitution §9 currently treats Transfer and Adaptive Response as both. Nothing settles it short of the first probe, so the rule above is stated at SHOULD and §14.2 governs any change to §9's seven. Registered as `CM-H-03`.
 
 ---
 
 # 7\. Evidence domains
+
+**Decision.** Capability-authoring evidence and simulator-performance evidence remain separate kinds and MUST NOT be pooled into one basis for a claim.
+
+Compliance is read from what a claim cites: an authoring claim about what a capability *is* rests on the sources in §7.1, a performance claim about what a pilot *did* rests on §7.2's run material, and neither substitutes for the other. Mixing them is how a construct comes to look validated by the flights it was authored to produce.
 
 ## 7.1 Capability-authoring evidence
 
@@ -293,16 +298,18 @@ No contributor is the sole authority.
 
 ### Practice-grounding decision
 
-**Decision.** The simulator does not require access to pilot-owned records, but authoring a strategic-practice capability must not rely only on generated material and theoretical synthesis.
+**Decision.** Authoring a strategic-practice capability MUST NOT rely only on generated material and theoretical synthesis. Before a provisional capability is promoted into a governed primary capability, its source basis MUST include appropriate non-synthetic grounding:
 
-Before a provisional capability can be promoted into a governed primary capability, its source basis must include appropriate non-synthetic grounding:
+- for concept-centered claims, Collins-authored or Collins-grounded tools, cases, and contrasts MAY provide the primary anchor;  
+- for advisory or strategic-craft claims, at least one de-identified or structurally abstracted practice-grounded episode MUST be examined;  
+- the episode MAY come from Moshiko's experience, another legitimate source, or later field material;  
+- identity, sector, and confidential details SHOULD be removed when they are not required for the distinction.
 
-- for concept-centered claims, Collins-authored or Collins-grounded tools, cases, and contrasts may provide the primary anchor;  
-- for advisory or strategic-craft claims, at least one de-identified or structurally abstracted practice-grounded episode must be examined;  
-- the episode may come from Moshiko's experience, another legitimate source, or later field material;  
-- identity, sector, and confidential details should be removed when they are not required for the distinction.
+Compliance is auditable at promotion rather than continuously: the definition's source basis (§11.1, item 9) either cites a non-synthetic anchor of the required kind or it does not. What remains a judgment is *appropriate* — whether the episode examined actually bears on the distinction being claimed — and that judgment belongs to the design team and is recorded in the source basis rather than checked against a standard.
 
-A capability probe may begin before this grounding is complete, but it remains **exploratory** and cannot supersede Product Constitution §9 or govern production flights.
+**That the simulator requires no access to pilot-owned records is a separate statement**, and it is §7.3's. It is a fact about product scope, not an obligation on anyone, and the two were previously fused under one Decision — which left a firm authoring obligation and a soft scope fact sharing a single warrant.
+
+A capability probe MAY begin before this grounding is complete, but it remains **exploratory** and cannot supersede Product Constitution §9 or govern production flights.
 
 This interprets System Constitution §6.2 without turning private pilot data into a runtime dependency.
 
@@ -325,11 +332,9 @@ It answers:
 
 ## 7.3 Field evidence from outside the simulator
 
-Evidence from the pilot's actual work outside the simulator is outside the active v0.1 runtime and pilot-evaluation scope.
+**Decision.** Evidence from the pilot's actual work outside the simulator is outside the active v0.1 runtime and pilot-evaluation scope. The simulator requires no calendars, emails, meeting recordings, client transcripts, organizational systems, or other privately owned pilot data.
 
-The simulator does not require calendars, emails, meeting recordings, client transcripts, organizational systems, or other privately owned pilot data.
-
-Optional field evidence may later support transfer validation. It is not required to run the first product.
+This is a scope statement rather than an obligation: it is met by the system's inputs, and violating it would mean adding a dependency, which is visible in what the product asks for. Optional field evidence MAY later support transfer validation; it is not required to run the first product.
 
 ---
 
@@ -349,7 +354,9 @@ Personalization may affect:
 - tone;  
 - repeated-practice selection.
 
-Personalization must not redefine competence.
+Personalization MUST NOT redefine competence.
+
+Compliance is read from the Capability Definition and the Evaluation Contract rather than from outcomes: whether the standard a response is judged against varies with who is flying. With one pilot there is nothing to compare against, so for now this rule is protected by the artifacts being person-independent (§2.2) rather than by any check on results — which is why it is stated here as well as there.
 
 ## 8.2 Controlled Runtime context
 
@@ -357,13 +364,15 @@ The Runtime interacts with the pilot through the current Flight Package, applica
 
 It does not require unrelated private pilot information.
 
-Independent judging components remain decoupled from the Runtime's private hypotheses and receive only their authorized evidence bundle.
+That independent judging components are decoupled from the Runtime's private hypotheses and receive only their authorized evidence bundle is System Constitution §6.9's Invariant, where it is an architectural property enforced by context assembly rather than a design intention. Stating it again here, in weaker language, is what this document previously did.
 
 ---
 
 # 9\. Collins fluency and strategic practice
 
-Conceptual Collins fluency and practical strategic judgment must relate without collapsing into each other.
+Conceptual Collins fluency and practical strategic judgment MUST relate without collapsing into each other.
+
+Whether they have collapsed is read from the Capability Definition's evidence rules: whether a definition admits accurate Collins vocabulary as evidence of judgment, or judgment as evidence of fidelity. The distinction is the design team's to hold when authoring, and the five failure shapes below are what it is checked against — no run of flights can settle it, because a definition that conflates the two produces flights that confirm it.
 
 A pilot may:
 
@@ -394,7 +403,7 @@ Owns canonical meaning, boundaries, evidence logic, attractive failures, source 
 
 ## Practice Family
 
-Defines a reusable deliberate-practice mechanism. It inherits capability meaning and may not redefine it.
+Defines a reusable deliberate-practice mechanism, inheriting capability meaning under System Constitution §7.1.
 
 ## Flight Package
 
@@ -420,11 +429,11 @@ Synthesizes repeated Session Evidence into contextual, provisional hypotheses wh
 
 # 11\. Minimum structure for the first capability probe
 
-The eventual governed Capability Definition may require the full content listed in System Constitution §6.2. The first probe should not manufacture nineteen polished fields before evidence exists.
+The eventual governed Capability Definition MAY require the full content listed in System Constitution §6.2. The first probe SHOULD NOT manufacture a complete polished field set before evidence exists.
 
 ## 11.1 Required for probe 1
 
-The first provisional definition must contain only the smallest set needed to test the model:
+The first provisional definition MUST contain only the smallest set needed to test the model:
 
 1. **Identity and status** — provisional name, version, and exploratory status.  
 2. **Purpose and precise capacity** — why it matters and what portable human capacity is proposed.  
@@ -437,7 +446,9 @@ The first provisional definition must contain only the smallest set needed to te
 9. **Source basis and disagreement** — which claims derive from Collins, practice, psychology, or product inference; unresolved disagreements remain visible.  
 10. **Longitudinal and revision hypothesis** — what repeated pattern might strengthen or weaken confidence, and what findings would revise the definition.
 
-Important evidence rules should carry the relevant assurance class. A complete assurance catalogue is not required for the exploratory probe.
+Whether a Capability Definition attaches an assurance class, responsible authority, and uncertainty treatment to important rules is System Constitution §4.7's Decision and §6.2's field list. What this section adds is the relaxation: a complete assurance catalogue is not required for the exploratory probe.
+
+Compliance with the minimum above is checkable by inspection — the ten items are present or they are not. What it cannot check is whether a present field is *substantive*, which is §11.2's rule.
 
 ## 11.2 Deferred until promotion
 
@@ -451,7 +462,9 @@ The following may remain incomplete during probe 1 unless the probe makes them n
 - final YAML representation;  
 - catalogue-level hierarchy or composition.
 
-A field must be completed because it constrains practice or evidence—not because a template contains an empty box.
+A field MUST be completed because it constrains practice or evidence — not because a template contains an empty box.
+
+Whether a completed field constrains anything is a judgment, made by whoever reviews the definition and contestable. No inspection distinguishes a field that does work from one filled to look finished; what makes the judgment possible is that §11.1's set is small enough for every field to be argued for individually.
 
 ---
 
@@ -461,23 +474,31 @@ We have not established whether the complete model should be flat, hierarchical,
 
 A sequence such as perceive → investigate → discriminate → respond may describe movement through a situation without defining the ontology.
 
-Facets may prove useful. They should not be introduced merely to make the model elegant.
+**Hypothesis.** A shallow or compositional structure may fit better than a deep hierarchy. Not demonstrated; registered as `CM-H-05`.
+
+Facets may prove useful. They SHOULD NOT be introduced merely to make the model elegant.
 
 Variation, assistance, resistance, concept visibility, and transfer distance are external conditions referenced by Capability Definitions. They are not a third ontology layer.
 
-The structure will be chosen only after one full probe reveals actual overlap, inheritance, observability, and practice-design problems.
+**Decision.** The complete catalogue and ontology remain deferred until one capability is developed end-to-end. The structure will be chosen only after one full probe reveals actual overlap, inheritance, observability, and practice-design problems.
+
+Nothing enforces this but the sequence itself: a catalogue authored before the probe would be visible as a catalogue, and §17's decision gate is where the deferral is either held or abandoned.
 
 ---
 
 # 13\. Authoring method for the first probe
 
-The first capability must not be selected and defined solely from the designers' existing labels. The authoring method therefore begins with a small ontology-blind elicitation.
+**Decision.** Ontology-blind elicitation precedes probe selection. The first capability MUST NOT be selected and defined solely from the design team's existing labels, so the authoring method begins with a small ontology-blind elicitation.
+
+Compliance is auditable from the record §13.2 requires — whether elicitation happened, and in what order relative to naming. What it cannot establish is whether the elicitation was genuinely ontology-blind, which §13.2 states is procedural and unenforceable.
+
+**Who does this work.** The **design team** is the collective accountable for capability design and for the blindness §13.2 describes. The **scenario author** is a function within it — whoever authored a given decision-point set, recorded per set because §13.2's audit trail depends on it. These are the only two terms this document uses for the work; System Constitution §6.2's *"Roi and the design partner"* names the individuals filling the team.
 
 ## 13.1 Stage A — ontology-blind distinction elicitation
 
 Prepare three or four short generated decision-point sets. Each set should contain enough organizational context, an information state, and two or more plausible pilot responses or next moves.
 
-The material must not name:
+The material MUST NOT name:
 
 - a capability;  
 - Product Constitution §9's seven capabilities;  
@@ -513,7 +534,7 @@ The exercise records:
 
 **This blindness is procedural, not architectural.** Unlike System Constitution §6.9's for an LLM role, it cannot be enforced by construction — a person cannot be architecturally blinded. It depends on the design team preparing material that does not leak the distinction (§13.1) and on nobody discussing it with a reader outside the record. What this section provides is a constraint on the material plus an audit trail of who saw what and when: enough to make a lapse visible after the fact, not enough to make one impossible. Conversation is the channel this cannot close.
 
-For every candidate distinction, the design partner must attempt to explain it using an already-proposed distinction or reclassify it as a behavior, condition, outcome, concept, or style preference.
+For every candidate distinction, the design team MUST attempt to explain it using an already-proposed distinction or reclassify it as a behavior, condition, outcome, concept, or style preference.
 
 This creates parsimony pressure without prematurely turning the admission criteria into the answer.
 
@@ -541,7 +562,7 @@ Develop the chosen capability using the minimum structure in §11, then test it 
 - independent critical review;  
 - at least one provisional Flight Package and Evaluation Contract.
 
-The probe must be allowed to revise the capability, the admission logic, or this foundation.
+The probe MUST be allowed to revise the capability, the admission logic, or this foundation.
 
 ---
 
@@ -555,15 +576,17 @@ What remains person-specific is deliberate: PC §3.1–§3.3 holds facts about t
 
 ## 14.2 Current seven capabilities
 
-Product Constitution §9's seven primary capabilities remain operative until formally superseded.
+**Decision.** Product Constitution §9's seven primary capabilities remain operative until formally superseded.
 
-Combining, removing, reclassifying, or replacing one requires:
+Combining, removing, reclassifying, or replacing one MUST require:
 
 - evidence from capability work;  
 - an explicit decision;  
 - Product Constitution amendment;  
-- a Decision Record;  
+- a DecisionRecord;  
 - downstream review.
+
+Compliance is auditable after the fact — each of the five leaves an artifact, and their absence is visible in the repository. Two limits are worth stating rather than leaving to be discovered. This procedure is stated **here and nowhere above**: neither the Product Constitution nor the System Constitution defines an amendment procedure, so the third item names a step whose form this document cannot fix. And the rule protects the seven against deletion by assertion; it does not make them correct — `CM-OQ-01` and `CM-OQ-02` hold their content open, and §7.1's authorship requirement is the one that bears on whether they were adequately grounded.
 
 The apparent dual treatment of Transfer and Adaptive Response as both capabilities and maturity or evidence dimensions is a reason to test them, not a reason to delete them by assertion.
 
@@ -581,30 +604,9 @@ This is intended as a compatible operational interpretation of System Constituti
 
 ---
 
-# 15\. Decisions, hypotheses, and open questions
+# 15\. Open questions
 
-## 15.1 Decisions
-
-- Capability meaning is governed declarative content.  
-- Capability Definitions are versioned and person-independent.  
-- The product develops doing, not merely knowing.  
-- Capability-authoring evidence and simulator-performance evidence remain separate.  
-- The simulator does not require private pilot-owned systems or records.  
-- External pilot field evidence is outside active v0.1 runtime and evaluation scope.  
-- A governed strategic-practice capability cannot be promoted from generated and theoretical material alone.  
-- The first probe uses a minimum definition rather than a complete nineteen-field schema.  
-- Ontology-blind elicitation precedes probe selection.  
-- The complete catalogue and ontology remain deferred until one capability is developed end-to-end.
-
-## 15.2 Strong hypotheses
-
-- A capability is best treated as a portable capacity rather than a prescribed behavior.  
-- Evidence distinguishability is the most load-bearing admission criterion.  
-- Transfer and assistance are likely evidence qualifications rather than peer capabilities.  
-- A shared cross-role core may be possible, but has not been established.  
-- A shallow or compositional structure may fit better than a deep hierarchy, but this has not been demonstrated.
-
-## 15.3 Open questions
+Each is registered under `CM-OQ-` in the Validation Register, which tracks status; this section is where they are stated. Decisions and hypotheses are stated where they apply, not gathered here.
 
 - What is the correct first set of primary capabilities?  
 - Which of Product Constitution §9's seven survive, change level, combine, or split?  
@@ -626,7 +628,7 @@ This foundation succeeds only if:
 4. Naming the correct Collins concept does not automatically count as capability.  
 5. A fluent final answer after solution-bearing assistance is not treated as independent capability.  
 6. One successful flight cannot establish stable capability or field competence.  
-7. Moshiko can contribute practical distinctions before being shown the designers' capability label (tests procedural compliance with §13.1/§13.2, not an architectural guarantee).  
+7. Moshiko can contribute practical distinctions before being shown the design team's capability label (tests procedural compliance with §13.1/§13.2, not an architectural guarantee).  
 8. Generated probes are treated as tests of constructs, not as their sole evidence base.  
 9. The first probe can expose that two proposed capabilities are redundant or at different logical levels.  
 10. The first probe is allowed to revise this foundation rather than being forced to fit it.
@@ -661,24 +663,7 @@ Proceed to a full capability probe only if the exercise produces at least one di
 
 If it does not, revise the elicitation material or method rather than forcing a capability from weak output.
 
-The first full probe is the next substantial design artifact. It should include the minimum Capability Definition, one provisional Flight Package, and one Evaluation Contract so that capability meaning, practice exposure, and evaluation authority are tested together.
+The first full probe is the next substantial design artifact. It SHOULD include the minimum Capability Definition, one provisional Flight Package, and one Evaluation Contract so that capability meaning, practice exposure, and evaluation authority are tested together.
 
----
+This document authorizes the first capability probe. It does not authorize a complete capability catalogue.
 
-# 18\. Definition of done for v0.2
-
-Capability Model Design Foundation v0.2 is complete when it:
-
-- states the Capability Model's job and limits;  
-- establishes declarative governance;  
-- defines the provisional capability unit and admission logic;  
-- separates authoring, simulator, and external field evidence;  
-- protects the product from private-data dependency;  
-- requires non-synthetic authoring grounding before capability promotion;  
-- separates person-independence from unproven role-genericity;  
-- provides a minimum probe definition rather than a maximal template;  
-- restores ontology-blind elicitation before probe selection;  
-- preserves the authority of Product Constitution §9 until formal amendment;  
-- identifies one concrete next experiment rather than another abstraction phase.
-
-This document authorizes the first capability probe. It does not authorize a complete capability catalogue.  

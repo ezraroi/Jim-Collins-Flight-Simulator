@@ -97,7 +97,7 @@ Sourced from the documents, not inferred:
 | SC-OQ-20 | Open question | Approver disclosure — what may a package approver see and still fly that package, and who approves Roi's packages when he is the only person in the repo? | **Settled — nobody approves an instance, so nobody sees it.** Approval is schema validation plus the Quality Gate LLM applying authored standards; the human read moves post-flight; a rejected package is regenerated, never hand-edited by someone who may fly it. The second half of the question dissolves rather than being answered — there is no approver seat to fill. **DR-0005**; see Findings | **Settled** — [#12](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/12) |
 | SC-H-01 | Hypothesis | Initial practice selection should use simple coverage-aware random exploration — not pure random selection, not a rigid one-pass round robin (§9.2) | Stated as an initial strategy, not a permanent product law | Open |
 | SC-D-01 | Defect | §26 item 3 reports assurance classification as delivered in v0.3. It was not applied — a taxonomy was defined and never attached to anything | §4.7 defines four classes; **zero** of the System Constitution's 37 Invariants and 68 MUSTs carries one, and PC never uses the word | **Settled — finding recorded.** Correction lands in the seal; see Findings |
-| SC-D-02 | Defect | The System Constitution carries two names for one governed concept: §19.7 defines `DecisionRecord`, while §5.5's consequent and §24 write "Decision Record" | Three occurrences: `DecisionRecord` once, "Decision Record(s)" twice. CMDF §14.2 also writes "Decision Record", so the split propagates downward — and into anything quoting either | **Open.** A live *vocabulary is architecture* violation inside a governing document; the fix is a one-term sweep and belongs to the seal, not to a derived artifact |
+| SC-D-02 | Defect | The System Constitution carries two names for one governed concept: §19.7 defines `DecisionRecord`, while §5.5's consequent and §24 write "Decision Record" | Three occurrences: `DecisionRecord` once, "Decision Record(s)" twice. CMDF §14.2 carried it too and was swept in [#19](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/19), so the split is now the System Constitution's alone — but it still propagates into anything quoting either | **Open.** A live *vocabulary is architecture* violation inside a governing document; the fix is a one-term sweep and belongs to the seal, not to a derived artifact |
 | SC-D-03 | Defect | PC and the System Constitution name different judges of arrival. **PC §12.6, §13.3, §16.2** give it to the **Flight Controller** (§16.5's Evaluator only *explains*); **SC §14.1** gives it to the **independent Evaluator**, and its Invariant forbids stopping being *"declared and finally judged by the same LLM context"* | Reads as a PC §6 violation — lower contradicting higher — while the lower document holds the better rule, so the correction is likely **upward**. [#15](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/15) hardened PC's side by naming the Flight Controller in §13.3's warrant prose without checking the System Constitution | **Open** — [#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20) |
 
 > `SC-H-01` is not in §21's list. It is a standalone **Hypothesis** in §9.2, surfaced by sweeping the document for hypothesis statements.
@@ -114,9 +114,11 @@ Sourced from the documents, not inferred:
 
 ---
 
-## Capability Model Design Foundation — §15
+## Capability Model Design Foundation
 
-Validation path for all of these: Stage A ontology-blind elicitation, then the first end-to-end capability probe (§13, §17). CMDF §13.4 requires that *"the probe must be allowed to revise the capability, the admission logic, or this foundation."*
+Validation path for all of these: Stage A ontology-blind elicitation, then the first end-to-end capability probe (§13, §17). CMDF §13.4 requires that *"the probe MUST be allowed to revise the capability, the admission logic, or this foundation."*
+
+**Source locations changed in [#19](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/19).** CMDF's §15 was a summary register that restated the body and had drifted from it. The **open questions remain in §15**, which is now titled for them and is their sole statement. The **hypotheses moved into the body** where they apply — `CM-H-01` §5.1, `CM-H-02` §5.2, `CM-H-03` §6.6, `CM-H-04` §2.3, `CM-H-05` §12 — which also closes part of the registered coverage gap below: all five now carry a `Hypothesis` wrapper, where before only one did.
 
 | ID | Type | Question or hypothesis | Status |
 |---|---|---|---|
@@ -126,7 +128,7 @@ Validation path for all of these: Stage A ontology-blind elicitation, then the f
 | CM-H-04 | Hypothesis | A shared cross-role core may be possible, but has not been established | Open — explicitly not an acceptance condition for probe 1 |
 | CM-H-05 | Hypothesis | A shallow or compositional structure may fit better than a deep hierarchy, but this has not been demonstrated | Open |
 | CM-OQ-01 | Open question | What is the correct first set of primary capabilities? | Open |
-| CM-OQ-02 | Open question | Which of Product Constitution §9's seven survive, change level, combine, or split? | Open — any change requires a PC amendment and a Decision Record (§14.2) |
+| CM-OQ-02 | Open question | Which of Product Constitution §9's seven survive, change level, combine, or split? | Open — any change requires a PC amendment and a DecisionRecord (§14.2) |
 | CM-OQ-03 | Open question | How should conceptual Collins fluency and practical strategic judgment divide or compose? | Open |
 | CM-OQ-04 | Open question | What repeated evidence pattern strengthens a hypothesis for each capability? | Open |
 | CM-OQ-05 | Open question | Which assistance kinds preserve which types of evidence? | Open |
@@ -135,6 +137,10 @@ Validation path for all of these: Stage A ontology-blind elicitation, then the f
 | CM-D-01 | Defect | Human blindness is procedurally maintained and unenforceable — a person cannot be architecturally blinded — but §5.3, §13.1 (two claims), §13.2, §16 AT7 and §17 were written in language that borrows System Constitution §6.9's architectural guarantee | Fix applied in [#16](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/16) — all six clauses now state in-situ that this blindness is procedural, not architectural. Checked and clean: PC and the System Constitution carry no equivalent human-blindness claim outside CMDF. See Findings | Fixed |
 
 > `CM-D-01` is not a question CMDF asked. It is a **Defect** in the same sense as `SC-D-01` — an asymmetry found by reading, between the standard the documents enforce on their own components and the one they rely on for their most important human reader.
+
+| ID | Type | Question or hypothesis | Status |
+|---|---|---|---|
+| CM-D-02 | Defect | CMDF restated four rules it does not own, each in weaker language than its source: §3.5 and §10 narrowed System Constitution §7.1's *"MUST NOT weaken, remove, or contradict"* to *"may not redefine"*; §4.1 and §4.2 restated §5.1–§5.4's MUST Invariants as lowercase prose; §8.2 restated §6.9's architectural guarantee as flat description | Fixed in [#19](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/19) — all four now cite rather than restate. See Findings | Fixed |
 
 ---
 
@@ -374,3 +380,36 @@ The Product Constitution and the System Constitution carry **5 `**Hypothesis.**`
 **Status.** Closed for the three fixed items; open as an input to both Constitution clusters for the three routed ones.
 
 **Confidence.** High on the fixes — each was verified against the file before being applied. The routed items are the readers' findings, verified but not adjudicated.
+
+---
+
+## `CM-D-02` — CMDF restated four rules it does not own, each in weaker language
+
+**What was done.** Full read of CMDF against PC §6, the disposition file's warrant pattern, and the parent clauses CMDF's prose tracks — System Constitution §5.1–§5.4, §6.9, §7.1, §4.7 and §12.2 — while deciding how CMDF satisfies PC §6 ([#19](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/19)).
+
+**What was found.**
+
+1. **The ticket's surface was wrong, and so was #8's.** Both counted CMDF's four `Decision` wrappers. CMDF's own §15.1 indexed **ten** decisions, six stated in body prose with no wrapper, while §8.1's wrapper was missing from the ten — the two registers reconciled in neither direction. Applying [#11](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/11)'s ***states*, not *quotes*** discriminator — the qualifier that put this register and External Lens outside the governing class — sorts CMDF's interior instead of counting it.
+
+2. **Four rules were restatements, and every one had drifted.** §3.5 and §10 narrowed System Constitution §7.1's *"MUST NOT weaken, remove, or contradict"* to *"may not redefine"* — **force and scope both**, so a CMDF-only reader concluded a downstream artifact may weaken a standard so long as it does not redefine it. §4.1 and §4.2 restated §5.1–§5.4's MUST Invariants as lowercase prose. §8.2 restated §6.9's *architectural property enforced by context assembly* as flat descriptive present tense.
+
+3. **§8.2 is `CM-D-01`'s exact mirror** — same section pair, opposite direction. `CM-D-01` borrowed §6.9's confidence for blindness that is not enforced; §8.2 stated blindness that **is** enforced in language carrying none of the guarantee. [#16](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/16)'s sweep missed it for the reason [#12](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/12) found in System Constitution §14: the sweep keyed on the word `blind`, which §8.2 never uses.
+
+4. **PC §6 is direction-neutral, and `disposition.md`'s "one-directional" line is PC-specific by position.** The header reads §6 as its second sentence alone (*"MUST NOT read as better warranted than it is"*). **Sentence 1 is neutral** — warrant must be *knowable*, and an unknowable warrant fails whichever way the gap runs. PC's treatments ran downward because nothing above PC can make a PC rule firmer than its language; CMDF sits below two documents that do exactly that. **Under the one-directional reading all four defects above are invisible.** System Constitution §4.7 Invariant 1's third limb (*"capability-evidence rules"*, scoped by rule-kind rather than by document) is an independent backstop and was deliberately not leaned on.
+
+5. **CMDF had no Document conventions block and zero uppercase modals** — every rule stated in lowercase English, with `Decision`, `Hypothesis` and `Open question` borrowed from PC and System Constitution §2 and defined nowhere. Force was unregistered, which is a §6 failure of a shape neither pattern names: not misclaiming, but unstated.
+
+**Fix applied.** CMDF v0.3. The four restatements now cite their sources. A conventions block declares three statement types, the three modals, and that the document states no `Invariant`s. Fifteen originated rules carry in-situ warrant prose and a considered modal. §1 (Executive conclusion), §15.1 and §15.2 shed as duplication — the Capability Model definition and the Model-level *"is not"* list relocated to §3 first, and the three unwrapped hypotheses to §5.1, §5.2 and §12. §18 (Definition of done for v0.2) shed as project history, on System Constitution §5.5's rule. **§15.3 was kept and became §15**: it is the sole statement of the seven open questions, and this register tracks status rather than sourcing them. §7.1's fused Decision split — the firm authoring obligation keeps the MUST, the scope fact returns to §7.3. Net **−15 lines** after all the additions.
+
+**Verified, not assumed.** SC §6.2's field list holds **13** bullets (18 with its SHOULD list), so CMDF's *"nineteen"* — flagged in `SC-D-05` — was false; the number is gone rather than corrected, since neither count is stable. PC and SC contain **zero** occurrences of *"supersede"*, *"amendment"* or *"Decision Record"*, so **§14.2's procedure is fully originated** and its third item requires a Product Constitution amendment by a procedure PC does not define — now stated in the clause. §6.5 was checked against PC P17 and **kept**: P17 governs durable pilot-model conclusions from repeated evidence, §6.5 governs the Evaluator asserting a *trait*, so it binds something P17 does not.
+
+**Logged, not fixed.**
+
+- **The stronger rule is a candidate, not adopted.** PC §6 already catches all four defects — §3.5/§10 and §4.1/§4.2 by the subordination Invariant, §8.2 by the warrant Invariant. What is *not* in PC is *a governing document does not restate a rule it does not own even when the restatement is faithful*. The evidence for it is that all four started faithful and drifted. **Ruled: not enough evidence from one document.** If the `SC §2–§17` and PC clusters produce more instances, it becomes a PC §6 addition plus a DecisionRecord — and per [#18](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/18)'s own finding, a DecisionRecord alone would not bind it.
+- **CMDF's vocabulary for who holds the work is now two terms, not four** — `design team` (the collective, accountable) and `scenario author` (a function within it, recorded per decision-point set because §13.2's audit trail depends on it), stated in §13. **System Constitution §6.2's *"Roi and the design partner"* was left alone** for the `SC §2–§17` cluster: one document per session.
+- **The product has two names across the governing set.** PC §1.1 defines the **Collins Strategic Flight Simulator**; the System Constitution still titles itself *"Jim Collins Flight Simulator"*. CMDF's title was corrected here; **the System Constitution's is for its cluster.**
+- **`SC-D-02`'s vocabulary split shrank by one.** CMDF §14.2 now writes `DecisionRecord`. The System Constitution's two *"Decision Record"* instances (§5.5, §24) are untouched.
+
+**Status.** Fixed in CMDF. Three items routed to the `SC §2–§17` cluster; one rule logged as a candidate.
+
+**Confidence.** High on the four restatements — each was read against its parent clause before being cut. Medium on the completeness of the sort: the states/quotes test was applied by reading, and a fifth restatement of a clause I did not think to check against would not have surfaced.
