@@ -188,7 +188,7 @@ The typed-disagreement machinery records instances. Nothing aggregates them into
 Ordered by how much depends on the answer:
 
 1. **Is scaffold weight recoverable from a flight record?** (Concern 2.) Answerable in a handful of manually run flights. If no, the evidence model needs rethinking before anything is built.  
-2. **Can the Runtime's behavioural patterns actually be held by a constitution?** Answerable by running the same scenario against several role Contracts and evaluating what the AI did — a specification-and-test problem, not an engineering one.  
+2. **Can the Runtime's behavioural patterns actually be held by a constitution?** Answerable by running the same scenario against several Role Contracts and evaluating what the AI did — a specification-and-test problem, not an engineering one.  
 3. **Can the Capability Model be induced from external material** (the Collins diagnostic Tools; real advisory episodes) rather than written from introspection? (Concern 1.)
 
 None of these requires selecting a framework, a model, a database or an interface. All three are consistent with the instruction in PC Appendix A that technical discovery should not begin from tooling.

@@ -408,6 +408,8 @@ Compliance is judged at design time, when a capability or scene is authored, by 
 
 A **governing document** is a document that states rules the product must satisfy. A rule's **warrant** is how anyone could know whether it has been met.
 
+A **Constitution** is a governing document that decisions are tested against: it states what any decision within its scope must satisfy. A governing document that is read and applied inside one area of that scope is not a Constitution. This document is one.
+
 **Invariant.** A governing document MUST make the warrant of each rule it states knowable from that document alone. A rule MUST NOT read as better warranted than it is. Each document chooses its own means.
 
 Compliance is judged by reading: whether a reader of the document alone can tell how each rule is known. **No mechanical check exists**, so coverage rests on review rather than on inspection — this section's weakest point, stated rather than left silent.
@@ -2059,7 +2061,7 @@ This section tests v0.1 against the risks, corrections, and discoveries produced
 
 ## 29.1 Stress-test method
 
-The definition was checked against:
+This constitution was checked against:
 
 - the original non-bypass principle;  
 - the Collins Atlas and its pointer-versus-territory boundary;  
@@ -2286,6 +2288,6 @@ Technical discovery SHOULD NOT begin by asking "Which agent framework should we 
 
 # Appendix B. Source note
 
-The Collins-world inventory and navigation model referenced by this definition are based on the **Jim Collins Graph Atlas**, an auto-generated map of the pilot's AnyType JIM COLLINS space. The Atlas contains concept essences and indexes, but it explicitly describes itself as "the map, not the territory." Rich node bodies and live relations remain in the underlying AnyType graph.
+The Collins-world inventory and navigation model referenced by this constitution are based on the **Jim Collins Graph Atlas**, an auto-generated map of the pilot's AnyType JIM COLLINS space. The Atlas contains concept essences and indexes, but it explicitly describes itself as "the map, not the territory." Rich node bodies and live relations remain in the underlying AnyType graph.
 
 This Product Constitution does not reproduce the full Collins corpus. Future implementation must retrieve only the relevant rich nodes and relationships required by a flight.  

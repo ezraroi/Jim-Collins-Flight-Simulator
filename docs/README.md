@@ -16,7 +16,9 @@ This file and `CLAUDE.md` are the **only always-loaded documents** — by conven
 
 ## `governance/` — binds
 
-The product's governing documents, in authority order. **The rule the order runs on is [Product Constitution §6](governance/product-constitution.md)** — a lower document may specialize what sits above it, never weaken or contradict it — which is also where `governing document` is defined and where the Product Constitution states that nothing governs it. **Which documents fill the order is derived**, not quoted: the System Constitution validates against the Product Constitution (§23), and the Capability Model Design Foundation defers to both (§2.1, §14.2).
+The product's governing documents, in authority order. **The rule the order runs on is [Product Constitution §6](governance/product-constitution.md)** — a lower document may specialize what sits above it, never weaken or contradict it — which is also where `governing document` is defined and where the Product Constitution states that nothing governs it. **Which documents fill the order is derived**, not quoted: the System Constitution validates against the Product Constitution (§23), and the Capability Model Design Foundation defers to the Product Constitution (§2.1, §14.2) and to the System Constitution (§7.1, §14.3).
+
+**Two of the three are `Constitution`s** — §6's property: a governing document that decisions are tested against, rather than one read and applied inside one area. The Capability Model Design Foundation is governing and is not one. Nothing below this folder carries the word: the six per-role artifacts are `Contract`s (System Constitution §6.5).
 
 System Constitution §7.1 is the same shape over **runtime artifacts** — Capability Definition → Practice Family → Flight Package → Evaluator — and neither it nor §6 derives from the other. For documents, cite §6.
 
@@ -57,6 +59,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0004 — The governing-document set](decisions/0004-the-governing-document-set.md)** — what makes a document a governing document, why the boundary is a property rather than a list, and why `Constitution` is reserved to two of them.
 - **[DR-0005 — The human authors the gate](decisions/0005-the-human-authors-the-gate.md)** — why nobody approves a package instance, and where the human read moved instead.
 - **[DR-0006 — The rename sweep](decisions/0006-the-rename-sweep.md)** — how `Constitution` was reserved to two documents, why twelve normative clauses had to be edited to keep their reach, and where `PC`/`SC` came from.
+- **[DR-0007 — `Constitution` is a property](decisions/0007-constitution-is-a-property.md)** — why the set's own naming rule had no governing home until §6 held it, and why the System Constitution could not be the one to state it.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 

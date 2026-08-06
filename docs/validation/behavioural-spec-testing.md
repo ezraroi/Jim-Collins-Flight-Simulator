@@ -304,7 +304,7 @@ Testing prompts against no product measures prompt-writing, not the product. Eac
 
 1. **At least one Capability Definition.** Without it, "did the Evaluator judge correctly?" has no referent. This is the upstream dependency for everything.  
 2. **At least one complete Flight Package with a fixed Scenario World.** The Scenario World is the external referent that makes the cleanest specs judgeable (§20). No package, no ground truth.  
-3. **A written role Contract** — the actual thing under test, not a sketch.  
+3. **A written Role Contract** — the actual thing under test, not a sketch.  
 4. **A handful of real flight transcripts.** Needed to harvest realistic provocations (§13). Invented temptations are reliably weaker than real ones. These flights can be run entirely by hand.  
 5. **An answer to the scaffold-recoverability question** — whether scaffold weight, not merely scaffold count, is visible in a flight record. Several of the most important specs are un-gradeable until this resolves, because the judge would have nothing to read.
 

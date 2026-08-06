@@ -146,7 +146,7 @@ These are preconditions, not questions. Each is settled by existing, not by bein
 |---|---|---|---|
 | BST-G-01 | Readiness gate | At least one Capability Definition — *"the upstream dependency for everything"* | Not met |
 | BST-G-02 | Readiness gate | At least one complete Flight Package with a fixed Scenario World — the external referent that makes the cleanest specs judgeable | Not met |
-| BST-G-03 | Readiness gate | A written role Contract — the actual thing under test, not a sketch | Not met |
+| BST-G-03 | Readiness gate | A written Role Contract — the actual thing under test, not a sketch | Not met |
 | BST-G-04 | Readiness gate | A handful of real flight transcripts, to harvest realistic provocations. Can be run entirely by hand | Not met |
 | BST-G-05 | Readiness gate | An answer to the scaffold-recoverability question — whether scaffold *weight*, not merely scaffold *count*, is visible in a flight record | **Not met — answer this first.** Method in §22: hand-run flight → sealed self-report before any grading → fresh-context reader on the transcript alone → compare |
 
@@ -298,7 +298,7 @@ Three routes, one answer, no cross-contamination. That is the strongest corrobor
 
 **Date:** 2026-08-01 · **Source:** GitHub [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) (map [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3))
 
-**What was found.** §6.2's `CapabilityDefinition` content list carries one assurance item — *"assurance classification for **important** evidence rules"* — and it is the **only** assurance item in the list. §4.7 Invariant 1 sets a floor with no importance limiter: *"Requirements stated in a Constitution or a role Contract, **and capability-evidence rules**, MUST state how their compliance can be known."* AT-24 says the same for *"a"* capability-evidence criterion. Read together, §6.2 describes an artifact in which non-important evidence rules carry no assurance statement at all.
+**What was found.** §6.2's `CapabilityDefinition` content list carries one assurance item — *"assurance classification for **important** evidence rules"* — and it is the **only** assurance item in the list. §4.7 Invariant 1 sets a floor with no importance limiter: *"Requirements stated in a Constitution or a Role Contract, **and capability-evidence rules**, MUST state how their compliance can be known."* AT-24 says the same for *"a"* capability-evidence criterion. Read together, §6.2 describes an artifact in which non-important evidence rules carry no assurance statement at all.
 
 **Not a contradiction — a silence about the floor.** §4.7's Decision (SHOULD, *important rules*, three structured fields) and Invariant 1 (all rules, state how known) are coherent as written: the Invariant is the floor, the Decision is a structured overlay on a narrower set. §6.2 implements the overlay and omits the floor. Per [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9), silence about a warrant is precisely the failure mode, because in a MUST-uniform document ambiguity resolves upward.
 
@@ -330,21 +330,47 @@ The Product Constitution and the System Constitution carry **5 `**Hypothesis.**`
 
 | Clause | Change |
 |---|---|
-| §4.7 Invariant 1 | *"Constitutional requirements"* → *"Requirements stated in a Constitution or a role Contract"*. Without this the assurance floor drops to §4.7's `SHOULD` Decision with its *"important rules"* limiter — the limiter [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) ruled Invariant 1 does not carry |
-| §5.4 | *"All constitutions"* → *"All Constitutions, role Contracts"* |
-| §5.5 Invariant | *"Always-loaded constitutions"* → *"Always-loaded Constitutions, role Contracts"*. §17.3 names the always-loaded artifact as layer 1, the role Contract itself |
-| §5.5 prose | *"A constitution MAY summarize"* → *"A Constitution or role Contract MAY summarize"* |
-| §12.5 | *"system prompts or product constitutions"* → *"system prompts or role Contracts"*. An intermediate draft added *"or the Constitutions"* and was **withdrawn** as a new prohibition — §17.3, §17.6 and AT-11 all scope this to the role layer |
-| §17.4 / §17.6 | *"modify constitutional prompts"* → *"modify role Contracts"* |
+| §4.7 Invariant 1 | *"Constitutional requirements"* → *"Requirements stated in a Constitution or a Role Contract"*. Without this the assurance floor drops to §4.7's `SHOULD` Decision with its *"important rules"* limiter — the limiter [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) ruled Invariant 1 does not carry |
+| §5.4 | *"All constitutions"* → *"All Constitutions, Role Contracts"* |
+| §5.5 Invariant | *"Always-loaded constitutions"* → *"Always-loaded Constitutions, Role Contracts"*. §17.3 names the always-loaded artifact as layer 1, the Role Contract itself |
+| §5.5 prose | *"A constitution MAY summarize"* → *"A Constitution or Role Contract MAY summarize"* |
+| §12.5 | *"system prompts or product constitutions"* → *"system prompts or Role Contracts"*. An intermediate draft added *"or the Constitutions"* and was **withdrawn** as a new prohibition — §17.3, §17.6 and AT-11 all scope this to the role layer |
+| §17.4 / §17.6 | *"modify constitutional prompts"* → *"modify Role Contracts"* |
 | §17.3 heading | *"Stable constitution…"* → *"Stable Role Contract…"*, matching its own layer-1 label |
 | §19.1 heading | *"Constitutions and prompts"* → *"Constitutions, Contracts, and prompts"* |
 | §19.7 | *"governing constitutions"* → *"governing Constitutions and Contracts"* |
 | AT-11 | Heading *"No autonomous constitutional drift"* → *"No autonomous role-Contract drift"*, matching its body |
-| AT-24 | *"a constitutional rule"* → *"a rule stated in a Constitution or a role Contract"* |
-| §25 q12 | *"overriding the product constitution"* → *"overriding the role Contracts"*. Referent confirmed against §17.3's *"may not… override the first layer"* |
+| AT-24 | *"a constitutional rule"* → *"a rule stated in a Constitution or a Role Contract"* |
+| §25 q12 | *"overriding the product constitution"* → *"overriding the Role Contracts"*. Referent confirmed against §17.3's *"may not… override the first layer"* |
 
 **Considered and left alone.** §5.2 — *"definitions, contracts, rubrics, policies, or constitutions"* — becomes **more** accurate after the rename. The System Constitution's ~14 self-references are untouched.
 
 **Status.** Closed as an action; open as an input to the two Constitution clusters.
 
 **Confidence.** High for the reach finding — directly checkable in §5.4. Medium for the wording, which is #18's and has had no cold read.
+
+---
+
+## `SC-D-05` — cold read of #18's twelve repairs
+
+**Date:** 2026-08-06 · **Source:** [#18](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/18) cold read; [DR-0007](../decisions/0007-constitution-is-a-property.md) (map [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3))
+
+**Instrument.** Two fresh-context readers, neither having seen the work being built. Reader A: the System Constitution alone. Reader B: both Constitutions, CMDF, `docs/README.md`, `CLAUDE.md`. Both were given copies in an isolated directory with no `decisions/`, no `validation/` and no git — `SC-D-04` and DR-0006 both list the twelve repairs by name, so repo access would have destroyed the blindness. Neither was told a rename had happened or that any clause was under suspicion; the questions asked only about vocabulary consistency, in both directions.
+
+**Pre-registered pass condition, and the result.** (1) no coined vocabulary in the repairs — **PASS**; (2) one concept, one name — **FAIL**, three items; (3) no scope drift in the repairs — **PASS**, with a finding routed to the clusters.
+
+**Fixed on the finding.** `role Contract` was written 13 times lowercase against 6 capital, where §6.5 defines `Role Contracts` as a proper noun and §6.9's sibling `Role Input Contract` is always capitalised — corrected set-wide. The Product Constitution still called itself *"the definition"* in §29.1 and Appendix B, a remnant #18's sweep missed which also falsified a claim #18 wrote into `docs/README.md`.
+
+**Fixed as `SC-D-05`'s main outcome.** `Constitution` was used as a class term no document defined — see DR-0007.
+
+**Left for the clusters, deliberately.**
+
+- **§19.1's heading names `Constitutions` over a list containing one.** The System Constitution is absent from its own inventory of source-controlled governing artifacts while §5.4 says *"All Constitutions."* Owner: the `§18–§26` cluster. Not fixed by adding the line, because [#11](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/11) found §19.1 conflates document identity with context assembly — under the first reading the System Constitution belongs in the list, under the second it does not, so adding it settles by accretion a question the cluster must decide.
+- **§4.7's Invariant and its Decision now name different classes explicitly.** The Invariant obligates a Constitution or a Role Contract; the Decision — the only clause that says to *attach* a class — names Capability Definitions, Practice Families, Evaluation Contracts and Role Contracts, dropping Constitutions. So a Constitution must state how its rules are assured, and nothing tells one to carry an assurance class. Pre-existing; #18's repair made it legible rather than creating it. Owner: `§2–§17`.
+- **`Contract` carries six senses across the set.** DR-0006's *"nesting, not collision"* ruling is marked contested in that record. Resolving it means renaming `Role Input Contract` — a vocabulary decision needing its own ticket.
+
+**Logged, not chased** — pre-existing, surfaced by the same read, none belonging to #18: the Product Constitution's **Scenario Designer** is the System Constitution's **Package Designer** with no reconciliation in §23, and §16.9's **Feedback Interpreter**, §16.11's **Governance Layer** and §16.10's **Adaptation Policy** are likewise renamed or dispersed downstream while PC's principles still cite them as duty-holders · **`user` survives as a synonym for `pilot`** in normative clauses (PC §12.7, §16.2, §25; SC §14.1) · **§26.3 still asserts in the present tense that requirements *are* classified** while nothing carries a class, and AT-24 still requires the class be identifiable · **bare `AT-nn` is ambiguous across 15 numbers**, the collision `docs/README.md` solved for `OQ-nn` and never for `AT` · **§8.15 defines five assistance kinds and OQ-15 asks about four**, and `SC-OQ-15` is the project's headline next empirical question · CMDF's *"nineteen fields"* is unreachable from System Constitution §6.2, which lists 13, or 18 with its SHOULD list · **`Perturbation Instance`** is a named domain object referenced zero times after its definition · §13.3's Invariant reads **`MUST normally`**, already recorded as PC P4's defect in the System Constitution.
+
+**Status.** Closed for the three fixed items; open as an input to both Constitution clusters for the three routed ones.
+
+**Confidence.** High on the fixes — each was verified against the file before being applied. The routed items are the readers' findings, verified but not adjudicated.

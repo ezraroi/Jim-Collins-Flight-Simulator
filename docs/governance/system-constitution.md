@@ -123,7 +123,7 @@ Each component MUST have:
 
 ## 4.7 Assurance classification
 
-**Invariant.** Requirements stated in a Constitution or a role Contract, and capability-evidence rules, MUST state how their compliance can be known. The same normative language MUST NOT imply that every rule is assured in the same way.
+**Invariant.** Requirements stated in a Constitution or a Role Contract, and capability-evidence rules, MUST state how their compliance can be known. The same normative language MUST NOT imply that every rule is assured in the same way.
 
 Four assurance classes are recognized:
 
@@ -153,7 +153,7 @@ Example: a particular scaffold reliably restores productive struggle rather than
 
 **Invariant.** Assurance classification is descriptive, not a hierarchy of importance. The product MUST NOT discard essential but semantically or empirically assessed requirements merely because they cannot be mechanically proven.
 
-**Decision.** Capability Definitions, Practice Families, Evaluation Contracts, and role Contracts SHOULD attach an assurance class, responsible authority, and uncertainty treatment to important rules.
+**Decision.** Capability Definitions, Practice Families, Evaluation Contracts, and Role Contracts SHOULD attach an assurance class, responsible authority, and uncertainty treatment to important rules.
 
 ---
 
@@ -197,7 +197,7 @@ Examples:
 - Capability Definitions;  
 - Practice Family Definitions;  
 - Flight Format Definitions;  
-- role Contracts;  
+- Role Contracts;  
 - evaluation rubrics;  
 - variation dimensions;  
 - package-quality criteria;  
@@ -231,7 +231,7 @@ Examples:
 
 ## 5.4 Source control, versioning, and assembled-context traceability
 
-All Constitutions, role Contracts, prompts, domain definitions, policies, schemas, and rubrics MUST be source-controlled and versioned.
+All Constitutions, Role Contracts, prompts, domain definitions, policies, schemas, and rubrics MUST be source-controlled and versioned.
 
 Generated artifacts MUST retain references to the versions that produced them.
 
@@ -253,7 +253,7 @@ A completed session SHOULD remain traceable to:
 
 ## 5.5 Governance economy and provenance separation
 
-**Invariant.** Always-loaded Constitutions, role Contracts, and definitions SHOULD contain current governing meaning, not accumulated project history.
+**Invariant.** Always-loaded Constitutions, Role Contracts, and definitions SHOULD contain current governing meaning, not accumulated project history.
 
 The documentation system separates:
 
@@ -262,7 +262,7 @@ The documentation system separates:
 - **validation register** — hypotheses, experiments, failures, findings, and status;  
 - **generated evidence** — packages, runs, evaluations, analyses, and Pilot Model Snapshots.
 
-A Constitution or role Contract MAY summarize the rationale necessary to interpret a rule. It SHOULD link to, rather than reproduce, extensive history or repeated argument.
+A Constitution or Role Contract MAY summarize the rationale necessary to interpret a rule. It SHOULD link to, rather than reproduce, extensive history or repeated argument.
 
 **Decision.** The Product Constitution and System Constitution remain stable, economical governing documents. Capability, Practice Family, schema, prompt, and validation work live in dedicated artifacts loaded only when relevant.
 
@@ -1127,7 +1127,7 @@ It produces:
 
 Initially, its output is advisory and inspectable.
 
-It does not autonomously rewrite system prompts or role Contracts.
+It does not autonomously rewrite system prompts or Role Contracts.
 
 ---
 
@@ -1597,7 +1597,7 @@ The overlay MUST NOT contain instructions such as:
 - reinterpret disagreement as failure;  
 - ignore contradictory evidence;  
 - override role authority;  
-- modify role Contracts.
+- modify Role Contracts.
 
 Role Contracts and prompt assembly logic MUST define which overlay fields each role may consume.
 
@@ -1630,7 +1630,7 @@ Any such authority must remain:
 - versioned;  
 - reversible;  
 - evidence-linked;  
-- unable to modify role Contracts.
+- unable to modify Role Contracts.
 
 ---
 
@@ -1963,7 +1963,7 @@ These records preserve history without turning governing Constitutions and Contr
 
 **Given** the Pilot Model recommends adaptation  
 **Then** it may produce a closed, inspectable overlay  
-**But** may not rewrite or functionally override core role Contracts or authority boundaries.
+**But** may not rewrite or functionally override core Role Contracts or authority boundaries.
 
 ## AT-12 Replaceable selection
 
@@ -2028,7 +2028,7 @@ These records preserve history without turning governing Constitutions and Contr
 
 **Given** the Pilot Model produces personalization recommendations  
 **Then** only schema-permitted fields may enter Package Designer or Runtime context  
-**And** free-text instructions may not override role Contracts.
+**And** free-text instructions may not override Role Contracts.
 
 ## AT-23 Quality Gate calibration
 
@@ -2038,7 +2038,7 @@ These records preserve history without turning governing Constitutions and Contr
 
 ## AT-24 Assurance transparency
 
-**Given** a rule stated in a Constitution or a role Contract, or a capability-evidence criterion  
+**Given** a rule stated in a Constitution or a Role Contract, or a capability-evidence criterion  
 **Then** its assurance class and responsible authority must be identifiable  
 **And** the system must not present an empirically validated principle as mechanically guaranteed.
 
@@ -2417,7 +2417,7 @@ This constitution is complete when a future design conversation can correctly an
 9. How evaluation authority flows from Capability to Family to Package?  
 10. How evaluation differs from session analysis?  
 11. Why the Evidence Portfolio is not an LLM?  
-12. How the Pilot Model adapts without rewriting or overriding the role Contracts?  
+12. How the Pilot Model adapts without rewriting or overriding the Role Contracts?  
 13. How initial exploration supports both broad coverage and repeated sampling?  
 14. How scenario variety is controlled beyond cosmetic novelty?  
 15. How Runtime Collins claims remain grounded?  

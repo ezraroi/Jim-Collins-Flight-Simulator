@@ -14,7 +14,7 @@
 
 **A governing document MAY specialize what a document above it states; it MUST NOT weaken or contradict it. No governing document is above the Product Constitution.** Both land in PC §6, which is renamed from *Warrant in the governing documents* to **Governing documents** — the section's subject is now the set, and warrant is one of two rules it states about it.
 
-**`Constitution` names the document a decision is tested against, and exactly two documents qualify** — the **Product Constitution** — renamed by this record from its former name, `Product Definition` — and the **System Constitution**, which keeps the word. Everything below loses it; the six role Contracts become `Contract`s. **Decided here, executed in [#18](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/18)** with the rename it describes.
+**`Constitution` names the document a decision is tested against, and exactly two documents qualify** — the **Product Constitution** — renamed by this record from its former name, `Product Definition` — and the **System Constitution**, which keeps the word. Everything below loses it; the six Role Contracts become `Contract`s. **Decided here, executed in [#18](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/18)** with the rename it describes.
 
 **PC §2's definition of `Invariant` drops its bearer.** *"A non-negotiable rule that every implementation must preserve"* became *"a non-negotiable rule that must be preserved. Nearly all govern the product; §6's govern the governing documents."*
 
@@ -86,7 +86,7 @@ System Constitution §7.1 reads *"Lower levels may instantiate and add specifici
 
 **`docs/README.md` gains less than #11 sketched.** The `Constitution`-reserved fact defers to #18 with the rename it describes, rather than putting a name in an always-loaded index for a document that does not carry it yet. CMDF's class membership needed no new sentence — the list already states it. What changed: the IOU to #11 is gone, the rule points at §6, the §7.1 guardrail is repointed, and *"with nothing above it"* was trimmed from the Product Constitution's index line, since PC now states that about itself.
 
-**Two live claims about PC survive and are not fixed here.** System Constitution §6.1 enumerates PC as a stable domain foundation and paraphrases its parent's contents in six bullets — a subordinate document defining the document above it, which is #4's *"one layer too low"* finding pointed the other way. §18's flow and §19.1's list put PC among the role Contracts, so one list answers both *what kind of document is this* and *what may a Context Assembler include*. Both are attached to the System Constitution fog, not to this record.
+**Two live claims about PC survive and are not fixed here.** System Constitution §6.1 enumerates PC as a stable domain foundation and paraphrases its parent's contents in six bullets — a subordinate document defining the document above it, which is #4's *"one layer too low"* finding pointed the other way. §18's flow and §19.1's list put PC among the Role Contracts, so one list answers both *what kind of document is this* and *what may a Context Assembler include*. Both are attached to the System Constitution fog, not to this record.
 
 **§6 grew.** Four paragraphs to five: it sheds one sentence and folds another, and gains a definition, a rule and a warrant sentence — **net about two sentences** for two new rules. Called growth rather than near-neutrality, which is what the ticket expected.
 

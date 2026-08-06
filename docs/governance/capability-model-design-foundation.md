@@ -353,7 +353,7 @@ Personalization must not redefine competence.
 
 ## 8.2 Controlled Runtime context
 
-The Runtime interacts with the pilot through the current Flight Package, applicable role Contract, permitted pilot overlay, and current run state.
+The Runtime interacts with the pilot through the current Flight Package, applicable Role Contract, permitted pilot overlay, and current run state.
 
 It does not require unrelated private pilot information.
 
