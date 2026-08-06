@@ -362,6 +362,12 @@ Two readings on different scales. Whether a given evaluation penalised the pilot
 
 Compliance is assessed by reading what the system produced against the evidence behind it, and remains contestable. It is not a guarantee any component can make about itself.
 
+### P22. Ending a flight and judging it are separate
+
+**Invariant.** Ending a flight and judging what it demonstrated are separate acts. The judgment MUST NOT be made by whatever conducted the flight.
+
+Whether one source both conducted a flight and judged it is a structural fact about the system, readable from its design rather than from any flight record. What the judgment may then claim from that record is a separate question and an open one — see §13.3.
+
 ## 5.4 Development and adaptation
 
 ### P16. Independent and scaffolded evidence are distinct
@@ -935,7 +941,7 @@ The simulator MUST NOT continue merely to increase turn count. It MUST NOT stop 
 
 ## 12.6 Arrival decision
 
-The Flight Controller determines whether the intended capability has been demonstrated sufficiently.
+A flight ends on arrival or productive stopping (§12.7). What the flight demonstrated is judged separately (P22).
 
 The system SHOULD articulate why arrival was reached.
 
@@ -1008,7 +1014,7 @@ A completed flight MAY classify the route as:
 
 These are evidence descriptions, not rewards or grades.
 
-The classification is a judgment about how much support preceded the response, made by the Flight Controller from the flight's own record. Whether scaffold weight — as against scaffold count — is reliably recoverable from that record is unestablished. Until it is, a classification is a reading of the route, not a measurement of it.
+The classification is a judgment about how much support preceded the response, made from the flight's own record rather than by whatever conducted the flight (P22). Whether scaffold weight — as against scaffold count — is reliably recoverable from that record is unestablished. Until it is, a classification is a reading of the route, not a measurement of it.
 
 ## 13.4 Arrival prohibitions
 
@@ -1166,7 +1172,7 @@ Own the bounded session state and coordinate the other behavioral roles.
 - maintain the active target capability;  
 - sequence independent attempt, sparring, coaching, evaluation, and debrief;  
 - monitor burden and productive struggle;  
-- decide arrival or productive stopping;  
+- end the flight on arrival or productive stopping;  
 - preserve clear session boundaries.
 
 ### MUST
