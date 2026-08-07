@@ -33,9 +33,9 @@ The next major design activity after this constitution is the dedicated design o
 This constitution distinguishes four statement types.
 
 - **Decision** — a design choice currently adopted.  
-- **Invariant** — a rule every implementation must preserve.  
-- **Hypothesis** — a current strategy requiring real-use validation.  
-- **Open question** — intentionally unresolved and not to be answered silently by implementation.
+- **Invariant** — a rule that must be preserved. Nearly all govern the product; some govern the authored artifacts themselves, and are preserved by whoever writes or amends them.  
+- **Hypothesis** — a current belief that still requires use-based validation.  
+- **Open question** — intentionally unresolved; design and implementation must not silently answer it.
 
 Normative terms:
 
