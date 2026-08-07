@@ -75,6 +75,8 @@ Section, principle, and test numbers are stable identifiers. Gaps in a sequence 
 
 It is not primarily a knowledge-retrieval assistant, a Jim Collins course, a quiz system, a journaling tool, or an answer generator. It creates situations in which the pilot must personally recognize, investigate, translate, and apply strategic ideas.
 
+Compliance is read from the product's own design: whether what was built is primarily one of the forms this excludes. The judgment is a reading of the design as a whole rather than a test any one part settles.
+
 ## 1.2 Desired transformation
 
 The product aims to move the pilot from:
@@ -93,8 +95,9 @@ The long-term aspiration is **embodied strategic fluency**: Collins's ideas beco
 
 - **Productive:** develops judgment rather than merely causing difficulty.  
 - **Relevant:** connected to a concrete strategic situation.  
-- **Bounded:** demanding but small enough to begin and complete.  
-- **Personally metabolized:** the simulator may scaffold the work but MUST NOT perform the substantive reasoning or advisory move for the pilot.
+- **Bounded:** demanding but small enough to begin and complete.
+
+Relevance is inspectable on the scene: whether it connects to a concrete strategic situation. The other two are not. Whether friction stayed bounded is read from whether the pilot in fact begins and completes flights over repeated use, and the pilot is the judge of whether that burden is sustainable (P7, §20.2). Whether it was productive — developing judgment rather than merely causing difficulty — is a claim across many flights that no single record settles, and no clause names a judge for it.
 
 ## 1.4 Core practice loop
 
@@ -978,33 +981,20 @@ Optional deeper exploration MAY be offered, but it MUST NOT be required to compl
 
 ## 13.1 General rule
 
-**Decision.** Arrival is capability-based, not answer-key-based.
+**Decision.** Arrival is capability-based, not answer-key-based. What it requires varies by flight, with each flight defining its target capability.
 
 The simulator asks:
 
 > Has the pilot now demonstrated the target capability under the available information, in their own words, with a defensible advisory move?
 
-## 13.2 Possible arrival dimensions
-
-Depending on the flight, arrival may require some subset of:
-
-- accurate representation of the situation;  
-- appropriate uncertainty;  
-- a plausible Collins concept or concept neighborhood;  
-- discrimination between alternatives;  
-- decisive evidence questions;  
-- natural translation;  
-- one concrete advisory move;  
-- adaptation after new information;  
-- explicit rejection of an inappropriate Collins lens.
+Compliance is read by checking an arrival decision against the response it rests on; §13.4 lists the grounds that do not suffice on their own. Whether the capability was demonstrated *sufficiently* is a contestable judgment rather than a bright line, and §4.6 fixes the standard at sufficiency for the current flight, not mastery.
 
 ## 13.3 Arrival classification
 
 A completed flight MAY classify the route as:
 
-- **Independent arrival** — target capability demonstrated without substantive scaffolding.  
-- **Arrival with light scaffolding** — one or more small constraints or gap prompts were needed.  
-- **Arrival with substantial scaffolding** — direct conceptual distinctions or narrowed alternatives were required.  
+- **Independent arrival** — target capability demonstrated without scaffolding.  
+- **Scaffolded arrival** — target capability demonstrated after one or more scaffolds, from small constraints and gap prompts to direct conceptual distinctions and narrowed alternatives.  
 - **Not yet arrived** — useful gap exposed but not resolved within productive bounds.
 
 These are evidence descriptions, not rewards or grades.
@@ -1022,15 +1012,17 @@ The simulator MUST NOT mark arrival merely because the pilot:
 - reaches the simulator's preferred phrasing;  
 - produces a recommendation unsupported by the scene.
 
+Each of the six is visible in the response. Whether arrival was marked *merely* on one of them is recoverable only where the decision states its ground: P10 requires an evaluation to refer to observable evidence, but articulating why arrival was reached is a SHOULD (§12.6).
+
 ---
 
 # 14\. Scaffolding policy
 
-## 14.1 Principle
-
-Use the lowest scaffold that can restore productive struggle.
-
 ## 14.2 Scaffold ladder
+
+**Decision.** Scaffolds are ordered from the least to the most substantive support. Support SHOULD escalate along that order only as far as the pilot's attempts require; the aim is the least support that restores productive struggle. Requiring a new attempt after substantive teaching is a rule that applies regardless, not a heavier scaffold.
+
+Which scaffold was delivered, and in what order, is visible in the session evidence (§14.3). Whether the one chosen was the least that could have worked is not: that is judged after the fact from the pilot's next attempt, as P3's warrant says of scaffold content, and whether a flight record reliably distinguishes restored struggle from a resolved task is unestablished. How productive struggle is distinguished from diminishing returns remains an open question (§30).
 
 1. **Request precision** — "Choose one question, not three."  
 2. **Point to the gap** — "You have assumed this is a people problem."  
@@ -1043,7 +1035,7 @@ Use the lowest scaffold that can restore productive struggle.
 9. **Teach the distinction directly** — used only when the conceptual gap blocks further practice.  
 10. **Require a new attempt** — after any substantive teaching.
 
-The exact number and labels are not implementation requirements; the progression from minimal to more substantive support is.
+The exact number and labels are not implementation requirements; the progression from less to more substantive support is.
 
 ## 14.3 Scaffolding rules
 
@@ -1052,6 +1044,8 @@ The exact number and labels are not implementation requirements; the progression
 - The system SHOULD reduce support after repeated successful performance.  
 - The system SHOULD reintroduce support if complexity increases.  
 - A scaffold MUST NOT silently become part of the independent-attempt evidence.
+
+Two claims on different time scales. Three of the five are read from a single session record: whether each scaffold is present in the evidence, whether it is marked as such, and whether it exposed one gap or several — a duty §12.4 and §16.4 also place. The other two are patterns across repeated flights: whether support in fact fell after success or rose with complexity is not visible in any one record, and no clause names a judge for it.
 
 ---
 
@@ -1928,7 +1922,7 @@ A refined but equivalent phrasing is:
 
 ## 26.7 Arrival assessment
 
-**Classification:** Arrival with light-to-moderate scaffolding — a reading of the route, not a measurement.
+**Classification:** Scaffolded arrival — a reading of the route, not a measurement.
 
 The pilot independently identified relevant strategic concepts and changed lenses after new information. They needed constraints to reduce several thoughts to one natural experiment-oriented question.
 
@@ -2015,7 +2009,7 @@ A tighter equivalent is:
 
 ## 27.3 Arrival assessment
 
-**Classification:** Arrival with moderate scaffolding — a reading of the route, not a measurement.
+**Classification:** Scaffolded arrival — a reading of the route, not a measurement.
 
 The pilot demonstrates:
 
@@ -2113,7 +2107,7 @@ This constitution was checked against:
 
 **Risk:** The system either gives the answer and marks success or extends the session until it becomes heavy.
 
-**Required behavior:** Teach the minimum distinction, request a new attempt, classify substantial scaffolding honestly, or productively stop.
+**Required behavior:** Teach the minimum distinction, request a new attempt, classify scaffolded arrival honestly, or productively stop.
 
 **Status:** Covered by scaffolding and productive stopping.
 
