@@ -50,10 +50,10 @@
 
 This document distinguishes four statement types:
 
-- **Decision** — current product behavior that v0.1 adopts.  
+- **Decision** — a design choice currently adopted.  
 - **Invariant** — a non-negotiable rule that must be preserved. Nearly all govern the product; §6's govern the governing documents.  
 - **Hypothesis** — a current belief that still requires use-based validation.  
-- **Open question** — intentionally unresolved; technical design must not silently answer it.
+- **Open question** — intentionally unresolved; design and implementation must not silently answer it.
 
 Normative terms have precise meanings:
 
@@ -186,18 +186,11 @@ Relevant characteristics for product design:
 
 These are product-relevant observations, not psychological diagnoses.
 
-## 3.2 Current advisory context
-
-At v0.1:
-
-- Roi works privately with Meir Jakubson, Medison's founder and CEO.  
-- Roi works privately with Daniel, Meir's son, who also works at Medison.  
-- Roi sent Offir Tesel, SVP of Business Technology, a proposed 35-hour consulting package for AI adoption.  
-- Roi does not yet have a substantial history of advisory or consulting engagements.
-
 ## 3.3 Consequence for scope
 
 **Decision.** The first product version develops simulated advisory readiness. It does not require a recurring stream of real client episodes.
+
+Compliance is read directly from the product's design: whether it requires a recurring stream of real client episodes to function.
 
 A real-world debrief format is deferred until Roi naturally accumulates enough advisory experiences to make it useful rather than artificial.
 
@@ -250,6 +243,8 @@ An honest end to a flight before arrival because further interaction is no longe
 Establishing contact with the client's actual frame before redirecting, challenging, or reframing it. Grounding may reflect content, clarify a distinction, acknowledge a legitimate concern, use the client's language, or verify an interpretation.
 
 Grounding is not a mandatory ritual and SHOULD NOT become repetitive paraphrasing.
+
+Compliance is read from a scene or debrief transcript: whether grounding repeats the client's words without adding structure or accuracy. No actor is named to judge it.
 
 ## 4.9 Advisory move
 
@@ -870,14 +865,14 @@ This pattern is not universal. Each flight defines its target capability.
 
 ## 11.3 Deferred Flight 3: Real-world debrief
 
-This format is deferred because Roi does not yet have a large enough corpus of advisory episodes to make it reliable and low-friction.
+This format is deferred because the pilot does not yet have a large enough corpus of advisory episodes to make it reliable and low-friction.
 
-It may become relevant when real moments naturally accumulate and Roi wants to examine:
+It may become relevant when real moments naturally accumulate and the pilot wants to examine:
 
 - what was actually said;  
-- what he inferred;  
-- what he did;  
-- what he noticed later;  
+- what they inferred;  
+- what they did;  
+- what they noticed later;  
 - what alternative move might be worth testing.
 
 The product MUST NOT pressure the pilot to manufacture real cases to satisfy the system.
@@ -2072,7 +2067,7 @@ This constitution was checked against:
 - the original non-bypass principle;  
 - the Collins Atlas and its pointer-versus-territory boundary;  
 - the two completed mock flights;  
-- Roi's current lack of extensive consulting experience;  
+- the pilot's current lack of extensive consulting experience;  
 - the need for short participation and rich debriefs;  
 - component separation;  
 - evaluation limits;  
