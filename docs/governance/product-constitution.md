@@ -244,7 +244,7 @@ Establishing contact with the client's actual frame before redirecting, challeng
 
 Grounding is not a mandatory ritual and SHOULD NOT become repetitive paraphrasing.
 
-Compliance is read from a scene or debrief transcript: whether grounding repeats the client's words without adding structure or accuracy. No actor is named to judge it.
+Compliance is read from a scene or debrief transcript: whether grounding repeats the client's words without adding structure or accuracy. AT-15 names the evaluator as judge for the reflection case; the other grounding forms this clause covers have no actor named.
 
 ## 4.9 Advisory move
 
