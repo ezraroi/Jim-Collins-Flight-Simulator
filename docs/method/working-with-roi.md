@@ -151,6 +151,14 @@ These are not always-on. Each states its trigger.
 
 **Run a whole-body pass first.** Part-by-part locks are structurally blind to cumulative drift, distributed repetition, and beginning-versus-end mismatch. Expect it to reopen things that were locked.
 
+## Deciding whether a change earns a DecisionRecord
+
+**A DecisionRecord attaches to a real project decision, never to a ticket.** Write one when something was *decided* that no governing rule already entailed. Not because a ticket closed, not because a cluster finished, not because a lot of text changed — and write one the moment a decision emerges mid-work, which is when they usually arrive.
+
+**Why:** one-record-per-ticket looks like a convention and is a coincidence. It held only while a ticket happened to be one decision, and it broke the moment tickets started spanning sessions. Seventeen closed tickets produced eight records: one produced two, ten produced none, and the largest single change to the Product Constitution — five clauses deleted, three rewritten, eighteen given warrant prose — produced only the record for Medison leaving the product, because that was the only real decision in it. Applying a settled test to new clauses is not a decision however much text it changes. Tying records to tickets would have inverted nearly every one of those calls.
+
+**The scope is governance and domain definitions** (System Constitution §19.7). A change to how the work is done is not one: method rules live where the method lives, and only their outputs on the governing documents earn records.
+
 ## Creating material that must be withheld
 
 **Mark withheld documents at the top** with what they contain and who must not read them.

@@ -25,6 +25,20 @@ Each treated clause must survive one question:
 
 The question above asks whether a clause states how compliance is known. It never inspects the modal, and **P4 proved that gap live**: *"MUST **normally** be followed"* is PC's own published definition of **SHOULD** (*"expected unless a justified exception preserves the product purpose"*) written as a MUST. It was the only hedged modal in §5 and it survived a full treatment. A rule wearing a stronger keyword than it holds is PC §6's failure in its purest form, and **no amount of explanatory prose corrects it** — the prose can only describe the overclaim it is attached to. Applies to every clause remaining in the pass; the System Constitution's population of modals is larger.
 
+**A third axis was considered and is *not* adopted** ([#21](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/21)). What follows is a finding and an open question. **It is not a test, and no row is judged against it.**
+
+**Who is *bound* is a different act from who *judges*.** A clause may name the actor bound by a rule, the actor who assesses it, both, or neither — and *Naming the judge*, below, covers only the second. The distinction is real and the pass has no instrument for it.
+
+**A non-actor subject is not itself a defect.** [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7)'s cold read named nine of §5's eighteen surviving Invariants and **misclassified one of them** — P3's subject is *a scaffold*, an artifact, not a bearer. Corrected, that sample runs 5:4 where §5's full population runs 9:9, so the sample was **partial rather than skewed**. The System Constitution is where the shape is unmistakable: **31 of its 37 `Invariant` wrappers take a non-actor subject** — artifacts (*"A Flight Package … MUST target a defined capability"*), acts (*"Arrival classification MUST consider…"*), properties (*"Selective blindness MUST be testable…"*). **That count is over `Invariant` wrappers, not over every normative clause**, and the clauses it excludes — §12's per-role lists among them — are disproportionately actor-subject, so the ratio is not a claim about the whole document. The conclusion survives the caveat: a test flagging this many clauses would convict the drafting convention rather than any clause.
+
+**No recoverability test is shipped, and the withdrawal is the point.** The obvious next move — *a clause fails only where no clause in the document places the duty on anyone* — was drafted, cold-read and withdrawn. It twice nominated the wrong home for the System Constitution's bearer-placing duties (first §18/§19, then §12 and §6.5), and the cold read found its operative word **places** undefined, with the worked examples disagreeing about it. Both failures have one cause: **the test was written about documents the session had not read in full.** `working-with-roi.md`'s rule governs — a structure that fails twice is retired, not repaired a third time.
+
+**The candidate discriminator, offered as a hypothesis and not as a rule:** a clause *places* a duty when it carries a normative marker **and** names the actor bound by it. Under it, §18 and §19 name all five roles without obligating any of them, and §12.5 (Pilot Model, zero normative markers) places nothing while §17.2 does. **Whoever builds this builds it with the document open** — [#25](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/25) and [#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23) read the System Constitution in full, [#22](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/22) reads PC.
+
+**P19 is a candidate case, not a settled failure.** §16.9's `MUST NOT` (*treat dislike as automatic evidence that a challenge should be removed*) and §16.10's `MUST` (*preserve transfer practice; separate interaction comfort from developmental standards*) place two of P19's four protected items on named components; *necessary ambiguity* and *independent attempts* are not obviously placed anywhere. Whether a component-scoped duty **about** preferences discharges P19's duty is exactly what the undefined word decides.
+
+**Deliberately unplaced is a verdict, not a failure.** P22 names nobody who judges, on purpose ([#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20)) — a rule that forbids one bearer without appointing another. Whatever instrument is built, it must return *ruled* here, not *gap*.
+
 **One-directional, by PC's own rule.** PC §6: *"A rule MUST NOT read as better warranted than it is."* PC forbids only overclaiming, so PC's treatments only ever correct downward.
 
 ### The unit is the document, not the clause
@@ -42,6 +56,10 @@ None of the first ten rows was rescued by a sibling, so all ten stand as recorde
 **The System Constitution's pattern will be wider, and this file does not set it.** System Constitution §4.7 Invariant 1 forbids something different: *"The same normative language MUST NOT imply that every rule is assured in the same way."* That catches underclaiming too. Its worked example is **§11.4** — *"Selective blindness MUST be testable by inspecting the assembled context or its manifest. It is not a behavioral promise made by the receiving LLM"* — which corrects a reader **upward**, toward a firmer warrant than the language suggests. §11.4 is therefore an instance of the System Constitution's rule and **not** of PC's, although both #9 and [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7) name it as the model.
 
 PC cannot adopt the wider rule. `docs/README.md` records PC as *"highest product authority, with nothing above it"*, so there is no document whose needs could license PC to state an obligation broader than §6.
+
+**The System Constitution's §2 defines `Invariant` falsely, and the fix is ruled here and executed in [#25](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/25).** It reads *"a rule every implementation must preserve"* — the wording [#17](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/17) removed from PC §2 — and at least two of its Invariants are preserved by no implementation: **§4.7 Invariant 1** (*"Requirements stated in a Constitution or a Role Contract … MUST state how their compliance can be known"*) and **§5.5 Invariant 1** (*"Always-loaded Constitutions, Role Contracts, and definitions SHOULD contain current governing meaning"*). Both take **Constitutions** as their subject, so the duty falls on whoever writes or amends the document.
+
+**The System Constitution does not inherit PC's reasoning.** #17 *dropped* PC's bearer rather than generalising it, because a general rule would have blessed P19; the System Constitution has no P19-shaped clause, and its non-actor subjects are artifacts, acts and properties rather than attributes of a person. It therefore takes PC's landing phrasing — nearly all govern the product, §4.7's and §5.5's govern the documents — with the wording written in #25, document open. **#25 is not blocked by [#22](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/22):** §2's definition depends on no PC disposition, and a known-false claim in a governing document does not wait behind eight clusters.
 
 ### Fused clauses
 
@@ -207,6 +225,20 @@ Run after all 23 rows were written, on the amended §1.5, §5 and §6 plus this 
 2. **`warrant` was used by §6 and defined nowhere.** Now defined in §6 as *"how anyone could know whether it has been met"* — an outcome statement, not the field enumeration DR-0002 dropped.
 
 **Numbering.** The deletions leave gaps in §5's sequence. **Renumbering is deferred to one sweep at the end of PC's clusters** — further deletions are expected, and renumbering now would invalidate every reference already written: this file's rows, `CLAUDE.md`'s P13 and P15, and DR-0002's P15.
+
+### The bearer question — where the 24 rows stand
+
+**No sweep was run, because no test was adopted.** [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9)'s revision rule fires on a change to the pattern, and the pattern did not change — a candidate limb was drafted and withdrawn. What follows is an inventory for whoever builds the instrument, not a set of verdicts.
+
+**Settled without any test, on the clause's own words:**
+
+- **Subject is the actor.** §1.5, P1, P2, P5, P9, P11, P13, P14, P15, P18 — each takes the system, the product or the simulator.
+- **Bearer is whoever writes or amends.** §2, §6 (both rows). [#17](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/17)'s *"a condition of writing or amending a governing document"* already says it.
+- **Deliberately unplaced, and ruled.** P22 ([#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20)).
+
+**Open, and needing PC read in full — carried to [#22](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/22), whose sessions read it anyway:** **P3** *(a scaffold)*, **P4** *(a coaching explanation)*, **P7** *(the default participation burden)*, **P10** *(every evaluation)*, **P16** *(attempts)*, **P17** *(durable conclusions)*, **P19** *(the pilot's preferences)*, **P20** *(the pilot must be able to inspect)*, **P21** *(Collins remains the core)*. **P19 sits here rather than in a failed column** — the cold read found two named components already carrying part of its duty.
+
+**No verdict in any row changed, and none was written against this axis.** The one substantive correction is **P3**: #7's cold read listed it among the clauses that name a bearer, and its subject is *a scaffold*.
 
 ### Register cross-check
 

@@ -38,7 +38,7 @@ What the governing documents deliberately left open. The source documents remain
 
 ## `method/` — binds, on the collaboration rather than the product
 
-- **[Working With Roi](method/working-with-roi.md)** — why a method rule exists, and the rules that apply only when the method itself is the subject: onboarding a collaborator or subagent, adjudicating a process disagreement, amending the rules. The rules binding routine work live in `CLAUDE.md`.
+- **[Working With Roi](method/working-with-roi.md)** — why a method rule exists, and the rules that engage only when a particular activity is in play: handling a numbered memo, retiring a structure that has failed twice, declaring a multi-part artifact done, creating material that must be withheld, deciding whether a change earns a DecisionRecord. The rules binding routine work live in `CLAUDE.md`.
 
 ## `tooling/` — binds an agent's use of a tool, never the product
 
