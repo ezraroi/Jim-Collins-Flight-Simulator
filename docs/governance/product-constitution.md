@@ -932,21 +932,6 @@ The simulator MAY clarify the requested output format but MUST NOT reveal the co
 
 Both are read from the flight record: what preceded the first response, and what the simulator supplied alongside it. The line between clarifying a format and revealing the move is a judgment rather than a bright line, and what makes it drawable at all is §12.2's requirement that the scene state the requested response and its constraint — a clarification of something already stated is separable from substance in a way a fresh instruction is not.
 
-## 12.4 Gap diagnosis
-
-After each attempt, the system identifies the most important current obstacle, such as:
-
-- conceptual distortion;  
-- premature conclusion;  
-- unsupported assumption;  
-- missing evidence;  
-- broad or speculative inquiry;  
-- weak translation;  
-- multiple moves without selection;  
-- valid move at the wrong stage;  
-- framework capture;  
-- inability to begin.
-
 ## 12.5 Scaffolding loop
 
 The middle of the flight repeats as needed:
