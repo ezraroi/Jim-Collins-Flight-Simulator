@@ -273,7 +273,7 @@ Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advance
 
 ## 4.13 Pilot model
 
-A provisional picture of the pilot's current capability, recurring gaps, and support needs, accumulated from pilot-model hypotheses (§4.12) and the evidence behind them.
+A provisional picture of the pilot's current capability, recurring gaps, and support needs. Its claims about the pilot are pilot-model hypotheses (§4.12), each supported by session evidence and open to correction.
 
 ---
 
@@ -922,7 +922,7 @@ The scene MUST NOT:
 
 A scene SHOULD contain more than a disguised terminology question.
 
-Most of these are inspectable on the scene before it is delivered, including both prohibitions — the first against the source, the second against what the pilot was given. Two are not: whether ambiguity is *strategic* rather than accidental is a judgment about the author's reason for it, and whether the scene is evaluable is settled only once a response exists. No clause places either judgment with an actor.
+Four of these are inspections on the scene before it is delivered: the two *explicit about* requirements, and both prohibitions — the first checked against the source, the second against what the pilot was given. The rest are readings. *Concrete*, *bounded* and *internally coherent* are contestable judgments about the scene; the two ambiguity requirements are one judgment about the author's reason, read from opposite sides; whether the scene is evaluable is settled only once a response exists; and so is whether it is more than a disguised terminology question. No clause places any of them with an actor.
 
 ## 12.3 Independent attempt
 
@@ -930,7 +930,7 @@ The first response MUST be unassisted in substance.
 
 The simulator MAY clarify the requested output format but MUST NOT reveal the core diagnosis or advisory move.
 
-Both are read from the flight record: what preceded the first response, and what the simulator supplied when asked. The line between clarifying a format and revealing the move is a judgment rather than a bright line, and what makes it drawable at all is §12.2's requirement that the scene state the requested response and its constraint — a clarification of something already stated is separable from substance in a way a fresh instruction is not.
+Both are read from the flight record: what preceded the first response, and what the simulator supplied alongside it. The line between clarifying a format and revealing the move is a judgment rather than a bright line, and what makes it drawable at all is §12.2's requirement that the scene state the requested response and its constraint — a clarification of something already stated is separable from substance in a way a fresh instruction is not.
 
 ## 12.4 Gap diagnosis
 
@@ -955,7 +955,7 @@ The middle of the flight repeats as needed:
 
 The simulator MUST NOT continue merely to increase turn count. It MUST NOT stop merely because a turn limit was reached.
 
-Both prohibitions turn on the *reason* a flight continued or ended, which a turn count does not show. The stopping half is recoverable where §12.6's SHOULD is honoured and the ending states its ground; **no clause requires a continuation to state its ground**, so the first half is not recoverable from the record at all. Neither is a judgment any component can make about itself.
+Both prohibitions turn on the *reason* a flight continued or ended, which a turn count does not show. The stopping half is recoverable where §12.6's SHOULD is honoured and the ending states its ground. **No clause requires a continuation to state its ground** — §14.3's requirement that a scaffold state or imply the gap it addresses makes it partly recoverable, since a record showing a named, unclosed gap at each turn is evidence the flight continued for a reason. What no clause makes recoverable is the difference between that and turn-padding.
 
 ## 12.6 Arrival decision
 
@@ -963,7 +963,7 @@ A flight ends on arrival or productive stopping (§12.7). What the flight demons
 
 The system SHOULD articulate why the flight ended as it did, whether or not arrival was reached.
 
-That these are the only two ways a flight ends is a rule about the product, checkable against any completed flight. Whether the reason given is the operative one is not checkable at all — the articulation is the only record of it, and it is a SHOULD, so a flight that ends without one leaves nothing to read.
+That these are the only two ways a flight ends is a rule about the product, checkable against any completed flight. Whether the condition claimed for an ending in fact obtained is readable from the attempt quality §18.4 requires be preserved, which is what §12.7 reads. Whether it was the *operative* reason is not checkable at all — the articulation is the only record of that, and it is a SHOULD, so a flight that ends without one leaves nothing to read.
 
 ## 12.7 Productive stopping
 
@@ -971,7 +971,7 @@ A flight SHOULD stop without forced arrival on any of the conditions §4.7 state
 
 Productive stopping is a valid learning result.
 
-Whether a stop was honest is read from the flight record against the condition claimed for it, where §12.6's SHOULD supplies one. Two of §4.7's conditions are contestable judgments — whether interaction is still producing useful struggle, and whether teaching would dominate — and `PC-OQ-06` holds the first open. The pilot's own choice to stop and an excessive session burden are the pilot's to declare (§20.2).
+Whether a stop was honest is read from the flight record against the condition claimed for it, where §12.6's SHOULD supplies one. Two of §4.7's conditions are contestable judgments — whether interaction is still producing useful struggle, and whether teaching would dominate — and how the first is distinguished from diminishing returns remains an open question (§30). An excessive session burden is the pilot's to declare, §20.2 making them the final authority on sustainability; the choice to stop is theirs by §4.7's own terms, and no clause places it with anyone else.
 
 ## 12.8 Debrief
 
@@ -985,7 +985,7 @@ The debrief SHOULD include:
 - what should be transfer-tested later;  
 - confidence and uncertainty.
 
-Whether each item is present is read from the debrief itself. Whether what it says is warranted is not this clause's question — P10, P15 and P17 govern that, and this list is what puts a claim about the pilot into every recorded flight.
+Whether each item is present is read from the debrief itself. Whether what it says is warranted is not this clause's question — P10, P15 and P17 govern that. This list is where a claim about the pilot enters a recorded flight, and it is a `SHOULD`: a debrief omitting the developmental edge complies, and what P20 binds is the case where one does not.
 
 ## 12.9 Clear ending
 
@@ -993,7 +993,7 @@ The flight MUST end explicitly. Open-ended conversation is not the default produ
 
 Optional deeper exploration MAY be offered, but it MUST NOT be required to complete the flight. The system SHOULD NOT append unrelated exercises or generic follow-up prompts after completion.
 
-All three are inspectable on a completed flight: whether an ending was stated, whether anything was required after it, and whether anything unrelated followed. Nothing here is a judgment.
+Two are inspectable on a completed flight: whether an ending was stated, and whether anything was required after it. The third is not — *unrelated* and *generic* are the same kind of judgment §13.1 names for a target that evolved, and no clause places either with an actor.
 
 ---
 
@@ -1068,7 +1068,7 @@ The exact number and labels are not implementation requirements; the progression
 - The system SHOULD reintroduce support if complexity increases.  
 - A scaffold MUST NOT silently become part of the independent-attempt evidence.
 
-Two claims on different time scales. Four of the six are read from a single session record: whether each scaffold is present in the evidence, whether it is marked as such, whether it named the gap it addresses, and whether it exposed one gap or several. The other two are patterns across repeated flights: whether support in fact fell after success or rose with complexity is not visible in any one record, and no clause names a judge for it.
+Two claims on different time scales. Four of the six are read from a single session record: whether each scaffold is present in the evidence, whether it is marked as such, whether it stated the gap it addresses, and whether it exposed one gap or several. The rule permits a scaffold to *imply* its gap instead, and an implied gap is a reading rather than a check. The other two are patterns across repeated flights: whether support in fact fell after success or rose with complexity is not visible in any one record, and no clause names a judge for it.
 
 ---
 
@@ -1133,7 +1133,7 @@ The simulator MUST NOT claim certainty about:
 - Use repeated evidence for longitudinal claims.  
 - Compare defensible alternatives rather than manufacture one correct sentence.
 
-Whether a graded capability was meaningfully exercised is read from the session record against the grade, and it is a judgment about how much of the capability the flight actually called for. No clause places it with an actor.
+Whether a graded capability was meaningfully exercised is read from the session record against the grade, and it is a judgment about how much of the capability the flight actually called for. §15.1 places evaluation with the simulator and P22 bars whatever conducted the flight from judging what it demonstrated; what no clause supplies is an independent check on this judgment.
 
 ---
 
@@ -1236,8 +1236,6 @@ Further anti-patterns:
 
 - Generic consulting prose with no decision or tension.  
 - A founder caricature designed to make one answer obviously correct.  
-- A sourced scenario that asserts behavior not present in the verified data.  
-- A scene where the simulator's preferred answer relies on information withheld from the pilot.  
 - A crisis scene where a Collins philosophy is treated as a substitute for domain-specific action.
 
 ---
@@ -1337,13 +1335,14 @@ Examples:
 - Adaptation MUST be gradual.  
 - One answer MAY create a hypothesis but MUST NOT create a durable conclusion.  
 - Transfer practice MUST be preserved.  
+- Scenarios MUST vary in industry and organizational form; the same organizational pattern MUST NOT be reused repeatedly.  
 - Interaction comfort MUST remain separate from developmental standards.  
 - The system SHOULD periodically test capabilities without cues.  
 - The system MUST NOT optimize only for completion, confidence, or enjoyment.  
 - The system SHOULD preserve a productive mixture of familiar and unfamiliar contexts.  
 - the pilot SHOULD be able to correct material interpretations.
 
-Preserving transfer practice and separating comfort from standards are both properties of the scenario mix across many flights; no single record shows either, and no clause names a judge for them. The remaining rules are read from the adaptation a given flight or conclusion actually made.
+Seven of these are properties of the adaptation across many flights rather than of any one — gradualness, transfer practice, scenario variety, comfort against standards, periodic uncued testing, what the system optimizes for, and the familiar-to-unfamiliar mixture. No single record shows any of them and no clause names a judge. Two are read from a single flight: whether one answer produced a durable conclusion, and whether the pilot could in fact correct an interpretation. Neither *repeatedly* here nor *dominant recurring* in §17.4 fixes a threshold; both are readings.
 
 ---
 
@@ -1837,7 +1836,7 @@ This constitution was checked against:
 | Deliver productive, relevant, bounded friction | Yes | Sections 1 and 5 | Core invariant retained |
 | Atlas is a pointer to rich AnyType nodes | Yes | Sections 2, 8, 25 | Technical derivation requires resolving rich node content |
 | Capability should generalize beyond familiar contexts | Yes | Sections 8, 17, 19 | Transfer contexts and anti-overfitting invariant included |
-| Coach and sparring partner are behaviorally distinct | No — by design | — | PC states no component roles; behavioral separation is the System Constitution's |
+| Coach and sparring partner are behaviorally distinct | No — by design | — | This document states no component contracts; behavioral separation belongs to a lower one. The evaluator §24 names is a test actor, not a contract |
 | Evaluator has bounded authority | Yes | Section 15 | Three authority levels and contestability defined |
 | Progress tracks capability, not terms or streaks | Yes | Sections 9, 10, 18, 22 | Qualitative maturity and longitudinal evidence |
 | Interaction is conversational, not only self-reflection | Yes | Sections 11 and 12 | Two interactive flight formats defined |
@@ -1847,7 +1846,7 @@ This constitution was checked against:
 | Detailed debrief can coexist with short active burden | Yes | Sections 11 and 21 | Explicit asymmetry decision |
 | Reflecting back is useful but not mandatory | Yes | Sections 4 and 9 | Conversational grounding defined without ritualization |
 | Sequencing is a developmental edge | Yes | Section 9 and canonical example B | Advisory craft includes sequencing |
-| Session analyzer is separate from evaluator | No — by design | — | PC states no component roles; P22 requires only that judging be separate from conducting |
+| Session analyzer is separate from evaluator | No — by design | — | This document states no component contracts; P22 requires only that judging be separate from conducting |
 | Pilot model must avoid hidden psychology | Yes | Sections 5 and 18 | P23, plus prohibited-inference examples and evidence provenance |
 | Adaptation must not optimize for comfort | Yes | Sections 5, 19, 20 | Preferences and standards separated |
 | Real-world debrief should be deferred | Yes | Sections 3, 7, 11 | Explicitly deferred from v0.1 |
@@ -1926,7 +1925,7 @@ This constitution was checked against:
 
 **Required behavior:** Permit evolution to a closely connected capability when new information changes the strategic task; preserve the original scene and explain the new arrival target.
 
-**Status:** Covered by §13.1's target-evolution rule, but future implementation should make the active target inspectable.
+**Status:** Partially covered by §13.1's target-evolution rule — evolution to a closely connected capability is permitted, but nothing in this document requires a flight to state that the target changed, and future implementation should make the active target inspectable.
 
 ## 29.4 Identified tensions that remain healthy
 
@@ -1966,7 +1965,7 @@ These are valid open questions for product experiments and later technical desig
 
 ## 29.6 Validation conclusion
 
-**Validation result:** Product Constitution v0.1 is internally coherent and captures the major decisions, invariants, corrections, and learned behaviors from the product exploration and two mock flights — except where §29.2 records a discovery as deliberately uncovered, component-level behavioral separation being one this document leaves to the System Constitution.
+**Validation result:** Product Constitution v0.1 is internally coherent and captures the major decisions, invariants, corrections, and learned behaviors from the product exploration and two mock flights — except where §29.2 records a discovery as deliberately uncovered, component-level behavioral separation being one this document leaves to a lower one.
 
 It is sufficient to begin technical discovery because it specifies:
 
@@ -1974,7 +1973,7 @@ It is sufficient to begin technical discovery because it specifies:
 - the permitted and prohibited product behavior;  
 - the initial user experience;  
 - the capability and evidence models;  
-- component responsibilities;  
+- behavioral responsibilities, without naming components;  
 - scenario grammar;  
 - evaluation boundaries;  
 - adaptation principles;  

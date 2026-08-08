@@ -64,6 +64,10 @@ Both gaps were verified before either clause was written, on DR-0002's method.
 
 **DR-0008 quotes §16's preamble.** Records are never edited after adoption; the sentence survives in §12's opening with the same content.
 
+**The cold read did not clear, and the record should say so.** Four rules had been shed with no surviving carrier — scene variety was the serious one and is restored into §19.3 — and seventeen defects sat in text written the same session, nine of them claims about a clause the writer had not opened. All are fixed or logged in `disposition.md`. **The ruling was not what failed; its execution was**, in two distinct ways, and both are recorded there rather than smoothed over here.
+
+**Two names PC could not carry were removed on this record's own logic.** The first attempt at §29.2 and §29.6 named the System Constitution — an external dependency in a document whose §6 requires warrant knowable from that document alone. DR-0004's reasoning forbids the repair that would have kept it: PC cannot name its children, which is why `governing document` is a property and never an inventory. The rows now say *"a lower one"*.
+
 ## Open, not decided here
 
 - **Whether §24's four evaluator-naming tests survive** — `§22–§31`.
