@@ -54,7 +54,9 @@ Both gaps were verified before either clause was written, on DR-0002's method.
 
 **§4.13 `Pilot model` was added, forced rather than chosen.** §16.8's `Purpose` was the only place the term had a meaning, and it is used in P17, §10.6, §18.3, §19.3, AT-12, `PC-OQ-09` and Appendix A.
 
-**Force was added to four sections and to no rule.** §15.5, §17.4, §18.2 and §19.3 each gained a modal where the relocated rule already carried one. §18.2 is the case to watch: it had stated the same provenance duty at SHOULD while §16.6 stated it at MUST, so keeping the MUST preserves force and keeping the SHOULD would have lowered it.
+**Every relocated rule keeps its modal; several do not keep their bearer, and one product obligation is genuinely strengthened.** §16's duties were addressed to named components, and a document that names no components cannot carry a role-scoped duty — so each was restated against the product, the artifact or the act. **De-scoping widens who is bound.** For five of them that changes nothing about what is required. **§18.2 is the exception and is recorded as a strengthening:** §16.6's MUST bound the Session Analyzer where the merged clause binds the system, and the old §18.2 allowed *"representative text **or** precise references"* at SHOULD, so a system preserving text with no precise reference satisfied it and violates the merged clause. That is a decision this record owns, not an artefact of relocation.
+
+**Force was also added to four sections** — §15.5, §17.4, §18.2 and §19.3 each gained a modal where they had none.
 
 **Three sections outside the cluster lost text** — §12.1 entire, §17.3 merged into §12.2, §21.5 merged into §12.9 — and seven received a relocated rule. Their **binds and placement verdicts belong to their own clusters**; only coherence was swept here.
 

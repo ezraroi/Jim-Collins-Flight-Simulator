@@ -1966,7 +1966,7 @@ These are valid open questions for product experiments and later technical desig
 
 ## 29.6 Validation conclusion
 
-**Validation result:** Product Constitution v0.1 is internally coherent and captures the major decisions, invariants, corrections, and learned behaviors from the product exploration and two mock flights.
+**Validation result:** Product Constitution v0.1 is internally coherent and captures the major decisions, invariants, corrections, and learned behaviors from the product exploration and two mock flights — except where §29.2 records a discovery as deliberately uncovered, component-level behavioral separation being one this document leaves to the System Constitution.
 
 It is sufficient to begin technical discovery because it specifies:
 

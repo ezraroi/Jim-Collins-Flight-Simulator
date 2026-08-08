@@ -378,7 +378,11 @@ Run after all rows were written, on the amended §1, §4.5–§4.7, §13 and §1
 
 ### What §16 became — the full ledger
 
-**Relocated, keeping its exact modal.** No rule was raised or lowered; what changed is which section carries it. Where a destination had no modal, force is added to **that section**, never to the product — each is marked.
+**Relocated, keeping its exact modal — but not its bearer, and that is not a no-op.** Every rule below carries the same modal it carried in §16. What several do **not** keep is their scope: §16's duties were addressed to a named component, and PC no longer names components, so a role-scoped duty had to be restated against the product, the artifact or the act. **De-scoping widens who is bound**, and it is a deliberate consequence of this ruling rather than a side effect.
+
+**The clearest case is §18.2, and it is a strengthened product obligation.** §16.6's MUST bound the **Session Analyzer**; the merged §18.2 binds **the system**. The old §18.2 also offered a disjunction — *"representative text **or** precise references"* — satisfiable either way at SHOULD, where the merged clause requires provenance at MUST **and** recommends representative text at SHOULD. A system preserving representative text with no precise reference satisfied the old clause and violates the new one. **§10.6** (was Pilot-Model-scoped), **§19.3** (was Adaptation-Policy-scoped), **§15.5** (was Evaluator-scoped) and **§17.4** and **§12.2** (were Scenario-Designer-scoped) each widen the same way, though none of those changes what the rule requires.
+
+Where a destination carried no modal at all, force is added to **that section** — marked below.
 
 | From | To | Note |
 |---|---|---|
