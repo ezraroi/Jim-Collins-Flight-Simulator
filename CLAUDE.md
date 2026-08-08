@@ -67,7 +67,7 @@ Domain objects are enumerated in SC §6 (stable, manually governed) and §8 (gen
 
 Distinguish them or the two get confused:
 
-- **Product roles** — Package Designer, Runtime, Evaluator, Session Analyzer, Pilot Model. These are responsibilities with fresh contexts and input contracts. They are *not* a requirement for separate software agents (PC §16), Sparring and Coaching are behavioral patterns of one Runtime LLM (SC §13.1, AT-04), and the Evidence Portfolio is not an LLM at all (SC §16.3).
+- **Product roles** — Package Designer, Runtime, Evaluator, Session Analyzer, Pilot Model. These are responsibilities with fresh contexts and input contracts. They are *not* a requirement for separate software agents (PC §12), Sparring and Coaching are behavioral patterns of one Runtime LLM (SC §13.1, AT-04), and the Evidence Portfolio is not an LLM at all (SC §16.3). **The roles are the System Constitution's — PC names no components.**
 - **Design-time subagents** — agents we define in the harness to do the design work itself (cold reads, elicitation, independent critique). These exist to enforce blindness during design, not to mirror the product architecture.
 
 ## Live tensions — do not resolve silently

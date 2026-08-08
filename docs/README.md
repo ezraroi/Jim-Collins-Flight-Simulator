@@ -61,6 +61,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0006 — The rename sweep](decisions/0006-the-rename-sweep.md)** — how `Constitution` was reserved to two documents, why twelve normative clauses had to be edited to keep their reach, and where `PC`/`SC` came from.
 - **[DR-0007 — `Constitution` is a property](decisions/0007-constitution-is-a-property.md)** — why the set's own naming rule had no governing home until §6 held it, and why the System Constitution could not be the one to state it.
 - **[DR-0008 — Ending a flight and judging it are separate](decisions/0008-ending-and-judging-are-separate.md)** — why the Product Constitution names nobody as the judge of arrival, which two acts it had fused, and the recoverability wording that was refused.
+- **[DR-0009 — The Product Constitution names no components](decisions/0009-pc-names-no-components.md)** — why §16's eleven component contracts were deleted, the outcome-not-means rule that decided it and now governs the remaining clusters, and the two Invariants the shed forced.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 
