@@ -275,6 +275,12 @@ Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advance
 
 A provisional picture of the pilot's current capability, recurring gaps, and support needs. Its claims about the pilot are pilot-model hypotheses (§4.12), each supported by session evidence and open to correction.
 
+## 4.14 Simulator
+
+The product as the pilot meets it: everything that creates the scene, shapes the flight, withholds, conducts, and judges, taken as one.
+
+**Simulator is the whole, not a part.** A rule addressed to the simulator binds the product; it names no component and requires none. How the work is divided inside is decided below this document — except where a division is itself a product outcome, as in P22, which separates judging what a flight demonstrated from conducting it.
+
 ---
 
 # 5\. Product principles and invariants
@@ -387,7 +393,7 @@ Compliance is read from what the system produced — a debrief, an evaluation, a
 
 **Invariant.** Initial, revised, and scaffolded attempts MUST remain distinguishable in evaluation and longitudinal learning.
 
-Compliance is read from the evaluation and the evidence record: whether each conclusion can be traced to the attempt that produced it. The record this depends on is required at MUST strength — §14.3's traceable scaffolding and §18.4's preservation rule.
+Compliance is read from the evaluation and the evidence record: whether each conclusion can be traced to the attempt that produced it. **§18.2's provenance MUST is what makes that traceable** — a conclusion referred back to the exact session evidence names which attempt it rests on. §14.3's traceable scaffolding and §18.4's preservation rule are the floor under the independent-against-scaffolded half only; neither separates a first attempt from a revised one, and §18.2 is what does.
 
 ### P17. Pilot-model claims change slowly
 
@@ -1101,26 +1107,28 @@ Such judgments SHOULD use calibrated language such as:
 
 The rationale MUST be inspectable and contestable.
 
-Whether calibrated language was used is read from the evaluation's own wording against the forms listed above, and it is a `SHOULD` — an uncalibrated provisional judgment complies with this clause and is caught only by P15's MUST. Whether a rationale was exposed at all is structural and inspectable; whether it can in fact be contested rests on the correction path P20 requires. This clause binds level-2 judgments only, and P10 is what requires every evaluation, including a level-1 judgment, to refer to observable evidence.
+Whether calibrated language was used is read from the evaluation's own wording against the forms listed above, and it is a `SHOULD` — an uncalibrated provisional judgment complies with this clause, and what catches it is P15's MUST together with P10's requirement that an evaluation distinguish direct assessment from contestable professional judgment. Whether a rationale was exposed at all is structural and inspectable. **Whether it can in fact be contested is not settled in this document**: P20's correction path is scoped to pilot-model hypotheses rather than to a judgment about a response, and §30's OQ-05 leaves the disagreement protocol open — so `contestable` states a property nothing here yet makes checkable. This clause binds level-2 judgments only; P10 requires every evaluation, including a level-1 judgment, to refer to observable evidence.
 
 ## 15.4 Authority level 3: inherently open or unavailable
 
 The simulator MUST NOT claim certainty about:
 
+- hidden organizational dynamics;  
 - which strategy will ultimately succeed;  
 - whether one legitimate value should dominate another;  
 - whether the pilot is a good advisor based on simulator performance alone.
 
-A real client's motives, internal state, hidden dynamics, and likely reaction are barred more strongly: P11 forbids claiming knowledge of them at all, not merely certainty, unless the scene supplies them as facts.
+A real client's motives, emotions, hidden dynamics, and likely reaction are barred more strongly: P11 forbids claiming knowledge of them at all, not merely certainty, unless the scene explicitly supplies them as scenario facts.
 
-Each of the three is visible in what an evaluation says. The prohibition is on the strength of the claim rather than on making one — a calibrated reading of any of them is permitted by §15.3 — so where a statement crosses from a reading into a claim of certainty is a judgment, and no clause places it with an actor.
+Each of the four is visible in what an evaluation says, and the prohibition is on the strength of the claim rather than on making one — a hedged reading of an organization's dynamics or of a strategy's prospects stays inside §15.3. **That does not extend to the fourth**: §15.1 limits evaluation to what the pilot demonstrated and §1.5 bars describing simulator performance as proven competence, so no calibration makes the pilot's standing as an advisor a claim this document allows. Where a statement crosses from a reading into a claim of certainty is a judgment, and no clause places it with an actor.
 
 ## 15.5 Rubric principles
 
 - An evaluation MUST NOT grade capabilities the session did not meaningfully exercise.  
+- An evaluation SHOULD name the behavior it rests on rather than assign a capability-wide label.  
 - An evaluation SHOULD compare defensible alternatives rather than manufacture one correct response.
 
-Whether a graded capability was meaningfully exercised is read from the session record against the grade, and it is a judgment about how much of the capability the flight actually called for. Whether an evaluation held more than one defensible reading open is read from the evaluation itself; whether the scene admitted a second one is a judgment about the scene. P22 bars whatever conducted the flight from judging what it demonstrated, and what no clause supplies is an independent check on either judgment.
+Whether a graded capability was meaningfully exercised is read from the session record against the grade, and it is a judgment about how much of the capability the flight actually called for. **The second rule turns on specificity, not on labels as such** — §10 assigns maturity stages and §10.6 requires them to be capability-specific and concept-specific, so *"a weak investigator"* is the failure and *"recommended before identifying the decisive unknown, in these three flights"* is compliance. Whether an evaluation held more than one defensible reading open is read from the evaluation itself; whether the scene admitted a second one is a judgment about the scene. P22 bars whatever conducted the flight from judging what it demonstrated, and what no clause supplies is an independent check on any of the three.
 
 ---
 
@@ -1241,7 +1249,7 @@ Example of a prohibited inference:
 
 > the pilot dislikes ambiguity because they need control.
 
-Whether a conclusion carries a reference to the evidence behind it is inspectable on the conclusion; whether the reference is to the *exact* evidence is checkable only by following it back to the record. The two examples are the operative test for P23's boundary and fix it at a point no definition reaches — the first names what the pilot did across flights, the second names why. Which side a borderline claim falls on is a judgment, and no clause places it with an actor.
+Whether a conclusion carries a reference to the evidence behind it is inspectable on the conclusion; whether the reference is to the *exact* evidence is checkable only by following it back to the record. The two examples work P23's boundary — the line §4.12 draws — into a pair a reader can apply: the first states a performance pattern and cites the flights it spans; the second states a trait and then a cause, and is barred on both counts, the dislike as much as the *because*. Which side a borderline claim falls on is a judgment, and no clause places it with an actor.
 
 ## 18.3 Contradictory evidence
 
@@ -1252,7 +1260,7 @@ Example:
 - Strong independent translation in one familiar founder scenario.  
 - Substantial scaffolding required in an unfamiliar nonprofit scenario.
 
-**Preservation and disclosure are separate duties, which is why both are stated**: a record can satisfy the first while a report drawn from it fails the second. Whether contradictory evidence survives is inspectable in the record. Whether a claim presented the more flattering half as the whole is read by checking the claim against the record it rests on — the example above is that check written out. Whether the omitted evidence was material enough to make the claim misleading is a judgment, and no clause places it with an actor.
+**Preservation and disclosure are separate duties, which is why both are stated**: a record can satisfy the first while a report drawn from it fails the second. Whether contradictory evidence survives is inspectable in the record, and the example above is what surviving looks like. Whether a claim presented the more flattering half as the whole is read by checking the claim against that record — a pilot-model claim of strong independent translation, drawn from these two bullets and omitting the second, is the violation. Whether an omission was large enough to mislead is a judgment, and no clause places it with an actor. The `SHOULD` is weaker still: *context sensitivity* fixes no threshold, so what it asks is read from whether a claim reports the range of the evidence rather than a point in it, and nothing here makes that checkable beyond the prohibition above it.
 
 ## 18.4 Evidence retention principle
 
@@ -1266,7 +1274,7 @@ The product MUST preserve enough information to answer:
 - Did they incorporate the scaffold or merely repeat it?  
 - Did the capability later transfer?
 
-Compliance is read by putting the five questions to a completed flight's record: a record that cannot answer them is the violation. Four are answerable from the flight itself. The fifth cannot be — whether the capability later transferred is settled only by a later flight — so this clause binds what a record must retain rather than what any one flight can show. What form the record takes is not fixed here; the clause binds what it must be able to answer.
+Compliance is read by putting the questions to a flight's record: a record from which the first four cannot be answered is the violation. **The fifth is not a test of that record** — whether the capability later transferred is settled only by a later flight, so what this clause asks of the first record is that it preserve enough for the comparison to be made once a later flight exists. What form the record takes is not fixed here; the clause binds what it must be able to answer.
 
 ---
 
@@ -1323,7 +1331,7 @@ Seven of these are properties of the adaptation across many flights rather than 
 - The simulator MUST explain disagreement rather than automatically surrender or insist.  
 - Feedback SHOULD be incorporated without corrupting the core friction principle.
 
-The first two bullets allocate authority rather than place a duty: they state whose judgment is decisive, which is why P7, P9, §1.3 and §12.7 read the judge from here. The second names nobody in the pilot's place, deliberately — P22 bars whatever conducted the flight from judging what it demonstrated, and this document names nobody who does. Whether disagreement was explained is read from what the system said back; whether the explanation engaged the pilot's point rather than restating the original judgment is a reading, and no clause places it with an actor. Whether feedback was incorporated *without corrupting the core friction principle* is the judgment §19.3 also makes about comfort against standards, and it is a `SHOULD`.
+The first two bullets allocate authority rather than place a duty: they state whose judgment is decisive. P7, §1.3 and §12.7 read the judge of a sustainable burden from the first bullet, and P9 reads the judge of what shames from the same bullet, by the route that a product depending on guilt is one the pilot will not sustain. The second bullet names nobody in the pilot's place, deliberately — P22 bars whatever conducted the flight from judging what it demonstrated, and **no clause here names a judge inside the simulator**: §15's permissions run to the simulator as a whole (§4.14), which P22 then divides. Whether disagreement was explained is read from what the system said back; whether the explanation engaged the pilot's point rather than restating the original judgment is a reading, and no clause places it with an actor. Whether feedback was incorporated *without corrupting the core friction principle* is the judgment §19.3 also makes about comfort against standards, and it is a `SHOULD`.
 
 ---
 
