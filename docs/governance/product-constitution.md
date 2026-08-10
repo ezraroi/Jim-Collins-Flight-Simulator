@@ -158,7 +158,7 @@ Deep cases can be useful, but if every session is heavy, the pilot is likely to 
 
 **Hypothesis.** Strategic fluency is built through repeated performance under controlled variation, not through content consumption alone.
 
-This is the belief the whole product rests on, and it is the least established claim in this document. Nothing here validates it: simulated performance cannot establish how capability is built (§1.5), and one pilot's improvement would not distinguish this mechanism from any other. It is held for use-based validation, in the sense §2's Document conventions give the word, and stating it as a design choice would give it a warrant it does not have.
+This is the belief the whole product rests on, and it is the least established claim in this document. Nothing here validates it: what the product produces is evidence of simulated advisory readiness (§1.5), which is not evidence about how capability is built, and one pilot's improvement would not distinguish this mechanism from any other. It is held for use-based validation, in the sense the Document conventions give the word, and stating it as a design choice would give it a warrant it does not have.
 
 **Decision.** The product therefore acts as a **Collins strategic flight simulator**:
 
@@ -168,7 +168,7 @@ This is the belief the whole product rests on, and it is the least established c
 - interactive enough to train adaptation;  
 - bounded enough to be sustainable.
 
-The design choice is adopted and holds whatever becomes of the hypothesis above. Each of the five is a judgment about the product as a whole, read from its design in the way §1.1 describes, and no clause places any of them with an actor.
+The design choice is adopted and holds whatever becomes of the hypothesis above. Each of the five is a judgment about the product as a whole, read from its design in the way §1.1 describes. **The fifth has a judge**: §20.2 makes the pilot the final authority on sustainability, which P7 and §1.3 already read from there. The other four have none named.
 
 ---
 
@@ -365,7 +365,7 @@ Compliance is read by checking a claim against the scene's stated facts. Whether
 - scenario facts;  
 - pilot hypotheses.
 
-Compliance is read from the artifact: whether a scene or debrief lets a reader tell which kind each statement is. Where status is not made visible — §8.4 is a SHOULD — preservation is not recoverable from the record, and the difference may have been kept with no way to confirm it.
+Compliance is read from the artifact: whether a scene or debrief lets a reader tell which kind each statement is. §12.2 surfaces one of these distinctions at MUST — whether a scene is simulated or sourced — and §8.4's fuller labelling is a `SHOULD`. Above that floor, where status is not made visible, preservation is not recoverable from the record, and the difference may have been kept with no way to confirm it.
 
 ### P14. Collins is not universal
 
@@ -517,9 +517,9 @@ The simulator MUST NOT:
 - collapse a case narrative into a slogan;  
 - present simulator inference as a Collins claim;  
 - fetch or expose large irrelevant source bodies merely because they are available;  
-- treat any index, map, or summary of the Collins world as the complete corpus.
+- treat any index, map, or summary of the Collins world as the complete corpus, or a summary of a case or tool as its complete content.
 
-Three of the five are read from what the simulator produced: whether a concept was asserted on a name match rather than on the mechanism, whether a case arrived as a slogan, and whether inference was dressed as a Collins claim. All three are contestable judgments, and the third is recoverable only where status is made visible, which §8.4 requires at `SHOULD`. The other two are claims about how the material was retrieved rather than about what was said: *expose* is visible in the output, but **fetching, and treating a partial index as the whole, leave no trace in any artifact this document requires** — they are recoverable only where a claim states what it rests on. No clause places any of the five with an actor.
+Three of the five are read from what the simulator produced: whether a concept was asserted on a name match rather than on the mechanism, whether a case arrived as a slogan, and whether inference was dressed as a Collins claim. All three are contestable judgments, and the third is recoverable only where status is made visible — which §12.2 requires at MUST for the simulated-or-sourced distinction and §8.4 asks at `SHOULD` for the rest. The other two are claims about how the material was retrieved rather than about what was said: *expose* is visible in the output, but **fetching, and treating a partial source as the whole, leave no trace in any artifact this document requires** — they are recoverable only where a claim states what it rests on. No clause places any of the five with an actor.
 
 ## 8.4 Knowledge-status labels
 
@@ -532,9 +532,11 @@ Every scene or debrief SHOULD make relevant status visible through labels such a
 - **Pilot hypothesis**  
 - **Unknown / evidence needed**
 
+A scene derived from a Collins case or contrast SHOULD retain which case or contrast it came from.
+
 The exact user-interface representation is deferred.
 
-Whether status was made visible is inspectable on the scene or debrief itself. Whether the status shown is the *right* one is a judgment about the statement it labels, and no clause places it with an actor. The force is where the weakness sits: this is P13's only surfacing requirement and it is a `SHOULD`, so a scene that labels nothing complies here while leaving P13's preserved distinctions unrecoverable from the record — which is what P13's own warrant says of it. The six labels are P13's five kinds with *Unknown / evidence needed* added, and they are examples of the distinction rather than a required vocabulary.
+Whether status was made visible, and whether a derived scene names the source it came from, are both inspectable on the scene or debrief itself. Whether the status shown is the *right* one is a judgment about the statement it labels, and no clause places it with an actor. **The floor under both is §12.2's MUST that a scene be explicit about whether it is simulated or sourced** — a binary that the labels above refine and the source rule makes specific. So a scene carrying that flag and nothing further violates neither of these, and what they add is expected rather than guaranteed. The six labels are P13's five kinds with *Unknown / evidence needed* added, and they are examples of the distinction rather than a required vocabulary.
 
 ---
 
@@ -1096,9 +1098,11 @@ Whether a graded capability was meaningfully exercised is read from the session 
 
 **Decision.** Valid scenarios are constructed within a grammar defined in advance of them. The simulator generates scenarios within that grammar and does not set its own bounds; what the grammar contains is decided below this document.
 
+**Invariant.** The grammar MUST exist as a stated artifact, separate from whatever generates within it.
+
 The product SHOULD NOT prewrite a large fixed catalog of scenarios, and SHOULD NOT allow unconstrained generation with no pedagogical rules.
 
-That a grammar exists and precedes generation is structural and inspectable in the design, as is a prewritten catalog. Whether the scenes produced in fact stayed inside the grammar is read by checking them against it, which requires the grammar to be a stated artifact — **this document does not require that, and the requirement sits with whatever defines the grammar.** Whether pedagogical rules are present but empty is a judgment, and no clause here places it with an actor.
+That a grammar exists, precedes generation, and is stated separately from the generator is structural and inspectable in the design, as is a prewritten catalog. Whether the scenes produced in fact stayed inside the grammar is read by checking them against it, **which is what the Invariant makes possible** — a grammar existing only inside a generator gives nothing to check against, however sound it is. What the grammar contains, and therefore what such a check would find, is not fixed here. Whether pedagogical rules are present but empty is a judgment, and no clause here places it with an actor.
 
 ## 17.4 Scenario anti-patterns
 
@@ -1110,7 +1114,7 @@ A scenario SHOULD NOT be:
 - a founder caricature designed to make one answer obviously correct;  
 - a crisis scene in which a Collins philosophy substitutes for domain-specific action.
 
-Two time scales. The `MUST NOT` is a property of the scenario mix across many flights, so no single scene shows it and no clause names a judge for it. The three below it are read from one scene, each a contestable judgment against a rule stated elsewhere at greater force — §1.3's friction, §13.1's rejection of an answer key, and P14. **They were registered here at `SHOULD NOT` rather than raised to the strength of those rules**, because they carried no normative keyword at all and are the scenario-level form of principles that hold with or without them.
+Two time scales. The `MUST NOT` is a property of the scenario mix across many flights, so no single scene shows it and no clause names a judge for it. The three below it are read from one scene, each a contestable judgment against a rule stated elsewhere at greater force — §1.3's friction, §12.2's requirement that a scene be strategically ambiguous for a reason, and P14 with AT-08 beside it. **They were registered here at `SHOULD NOT` rather than raised to the strength of those rules**, because they carried no normative keyword at all and are the scenario-level form of principles that hold with or without them.
 
 ---
 
@@ -1678,8 +1682,8 @@ This constitution was checked against:
 | :---- | ----: | :---- | :---- |
 | Build application, judgment, and integration together | Yes | Sections 1, 9, 10 | Explicit capability model and maturity structure |
 | Deliver productive, relevant, bounded friction | Yes | Sections 1 and 5 | Core invariant retained |
-| Atlas is a pointer to rich AnyType nodes | Yes | Sections 2, 8, 25 | Technical derivation requires resolving rich node content |
-| Capability should generalize beyond familiar contexts | Yes | Sections 8, 17, 19 | Transfer contexts and anti-overfitting invariant included |
+| Atlas is a pointer to rich AnyType nodes | Yes | Sections 8, 25 | §8.1 bars treating any index or summary as the complete corpus; technical derivation requires resolving rich node content |
+| Capability should generalize beyond familiar contexts | Yes | Sections 5, 9, 19 | Transfer capability, anti-overfitting invariant, and transfer-preserving adaptation rules |
 | Coach and sparring partner are behaviorally distinct | No — by design | — | This document states no component contracts; behavioral separation belongs to a lower one. The evaluator §24 names is a test actor, not a contract |
 | Evaluator has bounded authority | Yes | Section 15 | Three authority levels and contestability defined |
 | Progress tracks capability, not terms or streaks | Yes | Sections 9, 10, 18, 22 | Qualitative maturity and longitudinal evidence |
