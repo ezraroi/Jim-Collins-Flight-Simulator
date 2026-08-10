@@ -19,7 +19,7 @@
 5. Product principles and invariants  
 6. Governing documents  
 7. Scope, deferred scope, and non-goals  
-8. Domain worlds and knowledge boundaries  
+8. The Collins world and knowledge boundaries  
 9. Capability model  
 10. Maturity model  
 11. Initial flight formats  
@@ -120,7 +120,7 @@ Compliance with that prohibition is read from what the product says about itself
 
 ## 2.1 The problem is not access to Collins knowledge
 
-Roi already possesses a rich Jim Collins knowledge environment in AnyType. The graph includes concepts, related concepts, stages, cases, matched pairs, diagnostic tools, and source provenance. The Atlas file is a navigation map into that graph; it is not the complete knowledge corpus.
+The first pilot (§3.1) already possesses a rich Jim Collins knowledge environment, structured along the layers §8.1 describes. Access to Collins material is not the constraint. **Whether the product presupposes a pilot who arrives with that knowledge is not settled here** — §1.2 describes a transformation that begins from inconsistent recall, while §10.1 admits a pilot who cannot yet perform at all.
 
 The unmet need is the conversion of that structured knowledge into portable capability:
 
@@ -152,19 +152,23 @@ A chatbot that diagnoses situations and recommends actions for the pilot would b
 
 ### Long-form case analysis
 
-Deep cases can be useful, but if every session is heavy, the pilot is likely to skip the product. The default unit must have low activation energy.
+Deep cases can be useful, but if every session is heavy, the pilot is likely to skip the product. P7 is where the resulting obligation on the default flight is stated.
 
 ## 2.3 Product thesis
 
-**Decision.** Strategic fluency is built through repeated performance under controlled variation, not through content consumption alone.
+**Hypothesis.** Strategic fluency is built through repeated performance under controlled variation, not through content consumption alone.
 
-The product therefore acts as a **Collins strategic flight simulator**:
+This is the belief the whole product rests on, and it is the least established claim in this document. Nothing here validates it: simulated performance cannot establish how capability is built (§1.5), and one pilot's improvement would not distinguish this mechanism from any other. It is held for use-based validation, in the sense §2's Document conventions give the word, and stating it as a design choice would give it a warrant it does not have.
+
+**Decision.** The product therefore acts as a **Collins strategic flight simulator**:
 
 - realistic enough to create real strategic work;  
 - simulated enough to practice safely;  
 - variable enough to support transfer;  
 - interactive enough to train adaptation;  
 - bounded enough to be sustainable.
+
+The design choice is adopted and holds whatever becomes of the hypothesis above. Each of the five is a judgment about the product as a whole, read from its design in the way §1.1 describes, and no clause places any of them with an actor.
 
 ---
 
@@ -490,27 +494,11 @@ The product MUST NOT be designed primarily to:
 
 ---
 
-# 8\. Domain worlds and knowledge boundaries
+# 8\. The Collins world and knowledge boundaries
 
 ## 8.1 The Collins world
 
-The Collins world is the product's conceptual and evidentiary grammar.
-
-The current AnyType graph contains:
-
-- 20 concept nodes;  
-- 141 case-study nodes;  
-- 4 Good-to-Great stages;  
-- 11 diagnostic tools;  
-- 54 source articles;  
-- concept-to-stage relationships;  
-- case-to-concept evidence relationships;  
-- matched-pair case relationships;  
-- positive, comparison, decline, 10X, visionary, social-sector, and illustrative case polarities.
-
-The Jim Collins Graph Atlas is a navigational map into this world. It provides identifiers, concept essences, architecture, and lean indexes. It deliberately does not contain every node's rich body or every live graph edge.
-
-**Decision.** Future implementation MUST treat the Atlas as a pointer and planning surface, not as the entire knowledge corpus.
+The Collins world is the product's conceptual and evidentiary grammar: the concepts, cases, contrasts, diagnostic tools and sources the product draws on, together with the relationships among them.
 
 ### The Collins world contains six functional layers
 
@@ -521,20 +509,6 @@ The Jim Collins Graph Atlas is a navigational map into this world. It provides i
 5. **Diagnostics** — questions and tools that operationalize concepts.  
 6. **Provenance** — source material and traceability.
 
-### Permitted uses
-
-The simulator MAY use the Collins world to derive:
-
-- concept neighborhoods;  
-- conceptual distinctions;  
-- case analogies;  
-- counterexamples;  
-- diagnostic questions;  
-- stage-order diagnoses;  
-- positive-versus-negative comparisons;  
-- transfer structures;  
-- compact conceptual correction after a genuine attempt.
-
 ### Prohibited uses
 
 The simulator MUST NOT:
@@ -543,27 +517,9 @@ The simulator MUST NOT:
 - collapse a case narrative into a slogan;  
 - present simulator inference as a Collins claim;  
 - fetch or expose large irrelevant source bodies merely because they are available;  
-- assume the Atlas contains the complete case or tool content.
+- treat any index, map, or summary of the Collins world as the complete corpus.
 
-## 8.2 Scenario worlds
-
-The product supports these scenario sources:
-
-### Fully synthetic
-
-A fictional but internally coherent organizational situation.
-
-### Collins-derived
-
-A scene based on a Collins case or contrast, with provenance retained.
-
-### Unfamiliar transfer case
-
-A situation in a different industry, scale, sector, or leadership structure designed to test portability.
-
-### User-supplied real situation
-
-Deferred as a regular format, but allowed later when the pilot provides one.
+Three of the five are read from what the simulator produced: whether a concept was asserted on a name match rather than on the mechanism, whether a case arrived as a slogan, and whether inference was dressed as a Collins claim. All three are contestable judgments, and the third is recoverable only where status is made visible, which §8.4 requires at `SHOULD`. The other two are claims about how the material was retrieved rather than about what was said: *expose* is visible in the output, but **fetching, and treating a partial index as the whole, leave no trace in any artifact this document requires** — they are recoverable only where a claim states what it rests on. No clause places any of the five with an actor.
 
 ## 8.4 Knowledge-status labels
 
@@ -577,6 +533,8 @@ Every scene or debrief SHOULD make relevant status visible through labels such a
 - **Unknown / evidence needed**
 
 The exact user-interface representation is deferred.
+
+Whether status was made visible is inspectable on the scene or debrief itself. Whether the status shown is the *right* one is a judgment about the statement it labels, and no clause places it with an actor. The force is where the weakness sits: this is P13's only surfacing requirement and it is a `SHOULD`, so a scene that labels nothing complies here while leaving P13's preserved distinctions unrecoverable from the record — which is what P13's own warrant says of it. The six labels are P13's five kinds with *Unknown / evidence needed* added, and they are examples of the distinction rather than a required vocabulary.
 
 ---
 
@@ -1136,102 +1094,23 @@ Whether a graded capability was meaningfully exercised is read from the session 
 
 ## 17.1 Principle
 
-**Decision.** The product team defines the grammar by which valid scenarios may be constructed. The simulator generates actual scenarios within that grammar.
+**Decision.** Valid scenarios are constructed within a grammar defined in advance of them. The simulator generates scenarios within that grammar and does not set its own bounds; what the grammar contains is decided below this document.
 
 The product SHOULD NOT prewrite a large fixed catalog of scenarios, and SHOULD NOT allow unconstrained generation with no pedagogical rules.
 
-## 17.2 Generation dimensions
-
-A scenario may vary along these dimensions:
-
-### Context source
-
-- fully synthetic;  
-- Collins-derived;  
-- unfamiliar transfer context;  
-- later, user-supplied real situation.
-
-### Organizational surface
-
-- founder-led company;  
-- mature corporation;  
-- startup;  
-- family business;  
-- nonprofit;  
-- public or social-sector organization;  
-- internal team or function;  
-- professional-services practice.
-
-### Strategic structure
-
-- one primary concept;  
-- collision between related concepts;  
-- stage-order problem;  
-- input/output confusion;  
-- positive-versus-decline contrast;  
-- apparent Collins pattern that is misleading;  
-- Collins as supporting rather than primary lens.
-
-### The pilot's position
-
-- live advisor;  
-- meeting preparation;  
-- observer deciding whether to intervene;  
-- written strategic response;  
-- post-statement conversational move.
-
-### Information condition
-
-- sufficient information;  
-- decisive missing evidence;  
-- conflicting evidence;  
-- misleading surface information;  
-- new fact introduced after the first response.
-
-### Required move
-
-- recognize;  
-- investigate;  
-- reflect;  
-- reframe;  
-- hypothesize;  
-- discriminate;  
-- recommend;  
-- reject a framework;  
-- respond to resistance.
-
-### Pressure mechanism
-
-- no Collins terminology;  
-- one question only;  
-- two-minute conversational window;  
-- client disagreement;  
-- choose between concepts;  
-- state confidence and uncertainty;  
-- revise after a new fact;  
-- preserve two legitimate truths.
-
-### Difficulty
-
-Difficulty may increase through:
-
-- less concept visibility;  
-- greater transfer distance;  
-- more plausible competing interpretations;  
-- more consequential missing information;  
-- more realistic resistance;  
-- stricter intervention constraints;  
-- less scaffolding.
+That a grammar exists and precedes generation is structural and inspectable in the design, as is a prewritten catalog. Whether the scenes produced in fact stayed inside the grammar is read by checking them against it, which requires the grammar to be a stated artifact — **this document does not require that, and the requirement sits with whatever defines the grammar.** Whether pedagogical rules are present but empty is a judgment, and no clause here places it with an actor.
 
 ## 17.4 Scenario anti-patterns
 
-The simulator MUST NOT make concept identification the dominant recurring scenario format. Whether it has is a property of the scenario mix across many flights, so no single scene shows it and no clause names a judge for it.
+The simulator MUST NOT make concept identification the dominant recurring scenario format.
 
-Further anti-patterns:
+A scenario SHOULD NOT be:
 
-- Generic consulting prose with no decision or tension.  
-- A founder caricature designed to make one answer obviously correct.  
-- A crisis scene where a Collins philosophy is treated as a substitute for domain-specific action.
+- generic consulting prose with no decision or tension;  
+- a founder caricature designed to make one answer obviously correct;  
+- a crisis scene in which a Collins philosophy substitutes for domain-specific action.
+
+Two time scales. The `MUST NOT` is a property of the scenario mix across many flights, so no single scene shows it and no clause names a judge for it. The three below it are read from one scene, each a contestable judgment against a rule stated elsewhere at greater force — §1.3's friction, §13.1's rejection of an answer key, and P14. **They were registered here at `SHOULD NOT` rather than raised to the strength of those rules**, because they carried no normative keyword at all and are the scenario-level form of principles that hold with or without them.
 
 ---
 
