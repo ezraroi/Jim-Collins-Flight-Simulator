@@ -120,7 +120,7 @@ Compliance with that prohibition is read from what the product says about itself
 
 ## 2.1 The problem is not access to Collins knowledge
 
-The first pilot (§3.1) already possesses a rich Jim Collins knowledge environment, structured along the layers §8.1 describes. Access to Collins material is not the constraint. **Whether the product presupposes a pilot who arrives with that knowledge is not settled here** — §1.2 describes a transformation that begins from inconsistent recall, while §10.1 admits a pilot who cannot yet perform at all.
+The first pilot (§3.1) already possesses a rich Jim Collins knowledge environment, structured along the layers §8.1 describes. Access to Collins material is not the constraint.
 
 The unmet need is the conversion of that structured knowledge into portable capability:
 
@@ -152,7 +152,7 @@ A chatbot that diagnoses situations and recommends actions for the pilot would b
 
 ### Long-form case analysis
 
-Deep cases can be useful, but if every session is heavy, the pilot is likely to skip the product. P7 is where the resulting obligation on the default flight is stated.
+Deep cases can be useful, but if every session is heavy, the pilot is likely to skip the product.
 
 ## 2.3 Product thesis
 
