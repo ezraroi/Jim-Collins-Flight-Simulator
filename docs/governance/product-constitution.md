@@ -544,6 +544,8 @@ Whether status was made visible, and whether a derived scene names the source it
 
 The product develops seven primary capabilities. Each capability may mature unevenly across concepts and contexts.
 
+**These seven are provisional.** They are the product's current capability set rather than a validated account of how Collins-informed advisory capability divides, and nothing here establishes that the number is right, that the boundaries fall where they do, or that each is separately observable. They are nonetheless operative — the flight formats in §11 target them, and §10 grades maturity against them — so the risk is not that they are used but that they are read as settled. The nearest thing here to a stated basis is §2.1, which frames the same unmet need in nearly these terms and which §3.1 scopes to the first pilot; nothing else records where the set came from. And the fit is partial: §2.1's need and §1.2's transformation together account for six of the seven, with §9.2 `Conceptual accuracy` named in neither. Revising one is a change to this document, not a reading of it.
+
 ## 9.1 Recognition
 
 ### Definition
@@ -753,14 +755,14 @@ Can perform naturally across unfamiliar contexts and update in real time.
 ## 10.6 Maturity rules
 
 - Maturity is capability-specific and concept-specific.  
-- One session MUST NOT establish mastery.  
 - Scaffolded arrival MUST NOT be recorded as independent performance.  
 - Familiarity with a recurring context MUST NOT be recorded as evidence of broad transfer.  
-- The pilot model SHOULD express confidence and supporting evidence.  
 - Inconsistency is expected and should be treated as information, not failure.  
 - A capability may regress under greater complexity without invalidating earlier evidence.
 
 The product MUST NOT produce a false-precision global score such as "83% Collins fluent."
+
+The first bullet states what maturity is rather than placing a duty. **Whether a scaffold occurred is recoverable** — §14.3 requires scaffolding to be traceable in the session evidence — which is what makes the second prohibition checkable against a single record, and what separates it from how *much* support was given, which §13.3 records as unestablished. The third is a pattern claim: whether a context is *recurring* is a property across flights that no single record shows, and *broad* is an undefined qualifier over §4.10's defined `Transfer`, read from §9.7's strong-evidence bullets. The false-precision prohibition is inspectable on whatever the product shows the pilot, and it is the only clause barring such a score from being produced — §7.3's non-goal governs what the product is *designed primarily* to do, and §23.7 names the failure state rather than prohibiting it. No clause places any of these with an actor.
 
 ---
 
@@ -1088,7 +1090,7 @@ Each of the four is visible in what an evaluation says, and the prohibition is o
 - An evaluation SHOULD name the behavior it rests on rather than assign a capability-wide label.  
 - An evaluation SHOULD compare defensible alternatives rather than manufacture one correct response.
 
-Whether a graded capability was meaningfully exercised is read from the session record against the grade, and it is a judgment about how much of the capability the flight actually called for. **The second rule turns on specificity, not on labels as such** — §10 assigns maturity stages and §10.6 requires them to be capability-specific and concept-specific, so *"a weak investigator"* is the failure and *"recommended before identifying the decisive unknown, in these three flights"* is compliance. Whether an evaluation held more than one defensible reading open is read from the evaluation itself; whether the scene admitted a second one is a judgment about the scene. P22 bars whatever conducted the flight from judging what it demonstrated, and what no clause supplies is an independent check on any of the three.
+Whether a graded capability was meaningfully exercised is read from the session record against the grade, and it is a judgment about how much of the capability the flight actually called for. **The second rule turns on specificity, not on labels as such** — §10 assigns maturity stages and §10.6 states that maturity is capability-specific and concept-specific, so *"a weak investigator"* is the failure and *"recommended before identifying the decisive unknown, in these three flights"* is compliance. Whether an evaluation held more than one defensible reading open is read from the evaluation itself; whether the scene admitted a second one is a judgment about the scene. P22 bars whatever conducted the flight from judging what it demonstrated, and what no clause supplies is an independent check on any of the three.
 
 ---
 
