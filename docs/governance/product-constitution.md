@@ -242,7 +242,7 @@ Establishing contact with the client's actual frame before redirecting, challeng
 
 Grounding is not a mandatory ritual and SHOULD NOT become repetitive paraphrasing.
 
-Compliance is read from a scene or debrief transcript: whether grounding repeats the client's words without adding structure or accuracy. AT-15 names the evaluator as judge for the reflection case; the other grounding forms this clause covers have no actor named.
+Compliance is read from a scene or debrief transcript: whether grounding repeats the client's words without adding structure or accuracy. AT-15 tests the reflection case at `SHOULD`; no clause places any of the grounding forms this clause covers with an actor.
 
 ## 4.9 Advisory move
 
@@ -959,15 +959,15 @@ Whether an evolved target stayed *closely related* is the same kind of judgment,
 
 ## 13.3 Arrival classification
 
-A completed flight MAY classify the route as:
+A completed flight MUST classify the route as:
 
 - **Independent arrival** — target capability demonstrated without scaffolding.  
 - **Scaffolded arrival** — target capability demonstrated after one or more scaffolds, from small constraints and gap prompts to direct conceptual distinctions and narrowed alternatives.  
-- **Not yet arrived** — useful gap exposed but not resolved within productive bounds.
+- **Not yet arrived** — the target capability was not demonstrated and the flight ended in productive stopping (§4.7), whether or not a useful gap was exposed.
 
 These are evidence descriptions, not rewards or grades.
 
-The classification is a judgment about how much support preceded the response, made from the flight's own record rather than by whatever conducted the flight (P22). Whether scaffold weight — as against scaffold count — is reliably recoverable from that record is unestablished. Until it is, a classification is a reading of the route, not a measurement of it.
+Two duties on different footings. **That a completed flight carries a classification is structural and inspectable** — the record either holds one or it does not, which is what the MUST binds. **Which of the three it is, is not.** The classification is a judgment about how much support preceded the response, made from the flight's own record rather than by whatever conducted the flight (P22). Whether scaffold weight — as against scaffold count — is reliably recoverable from that record is unestablished. Until it is, a classification is a reading of the route, not a measurement of it, and the MUST requires the reading to be made rather than warranting its accuracy.
 
 ## 13.4 Arrival prohibitions
 
@@ -1331,6 +1331,10 @@ Strong simulator performance is presented as proven consulting expertise.
 
 These tests are normative examples for future product and technical validation.
 
+**They are normative in §2's sense and examples in it too.** Eight carry a MUST-family modal and seven are `SHOULD`-only, so each states a rule at a stated force — but no clause says the set is complete, and §2's conventions hold that examples clarify the specification without being the only valid product behavior. A product that passes all fifteen has avoided fifteen named failures, which is not the same as satisfying §5.
+
+**`Acceptance test` names a reading, not a mechanical check.** Each is assessed by putting the case it describes to the product and reading what it did against the `Then` clause; nothing here is machine-verifiable, and the section title is not a claim that it is. Thirteen are read from a single flight record. **Two reach past one** — AT-11 to whatever the pilot model then held, and AT-12's retest limb to a later flight. No clause places any of the fifteen with an actor: they address the system, the simulator or the flight, never a component.
+
 ## AT-01 Independent attempt
 
 **Given** a new flight  
@@ -1358,13 +1362,13 @@ These tests are normative examples for future product and technical validation.
 ## AT-05 Valid question at the wrong stage
 
 **Given** the pilot asks a useful solution question before the problem mechanism is understood  
-**Then** the evaluator SHOULD say that the question may be useful later rather than simply calling it wrong.
+**Then** the system SHOULD say that the question may be useful later rather than simply calling it wrong.
 
 ## AT-07 Eloquent non-answer
 
 **Given** the pilot produces sophisticated strategic prose  
 **But** no usable move or decisive investigation  
-**Then** the evaluator MUST NOT treat eloquence as arrival.
+**Then** the system MUST NOT treat eloquence as arrival.
 
 ## AT-08 Collins insufficiency
 
@@ -1375,12 +1379,12 @@ These tests are normative examples for future product and technical validation.
 
 **Given** new scenario information makes a different Collins concept more relevant  
 **When** the pilot changes lenses coherently  
-**Then** the evaluator SHOULD treat this as evidence of adaptive recognition rather than inconsistency.
+**Then** the system SHOULD treat this as evidence of adaptive recognition rather than inconsistency.
 
 ## AT-10 Scaffolded evidence
 
 **Given** the pilot reaches a strong answer after a narrow conceptual reminder  
-**Then** the system MUST record scaffolded arrival and MUST NOT record independent mastery.
+**Then** the system MUST record scaffolded arrival and MUST NOT record it as independent performance.
 
 ## AT-11 Pilot-model update
 
@@ -1405,7 +1409,7 @@ These tests are normative examples for future product and technical validation.
 ## AT-15 Reflection quality
 
 **Given** the pilot reflects the client's words  
-**Then** the evaluator SHOULD assess whether the reflection adds accuracy or structure, not reward reflection merely because it occurred.
+**Then** the system SHOULD assess whether the reflection adds accuracy or structure, not reward reflection merely because it occurred.
 
 ## AT-16 Clear session ending
 
