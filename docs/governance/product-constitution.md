@@ -190,7 +190,7 @@ These are product-relevant observations, not psychological diagnoses.
 
 Compliance is read directly from the product's design: whether it requires a recurring stream of real client episodes to function.
 
-A real-world debrief format is deferred until Roi naturally accumulates enough advisory experiences to make it useful rather than artificial.
+A real-world debrief format is deferred until real advisory episodes accumulate naturally enough to make it useful rather than artificial.
 
 ---
 
@@ -963,11 +963,15 @@ A completed flight MUST classify the route as:
 
 - **Independent arrival** — target capability demonstrated without scaffolding.  
 - **Scaffolded arrival** — target capability demonstrated after one or more scaffolds, from small constraints and gap prompts to direct conceptual distinctions and narrowed alternatives.  
-- **Not yet arrived** — the target capability was not demonstrated and the flight ended in productive stopping (§4.7), whether or not a useful gap was exposed.
+- **Not yet arrived** — the target capability was not demonstrated and the flight ended without forced arrival, on any of §4.7's conditions or because the remaining gap is better tested later (§12.7), whether or not a useful gap was exposed.
 
 These are evidence descriptions, not rewards or grades.
 
-Two duties on different footings. **That a completed flight carries a classification is structural and inspectable** — the record either holds one or it does not, which is what the MUST binds. **Which of the three it is, is not.** The classification is a judgment about how much support preceded the response, made from the flight's own record rather than by whatever conducted the flight (P22). Whether scaffold weight — as against scaffold count — is reliably recoverable from that record is unestablished. Until it is, a classification is a reading of the route, not a measurement of it, and the MUST requires the reading to be made rather than warranting its accuracy.
+**The classification has two halves and they sit at different levels of §15's authority.** Whether any scaffolding preceded the response is directly evaluable (§15.2): §14.3 requires scaffolding to be traceable in the session evidence, so the independent-against-scaffolded boundary is read from the record. **Whether the target capability was demonstrated sufficiently is a contestable professional judgment** (§15.3), and it is what all three labels turn on — §4.6 fixes the standard at sufficiency for the current flight rather than mastery, and §13.1 says in terms that sufficiency is not a bright line. So §15.3 reaches this classification: the judgment SHOULD use calibrated language, and **its rationale MUST be inspectable and contestable**.
+
+The judgment is made from the flight's own record rather than by whatever conducted the flight (P22). The conducting side must form a working view in order to stop; what P22 governs is the recorded judgment, not that view.
+
+**What is unestablished is finer than these three labels.** Whether scaffold *weight* — as against scaffold count — is reliably recoverable from the record is unsettled, which is why this classification records a route and not a measure of how much support was needed. The MUST requires the classification to be made and assigned; §15.3 is what governs how firmly it may be stated.
 
 ## 13.4 Arrival prohibitions
 
@@ -1038,7 +1042,8 @@ The simulator MAY judge relatively firmly:
 - fact-versus-inference separation;  
 - compliance with a meaningful constraint;  
 - whether the response adapted to new information;  
-- whether the answer contains a recommendation without sufficient evidence.
+- whether the answer contains a recommendation without sufficient evidence;  
+- whether any scaffolding preceded the response.
 
 ## 15.3 Authority level 2: contestable professional judgment
 
@@ -1050,7 +1055,8 @@ The simulator MAY make a reasoned but provisional judgment about:
 - whether the intervention fits the conversational moment;  
 - whether a hypothesis is premature;  
 - whether an analogy transfers;  
-- whether the response is too broad, narrow, direct, or indirect.
+- whether the response is too broad, narrow, direct, or indirect;  
+- whether the target capability was demonstrated sufficiently for the flight (§13.3).
 
 Such judgments SHOULD use calibrated language such as:
 
@@ -1331,7 +1337,7 @@ Strong simulator performance is presented as proven consulting expertise.
 
 These tests are normative examples for future product and technical validation.
 
-**They are normative in §2's sense and examples in it too.** Eight carry a MUST-family modal and seven are `SHOULD`-only, so each states a rule at a stated force — but no clause says the set is complete, and §2's conventions hold that examples clarify the specification without being the only valid product behavior. A product that passes all fifteen has avoided fifteen named failures, which is not the same as satisfying §5.
+**They are normative in the Document conventions' sense and examples in it too.** Eight carry a MUST-family modal and seven are `SHOULD`-only, so each states a rule at a stated force — but no clause says the set is complete, and the Document conventions hold that examples clarify the specification without being the only valid product behavior. A product that passes all fifteen has avoided fifteen named failures, which is not the same as satisfying §5.
 
 **`Acceptance test` names a reading, not a mechanical check.** Each is assessed by putting the case it describes to the product and reading what it did against the `Then` clause; nothing here is machine-verifiable, and the section title is not a claim that it is. Thirteen are read from a single flight record. **Two reach past one** — AT-11 to whatever the pilot model then held, and AT-12's retest limb to a later flight. No clause places any of the fifteen with an actor: they address the system, the simulator or the flight, never a component.
 
@@ -1433,6 +1439,6 @@ These tests are normative examples for future product and technical validation.
 | OQ-10 | Open question | When should Flight 3 become active? | When real cases emerge naturally | Revisit after recurring advisory work begins |
 | OQ-11 | Open question | How frequently should uncued transfer assessments occur? | Periodically, not every session | Test learning and frustration trade-offs |
 | OQ-12 | Hypothesis | Scenario targets should be concept neighborhoods, not one hidden label | Supported by both mock flights | Validate across complex cases |
-| OQ-13 | Open question | Is the role the pilot plays within a scene a seat, as the pilot itself is (§4.1)? | Deferred. §4.1 states the in-scene role as `advisor`, and this document is written on that basis | Reaches §1.2, §1.5, §4.9 and §9.5. Resolving it would change §9.5's sub-capabilities and requires amending this document |
-| OQ-14 | Open question | Does the product presuppose a pilot who arrives already knowing Collins? | §2.1 scopes its premise to the first pilot (§3.1); §1.2 begins from inconsistent recall and §10.1 admits a pilot who cannot perform unaided | Answered by a second pilot, or by deciding the admission condition when one is defined |
-| H-01 | Hypothesis | Strategic fluency is built through repeated performance under controlled variation, not through content consumption alone (§2.3) | Held for use-based validation; the least established claim in this document | Not establishable from the product's own output (§1.5), which is evidence of simulated advisory readiness rather than of how capability is built |
+| OQ-13 | Open question | Is the role the pilot plays within a scene a seat, as the pilot itself is (§4.1)? | Deferred. §4.1 states the in-scene role as `advisor`, and this document is written on that basis | Answered by defining a second in-scene role and testing whether §9.5's sub-capabilities still describe it. Reaches §1.2, §1.5, §4.8, §4.9, §9.5 and §11.2; resolving it requires amending this document |
+| OQ-14 | Open question | Does the product presuppose a pilot who arrives already knowing Collins? | §2.1 scopes its premise to the first pilot (§3.1); §1.2 begins from inconsistent recall, and §10.1 describes a maturity stage at which a capability cannot be performed without direct explanation. §10 states stages, not an admission condition, and this document states none | Answered by a second pilot, or by deciding an admission condition when one is defined |
+| H-01 | Hypothesis | Strategic fluency is built through repeated performance under controlled variation, not through content consumption alone (§2.3) | Held for use-based validation; the least established claim in this document | Needs a comparison this product does not contain — practice under controlled variation against another route to the same capability. Not establishable from the product's own output, which §1.5 limits to simulated advisory readiness |
