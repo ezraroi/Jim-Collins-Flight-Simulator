@@ -492,7 +492,7 @@ The product MUST NOT be designed primarily to:
 - become a general-purpose business chatbot;  
 - become a general consulting-skills, negotiation, sales, executive-presence, or psychotherapy curriculum.
 
-Compliance is read from the product's own design, in the sense §1.1 states it: whether what was built is primarily one of these. Two are inspectable rather than read — whether the product sends daily summaries at all, and whether it produces a single numerical fluency score, which §10.6 also bars at MUST. The other ten are judgments about emphasis, and *primarily* carries every one of them: a product that touches one of these incidentally does not violate this clause. No clause places any of them with an actor. **Five restate §1.1's second sentence, which carries no modal** — the identity is stated there and the prohibition here, which is why both are kept.
+Compliance is read from the product's own design, in the sense §1.1 states it: whether what was built is primarily one of these. **No limb here is a bright-line inspection**, because *primarily* qualifies all twelve — a product that sends one summary or shows one score incidentally does not violate this clause, and what is read is the emphasis of the design as a whole. One of them is barred outright elsewhere and does not depend on this reading: §10.6 forbids a false-precision global score at MUST, unqualified. No clause places any of the twelve with an actor. **Five restate §1.1's second sentence, which carries no modal** — the identity is stated there and the prohibition here, which is why both are kept.
 
 ---
 
@@ -1220,7 +1220,7 @@ A typical entry may communicate:
 
 The exact application, surface, or modality is deferred.
 
-*Default* here is the **form** of the experience, not which family recurs most — §11 states that micro-flights are the default recurring unit, and both families are bounded and conversational. All three rules are inspectable in the product's design rather than read from a flight: whether the default surface is a bounded flight or an open one, whether anything in the product presumes a daily cadence, and whether a flight can be begun when the pilot asks for one. §7.2 defers scheduling, reminders and exact cadence, so which rhythm is sustainable stays unresolved — §30's OQ-01 — and P9 forbids the guilt mechanics a presumed cadence produces. No clause places any of the three with an actor.
+*Default* here is the **form** of the experience, not which family recurs most — §11 states that micro-flights are the default recurring unit, and both families are bounded and conversational. The `Decision` states what the product is rather than placing a duty; it and the two rules beneath it are alike inspectable in the product's design rather than read from a flight — whether the default surface is a bounded flight or an open one, whether anything in the product presumes a daily cadence, and whether a flight can be begun when the pilot asks for one. §7.2 defers scheduling, reminders and exact cadence, so which rhythm is sustainable stays unresolved — §30's OQ-01 — and P9 forbids the guilt mechanics a presumed cadence produces. No clause places any of the three with an actor.
 
 ## 21.3 Debrief depth
 
