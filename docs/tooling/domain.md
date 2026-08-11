@@ -12,7 +12,7 @@ If a document named in the index doesn't exist yet, **proceed silently**. Don't 
 
 There is no `CONTEXT.md`. This repo's vocabulary is already governed, and lives in specific sections:
 
-- **Product Constitution §4** — the glossary: Pilot, Flight, Scene, Cold/independent attempt, Scaffold, Arrival, Productive stopping, Conversational grounding, Advisory move, Transfer, Pilot-model hypothesis.
+- **Product Constitution §4** — the glossary: Pilot, Flight, Scene, Cold/independent attempt, Scaffold, Arrival, Productive stopping, Conversational grounding, Advisory move, Transfer, Pilot-model hypothesis, Pilot model, Simulator.
 - **System Constitution §6** — stable domain foundations, and **§8** — generated and runtime domain objects.
 
 Product Constitution §4 is the source. Any list of terms elsewhere in this repository is a pointer to it, never a replacement.

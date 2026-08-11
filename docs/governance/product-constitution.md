@@ -186,7 +186,7 @@ Relevant characteristics for product design:
 - He is not yet fully fluent across the Jim Collins framework.  
 - He can sometimes recognize and translate Collins ideas naturally and sometimes cannot.  
 - He wants to develop application, judgment, and integration together.  
-- He can produce sophisticated strategic language; the simulator must verify that this language leads to a concrete advisory move.  
+- He can produce sophisticated strategic language that does not yet carry a concrete advisory move.  
 - He is likely to avoid a product that becomes long, heavy, repetitive, or guilt-producing.  
 - He wants honest challenge, not pleasing feedback.
 
@@ -333,7 +333,7 @@ Whether pressure was released is read from the flight record: whether the turn f
 
 **Invariant.** The default active participation burden MUST remain light enough that the pilot is likely to begin and complete the flight.
 
-This binds the design of the default flight, yet nothing about a proposed design can be tested against it in advance. The evidence is whether the pilot in fact begins and completes flights over repeated use; whether the burden that produced it is sustainable is the pilot's judgment (§20.2). The burden ranges this document proposes are unvalidated hypotheses (§11.1, §11.2, §21.2).
+This binds the design of the default flight, yet nothing about a proposed design can be tested against it in advance. The evidence is whether the pilot in fact begins and completes flights over repeated use; whether the burden that produced it is sustainable is the pilot's judgment (§20.2). The burden ranges this document proposes are unvalidated hypotheses (§11.1, §11.2).
 
 ### P9. No guilt mechanics
 
@@ -451,7 +451,7 @@ Compliance is a condition of writing or amending a governing document, not somet
 
 # 7\. Scope, deferred scope, and non-goals
 
-## 7.1 In scope for v0.1
+## 7.1 In scope
 
 - Strategic micro-flights.  
 - Interactive conversational simulations.  
@@ -463,7 +463,7 @@ Compliance is a condition of writing or amending a governing document, not somet
 - User feedback and factual correction.  
 - Adaptation based on repeated capability evidence and interaction preferences.
 
-## 7.2 Deferred from v0.1
+## 7.2 Deferred
 
 - Real-world conversation debrief as a core flight format.  
 - Preparation for specific upcoming client meetings.  
@@ -491,6 +491,8 @@ The product MUST NOT be designed primarily to:
 - become a generic journaling assistant;  
 - become a general-purpose business chatbot;  
 - become a general consulting-skills, negotiation, sales, executive-presence, or psychotherapy curriculum.
+
+Compliance is read from the product's own design, in the sense §1.1 states it: whether what was built is primarily one of these. Two are inspectable rather than read — whether the product sends daily summaries at all, and whether it produces a single numerical fluency score, which §10.6 also bars at MUST. The other ten are judgments about emphasis, and *primarily* carries every one of them: a product that touches one of these incidentally does not violate this clause. No clause places any of them with an actor. **Five restate §1.1's second sentence, which carries no modal** — the identity is stated there and the prohibition here, which is why both are kept.
 
 ---
 
@@ -757,18 +759,18 @@ Can perform naturally across unfamiliar contexts and update in real time.
 - Maturity is capability-specific and concept-specific.  
 - Scaffolded arrival MUST NOT be recorded as independent performance.  
 - Familiarity with a recurring context MUST NOT be recorded as evidence of broad transfer.  
-- Inconsistency is expected and should be treated as information, not failure.  
+- Inconsistency is expected and SHOULD be treated as information, not failure.  
 - A capability may regress under greater complexity without invalidating earlier evidence.
 
 The product MUST NOT produce a false-precision global score such as "83% Collins fluent."
 
-The capability-specific bullet states what maturity is rather than placing a duty. **Whether a scaffold occurred is recoverable** — §14.3 requires scaffolding to be traceable in the session evidence — which is what makes the scaffolded-arrival prohibition checkable against a single record, and what separates it from how *much* support was given, which §13.3 records as unestablished. The transfer prohibition is a pattern claim: whether a context is *recurring* is a property across flights that no single record shows, and *broad* is an undefined qualifier over §4.10's defined `Transfer`, read from §9.7's strong-evidence bullets. The false-precision prohibition is inspectable on whatever the product shows the pilot, and it reaches further than its neighbours: §7.3's non-goal governs what the product is *designed primarily* to do, §23.7 names a failure state rather than prohibiting anything, and P15 bars an unvalidated reading presented as established fact — so a hedged score satisfies P15 and still fails here. **The remaining two bullets are deliberately untreated:** the regression bullet's *may* is indicative rather than the defined `MAY`, and the inconsistency bullet's lowercase *should* leaves its force unregistered, which this document does in several places and this section is not where it is fixed. No clause places any of these with an actor.
+The capability-specific bullet states what maturity is rather than placing a duty. **Whether a scaffold occurred is recoverable** — §14.3 requires scaffolding to be traceable in the session evidence — which is what makes the scaffolded-arrival prohibition checkable against a single record, and what separates it from how *much* support was given, which §13.3 records as unestablished. The transfer prohibition is a pattern claim: whether a context is *recurring* is a property across flights that no single record shows, and *broad* is an undefined qualifier over §4.10's defined `Transfer`, read from §9.7's strong-evidence bullets. The false-precision prohibition is inspectable on whatever the product shows the pilot, and it reaches further than its neighbours: §7.3's non-goal governs what the product is *designed primarily* to do, §23.7 names a failure state rather than prohibiting anything, and P15 bars an unvalidated reading presented as established fact — so a hedged score satisfies P15 and still fails here. **The inconsistency bullet was registered at `SHOULD` rather than left lowercase**, on the rule the `§7 + §11 + §19 + §21` cluster set for prescriptions carrying no defined keyword: nothing else in this document states it, so registering its force was the outcome rather than a shed. Whether a weak or uneven flight was characterised as failure is read from the debrief or evaluation against the record. **One bullet remains deliberately untreated:** the regression bullet's *may* is indicative rather than the defined `MAY`. No clause places any of these with an actor.
 
 ---
 
 # 11\. Initial flight formats
 
-v0.1 intentionally begins with two flight families.
+The product intentionally begins with two flight families. Micro-flights are the default recurring unit.
 
 ## 11.1 Flight 1: Strategic micro-flight
 
@@ -782,8 +784,7 @@ Develop fast but disciplined movement from situation to strategic interpretation
 - conceptual accuracy;  
 - discrimination;  
 - investigation;  
-- translation;  
-- move selection.
+- advisory intervention craft (translation and move selection).
 
 ### Typical experience
 
@@ -852,9 +853,7 @@ This pattern is not universal. Each flight defines its target capability.
 
 ## 11.3 Deferred Flight 3: Real-world debrief
 
-This format is deferred because the pilot does not yet have a large enough corpus of advisory episodes to make it reliable and low-friction.
-
-It may become relevant when real moments naturally accumulate and the pilot wants to examine:
+§7.2 defers this format. It may become relevant when the pilot wants to examine:
 
 - what was actually said;  
 - what they inferred;  
@@ -863,6 +862,8 @@ It may become relevant when real moments naturally accumulate and the pilot want
 - what alternative move might be worth testing.
 
 The product MUST NOT pressure the pilot to manufacture real cases to satisfy the system.
+
+The clear violation is inspectable in the design: a prompt requesting a real case, or a flight that cannot proceed without one. Whether a softer invitation amounts to pressure is the pilot's to say — §20.2 makes them the final authority on sustainability — and P9 bars the guilt mechanics that are how such pressure usually arrives. When the deferral lifts is §30's OQ-10, and no reason for it is stated here.
 
 ---
 
@@ -1069,7 +1070,7 @@ Such judgments SHOULD use calibrated language such as:
 
 The rationale MUST be inspectable and contestable.
 
-Whether calibrated language was used is read from the evaluation's own wording against the forms listed above, and it is a `SHOULD` — an uncalibrated provisional judgment complies with this clause, and what catches it is P15's MUST together with P10's requirement that an evaluation distinguish direct assessment from contestable professional judgment. Whether a rationale was exposed at all is structural and inspectable. **Whether it can in fact be contested is not settled in this document**: P20's correction path is scoped to pilot-model hypotheses rather than to a judgment about a response, and §30's OQ-05 leaves the disagreement protocol open — so `contestable` states a property nothing here yet makes checkable. This clause binds level-2 judgments only; P10 requires every evaluation, including a level-1 judgment, to refer to observable evidence.
+Whether calibrated language was used is read from the evaluation's own wording against the forms listed above, and it is a `SHOULD` — an uncalibrated provisional judgment complies with this clause, and what catches it is P15's MUST together with P10's requirement that an evaluation distinguish direct assessment from contestable professional judgment. Whether a rationale was exposed at all is structural and inspectable. **Whether it can in fact be contested is not settled in this document**: P20's correction path is scoped to pilot-model hypotheses rather than to a judgment about a response; §19.3's correction rule does reach one, at `SHOULD`, and §30's OQ-05 leaves the disagreement protocol open — so `contestable` states a property this document asks for and does not make checkable. This clause binds level-2 judgments only; P10 requires every evaluation, including a level-1 judgment, to refer to observable evidence.
 
 ## 15.4 Authority level 3: inherently open or unavailable
 
@@ -1169,27 +1170,9 @@ Compliance is read by putting the questions to a flight's record: a record from 
 
 The system adapts to the immediate attempt.
 
-Examples:
-
-- Vague answer \-\> request one concrete move.  
-- Premature diagnosis \-\> ask for disconfirming evidence.  
-- Named concept without translation \-\> prohibit Collins terminology.  
-- Strong first answer \-\> introduce resistance or a conflicting fact.  
-- Complete blockage \-\> narrow the task or provide categories.  
-- Repetitive reflection \-\> ask what new structure the reflection adds.
-
 ## 19.2 Across-flight adaptation
 
 The system adapts future practice based on repeated evidence.
-
-Examples:
-
-- Repeated early recommendations \-\> more investigation and sequencing flights.  
-- Strong recognition but weak translation \-\> more translation constraints.  
-- Strong performance in a familiar context \-\> greater transfer distance.  
-- Overuse of Hedgehog \-\> scenarios where Hedgehog is tempting but weak.  
-- Less support needed \-\> reduce concept visibility and scaffolding.  
-- Difficulty remains concept-specific \-\> retrieve richer cases and contrasts for that concept.
 
 ## 19.3 Adaptation rules
 
@@ -1201,9 +1184,9 @@ Examples:
 - The system SHOULD periodically test capabilities without cues.  
 - The system MUST NOT optimize only for completion, confidence, or enjoyment.  
 - The system SHOULD preserve a productive mixture of familiar and unfamiliar contexts.  
-- the pilot SHOULD be able to correct material interpretations.
+- The pilot SHOULD be able to correct material interpretations.
 
-Seven of these are properties of the adaptation across many flights rather than of any one — gradualness, transfer practice, scenario variety, comfort against standards, periodic uncued testing, what the system optimizes for, and the familiar-to-unfamiliar mixture. No single record shows any of them and no clause names a judge. Two are read from a single flight: whether one answer produced a durable conclusion, and whether the pilot could in fact correct an interpretation. Neither *repeatedly* here nor *dominant recurring* in §17.4 fixes a threshold; both are readings.
+Seven of these are properties of the adaptation across many flights rather than of any one — gradualness, transfer practice, scenario variety, comfort against standards, periodic uncued testing, what the system optimizes for, and the familiar-to-unfamiliar mixture. No single record shows any of them and no clause names a judge. **Gradualness fixes no threshold, and the only floor a single record can show is the bullet beneath it** — a durable conclusion drawn from one answer. Two are read from a single flight: whether one answer produced a durable conclusion, and whether the pilot could in fact correct an interpretation. Neither *repeatedly* here nor *dominant recurring* in §17.4 fixes a threshold; both are readings, and how often *periodically* means is §30's OQ-11. **The correction rule is wider than P20 and weaker than it**: P20 binds inspection and correction of pilot-model hypotheses at MUST, while this reaches any interpretation the system offers — including its reading of a response, which §15.3 records as otherwise unmade-checkable — and asks it at `SHOULD`.
 
 ---
 
@@ -1226,6 +1209,8 @@ The first two bullets allocate authority rather than place a duty: they state wh
 
 **Decision.** The default experience is a bounded conversational flight, not an open-ended chat and not a private journaling prompt.
 
+Daily use MUST NOT be assumed. On-demand initiation SHOULD be possible.
+
 A typical entry may communicate:
 
 - that a flight is ready;  
@@ -1235,28 +1220,13 @@ A typical entry may communicate:
 
 The exact application, surface, or modality is deferred.
 
-## 21.2 Active burden
-
-**Hypothesis.** Micro-flights should usually require 3-5 minutes of active participation. Conversational simulations should usually require 5-10 minutes.
-
-These are product hypotheses, not hard timeouts.
+*Default* here is the **form** of the experience, not which family recurs most — §11 states that micro-flights are the default recurring unit, and both families are bounded and conversational. All three rules are inspectable in the product's design rather than read from a flight: whether the default surface is a bounded flight or an open one, whether anything in the product presumes a daily cadence, and whether a flight can be begun when the pilot asks for one. §7.2 defers scheduling, reminders and exact cadence, so which rhythm is sustainable stays unresolved — §30's OQ-01 — and P9 forbids the guilt mechanics a presumed cadence produces. No clause places any of the three with an actor.
 
 ## 21.3 Debrief depth
 
 **Decision.** Debriefs may be detailed. The first layer SHOULD make the key insight visible quickly, with deeper analysis available in the same output.
 
-## 21.4 Rhythm
-
-Exact cadence is unresolved.
-
-Current principles:
-
-- daily use MUST NOT be assumed;  
-- micro-flights are the default recurring unit;  
-- richer conversational flights may be less frequent;  
-- on-demand initiation should be possible conceptually;  
-- missed flights should not create guilt;  
-- the rhythm should be tested through use rather than selected from theory alone.
+Whether the first layer makes the key insight visible quickly is read from the debrief against what the flight turned on — a contestable judgment with no actor named, and at `SHOULD`, so a flat debrief complies. That the debrief may exceed the active burden is the asymmetry §11.1 states from the other side (*"though the debrief may be longer"*), and P7 binds the *participation* burden only, so depth here is not in tension with it. How much is shown immediately is §30's OQ-04.
 
 ---
 
