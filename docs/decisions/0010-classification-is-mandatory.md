@@ -12,7 +12,7 @@
 
 **Product Constitution §13.3 is raised from `MAY` to `MUST`.** A completed flight MUST classify the route as independent arrival, scaffolded arrival, or not yet arrived.
 
-**`Not yet arrived` is widened to carry all non-arrival.** It read *"useful gap exposed but not resolved within productive bounds"* and now reads *"the target capability was not demonstrated and the flight ended in productive stopping (§4.7), whether or not a useful gap was exposed."*
+**`Not yet arrived` is widened to carry all non-arrival.** It read *"useful gap exposed but not resolved within productive bounds"* and now reads *"the target capability was not demonstrated and the flight ended without forced arrival, on any of §4.7's conditions or because the remaining gap is better tested later (§12.7), whether or not a useful gap was exposed."*
 
 **AT-10 stands as written on the force**, and loses `independent mastery` for §10.6's `independent performance`.
 
@@ -38,7 +38,9 @@ The available fix was to soften AT-10 to conditional phrasing — *where the rou
 
 ### The warrant splits, and the MUST does not warrant accuracy
 
-§13.3's warrant now runs on the **existence / judgment** seam, this file's fourth, from P20. That a completed flight carries a classification is structural and inspectable — the record holds one or it does not, and that is what the `MUST` binds. **Which of the three it is, is a reading**, made from the flight's own record rather than by whatever conducted it (P22).
+§13.3's warrant runs on the **firm / soft** seam, and the split is §15's own: whether any scaffolding preceded the response is directly evaluable, while whether the capability was demonstrated sufficiently is a contestable judgment made from the flight's own record rather than by whatever conducted it (P22).
+
+**An earlier form of this warrant said the MUST binds only that a classification exists.** A cold reader falsified it: the clause requires a flight to classify the route **as** one of three, so the duty is the assignment, and a warrant paragraph may state how compliance is known without changing what compliance is. Removed.
 
 This distinction is load-bearing rather than decorative. Whether scaffold weight — as against scaffold count — is recoverable from a flight record is unestablished (`BST-G-05` / `SC-OQ-15`), and [#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20) refused the wording *"arrival MUST be established from the flight record"* precisely because it asserted what that question leaves open. A mandatory classification would commit the same error if the clause did not say what the MUST does and does not warrant. **It requires the reading to be made; it does not warrant that the reading is right.**
 
@@ -48,7 +50,7 @@ The raise creates a coverage question a `MAY` did not: every completed flight mu
 
 **It fails on §12.6.** *"A flight ends on arrival or productive stopping."* In PC's frame the ending is binary, so every non-arrival flight **is** a productive stop, and `Not yet arrived` and `Productive stopping` would name the same set — two names for one concept, which `CLAUDE.md` forbids outright. The System Constitution can carry both because it holds richer run state; PC cannot.
 
-**The real defect was the gloss.** `Not yet arrived` described one kind of ending — a gap exposed and left unresolved — while the `MUST` now makes it carry all of them. §4.7's conditions include *"the session burden has become excessive"* and *"the pilot chooses to stop"*, neither of which requires a gap to have been exposed, so under the raise the label would have been false of those flights. Widened from §4.7, PC's own definition.
+**The real defect was the gloss.** `Not yet arrived` described one kind of ending — a gap exposed and left unresolved — while the `MUST` now makes it carry all of them. §4.7's conditions include *"the session burden has become excessive"* and *"the pilot chooses to stop"*, neither of which requires a gap to have been exposed, so under the raise the label would have been false of those flights. Widened from §4.7 — and, after the cold read, from §12.7's fifth stopping ground as well, *"when the remaining gap is better tested later"*, which §4.7 does not carry and which the first repair therefore missed.
 
 PC keeps three labels and remains a label-for-label subset of the System Constitution's five, which is the relation the `§1 + §13 + §14` cluster established as §6 specialization rather than divergence.
 
