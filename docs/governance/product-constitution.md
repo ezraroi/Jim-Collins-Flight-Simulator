@@ -1263,7 +1263,7 @@ Longitudinal evidence may include:
 
 ## 22.4 Later field transfer
 
-Deferred as a core requirement for v0.1, but ultimately the strongest evidence.
+Deferred as a core requirement, but ultimately the strongest evidence.
 
 Possible future signs:
 
@@ -1433,3 +1433,6 @@ These tests are normative examples for future product and technical validation.
 | OQ-10 | Open question | When should Flight 3 become active? | When real cases emerge naturally | Revisit after recurring advisory work begins |
 | OQ-11 | Open question | How frequently should uncued transfer assessments occur? | Periodically, not every session | Test learning and frustration trade-offs |
 | OQ-12 | Hypothesis | Scenario targets should be concept neighborhoods, not one hidden label | Supported by both mock flights | Validate across complex cases |
+| OQ-13 | Open question | Is the role the pilot plays within a scene a seat, as the pilot itself is (§4.1)? | Deferred. §4.1 states the in-scene role as `advisor`, and this document is written on that basis | Reaches §1.2, §1.5, §4.9 and §9.5. Resolving it would change §9.5's sub-capabilities and requires amending this document |
+| OQ-14 | Open question | Does the product presuppose a pilot who arrives already knowing Collins? | §2.1 scopes its premise to the first pilot (§3.1); §1.2 begins from inconsistent recall and §10.1 admits a pilot who cannot perform unaided | Answered by a second pilot, or by deciding the admission condition when one is defined |
+| H-01 | Hypothesis | Strategic fluency is built through repeated performance under controlled variation, not through content consumption alone (§2.3) | Held for use-based validation; the least established claim in this document | Not establishable from the product's own output (§1.5), which is evidence of simulated advisory readiness rather than of how capability is built |
