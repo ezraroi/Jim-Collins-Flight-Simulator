@@ -4,7 +4,7 @@
 **Date:** 11 August 2026
 **Decided by:** Roi (Architect-Director)
 **Ticket:** [#22](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/22), cluster `§22–§31` · **Map:** [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3)
-**Changes:** Product Constitution (§13.3 modal and third label; §24 AT-10); `docs/validation/disposition.md`
+**Changes:** Product Constitution (§13.3 modal, third label and warrant; §15.2 and §15.3 each gain a bullet; §24 AT-10); `docs/validation/disposition.md`
 
 ---
 
@@ -15,6 +15,8 @@
 **`Not yet arrived` is widened to carry all non-arrival.** It read *"useful gap exposed but not resolved within productive bounds"* and now reads *"the target capability was not demonstrated and the flight ended in productive stopping (§4.7), whether or not a useful gap was exposed."*
 
 **AT-10 stands as written on the force**, and loses `independent mastery` for §10.6's `independent performance`.
+
+**The classification is routed through §15**, splitting across two authority levels: scaffold-occurrence to §15.2 as directly evaluable, demonstration-sufficiency to §15.3 as contestable professional judgment.
 
 Three labels. PC does not gain a fourth.
 
@@ -49,6 +51,18 @@ The raise creates a coverage question a `MAY` did not: every completed flight mu
 **The real defect was the gloss.** `Not yet arrived` described one kind of ending — a gap exposed and left unresolved — while the `MUST` now makes it carry all of them. §4.7's conditions include *"the session burden has become excessive"* and *"the pilot chooses to stop"*, neither of which requires a gap to have been exposed, so under the raise the label would have been false of those flights. Widened from §4.7, PC's own definition.
 
 PC keeps three labels and remains a label-for-label subset of the System Constitution's five, which is the relation the `§1 + §13 + §14` cluster established as §6 specialization rather than divergence.
+
+### The raise required routing the classification through §15, and the cold read is what forced it
+
+The first form of this decision raised the modal and left the classification where it sat. **A cold reader established that where it sat was outside the document's entire evaluation-authority apparatus**: absent from §15.2's directly-evaluable list and §15.3's contestable list, excluded by §15.3's own closing sentence (*"This clause binds level-2 judgments only"*), out of §15.5's reach because §13.3 disclaims grade status, and arguably out of **P10's** — P10 binds *"every evaluation"* while §13.3 calls its labels *evidence descriptions*. Its only ground-stating duty was §12.6's `SHOULD`.
+
+A `MAY` could sit there. A `MUST` cannot: it would be the document's single mandatory judgment, with the weakest warrant of any judgment it governs.
+
+**So the classification is routed through §15, and it splits.** *Whether any scaffolding preceded the response* is **directly evaluable** and joins §15.2 — §14.3 requires scaffolding to be traceable in the session evidence, and §10.6's warrant already certifies that the fact of a scaffold is recoverable. *Whether the target capability was demonstrated sufficiently* is a **contestable professional judgment** and joins §15.3 — §4.6 fixes the standard at sufficiency for the current flight and §13.1 says in terms that it is not a bright line.
+
+**This adds an obligation, and the record says so rather than presenting it as clarification.** §15.3's *"The rationale MUST be inspectable and contestable"* now reaches arrival classification, which it did not before. The under-warrant is closed by a MUST, not by prose — which is the only repair §6 permits, since prose can describe an overclaim but cannot correct it.
+
+**One warrant defect was fixed alongside.** §13.3's paragraph had hedged the classification on whether **scaffold weight** is recoverable — a caveat inherited from [#15](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/15) that **none of the three labels reads**, since the independent-against-scaffolded boundary turns on whether *any* scaffold occurred. It is vestigial, left behind when the `§1 + §13 + §14` cluster deleted the fourth label that did read weight. The judgment all three labels turn on — sufficiency — went unnamed. Both corrected; the weight sentence is kept and reframed, because §10.6's warrant points here for it.
 
 ## Consequences
 
