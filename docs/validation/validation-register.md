@@ -254,6 +254,8 @@ Three routes, one answer, no cross-contamination. That is the strongest corrobor
 
 **Confidence.** High on the directional split — both rules are quoted directly. High on §11.4's direction, which is a reading of one sentence and was checked twice; the alternative reading is that the sentence names the *responsible authority* rather than the warrant's strength, and under either reading it is not an instance of PC's rule.
 
+> **Correction to the record, 2026-08-14 ([#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s cluster 1).** The paragraph above attributes the underclaiming rule to **§4.7 Invariant 1**. It is now **§4.7's second Invariant**: cluster 1 found the Invariant **fused across a provenance seam** — sentence 1 derives from PC §6, while the underclaiming limb has **no PC parent at all** — and split them, preserving both force and scope. **The argument is unaffected and is strengthened**, since the limb this finding calls the System Constitution's own rule turns out to be the only half of that Invariant the document originates. Every pre-split record naming `Invariant 1` for this rule means the clause that is now Invariant 2. **This finding is live guidance rather than a past argument** — it exists because System Constitution sessions read this register and not the disposition header — so the note is recorded here rather than left to a reader to reconcile.
+
 ### `SC-OQ-19` — the package↔capability link is scaffolding, not permanent architecture
 
 **Date:** 2026-08-01 · **Source:** GitHub [#5](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/5) (map [#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3), sealing PC v1.0 and System Constitution v1.0)
