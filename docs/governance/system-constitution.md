@@ -79,7 +79,7 @@ The system should use the minimum number of intelligent components necessary to 
 3. a declarative definition or policy;  
 4. manual governance during the initial product stage.
 
-Complexity must be earned by evidence.
+Complexity is earned by evidence.
 
 ## 4.2 Simplicity is not shallowness
 
