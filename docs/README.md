@@ -2,7 +2,7 @@
 
 What each document in this repository is for, when to load it, and what governs what.
 
-This file and `CLAUDE.md` are the **only always-loaded documents** — by convention, enforced by a pointer in `CLAUDE.md` rather than by the harness. **Everything listed below loads on request or after discussion**, never on an agent's own judgment of relevance. System Constitution §5.5: *"Human-readable and LLM-readable does not mean universally or permanently loaded. Context assembly MUST be purpose-specific."*
+This file and `CLAUDE.md` are the **only always-loaded documents** — by convention, enforced by a pointer in `CLAUDE.md` rather than by the harness. **Everything listed below loads on request or after discussion**, never on an agent's own judgment of relevance.
 
 **How this index works.** Each entry is one sentence that both describes the document and says when to open it — those are the same fact. A document's own version, date, status and purpose live in its header block; its kind is the folder it sits in.
 

@@ -43,6 +43,8 @@ Normative terms:
 - **SHOULD / SHOULD NOT** — expected unless a justified exception better preserves product intent.  
 - **MAY** — optional.
 
+A statement type and a normative term are independent. The type says how durable a statement is; the term says how binding it is. An Invariant stating a `SHOULD` is a durable expectation, not a contradiction.
+
 ---
 
 # 3\. System thesis
@@ -119,13 +121,17 @@ Each component MUST have:
 
 ## 4.6 Self-correcting, not self-confirming
 
-**Invariant.** The system must seek evidence that may weaken its pilot-model hypotheses, not only evidence that confirms them.
+**Invariant.** The system MUST seek evidence that may weaken its pilot-model hypotheses, not only evidence that confirms them.
+
+Whether disconfirming evidence was sought is read from what the system in fact did with a hypothesis — which flights followed it, and whether any could have contradicted it. That is recoverable only across repeated use, not from one flight, and no clause places the judgment with an actor.
 
 ## 4.7 Assurance classification
 
-**Invariant.** Requirements stated in a Constitution or a Role Contract, and capability-evidence rules, MUST state how their compliance can be known. The same normative language MUST NOT imply that every rule is assured in the same way.
+**Invariant.** Requirements stated in a Constitution or a Role Contract, and capability-evidence rules, MUST state in the clause itself how their compliance can be known. The four classes below are the registers such a statement is made in.
 
-Four assurance classes are recognized:
+**No class letter is attached to any rule and no classification is stored anywhere.** The classes name how a rule is known; they are not labels a rule carries, and this Invariant prescribes no fields. Where an actor judges compliance, or where the answer is unsettled, saying so is part of stating how the rule is known — but a rule no actor judges is not thereby in breach.
+
+Which register a rule belongs in is judged by reading. Compliance is then known in that register's own way — a structurally enforced rule by inspecting the assembled context or the schema, an empirically validated principle only across repeated use. No mechanical check covers the classification itself, so coverage rests on review.
 
 ### A. Structurally enforced
 
@@ -151,9 +157,13 @@ Cannot be established by one run and must be tested across repeated use.
 
 Example: a particular scaffold reliably restores productive struggle rather than merely making completion easier.
 
+**Invariant.** Where rules are stated in the same normative language, that language MUST NOT imply that every rule is assured in the same way. A clause may therefore need to correct a reader in either direction — toward a firmer warrant than the language suggests, as §11.4 does, or toward a weaker one.
+
 **Invariant.** Assurance classification is descriptive, not a hierarchy of importance. The product MUST NOT discard essential but semantically or empirically assessed requirements merely because they cannot be mechanically proven.
 
-**Decision.** Capability Definitions, Practice Families, Evaluation Contracts, and Role Contracts SHOULD attach an assurance class, responsible authority, and uncertainty treatment to important rules.
+Whether a requirement was dropped is inspectable in the document's history; whether it was dropped *because* it could not be mechanically proven is a judgment about a reason, which no clause places with an actor.
+
+**Decision.** Capability Definitions, Practice Families, Evaluation Contracts, and Role Contracts SHOULD attach an assurance class, responsible authority, and uncertainty treatment to important rules. This is a second mechanism, over authored artifacts rather than over the Constitutions that govern them: a Constitution states its warrant in prose and attaches nothing.
 
 ---
 
