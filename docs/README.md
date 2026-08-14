@@ -34,7 +34,7 @@ What the governing documents deliberately left open. The source documents remain
 
 - **[Validation Register](validation/validation-register.md)** — anything the governing documents left unsettled: what to test next, what a finding changed, what blocks what. Cite items by prefixed ID (`SC-OQ-15`, `PC-OQ-10`), because the source documents collide on bare `OQ-nn`.
 - **[Behavioural-Spec Testing](validation/behavioural-spec-testing.md)** — designing how a behavioral constraint would be tested, or judging whether it can be tested yet.
-- **[Disposition](validation/disposition.md)** — the seal pass's worklist: every normative clause of the Product Constitution and the System Constitution, with its warrant treatment, whether it binds the MVP, and whether it earns its place. Its header holds the warrant pattern every cluster session applies. A worklist, not governance — the amended documents bind, and this becomes the audit trail behind the DecisionRecords.
+- **[Disposition](validation/disposition.md)** — the seal pass's worklist: every normative clause of the Product Constitution and the System Constitution, with its warrant treatment, whether it binds the MVP, and whether it earns its place. It holds the warrant pattern every cluster session applies — in its header for the Product Constitution, and in *"System Constitution — how this pass runs"* for the System Constitution, whose pattern is wider and differs on what it corrects. A worklist, not governance — the amended documents bind, and this becomes the audit trail behind the DecisionRecords.
 
 ## `method/` — binds, on the collaboration rather than the product
 
