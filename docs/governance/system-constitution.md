@@ -173,7 +173,7 @@ Whether a requirement was dropped is inspectable in the document's history; whet
 
 **Invariant.**
 
-> Product meaning, behavioral contracts, curriculum definitions, evaluation standards, and adjustable policies MUST be represented as explicit, versioned artifacts that are both human-readable and LLM-readable.
+> Product meaning, behavioral contracts, evaluation standards, and adjustable policies MUST be represented as explicit, versioned artifacts that are both human-readable and LLM-readable.
 
 **Human-readable** means a product owner or engineer can inspect, challenge, edit, compare, and reason about the artifact.
 
@@ -202,42 +202,9 @@ The intended separation is:
 
 ### Declarative artifacts own meaning
 
-Examples:
-
-- Capability Definitions;  
-- Practice Family Definitions;  
-- Flight Format Definitions;  
-- Role Contracts;  
-- evaluation rubrics;  
-- variation dimensions;  
-- package-quality criteria;  
-- pilot adaptation overlays.
-
 ### Code owns mechanics
 
-Examples:
-
-- state transitions;  
-- context creation;  
-- schema enforcement;  
-- immutable fact handling;  
-- identifier resolution;  
-- persistence;  
-- event logging;  
-- selection algorithms;  
-- retries and operational failure handling.
-
 ### LLMs own semantic judgment and language
-
-Examples:
-
-- designing a coherent flight;  
-- interpreting a pilot response;  
-- selecting a meaningful challenge;  
-- producing natural client dialogue;  
-- evaluating reasoning;  
-- extracting behavioral evidence;  
-- synthesizing longitudinal hypotheses.
 
 ## 5.4 Source control, versioning, and assembled-context traceability
 
