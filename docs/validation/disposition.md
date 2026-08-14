@@ -39,7 +39,7 @@ The question above asks whether a clause states how compliance is known. It neve
 
 **Deliberately unplaced is a verdict, not a failure.** P22 names nobody who judges, on purpose ([#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20)) — a rule that forbids one bearer without appointing another. Whatever instrument is built, it must return *ruled* here, not *gap*.
 
-**One-directional, by PC's own rule.** PC §6: *"A rule MUST NOT read as better warranted than it is."* PC forbids only overclaiming, so PC's treatments only ever correct downward.
+**One-directional, by PC's own rule.** PC §6: *"A rule MUST NOT read as better warranted than it is."* PC forbids only overclaiming, so PC's treatments only ever correct downward. **This limb is PC's alone and does not travel** — see the System Constitution's own section below, where a treatment may correct a reader upward.
 
 ### The unit is the document, not the clause
 
@@ -53,7 +53,7 @@ This is forced by the **governing order**, not by how a session happens to load 
 
 None of the first ten rows was rescued by a sibling, so all ten stand as recorded.
 
-**The System Constitution's pattern will be wider, and this file does not set it.** System Constitution §4.7 Invariant 1 forbids something different: *"The same normative language MUST NOT imply that every rule is assured in the same way."* That catches underclaiming too. Its worked example is **§11.4** — *"Selective blindness MUST be testable by inspecting the assembled context or its manifest. It is not a behavioral promise made by the receiving LLM"* — which corrects a reader **upward**, toward a firmer warrant than the language suggests. §11.4 is therefore an instance of the System Constitution's rule and **not** of PC's, although both #9 and [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7) name it as the model.
+**The System Constitution's pattern is wider, and it is now set — below, under *"System Constitution — how this pass runs."*** This line read *"this file does not set it"* until [#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23) drew its clusters and set it; the sentence is kept because what follows is why it had to be wider, which is still the reason. System Constitution §4.7 Invariant 1 forbids something different: *"The same normative language MUST NOT imply that every rule is assured in the same way."* That catches underclaiming too. Its worked example is **§11.4** — *"Selective blindness MUST be testable by inspecting the assembled context or its manifest. It is not a behavioral promise made by the receiving LLM"* — which corrects a reader **upward**, toward a firmer warrant than the language suggests. §11.4 is therefore an instance of the System Constitution's rule and **not** of PC's, although both #9 and [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7) name it as the model.
 
 PC cannot adopt the wider rule. `docs/README.md` records PC as *"highest product authority, with nothing above it"*, so there is no document whose needs could license PC to state an obligation broader than §6.
 
@@ -1001,6 +1001,8 @@ PC's pattern asks whether a clause states how compliance is known and who judges
 
 **The verdict is `candidate to relocate`, never `delete`, and the reason is structural.** When PC shed downward the destination existed, and [#22](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/22) ran a carrier check against it roughly fifty times per cluster. **Below this document there is nothing yet** — the six Role Contracts, the Capability Definition, the Practice Family, the Variation Policy and the Quality Rubric are all unwritten. Every shed here is uncheckable, and PC's own evidence says what that produces: the `§12 + §16` cold read found **four rules gone with no carrier**, and that was *with* a destination. Test A fills [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10)'s bucket, which is what the layer below gets designed from.
 
+**Stated in the ownership test's own vocabulary, because a session will reach for it by name.** The `§9 + §10` cluster ruled that ownership is read from three places — PC §31, PC §6, and the carrier check — and recorded that §31's deletion left it standing on two legs. **Here it stands on one and a half:** §31 is gone, PC §6 governs the set and still applies, and **the carrier check has no downward object** except CMDF. That is the same fact as the paragraph above, and it is the whole reason Test A's verdict stops at `candidate to relocate`.
+
 **A shed under Test A may earn a DecisionRecord where PC's did not.** Relocating to a document that does not exist is a decision about the document set, not an application of a rule already in force.
 
 ### Test B — the derived apparatus, and this one deletes
@@ -1025,7 +1027,7 @@ PC's pattern asks whether a clause states how compliance is known and who judges
 - **`binds`'s third value, `n/a — governs documents`.** The population here is much larger than PC's. The test turns on the clause's **subject**, never on how much it binds.
 - **The unit is the document, not the clause** — but note the asymmetry: PC could not borrow upward because nothing sits above it, whereas this document **may** borrow from PC, which is what subordination means. A row that borrows names the route.
 - **The deletion test, the fused-clause rule, the four seams, `form is not fixed`, and the defensibility gate** — all above, all unchanged.
-- **Integrity check, five layers, gating every cluster**, with [#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20)'s widening: **a rewrite and an addition propagate as surely as a deletion.** Layer 3 runs **upward** here — a System Constitution clause may be PC's child, and PC is now finished, so the parent is stable and checkable.
+- **Integrity check, five layers, gating every cluster**, with [#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20)'s widening: **a rewrite and an addition propagate as surely as a deletion.** **Layer 3 runs in both directions here, and both legs are live.** *Upward* — a System Constitution clause may be PC's child, and PC is finished, so the parent is stable and checkable. *Downward* — **CMDF is this document's child and cites it throughout**, all of it rewritten by [#19](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/19) to point at the clause carrying the force: §4.7 and §5.1–§5.4 (cluster 1) · **§6.2 in six places**, §7.1, §7.2 and §7.3 (cluster 2) · §6.9, §11.3, §11.4, §12.2 and §12.3 (cluster 4) · §15.1 and §15.4 (cluster 6). **Clusters reconcile CMDF in the same pass**, per `CLAUDE.md`'s rule that a changed artifact is scanned for what references it; [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24)'s closing gate is the final **mechanical** check and is not a substitute for it.
 
 ### Reverse verification — this pass owes it, and no other session can do it
 
