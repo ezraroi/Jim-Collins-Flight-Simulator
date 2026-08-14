@@ -63,6 +63,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0008 — Ending a flight and judging it are separate](decisions/0008-ending-and-judging-are-separate.md)** — why the Product Constitution names nobody as the judge of arrival, which two acts it had fused, and the recoverability wording that was refused.
 - **[DR-0009 — The Product Constitution names no components](decisions/0009-pc-names-no-components.md)** — why §16's eleven component contracts were deleted, the outcome-not-means rule that decided it and now governs the remaining clusters, and the two Invariants the shed forced.
 - **[DR-0010 — Arrival classification is mandatory](decisions/0010-classification-is-mandatory.md)** — why §13.3 was raised from `MAY` to `MUST` after four refused raises, why the raise forced the classification through §15's authority levels, and the fourth label that was recommended and withdrawn.
+- **[DR-0011 — The bucket opens](decisions/0011-the-bucket-opens.md)** — why the System Constitution's traceability enumeration belongs one layer down, why the verdict stops at `candidate to relocate` rather than removing anything, and what makes the document set need a layer it does not have.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 
