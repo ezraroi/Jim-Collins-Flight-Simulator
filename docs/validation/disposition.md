@@ -1117,6 +1117,16 @@ A clause restating a rule PC states earns its place only if it **specializes**, 
 
 **Nothing rested on it.** The sentence before it already states the actual basis — *"by convention, enforced by a pointer in `CLAUDE.md` rather than by the harness"* — which #13 recorded as enforcement-by-pointer, **accepted knowingly**. The convention is unchanged; only its false ground is gone. **Not repointed to another clause**, because no clause in either Constitution governs session loading, and manufacturing one would be the pointer-nearest-in-topic failure [#19](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/19) diagnosed.
 
+### Layer 3 downward — CMDF §1 carried a promise only one of its two parents keeps
+
+**[#25](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/25)'s second logged item, ruled here rather than left to [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24).** CMDF §1 read *"This document states no `Invariant`s. Where a rule is **non-negotiable**, the document above it states so."* That is a promise to a CMDF-only reader: *if a rule upstairs matters absolutely, you will see it marked.* **PC §2 keeps it** — *"a **non-negotiable** rule that must be preserved."* **The System Constitution never has**, the word appearing nowhere in it, so a CMDF reader looking upward at a System Constitution rule hunts for a marker that does not exist and can conclude the rule is negotiable. It governs 37 `Invariant` wrappers and 68 uppercase modals.
+
+**This cluster's orthogonality ruling sharpened the mismatch rather than causing it.** §2 now states that `Invariant` marks durability and the modal marks force, while PC's `non-negotiable` bundles the two — so the disagreement between the two conventions blocks became visible where it had been merely latent.
+
+**Fixed on the modal, which both documents define identically:** *"Where a rule above it is mandatory, that document states so with a `MUST`."* **The two alternatives were refused on the record.** Importing `non-negotiable` into the System Constitution is what [#25](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/25) already refused — it raises the force of all 37 wrappers under cover of a phrasing borrow, and it now also contradicts §2's own orthogonality sentence. Removing it from PC reopens a closed document over its own word choice about its own rules, which is neither this document's business nor CMDF's. **The false claim is CMDF's, so CMDF is where it is fixed**, and the repair survives whatever PC later decides about its wording.
+
+**The asymmetry is accepted, not resolved, and is named rather than hidden.** The two Constitutions describe `Invariant` differently and will continue to: PC's are non-negotiable product law, the System Constitution's are durable rules of varying force. That is the **correct** asymmetry under this cluster's ruling, but a future reader will notice the blocks differ, and this row is the answer to why. Ruled by Roi.
+
 ### Swept, not disposed — one sentence in §2
 
 [#15](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/15)'s precedent: coherence only, no warrant treatment, no binds verdict, no placement call. §2's conventions block is [#25](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/25)'s and closed.

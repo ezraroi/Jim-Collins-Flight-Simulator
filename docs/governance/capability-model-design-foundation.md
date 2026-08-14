@@ -18,7 +18,7 @@ This document distinguishes three statement types.
 - **Hypothesis** — a current belief that still requires use-based validation.  
 - **Open question** — intentionally unresolved; design and implementation must not silently answer it.
 
-This document states no `Invariant`s. Where a rule is non-negotiable, the document above it states so.
+This document states no `Invariant`s. Where a rule above it is mandatory, that document states so with a `MUST`.
 
 Normative terms:
 
