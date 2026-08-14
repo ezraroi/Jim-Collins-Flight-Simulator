@@ -45,6 +45,8 @@ Normative terms:
 
 A statement type and a normative term are independent. The type says how durable a statement is; the term says how binding it is. An Invariant stating a `SHOULD` is a durable expectation, not a contradiction.
 
+A statement that binds carries a statement type, a normative term, or both. Prose carrying neither is read as orientation — it explains, scopes, or illustrates a rule stated elsewhere and states no rule of its own.
+
 ---
 
 # 3\. System thesis
