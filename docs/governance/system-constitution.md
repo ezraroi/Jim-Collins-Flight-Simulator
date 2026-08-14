@@ -51,7 +51,11 @@ A statement type and a normative term are independent. The type says how durable
 
 **Decision.** The simulator is a deliberate-practice system composed of clearly separated responsibilities operating over explicit, versioned domain artifacts.
 
+Whether the artifacts a responsibility operates over are explicit and versioned is read from the repository — §5.1 and §5.4 are what make that so. Whether responsibilities are *clearly separated* is not a bright line — it is a reading of the design as a whole, and no clause places that reading with an actor.
+
 **Invariant.** The design MUST begin from human capability development, deliberate-practice requirements, epistemic integrity, and evidence needs—not from models, agents, frameworks, or infrastructure.
+
+This binds the order in which the design is arrived at, not a property of the running system, so no artifact the system produces can show compliance. The nearest evidence is this document itself, whose header states that it selects no programming language, model provider, agent framework, database, interface, or deployment topology; §22 is what a compliant design leaves open. No clause places the judgment with an actor.
 
 The separation exists to preserve:
 
@@ -76,6 +80,8 @@ The separation exists to preserve:
 2. deterministic code;  
 3. a declarative definition or policy;  
 4. manual governance during the initial product stage.
+
+Like §3's first Invariant this binds an authoring act rather than a property of the running system. What makes it checkable is AT-15, which converts it into a showing the design makes before a component is introduced. Absent that showing there is nothing in the record to read, and no clause requires the showing to be retained.
 
 Complexity is earned by evidence.
 
@@ -109,13 +115,19 @@ Each component MUST have:
 - inspectable behavior;  
 - no hidden access to unrelated context.
 
+The six do not share one warrant. The first five are read from a component's own Role Contract before it runs. The sixth is stronger than the list around it suggests: *no hidden access to unrelated context* is not a promise a component makes but what §6.9 and §11.4 enforce through deterministic context assembly, testable by inspecting the assembled context or its manifest. A reader who takes it as a contract term the component is trusted to honour is underrating it.
+
 ## 4.4 Evidence before conclusion
 
 **Invariant.** Raw performance and route evidence MUST exist before longitudinal pilot conclusions are synthesized.
 
+Whether the evidence existed before the synthesis is read from the artifacts and their versions rather than judged: §5.4 requires a generated artifact to carry references to what produced it, and §16.2 lists what is preserved before the Pilot Model may synthesize. What this clause does not fix is how much evidence is enough — that is §16.4's question and the Capability Model's, and OQ-04 leaves it open.
+
 ## 4.5 Runtime language may vary; material reality may not
 
 **Invariant.** The Runtime MAY improvise dialogue, tone, continuity, and phrasing. It MUST NOT improvise material scenario reality in response to the pilot's behavior.
+
+The prohibition is inspectable against the Flight Package, which fixes the Scenario World before the flight begins (§8.2, §8.3): whether a fact was retrofitted is read by comparing what the Runtime asserted against what the package already held. Where it goes soft is the boundary — whether a given elaboration is material or is dialogue is judged turn by turn, and no clause places that judgment with an actor.
 
 ## 4.6 Self-correcting, not self-confirming
 
@@ -179,6 +191,8 @@ Whether a requirement was dropped is inspectable in the document's history; whet
 
 **LLM-readable** means the artifact can be supplied directly—or through a reliable, inspectable structured transformation—as context to an LLM without hidden application logic having to reconstruct its meaning.
 
+Compliance in form is read from the artifact itself against the two tests defined immediately above. Where it goes soft is coverage rather than form: whether a given piece of product meaning has in fact been represented rather than left in code is §5.2's comparison, and no clause enumerates what must exist. No clause places either reading with an actor.
+
 ## 5.2 Domain meaning must not be hidden in code
 
 Code MUST NOT silently contain core product assumptions such as:
@@ -194,9 +208,13 @@ Code MUST NOT silently contain core product assumptions such as:
 
 These belong in explicit definitions, contracts, rubrics, policies, or constitutions.
 
+The word carrying this rule is *silently*. Whether an assumption sits in code is read by reading the code; whether it sits there silently is a comparison of the code against the declarative artifact that should hold the same meaning, so compliance is readable from neither side alone. That makes it auditable where the artifact exists and unfalsifiable where none does, which is why §5.1 is this clause's precondition rather than its neighbour. No clause places the comparison with an actor.
+
 ## 5.3 Declarative does not mean configuration-only programming
 
 **Invariant.** The system MUST NOT replace ordinary code with an uncontrolled configuration language, giant YAML rule system, custom policy DSL, or opaque collection of prompt fragments.
+
+Whether a giant YAML rule system, a custom policy DSL, or a collection of prompt fragments exists is a fact about the implementation. *Uncontrolled* and *opaque* are not — they are judgments of degree, and all four read as bright lines when only two are. What makes the boundary drawable is the three-way separation below. No clause places the judgment with an actor.
 
 The intended separation is:
 
@@ -210,7 +228,11 @@ The intended separation is:
 
 All Constitutions, Role Contracts, prompts, domain definitions, policies, schemas, and rubrics MUST be source-controlled and versioned.
 
+Compliance is read from the repository rather than judged: an artifact either sits under version control carrying a version or it does not. Nothing places the check with an actor — no clause requires anyone to run it — so coverage rests on the artifact being visible where it is stored.
+
 Generated artifacts MUST retain references to the versions that produced them.
+
+That a generated artifact carries the references is inspectable on the artifact itself. That the versions it names are the ones that in fact produced it is checkable only against the run record, and no clause requires that comparison to be made — so this is a structural guarantee for the first half only.
 
 A completed session SHOULD remain traceable to:
 
@@ -232,6 +254,8 @@ A completed session SHOULD remain traceable to:
 
 **Invariant.** Always-loaded Constitutions, Role Contracts, and definitions SHOULD contain current governing meaning, not accumulated project history.
 
+Compliance is read by opening the artifact and asking whether what is there governs now or records how it came to. It is contestable at the margin, since a rule's rationale is often what makes it interpretable, which is what the permission below is for. AT-31 restates the expectation as a test, and nothing in this document requires the judgment to be made.
+
 The documentation system separates:
 
 - **governance** — current rules, authority, and contracts;  
@@ -241,9 +265,15 @@ The documentation system separates:
 
 A Constitution or Role Contract MAY summarize the rationale necessary to interpret a rule. It SHOULD link to, rather than reproduce, extensive history or repeated argument.
 
+Whether history is reproduced or linked is visible on the artifact itself. *Extensive* and *repeated* are undefined and carry the whole judgment; no threshold is stated, and no clause places it with an actor.
+
 **Decision.** The Product Constitution and System Constitution remain stable, economical governing documents. Capability, Practice Family, schema, prompt, and validation work live in dedicated artifacts loaded only when relevant.
 
+Whether the two Constitutions remain stable and economical is read by opening them; where a given kind of work lives is read by asking which artifact holds it. Neither is a bright line, and no clause names an actor for either.
+
 **Invariant.** Human-readable and LLM-readable does not mean universally or permanently loaded. Context assembly MUST be purpose-specific.
+
+Read alone this sounds like a drafting preference, and it is the strongest register in this document. §11.4 is its instance — a deterministic `ContextAssembler` loads only permitted artifacts and fields, and the result is testable by inspecting the assembled context or its manifest — so compliance is structurally enforced and mechanically auditable rather than assessed. This clause is the principle; §11.4 is how it is kept.
 
 ---
 
