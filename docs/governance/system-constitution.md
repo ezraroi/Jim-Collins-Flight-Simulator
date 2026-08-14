@@ -53,9 +53,7 @@ A statement type and a normative term are independent. The type says how durable
 
 **Invariant.** The design MUST begin from human capability development, deliberate-practice requirements, epistemic integrity, and evidence needs—not from models, agents, frameworks, or infrastructure.
 
-**Invariant.** Conceptual separation does not automatically require separate services, processes, vendors, model families, or autonomous agents.
-
-The system should use the minimum number of intelligent components necessary to preserve:
+The separation exists to preserve:
 
 - productive struggle;  
 - independent performance;  
