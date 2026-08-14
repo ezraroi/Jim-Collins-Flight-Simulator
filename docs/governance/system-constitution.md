@@ -115,7 +115,7 @@ Each component MUST have:
 
 ## 4.5 Runtime language may vary; material reality may not
 
-**Invariant.** The Runtime may improvise dialogue, tone, continuity, and phrasing. It MUST NOT improvise material scenario reality in response to the pilot's behavior.
+**Invariant.** The Runtime MAY improvise dialogue, tone, continuity, and phrasing. It MUST NOT improvise material scenario reality in response to the pilot's behavior.
 
 ## 4.6 Self-correcting, not self-confirming
 
