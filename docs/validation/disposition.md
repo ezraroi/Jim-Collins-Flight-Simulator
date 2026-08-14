@@ -968,9 +968,78 @@ This cluster ran a new instrument: **paste the cited clause's operative text int
 **The instrument verifies the clauses a claim names. Every miss was a clause the claim should have named and did not.** That is the ledger's failure moved up one level rather than solved, and it should be recorded as a failed instrument rather than as a partial success. Under `working-with-roi.md`'s rule a structure that fails twice is retired, not repaired a third time: **this is its first failure**, and the next session to try a citation instrument should know it is the second attempt at the same problem, not the first.
 
 
+## System Constitution — how this pass runs
+
+**Set in [#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23), with the document read in full and PC's rows read as the bridge.** Every System Constitution cluster reads this before writing a row. It is not the Product Constitution's header restated: three of PC's rules do not travel, and two placement tests are new.
+
+### The register — what this document is
+
+**The System Constitution is the highest-level *technical* governing document: above architecture and above design, governing both.** Ruled by Roi. It is also the document's own claim about itself — the header block reads *"Architecture-guiding and technology-neutral… It does not select a programming language, model provider, agent framework, database, interface, or deployment topology."*
+
+Two qualifications, because the register is misreadable in both directions.
+
+**It is not only technical.** `docs/README.md` routes **role authority** here — who may conclude what, who must be blind to what, who may not judge their own work — and §6.5 says Role Contracts *"contain product laws and authority boundaries."* DR-0002's wording is the accurate one: PC owns the principle, this document owns the **mechanism**, and mechanism covers the authority boundaries as much as the technical shape. A test that reads this as *the technical document* will treat the authority half as detail and shed it.
+
+**It governs implementation by stating what any design must satisfy — never by choosing among designs still open.** §22's eighteen intentionally-undecided items are that guard already written into the document, and [#5](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/5)'s standing constraint is its other half: stopping authority (§14.1), Runtime (§14) and the Session Analyzer (§16.1) are loose **by design — do not tighten them**. A document told that it governs implementation grows; the direction of this pass is stabilisation.
+
+### The warrant pattern — wider than PC's, and it corrects in both directions
+
+PC's pattern asks whether a clause states how compliance is known and who judges it, and its second limb asks whether the normative keyword matches the conventions block. **Both travel.** What changes is the direction.
+
+**PC's rule is one-directional and this document's is not.** PC §6 forbids only overclaiming — *"A rule MUST NOT read as better warranted than it is."* §4.7 Invariant 1 forbids something wider: *"The same normative language MUST NOT imply that every rule is assured in the same way,"* which catches **underclaiming** too. So a treatment here may correct a reader **upward**, toward a firmer warrant than the language suggests.
+
+**§11.4 is the worked case, and it is an instance of this document's rule rather than of PC's** — *"Selective blindness MUST be testable by inspecting the assembled context or its manifest. It is not a behavioral promise made by the receiving LLM."* A reader who takes selective blindness as an instruction the LLM is trusted to honour is *underrating* it. Both [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9) and [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7) name §11.4 as the model for PC; that was the falsified premise, and it is corrected here.
+
+### Test A — altitude, and its verdict is never `delete`
+
+> **Does the rule survive a different design choice below?**
+> If yes, the clause states a system rule and it **stays**. If the clause **is** the design choice, it belongs one layer down.
+
+**DR-0009's altitude test does not travel, because this is the document that owns the means.** Its form is re-derived from this document's own header rather than borrowed.
+
+**The test is not *"does the clause name a component."*** This document names components deliberately, in the place the project depends on most: §6.9 and §11.4 put a deterministic `ContextAssembler` behind each Role Input Contract and forbid blindness that *"depend[s] on an LLM being instructed to ignore information."* There the component **is** the rule — choose prompt-instruction instead and the rule is violated. A test flagging component-naming would delete the project's load-bearing invariant on its first run. Worked the other way: §15.3's ten deterministic code checks relocate, because validating differently violates nothing — the rule is *deterministic validation precedes semantic review*; §8's *"may contain"* field lists relocate, because a permissive list constrains nothing; §18's pipeline diagram is illustration, every ordering in it that carries force being stated at MUST elsewhere.
+
+**The verdict is `candidate to relocate`, never `delete`, and the reason is structural.** When PC shed downward the destination existed, and [#22](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/22) ran a carrier check against it roughly fifty times per cluster. **Below this document there is nothing yet** — the six Role Contracts, the Capability Definition, the Practice Family, the Variation Policy and the Quality Rubric are all unwritten. Every shed here is uncheckable, and PC's own evidence says what that produces: the `§12 + §16` cold read found **four rules gone with no carrier**, and that was *with* a destination. Test A fills [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10)'s bucket, which is what the layer below gets designed from.
+
+**A shed under Test A may earn a DecisionRecord where PC's did not.** Relocating to a document that does not exist is a decision about the document set, not an application of a rule already in force.
+
+### Test B — the derived apparatus, and this one deletes
+
+**§23, §24, §25 and §26 are 260 lines of the document auditing itself.** The argument is this document's own, not PC's precedent.
+
+**§5.5 separates the documentation system into four kinds** — governance (current rules), decision records, validation register, generated evidence. §26 is a **changelog** sitting in the governance file; §24 is validation-register content; §25 is *"System Constitution v0.3 meets this definition of done."* **This pass is the replacement audit**, with a mandatory reason column and better warrant than any of them.
+
+**Three of the four also carry claims already falsified**, which is the firmer half of the ground: `SC-D-01` establishes §26.3 reports assurance classification as delivered when it was never applied; [#4](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/4) establishes §23's *"extends the Product Constitution by making explicit… assurance classification"* is wrong, PC §1.5 and P10 having held the parent all along; and §25's `Decision` is stale on its face the moment this pass amends the document. Roi's standing rule governs those directly — *a governing document may not carry a false claim* — independently of §5.5.
+
+**§5.5's own force is defective and cluster 1 must rule it first.** Its Invariant reads *"…**SHOULD** contain current governing meaning"* — a SHOULD inside an Invariant wrapper, logged by [#21](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/21) — and the four-way separation beneath it carries no modal at all. **So Test B's §5.5 limb is soft until that is settled, and only the falsity limb is firm.** Stated here rather than discovered in the cluster that applies it.
+
+### What does not travel from PC
+
+- **One-directional warrant.** Above; PC-specific by position.
+- **The *naming the judge* third limb** — *"in PC, naming an actor is itself a placement question"* ([#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20)). **Naming actors is exactly this document's job.** A session applying this limb here would delete the layer the limb exists to protect.
+- **DR-0009's altitude test**, replaced by Test A above.
+- ***"PC ends shorter"*** — that was Roi's direction for PC in [#15](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/15), not a property of the pass. **This document sheds too, but illustration and self-audit where PC shed means.**
+
+### What does travel, and must not be re-derived
+
+- **`binds`'s third value, `n/a — governs documents`.** The population here is much larger than PC's. The test turns on the clause's **subject**, never on how much it binds.
+- **The unit is the document, not the clause** — but note the asymmetry: PC could not borrow upward because nothing sits above it, whereas this document **may** borrow from PC, which is what subordination means. A row that borrows names the route.
+- **The deletion test, the fused-clause rule, the four seams, `form is not fixed`, and the defensibility gate** — all above, all unchanged.
+- **Integrity check, five layers, gating every cluster**, with [#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20)'s widening: **a rewrite and an addition propagate as surely as a deletion.** Layer 3 runs **upward** here — a System Constitution clause may be PC's child, and PC is now finished, so the parent is stable and checkable.
+
+### Reverse verification — this pass owes it, and no other session can do it
+
+**PC shed material downward on the claim *"the layer below carries this,"* and no instrument tested a single one.** The `§15 + §18 + §20` addendum named why: every cold reader is isolated from this document by design, so it is the one class of claim the read structurally cannot reach. **#23 is the first session with the document open.** The specific handoffs are enumerated in [#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s body and assigned to the cluster holding each section. The *general* cross-document consistency read remains [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24)'s.
+
+### No third citation instrument
+
+**Two have failed** — the `§7 + §11 + §19 + §21` ledger and the `§22–§31` paste-the-clause-first — and `working-with-roi.md`'s retire-after-two rule engages on attempt three. The diagnosis also rules out the obvious repair: *"the instrument verifies the clauses a claim names; every miss was a clause the claim should have named and did not."* **A better ledger cannot catch an unnamed clause.** What stands is the cold read, which has caught the failure nine clusters running, with the register's own fix applied: **the carrier reader holds the whole document, never an excerpt.** Where `CLAUDE.md` injection has a known direction, replace the judgment question with a mechanical comparison the injected belief does not answer.
+
+---
+
 ## System Constitution — §2
 
-**This section opens with three rows and no pattern.** The System Constitution's warrant pattern is [#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s to set, with the document read in full — the header's *"the System Constitution's pattern will be wider, and this file does not set it"* still governs. In particular, **PC's one-directional rule does not travel.** It is PC-specific by position: §4.7 Invariant 1 forbids underclaiming as well, so a treatment here may correct a reader *upward*, toward a firmer warrant than the language suggests. §11.4 is the worked case and it is an instance of the System Constitution's rule, not of PC's.
+**Three rows, written before the pattern existed.** [#25](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/25) disposed the Document conventions block while the System Constitution's pattern was still [#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s to set; the pattern is now set above. **Re-read against it, all three stand** — each row's finding is that a bullet named a bearer narrower than its own population, which is a falsity finding rather than a warrant one, and no limb of the pattern reaches it. Recorded rather than re-run, so a later session does not take the ordering for an omission.
 
 | Clause | Assurance treatment | Binds? | Reason | Flag | Placement |
 |---|---|---|---|---|---|
