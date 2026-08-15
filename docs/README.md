@@ -64,6 +64,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0009 — The Product Constitution names no components](decisions/0009-pc-names-no-components.md)** — why §16's eleven component contracts were deleted, the outcome-not-means rule that decided it and now governs the remaining clusters, and the two Invariants the shed forced.
 - **[DR-0010 — Arrival classification is mandatory](decisions/0010-classification-is-mandatory.md)** — why §13.3 was raised from `MAY` to `MUST` after four refused raises, why the raise forced the classification through §15's authority levels, and the fourth label that was recommended and withdrawn.
 - **[DR-0011 — The bucket opens](decisions/0011-the-bucket-opens.md)** — why the System Constitution's traceability enumeration belongs one layer down, why the verdict stops at `candidate to relocate` rather than removing anything, and what makes the document set need a layer it does not have.
+- **[DR-0012 — Context assembly is deterministic](decisions/0012-context-assembly-is-deterministic.md)** — why the word carrying the architecture carried no force, why §6.9's and §11.4's Invariants do not entail it, and what separates this raise from the two that took no record.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 

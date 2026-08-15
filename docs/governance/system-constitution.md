@@ -439,6 +439,8 @@ It may specify:
 
 **Invariant.** Selective blindness is an architectural property enforced by context assembly. It MUST NOT depend on an LLM being instructed to ignore information it has already received.
 
+Whether blindness was enforced by assembly rather than by instruction is read from the assembled context or its manifest, which §11.4 requires be retained and testable; AT-25 converts it into a test. The opening sentence states what a `RoleInputContract` defines rather than placing a duty, so its two lowercase modals describe the artifact rather than binding anyone. Where this goes soft is content rather than mechanism: the seven items are what a contract *may* specify, no Role Input Contract exists yet, and no clause states what any role's permitted set is — §12.1–§12.5's input lists are the only per-role statement and they carry no force. This section reaches **LLM roles**, which is the scope §4.3's treatment reads from its opening sentence.
+
 ---
 
 # 7\. Authority and inheritance model
@@ -920,9 +922,13 @@ The base model may be shared.
 
 The context, prompt, responsibility, and authority must not be shared where priming would compromise independence.
 
+That the same base model performs several responsibilities is inspectable in the implementation. Whether a context is *fresh and decoupled* is read from how it was assembled, which §11.4 requires be retained. **Which responsibilities require independent judgment is the judgment both statements turn on**, and this clause does not settle it — §11.2 states the property that does. The two sentences above carry neither a statement type nor a normative term: the first restates the `Decision`, and the second names the reason the `Invariant` exists — priming — which the `Invariant` itself does not.
+
 ## 11.2 Independent-context principle
 
 > Any component whose purpose is to inspect, evaluate, extract evidence from, validate, or synthesize the work of another component MUST run in a fresh context with a dedicated role prompt and controlled inputs.
+
+A standalone `MUST` in no wrapper, and the operative form of §11.1's Invariant: it names the property — a purpose of inspecting, evaluating, extracting from, validating or synthesizing another component's work — that decides which responsibilities §11.1 reaches. Compliance is read from the assembled context and its prompt. AT-02 converts the Evaluator's case into a test and AT-03 the Session Analyzer's; no clause converts the Package Quality Gate's, though §15.4 states it in the indicative.
 
 ## 11.3 Selective blindness
 
@@ -938,11 +944,13 @@ Examples:
 - The Session Analyzer inspects the package, transcript, and deterministic event log without being anchored by the Evaluator’s conclusion.  
 - The Pilot Model may synthesize independent reports only after those reports have been produced separately.
 
+Whether a role received only what its role required is read from the assembled context, and the five examples are what make that reading possible: they fix what *required for their role* means per role, which no definition in either document draws. **The force here is lower than the mechanism that enforces it** — §6.9 bars non-architectural blindness at `MUST NOT` and §11.4 requires the result be testable at `MUST`, while the rule saying what blindness *is* sits at `SHOULD`. So a role receiving more than it needs breaches nothing, and what is mandatory is that whatever restriction exists be architectural and inspectable. *Initially* is undefined and carries the whole scope of when the restriction lifts.
+
 ## 11.4 Architectural context assembly
 
-A deterministic `ContextAssembler` enforces each Role Input Contract.
+**Invariant.** Context assembly MUST be deterministic.
 
-It is responsible for:
+A `ContextAssembler` enforces each Role Input Contract. It is responsible for:
 
 - constructing a fresh context;  
 - loading only permitted artifacts and fields;  
@@ -952,6 +960,10 @@ It is responsible for:
 - retaining the final assembled context or a reproducible manifest for audit.
 
 **Invariant.** Selective blindness MUST be testable by inspecting the assembled context or its manifest. It is not a behavioral promise made by the receiving LLM.
+
+Determinism was carried in this document only in the indicative until it was registered above — §19.4 lists it among what code does and AT-25 states it in an unregistered modal, so a reader met the mechanism the design depends on most as description. It is not covered by the Invariants around it: §6.9 bars blindness that depends on instruction, and the Invariant here requires the result be testable, so an assembler that emitted a manifest and instructed nobody would satisfy both without being deterministic. Compliance is read from the implementation rather than from any flight record, and no clause places that reading with an actor.
+
+**Three rules now govern context assembly and they are not co-extensive.** §5.5's third Invariant requires an assembly be purpose-specific; this section requires it be deterministic; the Invariant above requires what it produced be testable. An assembler can satisfy any two and fail the third — one loading every artifact a Role Input Contract permits, on every run, deterministically, with a retained manifest, satisfies two and violates §5.5.
 
 ## 11.5 Prior Pilot Model Snapshots
 
@@ -965,6 +977,8 @@ The Pilot Model MAY receive prior Pilot Model Snapshots, but they MUST be labele
 
 Prior snapshots MUST NOT be presented as established facts.
 
+Whether a snapshot carries the five labels is inspectable on the snapshot. **The `MUST` binds what the Pilot Model may be given, not what any role produces**, and that distinction is load-bearing outside this document: Product Constitution §10.6's *"The pilot model SHOULD express confidence and supporting evidence"* was deleted on the ground that this clause states it at `MUST`. It states it of snapshots **received** — §12.4's output list carries neither field, and the production side is stated only at §12.5, which carries no force. `contradictory evidence` is the one member with an outside parent at `MUST`: Product Constitution §18.3 requires it be preserved. Whether the five are recoverable from a record at all is §16.5's `Hypothesis` and `OQ-15`.
+
 ## 11.6 Independence does not mean different vendors
 
 **Invariant.** This principle does not require:
@@ -977,6 +991,8 @@ Prior snapshots MUST NOT be presented as established facts.
 - permanent autonomous agents.
 
 It requires clean information boundaries, fresh contexts, and explicit authority.
+
+The denial is what binds, and it is inspectable in the implementation. **Each of the three requirements below it is carried at `MUST` elsewhere, so its unregistered force costs nothing**: fresh contexts by §11.1's Invariant and §11.2, clean information boundaries by §6.9's Invariant and §11.4's assembly, explicit authority by §4.3's *clear authority limits*. The narrowing is deliberate and is stated rather than left to be found: the denial reaches ***permanent*** autonomous agents, so a non-permanent one is outside it.
 
 ---
 
@@ -995,7 +1011,7 @@ Create a coherent Flight Package from:
 - Collins graph retrieval;  
 - bounded adaptation constraints.
 
-### MUST
+The Package Designer MUST:
 
 - ground Collins claims;  
 - distinguish graph-grounded material from generated simulation;  
@@ -1007,7 +1023,7 @@ Create a coherent Flight Package from:
 - obey variation constraints;  
 - satisfy Interaction Requirements.
 
-### MUST NOT
+The Package Designer MUST NOT:
 
 - create hidden-answer concept quizzes;  
 - rely on one magic undisclosed fact;  
@@ -1016,6 +1032,10 @@ Create a coherent Flight Package from:
 - receive or optimize for a predicted pilot failure;  
 - overfit to recent familiar scenarios;  
 - silently weaken Capability Definition standards.
+
+Both lists carried their force in section headings until it was moved into the stems; what they require is unchanged. **This subsection names the role where §12.2–§12.4 write *It***, because its `Purpose` block is imperative and supplies no antecedent, and force has to be recoverable from the statement.
+
+Each duty is read from the finished package rather than from the act that produced it. §15.4's semantic review examines most of them by name — capability alignment, attractive-failure coverage, Collins grounding, the source-and-simulation distinction, structural variation, inherited evaluation fidelity — while §15.3's deterministic checks reach presence only, so what is mechanically settled is that a thing is there and not that it is right. *Infer pilot psychology* is Product Constitution P23 at role scope, and it is broader than its parent rather than narrower. *Receive or optimize for a predicted pilot failure* is the one item that is not this role's to keep: §8.1 bars the Brief from carrying the prediction and §6.9 and §11.4 are what stop it arriving, so a reader taking it as a promise the Package Designer makes is underrating it. The input list beneath `Purpose` carries no force and is this document's only statement of what a Package Designer receives.
 
 ## 12.2 Runtime LLM
 
@@ -1034,25 +1054,31 @@ It receives:
 - permitted Pilot Adaptation Overlay fields;  
 - current transcript.
 
-It does not perform final evaluation or longitudinal analysis.
+It MUST NOT perform final evaluation or longitudinal analysis.
 
-### MUST
+It MUST:
 
 - preserve material Scenario World reality;  
-- keep source fact, simulation fact, inference, and pilot hypothesis distinct;  
+- keep source fact, simulation fact, Collins claim, inference, and pilot hypothesis distinct;  
 - use Sparring and Coaching according to the runtime contract;  
 - ground substantive Collins claims;  
 - return to pilot performance after substantive coaching;  
 - state uncertainty when evidence is insufficient;  
 - preserve clear session boundaries.
 
-### MUST NOT
+It MUST NOT:
 
 - retro-fit facts to the pilot's questions;  
 - assert unsupported Collins content;  
 - quietly lower the target standard;  
 - label its own behavior as final evidence of capability;  
 - transform productive stopping into a favorable arrival classification.
+
+**The preamble was indicative and is now a `MUST NOT`.** That the conducting side does not judge what the flight demonstrated is Product Constitution **P22** at `MUST NOT`, and stating it here without force left the lower document carrying its parent weaker — `SC-D-03`'s force half, first of its two sites in this section. Nothing new is required; §14.1 gives the classification to the independent Evaluator and this stops §12.2 reading as a description of practice.
+
+**The distinctness `MUST` gained a fifth kind.** It named four where Product Constitution P13 preserves five, and the missing one was *Collins claims* — the difference between a Collins claim and a simulator inference, which is the distinction the Runtime is most able to blur mid-conversation. §12.1 carried it for the Package Designer as *distinguish graph-grounded material from generated simulation* and §12.2 did not carry it at all.
+
+The prohibitions are read from the transcript against the package: *retro-fit facts* against the fixed Scenario World (§4.5, §8.2), *assert unsupported Collins content* against the Evidence Bundle the Runtime received (§6.8), *transform productive stopping into a favorable arrival classification* against §14.1's Invariant. **The `MUST` to preserve material Scenario World reality is a carrier a closed shed rests on** — §8.4's two lowercase sentences went onto it because §4.5's prohibition is conditioned on the pilot's behaviour and this one is not. It must not be shed or narrowed without a replacement.
 
 ## 12.3 Evaluator LLM
 
@@ -1071,18 +1097,29 @@ It receives:
 - inherited Evaluation Contract;  
 - relevant Collins Evidence Bundle.
 
-It produces:
+It MUST produce:
 
 - demonstrated evidence;  
-- important developmental gap;  
 - final outcome classification;  
 - assistance-aware arrival classification;  
 - direct versus contestable judgments;  
-- confidence and uncertainty;  
-- concise debrief;  
 - exact supporting attempts, scaffolds, or transcript evidence.
 
+It SHOULD produce:
+
+- important developmental gap;  
+- confidence and uncertainty;  
+- concise debrief.
+
+The rationale for a contestable judgment MUST be inspectable.
+
 It MUST NOT inherit Runtime context or private Runtime hypotheses.
+
+**The output list stated no force and is now split on where each item's parent binds.** The five at `MUST` each have one in the Product Constitution: *demonstrated evidence* and *direct versus contestable judgments* are P10's two halves, *final outcome classification* and *assistance-aware arrival classification* are §13.3's mandatory classification with §10.6's recording prohibition beside it, and *exact supporting attempts* is §18.2's provenance rule. The three at `SHOULD` have no parent at that strength — §12.8 asks for the developmental edge and the debrief at `SHOULD`, and P15 binds how a claim is phrased rather than requiring a confidence field — so they are registered where their parents sit rather than raised to match their neighbours.
+
+**The rationale sentence is new, and it closes a rule that had no carrier here at any force.** Product Constitution §15.3 attaches a `MUST` that the rationale for a contestable judgment be inspectable and contestable, and §13.3 routes arrival classification through it. This document carried the level-1 against level-2 *split* — that is what *direct versus contestable judgments* is — and never the duty to expose the reasoning behind a level-2 call. Whether a rationale was exposed at all is structural and inspectable on the evaluation. **Whether it can in fact be contested is not settled anywhere in the set**: the correction path Product Constitution §19.3 states is a `SHOULD`, and `PC-OQ-05` leaves the disagreement protocol open, so this clause states `inspectable` and stops there rather than asserting the half the documents do not make checkable.
+
+The prohibition is structural: whether Runtime context reached this role is read from the assembled context (§11.4), not from what the Evaluator wrote. AT-02 converts it into a test.
 
 ## 12.4 Session Analyzer LLM
 
@@ -1100,20 +1137,29 @@ It receives:
 - deterministic event log;  
 - Collins Evidence Bundle when conceptual evidence must be classified.
 
-It produces separately labeled:
+It MUST produce, separately labeled:
 
-1. direct observations;  
-2. an Assistance Profile grounded in the event log and exact scaffold content;  
-3. contestable interpretations;  
-4. candidate longitudinal implications;  
-5. recommended future transfer tests.
+- an Assistance Profile grounded in the event log and exact scaffold content.
+
+It SHOULD produce, separately labeled:
+
+- direct observations;  
+- contestable interpretations;  
+- candidate longitudinal implications;  
+- recommended future transfer tests.
 
 It MUST NOT:
 
 - treat one session as a durable pilot trait;  
 - inherit evaluator conclusions before performing its own extraction;  
-- infer personality, motives, pathology, or hidden emotional causes;  
+- infer personality, motives, pathology, or emotional causes;  
 - assert unsupported Collins claims.
+
+***Hidden* left the psychology prohibition.** Product Constitution P23 bars attributing psychological traits, motives or **emotional causes** to the pilot, with the line fixed at §4.12's — a demonstrated performance pattern is permitted, its psychological cause is not — and no hiddenness condition. The qualifier let a non-hidden emotional cause pass here while breaching P23. *Pathology* is this document's own addition and stays.
+
+**One duty carries a Product Constitution parent at `MUST` and the other four do not**, which is why the output list splits one against four rather than evenly. The Assistance Profile is required by P16 — which names *longitudinal learning* by name — with §14.3's traceability `MUST` and §18.4's *which scaffold unlocked progress* behind it. *Direct observations* and *contestable interpretations* look like P10's split and are not governed by it: P10 binds *every evaluation*, and §16.1 gives this role structured evidence extraction against the Evaluator's immediate judgment, so the resemblance is topical. **This is the role with the least externally required output in the document**, while its work feeds the Evidence Portfolio and the Pilot Model — recorded rather than repaired, since raising the other four would invent obligations neither document states.
+
+The prohibitions are read from what the role produced: *treat one session as a durable pilot trait* against Product Constitution P17 at `MUST`, with §16.4's Invariant stating the same rule in this document; *inherit evaluator conclusions* against the assembled context, with AT-03 as the test.
 
 ## 12.5 Pilot Model LLM
 
@@ -1145,6 +1191,10 @@ It produces:
 Initially, its output is advisory and inspectable.
 
 It does not autonomously rewrite system prompts or Role Contracts.
+
+**This subsection is the one role contract here that states no rule, and that is its verdict rather than an omission.** It carries no statement type and no normative term, so under §2 it is orientation, and both its closing sentences have carriers at greater force: §6.5 bars Role Contracts from being rewritten automatically by the Pilot Model at `MUST NOT`, and §17.5's `Decision` holds the initial output advisory. Registering them here would raise what §17 deliberately keeps provisional. **Two things follow and are stated rather than left to be found.** ***System prompts* has no carrier, and the gap is real rather than terminological.** §6.5 bars the Pilot Model from rewriting **Role Contracts**, and §17.3, §17.4, §17.6 and AT-11 all name Role Contracts too — while §5.4 lists *prompts* as a kind beside *Role Contracts* and pairs each Contract with a separate *prompt version*, and §19.1 files *role prompt templates* separately from the six Contracts. So a prompt that is not the Contract itself is barred to the Pilot Model by nothing, and this sentence is the document's only statement otherwise. And the output list is §17.5's list without the wrapper: the two enumerate one object, four items appear only here and five only there, and neither points at the other.
+
+The Pilot Model's prohibitions are stated outside this section — §6.5 and §17.4's closed overlay — so it is the only one of the five roles §12 constrains from elsewhere.
 
 ---
 
