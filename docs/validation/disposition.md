@@ -1373,6 +1373,18 @@ Two smaller ones: *"like §3's **first** Invariant"* implies a series §3 does n
 
 **§3's forward pointer now resolves to a binding clause.** *"What separation does not require is stated at §11.6"*, added earlier this session, pointed at orientation when it was written.
 
+### §4.2 read, no row owed — recorded because its absence was a finding
+
+**§4.2 was the one section of §3–§5 with no row and no record of having been read**, which the census surfaced. It carries **no wrapper and no registered term** — *"Simplicity applies to: system topology; component responsibilities; configuration structure; implementation assumptions; operational mechanics"* and *"It does not require: simplistic scenarios; shallow strategic reasoning; fixed short sessions; removal of useful ambiguity; avoidance of difficult work; elimination of productive friction."*
+
+**Under §2's binding test it is orientation**, and it is the clearest instance of what that test is for: it scopes §4.1's `SHOULD` in both directions and states no rule of its own. **No row is owed and none is written.** Recorded rather than left silent, because *"the section has no row"* and *"the section was never read"* are indistinguishable in a table, and this pass has already been caught by that difference once.
+
+### What the cold read has not seen
+
+**Stated plainly rather than left for a later session to discover.** Everything adjudicated above was applied **after** the three readers returned, and **none of it has been read by any instrument**: the eight rewritten warrant paragraphs, §2's new binding sentence, §11.6's restored Invariant, §4.7's deleted count, §3's moved list and its new pointer, and DR-0011's correction block. That is roughly the same surface the cold read was built to check, replaced.
+
+**This is the pass's normal practice and it is a real gap either way.** Every PC cluster applied its cold-read fixes without a second read, and this cluster follows them. The gap is named here so that a later session finds it recorded rather than inferring that the corrected text was checked.
+
 ### The audit — Reader C, and it is not a cold read
 
 **Roi's ruling, closing the gap the previous session refused to let pass silently.** Permitted inputs were this file's *how this pass runs* header, [DR-0011](../decisions/0011-the-bucket-opens.md), and the document. **It is contaminated by construction** — the header names §4.1's coda and §4.6's row as this cluster's own cases — and it did not gate. **Findings recorded, not adjudicated.**
