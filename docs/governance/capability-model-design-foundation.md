@@ -266,7 +266,7 @@ Dispositional language such as courage, humility, curiosity, or wisdom is not au
 
 A dispositional construct would need to earn inclusion through trainability, observable performance expression, evidence distinguishability, and operational separation.
 
-That the Evaluator may not assert a stable pilot trait from one flight is System Constitution §7.3's, where it sits in the list of things the Evaluator MUST NOT assert **as objective truth**. That qualifier is the rule's actual shape and is not restated here.
+That the Evaluator may not conclude a stable pilot trait from one flight is System Constitution §7.3's, at `MUST` and with no calibration exception — a hedged version is barred too. It is not restated here.
 
 ## 6.6 Evidence or maturity condition
 
@@ -496,7 +496,7 @@ Nothing enforces this but the sequence itself: a catalogue authored before the p
 
 Compliance is auditable from the record §13.2 requires — whether elicitation happened, and in what order relative to naming. What it cannot establish is whether the elicitation was genuinely ontology-blind, which §13.2 states is procedural and unenforceable.
 
-**Who does this work.** The **design team** is the collective accountable for capability design, for reviewing a Capability Definition against the rules in this document, and for the blindness §13.2 describes. The **scenario author** is a function within it — whoever authored a given decision-point set, recorded per set because §13.2's audit trail depends on it. This document uses no other term for the work. System Constitution §6.2's *"Roi and the design partner"* names the individuals filling the team, and gives Moshiko a distinct seat as domain-authoring partner for capability content.
+**Who does this work.** The **design team** is the collective accountable for capability design, for reviewing a Capability Definition against the rules in this document, and for the blindness §13.2 describes. The **scenario author** is a function within it — whoever authored a given decision-point set, recorded per set because §13.2's audit trail depends on it. This document uses no other term for the work.
 
 ## 13.1 Stage A — ontology-blind distinction elicitation
 

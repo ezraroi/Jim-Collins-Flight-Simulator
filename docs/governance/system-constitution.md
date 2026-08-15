@@ -277,22 +277,9 @@ Read alone this sounds like a drafting preference, and it is not one: it is a st
 
 ---
 
-# 6\. Stable domain foundations
+# 6\. Stable authored foundations
 
-The following are manually governed, versioned domain definitions.
-
-## 6.1 Product Constitution
-
-Defines:
-
-- product purpose;  
-- learning invariants;  
-- epistemic boundaries;  
-- authority limits;  
-- bypass prevention;  
-- product identity.
-
-The Product Constitution has the highest product authority.
+The following are manually governed and stable across flights.
 
 ## 6.2 Capability Model
 
@@ -314,21 +301,21 @@ Each `CapabilityDefinition` will eventually include:
 - known blind spots and revision conditions;  
 - what one flight cannot establish.
 
+The list states no rule: it carries no statement type and no normative term, and *will eventually include* describes an artifact whose correct content OQ-03 leaves open, so a modal here would answer that question rather than record it. Two assurance requirements reach a Capability Definition and only one of them is named in the list. *Assurance classification for important evidence rules* is §4.7's Decision, at `SHOULD`, over authored artifacts. §4.7's first Invariant separately binds every capability-evidence rule such a definition states, at `MUST`, to state in the clause itself how its compliance can be known — whatever its importance.
+
 **Decision.** Every Flight Package MUST target at least one defined primary capability.
+
+Whether a package targets a capability is inspectable on the package itself — §8.2 requires a Flight Package to reference a Capability Definition — and §15.3 places the check with deterministic code, which validates both that references resolve and that the Capability Definition is valid — though §15.3 states nothing about what *valid* covers. What neither settles is what counts as *defined*: no Capability Definition exists yet, and OQ-03 leaves the correct capability set open, so the gate can confirm that a reference resolves and not that the target is the right one.
 
 ### Capability Model authorship
 
-**Invariant.** The initial Capability Model MUST NOT be authored from Roi's introspection or one LLM's theoretical synthesis alone. It is a provisional measurement theory induced and stress-tested from multiple forms of evidence.
+**Invariant.** The initial Capability Model MUST NOT be authored from one person's introspection or one LLM's theoretical synthesis alone. It is a provisional measurement theory induced and stress-tested from multiple forms of evidence.
 
-The authoring responsibilities are:
-
-- **Roi and the design partner** design the Capability Model structure, boundaries, evidence logic, assurance treatment, inheritance, and governance.  
-- **Moshiko**, drawing on more than 35 years as a psychologist and more than 20 years applying Jim Collins within Medison, acts as a domain-authoring partner for the actual capability content, behavioral distinctions, realistic manifestations, and advisory validity.  
-- **The Jim Collins graph and graph-connected agent** supply Collins concepts, diagnostic tools, cases, contrasts, boundaries, and provenance.  
-- **Field Evidence Records and reconstructed advisory episodes** supply observed advisory behavior, contextual relevance, and counterexamples.  
-- **Generated flight probes and independent critics** test whether a proposed capability is observable, discriminable, and vulnerable to attractive false positives.
+This binds an authoring act rather than a property of the running system, and its bearer is whoever authors the Capability Model rather than any implementation — §2 states that case generally. What makes it checkable at all is the `SHOULD` list below: a definition that states the evidence sources it was induced from can be read against this rule, and one that states none leaves nothing to read. AT-28 converts the same requirement into a test. No clause places the judgment with an actor.
 
 No contributor is the sole authority. Disagreement, uncertainty, and source boundaries MUST remain visible.
+
+The first sentence allocates rather than obligates: it says whose judgment is not decisive, and on its own nothing can violate it. The MUST is the duty, and it is read from the artifact — whether a definition shows its disagreements and its source boundaries, or presents a settled account. Where it goes soft is *visible to whom*: no clause names a reader, and the list below is the only place this document says what such visibility looks like.
 
 Each initial Capability Definition SHOULD state:
 
@@ -338,9 +325,7 @@ Each initial Capability Definition SHOULD state:
 - conditions that would cause revision;  
 - its provisional version status.
 
-**Decision.** The Capability Model will be designed deeply in a separate conversation. It SHOULD begin with the model architecture and one provisional capability developed end-to-end before expanding into a complete catalogue.
-
-**Required Capability Model question.** The Capability Model must define what pattern of repeated evidence—across contexts, variation, and support conditions—can justify increasingly confident capability hypotheses. It SHOULD avoid false precision such as one universal repetition count unless evidence later supports one.
+Compliance is read from the definition itself — each of the five is present or it is not. What the `SHOULD` leaves open is that a definition stating none of them still satisfies the Invariant above, which binds how the model was authored rather than what the artifact records about it. AT-28 asks for two of the same things — evidence sources, and revision conditions — at an unregistered modal, so how firmly even those two are required is not settled in this document.
 
 ## 6.3 Practice Family
 
@@ -365,9 +350,13 @@ Example:
 
 **Decision.** A Flight Package MAY instantiate a predefined Practice Family.
 
-**Invariant.** A Flight Package does not need a Practice Family parent during the exploratory product stage, but it MUST target a defined capability.
+**Invariant.** A Flight Package does not need a Practice Family parent during the exploratory product stage. §6.2's targeting requirement applies regardless.
 
-**Decision.** Repeatedly useful flight mechanisms may be proposed and manually promoted into versioned Practice Families.
+Whether a package has a Practice Family parent is inspectable on the package — §8.2 lists the reference as *when applicable*. What the clause withholds is the inference that an unparented package is unaimed; the targeting requirement it points at is §6.2's, at `MUST`. *Exploratory product stage* is used here and nowhere else in this document, and no clause states when it ends.
+
+**Decision.** Repeatedly useful flight mechanisms MAY be proposed and manually promoted into versioned Practice Families.
+
+The permission is inspectable in whatever promotes a mechanism. It grants latitude and forbids nothing: this clause does not require promotion to be manual, and nothing else in this document does either.
 
 ## 6.4 Flight Format
 
@@ -392,6 +381,8 @@ Stable prompts and behavioral contracts for:
 Role Contracts contain product laws and authority boundaries.
 
 They MUST NOT be rewritten automatically by the Pilot Model or overridden by free-text personalization.
+
+Whether a Role Contract changed is read from version control, which §5.4 requires; *who* changed it is not something any clause requires to be recorded, so the first half rests on the change being visible rather than on its author being identifiable. The second half is the firmer of the two — §17.4 requires the Pilot Adaptation Overlay to use a closed, schema-validated field set and bars it from carrying an instruction to modify a Role Contract, so free text cannot reach one by construction rather than by promise. AT-11 converts the first half into a test and AT-22 the second. §4.7's first Invariant names Role Contracts: every requirement one states must carry its own warrant, which binds whoever authors the Contract rather than this clause.
 
 ## 6.6 Variation Policy
 
@@ -425,6 +416,8 @@ Defines what constitutes a substantive Collins claim and how every generative ro
 **Invariant.** Any substantive Collins claim produced by the Package Designer, Runtime, Evaluator, Session Analyzer, or Pilot Model MUST resolve to retrieved Collins evidence with provenance.
 
 When sufficient support is unavailable, the component MUST qualify, defer, or withhold the claim rather than assert it confidently.
+
+Whether a claim resolves to retrieved evidence is checkable after the fact against the Collins Evidence Bundle the role received — §8.7 lists provenance among what each entry SHOULD contain, and §5.4 asks for the underlying Collins evidence identifiers at `SHOULD`, so the audit trail both sentences rest on is expected rather than guaranteed. Whether a claim is *substantive*, and whether support is *sufficient*, are the judgments the two rules turn on. This section's opening sentence defers the first to a grounding policy that does not yet exist; no clause states a threshold for the second. AT-17 converts both into a test. No clause places either judgment with an actor.
 
 Accurate paraphrase is permitted. Verbatim quotation is not always required.
 
@@ -478,6 +471,8 @@ Evaluator
 
 **Invariant.** Lower levels may instantiate and add specificity. They MUST NOT weaken, remove, or contradict higher-level standards.
 
+Compliance is read by comparing a lower artifact against the standard it inherited — an Evaluation Contract against the Capability Definition it instantiates — so it is assessable where both exist and unfalsifiable where the higher one does not, which is the current state. *Remove* is the one of the three a comparison settles outright; *weaken* and *contradict* are judgments at the margin. AT-19 converts the Package Designer's case into a test, and §15.4's semantic review examines *inherited evaluation fidelity* — the nearest thing to a placed check, and not the same question.
+
 The Package Designer does not own the meaning of the capability. It instantiates it.
 
 ## 7.2 Attractive-failure inheritance
@@ -510,6 +505,8 @@ Example:
 
 **Invariant.** Lower levels may instantiate or add scene-specific attractive failures. They MUST NOT remove or weaken canonical failures inherited from the Capability Definition or Practice Family.
 
+The same comparison as §7.1's, with the same limit: whether a scene-specific failure was added is inspectable on the package, whether a canonical one was *removed* is read against the definition it was inherited from, and whether one was *weakened* is a judgment. §15.4 examines *attractive-failure coverage* and is the nearest placed check; §15.4 does not gloss that item, and read plainly it asks whether enough are present rather than whether an inherited one survived.
+
 ## 7.3 Evaluator authority
 
 The Evaluator’s authority comes from:
@@ -518,6 +515,8 @@ The Evaluator’s authority comes from:
 - the Practice Family, when present;  
 - the package-specific Evaluation Contract;  
 - observable Flight Run evidence.
+
+These four state where the Evaluator's authority comes from rather than placing a duty, so nothing can violate them on their own — the duties are the two lists below. They are what makes *whether Collins ideas were represented faithfully* an assessment the Evaluator is entitled to make, and *that a recommendation will succeed* one it is not.
 
 The Collins graph grounds conceptual fidelity and provenance. It does not authorize claims of ultimate strategic truth or future success.
 
@@ -536,8 +535,11 @@ The Evaluator MUST NOT assert as objective truth:
 - the organization’s hidden real problem;  
 - the one correct strategic interpretation;  
 - that a recommendation will succeed;  
-- that a simulated client would react in a particular way in reality;  
-- a stable pilot trait from one flight.
+- that a simulated client would react in a particular way in reality.
+
+It MUST NOT conclude a stable pilot trait from one flight, however qualified.
+
+Each item in the list is visible in what the Evaluator produced, and the prohibition is on the strength of the claim rather than on making one: *as objective truth* leaves a calibrated reading legal. Which of the assessments above may be made firmly and which only as calibrated readings is not settled here — Product Constitution §15.2 and §15.3 split them, and §15.3 attaches a `MUST` that the rationale be inspectable and contestable. The only place this document carries that split is §12.3's output list, which states it at no force. The final sentence is not a strength limit: a stable pilot trait may not be concluded from one flight at all, which is Product Constitution P17's rule, and that is why it sits outside the list.
 
 ---
 
@@ -2071,7 +2073,7 @@ These records preserve history without turning governing Constitutions and Contr
 
 **Given** a new Capability Definition is proposed  
 **Then** it must identify its evidence sources, authoring roles, assurance limits, and revision conditions  
-**And** it must not be adopted solely from Roi's introspection or one LLM's synthesis.
+**And** it must not be adopted solely from one person's introspection or one LLM's synthesis.
 
 ## AT-29 Field evidence separation
 
