@@ -143,8 +143,6 @@ Whether disconfirming evidence was sought is read from what the system in fact d
 
 **No class letter is attached to a clause of a Constitution, and no classification is stored for one.** For a Constitution the classes are the registers a warrant is stated in, not labels a clause carries, and this Invariant prescribes no fields. Where an actor judges compliance, or where the answer is unsettled, saying so is part of stating how the rule is known — but a rule no actor judges is not thereby in breach.
 
-`Constitution` names exactly two documents, so this clause does not reach a governing document that is neither a Constitution nor a Role Contract. Product Constitution §6 reaches every governing document, and is where that obligation lives for one.
-
 Which register a rule belongs in is judged by reading. Compliance is then known in that register's own way — a structurally enforced rule by inspecting the assembled context or the schema, an empirically validated principle only across repeated use. No mechanical check covers the classification itself, so coverage rests on review.
 
 ### A. Structurally enforced
@@ -960,12 +958,13 @@ Prior snapshots MUST NOT be presented as established facts.
 
 ## 11.6 Independence does not mean different vendors
 
-This principle does not require:
+**Invariant.** This principle does not require:
 
 - multiple model vendors;  
 - different model families;  
 - separate agent frameworks;  
 - separate services;  
+- separate processes;  
 - permanent autonomous agents.
 
 It requires clean information boundaries, fresh contexts, and explicit authority.
