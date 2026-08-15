@@ -305,7 +305,7 @@ The list states no rule: it carries no statement type and no normative term, and
 
 **Decision.** Every Flight Package MUST target at least one defined primary capability.
 
-Whether a package targets a capability is inspectable on the package itself — §8.2 requires a Flight Package to reference a Capability Definition — and §15.3 places the check with deterministic code, which validates both that references resolve and that the Capability Definition is valid — though §15.3 states nothing about what *valid* covers. What neither settles is what counts as *defined*: no Capability Definition exists yet, and OQ-03 leaves the correct capability set open, so the gate can confirm that a reference resolves and not that the target is the right one.
+Whether a package targets a capability is inspectable on the package itself — §8.2 lists a Capability Definition among what a Flight Package references — and §15.3 places the check with deterministic code, which validates both that references resolve and that the Capability Definition is valid — though §15.3 states nothing about what *valid* covers. What neither settles is what counts as *defined*: no Capability Definition exists yet, and OQ-03 leaves the correct capability set open, so the gate can confirm that a reference resolves and not that the target is the right one.
 
 ### Capability Model authorship
 
@@ -583,9 +583,13 @@ Unsafe inputs include:
 
 The Package Designer receives structural test conditions, not the expected pilot outcome.
 
+Whether a Brief carries a prediction is read from the Brief itself, and the two lists above are what make that reading possible: they fix the line between a structural condition and a dispositional claim, which no definition here draws. This rule can be enforced architecturally rather than trusted — §6.9 lets a `RoleInputContract` name permitted fields and forbidden conclusions, §11.4's deterministic assembler enforces it, and §11.3 names this case among its examples — but nothing here requires a prediction to be a separable field, so the enforcement is available rather than guaranteed, and as written the rule binds what the Practice Selection Policy puts in the Brief. AT-18 converts it into a test. Whether a given phrasing is a prediction is a judgment no clause places with an actor.
+
 ## 8.2 Flight Package
 
 A concrete, versioned exercise definition produced before the flight begins.
+
+The timing this sentence states is load-bearing beyond §8: §4.5's prohibition on retrofitting is read by comparing what the Runtime asserted against what the package already held, which requires the package to exist first with its Scenario World fixed. **No clause states that ordering at a registered force.** It is stated here in the indicative and drawn in §18's flow, and §15.1 entails it — a package must not reach Runtime without quality review — in an unregistered lowercase modal, about review rather than about timing. So the fixity §4.5 depends on is a property of the design as described rather than a rule this document states.
 
 A Flight Package references:
 
@@ -623,15 +627,13 @@ It distinguishes:
 - permissible client behavior;  
 - source status.
 
-**Invariant.** Runtime language may be improvised. Material Scenario World facts may not be retrofitted to the pilot's questions or performance.
-
 The Scenario World may contain bounded ranges or explicitly unknown information. It does not require a fully scripted conversation or exhaustive branch tree.
+
+The seven distinctions above are what §4.5's prohibition is read against: whether a fact was retrofitted is read by comparing what the Runtime asserted against which of these the package already held. Where the package holds a bounded range or an allowable derived consequence, that comparison is a judgment rather than a lookup. §15.3 places one of the seven with an actor, checking that revealable facts exist in the Scenario World; the other six rest on the package being inspectable.
 
 ## 8.4 Perturbation Instance
 
 A concrete pressure, fact, resistance, or constraint introduced during the Flight Run.
-
-Its conversational wording may adapt to the pilot's response. Its material meaning must remain consistent with the Flight Package.
 
 ## 8.5 Interaction Requirements
 
@@ -650,6 +652,8 @@ It may specify:
 **Decision.** Interaction Requirements replace fixed universal time or turn envelopes.
 
 Duration and modality remain empirical product questions.
+
+Whether the design carries a fixed universal envelope is inspectable in the design itself. The Decision denies a mechanism rather than placing a duty, so nothing violates it alone: the duties are §12.1's *satisfy Interaction Requirements* and §15.3's check that they are present, with AT-21 as the test. It specializes Product Constitution §12.5, which bars both continuing to increase turn count and stopping because a limit was reached, at `MUST NOT` — naming the artifact that replaces the envelope is unstatable at that altitude. Duration itself stays open at `OQ-02` and is one of §22's undecided items.
 
 ## 8.6 Evaluation Contract
 
@@ -673,7 +677,6 @@ Each entry SHOULD contain:
 
 - exact node name;  
 - node type;  
-- AnyType ID;  
 - source identifier;  
 - case polarity where relevant;  
 - relationship role, such as demonstrates, matched pair, operationalizes, or adjacent concept;  
@@ -683,6 +686,8 @@ Each entry SHOULD contain:
 - permitted use or known limitation where useful.
 
 Retrieval SHOULD include relevant cases, contrasts, tools, and relationships—not only concept summaries—when those layers are needed for variety, evidence, or conceptual fidelity.
+
+Both expectations are read from the bundle a role received. What they serve is §6.8's grounding Invariant, whose own warrant already records that the audit trail rests on provenance sitting here at `SHOULD` rather than at `MUST`; that is stated there and is not restated. *When those layers are needed* is the judgment the retrieval rule turns on, and no clause states a threshold or places it with an actor — the grounding policy §6.8 defers to does not yet exist.
 
 ## 8.8 Flight Run
 
@@ -743,6 +748,8 @@ The profile retains the exact scaffold text, timing, reason, and the attempt tha
 
 **Invariant.** The system MUST NOT infer counterfactual independence merely because a post-scaffold response is fluent or correct. Independent capability requires later uncued evidence.
 
+The two sentences carry different warrants. The prohibition is read from what the Evaluator or Session Analyzer produced against the record it rests on, and §16.5 places that reading with both roles while barring a fabricated percentage at `MUST NOT`; AT-27 converts it into a test. The second sentence is a **cross-flight** requirement that no single record can show, so nothing in one flight establishes or violates it. And the profile's own premise is unsettled: whether these five kinds are recoverable from a complete run record at all is §16.5's `Hypothesis` and `OQ-15`, which this document marks as requiring empirical validation before longitudinal claims rely on it. Recording assistance by kind is therefore an assessment, not a measurement.
+
 ## 8.16 Field Evidence Record
 
 A structured record of a real advisory episode or later real-world outcome.
@@ -755,12 +762,12 @@ It may contain:
 - what the pilot said or did;  
 - what happened afterward;  
 - the pilot's interpretation;  
-- Moshiko's or another participant's perspective when available;  
+- another participant's perspective when available;  
 - missing perspectives and uncertainty;  
 - candidate capability relevance;  
 - provenance to original notes or conversation.
 
-**Invariant.** Field evidence is uncontrolled and cannot automatically establish arrival, causality, or strategic correctness. It may inform Capability Model induction, package relevance, longitudinal triangulation, and future Flight 3 design.
+§16.8 governs what such a record may and may not be treated as, and what it may inform.
 
 ---
 
@@ -1527,7 +1534,7 @@ They may support:
 - comparison between simulated and field behavior;  
 - future Flight 3 discovery.
 
-They MUST remain distinguishable from controlled Flight Runs and MUST NOT be treated as automatic evidence of causal success, arrival, or general capability.
+They MUST remain distinguishable from controlled Flight Runs and MUST NOT be treated as automatic evidence of causal success, arrival, strategic correctness, or general capability.
 
 **Decision.** Flight 3 remains deferred as a core deliberate-practice format. Field evidence ingestion begins earlier and does not require activating Flight 3\.
 
@@ -1881,6 +1888,7 @@ Immutable or versioned runtime artifacts:
 
 - Practice Brief;  
 - Flight Package;  
+- Collins Evidence Bundle;  
 - Quality Gate Report;  
 - Flight Run;  
 - Evaluation Report;  
@@ -2159,7 +2167,7 @@ Which technical tools best support the defined responsibilities without adding u
 
 ## OQ-15 Assistance-profile recoverability
 
-Can independent Evaluator and Session Analyzer contexts reliably distinguish procedural, discriminative, conceptual, and solution-bearing support from the complete event record?
+Can independent Evaluator and Session Analyzer contexts reliably distinguish procedural, attention-directing, discriminative, conceptual, and solution-bearing support from the complete event record?
 
 ## OQ-16 Runtime Contract reliability
 
