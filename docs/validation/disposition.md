@@ -1077,7 +1077,23 @@ A clause restating a rule PC states earns its place only if it **specializes**, 
 
 ### No third citation instrument
 
-**Two have failed** — the `§7 + §11 + §19 + §21` ledger and the `§22–§31` paste-the-clause-first — and `working-with-roi.md`'s retire-after-two rule engages on attempt three. The diagnosis also rules out the obvious repair: *"the instrument verifies the clauses a claim names; every miss was a clause the claim should have named and did not."* **A better ledger cannot catch an unnamed clause.** What stands is the cold read, which has caught the failure nine clusters running, with the register's own fix applied: **the carrier reader holds the whole document, never an excerpt.** Where `CLAUDE.md` injection has a known direction, replace the judgment question with a mechanical comparison the injected belief does not answer.
+**Two have failed** — the `§7 + §11 + §19 + §21` ledger and the `§22–§31` paste-the-clause-first — and `working-with-roi.md`'s retire-after-two rule engages on attempt three. The diagnosis also rules out the obvious repair: *"the instrument verifies the clauses a claim names; every miss was a clause the claim should have named and did not."* **A better ledger cannot catch an unnamed clause.** Where `CLAUDE.md` injection has a known direction, replace the judgment question with a mechanical comparison the injected belief does not answer.
+
+### The cold read is deferred to one whole-document read — ruled by Roi from cluster 2 on
+
+**This supersedes per-cluster cold reads for clusters 2–9. Clusters 3–9 do not run one.** The passage above said *"what stands is the cold read"*, which had caught the failure in ten consecutive clusters across this pass and CMDF; that sentence is withdrawn as a description of how this pass now runs, not as a judgment about the instrument.
+
+**The read happens once, over the finished document, and it is [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24)'s** — which already lists *a final cold read with a pre-registered pass condition* among the three checks that gate closing. It is no longer a last look. It now carries the whole pass's deletion surface, so its pre-registered condition must be drawn against nine clusters rather than one.
+
+**One thing the deferred read can do that no per-cluster read could, and it is a real gain rather than a consolation.** A cluster reader sees only its own shed. **A whole-document reader sees a rule shed in one cluster onto a carrier a later cluster then sheds** — the compounding failure that per-cluster isolation structurally cannot reach, and the shape cluster 1 met at §11.6 in miniature.
+
+**One cost, stated once.** Defects now compound: every cluster from 3 on writes rows against output no reader has met, so what a per-cluster read would have caught early is caught late, over a larger surface, with more rework behind it.
+
+**What each cluster owes the deferred read, in place of running one.**
+
+1. **Run the citation re-read on its own landed prose before closing.** Cluster 2 invented this and it found **five wrong claims** in thirteen paragraphs. It is not a third citation instrument — it tests claims the prose makes and cannot reach a clause the prose never names — and it is not a substitute for a reader. It is the cheapest thing that catches the class this pass keeps failing on.
+2. **Record what it deleted, in the row, in enough detail to reconstruct the claim.** The deletion reader at the end works from `git diff` across the pass, so nothing needs copying — but a row saying *"no rule was lost"* without naming the carrier it checked leaves that reader nothing to test the claim against.
+3. **Name the claims it could not test.** Cluster 2's record is the worked example: two claims shipped untested and both are named, so the final reader has a list rather than a document.
 
 ---
 
@@ -1492,9 +1508,9 @@ Cluster 1's §4.2 precedent. All three carry no wrapper and no registered term, 
 
 **One document-wide negative was verified rather than asserted.** §6.3's treatment says *"nothing else in this document does either"* about requiring promotion to be manual — searched, and `promot` occurs in this document only at §6.3 and in that treatment. Cluster 1 recorded a first draft asserting exactly this shape without the search.
 
-### The cold read — waived by Roi, and what that leaves untested
+### No cold read — the first cluster under the deferred-read rule, and what it leaves untested
 
-**No cold read was pre-registered or run. Ruled by Roi, and recorded as a decision rather than an omission**, because every other cluster in this pass and in CMDF ran one, and each of the last ten failed its pre-registered condition on findings that were real.
+**Ruled by Roi, and it is not a waiver for this cluster alone: the cold read moves to one whole-document read at the end of the pass.** The rule is in this file's header above, and it governs clusters 3–9. Recorded as a decision rather than an omission, because every earlier cluster in this pass and in CMDF ran one and each of the last ten failed its pre-registered condition on findings that were real.
 
 **What stood in for it, and why it is not equivalent.** This cluster re-opened every citation in its thirteen landed treatments before closing and **found five wrong** — the same class the cold reads keep finding, caught by the cluster on its own output. That is a genuine result and it is the ground the waiver rests on. It is **not** the same instrument: the re-read tests claims the prose *makes*, and a cold reader tests what a reader *meets*, which is a different question and the one that produced cluster 1's largest corrections.
 
