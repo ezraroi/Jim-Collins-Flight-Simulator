@@ -1532,6 +1532,7 @@ They may support:
 - relevance calibration;  
 - package inspiration;  
 - comparison between simulated and field behavior;  
+- longitudinal triangulation;  
 - future Flight 3 discovery.
 
 They MUST remain distinguishable from controlled Flight Runs and MUST NOT be treated as automatic evidence of causal success, arrival, strategic correctness, or general capability.
