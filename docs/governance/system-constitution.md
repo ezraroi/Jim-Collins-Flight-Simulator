@@ -405,6 +405,8 @@ Potential dimensions include:
 
 The Variation Policy defines meaningful variation, not merely cosmetic novelty.
 
+Neither sentence carries a statement type or a normative term, so neither states a rule, and *potential dimensions include* describes an artifact whose correct content `OQ-06` leaves open. What binds is stated elsewhere: §12.1 requires the Package Designer to obey variation constraints at `MUST`, and §15.4's semantic review examines *structural rather than cosmetic variation* — while §15.3's ten deterministic checks reach no variation property at all. The closing sentence is the nearest this document comes to requiring that variation be more than cosmetic, and it carries no force; §10.1 states the same limit in the indicative and AT-08 in an unregistered modal.
+
 ## 6.7 Package Quality Rubric
 
 Defines the semantic standards a generated Flight Package must meet before use.
@@ -789,6 +791,10 @@ Possible policy implementations include:
 - pilot-model-informed selection;  
 - future adaptive curriculum selection.
 
+Both rules are read from the design rather than from any flight record, and neither is settled by this clause alone. **What `replaceable` requires is stated only at unregistered force**: AT-12 makes changing the strategy leave the Package Designer and Runtime contracts unchanged, which is the operative form of the word, and it says so in a lowercase modal. Nothing else fixes what the boundary must hold.
+
+**The prohibition reads firmer than it is.** Whether the Package Designer *depends* on how a Brief was selected is read from what it produced, not from what it received — and what it receives may include the selection rationale, which §8.1 lists among a Practice Brief's contents. The rule can be enforced architecturally rather than trusted: §6.9 lets a `RoleInputContract` specify permitted fields and forbidden conclusions, and §11.4's deterministic assembler loads only permitted fields. But §8.1's Invariant and §11.3's examples reach only the **predicted pilot failure**, so nothing requires the rationale to be excluded, and as written this is a promise the role makes rather than a property assembly guarantees. No clause places the judgment with an actor.
+
 ## 9.2 Initial strategy
 
 **Hypothesis.** The initial strategy SHOULD use simple **coverage-aware random exploration**, not pure random selection and not a rigid one-pass round robin.
@@ -815,6 +821,8 @@ Breadth without repetition produces a shallow map.
 
 Repetition without breadth produces overfitting and confirmation bias.
 
+*Support* is a property of the policy's design and is inspectable in it; whether coverage and repetition in fact coexisted is a pattern across a run of flights that no single record shows. AT-07 converts the rule into a test, in an unregistered modal. **`meaningful variation` is the term the second limb turns on, and it is undefined** — `OQ-06` leaves open which dimensions create genuine transfer, and §10.4's warrant records that no clause anywhere fixes a threshold for how much variation is enough. The two sentences above state why the rule exists; they carry no statement type and no normative term.
+
 ## 9.4 Evidence map before strengths map
 
 **Invariant.** Early longitudinal reporting MUST describe evidence coverage before claiming pilot strength or weakness.
@@ -832,6 +840,8 @@ Early reporting may state:
 
 It MUST NOT infer stable capability strength from a small, narrow, or uneven sample.
 
+The ordering is read from the report itself — whether coverage was described before a strength claim was made — and the eight items above are what `evidence coverage` means here, so the rule is readable against them rather than against an undefined term. **Two words carry the rest and neither is fixed.** *Early* has no end stated anywhere in this document, so nothing says when the ordering stops binding; *small, narrow, or uneven* fixes no threshold, which is `OQ-04`'s subject. §16.4's Invariant bars the same inference from a single flight at `MUST NOT` and is the narrower sibling. No clause places either judgment with an actor.
+
 ## 9.5 Later adaptation
 
 The Pilot Model MAY later recommend that the selection policy:
@@ -847,7 +857,7 @@ The Pilot Model MAY later recommend that the selection policy:
 
 **Invariant.** Adaptive selection MUST preserve broad exploration, contradictory testing, and occasional retesting of apparent strengths.
 
-The Pilot Model must not monopolize future practice around its own prior hypotheses.
+Compliance is read across a run of flights rather than from any one, since a single selection can look narrow while the run is broad; *occasional* fixes no frequency and no clause states one. The list above is a permission and forbids nothing, so what constrains the Pilot Model here is this Invariant together with §17.2's `MUST NOT` on repeatedly generating flights that merely confirm its own previous interpretation. §4.6's warrant names this clause as carrying part of the system-wide duty to seek disconfirming evidence while being narrower than it, so it is load-bearing outside its own section.
 
 ---
 
@@ -864,6 +874,8 @@ Changing only:
 - superficial dialogue;
 
 is not sufficient variation.
+
+The five are what make `cosmetic` decidable, and nothing else in either document draws that line — the Product Constitution carries no occurrence of *cosmetic*, *superficial*, or *surface variation*. **The sentence itself states no rule** — no statement type, no normative term — and it is this document's only statement that surface change is not variation. What binds nearest is §10.4's Invariant, scoped to a Practice Family, and §12.1's `MUST` to obey variation constraints, which binds obedience to a policy rather than the policy's content; §15.4's review examines *structural rather than cosmetic variation*, and AT-08 states the limit in an unregistered modal. Product Constitution §19.3 requires scenarios to vary in industry and organizational form at `MUST` — the surface variation this section calls insufficient — so the set binds the weaker kind at force and states this one without any.
 
 ## 10.2 Structural variation
 
@@ -892,7 +904,9 @@ Transfer variation may alter:
 
 ## 10.4 Stable mechanism and changing instance
 
-**Invariant.** A Practice Family must preserve its developmental mechanism while varying enough meaningful dimensions to test transfer rather than scenario memory.
+**Invariant.** A Practice Family MUST preserve its developmental mechanism across its instances. The variation it carries serves transfer rather than scenario memory, and how much variation is enough is not fixed here.
+
+**Two duties were fused under one lowercase modal until this split.** Preserving the mechanism is read by comparing a Family's instances against the Family that produced them — §6.3 names *the stable developmental mechanism* and *what must remain constant across instances*, which is what such a comparison reads against, though that list states no rule of its own — so the `MUST` registers the force the sentence already wore. The sufficiency of the variation is not readable the same way: `OQ-06` leaves open which dimensions create genuine transfer, no clause in either document states a threshold, and AT-08 states the nearest test — that different names and industries alone do not count — in an unregistered modal. **This Invariant also binds an artifact §6.3 makes optional** during the exploratory product stage, so a Flight Package with no Practice Family parent is outside it entirely.
 
 A Practice Family SHOULD declare:
 
@@ -902,11 +916,15 @@ A Practice Family SHOULD declare:
 - what should not repeat too closely;  
 - which variation would invalidate the intended capability target.
 
+Whether a Family declared the five is read from the Family itself. Three of them — *what remains stable*, *what must vary*, *what may vary* — restate three of §6.3's ten contents, and this is the registered statement of them: §6.3's list carries no normative term.
+
 ## 10.5 LLM role
 
 The Package Designer LLM creates coherent and contextually rich variation within a Practice Brief.
 
 It MUST NOT be solely responsible for deciding what variation means.
+
+Whether something other than the Package Designer decides what variation means is inspectable in the design, and §6.6 names the artifact that does. *Solely* is the word carrying the rule: a design in which the Designer generates within constraints the Variation Policy sets satisfies it, and one in which the Designer both sets and applies them does not. §7.1 states the same relation for capability in the indicative — *"The Package Designer does not own the meaning of the capability. It instantiates it."* — so this is the registered form of a rule the document elsewhere only describes. §15.4's semantic review is the nearest placed check. The first sentence carries no statement type and no normative term.
 
 ---
 
