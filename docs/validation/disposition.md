@@ -1830,3 +1830,57 @@ Cluster 3's lesson was explicit: *"Run it once early and once at the gate,"* bec
 2. **That §12.5 is orientation, and that nothing is lost by it.** The row rests on §6.5 and §17.5 carrying both sentences. That is a carrier claim of exactly the class cluster 1's condition 1 failed on, and the *system prompts* member is recorded as **not verified empty**.
 3. **Whether §12 reads coherently with three stem forms replaced by two.** §12.1 names its role and §12.2–§12.4 write *It*; the rows call that forced by §12.1's imperative `Purpose` block, and no one has read the section straight through as a reader meets it.
 4. **The parent maps themselves.** Eight items at §12.3, five at §12.4, seven at §12.5 were each assigned a Product Constitution parent or none by one reader. **A wrong *none* silently lowers force**, and that direction is invisible to a re-read that only checks the citations that were made.
+
+---
+
+## System Constitution — §9, §10 and §6.6
+
+[#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s fifth cluster — practice selection and controlled variation. **Four structural questions were ruled before any warrant prose was written**, on clusters 1–4's ordering rule.
+
+### The governing constraint — the artifact owns the dimensions; the Constitution keeps the rule that it exists
+
+**The cluster opened on a duplication no earlier session had seen: this document enumerates variation dimensions twice.** §6.6's twelve and §10.3's seven overlap **verbatim** on `Collins concept neighborhood`, `pressure mechanism` and `concept visibility`, and near-verbatim on `organizational form`/`organizational surface` and `client authority`/`authority relationship`; §10.3 adds two §6.6 lacks (`degree of ambiguity`, `required intervention form`). **§10.2's eight are a different axis** — phrased as *what changes in the problem* (*"whether an intervention becomes unavailable"*) rather than as dimension names — so the duplication is **§6.6 against §10.3**, not all three.
+
+**Why two exist, recorded because it decides the fix.** §6.6 sits in §6, which describes authored artifacts, and its list answers *what is inside a Variation Policy*. §10 is a principle section, and its lists answer *what meaningful variation looks like*. §10.3's list was written in §6.6's register — bare dimension names — so it reads as a second inventory of one thing rather than as the illustration it is.
+
+**The carrier check ran before the ruling and does not reverse it.** **Zero inbound citations to §6.6 or to any §10.x** — from CMDF, from the Product Constitution, from `CLAUDE.md`, from `docs/decisions/`, or from prose earlier clusters landed; searched. That check is what reversed the obvious verdict at §6.2 in cluster 2 (CMDF cites it twice and states its probe minimum *by contrast with* the field list) and at §8.3 in cluster 3 (`revealable` is defined nowhere else and §15.3 checks it by that name). It does not fire here. **§9 is different and the difference is recorded rather than assumed:** `CLAUDE.md` cites **§9.4** (*"Evidence before conclusion (SC §4.4, §9.4)"*) and cluster 1's landed §4.6 prose cites **§9.5** by name.
+
+**Ruled by Roi, in his own words: *the artifact owns them and the Constitution keeps only the rule that it exists and defines them.*** So §6.6 states that a Variation Policy exists, is manually governed, and defines the dimensions — and states nothing about which. §6.6's twelve, §10.2's eight and §10.3's seven take `candidate to relocate`. **What §10 keeps is the distinction** — structural variation and transfer variation are different things — not the inventories under it.
+
+**§10.1's five stay, and the discriminator is the list test's own.** *Organization names, industries, characters, numbers, superficial dialogue* is not an inventory of dimensions; it is what makes `cosmetic` decidable, and without it §10.1 states nothing checkable. §8.3's seven distinctions and §8.1's Safe/Unsafe lists stayed on the same ground.
+
+**The register's own guard is why this is not a granularity call.** §21's `OQ-06` asks *which dimensions create genuine transfer and which create only cosmetic novelty* — **open**. The document enumerated nineteen dimensions across two lists while stating that it does not know which of them matter.
+
+### Component names are not the test — checked, because the ruling was nearly taken on the wrong ground
+
+**Put by Roi as a recollection that specific component names had already been ruled too detailed for this document, and checked rather than accepted.** [DR-0011](../decisions/0011-the-bucket-opens.md) decided **one clause** — §5.4's thirteen-item traceability enumeration — on his words *"this level of detail will need to be in a future document we still did not create, but not in the highest technical governing document."* `Practice Selection Policy` appears in that record only as an item **inside** §5.4's list.
+
+**The general form is the one thing this pass has refused, and DR-0011's own correction block is where that is recorded.** This file's header states *"The test is not 'does the clause name a component.'"* DR-0011 reached for it anyway; cluster 1's audit caught it and replaced the argument with **implementation-independence**. Run as written, that argument *"reaches §6.5, §12, §19 and §18, which is the spine."* Three rulings since point the other way: **§6.5 stays** with its six Role Contracts (cluster 2), **§12 stays** with its five roles (Roi, in [#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s body), and **§11.4's `ContextAssembler` was raised to `MUST`** ([DR-0012](../decisions/0012-context-assembly-is-deterministic.md)) because there the component **is** the rule.
+
+**So §9.1's Invariant stays, `PracticeSelectionPolicy` included** — Test A's inverse case, on cluster 1's precedent at §3's Invariant 1 and §4.1: the rule survives every design choice below precisely because its subject is that selection must be swappable.
+
+**What the document says about itself, verified, and the one thing it never says.** Its header block — *"It defines responsibilities, domain objects, authority boundaries, information flows"* — and §1's purpose list both state that it names components deliberately. **What it never states is the principle §22's eighteen items are instances of**: that it governs implementation by stating what any design must satisfy and never by choosing among designs still open. That rule lives only in this file's header, which binds nothing and which a reader of the Constitution never opens. → **cluster 9**, which owns §22.
+
+### §9.2's strategy goes with the dimensions, and the artifact it belongs to is defined nowhere
+
+**Ruled by Roi.** §9.1's Invariant makes the policy replaceable; §9.2 then chooses the strategy for it and tells it how to behave in six lowercase bullets, closing with *"This is an initial strategy, not a permanent product law."* §19.3 files the Practice Selection Policy under **replaceable policies** and `OQ-11` asks what evidence should move off broad exploration. The strategy is the artifact's content and takes `candidate to relocate`, with §9.1's five-item implementations list beside it.
+
+**`curriculum` closes as a side effect rather than by a word-level ruling.** Cluster 1 flagged §9.1's *"future adaptive curriculum selection"* to this cluster as the document's second instance after §5.1's deleted `curriculum definitions` ([DR-0001](../decisions/0001-the-pilot-seat.md) retired `learner` on that word, and Product Constitution §7.3 and §23.10 bar the product from becoming one). It goes with its list.
+
+**And the check found something the cluster owes forward: the Practice Selection Policy is defined nowhere.** It is required at `MUST` by §9.1, versioned by §5.4, filed by §19.3, drawn in §18's flow, and named as the producer of §8.1's Practice Brief — while **§6 runs §6.2–§6.9 with no entry for it and §8 runs §8.1–§8.16 with no entry either.** It is also the only artifact this document writes in backticked camelCase with no definition site. **Cluster 3's `Quality Gate Report` is the same shape** — generated, listed in §19.6, coined inline at §15.4, absent from §8 — and was routed to cluster 9 on the ruling that the enumeration question is settled once over both sections rather than twice. **Routed there with it, by Roi.**
+
+### §10's remaining force — the fused Invariant splits rather than registering whole
+
+**Ruled by Roi**, option 2 of three put to him. §10.4 reads *"A Practice Family **must** preserve its developmental mechanism while varying enough meaningful dimensions to test transfer rather than scenario memory"* — a lowercase modal inside an `Invariant`, which is cluster 1's §4.6 shape and the lowercase ruling's outcome 1.
+
+**Three things made it harder than §4.6.** It is **fused**: preserving the mechanism is one duty, and *varying **enough*** is another whose threshold is `OQ-06`'s own subject and is stated nowhere. It is scoped to an artifact **§6.3 makes optional** during the exploratory stage, so whatever it binds it binds nothing today. And **the real gap runs the other way**: nothing in either document requires variation to be structural rather than cosmetic at a registered force — §10.1 indicative, §6.6's closing sentence indicative, AT-08 lowercase, §15.4 a review item, §24.2 a risk — while **Product Constitution §19.3 binds *"Scenarios MUST vary in industry and organizational form"* at `MUST`**, which is the surface variation §10.1 exists to call insufficient.
+
+**So the split is the ruling and the gap is logged, not closed.** `MUST` attaches to preserving the mechanism; the *enough variation* half survives as the stated aim with no threshold claimed and `OQ-06` named. **Registering §10.1 at `SHOULD` was offered as a third option and refused:** it adds a rule this cluster was not asked for, and §15.4's gate already examines *structural rather than cosmetic variation* on every package, so the check exists where the duty is not stated.
+
+### The pre-registered condition — written before phase 1 and not adjustable afterward
+
+**Three. The first two are cluster 4's, which earned their place; the third is this cluster's own risk.**
+
+1. **Zero mis-citations.** Every claim about another clause, in prose written this cluster — in the document **and** in this file's rows — is true of that clause.
+2. **Every row's treatment is in the document.** A mechanical diff of this cluster's document edits against the rows claiming one. Cluster 1 wrote fifteen treatments into this table and into no clause, and no reader instrument reaches that.
+3. **The member comparison ran on every shed and on every bucketed list, and each records which members have no carrier.** This cluster sheds one sentence and buckets six lists — the class cluster 1 lost `separate processes` to and cluster 3 lost `longitudinal triangulation` to. **Test A has no residue rule of its own** ([DR-0011](../decisions/0011-the-bucket-opens.md)'s correction), so naming the uncarried members is what stands in for one.
