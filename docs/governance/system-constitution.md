@@ -1245,6 +1245,8 @@ Sparring MUST NOT:
 - reward incompleteness with praise;  
 - introduce facts outside the Scenario World.
 
+Each prohibition is read from the transcript against a parent. *Teach the substantive answer prematurely* is Product Constitution **P2** at `MUST`, which requires a genuine independent attempt first. *Create arbitrary hostility* is that document's **§1.3** *Productive* limb — friction that *"develops judgment rather than merely causing difficulty."* *Reward incompleteness with praise* is **P24**, and whether the response was incomplete is a contestable judgment against the flight's target capability that no clause places with an actor. *Introduce facts outside the Scenario World* is read against the package, and the carrier is **§12.2**'s `MUST` to preserve material Scenario World reality — **§4.5's Invariant is the narrower of the two here**, reaching only reality improvised *"in response to the pilot's behavior."*
+
 ## 13.3 Coaching behavior
 
 Purpose:
@@ -1364,7 +1366,7 @@ The authority flow is:
 - imply capability mastery;  
 - be declared and finally judged by the same LLM context.
 
-Each of the five is read from the classification and the report against the run record: whether the classification claims more than non-arrival supports, whether the record still holds what was unresolved, and — for the fifth — which context produced the judgment, which is structural and inspectable in the assembled context (§11.4). The fifth is the narrower sibling of the arrival rule step 3 now carries. **This Invariant does not carry Product Constitution §18.3.** That clause bars any claim drawn from contradictory evidence from presenting the more flattering half as the whole; this one reaches *erasing*, and only within a stopping. It therefore specializes §18.3 for one case, and whether the general duty is carried anywhere in this document is §16's and §17's question rather than this section's.
+Each of the five is read from the classification and the report against the run record: whether the classification claims more than non-arrival supports, whether the record still holds what was unresolved, and — for the fifth — which context produced the judgment, which is structural and inspectable in the assembled context (§11.4). The fifth is the narrower sibling of the arrival rule step 3 now carries. **This Invariant does not carry Product Constitution §18.3.** That clause bars any claim drawn from contradictory evidence from presenting the more flattering half as the whole; this one reaches *erasing*, and only within a stopping. It therefore specializes that clause for one case, and whether the general duty is carried anywhere in this document is §16's and §17's question rather than this section's.
 
 The Evaluation Report SHOULD explain what remained unresolved and why stopping was defensible.
 
@@ -1391,7 +1393,7 @@ A generated Flight Package MUST NOT proceed directly to Runtime without quality 
 
 No human approves a package instance before it is flown. A package the gate rejects is regenerated rather than hand-edited, and the human read of package quality happens after the flight, on the package and its outcome together (§15.5).
 
-**Step 3 was manual approval, and no such step exists.** Approving an instance means reading the Scenario World, the revealable facts and the Evaluation Contract that §8.2 and §8.6 place inside the package — which is what §14 bars the pilot from doing before flying it. **That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own.** The omission is deliberate: the composition is marked for relocation, and registering a clause on its way out would assert as a system rule the very thing that verdict calls a design choice. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 requires both, neither stating a sequence.
+**No human approves an instance, and what forbids it is a rule stated elsewhere.** Approving an instance means reading the Scenario World, the revealable facts and the Evaluation Contract that §8.2 and §8.6 place inside the package — which is what §14 bars the pilot from doing before flying it. **That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own.** The omission is deliberate: the composition is marked for relocation, and registering a clause on its way out would assert as a system rule the very thing that verdict calls a design choice. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 requires both, neither stating a sequence.
 
 ## 15.3 Deterministic validation
 
