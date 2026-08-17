@@ -1341,9 +1341,7 @@ The LLM decides what is conversationally and developmentally useful within the p
 
 ## 14.1 Productive stopping
 
-Productive stopping is an honest session ending before arrival because further interaction is no longer producing useful struggle, burden has become excessive, direct teaching would dominate, or the pilot chooses to stop.
-
-The definition carries no statement type and no normative term. Two of its four conditions are contestable judgments — whether interaction is still producing useful struggle, and whether direct teaching would dominate — and `OQ-01` holds the first open. The other two are the pilot's to declare: Product Constitution §20.2 makes them the final authority on sustainability, and stopping by choice is theirs by the definition's own terms.
+Productive stopping is defined in Product Constitution §4.7, not here.
 
 The authority flow is:
 
@@ -1378,15 +1376,22 @@ The Evaluation Report SHOULD explain what remained unresolved and why stopping w
 
 ## 15.1 Purpose
 
-A generated Flight Package must not proceed directly to Runtime without quality review.
+A generated Flight Package MUST NOT proceed directly to Runtime without quality review.
+
+**The modal was unregistered and now carries the force the sentence already wore.** Nothing else in this document requires a package to pass the gate at any force: §15.2 is a `Decision` stating what the gate *consists of* rather than requiring a package to pass it, and §18's flow is a diagram carrying no statement type and no normative term. **The rule originates here** — the Product Constitution states no gate rule and, naming no components, cannot state one — so *specialize or shed* does not reach it, and AT-13 is its nearest test in an unregistered lowercase modal. Compliance is read from the run record against the gate's own output: whether a `QualityGateReport` (§15.4) exists for the package version the flight used, which §5.4's version references make traceable.
+
+**What this does not close is §8.2's timing gap, and the two are easy to confuse.** §8.2's warrant records that no clause states at a registered force that the package is fixed *before the flight begins*; this clause is about **review**, not about **timing**. A package reviewed and then mutated satisfies this clause and defeats §4.5. **The stakes here are [DR-0005](../decisions/0005-the-human-authors-the-gate.md)'s:** with no human approval step, this gate is the only thing between generation and a flight.
 
 ## 15.2 Initial implementation
 
 **Decision.** Initially, the Package Quality Gate consists of:
 
 1. deterministic schema validation;  
-2. a fresh Quality Gate LLM prompt;  
-3. manual approval or revision.
+2. a fresh Quality Gate LLM prompt applying standards the design team authors.
+
+No human approves a package instance before it is flown. A package the gate rejects is regenerated rather than hand-edited, and the human read of package quality happens after the flight, on the package and its outcome together (§15.5).
+
+**Step 3 was manual approval, and no such step exists.** Approving an instance means reading the Scenario World, the revealable facts and the Evaluation Contract that §8.2 and §8.6 place inside the package — which is what §14 bars the pilot from doing before flying it. **That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own.** The omission is deliberate: the composition is marked for relocation, and registering a clause on its way out would assert as a system rule the very thing that verdict calls a design choice. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 requires both, neither stating a sequence.
 
 ## 15.3 Deterministic validation
 
@@ -1402,6 +1407,8 @@ Code checks:
 - Evaluation Contract is present;  
 - source references resolve;  
 - output conforms to schema.
+
+Each of the ten is a mechanical check on the finished package, and this list is the only place the document says what the deterministic half of the gate verifies. **Four clauses place a judgment with it by name** — §5.4's version validity, §6.2's capability-reference check, §8.3's check that revealable facts exist, and §8.5's check that Interaction Requirements are present — so this list is what makes those placements true. **What it does not settle is what any check covers:** §6.2's warrant already records that *valid* is undefined for a Capability Definition, and the same holds for *conforms to schema*, no schema existing yet. The list carries no statement type and no normative term; what requires the checks to run at all is §15.1's `MUST NOT`.
 
 ## 15.4 Semantic quality review
 
@@ -1432,17 +1439,19 @@ It produces a structured `QualityGateReport`:
 - blocking reasons;  
 - recommended changes.
 
-The Quality Gate does not see the Package Designer’s internal reasoning context.
+The sixteen review items are the semantic half of the gate, and **seven clauses place a judgment with this list by name** — §6.6's and §10.1's variation checks, §7.1's inherited evaluation fidelity, §7.2's attractive-failure coverage, §10.5's check on who decides what variation means, §11.2's Gate independence, and §12.1's duties, which the list examines most of by name. CMDF cites it for capability alignment. **This list is therefore what makes those placements true.** What no clause fixes is the standard each item is judged against: the Package Quality Rubric §6.7 defers to does not exist, and `OQ-13` holds open how the gate's own false approvals and missed failure modes should change it. The list and the five report values carry no statement type and no normative term; what requires the review to happen is §15.1's `MUST NOT`. **The Gate's own independence is not stated here and is not owed here** — §11.2 requires a fresh context for any component whose purpose is to inspect another's work, at `MUST`, and §11.3's first example is where this document says what the Gate must not receive, at `SHOULD`.
 
 ## 15.5 Quality Gate calibration
 
 **Invariant.** Quality Gate decisions MUST remain linked to downstream flight outcomes.
 
+Whether a verdict remains linked to the flight that followed is inspectable in the stored artifacts, and §5.4's version references are what make the link followable. **What `linked` requires is not fixed**: no clause states what the link must be recoverable from, and `OQ-13` holds open how false approvals, false rejections and missed failure modes should change the gate. AT-23 converts the rule into a test in an unregistered lowercase modal, and no clause places the reading with an actor. **[DR-0005](../decisions/0005-the-human-authors-the-gate.md) is what makes this the load-bearing clause of §15** — with the human read moved after the flight, this loop is where package quality is judged at all.
+
 The system SHOULD preserve:
 
 - generated package;  
 - gate verdict;  
-- manual approval, rejection, or revision;  
+- the post-flight human read of the package against its outcome;  
 - actual Flight Run;  
 - whether the Runtime could use the package coherently;  
 - whether the target capability became observable;  
