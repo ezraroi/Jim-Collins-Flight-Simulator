@@ -1224,6 +1224,8 @@ The Pilot Model's prohibitions are stated outside this section — §6.5 and §1
 
 They are constrained behavioral patterns of the Runtime LLM.
 
+Whether the two behaviors are implemented as separate agents is inspectable in the implementation rather than in any flight record, and no clause places that reading with an actor. **AT-04 converts it into a test in an unregistered lowercase modal**, so this `Decision` is the only registered statement of the rule. The second sentence carries no statement type and no normative term: it names what the patterns are, while what constrains them is §13.2's and §13.3's prohibitions.
+
 ## 13.2 Sparring behavior
 
 Purpose:
@@ -1257,10 +1259,15 @@ Coaching MUST NOT:
 - finish the advisory move;  
 - become the default final activity;  
 - turn the flight into a lecture;  
-- infer hidden psychology;  
+- reward incompleteness with praise;  
+- infer pilot psychology;  
 - make an unsupported Collins claim.
 
-**Invariant.** Substantive coaching MUST normally be followed by another performance attempt.
+Each prohibition is read from the transcript. *Finish the advisory move* is read against what the pilot was asked to produce, which Product Constitution P3 bars a scaffold from containing. *Infer pilot psychology* is Product Constitution P23 at role scope, and the line it draws is that document's §4.12: a claim about a demonstrated performance pattern is permitted, a claim about its psychological cause is not. *Make an unsupported Collins claim* is read against the Collins Evidence Bundle the Runtime received (§6.8). *Reward incompleteness with praise* is Product Constitution **P24** at role scope: whether the turn following an incomplete response pressed the gap or approved the answer is read from the transcript, while whether the response was incomplete is a contestable judgment against the flight's target capability that no clause places with an actor. **Ending the flight is not a release of pressure** — §14.1's productive stopping ends it rather than approving the response. *Turn the flight into a lecture* fixes no threshold and is a judgment no clause places with an actor. **Become the default final activity is the one item no single flight establishes** — it is a pattern across flights, and it carries Product Constitution P4's second sentence at role scope.
+
+**Invariant.** Substantive coaching MUST be followed by another performance attempt, unless the flight is ending in arrival or productive stopping.
+
+That an attempt followed a given coaching turn is visible in the flight record, and what makes it visible is stated outside this section: Product Constitution §14.3 requires scaffolding to be traceable in the session evidence at `MUST`, and §12.4 requires an Assistance Profile grounded in the event log and exact scaffold content. Whether the flight was ending is read against §14.1 — arrival through its classification, productive stopping through its definition. The exception is not a relaxation: Product Constitution P4 states this rule at `MUST` and names the same two endings, so a coaching turn followed by neither an attempt nor an ending breaches both documents. **What is unsettled is the population, not the force.** P4's subject is *a coaching explanation* and this clause's is *substantive coaching*; whether those pick out the same turns is stated in neither document, and if they do not, this clause is the narrower of the two.
 
 ## 13.4 Behavior mode versus conversational voice
 
@@ -1284,6 +1291,8 @@ Examples:
 - The simulator may challenge an assumption without pretending to be the client.
 
 The runtime prompt and structured Runtime Move SHOULD make these distinctions explicit.
+
+Whether they do is inspectable in the prompt and the Move, which §5.4 requires be versioned; no clause places the reading with an actor. The two dimensions and the four examples carry no statement type and no normative term — they are what makes the distinction drawable, and the `SHOULD` is the only rule this section states.
 
 ---
 
