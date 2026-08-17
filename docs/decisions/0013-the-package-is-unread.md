@@ -60,6 +60,10 @@ The Product Constitution states no gate rule and, naming no components ([DR-0009
 
 **Two premises of #12 are corrected in the register rather than here** — §14's opening paragraph and §14.1 step 3 were both cited by DR-0005 as foreclosing seats, and neither stated a rule at the time. See `SC-D-08`'s method findings.
 
+**One residue is owed to whoever draws the bucket down.** §15.2 states *"No human approves a package instance before it is flown"*, and §14's `MUST NOT` — the clause that binds — reaches **the pilot** only. A human who approves and never flies is barred by nothing, where DR-0005 decided *nobody* approves an instance. §15.2 is `candidate to relocate`, so that sentence leaves with the composition unless it is registered where it lands or restated in a clause that stays. Recorded in `disposition.md`'s row on [DR-0011](0011-the-bucket-opens.md)'s precedent, which established that Test A has no residue rule of its own.
+
+**A narrowing was committed in the rewrite and caught before the cluster was declared done.** The first draft barred *"choose the flight's next move, decide whether it continues… classify their own support level"* — one and a half of the three acts §14's opening gives the controller, and `self-classification` narrowed to the assistance level rather than §14.1's five outcome labels. **A weakened `MUST NOT` inside the sentence fixing a coined-vocabulary defect**, and the exact move this cluster refused twice elsewhere. Found by a check none of the four pre-registered conditions performs — *does the act form cover what the seat form covered?* — now recorded as condition 5.
+
 **What ships untested.** The wording of both clauses is this cluster's and has had no cold read; clusters 3–9 run none, so it goes to [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24)'s whole-document read carrying nine clusters' surface. **The specific untested claim is that §14's prohibition and §15.1's requirement do not overlap** — they were written against each other deliberately, §15.1 binding the gate and §14 binding the pilot's prior reading, and no reader has met them together.
 
 **Overturnable**, per #21.
