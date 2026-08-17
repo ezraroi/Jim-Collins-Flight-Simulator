@@ -129,7 +129,7 @@ Whether the evidence existed before the synthesis is read from the artifacts and
 
 **Invariant.** The Runtime MAY improvise dialogue, tone, continuity, and phrasing. It MUST NOT improvise material scenario reality in response to the pilot's behavior.
 
-The prohibition is inspectable against the Flight Package, which §8.2 produces before the flight begins with the Scenario World fixed inside it: whether a fact was retrofitted is read by comparing what the Runtime asserted against what the package already held. The comparison is not always a lookup — §8.3 permits bounded ranges, explicitly unknown information and allowable derived consequences, so where the package holds a range the comparison is itself a judgment. Enforcement of an immutable Scenario World is placed with the Run Harness (§14) and with deterministic code (§19.4); what no clause places with an actor is the prior judgment of whether a given elaboration is material at all, which is made turn by turn.
+The prohibition is inspectable against the Flight Package, which §8.2 produces before the flight begins with the Scenario World fixed inside it: whether a fact was retrofitted is read by comparing what the Runtime asserted against what the package already held. The comparison is not always a lookup — §8.3 permits bounded ranges, explicitly unknown information and allowable derived consequences, so where the package holds a range the comparison is itself a judgment. Enforcement of an immutable Scenario World is placed with the Run Harness at `MUST` (§14); §19.4's code list names the same duty and places nothing, carrying no statement type and no normative term. What no clause places with an actor is the prior judgment of whether a given elaboration is material at all, which is made turn by turn.
 
 ## 4.6 Self-correcting, not self-confirming
 
@@ -1303,7 +1303,15 @@ The behavioral Flight Controller responsibility is implemented as a hybrid. The 
 - the **Runtime LLM** interprets the pilot, chooses the semantic next move, and proposes whether to continue, spar, coach, or stop;  
 - a thin deterministic **Run Harness** owns mechanical state, architectural constraints, and the immutable event record.
 
-The pilot MUST NOT occupy the controller, package-approval, scaffold-permission, or self-classification seat during their own flight. Who occupies the pilot seat is stated in Product Constitution §3.1, not here. Moshiko may independently use the product as a pilot and provide validation evidence, but is not required to operate anyone else's runs.
+During their own flight the pilot MUST NOT choose the flight's next move, decide whether it continues, approve a scaffold before it is delivered, or classify their own support level.
+
+The pilot MUST NOT read the Flight Package before flying it.
+
+Whether the pilot performed any of those four acts is read from the transcript and the event log. **AT-26 is the nearest test and it does not mirror this sentence**: it names *approve live scaffolds* and *classify their own support level*, which correspond, and *reveal hidden facts* and *decide compliance for that run*, which have no counterpart here — and it states them in an unregistered lowercase modal. The prohibition is **not** structurally guaranteed: those acts sit with the Runtime LLM and the Run Harness by design, and this section's opening paragraph describes that allocation without stating it as a rule, so nothing but this clause forbids the pilot taking them.
+
+**The reading prohibition is procedural, and it is stated so rather than left to read as an architectural guarantee.** The violation is a person having read something, before any context assembly exists, so §6.9 does not reach it; and §8.15's Assistance Profile records only what the system supplied *during* the run, so the contamination is invisible in the record it contaminates. What it gives is a stated constraint and an audit trail, not enforcement, and it is held by whoever runs the flight. **It is what gives Product Constitution §12.3's independent-attempt requirement a referent**: a first response is unassisted in substance only if the pilot did not already hold the Scenario World, the revealable facts and the Evaluation Contract that §8.2 and §8.6 place inside the package.
+
+Who occupies the pilot seat is stated in Product Constitution §3.1, not here.
 
 The Run Harness is responsible for:
 
@@ -1314,32 +1322,41 @@ The Run Harness is responsible for:
 - perturbations used;  
 - scaffold history;  
 - event logging;  
-- immutable Scenario World enforcement;  
 - valid state transitions;  
 - Interaction Requirement tracking;  
 - clear ending;  
 - persistence.
 
-The Run Harness may enforce whether a move is allowed.
+**Invariant.** The Run Harness MUST enforce an immutable Scenario World.
 
-It should not attempt to determine the intellectually best intervention through hard-coded rules.
+**This is the mechanism §4.5's Invariant depends on, and it was carried only in the indicative.** §4.5 bars the Runtime from improvising material scenario reality; nothing required anything to *enforce* the Scenario World it is read against. The duty was an entry in the responsibilities list above and a bullet in §19.4's code list, both of which carry no statement type and no normative term and therefore place nothing — so a design that logged every event and enforced nothing satisfied both while defeating §4.5. Compliance is read from the implementation and from the run record: whether an asserted fact is in the package (§8.2, §8.3) is a comparison, and where the package holds a bounded range the comparison is itself a judgment. **No clause in the Product Constitution states this rule** — that document carries no occurrence of `Scenario World` — so this originates rather than specializes, and AT-05 is its nearest test. The remaining eleven responsibilities stay an inventory: they are read as orientation, and none of them is a mechanism another clause's warrant leans on.
+
+The Run Harness MAY enforce whether a move is allowed.
+
+It SHOULD NOT attempt to determine the intellectually best intervention through hard-coded rules.
 
 The LLM decides what is conversationally and developmentally useful within the permitted state.
+
+**Two modals were unregistered and now carry the force each sentence already wore.** The permission cannot overclaim and takes no treatment beyond its keyword. The `SHOULD NOT` is read from the implementation — whether a hard-coded rule selects the intervention — and nothing else in this document carries it at any force: §5.3's *"Code owns mechanics"* and *"LLMs own semantic judgment and language"* and §19.5's list all carry no statement type and no normative term, so they place nothing. No clause names a judge for it. **The third sentence states an allocation and stays unforced** — it says which side decides within the state the Run Harness permits, and the Runtime's duties are §12.2's.
 
 ## 14.1 Productive stopping
 
 Productive stopping is an honest session ending before arrival because further interaction is no longer producing useful struggle, burden has become excessive, direct teaching would dominate, or the pilot chooses to stop.
 
+The definition carries no statement type and no normative term. Two of its four conditions are contestable judgments — whether interaction is still producing useful struggle, and whether direct teaching would dominate — and `OQ-01` holds the first open. The other two are the pilot's to declare: Product Constitution §20.2 makes them the final authority on sustainability, and stopping by choice is theirs by the definition's own terms.
+
 The authority flow is:
 
 1. The Runtime LLM MAY propose that continuing is no longer productive.  
 2. The deterministic Run Harness MAY end the interaction according to stopping rules and run state.  
-3. The independent Evaluator classifies the completed outcome as:  
+3. The independent Evaluator MUST classify the completed outcome as one of:  
    - independent arrival;  
    - scaffolded arrival;  
    - not yet arrived;  
    - productive stopping;  
-   - user-ended session, when useful to distinguish.
+   - pilot-ended session, when useful to distinguish.
+
+**Step 3 was indicative and is now a `MUST`.** Product Constitution §13.3 requires a completed flight to classify the route at `MUST`, and **P22** bars the judgment being made by whatever conducted the flight; stating the mechanism here at no force left the lower document carrying its parent weaker. Nothing new is required. **Steps 1 and 2 stay `MAY`, and the asymmetry is the design** — the conducting side may propose a stop and may end the interaction, and may not judge what the flight demonstrated. Compliance is read from which context produced the classification, which is inspectable in the assembled context (§11.4). **The five labels are wider than the three their parent names, which specializes rather than diverges:** Product Constitution §13.3's labels are a subset of these.
 
 **Invariant.** Productive stopping MUST NOT:
 
@@ -1349,7 +1366,11 @@ The authority flow is:
 - imply capability mastery;  
 - be declared and finally judged by the same LLM context.
 
-The Evaluation Report must explain what remained unresolved and why stopping was defensible.
+Each of the five is read from the classification and the report against the run record: whether the classification claims more than non-arrival supports, whether the record still holds what was unresolved, and — for the fifth — which context produced the judgment, which is structural and inspectable in the assembled context (§11.4). The fifth is the narrower sibling of the arrival rule step 3 now carries. **This Invariant does not carry Product Constitution §18.3.** That clause bars any claim drawn from contradictory evidence from presenting the more flattering half as the whole; this one reaches *erasing*, and only within a stopping. It therefore specializes §18.3 for one case, and whether the general duty is carried anywhere in this document is §16's and §17's question rather than this section's.
+
+The Evaluation Report SHOULD explain what remained unresolved and why stopping was defensible.
+
+**Registered at `SHOULD`, not at the `must` the sentence wore.** Product Constitution §12.6 states the duty at `SHOULD` — *the system SHOULD articulate why the flight ended as it did* — and force here is taken from that parent rather than from symmetry with the `MUST` above it. The consequence is stated rather than left to be found: a stopping that explains nothing breaches no rule, so whether a stop was defensible is recoverable only where this `SHOULD` was honoured.
 
 ---
 
