@@ -1804,7 +1804,7 @@ Any such authority MUST remain:
 
 # 19\. Separation of definitions, policy, logic, intelligence, and evidence
 
-**The two Constitutions are not one of the kinds below.** The Product Constitution and this document govern the whole sort; §5.4 binds them to source control along with everything in it.
+**The two Constitutions are not one of the kinds below.** The Product Constitution and this document govern the whole sort rather than sitting inside it; §5.4 binds them to source control, as it binds the Contracts and prompts of §19.1.
 
 Governance applies across the entire system. It is not a separate conversational agent.
 
