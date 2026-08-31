@@ -32,6 +32,8 @@ Where a rule's warrant is not recoverable from the rule itself, this document st
 
 **A citation names the clause that carries the force, not the one nearest in topic.** Where a rule exists above at more than one strength, the citation says which — and if the binding form is a SHOULD, this document does not present it as more.
 
+Section and subsection numbers are stable identifiers. Gaps in a sequence are deliberate — a removed item's number is not reused, so a citation always resolves to the same rule. **This is not a rule restated from above**, in the sense *this document states only rules it owns* forbids: the Product Constitution's identical convention governs that document's numbers, and a reader of this one needs it here.
+
 ---
 
 # 2\. Product and pilot frame

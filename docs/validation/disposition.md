@@ -2515,3 +2515,53 @@ Five rows in this file quote the removed openers verbatim — §15.1's, §4.6's,
 - **Whether the twenty-four paragraphs read better.** Every cut was verified lossless against its own paragraph's present-tense content; **nobody has read the amended paragraphs as a reader meets them.** That is the same gap clusters 3–9 each recorded, and it goes to #24's whole-document cold read with the rest.
 - **Whether the redundancy test itself is right.** It was applied by the session that proposed it, and it is a reading judgment at every site. A reader holding the pre-edit text is the instrument that reaches it, and `git diff` is that text.
 - **Whether the fourth scan would find a twenty-fifth site.** Three scans found 14, 22, 24. The full read of all three documents is the ground for believing the fourth would find none, and a full read is not a proof.
+
+---
+
+## [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24) — identifier stability, and the convention lands in the two documents that lacked it
+
+#24's second act. Like the first it disposes no clause and writes no row: it settles whether the pass's gaps get renumbered, and lands one convention. [DR-0015](../decisions/0015-numbers-are-not-reused.md).
+
+**The ruling.** **No renumbering** — and the System Constitution §2 and CMDF §1 each state the convention, naming the kinds of number each document actually has.
+
+**Half of it was already answered.** The Product Constitution's Document conventions state the rule, and [#18](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/18) had already fixed the sentence's scope while adjudicating the register's prefix sweep against it — *"the Document conventions govern **section, principle, and test numbers**, not register IDs."* Section, principle and test numbers are precisely this ticket's surface, so the Product Constitution was dispositive and the only open half was whether the other two documents adopt it.
+
+### The surface, counted rather than described
+
+| | Section gaps | Subsection gaps | Other |
+|---|---|---|---|
+| **Product Constitution** | §16, §25–§29, and §31 trailing | 14 — §3.2, §4.11, §8.2, §8.3, §12.1, §12.4, §13.2, §14.1, §17.2, §17.3, §18.1, §20.1, §21.2, §23.9 | P6, P8, P12 gone · AT-06 gone · **P22–P24 placed by topic** |
+| **System Constitution** | §18, and §23–§26 trailing | §6.1 | none |
+| **CMDF** | none | none | none |
+
+### The empirical check — and it is the reusable part
+
+**Every explicit cross-document citation in the repository was resolved against the current documents.** Twelve distinct targets dangle; **all twelve are deliberate** — DR-0004's `SC §6.1`/`§23`/`§25`, DR-0006's `PC §16`, this file's rows naming `PC P8`, `§12.1`, `§12.4`, `§17.2`, `§18.1`, `§20.1`, and `CLAUDE.md`'s own sentence that `SC §26` *"no longer exists."*
+
+**Zero live citations break, and the direction is what matters:** the gaps are what make that history writable at all. Reuse §25 and DR-0004 silently points at a different rule. **This check is repeatable and should run again before the map closes** — it is the cheapest instrument in the pass and the only one that tests the identifier rule against evidence rather than against argument.
+
+### Cost was named and excluded
+
+The repository carries **10,212 citations** — 8,694 `§`, 856 `Pn`, 662 `AT-`, of which 8,694 are in this file and the register. **The decision does not rest on it.** `CLAUDE.md` bars cost as a decision input and names *"the leanest fix that could work"* as a tell; the number is recorded as a consequence of a sound rule, not as a reason to keep one.
+
+### Two framings in #24's own body were wrong and are corrected
+
+1. **P22–P24 out of numeric order is not untidiness.** Stability says a number keeps pointing at the same rule and says nothing about ascent down the page. Renumbering to restore order is what the sentence forbids.
+2. **Product Constitution §20's single subsection is not a numbering question.** It is the **placement** axis — whether a section holding one subsection earns sectionhood — and it is held for the bucket rather than decided by momentum here.
+
+### One clause was drafted and withdrawn, and the finding it exposes is logged
+
+A sentence saying that a number's position follows the topic where it does not follow the sequence was written into the System Constitution §2 and **removed before commit**. The System Constitution has no out-of-order items; the **Product Constitution** does, and states no ordering convention. Adding the clause to the document that does not need it while the one that does goes without is backwards. **Logged to [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24) rather than fixed**, because it is a Product Constitution edit outside the question that was asked.
+
+### Integrity check — five layers
+
+1. **Intra-file.** Both additions are prose in a conventions block and cite no numbered clause; no `§`, `P` or `AT` reference was added or removed. CMDF's back-reference names *"this document states only rules it owns"* by its words rather than by position, so inserting a paragraph above it cannot break it — the first draft said *"the paragraph before last"* and was fixed before commit.
+2. **Acceptance tests.** All 31 System Constitution and 15 Product Constitution tests searched for `number` and `identifier`: **no test reaches numbering.** None edited, none affected.
+3. **Derivation downward.** CMDF's fourteen System Constitution citations reach §4.7, §5.1, §6.2, §6.9, §7.1, §7.3, §11.3, §11.4, §12.2, §12.3, §15.1 and §15.4 — **none reaches §2**, which gains a paragraph and changes none. *Upward:* both additions claim the Product Constitution states the same convention for its own numbers, verified against its Document conventions before landing. CMDF says *"identical convention"* rather than identical wording, which is the accurate claim: the noun lists differ because the documents number different kinds of thing.
+4. **Vocabulary.** No term defined. `stable identifiers` is the Product Constitution's own phrase, reused deliberately so the three read as one convention.
+5. **Outside the documents.** `CLAUDE.md` states no numbering convention and needs no edit. `docs/README.md`'s two numbering sentences govern **filenames** and **DecisionRecord sequence** — a fourth identifier surface neither Constitution reaches, and it stays where it is.
+
+### What this could not test
+
+- **Whether a reader of the System Constitution alone now reads §17 → §19 correctly.** The sentence is there; nobody cold has met it. → the whole-document cold read.
+- **Whether the noun lists are complete.** The System Constitution's four kinds and CMDF's two were enumerated by reading each document's heading structure. In-clause numbered lists that are nonetheless cited — `§14.1 step 3` is one, cited in the register — are outside the sentence as written, and whether they should be is untested.
