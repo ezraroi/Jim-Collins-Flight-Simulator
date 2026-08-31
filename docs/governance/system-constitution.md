@@ -1519,7 +1519,7 @@ The system preserves:
 
 Only after these artifacts exist MAY the Pilot Model synthesize durable hypotheses.
 
-**The `MAY` states the precondition set this document requires and §4.4 does not reach.** §4.4's Invariant is the carrier at greater force — raw performance and route evidence MUST exist before longitudinal conclusions are synthesized — but it is **narrower**: four of the artifacts above are post-flight interpretive output rather than performance or route evidence, so this clause is what keeps them in the set. Compliance is read from the artifacts and their versions, which §5.4 makes traceable; no clause places the reading with an actor. **Three of a Flight Run's own contents are not restated in the list** — independent attempt, scaffolds, revised attempts — because §8.8 records them inside a Flight Run and they are reachable through the container.
+**The `MAY` states a wider precondition set than §4.4's Invariant reaches.** §4.4's Invariant is the carrier at greater force — raw performance and route evidence MUST exist before longitudinal conclusions are synthesized — but it is **narrower**: four of the artifacts above are post-flight interpretive output rather than performance or route evidence, so this clause is what keeps them in the set. Compliance is read from the artifacts and their versions, which §5.4 makes traceable; no clause places the reading with an actor. **Three of a Flight Run's own contents are not restated in the list** — independent attempt, scaffolds, revised attempts — because §8.8 records them inside a Flight Run and they are reachable through the container.
 
 ## 16.3 Evidence Portfolio
 
