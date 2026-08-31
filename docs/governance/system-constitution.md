@@ -1,8 +1,8 @@
-# Jim Collins Flight Simulator
+# Collins Strategic Flight Simulator
 
 ## System Constitution v0.3
 
-**Status:** Final high-level system-design constitution for Capability Model discovery  
+**Status:** High-level system-design constitution for Capability Model discovery  
 **Date:** 28 July 2026  
 **Owner:** Roi  
 **Technical status:** Architecture-guiding and technology-neutral. It defines responsibilities, domain objects, authority boundaries, information flows, and constitutional design principles. It does not select a programming language, model provider, agent framework, database, interface, or deployment topology.
@@ -12,6 +12,10 @@
 # 1\. Purpose
 
 This constitution defines the high-level system required to implement the Collins Strategic Flight Simulator without prematurely starting from technology.
+
+**The Product Constitution is above this one.** What the ranking requires of a lower document is stated there, at `MUST NOT` — Product Constitution §6 — and is not restated here; what is stated here is only this document's position in the order, which the document above it does not name.
+
+It governs implementation by stating what any design must satisfy, never by choosing among designs still open. §22 lists what it therefore leaves undecided.
 
 Its purpose is to establish:
 
@@ -593,7 +597,7 @@ Whether a Brief carries a prediction is read from the Brief itself, and the two 
 
 A concrete, versioned exercise definition produced before the flight begins.
 
-The timing this sentence states is load-bearing beyond §8: §4.5's prohibition on retrofitting is read by comparing what the Runtime asserted against what the package already held, which requires the package to exist first with its Scenario World fixed. **No clause states that ordering at a registered force.** It is stated here in the indicative and drawn in §18's flow, and §15.1 entails it — a package must not reach Runtime without quality review — in an unregistered lowercase modal, about review rather than about timing. So the fixity §4.5 depends on is a property of the design as described rather than a rule this document states.
+The timing this sentence states is load-bearing beyond §8: §4.5's prohibition on retrofitting is read by comparing what the Runtime asserted against what the package already held, which requires the package to exist first with its Scenario World fixed. **No clause states that ordering at a registered force.** It is stated here in the indicative; §15.1 bars a package from reaching Runtime without quality review at `MUST NOT`, and that is about review rather than about timing — a package reviewed and then mutated satisfies it. So the fixity §4.5 depends on is a property of the design as described rather than a rule this document states.
 
 A Flight Package references:
 
@@ -772,6 +776,12 @@ It may contain:
 - provenance to original notes or conversation.
 
 §16.8 governs what such a record may and may not be treated as, and what it may inform.
+
+## 8.17 Quality Gate Report
+
+The structured output of the semantic quality review, produced for one Flight Package version.
+
+§15.4 states its contents — a verdict of approve, revise, or reject, with blocking reasons and recommended changes. §15.5 requires the verdict to remain linked to the flight that followed.
 
 ---
 
@@ -1380,7 +1390,7 @@ The Evaluation Report SHOULD explain what remained unresolved and why stopping w
 
 A generated Flight Package MUST NOT proceed directly to Runtime without quality review.
 
-**The modal was unregistered and now carries the force the sentence already wore.** Nothing else in this document requires a package to pass the gate at any force: §15.2 is a `Decision` stating what the gate *consists of* rather than requiring a package to pass it, and §18's flow is a diagram carrying no statement type and no normative term. **The rule originates here** — the Product Constitution states no gate rule and, naming no components, cannot state one — so *specialize or shed* does not reach it, and AT-13 is its nearest test in an unregistered lowercase modal. Compliance is read from the run record against the gate's own output: whether a `QualityGateReport` (§15.4) exists for the package version the flight used, which §5.4's version references make traceable.
+**The modal was unregistered and now carries the force the sentence already wore.** Nothing else in this document requires a package to pass the gate at any force: §15.2 is a `Decision` stating what the gate *consists of* rather than requiring a package to pass it. **The rule originates here** — the Product Constitution states no gate rule and, naming no components, cannot state one — so *specialize or shed* does not reach it, and AT-13 is its nearest test in an unregistered lowercase modal. Compliance is read from the run record against the gate's own output: whether a `QualityGateReport` (§15.4) exists for the package version the flight used, which §5.4's version references make traceable.
 
 **What this does not close is §8.2's timing gap, and the two are easy to confuse.** §8.2's warrant records that no clause states at a registered force that the package is fixed *before the flight begins*; this clause is about **review**, not about **timing**. A package reviewed and then mutated satisfies this clause and defeats §4.5. **The stakes here are [DR-0005](../decisions/0005-the-human-authors-the-gate.md)'s:** with no human approval step, this gate is the only thing between generation and a flight.
 
@@ -1527,7 +1537,7 @@ It is a provenance-preserving store that:
 
 It MUST NOT reduce development to one global score.
 
-Whether a single global score is produced is inspectable in whatever the Portfolio exposes, and no clause places the reading with an actor. **The opening sentence is load-bearing outside this section and states no rule** — §25's question 11 asks why the Evidence Portfolio is not an LLM, and it is answered here and nowhere else. The seven capabilities beneath it carry no statement type and no normative term; three are stated elsewhere at greater force — *preserves contradictory evidence* by Product Constitution §18.3 at `MUST`, *keeps independent and scaffolded evidence separate* by that document's P16, *links package-gate decisions to run outcomes* by §15.5's Invariant — and the object itself is defined at §8.12.
+Whether a single global score is produced is inspectable in whatever the Portfolio exposes, and no clause places the reading with an actor. **The opening sentence states no rule and is the only place either document says the Portfolio is not an LLM or an autonomous agent** — §8.12 calls it a deterministic store and stops there. The seven capabilities beneath it carry no statement type and no normative term; three are stated elsewhere at greater force — *preserves contradictory evidence* by Product Constitution §18.3 at `MUST`, *keeps independent and scaffolded evidence separate* by that document's P16, *links package-gate decisions to run outcomes* by §15.5's Invariant — and the object itself is defined at §8.12.
 
 ## 16.4 One flight is one performance sample
 
@@ -1626,7 +1636,7 @@ Treatment: the pilot has high authority over sustainability, relevance, burden, 
 
 **The four treatments were indicative and now carry a registered `SHOULD`; the fifth is an allocation and takes none.** Product Constitution §19.3 states the response-level correction duty at `SHOULD` and is the strongest statement of it anywhere in the set, so force here is taken from that parent rather than raised to match the Invariant below — and the unevenness is the design. **`Experience authority` is deliberately left unregistered**: it says whose judgment is decisive over sustainability, relevance, burden and real-world usefulness, which obligates nobody, and registering it would convert an allocation into a duty. Its content is Product Constitution §20.2's first bullet, which names three of the four — **`burden` is this clause's own**, and that document reaches it only through P7's participation-burden rule read against that clause's sustainability limb.
 
-**What this section does not carry is stated plainly, because a document above it was shed on the assumption that it does.** `FeedbackRecord` appears six times in this document — §8.11's definition, §12.5's input list, §16.2's preservation list, §18's flow, §19.6's artifact list, and the `SHOULD` above — and **every one of them is indicative except this clause, which binds what a record distinguishes once one exists.** So no clause in either document requires a `FeedbackRecord` to be created or retained at any force. Product Constitution AT-12 keeps a `MUST` over a *correction*; relevance, burden and interaction-preference feedback have no preservation floor at either layer.
+**What this section does not carry is stated plainly, because a document above it was shed on the assumption that it does.** `FeedbackRecord` appears five times in this document — §8.11's definition, §12.5's input list, §16.2's preservation list, §19.6's artifact list, and the `SHOULD` above — and **every one of them is indicative except this clause, which binds what a record distinguishes once one exists.** So no clause in either document requires a `FeedbackRecord` to be created or retained at any force. Product Constitution AT-12 keeps a `MUST` over a *correction*; relevance, burden and interaction-preference feedback have no preservation floor at either layer.
 
 Whether a record distinguishes both axes is inspectable on the record. Whether feedback was *silently* overwritten is read from the record's own history, which no clause requires be kept; whether a disagreement was treated as resistance is a judgment about how it was handled, and no clause places either with an actor.
 
@@ -1644,7 +1654,7 @@ The purpose is to detect possible product drift toward evaluator distrust or eva
 
 **Decision.** No dedicated drift-detection agent is required initially. These signals are retained for later product-health review and Pilot Model synthesis where appropriate.
 
-Whether the five signals were logged is inspectable in what the system stored; the five are what *these signals* names, so the `SHOULD` is readable against them rather than against an undefined term. **The qualifier carries the rest and is not checkable from one record** — whether a logged dispute was *immediately interpreted as a pilot trait* is read from what was then claimed about the pilot, and drift toward distrust or deference is a pattern across a run of flights that no single record shows. `OQ-17` holds open what pattern would justify intervention, so the purpose sentence names a thing to watch for without stating when it has been seen. The `Decision` denies a mechanism and places no duty; it is §4.1's earned-complexity Invariant applied, and this section is one of §26's actioned items.
+Whether the five signals were logged is inspectable in what the system stored; the five are what *these signals* names, so the `SHOULD` is readable against them rather than against an undefined term. **The qualifier carries the rest and is not checkable from one record** — whether a logged dispute was *immediately interpreted as a pilot trait* is read from what was then claimed about the pilot, and drift toward distrust or deference is a pattern across a run of flights that no single record shows. `OQ-17` holds open what pattern would justify intervention, so the purpose sentence names a thing to watch for without stating when it has been seen. The `Decision` denies a mechanism and places no duty; it is §4.1's earned-complexity Invariant applied.
 
 ## 16.8 Field evidence ingestion
 
@@ -1792,169 +1802,16 @@ Any such authority MUST remain:
 
 ---
 
-# 18\. High-level system flow
+# 19\. Separation of definitions, policy, logic, intelligence, and evidence
 
-Product Constitution
-
-Capability Model
-
-Practice Families
-
-Flight Formats
-
-Role Contracts
-
-Role Input Contracts
-
-Variation Policy
-
-Quality Rubric
-
-Collins Grounding Policy
-
-        │
-
-        ▼
-
-Practice Selection Policy
-
-initially manual or coverage-aware random
-
-        │
-
-        ▼
-
-Practice Brief
-
-structural test conditions, not predicted pilot failure
-
-        │
-
-        ▼
-
-Package Designer LLM
-
-fresh context
-
-        │
-
-        ▼
-
-Flight Package
-
-        │
-
-        ▼
-
-Deterministic Schema Validation
-
-        │
-
-        ▼
-
-Package Quality Gate LLM
-
-fresh context
-
-        │
-
-        ▼
-
-Manual Approval Initially
-
-        │
-
-        ▼
-
-Deterministic Context Assembler
-
-        │
-
-        ▼
-
-Run Harness
-
-        ↕
-
-Runtime LLM / Flight Controller behavior
-
-stateful within flight
-
-behavioral patterns:
-
-\- Sparring
-
-\- Coaching
-
-        │
-
-        ▼
-
-Flight Run
-
-        │
-
-        ├──────────────────────────┐
-
-        ▼                          ▼
-
-Evaluator LLM                Session Analyzer LLM
-
-fresh context                fresh context
-
-user-facing                  evidence-facing
-
-        │                          │
-
-        └─────────────┬────────────┘
-
-                      ▼
-
-               Feedback Record
-
-                      │
-
-                      ▼
-
-              Evidence Portfolio
-
-        controlled runs \+ Field Evidence Records
-
-             deterministic storage
-
-                      │
-
-                      ▼
-
-             Pilot Model LLM
-
-          fresh periodic synthesis
-
-                      │
-
-                      ▼
-
-       Pilot Adaptation Overlay
-
-          closed, inspectable schema
-
-                      │
-
-                      └──────────► future Practice Selection
-
-                                   and permitted Package/Runtime context
+**The two Constitutions are not one of the kinds below.** The Product Constitution and this document govern the whole sort; §5.4 binds them to source control along with everything in it.
 
 Governance applies across the entire system. It is not a separate conversational agent.
 
----
-
-# 19\. Separation of definitions, policy, logic, intelligence, and evidence
-
-## 19.1 Constitutions, Contracts, and prompts
+## 19.1 Contracts and prompts
 
 Source-controlled text or structured-text artifacts:
 
-- Product Constitution;  
 - Package Designer Contract;  
 - Package Quality Gate Contract;  
 - Runtime Contract;  
@@ -1986,6 +1843,8 @@ Explicit strategy implementations:
 - pilot synthesis cadence;  
 - transfer-selection strategy;  
 - adaptation authority policy.
+
+The `PracticeSelectionPolicy` decides which capability a flight targets next and produces the Practice Brief (§8.1). §9.1 requires it to sit behind a replaceable boundary; §9.3 and §9.5 state what its selections must preserve.
 
 A policy may be:
 
@@ -2349,273 +2208,7 @@ This constitution does not decide:
 - exact pilot thresholds;  
 - exact repetition counts;  
 - exact flight duration;  
-- automatic package approval;  
 - automatic adaptation authority.
 
 These must be derived later from validated product needs.
-
----
-
-# 23\. Validation against Product Constitution v0.1
-
-This constitution is consistent with the Product Constitution because it preserves:
-
-- productive, relevant, bounded friction;  
-- independent cognition before substantive help;  
-- coaching that returns to performance;  
-- evidence-bound evaluation;  
-- separation of source, inference, and simulation;  
-- independent and scaffolded evidence;  
-- slowly changing pilot claims;  
-- transfer rather than familiar-context overfitting;  
-- contestable pilot-model hypotheses;  
-- behavioral component responsibilities without assuming an agent topology;  
-- structured session evidence;  
-- replaceable adaptation policy;  
-- implementation derivation from product requirements.
-
-This constitution extends the Product Constitution by making explicit:
-
-- the fresh-context independence principle;  
-- selective blindness among LLM responsibilities;  
-- the Declarative-Domain Principle;  
-- the distinction between Runtime behavioral patterns and agents;  
-- the deterministic shell around LLM intelligence;  
-- Practice Families as reusable capability-targeted mechanisms;  
-- replaceable Practice Selection Policies;  
-- coverage plus repeated sampling;  
-- controlled structural variation;  
-- hypothesis-blind package generation;  
-- evaluation authority inheritance;  
-- cross-role Collins grounding;  
-- Interaction Requirements instead of fixed time or turn envelopes;  
-- stopping-authority separation;  
-- a closed Pilot Adaptation Overlay;  
-- a Package Quality Gate and calibration loop;  
-- typed disagreement and feedback authority;  
-- assurance classification;  
-- Capability Model triangulation and Moshiko's domain-authoring role;  
-- deterministic Role Input Contracts and Context Assembly;  
-- assistance profiling and scaffold-attribution validation;  
-- field evidence ingestion without activating Flight 3;  
-- evaluator-relationship logging;  
-- governance economy and separate validation/decision records.
-
-No extension changes the product’s intended transformation or core deliberate-practice loop.
-
----
-
-# 24\. Stress-test result
-
-## 24.1 Main strengths
-
-The design:
-
-- remains simple;  
-- supports one capable model across several fresh contexts;  
-- preserves independent evaluation and analysis;  
-- separates meaning from mechanics;  
-- protects both design-time and runtime integrity;  
-- allows initial manual operation;  
-- supports gradual automation;  
-- avoids premature adaptive intelligence;  
-- preserves evidence and auditability;  
-- allows future strategies to be replaced without redesigning the Runtime.
-
-## 24.2 Primary risks
-
-### Excessive declarative complexity
-
-Definitions may become too verbose, repetitive, or fragmented.
-
-Mitigation:
-
-- prefer a few coherent artifacts;  
-- avoid custom configuration languages;  
-- use schemas only where mechanical validation is valuable;  
-- keep canonical examples;  
-- merge objects that do not prove operationally distinct.
-
-### Prompt behavior hidden across files
-
-Human-readable prompts can still become opaque when split excessively.
-
-Mitigation:
-
-- maintain one authoritative Contract per role;  
-- make prompt composition inspectable;  
-- retain final assembled prompts where feasible.
-
-### Cosmetic variation
-
-An LLM may generate different stories with identical developmental structures.
-
-Mitigation:
-
-- explicit variation dimensions;  
-- Practice Family stable/must-vary contracts;  
-- Quality Gate variation review;  
-- history-aware selection constraints.
-
-### Confirmation-bias adaptation
-
-The Pilot Model may repeatedly seek evidence for its own hypotheses.
-
-Mitigation:
-
-- hypothesis-blind package design;  
-- contradictory evidence preservation;  
-- broad exploration;  
-- provisional confidence;  
-- deliberate retests;  
-- closed adaptation overlays.
-
-### Runtime Collins fabrication
-
-The Runtime may generate plausible but unsupported conceptual teaching under pressure.
-
-Mitigation:
-
-- cross-role Collins grounding;  
-- runtime-accessible Collins Evidence Bundle;  
-- provenance requirements;  
-- qualification or withholding when evidence is insufficient.
-
-### Productive stopping as an escape hatch
-
-A weak or broken run may be reframed as a successful stop.
-
-Mitigation:
-
-- Runtime proposal, deterministic ending, independent classification;  
-- unresolved evidence preserved;  
-- gate and package defects considered.
-
-### Too many conceptual objects
-
-The system may acquire unnecessary abstractions before real use.
-
-Mitigation:
-
-- introduce an object only when it has a distinct lifecycle, authority, or reuse need;  
-- start with manually authored examples;  
-- merge definitions that do not prove operationally distinct.
-
-### False independence
-
-Fresh LLM contexts may still be anchored by conclusions included in their inputs.
-
-Mitigation:
-
-- selective blindness;  
-- hypothesis-blind Practice Briefs;  
-- controlled input contracts;  
-- independent artifact generation before synthesis.
-
-### Shallow evidence through excessive breadth
-
-Broad coverage may prevent meaningful repeated evidence.
-
-Mitigation:
-
-- coverage and repeated sampling invariant;  
-- Capability Model evidence-sufficiency design;  
-- replaceable selection strategy.
-
-### Capability standards bounded by current understanding
-
-Initial definitions may encode the blind spots of their authors.
-
-Mitigation:
-
-- multi-source induction;  
-- Moshiko as domain-authoring partner;  
-- Collins graph and diagnostic-tool grounding;  
-- field evidence and adversarial probes;  
-- provisional version status and revision conditions.
-
-### Earned-versus-handed ambiguity
-
-A fluent final answer may conceal solution-bearing support.
-
-Mitigation:
-
-- exact scaffold event log;  
-- Assistance Profiles;  
-- independent and scaffolded evidence separation;  
-- later uncued transfer requirement;  
-- early empirical validation of recoverability.
-
-### Governance bloat
-
-Current rules may absorb provenance, validation history, and repeated rationale.
-
-Mitigation:
-
-- dedicated Validation Register and Decision Records;  
-- purpose-specific loading;  
-- economy reviews at version boundaries.
-
-## 24.3 Final validation judgment
-
-**Decision.** This constitution is sufficiently coherent, complete, implementation-neutral, simple, and aligned with the Product Constitution to serve as the final high-level system design for Capability Model discovery and initial vertical-slice validation.
-
-It is not a complete technical architecture.
-
-It is a stable foundation from which the Capability Model and later technical discovery can be derived. High-level architecture should reopen only when Capability Model work or empirical probes expose a real contradiction, not merely a more elegant abstraction.
-
----
-
-# 25\. Definition of done before Capability Model design
-
-This constitution is complete when a future design conversation can correctly answer:
-
-1. What is declarative and what belongs in code?  
-2. Which responsibilities use LLMs?  
-3. Which LLM roles require fresh contexts?  
-4. Why Sparring and Coaching are not separate agents?  
-5. What deterministic state surrounds Runtime?  
-6. How a capability becomes a Practice Brief and Flight Package?  
-7. Why the Package Designer must be blind to predicted pilot failure?  
-8. How generated packages are quality-gated and the gate is calibrated?  
-9. How evaluation authority flows from Capability to Family to Package?  
-10. How evaluation differs from session analysis?  
-11. Why the Evidence Portfolio is not an LLM?  
-12. How the Pilot Model adapts without rewriting or overriding the Role Contracts?  
-13. How initial exploration supports both broad coverage and repeated sampling?  
-14. How scenario variety is controlled beyond cosmetic novelty?  
-15. How Runtime Collins claims remain grounded?  
-16. How productive stopping is proposed, enforced, and independently classified?  
-17. What evidence survives each flight?  
-18. Which product and technical questions remain intentionally unresolved?  
-19. How Capability Definitions are triangulated and who authors their structure versus content?  
-20. How assurance classes distinguish enforceable, auditable, semantic, and empirical rules?  
-21. How scaffold assistance is represented without false numerical precision?  
-22. Why selective blindness is enforced by deterministic Role Input Contracts?  
-23. Why the pilot cannot act as controller or gate during their own run?  
-24. How Field Evidence Records are used without activating Flight 3 or overclaiming causality?  
-25. Where validation history and decision provenance live without bloating the constitution?
-
-**Decision.** System Constitution v0.3 meets this definition of done.
-
-The next design phase is the **Capability Model**, beginning with its design method and one provisional capability—not immediate catalogue production.
-
----
-
-# 26\. v0.3 change summary
-
-Compared with v0.2, this version adds or clarifies:
-
-1. Capability Model structure is designed by Roi and the design partner, while Moshiko is a domain-authoring partner for the actual capability content;  
-2. Collins graph material, field evidence, Moshiko's experience, and flight probes form an explicit triangulated authoring base;  
-3. important requirements are classified as structurally enforced, mechanically auditable, semantically assessable, or empirically validated;  
-4. selective blindness is implemented through deterministic Role Input Contracts and Context Assembly, not prompt obedience;  
-5. the Flight Controller responsibility is hybrid: Runtime LLM for semantic control and a deterministic Run Harness for mechanics and evidence;  
-6. The pilot may not occupy the controller or gate seat during their own run;  
-7. Assistance Profiles classify procedural, attention-directing, discriminative, conceptual, and solution-bearing support without fake percentage attribution;  
-8. scaffold-attribution recoverability is an explicit early validation hypothesis;  
-9. Field Evidence Records begin now as a separate evidence source while Flight 3 remains deferred as a core format;  
-10. evaluator distrust and evaluator deference are logged as product-health signals, not immediately interpreted as pilot traits;  
-11. governance, decision provenance, validation history, and generated evidence are separated to control document bloat;  
-12. the constitution is designated the final high-level design for Capability Model discovery, subject only to genuine contradictions exposed by later work or evidence.
 
