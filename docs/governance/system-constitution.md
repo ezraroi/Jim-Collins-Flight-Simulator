@@ -1325,7 +1325,7 @@ Whether the pilot performed any of those acts is read from the transcript and th
 
 **The reading prohibition is procedural, and it is stated so rather than left to read as an architectural guarantee.** The violation is a person having read something, before any context assembly exists, so §6.9 does not reach it; and §8.15's Assistance Profile records only what the system supplied *during* the run, so the contamination is invisible in the record it contaminates. What it gives is a stated constraint and an audit trail, not enforcement, and it is held by whoever runs the flight. **It is what gives Product Constitution §12.3's independent-attempt requirement a referent**: a first response is unassisted in substance only if the pilot did not already hold the Scenario World, the revealable facts and the Evaluation Contract that §8.2 and §8.6 place inside the package.
 
-Who occupies the pilot seat is stated in Product Constitution §3.1, not here.
+Naming whoever flies is the Product Constitution's (§3.1), not this document's.
 
 The Run Harness is responsible for:
 
@@ -1677,7 +1677,7 @@ They MUST remain distinguishable from controlled Flight Runs and MUST NOT be tre
 
 Initial validation MAY include separate product runs by more than one pilot. Their records remain separate per-pilot contexts. A pilot's own experience may be valuable domain evidence; their performance MUST NOT be treated as an unquestionable gold-standard answer.
 
-**Who occupies the pilot seat is stated in Product Constitution §3.1, not here** — §14's rule. The rules name no occupant and need none: records staying in separate per-pilot contexts is true of any two pilots, and the gold-standard prohibition reaches every pilot rather than one. **The concession is what creates the temptation and is kept for that reason** — a pilot whose experience is real domain evidence is exactly the pilot whose flight performance invites being read as the answer key, which Product Constitution §13.1's `Decision` bars for the product generally.
+**Naming whoever flies is the Product Constitution's (§3.1), not this document's** — §14's rule. The rules name no occupant and need none: records staying in separate per-pilot contexts is true of any two pilots, and the gold-standard prohibition reaches every pilot rather than one. **The concession is what creates the temptation and is kept for that reason** — a pilot whose experience is real domain evidence is exactly the pilot whose flight performance invites being read as the answer key, which Product Constitution §13.1's `Decision` bars for the product generally.
 
 Compliance is read from what a record was treated as: whether field evidence was marked distinguishable is inspectable on the record, and whether it was *treated as* automatic evidence of causal success, arrival, strategic correctness or general capability is read from the claim drawn from it. AT-29 reads all four, mirroring this list. **`They` takes its antecedent from the opening sentence, so both prohibitions reach records already ingested into the Evidence Portfolio**; no role's input list names a Field Evidence Record, so nothing reaches an un-ingested one. The `Decision` defers a format and forbids nothing; `OQ-18` holds open how such episodes should influence revision without being overread.
 

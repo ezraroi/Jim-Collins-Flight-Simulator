@@ -168,9 +168,9 @@ The design choice is adopted and holds whatever becomes of the hypothesis above.
 
 ## 3.1 First pilot
 
-Roi is the first pilot and the sole pilot for v0.1.
+Roi is the first pilot.
 
-**Pilot is a seat (§4.1); this section records who occupies it now.** What follows is true of Roi, not required of whoever flies. No rule elsewhere in this document depends on it.
+**Pilot is a seat (§4.1); this section records who first occupied it, not how many occupy it.** What follows is true of Roi, not required of whoever flies. No rule elsewhere in this document depends on it, and **this document fixes no number of pilots** — how many people hold the seat in a given phase is not a product rule and is not stated here.
 
 Relevant characteristics for product design:
 

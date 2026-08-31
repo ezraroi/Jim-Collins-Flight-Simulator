@@ -40,7 +40,7 @@ Section and subsection numbers are stable identifiers. Gaps in a sequence are de
 
 ## 2.1 Current governing scope
 
-The Product Constitution defines the product around **the pilot's** Collins-informed strategic advisory readiness. Pilot is a seat (PC §4.1); PC §3.1 names Roi as the first pilot and the sole pilot for v0.1, and holds what is true of that person rather than what is required of whoever flies.
+The Product Constitution defines the product around **the pilot's** Collins-informed strategic advisory readiness. Pilot is a seat (PC §4.1); PC §3.1 names Roi as the first pilot, and holds what is true of that person rather than what is required of whoever flies. It fixes no number of pilots.
 
 That remains governing until formally amended.
 
@@ -576,7 +576,7 @@ The probe MUST be allowed to revise the capability, the admission logic, or this
 
 ## 14.1 Product target versus the first pilot
 
-The Product Constitution is no longer person-specific in product language: its rules attach to the **pilot** seat (PC §4.1), and PC §3.1 records Roi as the first pilot rather than as the definitional user. Capability design was already person-independent (§2.2), so the two now agree.
+The Product Constitution is not person-specific in product language: its rules attach to the **pilot** seat (PC §4.1), and PC §3.1 records Roi as the first pilot rather than as the definitional user. Capability design is person-independent (§2.2), so the two agree.
 
 What remains person-specific is deliberate: PC §3.1–§3.3 holds facts about the first pilot, and §2.1's premise that a rich Collins knowledge environment already exists is a fact about this deployment, not a product assumption.
 
@@ -598,7 +598,7 @@ The apparent dual treatment of Transfer and Adaptive Response as both capabiliti
 
 ## 14.3 Field evidence interpretation
 
-This document resolves the previous ambiguity as follows:
+This document resolves how field evidence is read, as follows:
 
 - external pilot field evidence is not a v0.1 runtime requirement;  
 - private pilot records are not required;  

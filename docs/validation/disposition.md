@@ -2570,3 +2570,52 @@ A sentence saying that a number's position follows the topic where it does not f
 
 1. **The System Constitution §2 sentence was ambiguous over `OQ-nn` and re-opened what [#18](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/18) had closed.** It named open-question numbers as a stable kind without saying *whose*. **Checked, and the ambiguity was real:** the register's `SC-OQ-01` to `SC-OQ-18` mirror §21's `OQ-01` to `OQ-18` one for one, and **`SC-OQ-19` and `SC-OQ-20` have no counterpart in the document at all** — they are register additions under the ID scheme's *"numbers preserve each source's own numbering **where the source has one**."* #18 ruled register IDs are the register's table heading's, not the conventions sentence's. The clause now says so: *"This governs the numbers in this document; the `ValidationRegister`'s prefixed IDs are that register's own, and its `SC-OQ` set is not confined to §21's."*
 2. **The withdrawn-clause finding was logged only on a ticket that closes with the map.** `PC-D-01` now carries it in the Validation Register — the first `PC-D` entry, and the register's ID scheme needed no change because it prefixes by **source document** and `PC-` is already in it. This is the map's own rule for what survives #3, applied to a finding this session produced rather than to one it inherited.
+
+---
+
+## [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24) — the blocking repair: Product Constitution §3.1
+
+#24's third act, and the one that gated the seal. [DR-0016](../decisions/0016-the-product-constitution-names-the-first-pilot.md).
+
+**The ruling.** §3.1 reads **"Roi is the first pilot."** Both other limbs go. The Product Constitution records who first occupied the seat and **fixes no number of pilots**.
+
+### The escalation's ground was right and narrower than it read
+
+[#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s `§16 + §17` cluster escalated this from flagged to **blocking** on the ground that it *"removed the set's only statement that a second pilot flies."* Checked against the pre-cluster text: §16.8 read *"Initial validation MAY include separate product runs by **Roi and Moshiko**"* and now reads *"by **more than one pilot**."* **The named second pilot left; the permission survived.** So the set never stopped permitting two pilots — it stopped naming one, and that is what left *"sole pilot"* uncontradicted anywhere a reader would look.
+
+### It was not a §6 contradiction, and the frame was the first thing to get right
+
+The System Constitution §16.8 permits more than one pilot at `MAY` while the Product Constitution asserted a sole pilot — which reads as a lower document contradicting a higher one, and invites the ordering rule to decide which yields.
+
+**§3.1 states no rule.** No statement type, no normative term; the only wrapper in §3 is §3.3's `Decision`. Under the binding test this pass applies to both Constitutions, there was nothing for §16.8's permission to contradict. **The finding lands on one document: the Product Constitution asserted a fact the project had decided against**, in [#6](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/6).
+
+### A repair was drafted for §3.1's warrant and withdrawn
+
+§3.1's warrant reads *"No rule elsewhere in this document depends on it."* Accurate and correctly scoped — but **four clauses in two lower documents depend on it**, which is this file's *load-bearing without saying so* trigger, and the first draft named them.
+
+**Withdrawn on [#15](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/15)'s rule**: the Product Constitution states outcome only, **with no reference to anything below**, because *"the highest document cannot hold an inventory of children."* **Verified rather than assumed** — the Product Constitution references no lower document anywhere, in any clause. The pointers belong downward and are already there. What §3.1 gains instead is the claim it can make about itself: *"this document fixes no number of pilots."*
+
+### Layer 3 downward fired at four sites, and two of them were over-promising pointers
+
+- **CMDF §2.1 quoted the sentence verbatim** — *"names Roi as the first pilot and the sole pilot for v0.1"* — so trimming the Product Constitution would have left a **false quotation of a live clause**. Fixed.
+- **CMDF §14.1** cites §3.1 and its claim survives unchanged.
+- **System Constitution §14 and §16.8's warrant both read *"Who occupies the pilot seat is stated in Product Constitution §3.1, not here."*** With §3.1 now recording the **first** pilot and disclaiming a count, that sends a reader to find current occupancy where it is not stated. **Both now state the authority rather than the content** — *"Naming whoever flies is the Product Constitution's (§3.1), not this document's"* — which stays true whatever that document records. [#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20)'s widening applied: a rewrite propagates as surely as a deletion.
+
+### Two DR-0014 sites in CMDF, and they are that sweep's defect
+
+**CMDF §14.1** read *"The Product Constitution is **no longer** person-specific… so the two **now agree**"*; **CMDF §14.3** read *"This document resolves the **previous ambiguity**."* Both are change-history in an always-loaded governing document, and both are [DR-0014](../decisions/0014-a-clause-states-what-governs-now.md)'s class.
+
+**That sweep ran its full pattern set on the two Constitutions and a narrower one on CMDF.** Fixed here and recorded as a miss rather than folded in, because it is **the third inventory error of the same shape in one session** — 14→22→24 on the change-history sweep, PC and CMDF wrongly reported clean, and now CMDF under-scanned. **The standing lesson: a sweep is not done until the same patterns have run on every document in the set.**
+
+### Integrity check — five layers
+
+1. **Intra-file.** The Product Constitution's four inbound references to §3.1 re-read: §2.1's *"The first pilot (§3.1) already possesses…"*, §4.1's *"Roi is the first pilot (§3.1)"*, §11.3's warrant and §30's `OQ-14`. **All four resolve and all four are still true** — each depends on §3.1 for identity, none for a count.
+2. **Acceptance tests.** All 15 Product Constitution tests searched for `Roi`, `sole`, `first pilot`, `one pilot` and `Moshiko`: **none reaches pilot identity or count.** None edited.
+3. **Derivation downward.** Four sites, above. **Upward from the System Constitution:** its two rewritten sentences make a claim about which document names the pilot, verified against the Product Constitution §3.1's amended text.
+4. **Vocabulary.** `pilot` and `first pilot` are §4.1's and are untouched. No term lost a definition.
+5. **Outside the documents.** `CLAUDE.md`'s two references — *"Roi is the first pilot (PC §3.1)"* and *"the governing documents state the seat, not its occupants — PC §3.1"* — **both survive, and the second is more accurate than it was**, the Product Constitution no longer claiming sole occupancy. The register's `PC-OQ-14` cites §2.1 and §3.1 and is unaffected.
+
+### What this could not test
+
+- **Whether a reader now asks "so who flies?" and finds no answer.** The ruling is that the count is not a product rule; whether a reader of the set agrees is a reading judgment. → the whole-document cold read.
+- **Whether the seven characteristic bullets still describe the pilots.** Registered as **`PC-D-02`**, adjacent to `PC-OQ-14`, with a second pilot flying as the instrument. Not opened here.
