@@ -1688,6 +1688,8 @@ It should gradually improve:
 - hypotheses chosen for retest;  
 - interaction form where preferences do not weaken standards.
 
+**The lowercase modal is deliberately left unregistered, and the reason is that the list is marked for a lower document.** These eight are the third enumeration of one adaptation surface — §9.5's eight recommendations and §6.6's twelve variation dimensions are the others, both already marked for relocation — and registering a keyword over a list on its way out would assert as a system rule the thing the placement verdict calls an artifact's content. What binds is stated elsewhere: Product Constitution §19.3 requires adaptation to be gradual at `MUST`, and §17.2's Invariant below is what stops improvement becoming self-confirmation. The opening sentence states what the layer is; §12.5's `Purpose` states it a second time.
+
 ## 17.2 Self-correcting, not self-reinforcing
 
 **Invariant.** The Pilot Model MUST preserve and actively consider:
@@ -1701,6 +1703,8 @@ It should gradually improve:
 - conditions under which a hypothesis should be retested or retired.
 
 It MUST NOT repeatedly generate flights that merely confirm its own previous interpretation.
+
+**The two halves carry different warrants, and the second is the weaker.** Whether the seven were *preserved* is inspectable on the snapshot and its inputs — §11.5 requires prior snapshots to carry confidence, supporting and contradictory evidence, contexts tested and hypotheses due for retest at `MUST`, which is the same set arriving from the other direction. Whether they were *actively considered* is a claim about reasoning that no artifact shows, and no clause requires the consideration to leave a trace. **The `MUST NOT` is a pattern across flights that no single record establishes** — *repeatedly* fixes no count and *merely confirm* is a judgment about a run of selections, so a session is never the unit that violates it. **This clause is load-bearing outside its own section**: §4.6's warrant names it as carrying part of the system-wide duty to seek disconfirming evidence while being narrower than it, and §9.5's Invariant is its selection-side sibling. Product Constitution P17 and §18.3 are the parents; no clause places either reading with an actor.
 
 ## 17.3 Stable Role Contract, flight context, and adaptation overlay
 
@@ -1718,6 +1722,8 @@ The system has three prompt-context layers:
 The Pilot Model may influence the third layer.
 
 It may not rewrite or functionally override the first layer.
+
+**Both modals are left unregistered, and the reason is a term this document uses in two senses.** §6.5 defines a Role Contract as *"Stable prompts and behavioral contracts"*, making a prompt **the** Contract; §5.4 lists `prompts` as a kind **beside** Role Contracts and pairs each Contract with a separate prompt version, §19.1 files `role prompt templates` separately from the six Contracts, and §17.4's own closing sentence names *"Role Contracts and prompt assembly logic"* as two things. **Which sense layer 1 carries is therefore not settled here, and registering a modal would settle it inside a prohibition.** The consequence is stated rather than left to be found: under the second sense, a prompt that is not the Contract itself is barred to the Pilot Model by nothing — §6.5, §17.4, §17.6 and AT-11 all reach Role Contracts, and §12.5's orientation sentence is the only place this document says otherwise. §6.5's `MUST NOT` is the nearest carrier and is narrower than the sentence above it, barring automatic rewriting and free-text override rather than functional override at large.
 
 ## 17.4 Closed Pilot Adaptation Overlay
 
@@ -1747,6 +1753,8 @@ The overlay MUST NOT contain instructions such as:
 
 Role Contracts and prompt assembly logic MUST define which overlay fields each role may consume.
 
+**This is the firmest clause in §17 and the one the rest of the section rests on.** Whether the field set is closed and schema-validated is inspectable in the schema, and §11.4's deterministic assembler applies only permitted overlay fields, so the Invariant is enforced by construction rather than promised — §6.5's warrant already reads it that way, and AT-22 converts it into a test. The prohibition list is the same rule stated as instances: each is an instruction free text could carry and a closed schema cannot, so **the seven are what the Invariant excludes rather than a second rule** — which is why they are read as content and not as a separate prohibition to be satisfied item by item. **`Potential fields include` is the opposite case**: it carries no statement type and no normative term, `OQ-10` holds open which fields may ever be applied automatically, and a modal here would answer that question rather than record it. The closing `MUST` places the definition with the Role Contracts and the assembly logic, which is the one duty in this subsection addressed to an artifact outside it.
+
 ## 17.5 Initial authority
 
 **Decision.** The initial Pilot Model implementation examines accumulated objects and reports what it would adapt.
@@ -1765,11 +1773,13 @@ Its output may include:
 - recommended scaffold policy;  
 - changes it would not make yet.
 
+Whether the initial implementation reports rather than applies is inspectable in the implementation; no clause places the reading with an actor, and `OQ-10` is what *initially* defers. **The output list is §12.5's list under a wrapper**, and the two do not match: four items appear only in §12.5 — *gaps in evidence coverage*, *hypotheses requiring retest or retirement*, *recommended Pilot Adaptation Overlay*, *supporting evidence* — and five only here, with neither pointing at the other. **It is a permission and routes nothing**: it says what this role's output may contain, not that feedback of a given kind arrives at any of these, which is what a reader coming from the Product Constitution's shed feedback table would expect it to say.
+
 ## 17.6 Later authority
 
 After real-use validation, explicitly safe fields in the Pilot Adaptation Overlay MAY be applied automatically.
 
-Any such authority must remain:
+Any such authority MUST remain:
 
 - bounded;  
 - inspectable;  
@@ -1777,6 +1787,8 @@ Any such authority must remain:
 - reversible;  
 - evidence-linked;  
 - unable to modify Role Contracts.
+
+**The modal was unregistered and now carries the force the sentence already wore.** Nothing else in this document states the six together at any force, and the split is uneven rather than clean: *versioned* is §5.4's `MUST`, *unable to modify Role Contracts* is §6.5's `MUST NOT`, and *bounded* is §17.4's Invariant — while **`reversible` has no carrier anywhere in either document**, so shedding the sentence would drop it. Compliance is read from whatever grants the authority; whether an applied field was in fact reversed is inspectable in the overlay's version history, which §5.4 requires. **The condition that opens the subsection carries the rest**: what counts as *real-use validation* is fixed nowhere, and `OQ-10` holds open which fields may ever be applied automatically, so nothing in this document says when the permission becomes available.
 
 ---
 
