@@ -80,3 +80,26 @@ The prohibition is stated as **procedural rather than architectural**, on `CM-D-
 **The test is available to whatever meets this shape next**, and it is the discriminator to cite before proposing any registration in a document this pass has finished.
 
 **Overturnable.** By [#21](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/21)'s test this is a real decision: no rule in force entailed it, four clusters had refused these three on scope, and the reading that dissolves `SC-D-12` was live in DR-0005's own Decision line until it was checked.
+
+---
+
+## Correction — 31 August 2026, from the whole-document cold read
+
+**Found by the blind read this ticket ran after the record was committed** — a fresh reader holding the two Constitutions and nothing else. **The Decision above stands. One paragraph of the Rationale does not**, and it is left as written per the standing rule that a superseded argument stays legible; this block carries the correction. Nothing new was decided, so no superseding record is owed.
+
+### The scoping paragraph was wrong, and the sentence it justified is reverted
+
+The paragraph beginning *"The `SHOULD` is scoped to feedback other than a correction"* rested on a premise the reader falsified: that **Product Constitution AT-12 covers corrections as a kind**. It does not.
+
+- **AT-12's `Given` is a single case** — *"the pilot explains that a weak response resulted from ambiguous wording rather than conceptual difficulty"* — a correction of the system's reading of a response. **It names none of §16.6's seven categories**, and in that taxonomy sits nearest *Professional-judgment dispute*, which the carve-out did not remove.
+- **The Product Constitution's own Document conventions scope it further**: *"Examples clarify the specification but are not the only valid product behavior."* Generalising AT-12's `MUST` from its example to a category was never supported.
+- **And the carve-out contradicted §8.11**, which defines a `FeedbackRecord` as *"a structured record of the pilot's **factual corrections**, disputes, experience feedback…"*. The definition places corrections inside the object; the scoped rule removed them from the duty to create it. **A definition and a rule in one document pointing opposite ways.**
+- **Its net effect was to reopen the gap one category over**: at least one named correction category would have been retained by nothing, anywhere, at any force — which is what `SC-D-09` existed to close.
+
+**§16.6 now reads *"Pilot feedback SHOULD be retained as a `FeedbackRecord`"* unqualified**, and its warrant states that the `SHOULD` reaches every category, that this is what §8.11's definition requires, and that AT-12 binds harder in the one case it describes without the two being co-extensive.
+
+**The method lesson, and it is the transferable part.** The scoping was proposed to avoid `CM-D-02`'s shape — a lower document restating its parent weaker — and the guard was applied **without checking the parent's actual population**. *Name the clause that carries the force, and say at what strength* was the rule CMDF adopted after [#19](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/19); this record's own repair needed the other half — **check what the named clause actually reaches before scoping anything to it.**
+
+### Three further repairs to §15.1's warrant, all from the same read
+
+The approval prohibition's warrant **described the wrong violation**: it glossed approving as *reading* the Scenario World and the Evaluation Contract, near-verbatim from §14, and the gloss does not transfer — a person may read without approving, which nothing bars and which authoring §15.2's standards requires, and may approve without reading. It also **asserted an audit trail nothing requires**: no clause obliges an approval, an approver, or any pre-flight human touch to be recorded, and §15.5's preserved list reaches only the gate verdict and the post-flight read. And it **named no actor**, where its neighbours all close by placing the judgment or recording that none is placed, which AT-24 requires. All three are repaired in the clause.

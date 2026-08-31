@@ -2743,6 +2743,28 @@ Its Decision line reads *"No human approves a Flight Package instance **before f
 
 ### What this could not test
 
-- **Whether §16.6 and §15.1 read well as a reader meets them.** Both gained a sentence and a warrant paragraph, and nobody cold has read either. → the whole-document cold read.
+- **Whether §16.6 and §15.1 read well as a reader meets them. Tested, and it did not clear** — see *"The cold read"* below. Four of its findings were this act's own and are repaired; the rest are logged at `SC-D-13`.
 - **Whether the commitment test survives a case it was not drawn from.** It was built from three instances and applied to those three. A fourth is what tests it, and there is none in view.
 - **Whether leaving `SC-D-11` open is right.** The ruling is that the set never decided the rule; whether the product wants it is a decision nobody has taken, and no instrument here reaches it.
+
+### The cold read — pre-registered condition, and it cleared one of three
+
+**Disclosed before it ran, with its permitted inputs.** One fresh-context reader; **the two Constitutions only** — no `decisions/`, no `validation/`, no `CLAUDE.md`, no git, no ticket, all of which name the repairs. It read the System Constitution in full.
+
+**Condition 1 — recover from §15.1 alone who is barred from approving and how compliance is known. Failed.** It recovered *who* exactly, and on *how* it read the warrant's account and **rejected it as unsupported**. **Condition 2 — state §16.6's retention force and categories without reporting corrections as unbound. Failed**, and the failure was real: *"five categories retained at `SHOULD` and two at nothing."* **Condition 3 — §15.1/§15.2's pointer resolves. Passed:** *"Clean."*
+
+**The thirteenth consecutive pre-registered condition not to clear in this pass.** As with the previous twelve, what it found was real.
+
+### The reverted repair, and the method lesson is the transferable half
+
+**§16.6's scoping to *"other than a correction"* was written, committed, and reverted within the session.** It rested on Product Constitution AT-12 covering corrections **as a kind**, and the reader falsified that from the text: AT-12's `Given` is one case — *a weak response resulting from ambiguous wording rather than conceptual difficulty* — which **names none of §16.6's seven categories**, and that document's conventions add *"Examples clarify the specification but are not the only valid product behavior."* Worse, the carve-out **contradicted §8.11**, which defines a `FeedbackRecord` as holding *"the pilot's factual corrections, disputes, experience feedback…"* — the definition placing corrections inside the object while the scoped rule removed them from the duty to create it. **Its net effect was to reopen `SC-D-09`'s own gap one category over.**
+
+**The lesson: the scoping was applied to avoid `CM-D-02`'s shape and the guard was used without checking the parent's actual population.** [#19](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/19) adopted *name the clause that carries the force, and say at what strength*; this needed its other half — **check what the named clause actually reaches before scoping anything to it.** A guard against a known failure mode is itself a claim about another document, and this file's *verify what new text asserts* rule reaches it.
+
+### The finding that is not this cluster's and is the largest the read produced
+
+**Warrant paragraphs carry no statement type and no normative term, so under §2 they are orientation — while §4.7's first Invariant requires a clause to state in the clause itself how its compliance can be known.** Either orientation-class prose is discharging a `MUST` throughout both documents, or every warranted clause is in breach. **This reaches the entire in-situ apparatus [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9) established and every treatment this pass wrote.** Logged at `SC-D-13`, ruled by Roi as beyond this item, and named here because a session opening this file to write a treatment is the one that should meet it.
+
+### Everything else is logged at `SC-D-13`, not repaired — ruled by Roi
+
+Roughly twenty pre-existing defects in §15 and §16: *approve* undefined while §15.4 gives the word to a machine; review required but passing it not; *"before it is flown"* spent on first flight, a defect §14 shares; §16.6's two axes not holding; §16.2's precondition set possibly unsatisfiable; §15.4 self-contradicting within a paragraph; and *"the set"* used in four clauses and defined nowhere. **One is a false claim rather than a gap** — §15.1's first warrant paragraph offers §5.4 for the flight-to-verdict link, which §5.4's list does not carry; the carrier is §15.5's Invariant. It is logged rather than fixed only because it sits outside this act's repairs, and it is flagged as the item on that list a next session should take first.
