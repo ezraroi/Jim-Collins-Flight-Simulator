@@ -2122,3 +2122,24 @@ Conditions 1–3 are the header's standing obligations in place of a cold read. 
 - **[#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24)** — the `substantive coaching` population question against Product Constitution P4, **two sites** (§13.3 and §12.2); and **whether the pass should have been writing change-history into an always-loaded document at all**, which reaches every registration it has landed and therefore fires [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9)'s sweep if answered no. Both in `SC-D-08`.
 
 **[DR-0013](../decisions/0013-the-package-is-unread.md)** — one record covering §15.1's registration and §14's reading prohibition, ruled by Roi as one act: DR-0005's consequences finishing. The sixth raise, §14's Run Harness `Invariant`, takes no record and the reason is stated in DR-0013 rather than left as an asymmetry.
+
+---
+
+## System Constitution — §16 and §17
+
+[#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s cluster 7 — post-flight evaluation, evidence, feedback, and bounded adaptation. **The reverse-verification cluster:** four of [#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s nine handoff items name §16 or §17 as the carrier the Product Constitution shed onto, which is more than any other cluster holds, and **no instrument has ever tested one of them** — every Product Constitution cold reader was isolated from this document by design.
+
+**Six structural questions were ruled by Roi before any warrant prose was written**, on every prior cluster's ordering rule.
+
+**The recollection arrived a third time and was not re-derived.** *Component names and domain objects are too concrete for the highest technical governing document* — raised in cluster 5, again in cluster 6, and ruled into this file's header under *"Names against lists"*, binding on clusters 7–9. **The count was re-run on this cluster's own names rather than inherited:** `Session Analyzer`, `Evidence Portfolio`, `Pilot Adaptation Overlay`, `Pilot Model Snapshot` and `FeedbackRecord` occur **zero times in the Product Constitution and zero in CMDF**; `Assistance Profile`, `Evaluator` and `Role Contract` occur zero times in the Product Constitution and are *cited* by CMDF, which defines none of them. [DR-0009](../decisions/0009-pc-names-no-components.md) executed the naming shed upward, so this document is not one place these are named — it is the only one. **The names stay; the lists are where the caution bites**, and this cluster holds four of them.
+
+### The pre-registered condition — six, written before the first row and not adjustable afterward
+
+Conditions 1–3 are the header's standing obligations in place of a cold read; 4 and 5 are cluster 6's, which the header binds on later clusters; **6 is this cluster's own, and it is earned rather than proposed** — two of the four reverse-verification claims broke on inspection before execution began, so the risk is verifying the tractable ones and asserting the rest.
+
+1. **Zero mis-citations in prose written this cluster.** Every clause a landed sentence names is opened and its text and modal checked before the sentence is written, and re-read before commit.
+2. **Every row's treatment is in the document.** A mechanical diff of every row against landed text — cluster 1's failure, which only a diff reaches.
+3. **The member comparison ran on every shed and every registration**, checked against parents rather than neighbours.
+4. **Each landed edit re-read against the row describing it.**
+5. **Does a rewritten clause's new form cover what its old form covered?** Run on every `rewrite`, with the pre-edit text recovered from git rather than from the record.
+6. **Every reverse-verification item is answered by quoting the clause claimed as the carrier and stating at what force it binds — never by describing it.** A claim that the layer below carries a rule is refuted or confirmed by the carrier's own words or not at all.
