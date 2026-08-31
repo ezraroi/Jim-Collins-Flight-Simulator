@@ -1876,6 +1876,7 @@ Code:
 LLMs:
 
 - design scenarios;  
+- review generated package quality;  
 - conduct contextual dialogue;  
 - choose semantic challenges and scaffolds;  
 - evaluate performance;  
@@ -2210,5 +2211,7 @@ This constitution does not decide:
 - exact flight duration;  
 - automatic adaptation authority.
 
-These must be derived later from validated product needs.
+These MUST be derived later from validated product needs.
+
+**The modal was unregistered and now carries the force the sentence already wore.** Nothing else in either document states it at any force: §4.1's Invariant reaches new intelligent components rather than deferred decisions, and the Product Constitution defers its own surface (§21.1) without saying how a deferral is later closed. Compliance is read from whatever closes one of these items — whether a validated product need is named, and whether it is a need rather than a preference — which is a judgment no clause places with an actor. §1 states the register these eighteen instance.
 
