@@ -1005,7 +1005,7 @@ The Pilot Model MAY receive prior Pilot Model Snapshots, but they MUST be labele
 
 Prior snapshots MUST NOT be presented as established facts.
 
-Whether a snapshot carries the five labels is inspectable on the snapshot. **The `MUST` binds what the Pilot Model may be given, not what any role produces**, and that distinction is load-bearing outside this document: **no clause in either document requires a role to *produce* confidence or supporting evidence.** This one states them at `MUST` of snapshots **received** — §12.4's output list carries neither field, and the production side is stated only at §12.5, which carries no force. `contradictory evidence` is the one member with an outside parent at `MUST`: Product Constitution §18.3 requires it be preserved. Whether the five are recoverable from a record at all is §16.5's `Hypothesis` and `OQ-15`.
+Whether a snapshot carries the five labels is inspectable on the snapshot. **The `MUST` binds what the Pilot Model may be given, not what any role produces**, and that distinction is load-bearing outside this document: **no clause in either document requires the Pilot Model to *produce* confidence or supporting evidence at any force.** This one states them at `MUST` of snapshots **received** — §12.4's output list carries neither field, and the production side is stated only at §12.5, which carries none. §12.3's `SHOULD produce: confidence and uncertainty` binds the Evaluator, a different role. `contradictory evidence` is the one member with an outside parent at `MUST`: Product Constitution §18.3 requires it be preserved. Whether the five are recoverable from a record at all is §16.5's `Hypothesis` and `OQ-15`.
 
 ## 11.6 Independence does not mean different vendors
 

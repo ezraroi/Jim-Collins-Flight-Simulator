@@ -19,6 +19,8 @@ Each treated clause must survive one question:
 
 > **Read alone, does the clause say how compliance is known and who judges it? Where it doesn't, state it. Where the clause's language points to a firmer warrant than it has, say what it is not.**
 
+**And it states what governs now, never what the clause used to say** — [DR-0014](../decisions/0014-a-clause-states-what-governs-now.md), ruled by [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24). A warrant paragraph MUST NOT record what force a clause used to carry, that a modal was unregistered, or which register entry an edit closed. That belongs in this file's rows and in the DecisionRecords. **The test before removing such a sentence is redundancy**: where the paragraph already states its parentage, origination or carrier in the present tense, the sentence is provably lossless to cut; where it does not, the fix is a present-tense rewrite and never a deletion. This rule was landed across 24 paragraphs in all three governing documents and binds every session that writes a treatment after it.
+
 **A second question, added after the cold read:**
 
 > **Does the clause's normative keyword match the Document conventions block?**
@@ -986,6 +988,8 @@ Two qualifications, because the register is misreadable in both directions.
 
 PC's pattern asks whether a clause states how compliance is known and who judges it, and its second limb asks whether the normative keyword matches the conventions block. **Both travel.** What changes is the direction.
 
+**Change-history is barred here too, on the same ruling** — [DR-0014](../decisions/0014-a-clause-states-what-governs-now.md). The header rule above governs both documents; **all ten registration-openers DR-0014 removed were in this one**, so a session writing a treatment here is the likeliest to reach for another.
+
 **PC's rule is one-directional and this document's is not.** PC §6 forbids only overclaiming — *"A rule MUST NOT read as better warranted than it is."* **§4.7's second Invariant** forbids something wider: *"the same normative language MUST NOT imply that every rule is assured in the same way,"* which catches **underclaiming** too. **It was Invariant 1's second sentence until cluster 1 split them**; every pre-cluster-1 record naming `Invariant 1` for this rule means the clause that is now Invariant 2. So a treatment here may correct a reader **upward**, toward a firmer warrant than the language suggests.
 
 **§11.4 is the worked case, and it is an instance of this document's rule rather than of PC's** — *"Selective blindness MUST be testable by inspecting the assembled context or its manifest. It is not a behavioral promise made by the receiving LLM."* A reader who takes selective blindness as an instruction the LLM is trusted to honour is *underrating* it. Both [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9) and [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7) name §11.4 as the model for PC; that was the falsified premise, and it is corrected here.
@@ -1809,6 +1813,8 @@ Its register-ID note then drifted: *"Product Constitution §15.3's `MUST` — th
 ### Every row's treatment is in the document — the guard cluster 1 needed
 
 Cluster 1 wrote fifteen treatments into this table and into no clause, and **no instrument reaches that**: a deletion reader holds removed text and a pointer reader checks prose that was never written. The guard is mechanical — **a diff of the document's edits against the rows claiming one** — and it ran before the gate.
+
+> **Reconciled by [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24), 31 August 2026.** The guard's claim still holds — every row claiming a landed treatment still has one in the document. What changed is the **wording** five rows quote: [DR-0014](../decisions/0014-a-clause-states-what-governs-now.md) removed the change-history opener from §15.1's, §4.6's, §14's and §22's treatments and from cluster 2's method note, and the paragraphs themselves stand. **A future run of this guard should diff on the treatment's presence, not on its opening sentence**, or it will report four false inconsistencies. The rows are deliberately not rewritten: they are the audit trail, and the *"no force was raised"* claim the openers carried now lives here and only here.
 
 **It caught one inconsistency.** §12.5's row read *"No treatment"* and *"`stays`, unchanged"* while a paragraph had in fact landed in §12.5. **The row was corrected rather than the document**: §12.5 is this file's *load-bearing without saying so* case — a subsection that reads as a role contract and binds nothing — and saying so in the clause is the fix that trigger asks for. Every other row claiming a landed change has one, and the two claiming none (§11.4's testability Invariant, §12.5's rule text) are accurate.
 

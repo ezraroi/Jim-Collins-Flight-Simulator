@@ -22,6 +22,8 @@ A warrant paragraph states how a rule's compliance can be known. It MUST NOT sta
 
 **No rule in force settles it.** System Constitution §5.5's Invariant is a `SHOULD`, and its own warrant records that the judgment is *"contestable at the margin"* and that *"no clause places it with an actor"*; `extensive` and `repeated` are undefined and *"carry the whole judgment"*. Directly beneath it sits a `MAY` permitting a Constitution to *"summarize the rationale necessary to interpret a rule."* So §5.5 licenses the prose as readily as it discourages it, and twenty-four one-sentence openers clear no threshold because §5.5 states none. `CLAUDE.md` states the bar harder — *amend by clean replacement, no "removed Y because…"* — but it binds sessions, not the product, and is not a governing document.
 
+**AT-31 does not close it either, and it is the first place a reader will look**, because §5.5's own warrant names it — *"AT-31 restates the expectation as a test."* The test reads *"current governance belongs in the governing artifact and extended history belongs in a `DecisionRecord` or `ValidationRegister`… the constitution should not duplicate the complete historical argument."* But [#23](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/23)'s `§20 + §21` cluster ruled that **an acceptance test states no rule of its own**, and §20 now says so in terms. So AT-31 restates the expectation without adding force, and *complete historical argument* is a higher bar than a one-sentence opener clears. **§5.5's `SHOULD` remains the whole of what governs.**
+
 That is [#21](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/21)'s test met: something was decided that no governing rule entailed.
 
 ## Rationale
