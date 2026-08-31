@@ -232,7 +232,7 @@ Compliance is read from the repository rather than judged: an artifact either si
 
 Generated artifacts MUST retain references to the versions that produced them.
 
-That a generated artifact carries the references is inspectable on the artifact itself — checkable after the fact, not structurally guaranteed, since no clause requires a schema enforcing the field. That the versions it names are the ones that in fact produced it is checkable only against the run record; AT-14 requires that the artifacts involved be identifiable, and no clause requires the comparison to be made.
+That a generated artifact carries the references is inspectable on the artifact itself — checkable after the fact, not structurally guaranteed, since no clause requires a schema enforcing the field. That the versions it names are the ones that in fact produced it is checkable only against the run record; AT-14 reads the same case, asking whether the artifacts involved can be identified, and no clause requires the comparison to be made.
 
 A completed session SHOULD remain traceable to:
 
@@ -1393,7 +1393,7 @@ A generated Flight Package MUST NOT proceed directly to Runtime without quality 
 
 No human approves a package instance before it is flown. A package the gate rejects is regenerated rather than hand-edited, and the human read of package quality happens after the flight, on the package and its outcome together (§15.5).
 
-**No human approves an instance, and what forbids it is a rule stated elsewhere.** Approving an instance means reading the Scenario World, the revealable facts and the Evaluation Contract that §8.2 and §8.6 place inside the package — which is what §14 bars the pilot from doing before flying it. **That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own.** The omission is deliberate: the composition is marked for relocation, and registering a clause on its way out would assert as a system rule the very thing that verdict calls a design choice. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 requires both, neither stating a sequence.
+**No human approves an instance, and what forbids it is a rule stated elsewhere.** Approving an instance means reading the Scenario World, the revealable facts and the Evaluation Contract that §8.2 and §8.6 place inside the package — which is what §14 bars the pilot from doing before flying it. **That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own.** The omission is deliberate: the composition is marked for relocation, and registering a clause on its way out would assert as a system rule the very thing that verdict calls a design choice. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 reads for both, neither stating a sequence.
 
 ## 15.3 Deterministic validation
 
@@ -2054,6 +2054,10 @@ These records preserve history without turning governing Constitutions and Contr
 
 # 20\. High-level acceptance tests
 
+**An acceptance test states no rule of its own.** Each is assessed by putting the case it describes to the product and reading what it did against the `Then` clause; nothing here is machine-verifiable, and the section title is not a claim that it is. The modals below are lowercase throughout and unregistered under §2: they describe what a passing reading looks like, and the rule each test reads against is stated in the clause it tests. **The Product Constitution's acceptance tests are not the same kind of object** — its modals are registered and each of its tests states a rule at a stated force — so force must not be read across from that document into this section.
+
+**No clause says the set is complete.** Passing all thirty-one means thirty-one named failures were avoided, not that this document is satisfied; and where a test reads for less than the clause it tests prohibits, the remainder is carried by the clause and not lost.
+
 ## AT-01 Domain inspectability
 
 **Given** an engineer or LLM needs to understand what a capability or Practice Family means  
@@ -2149,12 +2153,12 @@ These records preserve history without turning governing Constitutions and Contr
 
 **Given** the pilot produces a well-organized, articulate answer  
 **But** provides no usable move, commitment, or decisive investigation required by the capability  
-**Then** the Evaluator MUST NOT classify arrival.
+**Then** the Evaluator must not classify arrival.
 
 ## AT-17 Cross-role Collins grounding
 
 **Given** any generative role makes a substantive Collins claim  
-**Then** the claim MUST resolve to evidence in a retrieved Collins Evidence Bundle with provenance  
+**Then** the claim must resolve to evidence in a retrieved Collins Evidence Bundle with provenance  
 **And** unsupported claims must be qualified, deferred, or withheld.
 
 ## AT-18 Hypothesis-blind package design
@@ -2198,7 +2202,8 @@ These records preserve history without turning governing Constitutions and Contr
 ## AT-24 Assurance transparency
 
 **Given** a rule stated in a Constitution or a Role Contract, or a capability-evidence criterion  
-**Then** its assurance class and responsible authority must be identifiable  
+**Then** how its compliance can be known must be identifiable from the clause itself  
+**And** where an actor judges compliance, that actor must be identifiable  
 **And** the system must not present an empirically validated principle as mechanically guaranteed.
 
 ## AT-25 Architectural blindness
@@ -2239,14 +2244,14 @@ These records preserve history without turning governing Constitutions and Contr
 ## AT-31 Governance economy
 
 **Given** a design decision changes  
-**Then** current governance belongs in the governing artifact and extended history belongs in a Decision Record or Validation Register  
+**Then** current governance belongs in the governing artifact and extended history belongs in a `DecisionRecord` or `ValidationRegister`  
 **And** the constitution should not duplicate the complete historical argument.
 
 ---
 
 # 21\. Explicitly unresolved questions
 
-The following remain open and must be learned through actual flights.
+The following remain open. They are learned through actual flights.
 
 ## OQ-01 Productive-struggle detection
 
