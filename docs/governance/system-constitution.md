@@ -1392,9 +1392,13 @@ The Evaluation Report SHOULD explain what remained unresolved and why stopping w
 
 A generated Flight Package MUST NOT proceed directly to Runtime without quality review.
 
-**This `MUST NOT` is the only statement of the rule at any force.** Nothing else in this document requires a package to pass the gate: §15.2 is a `Decision` stating what the gate *consists of* rather than requiring a package to pass it. **The rule originates here** — the Product Constitution states no gate rule and, naming no components, cannot state one — so *specialize or shed* does not reach it, and AT-13 is its nearest test in an unregistered lowercase modal. Compliance is read from the run record against the gate's own output: whether a `QualityGateReport` (§15.4) exists for the package version the flight used, which §5.4's version references make traceable.
+A human MUST NOT approve a Flight Package instance before it is flown.
+
+**The quality-review `MUST NOT` is the only statement of that rule at any force.** Nothing else in this document requires a package to pass the gate: §15.2 is a `Decision` stating what the gate *consists of* rather than requiring a package to pass it. **The rule originates here** — the Product Constitution states no gate rule and, naming no components, cannot state one — so *specialize or shed* does not reach it, and AT-13 is its nearest test in an unregistered lowercase modal. Compliance is read from the run record against the gate's own output: whether a `QualityGateReport` (§15.4) exists for the package version the flight used, which §5.4's version references make traceable.
 
 **What this does not close is §8.2's timing gap, and the two are easy to confuse.** §8.2's warrant records that no clause states at a registered force that the package is fixed *before the flight begins*; this clause is about **review**, not about **timing**. A package reviewed and then mutated satisfies this clause and defeats §4.5. **The stakes here are [DR-0005](../decisions/0005-the-human-authors-the-gate.md)'s:** with no human approval step, this gate is the only thing between generation and a flight.
+
+**The approval prohibition is procedural rather than architectural.** Its violation is a person having read the Scenario World, the revealable facts and the Evaluation Contract that §8.2 and §8.6 place inside the package — which happens before any context assembly exists, so §6.9 does not reach it, and §8.15's Assistance Profile records only what the system supplied *during* the run, so the exposure is invisible in the record it contaminates. What it gives is a stated constraint and an audit trail, not enforcement. **It reaches every human rather than the pilot alone**: §14 bars the pilot from reading the package before flying it, and a seat containing nobody is a firmer guarantee than a bar on one occupant.
 
 ## 15.2 Initial implementation
 
@@ -1405,7 +1409,7 @@ A generated Flight Package MUST NOT proceed directly to Runtime without quality 
 
 No human approves a package instance before it is flown. A package the gate rejects is regenerated rather than hand-edited, and the human read of package quality happens after the flight, on the package and its outcome together (§15.5).
 
-**No human approves an instance, and what forbids it is a rule stated elsewhere.** Approving an instance means reading the Scenario World, the revealable facts and the Evaluation Contract that §8.2 and §8.6 place inside the package — which is what §14 bars the pilot from doing before flying it. **That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own.** The omission is deliberate: the composition is marked for relocation, and registering a clause on its way out would assert as a system rule the very thing that verdict calls a design choice. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 reads for both, neither stating a sequence.
+**No human approves an instance, and what forbids it is §15.1's `MUST NOT`.** That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own. The omission is deliberate: the composition is marked for relocation, and registering a clause on its way out would assert as a system rule the very thing that verdict calls a design choice. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 reads for both, neither stating a sequence.
 
 ## 15.3 Deterministic validation
 
@@ -1580,6 +1584,8 @@ A post-scaffold arrival may be real and developmentally valuable while remaining
 
 ## 16.6 Feedback types and authority
 
+Pilot feedback other than a correction SHOULD be retained as a `FeedbackRecord`.
+
 `FeedbackRecord` SHOULD distinguish both category and dispute type.
 
 ### Feedback categories
@@ -1638,7 +1644,7 @@ Treatment: the pilot has high authority over sustainability, relevance, burden, 
 
 **The four treatments carry a registered `SHOULD`; the fifth is an allocation and carries none.** Product Constitution §19.3 states the response-level correction duty at `SHOULD` and is the strongest statement of it anywhere in the set, so force here follows that parent rather than the Invariant below — and the unevenness is the design. **`Experience authority` is deliberately left unregistered**: it says whose judgment is decisive over sustainability, relevance, burden and real-world usefulness, which obligates nobody, and registering it would convert an allocation into a duty. Its content is Product Constitution §20.2's first bullet, which names three of the four — **`burden` is this clause's own**, and that document reaches it only through P7's participation-burden rule read against that clause's sustainability limb.
 
-**What this section does not carry is stated plainly, because a rule above it rests on the assumption that it does.** `FeedbackRecord` appears five times in this document — §8.11's definition, §12.5's input list, §16.2's preservation list, §19.6's artifact list, and the `SHOULD` above — and **every one of them is indicative except this clause, which binds what a record distinguishes once one exists.** So no clause in either document requires a `FeedbackRecord` to be created or retained at any force. Product Constitution AT-12 keeps a `MUST` over a *correction*; relevance, burden and interaction-preference feedback have no preservation floor at either layer.
+**Retention and distinction are separate duties, which is why both are stated.** Nothing else in either document binds either: the term's four other appearances — §8.11's definition, §12.5's input list, §16.2's preservation list, §19.6's artifact list — are indicative. **The two forces in the set are uneven and the unevenness is the design**: Product Constitution AT-12 binds preserving a *correction* at `MUST`, while the remaining categories are retained at the `SHOULD` above. **The scope is drawn at a correction because that is where the higher document's force ends** — an unqualified `SHOULD` here would restate at lower force a duty that document binds at higher, over the one category it already reaches.
 
 Whether a record distinguishes both axes is inspectable on the record. Whether feedback was *silently* overwritten is read from the record's own history, which no clause requires be kept; whether a disagreement was treated as resistance is a judgment about how it was handled, and no clause places either with an actor.
 

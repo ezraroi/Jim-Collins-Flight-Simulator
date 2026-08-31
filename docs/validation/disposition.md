@@ -2619,3 +2619,130 @@ The System Constitution §16.8 permits more than one pilot at `MAY` while the Pr
 
 - **Whether a reader now asks "so who flies?" and finds no answer.** The ruling is that the count is not a product rule; whether a reader of the set agrees is a reading judgment. → the whole-document cold read.
 - **Whether the seven characteristic bullets still describe the pilots.** Registered as **`PC-D-02`**, adjacent to `PC-OQ-14`, with a second pilot flying as the instrument. Not opened here.
+
+---
+
+## [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24) — the bucket: it records rather than states, and its residues fall into three classes
+
+**In progress.** #24's fourth act and the first that does not finish in one sitting. Two of its three questions are ruled; the rest is open and named at the end. Like the acts before it this is **not a cluster**: no clause is disposed and no row is written.
+
+### The inventory, counted rather than described
+
+**Twenty `candidate to relocate` verdicts, and every one is the System Constitution's.** The Product Constitution's rows run **66 `stays` · 27 `delete` · 22 `rewrite` · zero `candidate to relocate`** — it could delete because its destination existed and a carrier check was possible, which is [DR-0011](../decisions/0011-the-bucket-opens.md)'s structural reason stated from the other side. The System Constitution's run **109 · 39 · 20 · 20**.
+
+| # | Clause | # | Clause |
+|---|---|---|---|
+| 1 | §5.4 — thirteen traceability items | 11 | §9.2 — the strategy and its six bullets |
+| 2 | §8.1 — stem and ten `may contain` items | 12 | §9.5 — eight `MAY` recommendations |
+| 3 | §8.2 — five references and eleven contents | 13 | §10.2 — eight structural alterations |
+| 4 | §8.5 — seven `may specify` items | 14 | §10.3 — seven transfer alterations |
+| 5 | §8.6 — seven contents | 15 | §15.2 — Initial implementation |
+| 6 | §8.7 — ten entry fields | 16 | §16.3 — seven store capabilities |
+| 7 | §8.8 — ten `It records` items | 17 | §16.4 — six repeated-evidence dimensions |
+| 8 | §8.16 — ten `may contain` items | 18 | §17.1 — Purpose and eight improvement targets |
+| 9 | §6.6 — twelve dimensions | 19 | §17.4 — nine `Potential fields include` |
+| 10 | §9.1 — five policy implementations | 20 | §17.5 — nine `Its output may include` |
+
+**§6.2 is not one and looks like one** — cluster 2 ran the carrier check and reversed the obvious verdict on CMDF's own text. It is recorded here because a later session counting the bucket from the `§8` neighbourhood will reach for it.
+
+### The bucket records; it does not state. Ruled by Roi
+
+**Product Constitution §6's property test, turned on the bucket itself.** A governing document *states rules the product must satisfy*; twenty placement verdicts are quotations of what this pass decided, which is the discriminator [DR-0004](../decisions/0004-the-governing-document-set.md) used to put DecisionRecords, this register and External Lens outside the set. Three further reasons, each checkable:
+
+- **A stating bucket would contradict the document above it.** All twenty clauses are unamended and in force. An artifact asserting *"§5.4's list belongs elsewhere"* while §5.4 stands is a lower document contradicting a higher one, which Product Constitution §6 forbids outright.
+- **§4.1 bars the new mechanism** until an existing artifact is shown unable to carry it, and the `ValidationRegister` already carries part of the bucket.
+- **The set already binds documents that do not exist, and it does it from the parent.** §7.1's Invariant governs a Capability Definition, Practice Family and Evaluator, none of which is written; it binds from this document, not from a manifest, and its own warrant states the limit plainly — *"unfalsifiable where the higher one does not exist, which is the current state."*
+
+**The register is already carrying the bucket, unsystematically, and one cell overreaches.** `SC-OQ-06`, `SC-OQ-07` and `SC-H-01` each reference a `candidate to relocate` verdict; **`SC-OQ-11` goes further** — *"whoever executes the relocation **carries** the strategy into the Practice Selection Policy rather than dropping it"* — an imperative addressed to a future author, in an artifact whose own header says it is authoritative for status only. **Read as a defect in the cell rather than as a counterexample to the ruling**, and left as written pending the entries being drawn.
+
+**Drawing the layer now was named as foreclosed rather than left to be assumed** — [#10](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/10) ruled the set is designed from the bucket afterward, the map's Notes call relocating the ontology *"a decision about the document set, not a cluster's call,"* and cluster 6 put the maximal fork to Roi and it was declined.
+
+### The thirteen residues fall into three classes, and only one of them is the bucket's own job
+
+**Thirteen of the twenty rows name content with no carrier** — content that breaks if an executor drops rather than carries it. Sorting them is what the item owed, and they do not sort one way.
+
+**(A) Content with no carrier — the record suffices.** Nine rows: §9.2's three bullets, §10.2's seven, §16.3's two, §17.5's five, §9.1's two, §9.5's one, §10.3's two, §6.6's uncited members, and §5.4's stem, which ends in a colon and owes a rewrite whenever the move happens. A future author needs to *have* these; nothing today depends on them. **One carries a known consumer**: §17.5's *recommended scaffold policy* and *recommended test* were named as the carrier for two of the Product Constitution's eight shed feedback routes. The `§16 + §17` reverse verification ruled that claim **breaks** and that no force was lost — true, the shed table carried no modal — but the *content* is now carried nowhere at either layer.
+
+**(B) A closed shed depends on it — two rows, and this is the finding the item produced.** A finished document gave up content on the claim that a list this pass has since marked for relocation is holding it. Both verified at source rather than inherited:
+
+- **§8.7's `relationship role`, `case polarity` and `concept mechanism`.** The Product Constitution's §8.1 *Permitted uses* — nine derivation types — was **deleted**, and that row's carrier claim reads *"SC §8.7's Collins Evidence Bundle carries relationship role, case polarity, concept mechanism."*
+- **§6.6's twelve dimensions.** The Product Constitution shed **§17.2's eight variation dimensions** and **§4.3's scenario-source taxonomy** onto them, and **five of the eight are carried by name** — `scenario source`, `the pilot's advisory role`, `pressure mechanism`, the organizational trio, and `concept visibility`/`transfer distance`.
+
+**(C) A force gap — one row, and it is not a bucket question at all.** §15.2's *"No human approves a package instance before it is flown"* is stated at no force while §14's binding `MUST NOT` reaches the pilot only. **Routed out of this item** to be decided with `SC-D-09` and `SC-D-11`, which are the same shape — see the section below, and [DR-0017](../decisions/0017-a-committed-rule-is-repaired-not-raised.md).
+
+**§8.8 is not a residue and not a dependency: it is a verdict to re-judge, and this ticket was told so.** Its inbound reference was written **by this pass**, in cluster 7, and its own row says *"the verdict is left standing rather than reversed on a reference this pass wrote itself; #24 should judge it with both clauses open."*
+
+### One framing inherited from the handoff was wrong
+
+**`PC-D-01` is not a demand on the bucket.** Its own register entry states the fix as *"one sentence in the Product Constitution's Document conventions"* and records that #24 logged it because *"editing that document triggers the full-read rule."* That is a Product Constitution edit gated on reading cost, and it has nothing to do with where relocated content lands. Dropped from this item and left where it sits.
+
+### What remains open on this item
+
+- **(A) has not been written down.** The nine rows' residues live only in `disposition.md` rows, which stop being live when the map closes.
+- **(B) has been found and not acted on.** Two closed sheds rest on lists marked for relocation, and nothing at either end says so.
+- **§8.8's verdict has not been re-judged**, with §8.8 and §16.2 open together as its row asks.
+- **Product Constitution §20's sectionhood** — held here as the placement axis, and the one sub-question that does not wait on a layer being drawn.
+- **Whether the record-not-state ruling owes its own DecisionRecord.** It answers half of what DR-0011 left open — *whether the bucket carries any authority* — which meets [#21](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/21)'s test on its face. Held until the item closes rather than recording a half-finished ruling.
+
+---
+
+## [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24) — three gaps of one shape, decided once
+
+#24's fourth act, and like the three before it this is **not a cluster**: no clause is disposed and no row is written. It applies one ruling — [DR-0017](../decisions/0017-a-committed-rule-is-repaired-not-raised.md) — to `SC-D-09`, `SC-D-11` and a residue this session registered as `SC-D-12`.
+
+**Where it came from.** It is a consequence of the bucket item, not a separate pick. Sorting the thirteen residues the `candidate to relocate` rows name produced three classes, and the third — a rule the set states and binds nowhere — turned out to be **§15.2's residue plus two register defects already open on this ticket**. Deciding them as one was the recommendation and Roi's ruling.
+
+**The ruling.** *Has the set already committed to this rule, by a shed taken on the claim that it holds or by an adopted decision?* If yes, stating it at force requires nothing the set does not already require, and the pass's bar on raises does not engage. If no, it originates and the bar refuses it. **`SC-D-09` repaired at `SHOULD`, `SC-D-12` at `MUST NOT`, `SC-D-11` recorded and left open.**
+
+### The test is mined, and this states a discriminator already in use
+
+Two clusters registered clauses on it by name and neither wrote it down as a rule: §12.2's preamble and §14.1's step 3, both recorded as *"Compliance repair, not a raise"* and *"It requires nothing the set does not already require."* **The alternative — *could the MVP violate it?* — was refused rather than merely scored lower.** The `binds` column tests a clause that exists; here there is none, so the question becomes *could the MVP violate this rule if we wrote it*, a different question wearing the same name, and one that cannot separate origination from repair at all.
+
+### The reframe that made it decidable, and it is the transferable part
+
+**All three clauses already stated their own gap in situ** — §16.6's *"no clause in either document requires a `FeedbackRecord` to be created or retained at any force"*, §14's *"prohibited by nothing in either document, which is recorded rather than repaired here"*, §15.2's *"adds no force of its own."* So Product Constitution §6 was satisfied and [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9)'s in-situ pattern had done its work: **on this pass's own axes the documents were already compliant.** What was left was a product question — does the product want each rule — which is the Architect-Director's and not this file's. A later session meeting this shape should establish which of the two it is holding before proposing any edit.
+
+**And the ground four clusters refused these on was scope, never merit** — *"it originates a rule the cluster was not asked for."* #24 is the ticket that can be asked, which is why the routing was correct and why three separate rulings would have been the wrong shape.
+
+### The near-miss, recorded because it reads as a counterexample
+
+`SC-D-08` was this exact shape and was **fixed** ([DR-0013](../decisions/0013-the-package-is-unread.md)). It could be, because it rode in on the **shed-member rule** — removing §15.2's step 3 dropped a member, and a dropped member travels into the carrier and takes the carrier's force. That is a mechanical consequence of a shed. **None of these three had one**, which is exactly why one cluster fixed its instance and four refused theirs.
+
+### `SC-D-09`'s force is the shed's, and was not available as a choice
+
+The Product Constitution clause whose shed named §16.6 as the carrier was **a sixteen-field list under a `SHOULD`**. Writing `MUST` would state the rule more strongly than the claim made about it — the failure this pass exists to stop, committed in the sentence repairing it. **Registering §16.2's preservation stem was the other route and was refused**: that clause's `MAY` gates *synthesis* on the artifacts existing and requires none of them to exist, so closing the gap there reaches the whole six-item run record.
+
+### DR-0005's scope was checked, and the narrow reading would have dissolved `SC-D-12` entirely
+
+Its Decision line reads *"No human approves a Flight Package instance **before flying it**"* and its third line *"never hand-edited **by someone who may fly it**"* — both scopable to whoever flies, which §14 already carries. **The Consequences settle the wide reading**: *"§14's package-approval seat is **empty by architecture**"*, and *"a gate seat that contains **no human at all** is a stronger guarantee than a bar on one human occupying it."* The wide rule was adopted deliberately. **Had this not been checked, a repair would have been written for a gap that does not exist.**
+
+### What `SC-D-11` ships as, stated rather than left as a residual
+
+**AT-26 keeps naming two acts — *reveal hidden facts*, *decide compliance for that run* — that nothing in either document prohibits**, permanently, with the gap stated in §14's warrant. It is the gap with the most available violation of the three, the first pilot flying his own flights. It was weighed and accepted rather than discovered. **Trimming AT-26 to mirror §14 stays refused** — force-reduction by deletion.
+
+### Integrity check — five layers
+
+1. **Intra-file.** Every `§` reference in new text resolves: §8.2, §8.6, §6.9, §8.15, §14, §15.1, and §16.6's retained four (§8.11, §12.5, §16.2, §19.6). **One pointer was repaired rather than left stale** — §15.2's warrant sent the reader to §14 for what forbids human approval, which is now §15.1's `MUST NOT`.
+2. **Acceptance tests.** None edited. All 31 were read in this session's full read, before the edits; **after them, four were re-opened against the final text** — AT-06, AT-10, AT-13 and AT-30, being the tests whose subjects the edits touch. That is what was done, and it is narrower than a re-read of all 31. **AT-10 changes status without changing text**: *"the disagreement must be typed and preserved with the evidence"* read for a preservation this document did not require, and now reads against §16.6's retention `SHOULD`. AT-13, AT-06 and AT-30 checked and unaffected.
+3. **Derivation.** *Downward:* CMDF's citations into this document re-resolved — **eighteen prefixed citations reaching twelve distinct clauses**, plus one bare `§15.1` continuing a prefixed sentence. (The count is stated here because the `§24` change-history section says *"fourteen"* while naming twelve; the discrepancy is in that record's phrasing, not in CMDF.) **§15.1 is cited at CMDF line 110** — *"§15.1 is what requires the review to happen before Runtime"* — and that claim is unchanged and still true, the new sentence sitting beside the one it names. **§16.6 is cited zero times.** *Upward:* the Product Constitution states no approval rule anywhere, carries zero occurrences of AT-26's two orphan acts, and AT-12's `MUST` reaches a correction only — **so no Product Constitution edit is implied, and no second full read was owed.** Verified by search before the edits landed, not after.
+4. **Vocabulary.** No term is defined solely in edited text; `FeedbackRecord` keeps §8.11's definition. Nothing lost a definition.
+5. **Outside the documents.** **`CLAUDE.md` needed an edit and got one** — its spine cited `SC §15.2` for *no human approves an instance*, which is now §15.1. `docs/decisions/` never breaks; DR-0017 is added. The register carries all three items.
+
+### Five defects the checks found rather than the work — and the five layers reached only three of them
+
+**Stated as a count because it is the previous session's standing lesson met again**: the five-layer check is not the instrument that catches this class, and an independent check per item is a distinct instrument rather than a second pass of the same one. **Items 4 and 5 below were found by the independent check after the five layers had run clean**, and item 4 is a defect in text that had already been approved.
+
+1. **Adding a second `MUST NOT` to §15.1 falsified the warrant paragraph beneath it.** It opened *"This `MUST NOT` is the only statement of the rule at any force"* — true of one prohibition, ambiguous once two sit above it, and a **positional back-reference**, which is the class the previous session's independent check caught in a different clause. Rewritten to name the rule rather than point at it: *"The quality-review `MUST NOT` is the only statement of that rule at any force."* **Adding text falsifies a neighbouring warrant as readily as deleting it does** — [#20](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/20)'s widening, met from inside a clause rather than across documents.
+
+2. **`docs/README.md`'s DecisionRecord index stopped at DR-0013.** DR-0014, DR-0015 and DR-0016 were written and never indexed. All four added, DR-0017 included. An always-loaded index that does not list three of its own records is the class of defect this pass exists to catch, and it was found by adding to the list rather than by reading it.
+3. **`SC-D-11`'s status cell claimed *"`SC-D-09`'s precedent exactly."*** True when written and false the moment the same ruling repaired one and not the other. Rewritten to state where the two part and why.
+
+4. **§16.6's repair was written unqualified and reached a category the Product Constitution binds harder.** *"Pilot feedback SHOULD be retained"* covers a correction, which **AT-12 binds at `MUST`** — and that document's acceptance tests state rules at force, which this one's do not (the `§20 + §21` cluster's ruling, read in the direction it is easiest to forget). A lower document carrying its parent weaker is `CM-D-02`'s shape, committed in the sentence closing a warrant gap. **Scoped to *other than a correction***, which is also exactly what the shed committed the set to — AT-12 had covered corrections all along, so the unqualified sentence exceeded the commitment [DR-0017](../decisions/0017-a-committed-rule-is-repaired-not-raised.md)'s own test licenses.
+
+5. **A count in this section's own layer-3 entry was asserted and not verified.** It read *"CMDF's sixteen System Constitution citations"* — sixteen being the occurrences of the phrase, not the citations. Corrected to eighteen prefixed citations reaching twelve distinct clauses. **The same class as the defect it was recording**, one file over.
+
+### What this could not test
+
+- **Whether §16.6 and §15.1 read well as a reader meets them.** Both gained a sentence and a warrant paragraph, and nobody cold has read either. → the whole-document cold read.
+- **Whether the commitment test survives a case it was not drawn from.** It was built from three instances and applied to those three. A fourth is what tests it, and there is none in view.
+- **Whether leaving `SC-D-11` open is right.** The ruling is that the set never decided the rule; whether the product wants it is a decision nobody has taken, and no instrument here reaches it.

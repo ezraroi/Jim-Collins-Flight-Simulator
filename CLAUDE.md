@@ -39,7 +39,7 @@ Two independent reads converge on the first empirical question worth answering �
 
 ```
 Practice Selection Policy → Practice Brief → Package Designer → Flight Package
-  → schema validation → Package Quality Gate (no human approves an instance, SC §15.2, DR-0005)
+  → schema validation → Package Quality Gate (no human approves an instance, SC §15.1, DR-0005)
   → Context Assembler → Run Harness ↔ Runtime
   → Flight Run → Evaluator ∥ Session Analyzer → Feedback Record → Evidence Portfolio
   → Pilot Model → Pilot Adaptation Overlay → back into selection
