@@ -2464,3 +2464,48 @@ Named rather than left for [#24](https://github.com/ezraroi/Jim-Collins-Flight-S
 - **Whether §1 now carries too much.** It gained two sentences of self-description on top of a purpose statement and an eight-item list. The judgment that Purpose is the right home for both is Roi's ruling and is untested against a reader.
 - **Whether the composition's move outside the governing set costs anything.** `CLAUDE.md`'s spine is now the only place the system's end-to-end shape is drawn. Every arrow resolves to a clause, so the claim is founded; whether a governing document should state its own composition is a question this cluster answered by ruling and not by evidence.
 - **The three §24.2 losses.** *Object economy*, *economy reviews at version boundaries* and *adversarial probes* are gone and nothing carries them. None was a rule, so the pass's own bar is met — but whether any of them should become one is not a question this cluster asked.
+
+---
+
+## [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24) — change-history leaves the governing documents
+
+The close-out ticket's first act, and it is **not a cluster**: no clause is disposed, no row is written, no verdict on any of the three axes changes. It applies one ruling — [DR-0014](../decisions/0014-a-clause-states-what-governs-now.md) — across all three governing documents at once.
+
+**Why it ran first.** `SC-D-08`'s method finding reaches every registration this pass has landed and fires [#9](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/9)'s sweep if answered *no*. It is the item on #24's list with the largest blast radius, and `CLAUDE.md` bars discovering a foundational question as a residual after the cheap local fixes.
+
+**The ruling.** Warrant prose stays; change-history-shaped warrant prose goes. #9's sweep does not fire. See DR-0014 for why no rule in force settled it, and why the verdict is stated as **redundancy** rather than as a §5.5 violation.
+
+### The rows above are the record and are not rewritten
+
+Five rows in this file quote the removed openers verbatim — §15.1's, §4.6's, §14's, §22's, and cluster 2's method note. **They stay as written.** This file is the pass's audit trail; a row describing what a cluster did is history by design, which is the whole point of §5.5's separation. Rewriting them would destroy the record that makes the cut safe: **the *"no force was raised"* claim the openers carried now lives here and only here**, and it was verified present at §15.1, §12.3 and §17.6 before a single sentence was removed.
+
+### What was checked before cutting, and it is the transferable part
+
+**Each opener was tested for redundancy against its own paragraph**, in the present tense. Every one of the ten registration-openers already stated its parentage, origination or carrier without the past tense — §15.1's *"**The rule originates here**"*, §17.6's *"**`reversible` has no carrier anywhere in either document**"*, §22's *"Nothing else in either document states it"*. Where a paragraph did **not** already carry the claim, the sentence was rewritten present-tense rather than cut: §11.4, §14's Run Harness Invariant, §16.2's absent members, §16.6's unevenness, PC §17.4's force choice, CMDF §7.1's fusion argument.
+
+### The inventory took three scans, and the first two were wrong
+
+**14 sites, then 22, then 24.** The first sweep's patterns were too narrow and missed a whole class — `Registered at`, `gained a fifth kind`, `having been widened`, `*Hidden* left`, `document carried`. **Two consequences worth carrying forward.**
+
+1. **The defect was never confined to the System Constitution.** The first inventory reported PC and CMDF clean; the corrected sweep found **PC §17.4** and **CMDF §7.1**. A claim that a defect class sits in one document owes the same scan on the others before it is stated.
+2. **A keyword sweep falsifies presence, never absence.** This is `CLAUDE.md`'s rule about reading, met from the other side: the sweep located sites and could not establish there were no others. What settled it was the **full read of all three documents** the ruling required before any edit landed.
+
+### Integrity check — five layers
+
+1. **Intra-file.** Every `§`, `P` and `AT` reference in a removed line reappears in the line that replaced it — checked mechanically, added and removed reference sets identical. One reference was deliberately dropped: `SC-D-03`'s in §12.2, the only register-defect ID in any of the three documents. One was dropped as stale: the citation to a Product Constitution §10.6 sentence that no longer exists, in §11.5.
+2. **Acceptance tests.** None touched, and none affected: **every edit is to warrant prose**, and no `MUST`, `SHOULD`, `MAY`, enumeration or statement-type wrapper changed. All 31 System Constitution and 15 Product Constitution tests re-read against the final state.
+3. **Derivation downward.** CMDF's fourteen System Constitution citations were re-resolved — §4.7, §5.1, §6.2, §6.9, §7.1, §7.3, §11.3, §11.4, §12.2, §12.3, §15.1, §15.4. All cite **rules**, none cites warrant prose, so none is disturbed. *Upward:* §11.5's rewrite makes one claim about the Product Constitution — that no clause in either document requires a role to **produce** confidence or supporting evidence — and it was verified by search before it landed. The first draft of that sentence said the Product Constitution *"rests on this clause,"* **which inverts the authority order**; caught and corrected before commit.
+4. **Vocabulary.** No term is defined solely in an edited sentence; no definition was removed.
+5. **Outside the documents.** `CLAUDE.md` carries no reference to any removed sentence. `docs/decisions/` never breaks — DR-0014 is added rather than any record edited. `validation-register.md`'s `SC-D-08` finding 2 is answered in place, with the corrected inventory and the scope limit recorded.
+
+### Two removals beyond the class, and one question deliberately left open
+
+**Beyond the class**, both named in DR-0014 rather than folded into the sweep: `SC-D-03`'s pointer, and §22's stale count — its warrant read *"these **eighteen** instance"* over a **seventeen**-item list, and the count is dropped rather than corrected, on cluster 9's precedent when §4.7's *"exactly two documents"* went.
+
+**Left open, and it is the sibling question a reader will expect to be answered here.** Whether a warrant paragraph may state an unresolved **cross-document question** inside the clause — §13.3's `substantive coaching` sentence — is a different question from whether it may state change-history. The register raised the two together; only one is ruled. **§13.3 stands untouched** and stays on #24's cross-document list.
+
+### What this could not test
+
+- **Whether the twenty-four paragraphs read better.** Every cut was verified lossless against its own paragraph's present-tense content; **nobody has read the amended paragraphs as a reader meets them.** That is the same gap clusters 3–9 each recorded, and it goes to #24's whole-document cold read with the rest.
+- **Whether the redundancy test itself is right.** It was applied by the session that proposed it, and it is a reading judgment at every site. A reader holding the pre-edit text is the instrument that reaches it, and `git diff` is that text.
+- **Whether the fourth scan would find a twenty-fifth site.** Three scans found 14, 22, 24. The full read of all three documents is the ground for believing the fourth would find none, and a full read is not a proof.

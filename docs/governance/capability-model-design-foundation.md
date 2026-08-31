@@ -309,7 +309,7 @@ That no contributor is the sole authority, and that disagreement, uncertainty an
 
 Compliance is auditable at promotion rather than continuously: the definition's source basis (§11.1, item 9) either cites a non-synthetic anchor of the required kind or it does not. What remains a judgment is *appropriate* — whether the episode examined actually bears on the distinction being claimed — and that judgment belongs to the design team and is recorded in the source basis rather than checked against a standard.
 
-**That the simulator requires no access to pilot-owned records is a separate statement**, and it is §7.3's. It is a fact about product scope, not an obligation on anyone, and the two were previously fused under one Decision — which left a firm authoring obligation and a soft scope fact sharing a single warrant.
+**That the simulator requires no access to pilot-owned records is a separate statement**, and it is §7.3's. It is a fact about product scope, not an obligation on anyone: fusing the two under one Decision would leave a firm authoring obligation and a soft scope fact sharing a single warrant.
 
 A capability probe MAY begin before this grounding is complete, but it remains **exploratory** and cannot supersede Product Constitution §9 or govern production flights.
 

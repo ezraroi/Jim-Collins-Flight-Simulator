@@ -1115,7 +1115,7 @@ A scenario SHOULD NOT be:
 - a founder caricature designed to make one answer obviously correct;  
 - a crisis scene in which a Collins philosophy substitutes for domain-specific action.
 
-Two time scales. The `MUST NOT` is a property of the scenario mix across many flights, so no single scene shows it and no clause names a judge for it. The three below it are read from one scene, each a contestable judgment against a rule stated elsewhere at greater force — §1.3's friction, §12.2's requirement that a scene be strategically ambiguous for a reason, and P14 with AT-08 beside it. **They were registered here at `SHOULD NOT` rather than raised to the strength of those rules**, because they carried no normative keyword at all and are the scenario-level form of principles that hold with or without them.
+Two time scales. The `MUST NOT` is a property of the scenario mix across many flights, so no single scene shows it and no clause names a judge for it. The three below it are read from one scene, each a contestable judgment against a rule stated elsewhere at greater force — §1.3's friction, §12.2's requirement that a scene be strategically ambiguous for a reason, and P14 with AT-08 beside it. **They sit at `SHOULD NOT` rather than at the strength of those rules**, because they are the scenario-level form of principles that hold with or without them.
 
 ---
 
