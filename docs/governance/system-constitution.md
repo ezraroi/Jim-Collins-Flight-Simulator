@@ -51,7 +51,7 @@ A statement type and a normative term are independent. The type says how durable
 
 A statement that binds carries a statement type, a normative term, or both. Prose carrying neither is read as orientation — it explains, scopes, or illustrates a rule stated elsewhere and states no rule of its own.
 
-Section, subsection, acceptance-test, and open-question numbers are stable identifiers. Gaps in a sequence are deliberate — a removed item's number is not reused, so a citation always resolves to the same rule. The Product Constitution states the same convention for its own numbers; neither statement governs the other document's.
+Section, subsection, acceptance-test, and open-question numbers are stable identifiers. Gaps in a sequence are deliberate — a removed item's number is not reused, so a citation always resolves to the same rule. This governs the numbers in this document; the `ValidationRegister`'s prefixed IDs are that register's own, and its `SC-OQ` set is not confined to §21's. The Product Constitution states the same convention for its own numbers; neither statement governs the other document's.
 
 ---
 
