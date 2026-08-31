@@ -1494,21 +1494,22 @@ Audience: longitudinal system
 Time horizon: future practice  
 Purpose: structured evidence extraction
 
+This subsection carries no statement type and no normative term, so under §2 it states no rule — and it is load-bearing anyway, which is why it is recorded rather than passed over. **§12.4's warrant reads the Evaluator/Session Analyzer distinction from here**, against the surface resemblance between that role's *direct observations* and *contestable interpretations* and Product Constitution P10's split. The duties themselves are §12.3's and §12.4's. **The separation is deliberately loose**: nothing requires the two perspectives to reach compatible conclusions, and `OQ-08` holds open how disagreement between them should be presented and used.
+
 ## 16.2 Evidence before pilot conclusions
 
 The system preserves:
 
 - raw Flight Run;  
-- independent attempt;  
 - pressure and fact-reveal sequence;  
-- scaffolds;  
-- revised attempts;  
 - Evaluation Report;  
 - Session Analyzer observations;  
 - Feedback Record;  
 - disagreements among interpretations.
 
-Only after these artifacts exist may the Pilot Model synthesize durable hypotheses.
+Only after these artifacts exist MAY the Pilot Model synthesize durable hypotheses.
+
+**The modal was unregistered and now carries the force the sentence already wore.** §4.4's Invariant is the carrier at greater force — raw performance and route evidence MUST exist before longitudinal conclusions are synthesized — but it is **narrower**: four of the artifacts above are post-flight interpretive output rather than performance or route evidence, so shedding this sentence would drop them. Registering the permission keeps the wider precondition set and raises nothing. Compliance is read from the artifacts and their versions, which §5.4 makes traceable; no clause places the reading with an actor. **The list previously named `raw Flight Run` alongside three of that object's own contents** — independent attempt, scaffolds, revised attempts — which §8.8 records inside a Flight Run; they are reachable through the container and are not restated here.
 
 ## 16.3 Evidence Portfolio
 
@@ -1526,6 +1527,8 @@ It is a provenance-preserving store that:
 
 It MUST NOT reduce development to one global score.
 
+Whether a single global score is produced is inspectable in whatever the Portfolio exposes, and no clause places the reading with an actor. **The opening sentence is load-bearing outside this section and states no rule** — §25's question 11 asks why the Evidence Portfolio is not an LLM, and it is answered here and nowhere else. The seven capabilities beneath it carry no statement type and no normative term; three are stated elsewhere at greater force — *preserves contradictory evidence* by Product Constitution §18.3 at `MUST`, *keeps independent and scaffolded evidence separate* by that document's P16, *links package-gate decisions to run outcomes* by §15.5's Invariant — and the object itself is defined at §8.12.
+
 ## 16.4 One flight is one performance sample
 
 **Invariant.** A single flight may provide evidence about one performance. It MUST NOT be treated as reliable measurement of a stable capability.
@@ -1540,6 +1543,8 @@ Durable conclusions require repeated evidence across some combination of:
 - time.
 
 The exact sufficiency pattern is a Capability Model question, not a hidden implementation threshold.
+
+**The prohibition is read from what was concluded, not from the flight.** Whether a single flight was treated as reliable measurement is visible in the claim drawn from it, checked against the evidence that claim cites — Product Constitution §18.2 requires provenance to the exact session evidence at `MUST`, which is what makes the check possible. **What this clause does not fix is how much evidence is enough**: `OQ-04` holds that open, the closing sentence assigns it to the Capability Model rather than answering it, and §9.4's Invariant is the wider sibling, barring the same inference from a small, narrow or uneven sample rather than from a single flight. Product Constitution P17 states the rule at `MUST` and this specializes it. No clause places either judgment with an actor.
 
 ## 16.5 Assistance attribution and scaffold recoverability
 
@@ -1556,6 +1561,8 @@ The Evaluator and Session Analyzer use the exact event record to distinguish:
 They MUST NOT assign a fabricated numerical percentage of pilot contribution.
 
 A post-scaffold arrival may be real and developmentally valuable while remaining insufficient evidence of independent capability.
+
+**This Invariant requires something the section below records as unestablished, and that is stated rather than left for a reader to notice.** What a classification must consider is *substantive support*, and whether an independent context can recover substantive support from a run record at all is the `Hypothesis` immediately following, registered as `OQ-15` and unvalidated. So the duty binds and its satisfaction is not yet demonstrable: a classification that weighs what the record shows complies, and no clause makes the weighing checkable. The five distinctions above are what *substantive support* is read against, and the fifth — *what remains unknowable from the record* — is the clause admitting its own limit. **The `MUST NOT` is the firmer half**: a fabricated percentage is visible in what the Evaluator or Session Analyzer produced, and AT-27 converts it into a test. Product Constitution §13.3 requires arrival classification at `MUST` and records scaffold weight as a reading of the route rather than a measurement; this clause is that reading's content, and neither document claims the weight is recoverable. The concessive sentence carries no statement type and no normative term and states no rule of its own.
 
 **Hypothesis.** A fresh Evaluator and Session Analyzer can recover a useful Assistance Profile from the complete run record. This MUST be validated empirically in early manual or prototype flights before longitudinal pilot claims rely heavily on it.
 
@@ -1581,7 +1588,7 @@ Example:
 
 > The Evaluator says I did not ask a question, but I did.
 
-Treatment: re-examine the evidence and correct the artifact when verified.
+Treatment: the system SHOULD re-examine the evidence and correct the artifact when verified.
 
 #### Collins/content correction
 
@@ -1589,7 +1596,7 @@ Example:
 
 > The Runtime misrepresented SMaC.
 
-Treatment: retrieve and re-examine the relevant Collins evidence. Neither pilot nor system wins automatically without evidence.
+Treatment: the system SHOULD retrieve and re-examine the relevant Collins evidence. Neither pilot nor system wins automatically without evidence.
 
 #### Criterion or product-design dispute
 
@@ -1597,7 +1604,7 @@ Example:
 
 > This arrival criterion does not actually represent investigation.
 
-Treatment: route to Capability Definition, Practice Family, Flight Package, or Quality Gate review. Do not treat it merely as a session disagreement.
+Treatment: the system SHOULD route it to Capability Definition, Practice Family, Flight Package, or Quality Gate review, and SHOULD NOT treat it merely as a session disagreement.
 
 #### Professional-judgment dispute
 
@@ -1605,7 +1612,7 @@ Example:
 
 > I believe my move was stronger than the Evaluator judged.
 
-Treatment: preserve as contested judgment, retain both rationales, and consider future retest.
+Treatment: the system SHOULD preserve it as a contested judgment, retain both rationales, and consider future retest.
 
 #### Experience authority
 
@@ -1616,6 +1623,12 @@ Example:
 Treatment: the pilot has high authority over sustainability, relevance, burden, and real-world usefulness. This may change delivery or scenario design without automatically lowering developmental standards.
 
 **Invariant.** Feedback MUST NOT be silently overwritten, automatically accepted in every domain, or treated as resistance merely because it disagrees with the system.
+
+**The four treatments were indicative and now carry a registered `SHOULD`; the fifth is an allocation and takes none.** Product Constitution §19.3 states the response-level correction duty at `SHOULD` and is the strongest statement of it anywhere in the set, so force here is taken from that parent rather than raised to match the Invariant below — and the unevenness is the design. **`Experience authority` is deliberately left unregistered**: it says whose judgment is decisive over sustainability, relevance, burden and real-world usefulness, which obligates nobody, and registering it would convert an allocation into a duty. Its content is Product Constitution §20.2's first bullet at role scope.
+
+**What this section does not carry is stated plainly, because a document above it was shed on the assumption that it does.** `FeedbackRecord` appears six times in this document — §8.11's definition, §12.5's input list, §16.2's preservation list, §18's flow, §19.6's artifact list, and the `SHOULD` above — and **every one of them is indicative except this clause, which binds what a record distinguishes once one exists.** So no clause in either document requires a `FeedbackRecord` to be created or retained at any force. Product Constitution AT-12 keeps a `MUST` over a *correction*; relevance, burden and interaction-preference feedback have no preservation floor at either layer.
+
+Whether a record distinguishes both axes is inspectable on the record. Whether feedback was *silently* overwritten is read from the record's own history, which no clause requires be kept; whether a disagreement was treated as resistance is a judgment about how it was handled, and no clause places either with an actor.
 
 ## 16.7 Evaluator relationship health
 
@@ -1631,11 +1644,13 @@ The purpose is to detect possible product drift toward evaluator distrust or eva
 
 **Decision.** No dedicated drift-detection agent is required initially. These signals are retained for later product-health review and Pilot Model synthesis where appropriate.
 
+Whether the five signals were logged is inspectable in what the system stored; the five are what *these signals* names, so the `SHOULD` is readable against them rather than against an undefined term. **The qualifier carries the rest and is not checkable from one record** — whether a logged dispute was *immediately interpreted as a pilot trait* is read from what was then claimed about the pilot, and drift toward distrust or deference is a pattern across a run of flights that no single record shows. `OQ-17` holds open what pattern would justify intervention, so the purpose sentence names a thing to watch for without stating when it has been seen. The `Decision` denies a mechanism and places no duty; it is §4.1's earned-complexity Invariant applied, and this section is one of §26's actioned items.
+
 ## 16.8 Field evidence ingestion
 
 Real advisory episodes and later outcomes MAY be added to the Evidence Portfolio as Field Evidence Records.
 
-They may support:
+They MAY support:
 
 - Capability Model induction and revision;  
 - relevance calibration;  
@@ -1648,7 +1663,11 @@ They MUST remain distinguishable from controlled Flight Runs and MUST NOT be tre
 
 **Decision.** Flight 3 remains deferred as a core deliberate-practice format. Field evidence ingestion begins earlier and does not require activating Flight 3\.
 
-Initial validation MAY include separate product runs by Roi and Moshiko. Their records remain separate per-pilot contexts. Moshiko's experience is valuable domain evidence, but his performance MUST NOT be treated as an unquestionable gold-standard answer.
+Initial validation MAY include separate product runs by more than one pilot. Their records remain separate per-pilot contexts. A pilot's own experience may be valuable domain evidence; their performance in a flight MUST NOT be treated as an unquestionable gold-standard answer.
+
+**Who occupies the pilot seat is stated in Product Constitution §3.1, not here** — §14's rule, applied to the sentence that named two occupants. The rules survive the generalization and the names carried none of them: records staying in separate per-pilot contexts is true of any two pilots, and the gold-standard prohibition binds harder once it reaches every pilot rather than one. **The concession is what creates the temptation and is kept for that reason** — a pilot whose experience is real domain evidence is exactly the pilot whose flight performance invites being read as the answer key, which §13.1's `Decision` bars for the product generally.
+
+Compliance is read from what a record was treated as: whether field evidence was marked distinguishable is inspectable on the record, and whether it was *treated as* automatic evidence of causal success, arrival, strategic correctness or general capability is read from the claim drawn from it. AT-29 converts the first two into a test and reaches neither `strategic correctness` nor `general capability`. **`They` takes its antecedent from the opening sentence, so both prohibitions reach records already ingested into the Evidence Portfolio**; no role's input list names a Field Evidence Record, so nothing reaches an un-ingested one. The `Decision` defers a format and forbids nothing; `OQ-18` holds open how such episodes should influence revision without being overread.
 
 ---
 
