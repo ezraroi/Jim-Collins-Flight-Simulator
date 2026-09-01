@@ -662,3 +662,44 @@ The §16.6 scoping reverted; §15.1's warrant corrected on the violation it desc
 **Vocabulary and positional references.** ***"The set"*** is used in §12.3, §14.1, §16.5 and §16.6 to mean the two Constitutions and **is defined nowhere in either document**. ***"Marked for relocation"*** and *"that verdict"* (§15.2, §17.1) resolve to nothing inside the governing set — this pass's own vocabulary leaking into a document that cannot reach it. §15.2's *"The omission is deliberate"* never names the omission.
 
 **What the reader could not determine, recorded because it bounds the read.** Every System Constitution cross-citation into the Product Constitution that fell inside its read **held** — §18.2, §18.3, §19.3 and §20.2 all checked accurate. The ones outside it did not get tested, and **Product Constitution §6 is among them**, so the specialize-don't-weaken rule its `CM-D-02`-shaped findings are measured against is a clause it could not read.
+
+---
+
+## `SC-D-14` — the close-out's two whole-document reads
+
+**Date:** 2026-09-01 · **Source:** [#24](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/24) · **Bears on:** both Constitutions, and the pass's method
+
+**Two fresh contexts on a snapshot of the two Constitutions alone.** Reader A: whole-document cold read, three pre-registered conditions. Reader B: cross-document consistency, Section C as its agenda. **Condition 2 passed** — Reader A recovered §15.5's Invariant at `MUST` as the flight-to-verdict carrier and independently reached the *"`MUST` linking an artifact whose retention is only a `SHOULD`"* finding. **Condition 1 failed** — the `clause` definition was recovered verbatim, and §2 and §4.7 were still reported as pulling against each other. **Condition 3 was mis-specified**, written as a task rather than a bar. **The fourteenth consecutive pre-registered condition not to clear, and the fifth to be right.**
+
+### The isolation failed, and the failure is the method finding
+
+The two documents were copied into a directory holding nothing else. **The subagent still inherited `CLAUDE.md` from the harness**, which names DR-0005, four issue numbers, the Validation Register and #9's ruling in almost §4.7's own words. Reader A disclosed it unprompted and partitioned its own findings. **File isolation is not context isolation**: a cold read needs a session whose system prompt does not carry the repository's instructions. Everything acted on was re-verified against the text before it was applied.
+
+### Repaired — see commit `13f31ed`
+
+Seven false claims (§2's missing case convention across fifteen sites, §12.2 twice, §7.3, §11.5, §12.3, §14.1) and three Product Constitution §6 weakenings (§12.3's dropped *"and contestable"*, §16.6's *final* → *high*, and the case convention that made lowercase demotions invisible).
+
+### Logged, not repaired — structural, and ruled to ship
+
+Each is real and verified. None is a false claim or a §6 weakening, so each is a **product or drafting decision nobody has taken**, which the bar on originations refuses to take here.
+
+- **Product Constitution P2 has no carrier in this document's Runtime duty list.** The independent attempt is the product's central mechanic — §1.4's loop opens with it, P1 depends on it, §13.3's classification turns on it — and §12.2's seven `MUST`s do not require the system to obtain it. §13.2's Sparring bar on teaching *prematurely* is the nearest and is scoped to one behavioural pattern. **The most consequential single gap in the set.**
+- **§12 gives five role subsections for §6.5's six Role Contracts.** The Package Quality Gate LLM is real — §15.2 and §15.4 both name it — and has no stated purpose, inputs, outputs or authority limits anywhere, while §4.3 requires all four at `MUST` and its own warrant locates three of them only in §12.1–§12.5. The document annotates its own gaps throughout and does not annotate this one.
+- **Product Constitution P5 survives here only as AT-16**, inside the section §20 declares states no rule. The anti-flattery Invariant has no clause in this document's normative body.
+- **Product Constitution §19.3: three `MUST`s are carried nowhere** — transfer practice preserved, interaction comfort separate from developmental standards, and not optimizing only for completion, confidence or enjoyment. These are the rules that stop adaptation converging on comfort.
+- **P16 reaches this document as a bullet in §16.3's unforced list, and loses a category** — *initial, revised, and scaffolded* becomes *independent and scaffolded*.
+- **P23 binds the Package Designer, Coaching and the Session Analyzer here, and neither the Evaluator nor the Pilot Model** — the two roles whose output is claims about the pilot.
+- **Product Constitution §15.4's fourth item** — no claim that the pilot is a good advisor on simulator performance alone — is absent from §7.3's Evaluator list, and that parent's warrant states it is not a strength limit at all.
+- **Product Constitution §10.6's global-score `MUST NOT` is placed on the Evidence Portfolio**, the one component least likely to emit a user-facing score, and §12.3's Evaluator list carries nothing equivalent.
+- **`Invariant` carries two senses across the pair** — *non-negotiable* in the Product Constitution, `SHOULD`-compatible here — so a reader crossing over reads §4.1 and §5.5 as absolute. **`acceptance test` likewise**, disclosed by §20, with `AT-nn` identifiers colliding unnamespaced across both documents.
+- **Product Constitution §17.1's scenario-grammar Invariant has no referent here** — §19.2's inventory of domain definitions omits it, so a builder working from this document does not know a stated grammar is owed.
+- **`solution-bearing support` is named at §8.15 and prohibited by nothing here**, while Product Constitution P3 bars a scaffold containing the move.
+- **Product Constitution §18.3's disclosure half is carried nowhere.** §14.1's warrant hands the question to §16 and §17; neither receives it.
+- **The relocation vocabulary breaches Product Constitution §6 from inside the warrant layer.** *"Marked for relocation"*, *"a closed shed"*, *"the placement verdict"*, *"the shed feedback table"* and two inline `decisions/` links make the reason a rule sits at its force unreadable from the document alone. **This is `SC-D-13`'s vocabulary item, confirmed independently and widened.**
+- **AT-24's second limb is satisfied by declaring that nobody judges.** *"No clause places it with an actor"* appears 19 times in the Product Constitution and 28 here; §4.7 blesses it (*"a rule no actor judges is not thereby in breach"*). A transparency requirement functioning as a licence.
+- **Neither document states what happens when a rule is breached** — no remedy, no escalation, outside §15's regeneration and AT-21.
+- **§4.7's four class letters appear nowhere else in either document.**
+
+### The finding that reaches furthest
+
+**Delete every warrant paragraph and almost nothing normative changes.** Reader A's summary of the set: the most rigorous thinking in both documents sits in the layer the documents classify as stating no rule, and the documents have become better at annotating weaknesses than at removing them. That is the honest description of what this pass produced, recorded here rather than smoothed over.
