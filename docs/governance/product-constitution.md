@@ -1,9 +1,9 @@
 # Collins Strategic Flight Simulator
 
-## Product Constitution v0.1
+## Product Constitution v1.0
 
 **Status:** Pre-implementation product constitution  
-**Date:** 27 July 2026  
+**Date:** 1 September 2026  
 **Primary user and product owner:** the pilot  
 **Document purpose:** Single, self-contained source of truth for product intent, behavior, boundaries, learning model, and future implementation derivation.  
 **Technical status:** Implementation-neutral. This document does not select tools, models, platforms, storage, agents, runtimes, or interfaces.

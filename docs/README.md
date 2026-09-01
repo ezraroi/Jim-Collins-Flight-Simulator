@@ -71,6 +71,8 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0016 — The Product Constitution names the first pilot](decisions/0016-the-product-constitution-names-the-first-pilot.md)** — why §3.1 records who first occupied the seat and fixes no number of pilots, and why this was never a §6 contradiction.
 - **[DR-0017 — A committed rule is repaired, not raised](decisions/0017-a-committed-rule-is-repaired-not-raised.md)** — the test that separates a compliance repair from an origination, why three gaps of one shape get one ruling, and which of the three ships unrepaired on purpose.
 
+- **[DR-0018 — The map closes on the record](decisions/0018-the-map-closes-on-the-record.md)** — the triage separating a repair from a logged finding, why both Constitutions stamp v1.0 with sixteen structural findings open, and the isolation failure the close-out reads exposed.
+
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 
 ## Un-kinded — binds nothing

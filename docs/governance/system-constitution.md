@@ -1,9 +1,9 @@
 # Collins Strategic Flight Simulator
 
-## System Constitution v0.3
+## System Constitution v1.0
 
 **Status:** High-level system-design constitution for Capability Model discovery  
-**Date:** 28 July 2026  
+**Date:** 1 September 2026  
 **Owner:** Roi  
 **Technical status:** Architecture-guiding and technology-neutral. It defines responsibilities, domain objects, authority boundaries, information flows, and constitutional design principles. It does not select a programming language, model provider, agent framework, database, interface, or deployment topology.
 
