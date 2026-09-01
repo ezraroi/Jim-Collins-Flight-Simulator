@@ -1,6 +1,6 @@
 # Stage A — elicitation material
 
-**Status:** Not authored. Must not be written until `seal.md` is committed complete.
+**Status:** Parked — see `record.md`. Not authored, and must not be written until `seal.md` is committed complete.
 **This is the artifact that reaches the reader.** Nothing else does.
 
 ## What this file may not contain

@@ -1,6 +1,6 @@
 # Stage A — sealed scenario-author intent
 
-**Status:** Awaiting the scenario author. Not yet sealed.
+**Status:** Parked — see `record.md`. Not sealed, because the scenario author does not yet hold an intended manipulation.
 **Author:** Roi
 **Sealed from:** Moshiko
 

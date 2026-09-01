@@ -1,6 +1,16 @@
 # Stage A — exercise record
 
-**Status:** Open — Phase 1 scaffolding in place, no material authored
+**Status:** **Parked, 1 September 2026 — scaffolding complete, exercise not started.**
+
+> **Why this is parked, and it is not a scheduling call.** §13.1 requires the scenario author to hold a real intended manipulation and seal it before judging begins. **The scenario author does not yet hold one.** A distinction invented because the method asks for one is manufactured, and §17 already refuses that shape — *"revise the elicitation material or method rather than forcing a capability from weak output"* — one step earlier than §17 anticipated, at the author rather than at the gate.
+>
+> **Nothing is blocked by this.** [#5](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/5) ruled that **Stage A is not an MVP precondition**: flights aim at Product Constitution §9's seven as-is, and a CMDF §11.1 definition must never be manufactured to make a flight legal.
+>
+> **The cost is recorded rather than dismissed.** Deriving capabilities later from flights that were aimed by §9's seven is partly circular — CMDF §7: *"Mixing them is how a construct comes to look validated by the flights it was authored to produce."* That is what Stage A's ordering exists to prevent. It is tracked at `SC-OQ-19` and by [#6](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/6)'s containment trigger, and whoever does capability work later **must not read aimed flights as independent evidence**.
+>
+> **What runs instead:** `BST-G-05` / `SC-OQ-15` — is scaffold weight, as against scaffold count, recoverable from a flight record? Two independent reads converged on it as the first empirical question worth answering, and Behavioural-Spec §22 Gate 5 gives an instrument needing no code.
+>
+> **This scaffolding stays as built.** It is correct and it is what Stage A will run on when the author holds a distinction.
 **Authorizing document:** Capability Model Design Foundation §13.1, §13.2, §17
 **Scenario author:** Roi
 **Reader:** Moshiko
