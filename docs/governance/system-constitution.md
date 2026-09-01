@@ -47,6 +47,8 @@ Normative terms:
 - **SHOULD / SHOULD NOT** — expected unless a justified exception better preserves product intent.  
 - **MAY** — optional.
 
+A normative term is registered only in **uppercase**. A lowercase *must*, *should* or *may* is unregistered and states no rule.
+
 A statement type and a normative term are independent. The type says how durable a statement is; the term says how binding it is. An Invariant stating a `SHOULD` is a durable expectation, not a contradiction.
 
 A statement that binds carries a statement type, a normative term, or both. Prose carrying neither is read as orientation — it explains, scopes, or illustrates a rule stated elsewhere and states no rule of its own.
@@ -551,7 +553,7 @@ The Evaluator MUST NOT assert as objective truth:
 
 It MUST NOT conclude a stable pilot trait from one flight, however qualified.
 
-Each item in the list is visible in what the Evaluator produced, and the prohibition is on the strength of the claim rather than on making one: *as objective truth* leaves a calibrated reading legal. Which of the assessments above may be made firmly and which only as calibrated readings is not settled here — Product Constitution §15.2 and §15.3 split them, and §15.3 attaches a `MUST` that the rationale be inspectable and contestable. The only place this document carries that split is §12.3's output list, which states it at no force. The final sentence is not a strength limit: a stable pilot trait may not be concluded from one flight at all, which is Product Constitution P17's rule, and that is why it sits outside the list.
+Each item in the list is visible in what the Evaluator produced, and the prohibition is on the strength of the claim rather than on making one: *as objective truth* leaves a calibrated reading legal. Which of the assessments above may be made firmly and which only as calibrated readings is not settled here — Product Constitution §15.2 and §15.3 split them, and §15.3 attaches a `MUST` that the rationale be inspectable and contestable. The only place this document carries that split is §12.3's output list, which requires *direct versus contestable judgments* at `MUST` — though which of the assessments above falls on each side is settled nowhere. The final sentence is not a strength limit: a stable pilot trait may not be concluded from one flight at all, which is Product Constitution P17's rule, and that is why it sits outside the list.
 
 ---
 
@@ -1009,7 +1011,7 @@ The Pilot Model MAY receive prior Pilot Model Snapshots, but they MUST be labele
 
 Prior snapshots MUST NOT be presented as established facts.
 
-Whether a snapshot carries the five labels is inspectable on the snapshot. **The `MUST` binds what the Pilot Model may be given, not what any role produces**, and that distinction is load-bearing outside this document: **no clause in either document requires the Pilot Model to *produce* confidence or supporting evidence at any force.** This one states them at `MUST` of snapshots **received** — §12.4's output list carries neither field, and the production side is stated only at §12.5, which carries none. §12.3's `SHOULD produce: confidence and uncertainty` binds the Evaluator, a different role. `contradictory evidence` is the one member with an outside parent at `MUST`: Product Constitution §18.3 requires it be preserved. Whether the five are recoverable from a record at all is §16.5's `Hypothesis` and `OQ-15`.
+Whether a snapshot carries the five labels is inspectable on the snapshot. **The `MUST` binds what the Pilot Model may be given, not what any role produces**, and that distinction is load-bearing outside this document: **no clause in either document requires the Pilot Model to *produce* a confidence field at any force.** The supporting-evidence half is carried — Product Constitution §18.2 requires every conclusion to retain provenance to the exact session evidence at `MUST`, and its worked example is a pilot-model hypothesis. This one states them at `MUST` of snapshots **received** — §12.4's output list carries neither field, and the production side is stated only at §12.5, which carries none. §12.3's `SHOULD produce: confidence and uncertainty` binds the Evaluator, a different role. `contradictory evidence` is the one member with an outside parent at `MUST`: Product Constitution §18.3 requires it be preserved. Whether the five are recoverable from a record at all is §16.5's `Hypothesis` and `OQ-15`.
 
 ## 11.6 Independence does not mean different vendors
 
@@ -1108,9 +1110,9 @@ It MUST NOT:
 
 **The preamble's `MUST NOT` takes its force from its parent.** That the conducting side does not judge what the flight demonstrated is Product Constitution **P22** at `MUST NOT`, and a weaker statement here would leave the lower document carrying its parent weaker. It requires nothing the set does not already require — §14.1 gives the classification to the independent Evaluator — and it is what stops §12.2 reading as a description of practice.
 
-**The distinctness `MUST` names five kinds, matching Product Constitution P13.** The fifth is *Collins claims* — the difference between a Collins claim and a simulator inference, which is the distinction the Runtime is most able to blur mid-conversation. §12.1 states it for the Package Designer as *distinguish graph-grounded material from generated simulation*.
+**The distinctness `MUST` names five kinds, matching Product Constitution P13.** The load-bearing one is *Collins claim* — the difference between a Collins claim and a simulator inference, which is the distinction the Runtime is most able to blur mid-conversation. §12.1 states it for the Package Designer as *distinguish graph-grounded material from generated simulation*.
 
-The prohibitions are read from the transcript against the package: *retro-fit facts* against the fixed Scenario World (§4.5, §8.2), *assert unsupported Collins content* against the Evidence Bundle the Runtime received (§6.8), *transform productive stopping into a favorable arrival classification* against §14.1's Invariant. **The `MUST` to preserve material Scenario World reality is a carrier a closed shed rests on** — §8.4's two lowercase sentences went onto it because §4.5's prohibition is conditioned on the pilot's behaviour and this one is not. It must not be shed or narrowed without a replacement.
+The prohibitions are read from the transcript against the package: *retro-fit facts* against the fixed Scenario World (§4.5, §8.2), *assert unsupported Collins content* against the Evidence Bundle the Runtime received (§6.8), *transform productive stopping into a favorable arrival classification* against §14.1's Invariant. **The `MUST` to preserve material Scenario World reality is a carrier other clauses rest on** — §4.5's prohibition is conditioned on the pilot's behaviour and this one is not, so it reaches reality the Runtime alters for any reason. It must not be shed or narrowed without a replacement.
 
 ## 12.3 Evaluator LLM
 
@@ -1143,13 +1145,13 @@ It SHOULD produce:
 - confidence and uncertainty;  
 - concise debrief.
 
-The rationale for a contestable judgment MUST be inspectable.
+The rationale for a contestable judgment MUST be inspectable and contestable.
 
 It MUST NOT inherit Runtime context or private Runtime hypotheses.
 
-**The output list is split on where each item's parent binds.** The five at `MUST` each have one in the Product Constitution: *demonstrated evidence* and *direct versus contestable judgments* are P10's two halves, *final outcome classification* and *assistance-aware arrival classification* are §13.3's mandatory classification with §10.6's recording prohibition beside it, and *exact supporting attempts* is §18.2's provenance rule. The three at `SHOULD` have no parent at that strength — §12.8 asks for the developmental edge and the debrief at `SHOULD`, and P15 binds how a claim is phrased rather than requiring a confidence field — so they sit where their parents sit rather than at their neighbours' force.
+**The output list is split on where each item's parent binds.** The five at `MUST` each have one in the Product Constitution: *demonstrated evidence* and *direct versus contestable judgments* are P10's two halves, *final outcome classification* and *assistance-aware arrival classification* are §13.3's mandatory classification with §10.6's recording prohibition beside it, and *exact supporting attempts* is §18.2's provenance rule. The three at `SHOULD` sit where their parents sit rather than at their neighbours' force: Product Constitution §12.8 asks for the developmental edge, the debrief, and *confidence and uncertainty* at `SHOULD`, naming all three.
 
-**The rationale sentence carries a rule this document states nowhere else.** Product Constitution §15.3 attaches a `MUST` that the rationale for a contestable judgment be inspectable and contestable, and §13.3 routes arrival classification through it. The level-1 against level-2 *split* is carried by §12.3's output list — that is what *direct versus contestable judgments* is — and it does not reach the duty to expose the reasoning behind a level-2 call. Whether a rationale was exposed at all is structural and inspectable on the evaluation. **Whether it can in fact be contested is not settled anywhere in the set**: the correction path Product Constitution §19.3 states is a `SHOULD`, and `PC-OQ-05` leaves the disagreement protocol open, so this clause states `inspectable` and stops there rather than asserting the half the documents do not make checkable.
+**The rationale sentence carries a rule this document states nowhere else.** Product Constitution §15.3 attaches a `MUST` that the rationale for a contestable judgment be inspectable and contestable, and §13.3 routes arrival classification through it. The level-1 against level-2 *split* is carried by §12.3's output list — that is what *direct versus contestable judgments* is — and it does not reach the duty to expose the reasoning behind a level-2 call. Whether a rationale was exposed at all is structural and inspectable on the evaluation. **Whether it can in fact be contested is not settled anywhere in the set**: the correction path Product Constitution §19.3 states is a `SHOULD`, and `PC-OQ-05` leaves the disagreement protocol open, so `contestable` states a property the set asks for and does not make checkable — carried here at its parent's force rather than dropped, because Product Constitution §6 bars a lower document from weakening what sits above it.
 
 The prohibition is structural: whether Runtime context reached this role is read from the assembled context (§11.4), not from what the Evaluator wrote. AT-02 converts it into a test.
 
@@ -1370,7 +1372,7 @@ The authority flow is:
    - productive stopping;  
    - pilot-ended session, when useful to distinguish.
 
-**Step 3's `MUST` takes its force from its parents.** Product Constitution §13.3 requires a completed flight to classify the route at `MUST`, and **P22** bars the judgment being made by whatever conducted the flight; a weaker statement here would leave the lower document carrying its parent weaker. It requires nothing the set does not already require. **Steps 1 and 2 are `MAY`, and the asymmetry is the design** — the conducting side may propose a stop and may end the interaction, and may not judge what the flight demonstrated. Compliance is read from which context produced the classification, which is inspectable in the assembled context (§11.4). **The five labels are wider than the three their parent names, which specializes rather than diverges:** Product Constitution §13.3's labels are a subset of these.
+**Step 3's `MUST` takes its force from its parents.** Product Constitution §13.3 requires a completed flight to classify the route at `MUST`, and **P22** bars the judgment being made by whatever conducted the flight; a weaker statement here would leave the lower document carrying its parent weaker. It requires nothing the set does not already require. **Steps 1 and 2 are `MAY`, and the asymmetry is the design** — the conducting side may propose a stop and may end the interaction, and may not judge what the flight demonstrated. Compliance is read from which context produced the classification, which is inspectable in the assembled context (§11.4). **The five labels refine the three their parent names.** Product Constitution §13.3's *Not yet arrived* is defined to cover a flight that ended without forced arrival on any of §4.7's conditions, so *productive stopping* and *pilot-ended session* are sub-cases of it rather than peers, and a classification made here resolves to one of the parent's three.
 
 **Invariant.** Productive stopping MUST NOT:
 
@@ -1640,7 +1642,7 @@ Example:
 
 > This was irrelevant, unnecessarily heavy, or not useful to my real work.
 
-Treatment: the pilot has high authority over sustainability, relevance, burden, and real-world usefulness. This may change delivery or scenario design without automatically lowering developmental standards.
+Treatment: the pilot is the final authority on sustainability, relevance, burden, and real-world usefulness. This may change delivery or scenario design without automatically lowering developmental standards.
 
 **Invariant.** Feedback MUST NOT be silently overwritten, automatically accepted in every domain, or treated as resistance merely because it disagrees with the system.
 

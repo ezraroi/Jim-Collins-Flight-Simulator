@@ -52,6 +52,8 @@ Normative terms have precise meanings:
 - **SHOULD / SHOULD NOT** — expected unless a justified exception preserves the product purpose.  
 - **MAY** — optional.
 
+A normative term is registered only in **uppercase**. A lowercase *must*, *should* or *may* is unregistered and states no rule.
+
 Examples clarify the specification but are not the only valid product behavior.
 
 A **clause** is a rule together with any prose stating its warrant (§6). The warrant prose states no rule of its own.
