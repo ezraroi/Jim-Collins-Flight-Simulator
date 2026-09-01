@@ -147,6 +147,9 @@ Sourced from the documents, not inferred:
 
 ## Capability Model Design Foundation
 
+> **Stage A is running.** The ontology-blind distinction elicitation Capability Model Design Foundation §17 names as the next product-design step has its scaffolding in [`stage-a/`](stage-a/record.md) — seal, material, responses, record, synthesis. It bears on **`CM-H-01`** (capability as portable capacity), **`CM-H-02`** (evidence distinguishability), **`CM-H-03`** (Transfer and Adaptive Response as evidence qualifications rather than peer capabilities) and **`CM-H-05`** (shallow rather than deep structure), and on the `CM-OQ` set. **It runs with one blind reader rather than §13.1's two**, and that limitation is recorded in `stage-a/record.md` before the material exists, where it binds what the synthesis may claim.
+
+
 Validation path for all of these: Stage A ontology-blind elicitation, then the first end-to-end capability probe (§13, §17). CMDF §13.4 requires that *"the probe MUST be allowed to revise the capability, the admission logic, or this foundation."*
 
 **Source locations changed in [#19](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/19).** CMDF's §15 was a summary register that restated the body and had drifted from it. The **open questions remain in §15**, which is now titled for them and is their sole statement. The **hypotheses moved into the body** where they apply — `CM-H-01` §5.1, `CM-H-02` §5.2, `CM-H-03` §6.6, `CM-H-04` §2.3, `CM-H-05` §12 — which also closes part of the registered coverage gap below: all five now carry a `Hypothesis` wrapper, where before only one did.
