@@ -54,7 +54,9 @@ Normative terms have precise meanings:
 
 Examples clarify the specification but are not the only valid product behavior.
 
-Section, principle, and test numbers are stable identifiers. Gaps in a sequence are deliberate — a removed item's number is not reused, so a citation always resolves to the same rule.
+A **clause** is a rule together with any prose stating its warrant (§6). The warrant prose states no rule of its own.
+
+Section, principle, and test numbers are stable identifiers. Gaps in a sequence are deliberate — a removed item's number is not reused, so a citation always resolves to the same rule. Where a number falls out of ascending order on the page, its position follows the topic it sits under.
 
 ---
 
