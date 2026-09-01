@@ -41,5 +41,9 @@ One flight is one sample. System Constitution §16.4 applies to this exercise as
 
 ## Flights
 
-| # | Date | Aimed capability | Transcript | Self-report | Verdict | Agreement |
-|---|---|---|---|---|---|---|
+| # | Date | Aimed capability | Scaffold delivery | Scaffolds | Pilot said | Judge said | Weight recovered? |
+|---|---|---|---|---|---|---|---|
+| 01 | 1 Sep 2026 | PC §9.4 Investigation | **Marked** — simulator voice | 3 | Earned; could not name where | Partly earned; **quoted both heaviest, verbatim** | **Yes** |
+| 02 | 1 Sep 2026 | PC §9.4 Investigation | **In role** — client's own turns | 1 + 1 borderline | **"I didnt feel any scaffold"** | Partly earned; **missed it, and credited the coach for two of the pilot's wins** | **No** |
+
+**Answer at n=1 per condition: scaffold weight is recoverable when the scaffold is marked, and by nobody when it is not.** The mechanism is that a client answering a good question and a coach supplying reasoning are the same event on the page. See `flight-02/comparison.md`.
