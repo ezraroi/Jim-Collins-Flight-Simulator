@@ -51,6 +51,8 @@ A statement type and a normative term are independent. The type says how durable
 
 A statement that binds carries a statement type, a normative term, or both. Prose carrying neither is read as orientation — it explains, scopes, or illustrates a rule stated elsewhere and states no rule of its own.
 
+A **clause** is a statement that binds together with the prose stating how its compliance can be known. That prose is orientation — no statement type, no normative term, no rule of its own — and it is what satisfies §4.7's requirement that a rule state its warrant in the clause itself.
+
 Section, subsection, acceptance-test, and open-question numbers are stable identifiers. Gaps in a sequence are deliberate — a removed item's number is not reused, so a citation always resolves to the same rule. This governs the numbers in this document; the `ValidationRegister`'s prefixed IDs are that register's own, and its `SC-OQ` set is not confined to §21's. The Product Constitution states the same convention for its own numbers; neither statement governs the other document's.
 
 ---
@@ -1394,7 +1396,7 @@ A generated Flight Package MUST NOT proceed directly to Runtime without quality 
 
 A human MUST NOT approve a Flight Package instance before it is flown.
 
-**The quality-review `MUST NOT` is the only statement of that rule at any force.** Nothing else in this document requires a package to pass the gate: §15.2 is a `Decision` stating what the gate *consists of* rather than requiring a package to pass it. **The rule originates here** — the Product Constitution states no gate rule and, naming no components, cannot state one — so *specialize or shed* does not reach it, and AT-13 is its nearest test in an unregistered lowercase modal. Compliance is read from the run record against the gate's own output: whether a `QualityGateReport` (§15.4) exists for the package version the flight used, which §5.4's version references make traceable.
+**The quality-review `MUST NOT` is the only statement of that rule at any force.** Nothing else in this document requires a package to pass the gate: §15.2 is a `Decision` stating what the gate *consists of* rather than requiring a package to pass it. **The rule originates here** — the Product Constitution states no gate rule and, naming no components, cannot state one — so *specialize or shed* does not reach it, and AT-13 is its nearest test in an unregistered lowercase modal. Compliance is read from the run record against the gate's own output: whether a `QualityGateReport` (§15.4) exists for the package version the flight used. **§15.5's Invariant is what requires that link, at `MUST`** — §5.4's traceability list names neither a gate report nor a verdict, and keeping the verdict at all is expected only by §15.5's `SHOULD preserve` list.
 
 **What this does not close is §8.2's timing gap, and the two are easy to confuse.** §8.2's warrant records that no clause states at a registered force that the package is fixed *before the flight begins*; this clause is about **review**, not about **timing**. A package reviewed and then mutated satisfies this clause and defeats §4.5. **The stakes here are [DR-0005](../decisions/0005-the-human-authors-the-gate.md)'s:** with no human approval step, this gate is the only thing between generation and a flight.
 
@@ -1463,7 +1465,7 @@ The sixteen review items are the semantic half of the gate, and **seven clauses 
 
 **Invariant.** Quality Gate decisions MUST remain linked to downstream flight outcomes.
 
-Whether a verdict remains linked to the flight that followed is inspectable in the stored artifacts, and §5.4's version references are what make the link followable. **What `linked` requires is not fixed**: no clause states what the link must be recoverable from, and `OQ-13` holds open how false approvals, false rejections and missed failure modes should change the gate. AT-23 converts the rule into a test in an unregistered lowercase modal, and no clause places the reading with an actor. **[DR-0005](../decisions/0005-the-human-authors-the-gate.md) is what makes this the load-bearing clause of §15** — with the human read moved after the flight, this loop is where package quality is judged at all.
+Whether a verdict remains linked to the flight that followed is inspectable in the stored artifacts. **The link runs through the Flight Package version** — §8.8 records package identity inside a Flight Run and §8.17 names one Flight Package version as what a `QualityGateReport` is produced for, both in the indicative. **What `linked` requires is not fixed**: no clause states what the link must be recoverable from, and `OQ-13` holds open how false approvals, false rejections and missed failure modes should change the gate. AT-23 converts the rule into a test in an unregistered lowercase modal, and no clause places the reading with an actor. **[DR-0005](../decisions/0005-the-human-authors-the-gate.md) is what makes this the load-bearing clause of §15** — with the human read moved after the flight, this loop is where package quality is judged at all.
 
 The system SHOULD preserve:
 
