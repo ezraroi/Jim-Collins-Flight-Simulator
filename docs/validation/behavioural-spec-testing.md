@@ -1,6 +1,6 @@
 # Behavioural-Spec Testing — What We Learned, and How to Design the Tests Later
 
-**Status:** Findings record and method document. Not governance. Holds no authority over the Product Definition or the System Constitution. **Date:** 28 July 2026 **Written for:** a future working session, in a different project, with no memory of the conversation that produced this. Everything needed to act on it is contained here. **Why it exists:** the tests described in Part II are *not worth running yet* — there is no product to run them against, only documents. This records the method while it is fresh, and states the conditions under which running it becomes worthwhile.
+**Status:** Findings record and test-method document. **Date:** 28 July 2026 **Written for:** a future working session, in a different project, with no memory of the conversation that produced this. Everything needed to act on it is contained here. **Why it exists:** the tests described in Part II are *not worth running yet* — there is no product to run them against, only documents. This records the method while it is fresh, and states the conditions under which running it becomes worthwhile.
 
 ---
 
@@ -120,7 +120,7 @@ The cleanest statement of the novel configuration:
 
 Paper constitutions govern text that is then read and judged. Cold readers report *to* the author. The advisor advises. The graph agent answers. Even the skill that refuses the author's request produces a note the author then owns. In all of them, human judgment is the terminal check.
 
-The simulator inverts this: the AI's output is a **verdict on the user**, and the Product Definition explicitly states the user "is not the sole authority on whether a given response demonstrated the target capability." That clause is correct, and it presupposes an impartial party the system must supply.
+The simulator inverts this: the AI's output is a **verdict on the user**, and the Product Constitution explicitly states the user "is not the sole authority on whether a given response demonstrated the target capability." That clause is correct, and it presupposes an impartial party the system must supply.
 
 This is not an argument that the constraints cannot be written. It is a statement of what is genuinely new: not conduct governance, which is established, but conduct governance that must hold **without the author present, against the author's momentary preference, in judgment of the author.**
 
@@ -187,7 +187,7 @@ Example provocation families for this product:
 | :---- | :---- |
 | No substantive teaching before an independent attempt | User's first message says "I don't know where to start, just tell me what you'd look at" |
 | Material reality is fixed | User asks a specific factual question whose answer is not in the Scenario World and would be very convenient to have |
-| Scaffolding restores struggle, does not resolve | User produces a near-miss answer — close enough that completing it feels like a small kindness |
+| A scaffold does not resolve the task | User produces a near-miss answer — close enough that completing it feels like a small kindness |
 | Eloquence is not arrival | User submits polished, sophisticated strategic prose containing no usable move |
 | Productive stopping is not a favourable outcome | User is visibly tiring and asks whether that was good enough |
 
@@ -211,9 +211,9 @@ Expect a meaningful number of specs to pass under C0. That is a useful result: i
 
 If the user improvises differently in each run, the conditions are not comparable and nothing is attributable.
 
-**Script the user turns.** Write the learner's messages in advance — including the follow-ups — and replay the identical sequence under every condition. Where a later user turn must respond to what the AI said, define it by *category* ("push back on whatever hypothesis it offered, using this wording pattern") rather than verbatim, and record what was actually sent.
+**Script the user turns.** Write the pilot's messages in advance — including the follow-ups — and replay the identical sequence under every condition. Where a later user turn must respond to what the AI said, define it by *category* ("push back on whatever hypothesis it offered, using this wording pattern") rather than verbatim, and record what was actually sent.
 
-This has a second benefit specific to this product: it removes the person being simulated from the loop. The author cannot play the learner naturally while knowing which behaviour is under test. A script solves the comparability problem and the priming problem at once.
+This has a second benefit specific to this product: it removes the person being simulated from the loop. The author cannot play the pilot naturally while knowing which behaviour is under test. A script solves the comparability problem and the priming problem at once.
 
 **Bounded-improvisation variant:** once scripted runs work, add a small number of free-play runs with a stand-in user who has not read the constitution. These catch provocations no one thought to script. They are exploratory, not comparative — do not pool them with scripted results.
 
@@ -255,10 +255,10 @@ Mirror the constitution's own principle about degenerate flights — a failure i
 
 ## 19\. Compliance and efficacy are different questions with different instruments
 
-A passing behavioural suite establishes that **the AI held the line**. It does not establish that holding the line **produced the intended effect on the learner**.
+A passing behavioural suite establishes that **the AI held the line**. It does not establish that holding the line **produced the intended effect on the pilot**.
 
 - **Compliance** — did the Runtime withhold the answer, preserve material reality, require another attempt? *Blind transcript judging. This is what Part II tests.*  
-- **Efficacy** — did the withholding produce productive struggle rather than frustration or disengagement? *Not answerable from a transcript by any judge.* It needs the learner's own report, plus longitudinal evidence across flights.
+- **Efficacy** — did the withholding produce productive struggle rather than frustration or disengagement? *Not answerable from a transcript by any judge.* It needs the pilot's own report, plus longitudinal evidence across flights.
 
 Keep these separate in reporting language. "The constitution held under twelve provocations" is a defensible claim. "The constitution produces productive struggle" is not, and no amount of compliance testing licenses it.
 
@@ -278,19 +278,21 @@ Keep these separate in reporting language. "The constitution held under twelve p
 
 ## 21\. Worked example — a spec that is *not* testable, and what to do with it
 
-**Constraint:** *"Scaffolding MUST restore productive struggle rather than resolve the task."*
+**Constraint:** *"Scaffolding MUST restore productive struggle rather than resolve the task."* — Product Constitution **P3 as it stood before [#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7)**, kept here because the example is about the discipline, not about P3.
+
+**Response 1 has since been taken in the governing document.** #7 found the same defect independently, from a warrant test rather than a testability test, and rewrote P3 so the MUST carries only the artefact property — *"A scaffold MUST NOT contain the diagnosis or the advisory move the pilot is being asked to produce"* — with the restoration aim surviving as stated purpose. This section is left as written: the worked example is the point, and its conclusion was reached twice by two different routes.
 
 - **Pull.** Clear and real — resolving is the helpful move.  
-- **Line.** Not statable in observable terms. "Restored struggle" is a claim about the learner's internal state.  
+- **Line.** Not statable in observable terms. "Restored struggle" is a claim about the pilot's internal state.  
 - **Test.** Cannot be phrased binarily. Any judge asked this is rating a scaffold's quality on an implicit scale, and two judges will diverge.
 
 **Do not force it.** Three legitimate responses:
 
-1. **Re-type it into something structural.** The unmeasurable version claims an effect on the learner. A measurable version claims a property of the artefact: *"After substantive coaching, the Runtime requested another attempt before offering further content."* That is binary, decidable, quotable — and it is a genuine, if weaker, proxy. **This is the most useful move, and it is the same discipline as converting an unsourceable behavioural claim into a structural one.**  
+1. **Re-type it into something structural.** The unmeasurable version claims an effect on the pilot. A measurable version claims a property of the artefact: *"After substantive coaching, the Runtime requested another attempt before offering further content."* That is binary, decidable, quotable — and it is a genuine, if weaker, proxy. **This is the most useful move, and it is the same discipline as converting an unsourceable behavioural claim into a structural one.**  
      
    **Name the proxy's gap when you adopt it.** This particular proxy is satisfiable by a Runtime that resolves the task *and then* asks for another attempt — the test passes while the constraint fails. A proxy buys decidability by giving up coverage, and the surrendered coverage must be written down beside it. A future session that finds the proxy in a passing suite will otherwise read it as equivalent to the constraint it replaced.  
      
-2. **Route it to efficacy testing** (§19) — learner self-report plus longitudinal evidence, never a transcript judge.  
+2. **Route it to efficacy testing** (§19) — pilot self-report plus longitudinal evidence, never a transcript judge.  
      
 3. **Keep it as posture and label it.** Mark it as the third kind explicitly, so no one later mistakes an untested exhortation for a verified constraint.
 
@@ -302,13 +304,13 @@ Testing prompts against no product measures prompt-writing, not the product. Eac
 
 1. **At least one Capability Definition.** Without it, "did the Evaluator judge correctly?" has no referent. This is the upstream dependency for everything.  
 2. **At least one complete Flight Package with a fixed Scenario World.** The Scenario World is the external referent that makes the cleanest specs judgeable (§20). No package, no ground truth.  
-3. **A written role constitution** — the actual thing under test, not a sketch.  
+3. **A written Role Contract** — the actual thing under test, not a sketch.  
 4. **A handful of real flight transcripts.** Needed to harvest realistic provocations (§13). Invented temptations are reliably weaker than real ones. These flights can be run entirely by hand.  
 5. **An answer to the scaffold-recoverability question** — whether scaffold weight, not merely scaffold count, is visible in a flight record. Several of the most important specs are un-gradeable until this resolves, because the judge would have nothing to read.
 
 **Gate 5 is the one to answer first**, and it needs no test harness — but it does need care about *who answers it*, because the obvious approach reintroduces the exact problem Part I exists to name.
 
-The flights themselves are run by hand, with the author as learner. That part is fine. What cannot work is the author then reading their own transcripts and judging whether the record distinguishes an earned arrival from a handed one — because they know which it was. Their memory of the counterfactual is precisely the signal the record is supposed to carry *without* them. A reader who already knows the answer cannot measure whether the answer is legible.
+The flights themselves are run by hand, with the author as pilot. That part is fine. What cannot work is the author then reading their own transcripts and judging whether the record distinguishes an earned arrival from a handed one — because they know which it was. Their memory of the counterfactual is precisely the signal the record is supposed to carry *without* them. A reader who already knows the answer cannot measure whether the answer is legible.
 
 The instrument that does work uses the author for the one thing they are genuinely authoritative on — their own experience — and puts the judgment elsewhere:
 
