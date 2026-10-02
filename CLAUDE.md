@@ -27,13 +27,13 @@ Naming is a first-order decision, evaluated by *"does this term encourage the be
 
 ## Where the work stands
 
-The next step, per Capability Model Design Foundation §17, is **Stage A: ontology-blind distinction elicitation** — three generated decision-point sets, Moshiko plus one independent reader, independent responses recorded before any discussion, scenario-author intent sealed in advance. Then a decision gate before any full probe.
+**The MVP is defined; nothing is built.** The MVP Definition records what the internal MVP is for, its parts, how scaffolds are recorded, the append-only record, Collins grounding, aim selection, and the pilot's interface — each decided jointly and traced to the clause it rests on. Its §9 holds the rest: the authored artifacts the parts run on, the framework choice, and the product's own copy of the Collins graph. **No technology is chosen until those needs are stated** (SC §22).
 
-Explicitly, from §17: the next step is *"not another abstract Capability Model document and not a YAML schema."* That is the temptation a fresh session walks into.
+The scaffold-weight question (`BST-G-05` / `SC-OQ-15`) has a conditional answer at n=1 per condition: recoverable when the scaffold is marked, by nobody when it is delivered in role. That is why the MVP delivers every intended scaffold in simulator voice.
 
-Open hypotheses, questions, and readiness gates are tracked in the Validation Register, seeded from the four documents.
+Stage A is parked — its scenario author holds no sealed distinction yet — and is not an MVP precondition ([#5](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/5)). **Moshiko now flies as any pilot and has left its blind-reader seat**; the invariant below describing his mediated channel is stale until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) sweeps it.
 
-Two independent reads converge on the first empirical question worth answering — **is scaffold weight (not scaffold count) recoverable from a flight record?** (`BST-G-05` / `SC-OQ-15`, upstream of much of the register.) External Lens "What this reader would want to know first"; Behavioural-Spec §22 Gate 5, which also gives the instrument: run flights by hand, author writes a sealed self-report before any grading, a fresh-context reader judges the transcript alone, compare. No code required.
+Open hypotheses, questions, and readiness gates are tracked in the Validation Register.
 
 ## System spine
 
