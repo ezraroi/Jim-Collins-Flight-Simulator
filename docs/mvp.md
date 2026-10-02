@@ -2,7 +2,8 @@
 
 **Version:** 0.1 **Date:** 2 October 2026 **Owner:** Roi
 **Status:** Agreed design decisions for the MVP phase, before any build. Each decision was taken jointly with Roi in one session, in the order below, and each section rests on the one before it.
-**Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF), which this document specializes for one phase. **It knowingly contradicts CMDF on one matter** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
+**Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF).
+**Kind:** **Not a governing document** (PC §6). It records the design team's decisions for one phase. Where a decision implies a rule the product must satisfy, the rule is stated by the artifact MVP §10 names for it, and binds from there; until then the decision is a design commitment, not a product rule. **One decision conflicts with CMDF** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
 **Technical status:** Selects no language, model, framework, storage, or interface technology. Those are held (MVP §9).
 
 **Citation convention.** Every cross-reference names its document — `PC §9`, `SC §15.1`, `PC AT-16`, `SC AT-15`, `MVP §4` — because the documents share section and test numbers.
@@ -205,7 +206,6 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 - **Whether a post-flight Collins Evidence Bundle is earned** — from MVP §5's row 8.
 - **Whether the marking rule rises into SC** — PC §14.3's traceability `MUST` already reaches an in-role scaffold nobody can recover; SC states no marking requirement (MVP §4).
 - **Transfer as an aim.** PC §11's format lists name six of PC §9's seven, so selection never aims at Transfer (PC §9.7); transfer practice, which PC §19.3 preserves at `MUST`, has to come through variation, and **the Variation Policy is where it lives** — so that `MUST` has no carrier until the Variation Policy exists. This sits on CMDF §6.6's open hypothesis (`CM-H-03`) that Transfer may be an evidence qualification rather than a capability, which CMDF §14.2 forbids settling by assertion.
-- **Whether this document is a governing document** in PC §6's sense — PC §6 asks whether a document *"states rules the product must satisfy"*; this one states rules for the product during one phase, and it sits outside `governance/`.
 
 ### Recorded — known costs and limits
 
@@ -215,3 +215,23 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 - **The reading prohibition is procedural** (SC §14, DR-0013) — on-demand generation narrows the window; it does not close it.
 - **Stage A has no blind reader** from Moshiko's first debrief until #27 names one, and CMDF §16 item 7 can no longer be met by him (MVP §1).
 - **The governing-document consequences of one kind of pilot are not yet swept** — [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27).
+
+---
+
+## 10. Where each decision will be carried
+
+Each decision that implies a product rule names the artifact that will state it. **None of these artifacts exists yet**; most are held in MVP §9.
+
+| Decision | Carried by |
+|---|---|
+| What each LLM component receives, and what it is kept from (MVP §3, §6) | the Role Input Contracts (SC §6.9), enforced by the Context Assembler (SC §11.4) |
+| A declared Runtime Move on every turn, and its fields (MVP §4) | the Runtime Move schema, enforced by the Run Harness (SC §13.4, §14) |
+| Every intended scaffold in simulator voice, and where client sparring ends (MVP §4) | the Runtime Contract (SC §6.5) |
+| The Assistance Profile's source labels (MVP §4) | the Session Analyzer Contract (SC §6.5) |
+| The append-only flight record and its rows (MVP §5) | the flight-record schema — held with the framework choice |
+| The dispute treatments, and explaining disagreement (MVP §5) | the Evaluator Contract and the Feedback Record schema (SC §8.11, §16.6) |
+| Bundle-only grounding, and recording withheld claims (MVP §6) | the Collins grounding policy (SC §6.8) and the Role Input Contracts |
+| Format, aim and patterns to avoid, by weighted draw (MVP §7) | the Practice Selection Policy (SC §9.1, §19.3) |
+| The aim hidden, on-demand generation, what a pilot sees, the pilot choosing nothing (MVP §7, §8) | the interface specification — held with the framework choice |
+
+**The defect test (MVP §2) is not a product rule.** It governs how the design team builds the MVP, and this document is where it lives.

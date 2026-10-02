@@ -33,6 +33,8 @@ The scaffold-weight question (`BST-G-05` / `SC-OQ-15`) has a conditional answer 
 
 Stage A is parked — its scenario author holds no sealed distinction yet — and is not an MVP precondition ([#5](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/5)). **Moshiko now flies as any pilot and has left its blind-reader seat**; the invariant below describing his mediated channel is stale until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) sweeps it.
 
+When capability work resumes, CMDF §17 is explicit that its next step is *"not another abstract Capability Model document and not a YAML schema."* That is the temptation a fresh session walks into.
+
 Open hypotheses, questions, and readiness gates are tracked in the Validation Register.
 
 ## System spine
