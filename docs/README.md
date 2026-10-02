@@ -77,8 +77,11 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 
-## Un-kinded — binds nothing
+## Un-kinded
 
-- **[External Lens](external-lens.md)** — stress-testing a design decision against an outside reading.
+Each entry states its own force, since no folder carries it.
 
-**Not yet a kind.** One file is not a kind, and naming a category from a single member invents it to hold its example. This gets a folder when a second document of the same shape exists.
+- **[MVP Definition](mvp.md)** — the design team's decisions for the MVP phase, not a governing document: any question of what the MVP is for, what it contains, or what it holds open. Each rule it implies binds once the artifact its §10 names states it.
+- **[External Lens](external-lens.md)** — binds nothing: stress-testing a design decision against an outside reading.
+
+**Not yet a kind.** Each file here is the only one of its shape, and naming a category from a single member invents it to hold its example. A shape gets a folder when a second document of it exists.

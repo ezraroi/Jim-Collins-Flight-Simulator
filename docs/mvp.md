@@ -1,0 +1,237 @@
+# Collins Strategic Flight Simulator — MVP Definition
+
+**Version:** 0.1 **Date:** 2 October 2026 **Owner:** Roi
+**Status:** Agreed design decisions for the MVP phase, before any build. Each decision was taken jointly with Roi in one session, in the order below, and each section rests on the one before it.
+**Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF).
+**Kind:** **Not a governing document** (PC §6). It records the design team's decisions for one phase. Where a decision implies a rule the product must satisfy, the rule is stated by the artifact MVP §10 names for it, and binds from there; until then the decision is a design commitment, not a product rule. **One decision conflicts with CMDF** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
+**Technical status:** Selects no language, model, framework, storage, or interface technology. Those are held (MVP §9).
+
+**Citation convention.** Every cross-reference names its document — `PC §9`, `SC §15.1`, `PC AT-16`, `SC AT-15`, `MVP §4` — because the documents share section and test numbers.
+
+---
+
+## 1. What the MVP is for, and for whom
+
+**The working statement**, Roi's, from the seal-pass map ([#3](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/3)):
+
+> An interface where the users (Roi and Moshiko for now) can get real flight simulations and do them, and the system can record them. This gives us the feeling, tests actual flight simulation, and informs capability definition. It should be simple.
+
+**The MVP is an internal phase, not a release.** It is defined from the stabilised Constitutions, not before them.
+
+**The design team is the primary beneficiary of this phase; the pilots are secondary.** The product's primary user remains the pilot (PC header) — what inverts is who the *phase* serves. The three purposes in the statement are all learning about the product:
+
+- **the feeling** — is the burden sustainable (PC §22.1, `PC-OQ-02`, `PC-OQ-03`);
+- **tests actual flight simulation** — does a generated flight produce real friction (`SC-OQ-07`, `SC-OQ-13`, `SC-OQ-16`);
+- **informs capability definition** — real transcripts become input to Capability Model work.
+
+The pilots get real practice. **What the MVP cannot produce is evidence that the product builds capability**: PC §1.5 limits its output to simulated advisory readiness, and `PC-H-01` needs a comparison the product does not contain.
+
+**The third purpose is bounded.** Flights are aimed at PC §9's seven as written ([#5](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/5)), so their flight records **must not be read later as independent evidence** for a Capability Definition — the rule `docs/validation/stage-a/record.md` states, resting on CMDF §7's bar on pooling evidence kinds. That record ties the circularity cost to `SC-OQ-19`, whose register entry is the fidelity-threshold question rather than this rule.
+
+### One kind of pilot
+
+**Every pilot gets the same product in the MVP** — Roi and Moshiko both occupy the pilot seat (PC §4.1) and get the same flights, the same debrief, the same interface, and the same dispute path. SC §16.8 permits separate product runs by more than one pilot. This holds for the MVP only; PC §7.2 keeps *"multi-user or coach-facing views"* deferred, and the MVP builds the first half of that line only as far as two pilots with separate records — *"deferred does not mean rejected."*
+
+**Moshiko flies now and sees the system's own output.** That reverses [#6](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/6)'s mediated channel and permanently removes him from the Stage A blind-reader seat. He remains a domain contributor: flying leaves his expertise intact, but his later contributions are no longer blind to the design team's capability labels.
+
+**This contradicts CMDF until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends it, and Roi decided he flies anyway.** His first debrief states the aim, which is a capability label. That defeats CMDF §16 item 7 — the foundation *"succeeds only if… Moshiko can contribute practical distinctions before being shown the design team's capability label"* — and empties the seat that CMDF §13.1 and §17's minimum exercise name (*"Moshiko and one independent reader"*). The second seat was never filled — *"only Moshiko occupies a blind reader seat here… no second person was available"* (`docs/validation/stage-a/record.md`) — so Stage A, which CMDF §17 names as the next product-design step, then has **no blind reader** until #27 names one. Stage A is parked, so nothing runs in the gap; the contradiction is in the documents, not in an exercise.
+
+**Roi also holds the design-team seat**, which is outside the product: the post-flight read of each Flight Package against its outcome (SC §15.5, [DR-0005](decisions/0005-the-human-authors-the-gate.md)).
+
+### Requirements already on file
+
+- **The flight record is correctable** ([#7](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/7), PC P20) — a recorded debrief is a claim about the pilot, so the MVP must let the pilot correct it, though it has no Pilot Model.
+- **No clause of either Constitution is deferred past the MVP** (`docs/validation/disposition.md`). A rule binds if the MVP *could* violate it, not if the MVP has the machinery — and a run of recorded flights is a longitudinal object even where no longitudinal component exists.
+
+---
+
+## 2. The governing constraint, and the defect test
+
+**The MVP is a learning instrument, so the flight record is what we build. "Simple" applies everywhere except the integrity of the flight record.**
+
+**"Simple but not too simple" is decided by the defect test:**
+
+> When a flight goes wrong, the flight record lets us say **where** it failed.
+
+The places a degenerate flight can fail are SC §15.5's list as it applies here — the Package Designer, the Package Quality Gate, the aimed capability text, the Runtime, the interface or burden — plus the Evaluator, whose judgments SC §16.6's factual and professional-judgment disputes exist to contest. Practice Families do not exist in the MVP. **If two components are merged, or a component's output is not recorded, their failures read identically and the test fails.**
+
+**Nothing is built beyond what a binding clause or the defect test requires.**
+
+---
+
+## 3. The components
+
+**Five LLM components in separate fresh contexts — the Package Quality Gate also has a code half — and three code components.** Each exists because a binding clause requires it, and each LLM component is kept separate by the clause in its row; the defect test adds that none may be merged further for simplicity's sake.
+
+| Component | Kind | Exists because | Kept separate from |
+|---|---|---|---|
+| **Package Designer** | LLM | the simulator generates scenarios (PC §17.1); no human approves a package (SC §15.1), and the humans author the machinery, not the scene (DR-0005) | the Package Quality Gate — SC §11.2 |
+| **Package Quality Gate** | schema validation (code, SC §15.3) + LLM | no package reaches the Runtime unreviewed (SC §15.1, §15.2) | the Package Designer — SC §11.2 |
+| **Runtime** | LLM | conducts the flight (SC §12.2), in both voices (SC §13.4) | the Evaluator — PC P22 |
+| **Evaluator** | LLM | judges the flight and writes the pilot's debrief (SC §12.3) | the Runtime — PC P22, SC §12.3 |
+| **Session Analyzer** | LLM | MUST produce the Assistance Profile (SC §12.4) | the Evaluator — SC §12.4 bars inheriting its conclusions, and SC §6.9 bars blindness by instruction, so one context cannot hold both |
+| **Practice Selection Policy** | code | selection sits behind a replaceable boundary (SC §9.1) | — |
+| **Run Harness** | code | state, the event log, and an immutable Scenario World (SC §14) | — |
+| **Context Assembler** | code | deterministic context assembly (SC §11.4) | — |
+
+**Absent: the Pilot Model and the Pilot Adaptation Overlay.** Their absence does not lift the rules on longitudinal conclusions. **PC P17, PC §19.3, SC §4.6, SC §7.3 and SC §9.4 bind the MVP**, because the debrief carries a developmental edge (PC §12.8) and selection runs over each pilot's history. **The Practice Selection Policy reads only which aims a pilot has flown and which organizational patterns they met — never how they performed** (MVP §7).
+
+---
+
+## 4. Scaffold recording
+
+**Why this needed deciding.** The scaffold-recoverability flights ([record](validation/scaffold-recoverability/record.md)) answered `SC-OQ-15` / `BST-G-05` conditionally, at n=1 per condition: **a scaffold in simulator voice was recoverable by a blind reader; a scaffold delivered in role by the simulated client was recoverable by nobody**, the pilot included. PC §14.3 requires scaffolding to be traceable in the session evidence at `MUST`, and flight 02 showed the transcript alone cannot carry it. **No clause in SC requires a scaffold to be marked.**
+
+**The constraint:** the Runtime declares what it chose to do. The Session Analyzer reads that declaration and the transcript against the Flight Package, weighs each declared scaffold, and flags help nobody declared. Every entry records which source it came from.
+
+### Every turn carries a declared Runtime Move
+
+The Run Harness rejects a Runtime turn without one. This implements SC §13.4's `SHOULD` as mechanism on every turn, and for every scaffold the Runtime declares it is how the MVP meets PC §14.3's traceability `MUST`. **For help nobody declared, traceability rests on the Session Analyzer's *detected, not declared*, which is unproven** (below). The Move declares:
+
+- turn index;
+- behavior — sparring or coaching (SC §13.4);
+- voice — simulated client, or simulator (SC §13.4);
+- whether it is a scaffold, and if so its rung on PC §14.2's ladder, the gap it states or implies (PC §14.3), and its reason (SC §8.15);
+- which Scenario World facts the turn revealed.
+
+**The Runtime does not declare a scaffold's kind or weight.** How much a scaffold carried the pilot is read by the Evaluator and the Session Analyzer: SC §16.5 has both distinguish *"what the Runtime introduced"* and *"whether the pilot contributed new reasoning beyond the scaffold"*, and the Evaluator's arrival classification MUST consider substantive support (SC §16.5, §12.3). The kind — SC §8.15's five — is recorded in the Assistance Profile, which the Session Analyzer MUST produce (SC §12.4).
+
+### Every intended scaffold is delivered in simulator voice — the marking rule
+
+**The simulated client never scaffolds on purpose.** An intended scaffold steps out of role, as in flight 01, so it appears both in the transcript and in the declared Move. **Both come from the Runtime, so they check each other's consistency, not each other's truth**; the independent check is the Session Analyzer's *detected, not declared*. Roi flew both conditions and said in the definition session (2 October 2026) that the out-of-role scaffolds did not hurt the flight. **This rule lives in the Runtime Contract**; whether it rises into SC is held (MVP §9).
+
+### The Assistance Profile labels its sources
+
+| Source | Meaning | A disagreement points to |
+|---|---|---|
+| **Declared and confirmed** | the Runtime declared it; the Session Analyzer weighed it | — |
+| **Declared, judged light** | declared, but the Session Analyzer finds it carried little | over-declaring by the Runtime, or under-reading by the Analyzer |
+| **Detected, not declared** | help no declaration covers — typically a client turn that carried the pilot | a Runtime defect, or overreach by the Analyzer |
+
+**A hypothesis, at n=0.** Flight 02's transcript-only reader made two errors: it **missed the one load-bearing scaffold entirely**, and it credited the client with two concessions the pilot's questioning had earned. Under the marking rule the first kind should not recur for intended scaffolds; for help nobody intended, nothing yet shows the Session Analyzer will catch it. On the second kind, with the Flight Package in hand, the Session Analyzer can check whether what the client gave — a fact or a concession — answered the pilot's question, against the Scenario World's revealable facts and permissible client behavior (SC §8.3). It may therefore avoid that misattribution. Nothing has tested either.
+
+---
+
+## 5. The flight record, and disputes
+
+**The flight record is append-only.** Whatever a component saw or produced is kept, stamped with the versions that produced it (SC §5.4). A correction or dispute is added beside what it addresses, never written over it: SC §16.6 bars feedback being silently overwritten, and its *"correct the artifact when verified"* is met by adding the corrected version. Each pilot's records stay separate (SC §16.8).
+
+### One flight's record
+
+| # | Artifact | Produced by |
+|---|---|---|
+| 1 | The Practice Brief | Practice Selection Policy |
+| 2 | **Every** generated Flight Package, rejected ones included, each with its Quality Gate Report | Package Designer, Package Quality Gate |
+| 3 | Which of row 2's packages was flown | Run Harness |
+| 4 | Transcript and event log — a Runtime Move on every turn, and the pilot's wait before the flight | Run Harness |
+| 5 | The **full assembled context** each LLM component received | Context Assembler |
+| 6 | Evaluation Report — the pilot's debrief | Evaluator |
+| 7 | Session Evidence Package, with the source-labelled Assistance Profile | Session Analyzer |
+| 8 | Every Collins claim a component qualified, deferred, or withheld for lack of evidence | each LLM component, in its own output |
+| 9 | Feedback Records — disputes, corrections, experience feedback | pilot |
+| 10 | The post-flight read of the package against its outcome | design team |
+
+**Rejected packages are kept** because SC §15.5 wants false rejections classified later. **Full assembled contexts, not manifests** — SC §11.4 permits either; a full copy is what a defect is diagnosed from.
+
+### Disputes
+
+**No pilot settles their own score.** PC §20.2: the pilot is not the sole authority on whether a response demonstrated the capability — which binds Roi's disputes about his own flights as much as Moshiko's. **Where the system disagrees with a dispute, it explains why to the pilot** — PC §20.2: the simulator *"MUST explain disagreement rather than automatically surrender or insist."* Each dispute takes one of SC §16.6's types:
+
+| SC §16.6 dispute type | Treatment | Settled by |
+|---|---|---|
+| Factual or transcript correction | a fresh Evaluator context, assembled under the Evaluator's Role Input Contract — so never the Runtime's context (SC §12.3) — re-reads the flight with the dispute; a corrected Evaluation Report is **added** and the old one stays | the flight record |
+| Collins/content correction | re-examined against retrieved Collins evidence (SC §16.6); where the bundle lacks the concept in dispute, no path exists yet (MVP §9) | the evidence |
+| Professional-judgment dispute | **not settled** — both rationales kept, a retest considered | nobody, by design |
+| Criterion or product-design dispute | routed to the design-team read, as a question about the standard, not the score | the design team |
+| Experience authority | taken as final — PC §20.2 for sustainability, relevance and usefulness; burden is SC §16.6's own addition | the pilot |
+
+---
+
+## 6. Collins grounding
+
+**Collins evidence reaches a component only through a fixed, versioned Collins Evidence Bundle that the Context Assembler loads. No LLM component retrieves live.** A component that fetched evidence mid-run would fill its own context outside the Context Assembler (SC §11.4), and SC §6.8's own warrant reads grounding *"against the Collins Evidence Bundle the role received."*
+
+**No runtime dependency on AnyType.** The product owns a versioned copy of the JIM COLLINS graph — concepts, cases, tools, sources, the links among them, and provenance — so a bundle can name the corpus version it came from (SC §5.4). AnyType remains, at most, where the graph is curated. PC §8.1 names no store. **The [Atlas](tooling/jim-collins-atlas.md) is not that copy**: it omits the case↔concept links and the source bodies a bundle needs.
+
+**The MVP starts with the pre-flight bundle only.** A pilot may reach for a concept the bundle did not anticipate — choosing among plausible lenses is itself PC §9.3's Discrimination — and is then met by SC §6.8's fallback: qualify, defer, or withhold. **Every such claim is recorded** (MVP §5, row 8). That count decides later whether a post-flight bundle is earned — SC §4.1's rule that complexity is earned by evidence, applied by analogy, since that rule governs intelligent components and a bundle is not one.
+
+---
+
+## 7. Aim and selection
+
+**No pilot chooses or sees a flight's aim before the debrief, and every pilot gets aims the same way.** Knowing the aim defeats it: the package's attractive failures (SC §7.2) are what tempts — #3's *"engineered temptation"* — and a pilot told *"this is an investigation flight"* asks questions first. It is the aim-level twin of SC §14's rule that the pilot MUST NOT read the Flight Package before flying it.
+
+**The Practice Selection Policy, implemented as code, picks the Flight Format, the aim, and the patterns to avoid; the Package Designer designs everything else.** Behind SC §9.1's replaceable boundary, it:
+
+1. picks the Flight Format, micro-flights favoured — PC §11 makes them the default recurring unit;
+2. picks the capability from that format's list in PC §11 **by weighted random draw, an aim this pilot has flown less being more likely and none being certain** — broad coverage without a knowable next aim (SC §9.2: *"not pure random selection and not a rigid one-pass round robin"*, *"preserve unpredictability"*);
+3. passes the organizational patterns this pilot met recently to the Practice Brief as *recently overused patterns to avoid* (SC §8.1), serving PC §19.3.
+
+This is SC §9.2's coverage-aware random exploration. **The weights are a parameter**, derived later (SC §22).
+
+**An LLM selector was considered and refused.** Given only coverage counts it does what code does, less reliably (SC §4.1, SC AT-15). Given past debriefs it judges where a pilot is weak before any Pilot Model exists — what SC §9.2 rules out (*"avoid acting on presumed pilot weaknesses before evidence exists"*) and SC AT-07 tests — without P17's or SC §17.2's guards.
+
+**The pilot chooses nothing about a flight's content.** The pilot gets a flight and flies it. PC P19 permits preferences to shape form and does not require offering a choice. The pilot can still stop (PC §4.7) and dispute (MVP §5).
+
+---
+
+## 8. The pilot's interface
+
+**The interface shows a pilot only what a pilot may see** — the scene, the conversation, the ending, the debrief, their own past flights, and a way to dispute or give feedback. Everything else lives behind it. Moshiko uses it without the repository.
+
+- **The pilot starts each flight.** Scheduling and reminders are deferred (PC §7.2), and PC P9 bars missed-session pressure. **The MVP therefore tests only the on-demand arm of `PC-OQ-01`**; its scheduled and mixed arms stay untested.
+- **Text, not voice** — PC §7.2 defers voice. PC §7.2 says a deferred capability is *"not required to validate the initial product"*, which is why this phase does not build voice or scheduling. **The MVP does not decide SC §22's *voice versus text* or *scheduling*** — both stay open for the product, to be derived from validated product needs as SC §22 requires; this phase simply builds neither deferred capability.
+- **The flight's entry may state its format and approximate burden** (PC §21.1) — informing, not choosing.
+- **The flight ends explicitly, and nothing launches after it** (PC §12.9, PC AT-16).
+- **The debrief arrives after the flight ends**, because the Evaluator works on the completed Flight Run (SC §12.3). The pilot does not wait for the Session Analyzer.
+- **Flight Packages are generated on demand**, when the pilot asks for a flight. **This narrows the window for reading a package before flying it; it does not close it** — rejected packages sit unflown in the flight record, and SC §14's reading prohibition stays procedural (DR-0013). **Every wait is recorded** (MVP §5, row 4); if waiting hurts begin-ability (PC P7), that is the evidence for generating ahead.
+- **A pilot does not see the Flight Package of a past flight.** The debrief states the aim and the criteria it judged against — PC §15.3 requires the rationale to be inspectable anyway, and that is what a dispute needs. Reading packages would teach how temptations are built, and later flights would stop tempting. Exactly which other flight-record rows a pilot sees, and how much of the scene's attractive failures the stated criteria reveal, are held (MVP §9).
+
+---
+
+## 9. Held and recorded
+
+### Held — decided later, deliberately
+
+- **What a pilot sees of a past flight beyond the debrief.** MVP §5's rows 2, 5 and 10 contain or describe the Flight Package, and the Evaluation Contract inside it carries the scene's attractive failures (SC §8.6), so *everything except the package* is not yet a workable line.
+- **A criterion dispute on Roi's own flight.** MVP §5 routes criterion disputes to the design team, which is Roi.
+- **A Collins dispute about a concept the bundle lacks.** MVP §5's Collins row has no retrieval path for it while the bundle is pre-flight only (MVP §6).
+- **Where client sparring ends and a client scaffold begins.** SC §13.4 lets a client apply sparring pressure, and SC §13.2 counts *"request commitment to a concrete move"* as sparring. Flight 02's load-bearing scaffold — rung 1, *request precision*, in the client's voice (*"If you could only ask me one thing… one"*) — sat close to that line. The Runtime Contract must draw the line the marking rule depends on.
+- **How much the debrief's stated criteria reveal.** They come from the Evaluation Contract, which carries the scene's attractive failures (SC §8.6) — part of what hiding the package protects.
+- **The Collins corpus format, the tools that access it, and who composes each pre-flight Collins Evidence Bundle** — after frameworks are chosen. Composition carries PC §8.1's bar on exposing *"large irrelevant source bodies"* and SC §5.5's purpose-specific assembly.
+- **The authored artifacts the MVP needs** — the scenario grammar (PC §17.1, `MUST` exist as a stated artifact), the Variation Policy, the Package Quality Rubric, the Collins grounding policy (SC §6.8 defers to it), and five Role Contracts with their Role Input Contracts — SC §6.5's six less the Pilot Model's.
+- **What the Evaluator and Session Analyzer see of each Runtime Move.** A Move's stated reason is a declaration about a scaffold, while SC §11.3 and §12.3 keep the Runtime's private developmental hypothesis from the Evaluator; the Role Input Contracts decide where that line falls.
+- **Whether declaring a rung declares a kind.** Some of PC §14.2's rungs sit close to one of SC §8.15's kinds — *present competing interpretations* and *discriminative support* — so the Runtime's rung may anticipate the Session Analyzer's judgment.
+- **The framework and technology choice** — SC §22's undecided list, to be derived from the needs above.
+- **Whether a post-flight Collins Evidence Bundle is earned** — from MVP §5's row 8.
+- **Whether the marking rule rises into SC** — PC §14.3's traceability `MUST` already reaches an in-role scaffold nobody can recover; SC states no marking requirement (MVP §4).
+- **Transfer as an aim.** PC §11's format lists name six of PC §9's seven, so selection never aims at Transfer (PC §9.7); transfer practice, which PC §19.3 preserves at `MUST`, has to come through variation, and **the Variation Policy is where it lives** — so that `MUST` has no carrier until the Variation Policy exists. This sits on CMDF §6.6's open hypothesis (`CM-H-03`) that Transfer may be an evidence qualification rather than a capability, which CMDF §14.2 forbids settling by assertion.
+
+### Recorded — known costs and limits
+
+- **The scaffold decision rests on n=1 per condition** — two flights, one pilot, one judge, one capability — and the two flights also differed in puzzle structure and in how well the pilot performed.
+- **The Session Analyzer's advantage over the blind reader is a hypothesis with no flight behind it** (MVP §4).
+- **Roi's flights are contaminated as evidence in one known way.** As the design team he reads every Flight Package after its flight, his own included, and so learns how temptations are built; Moshiko does not. **A temptation that did not tempt Roi is weak evidence that the package was weak**, so the post-flight read records which pilot flew the package before judging it.
+- **The reading prohibition is procedural** (SC §14, DR-0013) — on-demand generation narrows the window; it does not close it.
+- **Stage A has no blind reader** from Moshiko's first debrief until #27 names one, and CMDF §16 item 7 can no longer be met by him (MVP §1).
+- **The governing-document consequences of one kind of pilot are not yet swept** — [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27).
+
+---
+
+## 10. Where each decision will be carried
+
+Each decision that implies a product rule names the artifact that will state it. **None of these artifacts exists yet**; most are held in MVP §9.
+
+| Decision | Carried by |
+|---|---|
+| What each LLM component receives, and what it is kept from (MVP §3, §6) | the Role Input Contracts (SC §6.9), enforced by the Context Assembler (SC §11.4) |
+| A declared Runtime Move on every turn, and its fields (MVP §4) | the Runtime Move schema, enforced by the Run Harness (SC §13.4, §14) |
+| Every intended scaffold in simulator voice, and where client sparring ends (MVP §4) | the Runtime Contract (SC §6.5) |
+| The Assistance Profile's source labels (MVP §4) | the Session Analyzer Contract (SC §6.5) |
+| The append-only flight record and its rows (MVP §5) | the flight-record schema — held with the framework choice |
+| The dispute treatments, and explaining disagreement (MVP §5) | the Evaluator Contract and the Feedback Record schema (SC §8.11, §16.6) |
+| Bundle-only grounding, and recording withheld claims (MVP §6) | the Collins grounding policy (SC §6.8) and the Role Input Contracts |
+| Format, aim and patterns to avoid, by weighted draw (MVP §7) | the Practice Selection Policy (SC §9.1, §19.3) |
+| The aim hidden, on-demand generation, what a pilot sees, the pilot choosing nothing (MVP §7, §8) | the interface specification — held with the framework choice |
+
+**The defect test (MVP §2) is not a product rule.** It governs how the design team builds the MVP, and this document is where it lives.
