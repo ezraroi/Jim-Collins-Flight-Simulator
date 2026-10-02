@@ -14,7 +14,7 @@ It is deliberately not a Collins chatbot, course, quiz, or summarizer. Those del
 
 ## Where the work stands
 
-**The MVP is defined, and nothing is built.** [`docs/mvp.md`](docs/mvp.md) records it: an internal phase in which the pilots fly real generated flights and the system records them, built as a learning instrument for the design team — so the record is what is built, and every failed flight must be traceable to the part that failed. What it holds open, including the technology choice, is listed in its §9.
+**The MVP is defined, and nothing is built.** [`docs/mvp.md`](docs/mvp.md) records it: an internal phase in which the pilots fly real generated flights and the system records them, built as a learning instrument for the design team — so the record is what is built, and every failed flight must be traceable to the component that failed. What it holds open, including the technology choice, is listed in its §9.
 
 The first empirical question — **is scaffold weight, not merely scaffold count, recoverable from a flight record?** — has a conditional answer from two hand-run flights: yes when the scaffold is visibly marked, by nobody when it is delivered inside the simulated conversation. Stage A, the ontology-blind distinction elicitation, is parked and is not an MVP precondition.
 

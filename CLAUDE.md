@@ -27,7 +27,7 @@ Naming is a first-order decision, evaluated by *"does this term encourage the be
 
 ## Where the work stands
 
-**The MVP is defined; nothing is built.** The MVP Definition records what the internal MVP is for, its parts, how scaffolds are recorded, the append-only record, Collins grounding, aim selection, and the pilot's interface — each decided jointly and traced to the clause it rests on. Its §9 holds the rest: the authored artifacts the parts run on, the framework choice, and the product's own copy of the Collins graph. **No technology is chosen until those needs are stated** (SC §22).
+**The MVP is defined; nothing is built.** The MVP Definition records what the internal MVP is for, its components, how scaffolds are recorded, the append-only record, Collins grounding, aim selection, and the pilot's interface — each decided jointly and traced to the clause it rests on. Its §9 holds the rest: the authored artifacts the components run on, the framework choice, and the product's own copy of the Collins graph. **No technology is chosen until those needs are stated** (SC §22).
 
 The scaffold-weight question (`BST-G-05` / `SC-OQ-15`) has a conditional answer at n=1 per condition: recoverable when the scaffold is marked, by nobody when it is delivered in role. That is why the MVP delivers every intended scaffold in simulator voice.
 
