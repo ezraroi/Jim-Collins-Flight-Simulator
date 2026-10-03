@@ -4,7 +4,7 @@
 **Status:** Agreed design decisions for the MVP phase, before any build. Each decision was taken jointly with Roi, across two sessions (2 and 3 October 2026), and each section rests on the one before it.
 **Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF).
 **Kind:** **Not a governing document** (PC §6). It records the design team's decisions for one phase. Where a decision implies a rule the product must satisfy, the rule is stated by the artifact MVP §10 names for it, and binds from there; until then the decision is a design commitment, not a product rule. **One decision conflicts with CMDF** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
-**Technical status:** Selects two tools — create-t3-app for the application shell and LangGraph.js for the flight pipeline, so the language is TypeScript (MVP §11). Selects no model, storage, or deployment technology. Those are held (MVP §11).
+**Technical status:** Selects two tools — create-t3-app for the application shell and LangGraph.js for the flight pipeline, so the language is TypeScript (MVP §11). Selects no model, storage, database library or deployment, nor how a pilot identifies themself. Those are open (MVP §11).
 
 **Citation convention.** Every cross-reference names its document — `PC §9`, `SC §15.1`, `PC AT-16`, `SC AT-15`, `MVP §4` — because the documents share section and test numbers.
 
@@ -257,6 +257,6 @@ Both are TypeScript, so the MVP's language is TypeScript.
 
 **These rules govern how the design team builds the MVP**, as the defect test does (MVP §2). They are not product rules.
 
-**Still open:** the model vendor and family, the storage technology and the database library, and the deployment topology — all on SC §22's list — and how a pilot identifies themself to the interface. The deployment must provide a long-running server or a job queue — generating a Flight Package, with its Quality Gate review and any regeneration, may take minutes, and the Session Analyzer runs while the pilot is not waiting (MVP §8) — and create-t3-app supplies neither, so a dependency is added for it.
+**Still open:** the model vendor and family, the storage technology and the database library, and the deployment topology — all on SC §22's list — and how a pilot identifies themself to the interface. The deployment must provide a long-running server or a job queue — generating a Flight Package, with its Quality Gate review and any regeneration, may take minutes, and the Session Analyzer runs while the pilot is not waiting (MVP §8) — and create-t3-app supplies neither, so the deployment or an added dependency must supply it.
 
 **Warrant.** SC §22 says these decisions *"MUST be derived later from validated product needs."* This choice is derived from the needs the MVP states (MVP §3–§8), and none of them has yet been validated by use — the MVP is what will test them. Whether needs stated but not yet validated meet that `MUST` is a judgment, not a check; the design team made the choice on that reading, and records it here so it can be revisited.
