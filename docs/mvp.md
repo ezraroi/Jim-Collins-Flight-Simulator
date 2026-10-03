@@ -252,7 +252,7 @@ Both are TypeScript, so the MVP's language is TypeScript.
 **Three rules bind how LangGraph.js is used.** Each protects something the library does not:
 
 1. **The Scenario World stays out of graph state.** It is stored with the flight record and referenced by ID. LangGraph.js lets any step overwrite any state field, and the Run Harness MUST enforce an immutable Scenario World (SC §14).
-2. **Every model step builds its input through the Context Assembler and writes that full input to the flight record** (MVP §5, row 5; SC §11.4). LangGraph.js saves neither the input sent to a model nor an append-only history, so its saved state is a working copy, never the flight record.
+2. **Every model step builds its input through the Context Assembler and writes that full input, and every output it produces, to the flight record** (MVP §5, row 5; SC §11.4) — an output that fails its schema and is retried included, since whatever a component produced is kept (MVP §5). LangGraph.js saves neither the input sent to a model nor an append-only history, and a retry discards the failed attempt, so its saved state is a working copy, never the flight record.
 3. **A model call and the wait for the pilot are separate steps.** On resume, LangGraph.js re-runs the paused step from its start, so a model call in that step would run twice and the flight record would hold two Runtime turns for one pilot reply.
 
 **These rules govern how the design team builds the MVP**, as the defect test does (MVP §2). They are not product rules.
