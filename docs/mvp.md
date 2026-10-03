@@ -1,10 +1,10 @@
 # Collins Strategic Flight Simulator — MVP Definition
 
-**Version:** 0.2 **Date:** 3 October 2026 **Owner:** Roi
+**Version:** 0.3 **Date:** 3 October 2026 **Owner:** Roi
 **Status:** Agreed design decisions for the MVP phase, before any build. Each decision was taken jointly with Roi, across two sessions (2 and 3 October 2026), and each section rests on the one before it.
 **Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF).
 **Kind:** **Not a governing document** (PC §6). It records the design team's decisions for one phase. Where a decision implies a rule the product must satisfy, the rule is stated by the artifact MVP §10 names for it, and binds from there; until then the decision is a design commitment, not a product rule. **One decision conflicts with CMDF** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
-**Technical status:** Selects no language, model, framework, storage, or interface technology. Those are held (MVP §9).
+**Technical status:** Selects two tools — create-t3-app for the application shell and LangGraph.js for the flight pipeline, so the language is TypeScript (MVP §11). Selects no model, storage, or deployment technology. Those are held (MVP §11).
 
 **Citation convention.** Every cross-reference names its document — `PC §9`, `SC §15.1`, `PC AT-16`, `SC AT-15`, `MVP §4` — because the documents share section and test numbers.
 
@@ -196,11 +196,10 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 - **A Collins dispute about a concept the bundle lacks.** MVP §5's Collins row has no retrieval path for it while the bundle is pre-flight only (MVP §6).
 - **Where client sparring ends and a client scaffold begins.** SC §13.4 lets a client apply sparring pressure, and SC §13.2 counts *"request commitment to a concrete move"* as sparring. Flight 02's load-bearing scaffold — rung 1, *request precision*, in the client's voice (*"If you could only ask me one thing… one"*) — sat close to that line. The Runtime Contract must draw the line the marking rule depends on.
 - **How much the debrief's stated criteria reveal.** They come from the Evaluation Contract, which carries the scene's attractive failures (SC §8.6) — part of what hiding the package protects. To be decided in the Evaluator Contract (SC §6.5), with a real generated debrief in hand.
-- **The Collins corpus format, the tools that access it, and who composes each pre-flight Collins Evidence Bundle** — after frameworks are chosen. Composition carries PC §8.1's bar on exposing *"large irrelevant source bodies"* and SC §5.5's purpose-specific assembly.
+- **The Collins corpus format, the tools that access it, and who composes each pre-flight Collins Evidence Bundle** — the framework is chosen (MVP §11), so this is no longer waiting on it. Composition carries PC §8.1's bar on exposing *"large irrelevant source bodies"* and SC §5.5's purpose-specific assembly.
 - **The authored artifacts the MVP needs** — the scenario grammar (PC §17.1, `MUST` exist as a stated artifact), the Variation Policy, the Package Quality Rubric, the Collins grounding policy (SC §6.8 defers to it), and five Role Contracts with their Role Input Contracts — SC §6.5's six less the Pilot Model's.
 - **What the Evaluator and Session Analyzer see of each Runtime Move.** A Move's stated reason is a declaration about a scaffold, while SC §11.3 and §12.3 keep the Runtime's private developmental hypothesis from the Evaluator; the Role Input Contracts decide where that line falls.
 - **Whether declaring a rung declares a kind.** Some of PC §14.2's rungs sit close to one of SC §8.15's kinds — *present competing interpretations* and *discriminative support* — so the Runtime's rung may anticipate the Session Analyzer's judgment.
-- **The framework and technology choice** — SC §22's undecided list, to be derived from the needs above.
 - **Whether a post-flight Collins Evidence Bundle is earned** — from MVP §5's row 8.
 - **Whether the marking rule rises into SC** — PC §14.3's traceability `MUST` already reaches an in-role scaffold nobody can recover; SC states no marking requirement (MVP §4).
 - **Transfer as an aim.** PC §11's format lists name six of PC §9's seven, so selection never aims at Transfer (PC §9.7); transfer practice, which PC §19.3 preserves at `MUST`, has to come through variation, and **the Variation Policy is where it lives** — so that `MUST` has no carrier until the Variation Policy exists. This sits on CMDF §6.6's open hypothesis (`CM-H-03`) that Transfer may be an evidence qualification rather than a capability, which CMDF §14.2 forbids settling by assertion.
@@ -229,10 +228,35 @@ Each decision that implies a product rule names the artifact that will state it.
 | A declared Runtime Move on every turn, and its fields (MVP §4) | the Runtime Move schema, enforced by the Run Harness (SC §13.4, §14) |
 | Every intended scaffold in simulator voice, and where client sparring ends (MVP §4) | the Runtime Contract (SC §6.5) |
 | The Assistance Profile's source labels (MVP §4) | the Session Analyzer Contract (SC §6.5) |
-| The append-only flight record and its rows (MVP §5) | the flight-record schema — held with the framework choice |
+| The append-only flight record and its rows (MVP §5) | the flight-record schema — not yet written |
 | The dispute treatments, and explaining disagreement (MVP §5) | the Evaluator Contract and the Feedback Record schema (SC §8.11, §16.6) |
 | Bundle-only grounding, and recording withheld claims (MVP §6) | the Collins grounding policy (SC §6.8) and the Role Input Contracts |
 | Format, aim and patterns to avoid, by weighted draw (MVP §7) | the Practice Selection Policy (SC §9.1, §19.3) |
-| The aim hidden, on-demand generation, what a pilot sees, the pilot choosing nothing (MVP §7, §8) | the interface specification — held with the framework choice |
+| The aim hidden, on-demand generation, what a pilot sees, the pilot choosing nothing (MVP §7, §8) | the interface specification — not yet written |
 
 **The defect test (MVP §2) is not a product rule.** It governs how the design team builds the MVP, and this document is where it lives.
+
+---
+
+## 11. Technology for the MVP
+
+**Two tools, chosen jointly with Roi on 3 October 2026.**
+
+| Tool | Carries | Does not carry |
+|---|---|---|
+| **create-t3-app** | the application shell — the pilot's interface (MVP §8) and the server behind it. It generates a project once; the generated code is ours | anything for LLM work, background work, or an append-only record |
+| **LangGraph.js** | the flow of the flight pipeline — the order of steps, waiting for the pilot between turns, and retrying an output that fails its schema | the flight record, the Context Assembler, or the immutability of the Scenario World |
+
+Both are TypeScript, so the MVP's language is TypeScript.
+
+**Three rules bind how LangGraph.js is used.** Each protects something the library does not:
+
+1. **The Scenario World stays out of graph state.** It is stored with the flight record and referenced by ID. LangGraph.js lets any step overwrite any state field, and the Run Harness MUST enforce an immutable Scenario World (SC §14).
+2. **Every model step builds its input through the Context Assembler and writes that full input to the flight record** (MVP §5, row 5; SC §11.4). LangGraph.js saves neither the input sent to a model nor an append-only history, so its saved state is a working copy, never the flight record.
+3. **A model call and the wait for the pilot are separate steps.** On resume, LangGraph.js re-runs the paused step from its start, so a model call in that step would run twice and the flight record would hold two Runtime turns for one pilot reply.
+
+**These rules govern how the design team builds the MVP**, as the defect test does (MVP §2). They are not product rules.
+
+**Still open:** the model vendor and family, the storage technology and the database library, and the deployment topology — all on SC §22's list — and how a pilot identifies themself to the interface. The deployment must provide a long-running server or a job queue — generating a Flight Package, with its Quality Gate review and any regeneration, may take minutes, and the Session Analyzer runs while the pilot is not waiting (MVP §8) — and create-t3-app supplies neither, so a dependency is added for it.
+
+**Warrant.** SC §22 says these decisions *"MUST be derived later from validated product needs."* This choice is derived from the needs the MVP states (MVP §3–§8), and none of them has yet been validated by use — the MVP is what will test them. Whether needs stated but not yet validated meet that `MUST` is a judgment, not a check; the design team made the choice on that reading, and records it here so it can be revisited.
