@@ -269,13 +269,13 @@ MVP §12 orders when each open item is decided.
 
 **Decided jointly with Roi on 3 October 2026.** The order is tracked on [#31](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/31), one ticket per step.
 
-**An authored artifact is one the design team writes and the MVP runs on: a component reads it, enforces it, or is built to it.** MVP §9's list, the schemas and the interface specification MVP §10 names, and the product's copy of the JIM COLLINS graph (MVP §6) are all authored. What the system writes — a Flight Package or a debrief, for example — is generated (SC §19.6).
+**An authored artifact is one the design team writes or curates and the MVP runs on: a component reads it, enforces it, or is built to it.** The artifacts in MVP §9's bullet *The authored artifacts the MVP needs*, the schemas and the interface specification MVP §10 names, and the product's copy of the JIM COLLINS graph (MVP §6) are all authored. What the system writes — a Flight Package or a debrief, for example — is generated (SC §19.6).
 
 ### First versions, revised from flights
 
 **Each authored artifact starts as a first version and is revised as the pilots fly.** The MVP is a working application, and learning how to define and use its LLM components is itself what the MVP iterates on.
 
-- **A first version satisfies every binding clause the first flight could violate** — the test MVP §1 applies to every clause. A first version that is present but empty does not meet it.
+- **A first version satisfies every binding clause the MVP could violate** — MVP §1's test, applied to every clause. That includes the clauses only a run of flights can violate (MVP §3), not only those the first flight could. A first version that is present but empty does not meet it.
 - **Every revision is a new version, and each flight records the versions it ran on** (MVP §5, SC §5.4), so the defect test (MVP §2) points at the version that failed.
 
 Two facts favour this over settling each artifact before any flight. MVP §9 holds how much the debrief's stated criteria reveal *"with a real generated debrief in hand"*, so the Evaluator Contract cannot be complete first; and SC §21's open questions *"are learned through actual flights"* — `SC-OQ-06` revises the Variation Policy and `SC-OQ-13` the Package Quality Rubric.
@@ -284,17 +284,19 @@ Two facts favour this over settling each artifact before any flight. MVP §9 hol
 
 ### The order
 
-Each step writes the first version of what the steps after it read.
+The held work runs in eight steps. Each decides first versions of authored artifacts, or technology choices, that later steps rely on. ("Step" here is a step of the held work, not a step of the flight pipeline in MVP §11.)
 
 | Step | Decides | Waits for |
 |---|---|---|
 | 1. What a flight is | the scenario grammar and the Flight Package schema | — |
 | 2. The Collins data | the format of the product's copy of the JIM COLLINS graph, and the tools that read it | — |
-| 3. Collins in a flight | who composes each pre-flight Collins Evidence Bundle, and the Collins grounding policy | steps 1 and 2 |
-| 4. The model | the model vendor and family | — |
-| 5. Producing a package | the Variation Policy, the Package Quality Rubric, the Practice Brief's fields, and the Package Designer's and Package Quality Gate's Role Contracts and Role Input Contracts | steps 3 and 4 |
+| 3. Collins in a flight | who composes each pre-flight Collins Evidence Bundle, the Collins grounding policy, and what happens to a Collins dispute about a concept the bundle lacks (MVP §9) | steps 1 and 2 |
+| 4. The model | the model vendor and family, and whether all LLM components use the same model (SC §22) | — |
+| 5. Producing a package | the Practice Selection Policy and its first weights (MVP §7), the Practice Brief's fields, the Variation Policy, the Package Quality Rubric, and the Package Designer's and Package Quality Gate's Role Contracts and Role Input Contracts | steps 3 and 4 |
 | 6. Flying | the Runtime Move schema, and the Runtime's Role Contract and Role Input Contract | step 5 |
-| 7. After the flight | the Evaluator's and Session Analyzer's Role Contracts and Role Input Contracts, and the Feedback Record schema | step 6 |
+| 7. After the flight | the Evaluator's and Session Analyzer's Role Contracts and Role Input Contracts, the Feedback Record schema, and whether declaring a rung declares a kind (MVP §9) | step 6 |
 | 8. The application around the flights | the flight-record schema and the storage, the interface specification and how a pilot identifies themself, and the deployment | step 7 |
 
-**Step 1 precedes step 2** because the scenario decides what the Collins data must serve; the dependency between them is weak. **Step 4 precedes step 5** so that the first prompts are written for the model they run on. A step with nothing to wait for may start early, but work begins at the first step in this order that is not waiting.
+**Steps are taken up in table order, and a step with nothing to wait for may run alongside others.** Step 1 comes before step 2 because the scenario grammar decides what the Collins data must serve; the dependency between them is weak, so step 2 waits for nothing. Step 4 comes before step 5 so that the first prompts are written for the model they run on.
+
+**Two of MVP §9's held questions wait for flights rather than for a step:** whether a post-flight Collins Evidence Bundle is earned, which MVP §5's row 8 decides, and whether the marking rule rises into SC.
