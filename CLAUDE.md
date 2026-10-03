@@ -27,7 +27,7 @@ Naming is a first-order decision, evaluated by *"does this term encourage the be
 
 ## Where the work stands
 
-**The MVP is defined; nothing is built.** The MVP Definition records what the internal MVP is for, its components, how scaffolds are recorded, the append-only record, Collins grounding, aim selection, and the pilot's interface — each decided jointly and traced to the clause it rests on. Its §9 holds the rest: the authored artifacts the components run on and the product's own copy of the Collins graph. Its §11 records the technology — create-t3-app and LangGraph.js under three rules — and what is still open.
+**The MVP is defined; nothing is built.** The MVP Definition records what the internal MVP is for, its components, how scaffolds are recorded, the append-only record, Collins grounding, aim selection, and the pilot's interface — each decided jointly and traced to the clause it rests on. Its §9 holds the rest: the authored artifacts the components run on and the product's own copy of the Collins graph. Its §11 records the technology — create-t3-app and LangGraph.js under three rules — and what is still open. Its §12 orders the held work in eight steps, each writing a first version of an authored artifact that is then revised from real flights; the steps are tickets on map [#31](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/31).
 
 The scaffold-weight question (`BST-G-05` / `SC-OQ-15`) has a conditional answer at n=1 per condition: recoverable when the scaffold is marked, by nobody when it is delivered in role. That is why the MVP delivers every intended scaffold in simulator voice.
 
