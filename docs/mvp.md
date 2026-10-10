@@ -1,6 +1,6 @@
 # Collins Strategic Flight Simulator — MVP Definition
 
-**Version:** 0.4 **Date:** 3 October 2026 **Owner:** Roi
+**Version:** 0.5 **Date:** 10 October 2026 **Owner:** Roi
 **Status:** Agreed design decisions for the MVP phase, before any build. Each decision was taken jointly with Roi, in sessions on 2 and 3 October 2026, and each section rests on the one before it.
 **Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF).
 **Kind:** **Not a governing document** (PC §6). It records the design team's decisions for one phase. Where a decision implies a rule the product must satisfy, the rule is stated by the artifact MVP §10 names for it, and binds from there; until then the decision is a design commitment, not a product rule. **One decision conflicts with CMDF** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
@@ -197,7 +197,7 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 - **Where client sparring ends and a client scaffold begins.** SC §13.4 lets a client apply sparring pressure, and SC §13.2 counts *"request commitment to a concrete move"* as sparring. Flight 02's load-bearing scaffold — rung 1, *request precision*, in the client's voice (*"If you could only ask me one thing… one"*) — sat close to that line. The Runtime Contract must draw the line the marking rule depends on.
 - **How much the debrief's stated criteria reveal.** They come from the Evaluation Contract, which carries the scene's attractive failures (SC §8.6) — part of what hiding the package protects. To be decided in the Evaluator Contract (SC §6.5), with a real generated debrief in hand.
 - **The Collins corpus format, the tools that access it, and who composes each pre-flight Collins Evidence Bundle** — the framework is chosen (MVP §11), so this is no longer waiting on it. Composition carries PC §8.1's bar on exposing *"large irrelevant source bodies"* and SC §5.5's purpose-specific assembly.
-- **The authored artifacts the MVP needs** — the scenario grammar (PC §17.1, `MUST` exist as a stated artifact), the Flight Package schema (SC §15.3's check that a package conforms to schema needs one), the Variation Policy, the Package Quality Rubric, the Collins grounding policy (SC §6.8 defers to it), and five Role Contracts with their Role Input Contracts — SC §6.5's six less the Pilot Model's. MVP §12 orders them with the rest of the held work.
+- **The authored artifacts the MVP needs.** Two have first versions, in `authored/`: the scenario grammar (PC §17.1, `MUST` exist as a stated artifact) and the Flight Package schema (SC §15.3's check that a package conforms to schema needs one). Still held: the Variation Policy, the Package Quality Rubric, the Collins grounding policy (SC §6.8 defers to it), and five Role Contracts with their Role Input Contracts — SC §6.5's six less the Pilot Model's. MVP §12 orders them with the rest of the held work.
 - **What the Evaluator and Session Analyzer see of each Runtime Move.** A Move's stated reason is a declaration about a scaffold, while SC §11.3 and §12.3 keep the Runtime's private developmental hypothesis from the Evaluator; the Role Input Contracts decide where that line falls.
 - **Whether declaring a rung declares a kind.** Some of PC §14.2's rungs sit close to one of SC §8.15's kinds — *present competing interpretations* and *discriminative support* — so the Runtime's rung may anticipate the Session Analyzer's judgment.
 - **Whether a post-flight Collins Evidence Bundle is earned** — from MVP §5's row 8.
@@ -220,7 +220,7 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 
 ## 10. Where each decision will be carried
 
-Each decision that implies a product rule names the artifact that will state it. **None of these artifacts exists yet**; most are held in MVP §9.
+Each decision that implies a product rule names the artifact that will state it. **None of the artifacts in this table exists yet**; most are held in MVP §9.
 
 | Decision | Carried by |
 |---|---|

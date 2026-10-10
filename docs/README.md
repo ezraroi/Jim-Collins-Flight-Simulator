@@ -28,6 +28,13 @@ System Constitution §7.1 is the same shape over **runtime artifacts** — Capab
 
 The first two are ~80KB each and paginate across several `Read` calls. Section headings are preserved, so `Read` with an offset against a heading line is the efficient way back into a known section.
 
+## `authored/` — what the MVP runs on
+
+At the repository root rather than under `docs/`, because the application reads these files at run time. An **authored artifact** (MVP Definition §12) is one the design team writes and a component reads, enforces, or is built to. Each is a first version, revised from real flights, and states its own version.
+
+- **[Scenario grammar](../authored/scenario-grammar.md)** — the rules for what counts as a valid scenario, each with an ID (`SG-nn`): open it when writing or judging a scenario, or when another authored artifact cites a rule.
+- **[Flight Package schema](../authored/flight-package.schema.ts)** — the shape of one Flight Package, as a Zod schema holding shape only; every field cites where its meaning is stated. `npm install`, then `npm run typecheck` and `npm run validate-fixtures` in `authored/` check it against the two hand-run flights in `authored/fixtures/`.
+
 ## `validation/` — binds nothing; authoritative for status only
 
 What the governing documents deliberately left open. The source documents remain authoritative for each question as authored; these track what has happened to it.
@@ -74,6 +81,8 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0017 — A committed rule is repaired, not raised](decisions/0017-a-committed-rule-is-repaired-not-raised.md)** — the test that separates a compliance repair from an origination, why three gaps of one shape get one ruling, and which of the three ships unrepaired on purpose.
 
 - **[DR-0018 — The map closes on the record](decisions/0018-the-map-closes-on-the-record.md)** — the triage separating a repair from a logged finding, why both Constitutions stamp v1.0 with sixteen structural findings open, and the isolation failure the close-out reads exposed.
+
+- **[DR-0019 — A Flight Package states its strategic structure](decisions/0019-a-flight-package-states-its-strategic-structure.md)** — why a package states what its facts add up to together with a rival reading, why each revealable fact carries a reveal condition, and how the scenario grammar got a home in the System Constitution.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 

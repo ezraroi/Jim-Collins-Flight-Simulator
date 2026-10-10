@@ -1,9 +1,9 @@
 # Collins Strategic Flight Simulator
 
-## System Constitution v1.0
+## System Constitution v1.1
 
 **Status:** High-level system-design constitution for Capability Model discovery  
-**Date:** 1 September 2026  
+**Date:** 10 October 2026  
 **Owner:** Roi  
 **Technical status:** Architecture-guiding and technology-neutral. It defines responsibilities, domain objects, authority boundaries, information flows, and constitutional design principles. It does not select a programming language, model provider, agent framework, database, interface, or deployment topology.
 
@@ -618,6 +618,7 @@ It contains:
 - initial scene;  
 - the pilot's role;  
 - the consequential tension, decision, or next action;  
+- the strategic structure, and at least one other reading the scene's facts legitimately support;  
 - the fixed Scenario World;  
 - revealable and unavailable information;  
 - valid perturbations;  
@@ -626,6 +627,8 @@ It contains:
 - package-specific runtime boundaries;  
 - Interaction Requirements;  
 - graph-grounded and simulator-generated distinctions.
+
+The strategic structure is what the scene's facts add up to, as the Package Designer intends it. It is the designer's intent and not a truth about an organization: §7.3 bars the Evaluator from asserting an organization's hidden real problem as objective truth, and §12.1 requires the package to preserve legitimate interpretation.
 
 ## 8.3 Scenario World
 
@@ -640,6 +643,8 @@ It distinguishes:
 - allowable derived consequences;  
 - permissible client behavior;  
 - source status.
+
+Each revealable fixed fact carries a reveal condition: what a pilot's question must reach for the fact to be given.
 
 The Scenario World may contain bounded ranges or explicitly unknown information. It does not require a fully scripted conversation or exhaustive branch tree.
 
@@ -1430,7 +1435,7 @@ Code checks:
 - source references resolve;  
 - output conforms to schema.
 
-Each of the ten is a mechanical check on the finished package, and this list is the only place the document says what the deterministic half of the gate verifies. **Four clauses place a judgment with it by name** — §5.4's version validity, §6.2's capability-reference check, §8.3's check that revealable facts exist, and §8.5's check that Interaction Requirements are present — so this list is what makes those placements true. **What it does not settle is what any check covers:** §6.2's warrant already records that *valid* is undefined for a Capability Definition, and the same holds for *conforms to schema*, no schema existing yet. The list carries no statement type and no normative term; what requires the checks to run at all is §15.1's `MUST NOT`.
+Each of the ten is a mechanical check on the finished package, and this list is the only place the document says what the deterministic half of the gate verifies. **Four clauses place a judgment with it by name** — §5.4's version validity, §6.2's capability-reference check, §8.3's check that revealable facts exist, and §8.5's check that Interaction Requirements are present — so this list is what makes those placements true. **What it does not settle is what any check covers:** §6.2's warrant already records that *valid* is undefined for a Capability Definition, and what *conforms to schema* covers is the Flight Package schema's to state rather than this document's. The list carries no statement type and no normative term; what requires the checks to run at all is §15.1's `MUST NOT`.
 
 ## 15.4 Semantic quality review
 
@@ -1840,11 +1845,14 @@ Source-controlled, human-readable and LLM-readable artifacts:
 - Capability Definitions;  
 - Practice Families;  
 - Flight Formats;  
+- scenario grammar;  
 - Variation Policy;  
 - Collins Grounding Policy;  
 - evaluation rubrics;  
 - quality criteria;  
 - assurance classifications.
+
+The scenario grammar is the grammar Product Constitution §17.1 requires to exist as a stated artifact, separate from whatever generates within it.
 
 ## 19.3 Replaceable policies
 
