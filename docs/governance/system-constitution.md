@@ -1,6 +1,6 @@
 # Collins Strategic Flight Simulator
 
-## System Constitution v1.1
+## System Constitution v1.2
 
 **Status:** High-level system-design constitution for Capability Model discovery  
 **Date:** 10 October 2026  
@@ -429,7 +429,7 @@ Defines what constitutes a substantive Collins claim and how every generative ro
 
 When sufficient support is unavailable, the component MUST qualify, defer, or withhold the claim rather than assert it confidently.
 
-Whether a claim resolves to retrieved evidence is checkable after the fact against the Collins Evidence Bundle the role received — §8.7 lists provenance among what each entry SHOULD contain, and §5.4 asks for the underlying Collins evidence identifiers at `SHOULD`, so the audit trail both sentences rest on is expected rather than guaranteed. Whether a claim is *substantive*, and whether support is *sufficient*, are the judgments the two rules turn on. This section's opening sentence defers the first to a grounding policy that does not yet exist; no clause states a threshold for the second. AT-17 converts both into a test. No clause places either judgment with an actor.
+Whether a claim resolves to retrieved evidence is checkable after the fact against the Collins Evidence Bundle the role received — §8.7 lists provenance among what each entry SHOULD contain, and §5.4 asks for the underlying Collins evidence identifiers at `SHOULD`, so the audit trail both sentences rest on is expected rather than guaranteed. Whether a claim is *substantive*, and whether support is *sufficient*, are the judgments the two rules turn on. This section's opening sentence defers the first to the Collins grounding policy, which states it; no clause in this document states a threshold for the second. AT-17 converts both into a test. No clause places either judgment with an actor.
 
 Accurate paraphrase is permitted. Verbatim quotation is not always required.
 
@@ -706,7 +706,7 @@ Each entry SHOULD contain:
 
 Retrieval SHOULD include relevant cases, contrasts, tools, and relationships—not only concept summaries—when those layers are needed for variety, evidence, or conceptual fidelity.
 
-Both expectations are read from the bundle a role received. What they serve is §6.8's grounding Invariant, whose own warrant already records that the audit trail rests on provenance sitting here at `SHOULD` rather than at `MUST`; that is stated there and is not restated. *When those layers are needed* is the judgment the retrieval rule turns on, and no clause states a threshold or places it with an actor — the grounding policy §6.8 defers to does not yet exist.
+Both expectations are read from the bundle a role received. What they serve is §6.8's grounding Invariant, whose own warrant already records that the audit trail rests on provenance sitting here at `SHOULD` rather than at `MUST`; that is stated there and is not restated. *When those layers are needed* is the judgment the retrieval rule turns on, and no clause in this document states a threshold or places it with an actor — which layers a bundle holds is the Collins grounding policy's to state.
 
 ## 8.8 Flight Run
 

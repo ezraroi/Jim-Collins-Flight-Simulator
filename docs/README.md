@@ -86,6 +86,8 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 
 - **[DR-0019 — A Flight Package states its strategic structure](decisions/0019-a-flight-package-states-its-strategic-structure.md)** — why a package states what its facts add up to together with a rival reading, why each revealable fact carries a reveal condition, and how the scenario grammar got a home in the System Constitution.
 
+- **[DR-0020 — The bundle is the whole of the Collins world](decisions/0020-the-bundle-is-the-whole-of-the-collins-world.md)** — why code draws the concept and composes the bundle, why a generated report grounds a plainly stated claim, what kind still changes, and why no scene depicts a real organization.
+
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 
 ## Un-kinded
