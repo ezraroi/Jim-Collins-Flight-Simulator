@@ -1,6 +1,6 @@
 # Collins Strategic Flight Simulator — MVP Definition
 
-**Version:** 0.6 **Date:** 10 October 2026 **Owner:** Roi
+**Version:** 0.7 **Date:** 10 October 2026 **Owner:** Roi
 **Status:** Agreed design decisions for the MVP phase, before any build. Each decision was taken jointly with Roi, in sessions on 2 and 3 October 2026, and each section rests on the one before it.
 **Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF).
 **Kind:** **Not a governing document** (PC §6). It records the design team's decisions for one phase. Where a decision implies a rule the product must satisfy, the rule is stated by the artifact MVP §10 names for it, and binds from there; until then the decision is a design commitment, not a product rule. **One decision conflicts with CMDF** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
@@ -74,7 +74,7 @@ The places a degenerate flight can fail are SC §15.5's list as it applies here 
 | **Run Harness** | code | state, the event log, and an immutable Scenario World (SC §14) | — |
 | **Context Assembler** | code | deterministic context assembly (SC §11.4) | — |
 
-**Absent: the Pilot Model and the Pilot Adaptation Overlay.** Their absence does not lift the rules on longitudinal conclusions. **PC P17, PC §19.3, SC §4.6, SC §7.3 and SC §9.4 bind the MVP**, because the debrief carries a developmental edge (PC §12.8) and selection runs over each pilot's history. **The Practice Selection Policy reads only which aims a pilot has flown and which organizational patterns they met — never how they performed** (MVP §7).
+**Absent: the Pilot Model and the Pilot Adaptation Overlay.** Their absence does not lift the rules on longitudinal conclusions. **PC P17, PC §19.3, SC §4.6, SC §7.3 and SC §9.4 bind the MVP**, because the debrief carries a developmental edge (PC §12.8) and selection runs over each pilot's history. **The Practice Selection Policy reads only which aims a pilot has flown, which concepts were drawn for them, and which organizational patterns they met — never how they performed** (MVP §7).
 
 ---
 
@@ -140,7 +140,7 @@ The Run Harness rejects a Runtime turn without one. This implements SC §13.4's 
 | SC §16.6 dispute type | Treatment | Settled by |
 |---|---|---|
 | Factual or transcript correction | a fresh Evaluator context, assembled under the Evaluator's Role Input Contract — so never the Runtime's context (SC §12.3) — re-reads the flight with the dispute on the spot, while the pilot is still at the debrief; a corrected Evaluation Report is **added** and the old one stays | the flight record |
-| Collins/content correction | re-examined against retrieved Collins evidence (SC §16.6); where the bundle lacks the concept in dispute, no path exists yet (MVP §9) | the evidence |
+| Collins/content correction | re-examined against the flight's Collins Evidence Bundle (SC §16.6); where the bundle lacks the concept in dispute, the pilot is told it is not settled at the debrief, and the design team reads the stored dispute against the copy by hand (MVP §6) | the evidence |
 | Professional-judgment dispute | **not settled** — both rationales kept, a retest considered | nobody, by design |
 | Criterion or product-design dispute | a fresh Evaluator context, assembled under the Evaluator's Role Input Contract, explains to the pilot on the spot why the criterion was applied; the dispute is then routed to the design-team read as a question about the standard, not the score. **It changes the standard for later flights only, never the classification of the disputed flight** — so no pilot settles their own score through it, Roi included | the design team, for later flights |
 | Experience authority | taken as final — PC §20.2 for sustainability, relevance and usefulness; burden is SC §16.6's own addition | the pilot |
@@ -157,7 +157,16 @@ The Run Harness rejects a Runtime turn without one. This implements SC §13.4's 
 
 **Every section of the copy states its kind**, because the graph mixes two (PC P13): *source text* is Collins's published words, and *generated report* was written by a model from the sources when the graph was made. Concept, case and stage bodies are generated reports, many in Collins's first person; source text is the article bodies, the diagnostic tools, and the book excerpts that 17 of the 20 concepts carry. A section no rule covers is *not classified*, never guessed. **A link's role is worked out from the node types at its two ends**, because the graph's links carry no type; a pair of types with no existing word has no role.
 
-**What the copy cannot supply of SC §8.7's entry** — all at `SHOULD` there: an identifier for the Collins work a text came from, since the graph names a book or article only in a heading or in prose and only 31 of 141 cases link to an article node; a locator finer than a whole section; and a permitted use or known limitation. The Collins grounding policy (MVP §12, step 3) is written against these limits.
+**What the copy cannot supply of SC §8.7's entry** — all at `SHOULD` there: an identifier for the Collins work a text came from, since the graph names a book or article only in a heading or in prose and only 31 of 141 cases link to an article node; a locator finer than a whole section; and a permitted use or known limitation. The Collins grounding policy is written against these limits.
+
+**The [Collins grounding policy](../authored/collins-grounding-policy.md) is at version 0.1**, and rests on one constraint: for each LLM component, the bundle it received is the whole of the Collins world, fixed before the component runs. It decides four things.
+
+- **Code composes the bundle.** The Practice Selection Policy draws one concept for each flight from the 17 the copy does not mark `Output` (MVP §7). Code builds the bundle from that concept's links: the concept, its tools, two sections of each adjacent concept, two drawn cases with a matched pair each, and its stage — and no articles. A flight has one bundle, and the Package Designer, the Package Quality Gate, the Runtime, the Evaluator and the Session Analyzer each receive it unchanged. No LLM component was added (SC §4.1).
+- **Any text in the bundle can ground a claim, stated plainly.** No component speaks as Collins, so the kind of a section changes one thing: exact words are attributed to Collins only from source text. PC P13's difference between the kinds is kept in the bundle and the flight record, not in each sentence. An error in the copy is corrected in the graph, never compensated for at run time.
+- **A silent bundle has three responses**, each recorded (MVP §5, row 8): withhold, defer — the pilot's use of the concept is neither credited nor counted against them — or qualify.
+- **A Collins dispute about a concept the bundle lacks is read by hand**, by the design team against the copy (SC §4.1's manual governance).
+
+**No scene depicts a real organization** (scenario grammar, SG-25): every case in the copy is a generated report, and a scene about a real organization would carry its figures as facts. A scene may be modelled on a case and then names it.
 
 **The MVP starts with the pre-flight bundle only.** A pilot may reach for a concept the bundle did not anticipate — choosing among plausible lenses is itself PC §9.3's Discrimination — and is then met by SC §6.8's fallback: qualify, defer, or withhold. **Every such claim is recorded** (MVP §5, row 8). That count decides later whether a post-flight bundle is earned — SC §4.1's rule that complexity is earned by evidence, applied by analogy, since that rule governs intelligent components and a bundle is not one.
 
@@ -167,11 +176,12 @@ The Run Harness rejects a Runtime turn without one. This implements SC §13.4's 
 
 **No pilot chooses or sees a flight's aim before the debrief, and every pilot gets aims the same way.** Knowing the aim defeats it: the package's attractive failures (SC §7.2) are what tempts — #3's *"engineered temptation"* — and a pilot told *"this is an investigation flight"* asks questions first. It is the aim-level twin of SC §14's rule that the pilot MUST NOT read the Flight Package before flying it.
 
-**The Practice Selection Policy, implemented as code, picks the Flight Format, the aim, and the patterns to avoid; the Package Designer designs everything else.** Behind SC §9.1's replaceable boundary, it:
+**The Practice Selection Policy, implemented as code, picks the Flight Format, the aim, the Collins concept the bundle is built from, and the patterns to avoid; the Package Designer designs everything else.** Behind SC §9.1's replaceable boundary, it:
 
 1. picks the Flight Format, micro-flights favoured — PC §11 makes them the default recurring unit;
 2. picks the capability from that format's list in PC §11 **by weighted random draw, an aim this pilot has flown less being more likely and none being certain** — broad coverage without a knowable next aim (SC §9.2: *"not pure random selection and not a rigid one-pass round robin"*, *"preserve unpredictability"*);
-3. passes the organizational patterns this pilot met recently to the Practice Brief as *recently overused patterns to avoid* (SC §8.1), serving PC §19.3.
+3. draws one Collins concept by the same kind of weighted draw, and passes it to the Practice Brief as the *Collins retrieval direction* (SC §8.1; Collins grounding policy, CG-01);
+4. passes the organizational patterns this pilot met recently to the Practice Brief as *recently overused patterns to avoid* (SC §8.1), serving PC §19.3.
 
 This is SC §9.2's coverage-aware random exploration. **The weights are a parameter**, derived later (SC §22).
 
@@ -199,12 +209,9 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 
 ### Held — decided later, deliberately
 
-- **A Collins dispute about a concept the bundle lacks.** MVP §5's Collins row has no retrieval path for it while the bundle is pre-flight only (MVP §6).
 - **Where client sparring ends and a client scaffold begins.** SC §13.4 lets a client apply sparring pressure, and SC §13.2 counts *"request commitment to a concrete move"* as sparring. Flight 02's load-bearing scaffold — rung 1, *request precision*, in the client's voice (*"If you could only ask me one thing… one"*) — sat close to that line. The Runtime Contract must draw the line the marking rule depends on.
 - **How much the debrief's stated criteria reveal.** They come from the Evaluation Contract, which carries the scene's attractive failures (SC §8.6) — part of what hiding the package protects. To be decided in the Evaluator Contract (SC §6.5), with a real generated debrief in hand.
-- **Who composes each pre-flight Collins Evidence Bundle** — the copy and the code that reads it exist (MVP §6). Composition carries PC §8.1's bar on exposing *"large irrelevant source bodies"* and SC §5.5's purpose-specific assembly.
-- **How far a generated report can ground a Collins claim.** Most of the copy is generated report (MVP §6), and a cold read of three nodes found one whose generated commentary gives a 17-year climb to two companies where the article beside it gives it to one. The Collins grounding policy decides it.
-- **The authored artifacts the MVP needs.** Three have first versions, in `authored/`: the scenario grammar (PC §17.1, `MUST` exist as a stated artifact), the Flight Package schema (SC §15.3's check that a package conforms to schema needs one), and the product's copy of the Collins graph (MVP §6). Still held: the Variation Policy, the Package Quality Rubric, the Collins grounding policy (SC §6.8 defers to it), and five Role Contracts with their Role Input Contracts — SC §6.5's six less the Pilot Model's. MVP §12 orders them with the rest of the held work.
+- **The authored artifacts the MVP needs.** Five have first versions, in `authored/`: the scenario grammar (PC §17.1, `MUST` exist as a stated artifact), the Flight Package schema (SC §15.3's check that a package conforms to schema needs one), the product's copy of the Collins graph, the Collins grounding policy (SC §6.8 defers to it), and the Collins Evidence Bundle schema (MVP §6). Still held: the Variation Policy, the Package Quality Rubric, and five Role Contracts with their Role Input Contracts — SC §6.5's six less the Pilot Model's. MVP §12 orders them with the rest of the held work.
 - **What the Evaluator and Session Analyzer see of each Runtime Move.** A Move's stated reason is a declaration about a scaffold, while SC §11.3 and §12.3 keep the Runtime's private developmental hypothesis from the Evaluator; the Role Input Contracts decide where that line falls.
 - **Whether declaring a rung declares a kind.** Some of PC §14.2's rungs sit close to one of SC §8.15's kinds — *present competing interpretations* and *discriminative support* — so the Runtime's rung may anticipate the Session Analyzer's judgment.
 - **Whether a post-flight Collins Evidence Bundle is earned** — from MVP §5's row 8.
@@ -215,6 +222,8 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 
 - **The scaffold decision rests on n=1 per condition** — two flights, one pilot, one judge, one capability — and the two flights also differed in puzzle structure and in how well the pilot performed.
 - **The Session Analyzer's advantage over the blind reader is a hypothesis with no flight behind it** (MVP §4).
+- **Every flight starts from a drawn Collins concept** (MVP §6). PC P14 requires that Collins can be secondary or inappropriate for a situation, and whether that holds across many flights is unanswered. The bundle's two cases are drawn, not chosen, so they may fit a flight's aim poorly.
+- **A pilot does not see whether a Collins claim rested on source text or on a generated report** (MVP §6) — a gap against PC §8.4's `SHOULD`.
 - **Roi's flights are contaminated as evidence in one known way.** Whenever he makes the design-team read, his own flights included, he learns how temptations are built; Moshiko does not. Reading as the developer rather than as the pilot changes his role, not what he knows. **A temptation that did not tempt Roi is weak evidence that the Flight Package was weak**, so the design-team read records which pilot flew the Flight Package before judging it.
 - **Flight Packages that are weak but look fine go unseen.** The design-team read is made only when a flight visibly goes wrong or a criterion dispute is filed (MVP §1), so a temptation that tempted nobody, or an arrival that came too easily, is not read. That is a known gap against SC §15.5's `SHOULD` to preserve the post-flight human read of the Flight Package against its outcome. SC §15.5's `MUST` — Quality Gate decisions remain linked to downstream flight outcomes — is still met: every Flight Package is stored with its Quality Gate Report (MVP §5, row 2), and row 3 records which one was flown.
 - **A pilot cannot dispute after leaving the debrief.** The MVP has no view of past flights (MVP §8), so a dispute that occurs to a pilot later has no path in the product.
@@ -227,7 +236,7 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 
 ## 10. Where each decision will be carried
 
-Each decision that implies a product rule names the artifact that will state it. **None of the artifacts in this table exists yet**; most are held in MVP §9.
+Each decision that implies a product rule names the artifact that will state it. **Of the artifacts in this table, only the Collins grounding policy exists**; most of the rest are held in MVP §9.
 
 | Decision | Carried by |
 |---|---|
@@ -297,7 +306,7 @@ The held work runs in eight steps. Each decides first versions of authored artif
 |---|---|---|
 | 1. What a flight is | the scenario grammar and the Flight Package schema | — |
 | 2. The Collins data | the format of the product's copy of the JIM COLLINS graph, and the code that reads it | — |
-| 3. Collins in a flight | who composes each pre-flight Collins Evidence Bundle, the Collins grounding policy, and what happens to a Collins dispute about a concept the bundle lacks (MVP §9) | steps 1 and 2 |
+| 3. Collins in a flight | who composes each pre-flight Collins Evidence Bundle, the Collins grounding policy, and what happens to a Collins dispute about a concept the bundle lacks (MVP §6) | steps 1 and 2 |
 | 4. The model | the model vendor and family, and whether all LLM components use the same model (SC §22) | — |
 | 5. Producing a package | the Practice Selection Policy and its first weights (MVP §7), the Practice Brief's fields, the Variation Policy, the Package Quality Rubric, and the Package Designer's and Package Quality Gate's Role Contracts and Role Input Contracts | steps 3 and 4 |
 | 6. Flying | the Runtime Move schema, and the Runtime's Role Contract and Role Input Contract | step 5 |

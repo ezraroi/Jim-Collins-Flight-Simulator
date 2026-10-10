@@ -1,5 +1,5 @@
 /**
- * Flight Package schema, version 0.1.
+ * Flight Package schema, version 0.2.
  *
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
@@ -9,7 +9,7 @@
  */
 import { z } from "zod/v4";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.1";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -104,7 +104,12 @@ export const StrategicStructure = z
   .describe("Strategic structure. SG §1.5; SC §8.2.");
 
 export const SceneSource = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("simulated") }).strict(),
+  z
+    .object({
+      kind: z.literal("simulated"),
+      modelledOn: z.array(id).min(1).optional().describe("The Collins case the scene is modelled on. SG §1.8; PC §8.4."),
+    })
+    .strict(),
   z
     .object({
       kind: z.literal("sourced"),
