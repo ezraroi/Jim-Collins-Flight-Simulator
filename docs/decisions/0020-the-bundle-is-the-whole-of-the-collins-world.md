@@ -4,7 +4,7 @@
 **Date:** 10 October 2026
 **Decided by:** Roi (Architect-Director), jointly in session
 **Ticket:** [#33](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/33) · **Map:** [#31](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/31)
-**Changes:** `authored/collins-grounding-policy.md` · `authored/collins-evidence-bundle.schema.ts` · `authored/scenario-grammar.md` · `authored/flight-package.schema.ts` · `docs/governance/system-constitution.md` §6.8, §8.7 · `docs/mvp.md`
+**Changes:** `authored/collins-grounding-policy.md` · `authored/collins/` · `authored/collins.schema.ts` · `authored/collins-evidence-bundle.schema.ts` · `authored/scenario-grammar.md` · `authored/flight-package.schema.ts` · `docs/governance/system-constitution.md` §6.8, §8.7 · `docs/mvp.md`
 
 ---
 
@@ -63,6 +63,8 @@ No governed term names the concept a flight's bundle is built from. The System C
 **No Product Constitution edit is implied.**
 
 **Known costs, recorded in the MVP Definition and in the policy.** Every flight starts from a drawn concept, so whether Collins can be secondary across many flights (Product Constitution P14) is unanswered. A pilot does not see whether a claim rested on source text or on a generated report, a gap against Product Constitution §8.4's `SHOULD`. The bundle's cases are drawn, not chosen.
+
+**The copy is version 2, and its schema 0.2.** A link between two cases is called a matched pair only where one case names the other on its matched-pair line. Until this change every such link carried the role, and five of the 50 were not matched pairs, so a bundle would have labelled a related case as a contrast.
 
 **The scenario grammar and the Flight Package schema are version 0.2.** The grammar gains SG-25, and a simulated scene gains a field naming the case it is modelled on.
 

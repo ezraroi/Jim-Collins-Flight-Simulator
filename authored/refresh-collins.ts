@@ -31,7 +31,10 @@ if (!exportDir || !/^\d+$/.test(versionArg ?? "") || !exportDate) {
   process.exit(1);
 }
 
-/** SC §8.7's relationship role, worked out from the node types at the two ends. */
+/**
+ * SC §8.7's relationship role, worked out from the node types at the two ends.
+ * A link between two cases is the one exception: see matchedPair below.
+ */
 const ROLES: Record<string, LinkRole> = {
   "Case Study>Concept": "demonstrates",
   "Case Study>Case Study": "matched pair",
@@ -140,6 +143,20 @@ for (const r of raw) {
     const to = resolve(r.file, target);
     if (toType) links.push({ from: r.meta.id as string, to, fromType: r.type, toType, role: ROLES[`${r.type}>${toType}`] ?? null });
   }
+}
+
+/**
+ * A link between two cases is a matched pair only where one of the two names
+ * the other on a line that says "matched pair". The graph also links cases that
+ * are merely related, and a case whose line says it has no matched pair.
+ */
+const slugOf = new Map(nodes.map((n) => [n.id, n.slug]));
+const pairLines = new Map(
+  nodes.map((n) => [n.id, n.sections.flatMap((s) => s.text.split("\n")).filter((l) => /matched[- ]pair/i.test(l))]),
+);
+const namesAsPair = (a: string, b: string) => pairLines.get(a)!.some((line) => line.includes(slugOf.get(b)!));
+for (const link of links) {
+  if (link.role === "matched pair" && !namesAsPair(link.from, link.to) && !namesAsPair(link.to, link.from)) link.role = null;
 }
 
 const nodeCounts = Object.fromEntries(
