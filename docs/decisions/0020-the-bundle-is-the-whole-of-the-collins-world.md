@@ -14,7 +14,7 @@
 
 1. **Code composes the bundle.** The Practice Selection Policy draws one concept for each flight, from the concepts the copy does not mark `Output`, and code builds the bundle from that concept's links. A flight has one bundle, and every LLM component that receives Collins evidence receives it unchanged.
 2. **Any text in the bundle can ground a claim, stated plainly.** The kind of a section — *source text* or *generated report* — changes one thing: exact words are attributed to Collins only from source text.
-3. **A silent bundle has three responses, each with a stated meaning and each recorded**: withhold, defer, qualify.
+3. **A bundle holds a concept only when the concept has its own entry, and is silent on any other.** A silent bundle has three responses, each with a stated meaning and each recorded: withhold, defer, qualify.
 4. **A Collins dispute about a concept the bundle lacks is read by hand**, by the design team against the copy. A dispute that shows the copy to be wrong is corrected in the graph.
 5. **No scene depicts a real organization.** A scene may be modelled on a case, and then names it.
 
@@ -38,6 +38,10 @@
 
 **The copy is corrected at its source.** A cold read of three nodes found four errors in generated text. Telling a component to compensate for errors it cannot see would be a rule nothing could check.
 
+### Why a concept is held by its entry
+
+**A cold read could not tell whether a bundle was silent on a concept that a tool in it states in one sentence.** Counting any mention would leave each component to judge whether a passing mention is enough, and nothing could check that judgment. An entry is something code can check. A component may still state such a mention as what that tool or case says.
+
 ### Why by hand
 
 Building a bundle for a disputed concept needs something that turns the pilot's words into a node: a keyword match, which Product Constitution §8.1 bars as proof, or a new LLM step. Manual governance is one of System Constitution §4.1's four alternatives.
@@ -54,7 +58,7 @@ No governed term names the concept a flight's bundle is built from. The System C
 
 **Two edits to the System Constitution, both to warrant prose.** §6.8 and §8.7 each said the grounding policy does not yet exist. Each now says what the policy states. No rule changed, and no statement type or normative term was added or removed.
 
-**The policy is stricter than §6.8 in three places, which a lower artifact may be** (Product Constitution §6): it binds the Package Quality Gate, it has a component able to name the entry and section a claim rests on, and it bars a claim from going further than its text.
+**The policy is stricter than §6.8 in three places, which a lower artifact may be** (Product Constitution §6): it binds the Package Quality Gate, it has a component able to name the entry and section a claim rests on, and it bars a claim from going further than its text. It also counts an inference about what the Collins world holds as a substantive Collins claim, however it is labelled.
 
 **No Product Constitution edit is implied.**
 
