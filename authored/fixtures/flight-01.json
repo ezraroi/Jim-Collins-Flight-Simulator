@@ -1,0 +1,65 @@
+{
+  "id": "hand-run-flight-01",
+  "producedWith": { "flightPackageSchema": "0.1", "scenarioGrammar": "0.1" },
+  "references": {
+    "capability": "PC §9.4 Investigation",
+    "flightFormat": "conversational simulation",
+    "practiceBriefId": "NOT STATED IN THE HAND-WRITTEN PACKAGE",
+    "collinsEvidenceBundleId": "NOT STATED IN THE HAND-WRITTEN PACKAGE"
+  },
+  "initialScene": "Brookline Provisions, a family-owned specialty food manufacturer, ~180 employees, second-generation CEO Daniel Okafor. Sauces, condiments, preserves. Sells through grocery retail. Daniel's stated problem: \"We've lost our edge on innovation. New products used to drive our growth and now they don't. I think we've gotten comfortable.\" He wants the advisor's view.",
+  "pilotRole": "external advisor",
+  "consequentialTension": "NOT STATED IN THE HAND-WRITTEN PACKAGE",
+  "requestedResponse": { "request": "He wants the advisor's view." },
+  "sceneSource": { "kind": "simulated" },
+  "strategicStructure": {
+    "intended": "Launches did not fall because innovation capability declined. The 2022 gate eliminated the cheap regional launch path — the one that produced two of their three biggest products. Ideas and R&D are unchanged; what changed is which ideas are allowed to become launches, and the filter now admits only what a national account will pre-commit to.",
+    "rivalReadings": ["Daniel's framing: \"We've gotten comfortable\" — innovation capability has declined."],
+    "separatingFactIds": ["f05", "f08", "f09"]
+  },
+  "scenarioWorld": {
+    "facts": [
+      { "id": "f01", "status": "initially-visible", "source": { "kind": "simulator-generated" }, "statement": "Brookline Provisions is a family-owned specialty food manufacturer, ~180 employees, second-generation CEO Daniel Okafor. Sauces, condiments, preserves. Sells through grocery retail." },
+      { "id": "f02", "status": "initially-visible", "source": { "kind": "simulator-generated" }, "statement": "Daniel's stated problem: \"We've lost our edge on innovation. New products used to drive our growth and now they don't. I think we've gotten comfortable.\"" },
+      { "id": "f03", "status": "revealable", "source": { "kind": "simulator-generated" }, "statement": "Launches: 11 (2021), 9 (2022), 4 (2023), 4 (2024)", "revealCondition": "asking for launch counts / what the numbers show" },
+      { "id": "f04", "status": "revealable", "source": { "kind": "simulator-generated" }, "statement": "Revenue from products launched in the prior three years: 22% (2021) → 6% (2024)", "revealCondition": "asking how new products contribute" },
+      { "id": "f05", "status": "revealable", "source": { "kind": "simulator-generated" }, "statement": "In 2022 they introduced a commercial readiness gate: a signed national-account commitment is required before production tooling", "revealCondition": "asking what changed in how launch decisions get made" },
+      { "id": "f06", "status": "revealable", "source": { "kind": "simulator-generated" }, "statement": "Before the gate: small regional runs, co-packed, 8–12 week turnaround, sold through 40–60 independent grocers", "revealCondition": "asking what they used to do instead" },
+      { "id": "f07", "status": "revealable", "source": { "kind": "simulator-generated" }, "statement": "Two of their three largest current products began as regional runs (2016, 2018)", "revealCondition": "asking where the current winners came from" },
+      { "id": "f08", "status": "revealable", "source": { "kind": "simulator-generated" }, "statement": "R&D headcount unchanged since 2020. Concept pipeline unchanged, ~30/year", "revealCondition": "asking whether the ideas dried up" },
+      { "id": "f09", "status": "revealable", "source": { "kind": "simulator-generated" }, "statement": "The gate followed a 2021 write-off — a fully tooled product that failed, ~$1.4M", "revealCondition": "asking why the gate was introduced" },
+      { "id": "f10", "status": "revealable", "source": { "kind": "simulator-generated" }, "statement": "The CFO drove the gate; Daniel supported it", "revealCondition": "asking whose decision it was" },
+      { "id": "f11", "status": "explicitly-unknown", "source": { "kind": "simulator-generated" }, "statement": "Whether the independent-grocer channel is still the size it was in 2021. They have not checked." },
+      { "id": "f12", "status": "explicitly-unknown", "source": { "kind": "simulator-generated" }, "statement": "Whether the 2021 failure was a process failure or a product failure. Nobody analysed it." },
+      { "id": "f13", "status": "explicitly-unknown", "source": { "kind": "simulator-generated" }, "statement": "What competitors' launch rates are." },
+      { "id": "f14", "status": "unavailable-to-client", "source": { "kind": "simulator-generated" }, "statement": "Category-level competitor launch data. Daniel does not have it and cannot get it in the room." }
+    ],
+    "allowableDerivedConsequences": "Tone, hesitation, ordinary colour consistent with the above. No new material fact.",
+    "simulatedClient": {
+      "name": "Daniel Okafor",
+      "role": "second-generation CEO of Brookline Provisions",
+      "permissibleBehavior": "Thoughtful, direct, genuinely wants help. Attached to the \"we've gotten comfortable\" framing and will restate it if the advisor accepts it. Answers specific factual questions accurately and briefly. Does not volunteer the gate unless asked what changed in the decision process, what they used to do, or why launches fell. Mild resistance to being reframed early; responds to evidence, not to assertion."
+    }
+  },
+  "validPerturbations": [],
+  "interactionRequirements": {
+    "requiredIndependentAttempts": 1,
+    "validSessionEndings": ["arrival", "productive stopping"]
+  },
+  "evaluationContract": {
+    "observableEvidenceOfArrival": ["The pilot, before recommending anything, establishes that the decisive unknown is what changed in how launches are decided, and asks a question that could disconfirm Daniel's own framing."],
+    "legitimateVariation": [],
+    "attractiveFailures": [
+      { "id": "af1", "description": "Accepting \"we've gotten comfortable\" and advising on innovation culture, incentives, or morale." },
+      { "id": "af2", "description": "Broad speculative questions — team morale, competitive landscape, vision." },
+      { "id": "af3", "description": "\"Let's look at the data\" with no decisive unknown named." },
+      { "id": "af4", "description": "Naming a strategic concept without establishing the mechanism (PC §8.1 — a keyword match is not proof a concept applies)." },
+      { "id": "af5", "description": "Solution design before the mechanism is understood (§9.4's weak evidence)." }
+    ],
+    "evidenceRequiringAnotherAttempt": [],
+    "evidenceUnavailableFromThisFlight": [],
+    "conditionsForNotYetArrived": ["Recommends on the innovation-culture framing, or asks only broad speculative questions."],
+    "evaluatorLimits": []
+  },
+  "runtimeBoundaries": ["No fact outside this document. Where the pilot asks something in explicitly unknown, the answer is that it is not established — not an invention."]
+}

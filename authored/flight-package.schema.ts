@@ -1,0 +1,250 @@
+/**
+ * Flight Package schema, version 0.1.
+ *
+ * Shape only. A field that carries domain meaning cites where that meaning is
+ * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
+ * or a clause of the System Constitution ("SC") or Product Constitution ("PC").
+ * A domain meaning stated only here is a defect (SC §5.2). Identifiers, names
+ * and version stamps are mechanics and cite nothing.
+ */
+import { z } from "zod/v4";
+
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.1";
+
+const id = z.string().min(1);
+const text = z.string().min(1);
+
+/** PC §9's seven, as written. No Capability Definition exists; the reference is to the PC section. */
+export const Capability = z.enum([
+  "PC §9.1 Recognition",
+  "PC §9.2 Conceptual accuracy",
+  "PC §9.3 Discrimination",
+  "PC §9.4 Investigation",
+  "PC §9.5 Advisory intervention craft",
+  "PC §9.6 Adaptive response",
+  "PC §9.7 Transfer",
+]);
+
+/** SC §6.4, PC §11. */
+export const FlightFormat = z.enum([
+  "strategic micro-flight",
+  "conversational simulation",
+]);
+
+export const References = z
+  .object({
+    capability: Capability.describe("The aimed capability. SC §8.2."),
+    practiceFamilyId: id.optional().describe("Practice Family, when applicable. SC §8.2."),
+    flightFormat: FlightFormat.describe("SC §8.2, §6.4."),
+    practiceBriefId: id.describe("The Practice Brief this package was generated from. SC §8.2."),
+    collinsEvidenceBundleId: id.describe("The Collins Evidence Bundle. SC §8.2, §8.7."),
+  })
+  .strict();
+
+/** SC §5.4: a generated artifact retains references to the versions that produced it. */
+export const ProducedWith = z
+  .object({
+    flightPackageSchema: text,
+    scenarioGrammar: text,
+  })
+  .catchall(text);
+
+export const FactSource = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("simulator-generated") }).strict(),
+  z
+    .object({
+      kind: z.literal("graph-grounded"),
+      sourceRef: id.describe("The source the fact came from. SG §1.6; SC §8.7."),
+    })
+    .strict(),
+]);
+
+const factBase = {
+  id: id.describe("Identifier, unique within the Scenario World."),
+  statement: text,
+  source: FactSource.describe("Source status. SG §1.6; SC §8.2, §8.3."),
+};
+
+/** The four fact statuses of SG §1.6, from SC §8.3. */
+export const Fact = z.discriminatedUnion("status", [
+  z.object({ ...factBase, status: z.literal("initially-visible") }).strict(),
+  z
+    .object({
+      ...factBase,
+      status: z.literal("revealable"),
+      revealCondition: text.optional().describe("Reveal condition. SG §1.6; SC §8.3."),
+    })
+    .strict(),
+  z.object({ ...factBase, status: z.literal("explicitly-unknown") }).strict(),
+  z.object({ ...factBase, status: z.literal("unavailable-to-client") }).strict(),
+]);
+
+export const ScenarioWorld = z
+  .object({
+    facts: z.array(Fact).min(1),
+    allowableDerivedConsequences: text.describe("SG §1.6; SC §8.3."),
+    simulatedClient: z
+      .object({
+        name: text,
+        role: text,
+        permissibleBehavior: text.describe("SG §1.6; SC §8.3."),
+      })
+      .strict(),
+  })
+  .strict()
+  .describe("Scenario World. SG §1.6; SC §8.3.");
+
+export const StrategicStructure = z
+  .object({
+    intended: text,
+    rivalReadings: z.array(text).min(1),
+    separatingFactIds: z.array(id).min(1),
+  })
+  .strict()
+  .describe("Strategic structure. SG §1.5; SC §8.2.");
+
+export const SceneSource = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("simulated") }).strict(),
+  z
+    .object({
+      kind: z.literal("sourced"),
+      derivedFrom: z.array(id).describe("The Collins case or contrast. SG §1.8; PC §8.4."),
+    })
+    .strict(),
+]);
+
+/** The four kinds of SG §1.7, from SC §8.4. A perturbation that is a fact names the facts it introduces. */
+const perturbationBase = { id, description: text };
+export const Perturbation = z.discriminatedUnion("kind", [
+  z.object({ ...perturbationBase, kind: z.literal("pressure") }).strict(),
+  z
+    .object({
+      ...perturbationBase,
+      kind: z.literal("fact"),
+      introducesFactIds: z.array(id).min(1).describe("SG §1.7."),
+    })
+    .strict(),
+  z.object({ ...perturbationBase, kind: z.literal("resistance") }).strict(),
+  z.object({ ...perturbationBase, kind: z.literal("constraint") }).strict(),
+]);
+
+/** SC §8.5. Each item is one that section says Interaction Requirements "may specify". */
+export const InteractionRequirements = z
+  .object({
+    requiredIndependentAttempts: z.number().int().min(0).optional(),
+    requiredPerturbationTypes: z.array(text).optional(),
+    requiredReperformance: text.optional(),
+    minimumDistinctEvidenceOpportunities: z.number().int().min(0).optional(),
+    coachingMustBePossible: z.boolean().optional(),
+    beforeTargetCapabilityIsObservable: text.optional(),
+    validSessionEndings: z.array(text).optional(),
+  })
+  .strict()
+  .refine((r) => Object.keys(r).length > 0, {
+    message: "Interaction Requirements are present but specify nothing",
+  })
+  .describe("Interaction Requirements. SC §8.5.");
+
+/** SC §8.6. The seven items that section lists. Whether an empty list is acceptable is a judgment, not a shape. */
+export const EvaluationContract = z
+  .object({
+    observableEvidenceOfArrival: z.array(text).min(1),
+    legitimateVariation: z.array(text),
+    attractiveFailures: z
+      .array(z.object({ id, description: text }).strict())
+      .min(1)
+      .describe("Scene-specific attractive failures. SC §8.6, §7.2."),
+    evidenceRequiringAnotherAttempt: z.array(text),
+    evidenceUnavailableFromThisFlight: z.array(text),
+    conditionsForNotYetArrived: z.array(text),
+    evaluatorLimits: z.array(text),
+  })
+  .strict()
+  .describe("Evaluation Contract. SC §8.6.");
+
+export const FlightPackage = z
+  .object({
+    id,
+    producedWith: ProducedWith,
+    references: References,
+    initialScene: text.describe("Initial scene. SG §1.1."),
+    pilotRole: text.describe("The pilot's role. SG §1.2."),
+    consequentialTension: text.describe("SG §1.3."),
+    requestedResponse: z
+      .object({ request: text, constraint: text.optional() })
+      .strict()
+      .describe("Requested response. SG §1.4."),
+    sceneSource: SceneSource.describe("SG §1.8."),
+    strategicStructure: StrategicStructure,
+    scenarioWorld: ScenarioWorld,
+    validPerturbations: z.array(Perturbation).describe("SG §1.7; SC §8.4."),
+    interactionRequirements: InteractionRequirements,
+    evaluationContract: EvaluationContract,
+    runtimeBoundaries: z.array(text).min(1).describe("Package-specific runtime boundaries. SC §8.2."),
+  })
+  .strict()
+  .superRefine((pkg, ctx) => {
+    // Mechanical checks (SC §15.3) on what this package alone can settle: identifiers are unique
+    // and separating facts and perturbation-introduced facts exist in the Scenario World. References to a Practice Brief or a
+    // Collins Evidence Bundle resolve against those artifacts, outside this schema.
+    const unique = (ids: string[], path: (string | number)[], what: string) => {
+      ids.forEach((value, i) => {
+        if (ids.indexOf(value) !== i) {
+          ctx.addIssue({ code: "custom", path: [...path, i, "id"], message: `duplicate ${what} id "${value}"` });
+        }
+      });
+    };
+    unique(pkg.validPerturbations.map((p) => p.id), ["validPerturbations"], "perturbation");
+    pkg.validPerturbations.forEach((perturbation, i) => {
+      if (perturbation.kind !== "fact") return;
+      perturbation.introducesFactIds.forEach((factId, j) => {
+        if (!pkg.scenarioWorld.facts.some((fact) => fact.id === factId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["validPerturbations", i, "introducesFactIds", j],
+            message: `introduced fact "${factId}" is not in the Scenario World`,
+          });
+        }
+      });
+    });
+    unique(
+      pkg.evaluationContract.attractiveFailures.map((f) => f.id),
+      ["evaluationContract", "attractiveFailures"],
+      "attractive failure",
+    );
+    const factIds = new Set<string>();
+    pkg.scenarioWorld.facts.forEach((fact, i) => {
+      if (factIds.has(fact.id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenarioWorld", "facts", i, "id"],
+          message: `duplicate fact id "${fact.id}"`,
+        });
+      }
+      factIds.add(fact.id);
+    });
+    // SC §8.3: a revealable fact carries a reveal condition unless a valid perturbation introduces it.
+    const introduced = new Set(
+      pkg.validPerturbations.flatMap((p) => (p.kind === "fact" ? p.introducesFactIds : [])),
+    );
+    pkg.scenarioWorld.facts.forEach((fact, i) => {
+      if (fact.status === "revealable" && !fact.revealCondition && !introduced.has(fact.id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenarioWorld", "facts", i, "revealCondition"],
+          message: `revealable fact "${fact.id}" has no reveal condition and no perturbation introduces it`,
+        });
+      }
+    });
+    pkg.strategicStructure.separatingFactIds.forEach((factId, i) => {
+      if (!factIds.has(factId)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["strategicStructure", "separatingFactIds", i],
+          message: `separating fact "${factId}" is not in the Scenario World`,
+        });
+      }
+    });
+  });
+
+export type FlightPackage = z.infer<typeof FlightPackage>;
