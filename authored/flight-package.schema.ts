@@ -72,7 +72,7 @@ export const Fact = z.discriminatedUnion("status", [
     .object({
       ...factBase,
       status: z.literal("revealable"),
-      revealCondition: text.describe("Reveal condition. SG §1.6; SC §8.3."),
+      revealCondition: text.optional().describe("Reveal condition. SG §1.6; SC §8.3."),
     })
     .strict(),
   z.object({ ...factBase, status: z.literal("explicitly-unknown") }).strict(),
@@ -222,6 +222,19 @@ export const FlightPackage = z
         });
       }
       factIds.add(fact.id);
+    });
+    // SC §8.3: a revealable fact carries a reveal condition unless a valid perturbation introduces it.
+    const introduced = new Set(
+      pkg.validPerturbations.flatMap((p) => (p.kind === "fact" ? p.introducesFactIds : [])),
+    );
+    pkg.scenarioWorld.facts.forEach((fact, i) => {
+      if (fact.status === "revealable" && !fact.revealCondition && !introduced.has(fact.id)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenarioWorld", "facts", i, "revealCondition"],
+          message: `revealable fact "${fact.id}" has no reveal condition and no perturbation introduces it`,
+        });
+      }
     });
     pkg.strategicStructure.separatingFactIds.forEach((factId, i) => {
       if (!factIds.has(factId)) {

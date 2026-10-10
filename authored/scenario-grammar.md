@@ -57,7 +57,7 @@ The material reality of the simulation (SC §8.3). It is fixed before the flight
   - *revealable* — fixed, and given to the pilot only when the pilot's question reaches it;
   - *explicitly unknown* — nobody in the scene can establish it; the fact's statement says what is not established;
   - *unavailable to the simulated client* — the simulated client does not have it and cannot get it;
-- for each revealable fact, a **reveal condition**: what a pilot's question must reach for the fact to be given. A reveal condition names a subject. It is never an exact wording;
+- for each revealable fact, a **reveal condition**: what a pilot's question must reach for the fact to be given. A reveal condition names a subject. It is never an exact wording. A revealable fact that a valid perturbation introduces may have none;
 - for each fact, its **source status**: simulator-generated, or grounded in the Collins graph with the source it came from (SC §8.2, §8.3);
 - **allowable derived consequences**: what the Runtime may say that follows from the facts without being a new material fact;
 - the **simulated client** and its **permissible behavior**.

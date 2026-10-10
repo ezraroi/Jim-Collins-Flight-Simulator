@@ -644,7 +644,7 @@ It distinguishes:
 - permissible client behavior;  
 - source status.
 
-Each revealable fixed fact carries a reveal condition: what a pilot's question must reach for the fact to be given.
+Each revealable fixed fact carries a reveal condition — what a pilot's question must reach for the fact to be given — unless a valid perturbation introduces it.
 
 The Scenario World may contain bounded ranges or explicitly unknown information. It does not require a fully scripted conversation or exhaustive branch tree.
 
