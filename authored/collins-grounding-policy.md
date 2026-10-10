@@ -17,7 +17,7 @@
 - **How** the concept is drawn, and its weights, is the Practice Selection Policy's (SC §9.1, MVP §7).
 - That **no scene depicts a real organization** is the scenario grammar's.
 
-**Citation convention.** `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition. **Force** is the force the source clause carries; *own* marks a rule no source clause states, at the force this policy gives it.
+**Citation convention.** `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition. **Force** is the force the source clause carries; *own* marks a rule no source clause states, at the force this policy gives it. A rule with force `MUST NOT` states the condition that is barred.
 
 ---
 
@@ -30,7 +30,7 @@ These are not substantive Collins claims:
 - naming a concept without saying anything about it;
 - a scenario fact, including what the simulated client says about its own organization;
 - a pilot hypothesis;
-- a simulator inference stated as such.
+- a simulator inference about the scene, stated as such. An inference about what the Collins world holds is a substantive Collins claim however it is labelled.
 
 The last three are kinds PC P13 names, as the Collins claim is.
 
@@ -46,10 +46,10 @@ The name in `code font` is a field of the Collins Evidence Bundle schema.
 | CG-02 | The draw runs over every Concept node that the copy does not mark `Output`. | own, MUST | the copy's `direction` |
 | CG-03 | The bundle holds the drawn concept's node, whole. | own, MUST | `entries[]`, role `drawn concept` |
 | CG-04 | The bundle holds every tool that operationalizes the drawn concept, whole. | own, MUST | role `operationalizes` |
-| CG-05 | The bundle holds, for each concept adjacent to the drawn concept, its *Essence* and *What It Is NOT* sections, and nothing else of that node. | own, MUST | role `adjacent concept`, `wholeNode` |
+| CG-05 | The bundle holds, for each concept adjacent to the drawn concept, its *Essence* and *What It Is NOT* sections with the subsections under them, and nothing else of that node. A heading is matched with or without the graph's number before it. | own, MUST | role `adjacent concept`, `wholeNode` |
 | CG-06 | The bundle holds two cases that demonstrate the drawn concept, drawn by code from a recorded seed, whole. Each brings one case it is a matched pair with, whole, where it has one. A concept with fewer than two cases brings what it has. | own, MUST | roles `demonstrates`, `matched pair`; `seed` |
 | CG-07 | The bundle holds the stage the drawn concept belongs to, whole, where it has one. | own, MUST | role `belongs to` |
-| CG-08 | The bundle holds an article, or more than 120,000 characters of text. | MUST NOT | `entries[].nodeType`, `entries[].sections` |
+| CG-08 | The bundle holds an article, or more than 120,000 characters of section text. | MUST NOT | `entries[].nodeType`, `entries[].sections` |
 | CG-09 | A flight has one bundle. Every LLM component that receives Collins evidence receives that bundle, unchanged, from the Context Assembler. No LLM component retrieves. | own, MUST | the assembled contexts (MVP §5, row 5) |
 | CG-10 | The bundle names the version of the copy it came from, and the versions of this policy and of the two schemas. | MUST | `producedWith` |
 | CG-11 | The same concept, seed and copy give the same bundle. | MUST | `compose-bundle.ts` |
@@ -68,14 +68,14 @@ These rules bind the Package Designer, the Package Quality Gate, the Runtime, th
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| CG-12 | A substantive Collins claim rests on text in the bundle the component received, and the component can name the entry and the section heading it rests on. What the component knows of Collins from anywhere else is not evidence. | MUST | the component's output, against the bundle |
+| CG-12 | A substantive Collins claim rests on text in the bundle the component received, and the component can name the entry and the section it rests on: the section's heading, or its position in the entry where it has none. What the component knows of Collins from anywhere else is not evidence. | MUST | the component's output, against the bundle |
 | CG-13 | A claim goes no further than the text it rests on. Accurate paraphrase is permitted. | own, MUST | the component's output, against the section |
 | CG-14 | Any section of the bundle can ground a claim, whatever its kind, and the claim is stated plainly. | own, MAY | `sections[].kind` |
 | CG-15 | Exact words are attributed to Collins, and the words are not in a section whose kind is *source text*. | own, MUST NOT | the component's output, against `sections[].kind` |
 | CG-16 | A claim treats the two sections of an adjacent concept as that concept's complete content, or a case's entry as more than the graph's account of that case. | MUST NOT | `wholeNode`, the component's output |
 | CG-17 | A component asserts that a concept applies to a situation because a name or a keyword matches. | MUST NOT | the component's output |
 | CG-18 | A component collapses a case into a slogan. | MUST NOT | the component's output |
-| CG-19 | When the Evaluator judges a pilot's use of a concept as wrong, it names the entry and the section heading it relied on. | own, MUST | the Evaluation Report |
+| CG-19 | When the Evaluator judges a pilot's use of a concept as wrong, it names the entry and the section it relied on, as CG-12 names one. | own, MUST | the Evaluation Report |
 | CG-20 | A Scenario World fact that is graph-grounded names a node that is in the flight's bundle, and a scene modelled on a case names a case that is in it. | own, MUST | the Flight Package's `scenarioWorld.facts[].source`, `sceneSource` |
 
 **Sources.** CG-12 is SC §6.8's Invariant and SC AT-17; its second sentence is this policy's own, and follows from the constraint at the head of this file. CG-13 is how this policy reads *resolve* in that Invariant, and its permission is SC §6.8's. CG-15 rests on PC P13 and P15: a generated report's words are not Collins's, and giving them as his would state a claim more strongly than it can be known. CG-16, CG-17 and CG-18 are PC §8.1's prohibited uses.
@@ -88,6 +88,8 @@ These rules bind the Package Designer, the Package Quality Gate, the Runtime, th
 
 ## Part 4. When the bundle is silent
 
+**A bundle holds a concept when the concept has its own entry**: whole for the drawn concept, two sections for an adjacent concept. A mention of a concept inside a tool, a case, a stage or another concept's entry does not make the bundle hold it; a component may state such text as what that tool, case, stage or concept says. The bundle is **silent** on a concept it does not hold, and on anything past the two sections it holds for an adjacent concept.
+
 A pilot may reach for a concept the bundle does not hold, or go past the two sections it holds for an adjacent concept. Choosing among lenses is itself PC §9.3's Discrimination, so this is expected, not a pilot error.
 
 SC §6.8: *"When sufficient support is unavailable, the component MUST qualify, defer, or withhold the claim rather than assert it confidently."* This policy gives each word a meaning.
@@ -95,7 +97,7 @@ SC §6.8: *"When sufficient support is unavailable, the component MUST qualify, 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | CG-21 | **Withhold.** The component does not state what the concept holds. | MUST, one of three | the component's output |
-| CG-22 | **Defer.** The component tells the pilot that this flight's evidence does not cover the concept, so the pilot's use of it is neither credited nor counted against them. | MUST, one of three | the component's output |
+| CG-22 | **Defer.** A component that addresses the pilot tells the pilot that this flight's evidence does not cover the concept, so the pilot's use of it is neither credited nor counted against them. | MUST, one of three | the component's output |
 | CG-23 | **Qualify.** The component states what the bundle supports, and says that the bundle goes no further. | MUST, one of three | the component's output |
 | CG-24 | Each such response is recorded in the component's own output: the concept named, which of the three it was, and where in the flight. | own, MUST | the flight record (MVP §5, row 8) |
 | CG-25 | The Evaluator still judges the pilot's reasoning against the scenario's facts. Only the judgment of what the concept holds is deferred. | own, MUST | the Evaluation Report |
