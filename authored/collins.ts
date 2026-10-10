@@ -24,6 +24,7 @@ export function loadCollins(dir: URL = DEFAULT_DIR) {
   const nodes = new Map<string, CollinsNode>();
   for (const file of readdirSync(new URL("nodes/", dir)).filter((f) => f.endsWith(".json"))) {
     const node = CollinsNode.parse(read(`nodes/${file}`));
+    if (nodes.has(node.id)) throw new Error(`Two node files hold the id ${node.id}`);
     nodes.set(node.id, node);
   }
 
