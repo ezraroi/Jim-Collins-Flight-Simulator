@@ -1,6 +1,6 @@
 # Scenario grammar
 
-**Version:** 0.1 **Date:** 10 October 2026 **Owner:** Roi
+**Version:** 0.2 **Date:** 10 October 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the grammar PC §17.1 requires: stated in advance of the scenarios it governs, and separate from whatever generates within it.
 
@@ -68,7 +68,7 @@ The pressures, facts, resistances, or constraints that may be introduced during 
 
 ### 1.8 Source status of the scene — `sceneSource`
 
-Whether the scene is simulated or sourced, and, where it is derived from a Collins case or contrast, which one (PC §12.2, §8.4).
+Whether the scene is simulated or sourced, and, where it is derived from a Collins case or contrast, which one (PC §12.2, §8.4). A simulated scene modelled on a Collins case names that case.
 
 ---
 
@@ -133,8 +133,9 @@ The second half of SG-22 is this grammar's own specialization, not the clause's 
 |---|---|---|---|
 | SG-23 | A reveal condition names a subject a pilot's question must reach. It is not an exact wording. | MUST | `scenarioWorld.facts[].revealCondition` |
 | SG-24 | An allowable derived consequence, or a perturbation, adds a material fact that the Scenario World does not hold. | MUST NOT | `scenarioWorld.allowableDerivedConsequences`, `validPerturbations`, `scenarioWorld.facts` |
+| SG-25 | The scene depicts a real organization. | MUST NOT | `initialScene`, `scenarioWorld`, `sceneSource` |
 
-No source clause states either rule, so the force of each is this grammar's own. SG-23 rests on DR-0019, which decided the reveal condition. SG-24 rests on SC §4.5, which bars the Runtime from improvising material scenario reality: a package that licensed a new material fact would make that bar unreadable.
+No source clause states any of the three, so the force of each is this grammar's own. SG-23 rests on DR-0019, which decided the reveal condition. SG-24 rests on SC §4.5, which bars the Runtime from improvising material scenario reality: a package that licensed a new material fact would make that bar unreadable. SG-25 rests on SG-09: every case in the product's copy of the Collins graph is a generated report, so a scene about a real organization would carry that report's figures and dates as facts about it. A scene may be modelled on a case; it is then about a fictional organization, and SG-19 has it name the case.
 
 ---
 

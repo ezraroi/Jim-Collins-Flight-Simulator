@@ -1,5 +1,5 @@
 /**
- * Schema for the product's copy of the Collins graph, version 0.1.
+ * Schema for the product's copy of the Collins graph, version 0.2.
  *
  * The copy is a mechanical snapshot of the Collins graph (the AnyType JIM
  * COLLINS space), made by refresh-collins.ts from a markdown export of that
@@ -15,7 +15,7 @@
  */
 import { z } from "zod/v4";
 
-export const COLLINS_SCHEMA_VERSION = "0.1";
+export const COLLINS_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 
@@ -35,10 +35,11 @@ export const SectionKind = z.enum(["source text", "generated report", "not class
  * The role of a link. SC §8.7. The graph's links carry no type; a role is
  * worked out from the node types at the two ends, and is null where neither
  * SC §8.7 nor the graph's own description of its links has a word for that
- * pair. So every role is an inference from node types. A link between two
- * cases is called a matched pair because the graph's builder wrote such a link
- * from a case's "matched pair" field only (checked on three cases), not
- * because the link says so.
+ * pair. So every role is an inference from node types, with one exception. A
+ * link between two cases is a matched pair only where one of the two names the
+ * other on a line of its text that says "matched pair"; any other link between
+ * two cases has no role. A matched pair can run one way: the case named may
+ * itself name a third.
  */
 export const LinkRole = z.enum([
   "demonstrates",

@@ -34,6 +34,7 @@ At the repository root rather than under `docs/`, because the application reads 
 
 - **[Scenario grammar](../authored/scenario-grammar.md)** — the rules for what counts as a valid scenario, each with an ID (`SG-nn`): open it when writing or judging a scenario, or when another authored artifact cites a rule.
 - **[Flight Package schema](../authored/flight-package.schema.ts)** — the shape of one Flight Package, as a Zod schema holding shape only; every field cites where its meaning is stated. `npm install`, then `npm run typecheck` and `npm run validate-fixtures` in `authored/` check it against the two hand-run flights in `authored/fixtures/`.
+- **[Collins grounding policy](../authored/collins-grounding-policy.md)** — what a substantive Collins claim is, how one flight's Collins Evidence Bundle is composed, how each LLM component grounds a claim in it, and what a component does when the bundle is silent, each rule with an ID (`CG-nn`): open it when writing a Role Contract, or when judging a Collins claim a component made. [The bundle's schema](../authored/collins-evidence-bundle.schema.ts) holds its shape and [the composing code](../authored/compose-bundle.ts) builds one; `npm run validate-bundles` checks a bundle for every drawable concept.
 - **[The product's copy of the Collins graph](../authored/collins/)** — a mechanical snapshot of the AnyType **JIM COLLINS** space, one JSON file per node with a links file and a manifest that states the copy's version: open a node file when a Collins claim must rest on the text itself. Each section states its kind — *source text* or *generated report* — and [its schema](../authored/collins.schema.ts) says what the copy does not hold. [The reader code](../authored/collins.ts) is the only way product code reads it. `npm run refresh-collins -- <export folder> <version>` rebuilds the copy and the Atlas from a fresh markdown export; `npm run validate-collins` checks it.
 
 ## `validation/` — binds nothing; authoritative for status only
@@ -84,6 +85,8 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0018 — The map closes on the record](decisions/0018-the-map-closes-on-the-record.md)** — the triage separating a repair from a logged finding, why both Constitutions stamp v1.0 with sixteen structural findings open, and the isolation failure the close-out reads exposed.
 
 - **[DR-0019 — A Flight Package states its strategic structure](decisions/0019-a-flight-package-states-its-strategic-structure.md)** — why a package states what its facts add up to together with a rival reading, why each revealable fact carries a reveal condition, and how the scenario grammar got a home in the System Constitution.
+
+- **[DR-0020 — The bundle is the whole of the Collins world](decisions/0020-the-bundle-is-the-whole-of-the-collins-world.md)** — why code draws the concept and composes the bundle, why a generated report grounds a plainly stated claim, what kind still changes, and why no scene depicts a real organization.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 

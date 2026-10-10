@@ -6,7 +6,8 @@
     "typecheck": "tsc --noEmit",
     "validate-fixtures": "tsx validate-fixtures.ts",
     "refresh-collins": "tsx refresh-collins.ts",
-    "validate-collins": "tsx validate-collins.ts"
+    "validate-collins": "tsx validate-collins.ts",
+    "validate-bundles": "tsx validate-bundles.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",

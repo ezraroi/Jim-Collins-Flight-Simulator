@@ -86,7 +86,7 @@ export function renderAtlas(manifest: CollinsManifest, nodes: CollinsNode[], lin
   w(`- **Stages in order:** ${stages.map(stageLabel).join(" → ")}.`);
   w("- **Direction:** Input (a discipline you practice) · Output (a result you produce).");
   w(
-    "- **Link roles** (worked out from the node types at the two ends; the graph's links carry no type): Case→Concept = *demonstrates* · Case→Case = *matched pair* · Case→Article = *appears in* · Tool→Concept = *operationalizes* · Concept→Stage = *belongs to* · Concept→Concept = *adjacent concept*. Any other link has no role.",
+    "- **Link roles** (worked out from the node types at the two ends; the graph's links carry no type): Case→Concept = *demonstrates* · Case→Case = *matched pair*, only where one case names the other on its matched-pair line · Case→Article = *appears in* · Tool→Concept = *operationalizes* · Concept→Stage = *belongs to* · Concept→Concept = *adjacent concept*. Any other link has no role.",
   );
   w(
     `- **Link counts:** ${count("demonstrates")} demonstrates · ${count("matched pair")} matched pair · ${count("appears in")} appears in · ${count("operationalizes")} operationalizes · ${count(null)} with no role.`,

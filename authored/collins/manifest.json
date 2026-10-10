@@ -1,7 +1,7 @@
 {
-  "version": 1,
+  "version": 2,
   "exportDate": "2026-10-10",
-  "schemaVersion": "0.1",
+  "schemaVersion": "0.2",
   "nodeCounts": {
     "Concept": 20,
     "Case Study": 141,
