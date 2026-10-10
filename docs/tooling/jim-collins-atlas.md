@@ -6,7 +6,7 @@
 
 ## How to use this atlas
 
-This is a **map, not the territory**. It holds every node's name, **id** and type, each concept's **Essence** and structure, and an index of the cases, diagnostic Tools and articles.
+This is a **map of the copy, not the copy** — and the copy is a snapshot of the graph, not the Collins corpus (PC §8.1). The atlas holds every node's name, **id** and type, each concept's **Essence** and structure, and an index of the cases, diagnostic Tools and articles.
 
 It omits the node bodies and the links between cases and concepts. Both are in the copy: a node is `authored/collins/nodes/<id>.json`, and every link is in `authored/collins/links.json`.
 

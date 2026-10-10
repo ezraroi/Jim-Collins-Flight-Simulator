@@ -55,7 +55,7 @@ What the governing documents deliberately left open. The source documents remain
 - **[Issue tracker](tooling/issue-tracker.md)** — how this repository's tracker is addressed: `gh` CLI conventions and wayfinding operations.
 - **[Triage labels](tooling/triage-labels.md)** — the label strings this tracker actually uses.
 - **[Domain docs](tooling/domain.md)** — how engineering skills consume this repository's documentation, and where its vocabulary lives.
-- **[Jim Collins Atlas](tooling/jim-collins-atlas.md)** — the map of the product's copy of the Collins graph, for a session grounding a Collins claim: every node's name and ID, and each concept's Essence. It is the map and the copy is the territory. Generated from the copy by the refresh script; do not hand-edit.
+- **[Jim Collins Atlas](tooling/jim-collins-atlas.md)** — the map of the product's copy of the Collins graph, for a session grounding a Collins claim: every node's name and ID, and each concept's Essence. It maps the copy, and the copy is a snapshot of the graph, never the Collins corpus: most concept and case text in it is a generated report (PC §8.1). Generated from the copy by the refresh script; do not hand-edit.
 
 ## `decisions/` — binds
 
