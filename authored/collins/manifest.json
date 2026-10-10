@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "exportDate": "2026-10-10",
+  "schemaVersion": "0.1",
+  "nodeCounts": {
+    "Concept": 20,
+    "Case Study": 141,
+    "Stage": 4,
+    "Tool": 11,
+    "Article": 65
+  },
+  "linkCount": 1098
+}

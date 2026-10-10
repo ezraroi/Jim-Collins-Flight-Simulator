@@ -1,0 +1,47 @@
+{
+  "id": "bafyreibbiodnh4ku4nz5sizqhzrwvibbujufzbksdissrwas36avetewze",
+  "name": "Apple Newton vs. PalmPilot",
+  "type": "Case Study",
+  "slug": "apple-newton-vs-palmpilot.md",
+  "tags": [],
+  "caseType": "comparison/contrast",
+  "stageIds": [],
+  "sections": [
+    {
+      "heading": "1. Case Profile",
+      "level": 2,
+      "text": "- **Name:** Apple Newton vs. PalmPilot   \n- **Type:** comparison/contrast   \n- **Appears in:** [Best Beats First](best-beats-first.md) (Inc. Magazine, August 2000)   \n- **Key leader(s):** PalmPilot Designers/Creators   \n- **Comparison / matched pair:** Apple Newton MessagePad   \n- **Concepts demonstrated:**   \n    - [The Flywheel](the-flywheel-effect.md)   \n    - [Hedgehog Concept](the-hedgehog-concept.md)   \n   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "2. The Situation",
+      "level": 2,
+      "text": "In our research into the drivers of enduring greatness, we frequently encounter a seductive but dangerous delusion: the \"land-rush\" philosophy. This mentality, prevalent during the early days of the Internet and the PDA market, posits that the only rule of the new economy is to be the first to reach scale, build a brand, and stake out territory. I once sat with the CEO of a high-profile Internet firm who admitted his website didn't work well and customers would likely be disappointed. \"It doesn't matter,\" he insisted. \"The whole game is to stake out your territory.\" He believed the \"inertia\" of established competitors would protect his early lead.   \nOur research shows that the \"inertia of others\" is not a sustainable advantage; it is a mirage. The brutal facts suggest that being first is rarely a permanent win and is more often a liability. The Apple Newton MessagePad entered the market as the high-profile pioneer, carrying the weight of market expectations as the definitive first mover. Yet, as we observed, it was essentially a scout being sent out to find the landmines so that those following behind could navigate safely.   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "3. What They Did",
+      "level": 2,
+      "text": "Our empirical investigation reveals a sharp contrast between the undisciplined rush of the pioneer and the disciplined action of the eventual winner:   \n- **Apple (Newton):** Apple pursued a technological \"breakthrough\" that ignored the practicalities of the user experience. They prioritized a complex handwriting recognition system designed to learn the owner's personal script. By forcing the computer to adapt to millions of individual variations, they created a product that simply did not work. We noted that the *Doonesbury* comic strip—where a user’s \"I am writing a test sentence!\" was translated by the Newton as \"Egg freckles?\"—was not just satire; it was an empirical validation of a failed strategy.   \n- **Palm (PalmPilot):** The creators of the PalmPilot demonstrated the discipline to start at a \"particularly useful point in history\"—the moment immediately following the Newton’s public struggles. Rather than racing to be first, they engaged in a rigorous learning process. They realized it was far more effective to have millions of humans learn one reliable script than to have one machine try to learn millions of human scripts. By creating the \"Graffiti\" script, they simplified the interface to meet the actual needs of the customer.   \n   \nWe observed that while Apple attempted a massive leap with unproven technology, Palm waited to figure out how to be best, using the pioneer's failures as their own research and development.   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "4. The Outcome",
+      "level": 2,
+      "text": "The empirical results favor the disciplined follower over the frantic pioneer. The PalmPilot became a ubiquitous success, with more than 6 million people scrawling away on the Graffiti script. It provided a reliable solution that the market valued over the \"first-to-market\" novelty. Apple’s Newton, meanwhile, became a cautionary tale of a high-profile collapse.   \nThis case is not an outlier; it fits a wider historical pattern identified by our research team. VisiCalc pioneered the spreadsheet only to be crushed by Lotus and eventually Excel. Osborne Computer pioneered the portable only to vanish while Dell and IBM thrived. We see this in the \"Best Beats First\" history of the 20th century:   \n- **Boeing vs. DeHavilland:** DeHavilland pioneered the commercial jet with the Comet, but after several crashes due to metal fatigue, they lost the lead. Boeing was slower to market but invested in making the safest, most reliable jets (the 707), dominating the airways for decades.   \n- **JVC vs. Sony:** Sony’s Beta format was first and arguably technically superior in picture quality, but JVC’s VHS won because they realized customers valued recording-time capacity (two hours vs. one) over resolution.   \n- **AOL vs. Prodigy:** As late as 1992, AOL trailed Prodigy by a factor of ten in membership. AOL prevailed because it focused on nonstop improvement and becoming the best solution for the customer, rather than relying on its starting position.   \n   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "5. Through the Collins Lens",
+      "level": 2,
+      "text": "**The Flywheel** This case illustrates the \"crawl-walk-run\" trajectory essential to the Flywheel effect. Apple attempted an immediate \"breakthrough\" without the necessary \"buildup\" of a functional product. Palm, conversely, stayed in the buildup phase, observing the market and refining their approach. They appeared \"slow\" to the first-mover advocates, but they were actually accumulating the momentum that allowed them to eventually run right over the early trailblazer.   \n**Hedgehog Concept** The Palm/Newton contrast is a study in the discipline of the Three Circles. Palm found the intersection of what they could be the best in the world at (simplifying the user interface for mobile computing) and what their customers actually valued (reliability). Apple’s Newton was a \"simplistic idea\" rather than a Hedgehog Concept; it was an attempt to be first at a technology that was not yet viable, ignoring the brutal fact that the technology failed to solve the user's primary problem.   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "6. What This Case Teaches",
+      "level": 2,
+      "text": "The core principle we derive from this analysis is that **Best Beats First.** The notion that \"nothing is as important as being first\" is a ruse—it is a strategy designed to enrich founders and venture capitalists by duping investors, but it is insufficient for building an enduring great company.   \nThere is a profound irony in the \"new economy\" rhetoric. Proponents argue that the speed of the Internet makes first-mover advantage more critical than ever. In fact, the opposite is true. Because customers now have more control and can switch providers with a single click, the first-mover advantage is *less* potent. Ease of entry makes companies more vulnerable to a better-executed counterattack.   \nAs we saw with Cyril Yansouni’s patient approach at Hewlett-Packard—where he correctly predicted it might take 15 or 17 years to figure out how to be best in the PC market—the goal is not to fill the channel first, but to eventually figure out how to be best. To build a company that lasts, a leader must reject the hype of the \"window of opportunity\" and embrace the disciplined pursuit of excellence. In the final analysis, \"Good enough never is.\" Being first might make you rich, but being best is the only way to become great.   \n",
+      "kind": "generated report"
+    }
+  ]
+}

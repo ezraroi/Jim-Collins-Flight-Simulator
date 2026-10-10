@@ -1,0 +1,47 @@
+{
+  "id": "bafyreifxjbs3ybbdu4eprduw3gyjgyszvx23yrurx7ktrjgcjknkal6uxi",
+  "name": "Intel: A Canonical Case Study on Momentum, Discipline, and Consequenc",
+  "type": "Case Study",
+  "slug": "intel-a-canonical-case-study-on-momentum-disci.md",
+  "tags": [],
+  "caseType": "10X",
+  "stageIds": [],
+  "sections": [
+    {
+      "heading": "Case Profile",
+      "level": 2,
+      "text": "- **Name:** Intel Corporation   \n- **Type:** 10X Case   \n- **Appears in:*** Great by Choice*, *Built to Last*, and \"Shareflipping Cheats Shareholders of Real Value\"   \n- **Key leader(s):** Gordon Moore (Co-founder), Andy Grove (Former CEO)   \n- **Comparison / matched pair:** None in the sources.   \n- **Concepts demonstrated:**   \n    - **[20 Mile March](20-mile-march.md)**   \n    - **[Fire Bullets, Then Cannonballs](fire-bullets-then-cannonballs.md)**   \n    - **[Confront the Brutal Facts](confront-the-brutal-facts.md)**   \n    - **[Productive Paranoia](productive-paranoia.md)**   \n    - **[Clock-Building, Not Time Telling](clock-building-not-time-telling.md)**   \n    - **[Hedgehog Concept](the-hedgehog-concept.md)**   \n    - **[SMaC Recipe](smac-recipe.md)**   \n   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "The Situation",
+      "level": 2,
+      "text": "In our analysis of the semiconductor landscape, we observed a fundamental distinction in how Intel managed technical ambiguity and a \"history of surprises.\" Our research shows that Intel’s greatness was not a byproduct of the silicon boom, but a result of disciplined people engaging in disciplined thought. Originally a memory chip company, Intel faced a pivotal inflection point when the microprocessor emerged. This was followed by the technical crisis of the 1990s, where a floating decimal point flaw in the Pentium processor challenged the company's core identity. While the mathematical probability of an error was 1-in-9-billion—equivalent to a rounding error occurring once every 27,000 years for the average spreadsheet user—the consequence of the flaw in a consumer-facing world was a direct threat to the company’s survival.   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "What They Did",
+      "level": 2,
+      "text": "Our data identified four critical strategic behaviors that Intel employed to navigate uncertainty and build compounding momentum:   \n1. **Strategic Pivot via Calibrated Bets:** Intel transitioned from memory chips to microprocessors through an organic process of **Fire Bullets, Then Cannonballs**. They did not abandon their old core business on a whim; rather, they fired bullets (initial innovations in microprocessors) and waited for empirical validation. Only once they had a \"calibrated line of sight\" did they fire the cannonball that shifted the company’s entire focus.   \n2. **Institutionalizing Moore’s Law as a March:** Intel treated Moore’s Law—doubling components on a chip every 18 to 24 months—not as a passive observation, but as a fanatical **20 Mile March**. This was a self-imposed discipline used to exert a sense of self-control in a world that is out of control. Intel hit this mark with **SMaC-like** consistency (Specific, Methodical, and Consistent), regardless of economic shifts or who was in the White House.   \n3. **The Pentium Response and the \"Death Line\":** When the 1994 Pentium flaw surfaced, Intel’s leadership initially dismissed it based on low probability. However, practicing **Productive Paranoia**, they eventually realized that ignoring the flaw put the brand on a path to the **Death Line** of consumer trust. They shifted to **Confront the Brutal Facts**, moving from defending the engineering math to accepting the brand consequence.   \n4. **Refusal to Play the \"Shareflipper\" Game:** Under Gordon Moore’s guidance, Intel rejected the \"shareflipper\" mentality that prioritizes short-term share price over long-term value. Moore insisted on a 5-to-10-year horizon, arguing that managing for anything less was \"quite simply—irresponsible.\" He focused on building the company as a \"clock,\" ensuring it delivered technical contributions rather than just \"telling the time\" with a single lucky product.   \n   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "The Outcome",
+      "level": 2,
+      "text": "Intel’s commitment to these principles resulted in decades of market dominance and the successful navigation of a technical crisis that could have been terminal. By confronting the brutal facts of the Pentium flaw, they took a $475 million write-off—a staggering sum equivalent to five years of Pentium advertising spending—to preserve their brand integrity. This decision, while painful in the short term, solidified Intel as a \"clock-builder\" in the semiconductor industry. Their rigorous adherence to the **Hedgehog Concept**—discovering what they could be the best in the world at through calibrated bets—allowed them to thrive through multiple technology cycles and achieve a 10X return on luck.   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "Through the Collins Lens",
+      "level": 2,
+      "text": "- **Fire Bullets, Then Cannonballs:** We found that Intel’s shift to microprocessors was not a blind leap but a calibrated bet; they validated the \"hit\" with bullets before committing the full gunpowder of the enterprise to a massive cannonball.   \n- **20 Mile March:** By hitting the 18-to-24-month target of Moore's Law with relentless consistency, Intel utilized a self-imposed discipline to drive progress and maintain momentum in an unpredictable industry.   \n- **Confront the Brutal Facts / Productive Paranoia:** The Pentium story illustrates the vital transition from arrogance to humility, where Intel’s leaders stopped quoting 27,000-year probabilities and started worrying about the \"what ifs\" that could destroy their consumer reputation.   \n- **Clock-Building, Not Time Telling:** Gordon Moore understood that the ultimate creation was the company itself; he built a culture of \"we\" that could continue to innovate long after the founding \"time tellers\" were gone.   \n- **Separate Probability from Consequence:** Intel learned that a low-probability event can have terminal consequences; greatness requires managing for the worst-case scenario, even when the odds are in your favor.   \n   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "What This Case Teaches",
+      "level": 2,
+      "text": "The primary lesson of the Intel case is **Lesson #3: Separate Probability from Consequence**. As my professor in graduate school, Robert Burgelman, often reminded us, the greatest danger is to be \"successful without being absolutely clear about why.\" Intel’s success was not accidental; it was the product of a **SMaC Recipe** born of insight rather than dogmatism. They learned that even if a failure happens only once in 27,000 years, if that failure hits the \"Death Line,\" the probability is irrelevant. Intel’s history proves our finding that greatness is not a function of circumstance. It is, and always has been, a matter of conscious choice and discipline.   \n",
+      "kind": "generated report"
+    }
+  ]
+}
