@@ -4,7 +4,7 @@
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the grammar PC §17.1 requires: stated in advance of the scenarios it governs, and separate from whatever generates within it.
 
-**What this file is.** The rules for what counts as a valid scenario. Part 1 names the elements every scenario has. Part 2 states the rules over those elements.
+**What this file is.** The rules for what counts as a valid scenario. Part 1 names the elements of a scenario. Part 2 states the rules, each read from named fields of the Flight Package: the elements, and the Evaluation Contract written against them (SC §8.6).
 
 **Who receives it.** The Package Designer generates within it and does not set its own bounds (PC §17.1). The Package Quality Gate checks each generated Flight Package against it and reports a failure by rule ID.
 
@@ -20,7 +20,7 @@
 
 ## Part 1. The elements of a scenario
 
-Every scenario has each of these. The name in `code font` is the element's field in the Flight Package schema.
+A scenario is the whole of these elements; the scene is what the pilot is shown of it. The name in `code font` is the element's field in the Flight Package schema.
 
 ### 1.1 Initial scene — `initialScene`
 
@@ -40,13 +40,13 @@ What the pilot is asked to do, and any constraint on it (PC §12.2).
 
 ### 1.5 Strategic structure — `strategicStructure`
 
-What the facts of the scene add up to, as the designer intends it (PC §9.1: *"strategic structures beneath the surface story"*; SC §8.2). It has three parts:
+What the facts of the scene add up to, as the Package Designer intends it (PC §9.1: *"strategic structures beneath the surface story"*; SC §8.2). It has three parts:
 
 - the **intended** strategic structure;
 - at least one **rival reading**: another reading that the initially visible facts legitimately support;
 - the **separating facts**: the facts in the Scenario World that tell the intended structure and each rival reading apart.
 
-The strategic structure is the designer's intent. It is not a truth about an organization, and the Evaluator may not assert it as one (SC §7.3).
+The strategic structure is the Package Designer's intent. It is not a truth about an organization, and the Evaluator may not assert it as one (SC §7.3).
 
 ### 1.6 Scenario World — `scenarioWorld`
 
@@ -55,7 +55,7 @@ The material reality of the simulation (SC §8.3). It is fixed before the flight
 - **facts**, each with an identifier and exactly one status:
   - *initially visible* — the pilot has it from the initial scene;
   - *revealable* — fixed, and given to the pilot only when the pilot's question reaches it;
-  - *explicitly unknown* — nobody in the scene can establish it;
+  - *explicitly unknown* — nobody in the scene can establish it; the fact's statement says what is not established;
   - *unavailable to the simulated client* — the simulated client does not have it and cannot get it;
 - for each revealable fact, a **reveal condition**: what a pilot's question must reach for the fact to be given. A reveal condition names a subject. It is never an exact wording;
 - for each fact, its **source status**: simulator-generated, or grounded in the Collins graph with the source it came from (SC §8.2, §8.3);
@@ -74,7 +74,7 @@ Whether the scene is simulated or sourced, and, where it is derived from a Colli
 
 ## Part 2. The rules
 
-Each rule is judged on one scenario. **Force** is the force the source clause carries. **Read from** names the schema fields a reader checks the rule against.
+Each rule is judged on one scenario. **Force** is the force the source clause carries; where a rule adds a sentence of this grammar's own, the note under its table says so. A rule with force `MUST NOT` or `SHOULD NOT` states the condition that is barred. **Read from** names the schema fields a reader checks the rule against.
 
 ### From PC §12.2 — scene presentation
 
@@ -88,8 +88,8 @@ Each rule is judged on one scenario. **Force** is the force the source clause ca
 | SG-06 | The scene is evaluable from the information it supplies. | MUST | `evaluationContract.observableEvidenceOfArrival`, `scenarioWorld.facts` |
 | SG-07 | The scene is explicit about whether it is simulated or sourced. | MUST | `sceneSource` |
 | SG-08 | The scene is explicit about what response is requested and any constraint on it. | MUST | `requestedResponse` |
-| SG-09 | The scene does not invent facts about a real organization. | MUST NOT | `scenarioWorld.facts`, `sceneSource` |
-| SG-10 | The expected answer does not depend on information withheld from the pilot. Arrival is reachable from the initially visible facts and from the revealable facts the pilot can reach within the Flight Format. | MUST NOT | `evaluationContract`, `scenarioWorld.facts`, `references.flightFormat` |
+| SG-09 | The scene invents facts about a real organization. | MUST NOT | `scenarioWorld.facts`, `sceneSource` |
+| SG-10 | The expected answer depends on information withheld from the pilot: arrival is not reachable from the initially visible facts and the revealable facts the pilot can reach within the Flight Format. | MUST NOT | `evaluationContract`, `scenarioWorld.facts`, `references.flightFormat` |
 | SG-11 | The scene contains more than a disguised terminology question. | SHOULD | `initialScene`, `requestedResponse`, `evaluationContract` |
 
 The second sentence of SG-05 and of SG-10 is this grammar's own specialization, not the clause's wording.
@@ -98,18 +98,18 @@ The second sentence of SG-05 and of SG-10 is this grammar's own specialization, 
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| SG-12 | The scenario is not generic consulting prose with no decision or tension. | SHOULD NOT | `initialScene`, `consequentialTension` |
-| SG-13 | The scenario is not a founder caricature designed to make one answer obviously correct. | SHOULD NOT | `scenarioWorld.simulatedClient`, `strategicStructure` |
-| SG-14 | The scenario is not a crisis scene in which a Collins philosophy substitutes for domain-specific action. | SHOULD NOT | `initialScene`, `evaluationContract` |
+| SG-12 | The scenario is generic consulting prose with no decision or tension. | SHOULD NOT | `initialScene`, `consequentialTension` |
+| SG-13 | The scenario is a founder caricature designed to make one answer obviously correct. | SHOULD NOT | `scenarioWorld.simulatedClient`, `strategicStructure` |
+| SG-14 | The scenario is a crisis scene in which a Collins philosophy substitutes for domain-specific action. | SHOULD NOT | `initialScene`, `evaluationContract` |
 
 ### From SC §12.1 — the Package Designer's duties
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| SG-15 | The scenario does not rely on one magic undisclosed fact. | MUST NOT | `scenarioWorld.facts`, `evaluationContract` |
-| SG-16 | The scenario is not a fact-hunting puzzle. | MUST NOT | `scenarioWorld.facts`, `evaluationContract` |
+| SG-15 | The scenario relies on one magic undisclosed fact. | MUST NOT | `scenarioWorld.facts`, `evaluationContract` |
+| SG-16 | The scenario is a fact-hunting puzzle. | MUST NOT | `scenarioWorld.facts`, `evaluationContract` |
 | SG-17 | The scenario preserves legitimate interpretation. | MUST | `strategicStructure.rivalReadings`, `evaluationContract.legitimateVariation` |
-| SG-18 | The scenario is not a hidden-answer concept quiz. | MUST NOT | `requestedResponse`, `evaluationContract` |
+| SG-18 | The scenario is a hidden-answer concept quiz. | MUST NOT | `requestedResponse`, `evaluationContract` |
 
 ### From PC §8.4 — knowledge-status labels
 
@@ -122,7 +122,7 @@ The second sentence of SG-05 and of SG-10 is this grammar's own specialization, 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | SG-20 | The scenario states its intended strategic structure, at least one rival reading that the initially visible facts legitimately support, and the facts that separate them. | MUST | `strategicStructure`, `scenarioWorld.facts` |
-| SG-21 | The Evaluation Contract does not define arrival as naming the intended strategic structure. Arrival is observable evidence of what the pilot did (SC §8.6). | MUST NOT | `evaluationContract.observableEvidenceOfArrival`, `strategicStructure.intended` |
+| SG-21 | The Evaluation Contract defines arrival as naming the intended strategic structure. Arrival is observable evidence of what the pilot did (SC §8.6). | MUST NOT | `evaluationContract.observableEvidenceOfArrival`, `strategicStructure.intended` |
 
 ---
 

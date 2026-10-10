@@ -1,10 +1,11 @@
 /**
  * Flight Package schema, version 0.1.
  *
- * Shape only. Every field's meaning is stated outside this file, in the place
- * its description cites: an element of the scenario grammar
- * (scenario-grammar.md, "SG §1.x"), or the System Constitution ("SC §8.x").
- * A field whose meaning is stated only here is a defect (SC §5.2).
+ * Shape only. A field that carries domain meaning cites where that meaning is
+ * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
+ * or a clause of the System Constitution ("SC") or Product Constitution ("PC").
+ * A domain meaning stated only here is a defect (SC §5.2). Identifiers, names
+ * and version stamps are mechanics and cite nothing.
  */
 import { z } from "zod/v4";
 
@@ -53,7 +54,7 @@ export const FactSource = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("graph-grounded"),
-      sourceRef: id.describe("The Collins Evidence Bundle entry the fact rests on."),
+      sourceRef: id.describe("The source the fact came from. SG §1.6; SC §8.7."),
     })
     .strict(),
 ]);
@@ -107,7 +108,7 @@ export const SceneSource = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("sourced"),
-      derivedFrom: z.array(id).min(1).describe("The Collins case or contrast. PC §8.4."),
+      derivedFrom: z.array(id).describe("The Collins case or contrast. SG §1.8; PC §8.4."),
     })
     .strict(),
 ]);
@@ -137,7 +138,7 @@ export const InteractionRequirements = z
   })
   .describe("Interaction Requirements. SC §8.5.");
 
-/** SC §8.6. All seven are what that section says the Evaluation Contract "contains". */
+/** SC §8.6. The seven items that section lists. Whether an empty list is acceptable is a judgment, not a shape. */
 export const EvaluationContract = z
   .object({
     observableEvidenceOfArrival: z.array(text).min(1),
@@ -176,7 +177,22 @@ export const FlightPackage = z
   })
   .strict()
   .superRefine((pkg, ctx) => {
-    // Mechanical reference checks (SC §15.3): identifiers are unique and every reference resolves.
+    // Mechanical checks (SC §15.3) on what this package alone can settle: identifiers are unique
+    // and separating facts exist in the Scenario World. References to a Practice Brief or a
+    // Collins Evidence Bundle resolve against those artifacts, outside this schema.
+    const unique = (ids: string[], path: (string | number)[], what: string) => {
+      ids.forEach((value, i) => {
+        if (ids.indexOf(value) !== i) {
+          ctx.addIssue({ code: "custom", path: [...path, i, "id"], message: `duplicate ${what} id "${value}"` });
+        }
+      });
+    };
+    unique(pkg.validPerturbations.map((p) => p.id), ["validPerturbations"], "perturbation");
+    unique(
+      pkg.evaluationContract.attractiveFailures.map((f) => f.id),
+      ["evaluationContract", "attractiveFailures"],
+      "attractive failure",
+    );
     const factIds = new Set<string>();
     pkg.scenarioWorld.facts.forEach((fact, i) => {
       if (factIds.has(fact.id)) {
