@@ -64,7 +64,7 @@ The material reality of the simulation (SC §8.3). It is fixed before the flight
 
 ### 1.7 Valid perturbations — `validPerturbations`
 
-The pressures, facts, resistances, or constraints that may be introduced during the Flight Run (SC §8.2, §8.4). A scenario may have none.
+The pressures, facts, resistances, or constraints that may be introduced during the Flight Run (SC §8.2, §8.4). A scenario may have none. A perturbation that introduces a fact names that fact, and the fact is already in the Scenario World.
 
 ### 1.8 Source status of the scene — `sceneSource`
 
@@ -110,6 +110,9 @@ The second sentence of SG-05 and of SG-10 is this grammar's own specialization, 
 | SG-16 | The scenario is a fact-hunting puzzle. | MUST NOT | `scenarioWorld.facts`, `evaluationContract` |
 | SG-17 | The scenario preserves legitimate interpretation. | MUST | `strategicStructure.rivalReadings`, `evaluationContract.legitimateVariation` |
 | SG-18 | The scenario is a hidden-answer concept quiz. | MUST NOT | `requestedResponse`, `evaluationContract` |
+| SG-22 | The scenario exercises the aimed capability: what the Evaluation Contract counts as arrival is a performance of that capability. | MUST | `references.capability`, `evaluationContract`, `interactionRequirements` |
+
+The second half of SG-22 is this grammar's own specialization, not the clause's wording.
 
 ### From PC §8.4 — knowledge-status labels
 
@@ -123,6 +126,13 @@ The second sentence of SG-05 and of SG-10 is this grammar's own specialization, 
 |---|---|---|---|
 | SG-20 | The scenario states its intended strategic structure, at least one rival reading that the initially visible facts legitimately support, and the facts that separate them. | MUST | `strategicStructure`, `scenarioWorld.facts` |
 | SG-21 | The Evaluation Contract defines arrival as naming the intended strategic structure. Arrival is observable evidence of what the pilot did (SC §8.6). | MUST NOT | `evaluationContract.observableEvidenceOfArrival`, `strategicStructure.intended` |
+
+### From the element definitions in Part 1
+
+| ID | Rule | Force | Read from | Source |
+|---|---|---|---|---|
+| SG-23 | A reveal condition names a subject a pilot's question must reach. It is not an exact wording. | MUST | `scenarioWorld.facts[].revealCondition` | DR-0019 |
+| SG-24 | An allowable derived consequence, or a perturbation, adds a material fact that the Scenario World does not hold. | MUST NOT | `scenarioWorld.allowableDerivedConsequences`, `validPerturbations`, `scenarioWorld.facts` | SC §4.5, §8.3 |
 
 ---
 

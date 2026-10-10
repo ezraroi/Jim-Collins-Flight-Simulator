@@ -118,6 +118,10 @@ export const Perturbation = z
     id,
     type: text,
     description: text,
+    introducesFactIds: z
+      .array(id)
+      .optional()
+      .describe("The Scenario World facts this perturbation introduces. SG §1.7."),
   })
   .strict();
 
@@ -178,7 +182,7 @@ export const FlightPackage = z
   .strict()
   .superRefine((pkg, ctx) => {
     // Mechanical checks (SC §15.3) on what this package alone can settle: identifiers are unique
-    // and separating facts exist in the Scenario World. References to a Practice Brief or a
+    // and separating facts and perturbation-introduced facts exist in the Scenario World. References to a Practice Brief or a
     // Collins Evidence Bundle resolve against those artifacts, outside this schema.
     const unique = (ids: string[], path: (string | number)[], what: string) => {
       ids.forEach((value, i) => {
@@ -188,6 +192,17 @@ export const FlightPackage = z
       });
     };
     unique(pkg.validPerturbations.map((p) => p.id), ["validPerturbations"], "perturbation");
+    pkg.validPerturbations.forEach((perturbation, i) => {
+      (perturbation.introducesFactIds ?? []).forEach((factId, j) => {
+        if (!pkg.scenarioWorld.facts.some((fact) => fact.id === factId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["validPerturbations", i, "introducesFactIds", j],
+            message: `introduced fact "${factId}" is not in the Scenario World`,
+          });
+        }
+      });
+    });
     unique(
       pkg.evaluationContract.attractiveFailures.map((f) => f.id),
       ["evaluationContract", "attractiveFailures"],
