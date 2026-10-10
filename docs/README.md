@@ -34,6 +34,7 @@ At the repository root rather than under `docs/`, because the application reads 
 
 - **[Scenario grammar](../authored/scenario-grammar.md)** — the rules for what counts as a valid scenario, each with an ID (`SG-nn`): open it when writing or judging a scenario, or when another authored artifact cites a rule.
 - **[Flight Package schema](../authored/flight-package.schema.ts)** — the shape of one Flight Package, as a Zod schema holding shape only; every field cites where its meaning is stated. `npm install`, then `npm run typecheck` and `npm run validate-fixtures` in `authored/` check it against the two hand-run flights in `authored/fixtures/`.
+- **[The product's copy of the Collins graph](../authored/collins/)** — a mechanical snapshot of the AnyType **JIM COLLINS** space, one JSON file per node with a links file and a manifest that states the copy's version: open a node file when a Collins claim must rest on the text itself. Each section states its kind — *source text* or *generated report* — and [its schema](../authored/collins.schema.ts) says what the copy does not hold. [The reader code](../authored/collins.ts) is the only way product code reads it. `npm run refresh-collins -- <export folder> <version>` rebuilds the copy and the Atlas from a fresh markdown export; `npm run validate-collins` checks it.
 
 ## `validation/` — binds nothing; authoritative for status only
 
@@ -54,7 +55,7 @@ What the governing documents deliberately left open. The source documents remain
 - **[Issue tracker](tooling/issue-tracker.md)** — how this repository's tracker is addressed: `gh` CLI conventions and wayfinding operations.
 - **[Triage labels](tooling/triage-labels.md)** — the label strings this tracker actually uses.
 - **[Domain docs](tooling/domain.md)** — how engineering skills consume this repository's documentation, and where its vocabulary lives.
-- **[Jim Collins Atlas](tooling/jim-collins-atlas.md)** — grounding a Collins claim against the AnyType **JIM COLLINS** space. Auto-generated from an export; do not hand-edit.
+- **[Jim Collins Atlas](tooling/jim-collins-atlas.md)** — the map of the product's copy of the Collins graph, for a session grounding a Collins claim: every node's name and ID, and each concept's Essence. It maps the copy, and the copy is a snapshot of the graph, never the Collins corpus: most concept and case text in it is a generated report (PC §8.1). Generated from the copy by the refresh script; do not hand-edit.
 
 ## `decisions/` — binds
 

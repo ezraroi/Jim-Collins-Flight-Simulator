@@ -1,0 +1,47 @@
+{
+  "id": "bafyreibh6asvkcozrlo6limwgfmhyvjmzjfx2t4rxx5shananrti6z4dh4",
+  "name": "Digital Research",
+  "type": "Case Study",
+  "slug": "digital-research.md",
+  "tags": [],
+  "caseType": "comparison/contrast",
+  "stageIds": [],
+  "sections": [
+    {
+      "heading": "Case Profile",
+      "level": 2,
+      "text": "- **Name:** Digital Research   \n- **Type:** comparison/contrast   \n- **Appears in:** Great by Choice   \n- **Key leader(s):** Not specified in the sources.   \n- **Comparison / matched pair:** [Microsoft](microsoft-corporation.md)   \n- **Concepts demonstrated:**   \n    - [Return on Luck](return-on-luck.md)   \n    - [Superior Results](superior-results.md)   \n   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "The Situation",
+      "level": 2,
+      "text": "In our research, we identify Digital Research, based in Pacific Grove, California, as a company that once held the ultimate advantage in the nascent personal computer market. Our data shows they possessed CP/M—the industry-standard operating system at the time—which made them the primary target for IBM. When IBM began its search for an operating system for its new personal computer, they didn't just happen upon Digital Research; they went there first because the company already had the product. This was a classic \"luck event\": a surprise occurrence with significant potential consequences that Digital Research did not cause, yet it placed them squarely in the \"catbird seat\" of tech history.   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "What They Did",
+      "level": 2,
+      "text": "In our investigation into the divergence between Digital Research and Microsoft, we found a stark contrast in behavioral responses to the same luck event. Digital Research actually possessed the \"what\"—the functional CP/M operating system—while Bill Gates and Microsoft had nothing of the sort at the time. However, as we analyzed the historical record, we discovered a catastrophic failure in how Digital Research handled the opportunity. Their management team \"managed the meeting\" in such a specific, negative way that they effectively drove the IBM representatives away. While they held the technical advantage and the product was ready, their failure was one of behavior and execution. In contrast, Microsoft, despite lacking the product initially, responded to the opportunity with the intensity required to capture the opening that Digital Research had discarded.   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "The Outcome",
+      "level": 2,
+      "text": "The empirical results we observed were immediate and lopsided. IBM departed Pacific Grove and subsequently formed a world-changing partnership with Microsoft instead. Our research indicates that although both firms received the exact same \"good luck\" at the same moment in history, their paths diverged fundamentally from that point. Microsoft generated a massive Return on Luck, leveraging the event to become a dominant 10X performer, while Digital Research failed to convert its technical head start into any meaningful long-term advantage.   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "Through the Collins Lens",
+      "level": 2,
+      "text": "1. **Return on Luck:** We observed that while both firms were dealt the same hand, Microsoft achieved a 10X outcome by seizing the event, whereas Digital Research produced a near-zero return on their initial advantage by mishandling the interaction.   \n2. **Superior Results:** Digital Research failed to produce a superior return on invested capital or the market-dominating \"win\" that our research identifies as the hallmark of a great company, eventually losing the game they were initially winning.   \n   ",
+      "kind": "generated report"
+    },
+    {
+      "heading": "What This Case Teaches",
+      "level": 2,
+      "text": "Our research into Digital Research provides a fundamental lesson for any leader: the \"big winners\" in business are not necessarily luckier than the losers. This case proves that both companies can receive the same \"good ham,\" but the differentiator is the response. We have concluded that while bad luck can be causal in a company's destruction, good luck does not cause a company to become great—only the *return* on that luck does.   \nFurthermore, this case reinforces that survival is the prerequisite for greatness. To eventually get a \"high return\" on the hams you are dealt, you must stay at the table. This requires practicing productive paranoia—maintaining the buffers and reserves necessary to ensure that a single bad meeting or a stroke of ill fortune does not knock you out of the game. Microsoft stayed at the table and executed, while Digital Research’s inability to manage a single luck event led to their eventual displacement.   \n",
+      "kind": "generated report"
+    }
+  ]
+}

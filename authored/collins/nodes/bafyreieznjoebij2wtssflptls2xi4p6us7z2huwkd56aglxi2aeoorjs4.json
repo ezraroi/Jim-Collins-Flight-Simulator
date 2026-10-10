@@ -1,0 +1,34 @@
+{
+  "id": "bafyreieznjoebij2wtssflptls2xi4p6us7z2huwkd56aglxi2aeoorjs4",
+  "name": "OUTPUT VARIABLES: HOW GREAT IS YOUR COMPANY?",
+  "type": "Tool",
+  "slug": "output-variables-how-great-is-your-company.md",
+  "tags": [],
+  "stageIds": [],
+  "sections": [
+    {
+      "heading": null,
+      "level": 0,
+      "text": "Grade Range:\nA = We exemplify this trait exceptionally well—there is limited room for improvement.\nB = We often exemplify this trait, but we also have room for improvement.\nC = We show some evidence of this trait, but our record is spotty.\nD = There is little evidence that we exemplify this trait, and we have obvious contradictions.\nF = We operate almost entirely contrary to this trait.   \n   \nRelevants Tools: [Clock-Building Diagnostic Tool](clock-building-diagnostic-tool.md) , [Preserve The Core / Stimulate Progress Diagnostic Tool](preserve-the-core-stimulate-progress-diagnosti.md) , [The Flywheel, Not The Doom Loop Diagnotic Tool](the-flywheel-not-the-doom-loop-diagnotic-tool.md) , [A Culture Of Disicpline Diagnotic Tool](a-culture-of-disicpline-diagnotic-tool.md) , [The Hedgehog Concept Diagnostic Tool](the-hedgehog-concept-diagnostic-tool.md) , [First Who, Then What Diagnostic Tool](first-who-then-what-diagnostic-tool.md) , [Level 5 Leadership Diagnostic Tool](level-5-leadership-diagnostic-tool.md) , [Good to Great® Diagnostic Tool](good-to-great-r-diagnostic-tool.md)    \n   \n|                                                                                                                                                      Delivers [Superior Performance](superior-results.md):    <br> | Grade: (A, B, C, D, F)   <br> |\n|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------|\n| In business, performance is defined by financial returns and achievement of corporate purpose. In the social sectors, performance is defined by results and efficiency in delivering on the social mission.   <br> |                               |\n\n|                                                                                                                                                        Makes a [Distinctive Impact:](distinctive-impact.md)   <br> | Grade: (A, B, C, D, F)   <br> |\n|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------|\n| In business, performance is defined by financial returns and achievement of corporate purpose. In the social sectors, performance is defined by results and efficiency in delivering on the social mission.   <br> |                               |\n\n|                                                                                                                                                                                Achieves [Lasting Endurance](lasting-endurance.md):   <br> | Grade: (A, B, C, D, F)   <br> |\n|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------|\n| The organization can deliver exceptional results over a long period of time, beyond any single leader,<br>great idea, market cycle, or well-funded program. When hit with setbacks, it bounces back even stronger<br>than before.    <br> |                               |\n",
+      "kind": "source text"
+    },
+    {
+      "heading": "TREND ANALYSIS",
+      "level": 2,
+      "text": "Now, assess the trajectory of your organization on each component, using the following scoring scheme:\n-2: We have declined dramatically on this component in the last three years.\n-1: We have declined gradually on this component in the last three years.\n0: We have held steady on this component in the last three years.\n+1: We have improved gradually on this component in the last three years.\n+2: We have improved dramatically on this component in the last three years.   ",
+      "kind": "source text"
+    },
+    {
+      "heading": "INPUT PRINCIPLES",
+      "level": 3,
+      "text": "Level 5 Leadership Trend Score: \\_\\_\\_\\_\\_\nFirst Who, Then What Trend Score: \\_\\_\\_\\_\\_\nConfront the Brutal Facts Trend Score: \\_\\_\\_\\_\\_\nHedgehog Concept Trend Score: \\_\\_\\_\\_\\_\nCulture of Discipline Trend Score: \\_\\_\\_\\_\\_\nFlywheel, Not Doom Loop Trend Score: \\_\\_\\_\\_\\_\nPreserve the Core / Stimulate Progress Trend Score: \\_\\_\\_\\_\\_\nClock-Building, Not Time Telling Trend Score: \\_\\_\\_\\_\\_   ",
+      "kind": "source text"
+    },
+    {
+      "heading": "OUTPUT RESULTS",
+      "level": 3,
+      "text": "Delivers Exceptional Performance Trend Score: \\_\\_\\_\\_\\_\nMakes a Distinctive Impact Trend Score: \\_\\_\\_\\_\\_\nAchieves Lasting Endurance Trend Score: \\_\\_\\_\\_\\_   \n",
+      "kind": "source text"
+    }
+  ]
+}
