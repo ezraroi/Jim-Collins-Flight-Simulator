@@ -120,19 +120,21 @@ The second half of SG-22 is this grammar's own specialization, not the clause's 
 |---|---|---|---|
 | SG-19 | A scene derived from a Collins case or contrast retains which case or contrast it came from. | SHOULD | `sceneSource`, `scenarioWorld.facts` |
 
-### From DR-0019 — the strategic structure
+### From DR-0019 — the strategic structure (this grammar's own rules, at the force DR-0019 records)
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | SG-20 | The scenario states its intended strategic structure, at least one rival reading that the initially visible facts legitimately support, and the facts that separate them. | MUST | `strategicStructure`, `scenarioWorld.facts` |
 | SG-21 | The Evaluation Contract defines arrival as naming the intended strategic structure. Arrival is observable evidence of what the pilot did (SC §8.6). | MUST NOT | `evaluationContract.observableEvidenceOfArrival`, `strategicStructure.intended` |
 
-### From the element definitions in Part 1
+### This grammar's own rules over Part 1
 
-| ID | Rule | Force | Read from | Source |
-|---|---|---|---|---|
-| SG-23 | A reveal condition names a subject a pilot's question must reach. It is not an exact wording. | MUST | `scenarioWorld.facts[].revealCondition` | DR-0019 |
-| SG-24 | An allowable derived consequence, or a perturbation, adds a material fact that the Scenario World does not hold. | MUST NOT | `scenarioWorld.allowableDerivedConsequences`, `validPerturbations`, `scenarioWorld.facts` | SC §4.5, §8.3 |
+| ID | Rule | Force | Read from |
+|---|---|---|---|
+| SG-23 | A reveal condition names a subject a pilot's question must reach. It is not an exact wording. | MUST | `scenarioWorld.facts[].revealCondition` |
+| SG-24 | An allowable derived consequence, or a perturbation, adds a material fact that the Scenario World does not hold. | MUST NOT | `scenarioWorld.allowableDerivedConsequences`, `validPerturbations`, `scenarioWorld.facts` |
+
+No source clause states either rule, so the force of each is this grammar's own. SG-23 rests on DR-0019, which decided the reveal condition. SG-24 rests on SC §4.5, which bars the Runtime from improvising material scenario reality: a package that licensed a new material fact would make that bar unreadable.
 
 ---
 

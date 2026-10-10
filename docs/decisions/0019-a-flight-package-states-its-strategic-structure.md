@@ -50,7 +50,7 @@ The Validation Register logged the gap as real with the decision untaken: Produc
 
 ## Consequences
 
-**Three edits to the System Constitution, each indicative.** None carries a statement type or a normative term, matching the lists they join; under §2 they describe the artifacts and state no rule. **The rules are the scenario grammar's** — SG-20 and SG-21 at `MUST` and `MUST NOT` — which a domain definition may state as a specialization of §8.2 and §12.1.
+**Three edits to the System Constitution, each indicative.** None carries a statement type or a normative term, matching the lists they join; under §2 they describe the artifacts and state no rule. **The rules are the scenario grammar's** — SG-20 and SG-23 at `MUST`, SG-21 at `MUST NOT` — which a domain definition may state as a specialization of §8.2 and §12.1.
 
 **No Product Constitution edit is implied.** That document names no components and no package contents; §12.2 and §17.1 are the parents and both are unchanged.
 

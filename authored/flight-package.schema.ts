@@ -113,17 +113,20 @@ export const SceneSource = z.discriminatedUnion("kind", [
     .strict(),
 ]);
 
-export const Perturbation = z
-  .object({
-    id,
-    type: text,
-    description: text,
-    introducesFactIds: z
-      .array(id)
-      .optional()
-      .describe("The Scenario World facts this perturbation introduces. SG §1.7."),
-  })
-  .strict();
+/** The four kinds of SG §1.7, from SC §8.4. A perturbation that is a fact names the facts it introduces. */
+const perturbationBase = { id, description: text };
+export const Perturbation = z.discriminatedUnion("kind", [
+  z.object({ ...perturbationBase, kind: z.literal("pressure") }).strict(),
+  z
+    .object({
+      ...perturbationBase,
+      kind: z.literal("fact"),
+      introducesFactIds: z.array(id).min(1).describe("SG §1.7."),
+    })
+    .strict(),
+  z.object({ ...perturbationBase, kind: z.literal("resistance") }).strict(),
+  z.object({ ...perturbationBase, kind: z.literal("constraint") }).strict(),
+]);
 
 /** SC §8.5. Each item is one that section says Interaction Requirements "may specify". */
 export const InteractionRequirements = z
@@ -193,7 +196,8 @@ export const FlightPackage = z
     };
     unique(pkg.validPerturbations.map((p) => p.id), ["validPerturbations"], "perturbation");
     pkg.validPerturbations.forEach((perturbation, i) => {
-      (perturbation.introducesFactIds ?? []).forEach((factId, j) => {
+      if (perturbation.kind !== "fact") return;
+      perturbation.introducesFactIds.forEach((factId, j) => {
         if (!pkg.scenarioWorld.facts.some((fact) => fact.id === factId)) {
           ctx.addIssue({
             code: "custom",
