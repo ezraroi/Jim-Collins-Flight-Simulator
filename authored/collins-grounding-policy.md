@@ -1,6 +1,6 @@
 # Collins grounding policy
 
-**Version:** 0.1 **Date:** 10 October 2026 **Owner:** Roi
+**Version:** 0.2 **Date:** 11 October 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Collins Evidence Bundle records the version it was composed under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to.
 
@@ -78,9 +78,9 @@ These rules bind the Package Designer, the Package Quality Gate, the Runtime, th
 | CG-19 | When the Evaluator judges a pilot's use of a concept as wrong, it names the entry and the section it relied on, as CG-12 names one. | own, MUST | the Evaluation Report |
 | CG-20 | A Scenario World fact that is graph-grounded names a node that is in the flight's bundle, and a scene modelled on a case names a case that is in it. | own, MUST | the Flight Package's `scenarioWorld.facts[].source`, `sceneSource` |
 
-**Sources.** CG-12 is SC §6.8's Invariant and SC AT-17; its second sentence is this policy's own, and follows from the constraint at the head of this file. CG-13 is how this policy reads *resolve* in that Invariant, and its permission is SC §6.8's. CG-15 rests on PC P13 and P15: a generated report's words are not Collins's, and giving them as his would state a claim more strongly than it can be known. CG-16, CG-17 and CG-18 are PC §8.1's prohibited uses.
+**Sources.** CG-12 is SC §6.8's Invariant and SC AT-17; its second sentence is this policy's own, and follows from the constraint at the head of this file. CG-13 is how this policy reads *resolve* in that Invariant, and its permission is SC §6.8's. CG-15 rests on PC P15: a generated report's words are not Collins's, and giving them as his would state a claim more strongly than it can be known. CG-16, CG-17 and CG-18 are PC §8.1's prohibited uses.
 
-**What kind does and does not change.** Every section states its kind: *source text* is Collins's published words, and *generated report* was written by a model from the sources when the graph was made. No component speaks as Collins, so a claim resting on either kind is stated the same way. Kind changes one thing, CG-15. PC P13's difference between the kinds is kept in the bundle and in the flight record, which holds the full context each component received (MVP §5, row 5).
+**What kind does and does not change.** Every section states its kind: *source text* is Collins's published words, and *generated report* was written by a model from the sources when the graph was made. No component speaks as Collins, so a claim resting on either kind is stated the same way. Kind changes one thing, CG-15. The difference between the kinds is kept in the bundle and in the flight record, which holds the full context each component received (MVP §5, row 5).
 
 **The copy can be wrong.** A cold read of three nodes found four errors in generated text. This policy does not compensate for the copy at run time. CG-19 gives a pilot's dispute something to check, and CG-28 routes an error to the graph.
 

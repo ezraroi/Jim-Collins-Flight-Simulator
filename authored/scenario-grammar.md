@@ -1,6 +1,6 @@
 # Scenario grammar
 
-**Version:** 0.2 **Date:** 10 October 2026 **Owner:** Roi
+**Version:** 0.4 **Date:** 11 October 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the grammar PC §17.1 requires: stated in advance of the scenarios it governs, and separate from whatever generates within it.
 
@@ -68,7 +68,7 @@ The pressures, facts, resistances, or constraints that may be introduced during 
 
 ### 1.8 Source status of the scene — `sceneSource`
 
-Whether the scene is simulated or sourced, and, where it is derived from a Collins case or contrast, which one (PC §12.2, §8.4). A simulated scene modelled on a Collins case names that case.
+That the scene is simulated (PC §12.2, §8.4). Every scene in the MVP is simulated, because SG-25 bars a scene about a real organization and every case in the product's copy of the Collins graph is a real company's generated report. A scene modelled on a Collins case names that case. A second kind of source is added when one can exist.
 
 ---
 
@@ -86,7 +86,7 @@ Each rule is judged on one scenario. **Force** is the force the source clause ca
 | SG-04 | The scene is free from accidental ambiguity. | MUST | `initialScene`, `scenarioWorld.facts` |
 | SG-05 | The scene is strategically ambiguous for a reason. The reason is stated: it is the rival reading and the separating facts. | MUST | `strategicStructure` |
 | SG-06 | The scene is evaluable from the information it supplies. | MUST | `evaluationContract.observableEvidenceOfArrival`, `scenarioWorld.facts` |
-| SG-07 | The scene is explicit about whether it is simulated or sourced. | MUST | `sceneSource` |
+| SG-07 | The scene is explicit about whether it is simulated or sourced. In the MVP it is simulated. | MUST | `sceneSource` |
 | SG-08 | The scene is explicit about what response is requested and any constraint on it. | MUST | `requestedResponse` |
 | SG-09 | The scene invents facts about a real organization. | MUST NOT | `scenarioWorld.facts`, `sceneSource` |
 | SG-10 | The expected answer depends on information withheld from the pilot: arrival is not reachable from the initially visible facts and the revealable facts the pilot can reach within the Flight Format. | MUST NOT | `evaluationContract`, `scenarioWorld.facts`, `references.flightFormat` |
@@ -118,7 +118,7 @@ The second half of SG-22 is this grammar's own specialization, not the clause's 
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| SG-19 | A scene derived from a Collins case or contrast retains which case or contrast it came from. | SHOULD | `sceneSource`, `scenarioWorld.facts` |
+| SG-19 | A scene modelled on a Collins case or contrast retains which case or contrast it came from. | SHOULD | `sceneSource`, `scenarioWorld.facts` |
 
 ### From DR-0019 — the strategic structure (this grammar's own rules, at the force DR-0019 records)
 
@@ -135,7 +135,7 @@ The second half of SG-22 is this grammar's own specialization, not the clause's 
 | SG-24 | An allowable derived consequence, or a perturbation, adds a material fact that the Scenario World does not hold. | MUST NOT | `scenarioWorld.allowableDerivedConsequences`, `validPerturbations`, `scenarioWorld.facts` |
 | SG-25 | The scene depicts a real organization. | MUST NOT | `initialScene`, `scenarioWorld`, `sceneSource` |
 
-No source clause states any of the three, so the force of each is this grammar's own. SG-23 rests on DR-0019, which decided the reveal condition. SG-24 rests on SC §4.5, which bars the Runtime from improvising material scenario reality: a package that licensed a new material fact would make that bar unreadable. SG-25 rests on SG-09: every case in the product's copy of the Collins graph is a generated report, so a scene about a real organization would carry that report's figures and dates as facts about it. A scene may be modelled on a case; it is then about a fictional organization, and SG-19 has it name the case.
+The force of each is this grammar's own; no source clause states it at that force. SC §8.3 states that a revealable fact carries a reveal condition, and DR-0019 decided it; that the condition names a subject and never exact wording is this grammar's own. SG-24 rests on SC §4.5, which bars the Runtime from improvising material scenario reality: a package that licensed a new material fact would make that bar unreadable. SG-25 rests on SG-09: every case in the product's copy of the Collins graph is a generated report, so a scene about a real organization would carry that report's figures and dates as facts about it. A scene may be modelled on a case; it is then about a fictional organization, and SG-19 has it name the case.
 
 ---
 

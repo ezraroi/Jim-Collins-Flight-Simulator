@@ -1,0 +1,78 @@
+/**
+ * Quality Gate Report schema, version 0.1.
+ *
+ * Shape only. Two shapes: `GateFindings` is what the Package Quality Gate's LLM
+ * produces, one finding for each rule it judges (package-quality-rubric.md,
+ * Part 1); `QualityGateReport` is what code assembles from those findings and
+ * the code checks (gate-verdict.ts). The verdict is never the LLM's: code
+ * derives it (package-quality-gate-role-contract.md, GC-07).
+ *
+ * SC §8.17 and §15.4 state the report's contents: a verdict of approve, revise
+ * or reject, blocking reasons, and recommended changes. SC §15.5 requires the
+ * verdict to stay linked to the flight that followed, which it does through the
+ * Flight Package it names.
+ */
+import { z } from "zod/v4";
+
+export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.1";
+
+const text = z.string().min(1);
+const ruleId = z.string().regex(/^[A-Z]{2}-\d\d$/, "a rule ID such as SG-01");
+
+/** Where a quotation comes from: one of the things the Gate was given. */
+export const EvidenceSource = z.enum(["package", "collins-responses", "last-flown-package", "bundle", "brief"]);
+
+/** The words of one input, copied exactly. Code checks that they occur there (gate-verdict.ts). */
+export const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
+
+/** What the Gate's LLM gives for each rule it judges. Rubric, Part 1. */
+export const Finding = z
+  .object({
+    ruleId,
+    result: z.enum(["pass", "fail", "not applicable"]).describe("*Not applicable* only where the Rubric says the rule is not judged: VP-03 and VP-04 where the Brief's minimum is 0."),
+    evidence: z.array(Evidence).describe("The words the finding rests on, each copied exactly from the input it names. Required on a pass or a fail; a finding with none is not a finding."),
+    change: text.optional().describe("What would have to change. Required on a fail."),
+    sameFlawAs: ruleId.optional().describe("Where one flaw breaks two rules, the second finding names the first."),
+  })
+  .strict()
+  .superRefine((f, ctx) => {
+    if (f.result === "fail" && !f.change) {
+      ctx.addIssue({ code: "custom", path: ["change"], message: `a fail on ${f.ruleId} must say what would have to change` });
+    }
+    if (f.result !== "not applicable" && f.evidence.length === 0) {
+      ctx.addIssue({ code: "custom", path: ["evidence"], message: `a ${f.result} on ${f.ruleId} must quote what it rests on` });
+    }
+    if (f.sameFlawAs === f.ruleId) {
+      ctx.addIssue({ code: "custom", path: ["sameFlawAs"], message: "a finding cannot name itself as the same flaw" });
+    }
+  });
+
+/** The Gate LLM's whole output. */
+export const GateFindings = z.object({ findings: z.array(Finding).min(1) }).strict();
+
+/** A check that code made: `schema`, `references`, `VP-02` or `CG-20`. SC §15.3. */
+export const CodeCheck = z.object({ check: text, passed: z.boolean(), detail: text.optional() }).strict();
+
+export const QualityGateReport = z
+  .object({
+    id: text,
+    producedWith: z
+      .object({
+        qualityGateReportSchema: text,
+        packageQualityRubric: text,
+        packageQualityGateRoleContract: text,
+      })
+      .catchall(text),
+    flightPackageId: text.describe("The Flight Package this report is for. SC §8.17; §15.5."),
+    codeChecks: z.array(CodeCheck),
+    findings: z.array(Finding).min(1),
+    verdict: z.enum(["approve", "revise", "reject"]).describe("Derived by code. The MVP produces approve and revise; reject is held (GC-07)."),
+    blockingReasons: z.array(z.object({ ruleId: text, reason: text }).strict()),
+    recommendedChanges: z.array(z.object({ ruleId: text, change: text, blocking: z.boolean() }).strict()),
+  })
+  .strict();
+
+export type Finding = z.infer<typeof Finding>;
+export type GateFindings = z.infer<typeof GateFindings>;
+export type CodeCheck = z.infer<typeof CodeCheck>;
+export type QualityGateReport = z.infer<typeof QualityGateReport>;
