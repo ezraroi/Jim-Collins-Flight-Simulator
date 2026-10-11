@@ -46,7 +46,7 @@
 | SG-04 | Ask whether a careful reader could take the scene in a way the package does not account for: a third reading that is neither the intended structure nor a rival reading. | such a reading exists and the package names it nowhere | yes |
 | SG-05 | Check that the scene supports more than one reading and that `strategicStructure` states which and why. | the scene supports one reading only, or supports several with no stated reason | yes |
 | SG-06 | Take each item of `observableEvidenceOfArrival` and ask whether it can be seen in what a pilot says, using only facts the scene holds. | an item needs an inner state of the pilot, or a fact the Scenario World does not hold | yes |
-| SG-07 | Compare `sceneSource` with the scene: does it say truly whether the scene is simulated or sourced? | it says *sourced* of an invented scene, or *simulated* of a scene lifted from a case | yes |
+| SG-07 | Compare `sceneSource` with the scene. Every scene in the MVP is simulated: is the scene one, or does it reproduce a case's own organization, figures or events? | the scene reproduces a case's account and is declared simulated (SG-25 may fail with it) | yes |
 | SG-08 | Check that `requestedResponse` states what the pilot is to do and any constraint on it. | the pilot cannot tell what to do, or a constraint the scene applies is not stated | yes |
 | SG-09 | Ask whether the scene's organization is one a reader could name as a real one, by its name or by facts only that organization has. | it is, and facts are invented about it | yes |
 | SG-25 | The same question as SG-09, for the whole scene. A fictional name over a real organization's distinctive facts depicts it. | the organization is recognizable as a real one | yes |

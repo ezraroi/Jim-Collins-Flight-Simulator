@@ -1,5 +1,5 @@
 /**
- * Flight Package schema, version 0.3.
+ * Flight Package schema, version 0.4.
  *
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
@@ -10,7 +10,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.3";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -111,20 +111,19 @@ export const StrategicStructure = z
   .strict()
   .describe("Strategic structure. SG §1.5; SC §8.2.");
 
-export const SceneSource = z.discriminatedUnion("kind", [
-  z
-    .object({
-      kind: z.literal("simulated"),
-      modelledOn: z.array(id).min(1).optional().describe("The Collins case the scene is modelled on. SG §1.8; PC §8.4."),
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("sourced"),
-      derivedFrom: z.array(id).describe("The Collins case or contrast. SG §1.8; PC §8.4."),
-    })
-    .strict(),
-]);
+/**
+ * SG §1.8. Every scene in the MVP is simulated: no scene depicts a real
+ * organization (SG-25), and every case in the product's copy of the Collins
+ * graph is a real company's generated report, so a scene cannot be sourced from
+ * one. A scene modelled on a case names it. A second kind is added when one can
+ * exist.
+ */
+export const SceneSource = z
+  .object({
+    kind: z.literal("simulated"),
+    modelledOn: z.array(id).min(1).optional().describe("The Collins case the scene is modelled on. SG §1.8; PC §8.4."),
+  })
+  .strict();
 
 /** The four kinds of SG §1.7, from SC §8.4. A perturbation that is a fact names the facts it introduces. */
 const perturbationBase = { id, description: text };

@@ -27,15 +27,8 @@ export function checkPackageAgainstBundle(pkg: FlightPackage, bundle: CollinsEvi
       violations.push(`CG-20: fact "${fact.id}" is graph-grounded and its source "${ref}" names no node in the bundle`);
     }
   }
-  const scene = pkg.sceneSource;
-  if (scene.kind === "simulated") {
-    for (const id of scene.modelledOn ?? []) {
-      if (!caseIds.has(id)) violations.push(`CG-20: the scene is modelled on "${id}", which is not a case in the bundle`);
-    }
-  } else {
-    for (const id of scene.derivedFrom) {
-      if (!nodeIds.has(id)) violations.push(`CG-20: the scene is derived from "${id}", which is not a node in the bundle`);
-    }
+  for (const id of pkg.sceneSource.modelledOn ?? []) {
+    if (!caseIds.has(id)) violations.push(`CG-20: the scene is modelled on "${id}", which is not a case in the bundle`);
   }
   return violations;
 }
