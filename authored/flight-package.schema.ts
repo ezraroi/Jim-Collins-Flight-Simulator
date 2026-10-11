@@ -1,5 +1,5 @@
 /**
- * Flight Package schema, version 0.2.
+ * Flight Package schema, version 0.3.
  *
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
@@ -8,8 +8,9 @@
  * and version stamps are mechanics and cite nothing.
  */
 import { z } from "zod/v4";
+import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.2";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -25,11 +26,17 @@ export const Capability = z.enum([
   "PC §9.7 Transfer",
 ]);
 
-/** SC §6.4, PC §11. */
-export const FlightFormat = z.enum([
-  "strategic micro-flight",
-  "conversational simulation",
-]);
+/** SC §6.4, PC §11.2. The MVP flies one format (MVP §7); a second joins this list when one is built. */
+export const FlightFormat = z.enum(["conversational simulation"]);
+
+/** The organization the scene depicts, declared from the Variation Policy's two closed lists. VP-01. */
+export const Organization = z
+  .object({
+    industry: z.enum(INDUSTRIES).describe("What the organization does. VP-01."),
+    organizationalForm: z.enum(ORGANIZATIONAL_FORMS).describe("How it is owned and run. VP-01."),
+  })
+  .strict()
+  .describe("Variation Policy, VP-01; PC §19.3.");
 
 export const References = z
   .object({
@@ -46,6 +53,7 @@ export const ProducedWith = z
   .object({
     flightPackageSchema: text,
     scenarioGrammar: text,
+    variationPolicy: text.optional(),
   })
   .catchall(text);
 
@@ -173,6 +181,7 @@ export const FlightPackage = z
     producedWith: ProducedWith,
     references: References,
     initialScene: text.describe("Initial scene. SG §1.1."),
+    organization: Organization,
     pilotRole: text.describe("The pilot's role. SG §1.2."),
     consequentialTension: text.describe("SG §1.3."),
     requestedResponse: z

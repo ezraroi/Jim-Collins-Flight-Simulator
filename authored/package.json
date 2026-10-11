@@ -7,7 +7,9 @@
     "validate-fixtures": "tsx validate-fixtures.ts",
     "refresh-collins": "tsx refresh-collins.ts",
     "validate-collins": "tsx validate-collins.ts",
-    "validate-bundles": "tsx validate-bundles.ts"
+    "validate-bundles": "tsx validate-bundles.ts",
+    "validate-selection": "tsx validate-selection.ts",
+    "validate-contracts": "tsx validate-contracts.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.5",

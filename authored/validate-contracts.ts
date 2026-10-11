@@ -1,0 +1,291 @@
+/**
+ * Checks the Role Contracts and Role Input Contracts against what they cite and
+ * against the schemas they name.
+ *
+ * PASS CONDITIONS, written before the first run:
+ *  K1  Each Role Input Contract parses against the Role Input Contract schema.
+ *  K2  Every field a contract names for the Practice Brief is a field of the
+ *      Practice Brief schema, and every Brief field is either permitted or
+ *      forbidden, so none is unclassified. The Package Designer's contract keeps
+ *      `selectionRationale` out (SC §9.1).
+ *  K3  Every required input names what needs it: its `neededFor` cites a rule ID
+ *      or a clause (SG, CG, VP, PS, DC, SC, PC, MVP).
+ *  K4  No artifact is both required and forbidden whole, and no forbidden field
+ *      is also permitted.
+ *  K5  The Package Designer's contract requires the Collins Evidence Bundle and
+ *      forbids the Package Quality Rubric, the selection rationale and every
+ *      artifact that holds a pilot's performance.
+ *  K6  The Designer Output parses with a package and an empty record; it does
+ *      not parse with a `defer` response, nor with a field for the Designer's
+ *      reasoning.
+ *  K7  Every rule ID a contract file or the Rubric cites is defined in the
+ *      file that holds that prefix, and every rule ID the Package Designer Role
+ *      Contract defines is defined once.
+ *  K8  The Rubric holds a how-to-judge row for every rule the Gate's LLM judges:
+ *      SG-01 to SG-25, VP-03 to VP-05, CG-12, CG-13, CG-15 to CG-18, CG-21 and
+ *      CG-23, and its own RB-01 to RB-05.
+ *  K9  The Rubric's coverage table names each of SC §15.4's sixteen review items.
+ *  K11 The verdict is derived by code. From the Rubric alone, the parser finds
+ *      every rule the Gate judges with its Blocks value (`CG-21, CG-23` as two).
+ *      All findings passing give approve. One failed MUST or MUST NOT rule
+ *      (SG-01) gives revise with that rule as the blocking reason. One failed
+ *      SHOULD rule (SG-11) gives approve, with the change recommended and not
+ *      blocking. A failed code check gives revise. A report is refused when a
+ *      rule is unjudged, an unknown rule is judged, a rule is judged twice,
+ *      VP-03 is judged where the Brief's minimum is 0, or *not applicable* is
+ *      given where the minimum is above 0. A fail with no change, and a finding
+ *      with no evidence, do not parse.
+ *  K10 Package against bundle (CG-20). A fixture package passes against a bundle
+ *      it names; a graph-grounded fact whose source names no node of the bundle
+ *      fails; a scene modelled on a node that is not a case of the bundle fails;
+ *      one modelled on a case of the bundle passes.
+ */
+import { readFileSync } from "node:fs";
+import { DesignerOutput } from "./designer-output.schema";
+import { FlightPackage } from "./flight-package.schema";
+import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "./package-designer-input-contract";
+import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "./package-quality-gate-input-contract";
+import { assembleReport, parseRubric } from "./gate-verdict";
+import { GateFindings, QualityGateReport } from "./quality-gate-report.schema";
+import { PracticeBrief } from "./practice-brief.schema";
+import { checkPackageAgainstBundle } from "./check-package-against-bundle";
+import { composeBundle } from "./compose-bundle";
+import { loadCollins } from "./collins";
+import { RoleInputContract } from "./role-input-contract.schema";
+
+const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+const results: boolean[] = [];
+const check = (name: string, ok: boolean, detail = "") => {
+  results.push(ok);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
+};
+
+const contracts: [string, RoleInputContract][] = [
+  ["Package Designer", PACKAGE_DESIGNER_INPUT_CONTRACT],
+  ["Package Quality Gate", PACKAGE_QUALITY_GATE_INPUT_CONTRACT],
+];
+const briefKeys = Object.keys(PracticeBrief.shape);
+
+// K1
+check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safeParse(c).success), `${contracts.length} contract(s)`);
+
+// K2
+{
+  const parts = contracts.map(([name, c]) => {
+    const permitted = c.required.find((r) => r.artifact === "practice-brief")?.fields ?? [];
+    const forbidden = c.forbidden.find((f) => f.artifact === "practice-brief")?.fields ?? [];
+    const named = [...permitted, ...forbidden];
+    const ok =
+      named.every((f) => briefKeys.includes(f)) &&
+      briefKeys.every((k) => named.includes(k)) &&
+      forbidden.includes("selectionRationale") &&
+      !permitted.includes("selectionRationale");
+    return { name, ok, text: `${name}: ${permitted.length} permitted, ${forbidden.length} forbidden of ${briefKeys.length}` };
+  });
+  check("K2 Brief fields", parts.every((p) => p.ok), parts.map((p) => p.text).join("; "));
+}
+
+// K3
+{
+  const cites = /\b(SG|CG|VP|PS|DC|RB|GC|SC|PC|MVP)\b/;
+  check("K3 needed-for", contracts.every(([, c]) => c.required.every((r) => cites.test(r.neededFor))));
+}
+
+// K4
+{
+  const ok = contracts.every(([, c]) => {
+    const wholeForbidden = new Set(c.forbidden.filter((f) => !f.fields).map((f) => f.artifact));
+    const noWhole = c.required.every((r) => !wholeForbidden.has(r.artifact));
+    const noFieldOverlap = c.forbidden.every((f) =>
+      (f.fields ?? []).every((field) => !c.required.some((r) => r.artifact === f.artifact && (r.fields ?? []).includes(field))),
+    );
+    return noWhole && noFieldOverlap;
+  });
+  check("K4 no overlap", ok);
+}
+
+// K5
+{
+  const requires = (c: RoleInputContract, a: string) => c.required.some((r) => r.artifact === a);
+  const forbidsWhole = (c: RoleInputContract, a: string) => c.forbidden.some((f) => f.artifact === a && !f.fields);
+  const performance = ["pilot-model-hypothesis", "evaluation-report", "session-evidence-package", "feedback-record", "flight-transcript"];
+  const d = PACKAGE_DESIGNER_INPUT_CONTRACT;
+  const g = PACKAGE_QUALITY_GATE_INPUT_CONTRACT;
+  const designer =
+    requires(d, "collins-evidence-bundle") && forbidsWhole(d, "package-quality-rubric") && performance.every((a) => forbidsWhole(d, a));
+  const gate =
+    requires(g, "collins-evidence-bundle") &&
+    requires(g, "package-quality-rubric") &&
+    requires(g, "designer-output") &&
+    ["designer-reasoning", "rejected-package", "quality-gate-report", "code-check-results", ...performance].every((a) => forbidsWhole(g, a)) &&
+    g.forbidden.some((f) => f.artifact === "practice-brief" && (f.fields ?? []).includes("patternsToAvoid"));
+  check("K5 allowlists and denylists", designer && gate, `Package Designer ${designer}, Package Quality Gate ${gate}`);
+}
+
+// K6
+{
+  const pkg = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json")));
+  const good = DesignerOutput.safeParse({ package: pkg, collinsResponses: [] }).success;
+  const withQualify = DesignerOutput.safeParse({
+    package: pkg,
+    collinsResponses: [{ conceptNamed: "Flywheel Effect", response: "qualify", where: "scenarioWorld.facts[3]" }],
+  }).success;
+  const defer = DesignerOutput.safeParse({
+    package: pkg,
+    collinsResponses: [{ conceptNamed: "Flywheel Effect", response: "defer", where: "scenarioWorld.facts[3]" }],
+  }).success;
+  const reasoning = DesignerOutput.safeParse({ package: pkg, collinsResponses: [], reasoning: "..." }).success;
+  check("K6 Designer Output", good && withQualify && !defer && !reasoning);
+}
+
+// K7
+{
+  const files: Record<string, string> = {
+    SG: "scenario-grammar.md",
+    CG: "collins-grounding-policy.md",
+    VP: "variation-policy.md",
+    PS: "practice-selection-policy.md",
+    DC: "package-designer-role-contract.md",
+    RB: "package-quality-rubric.md",
+    GC: "package-quality-gate-role-contract.md",
+  };
+  const defined = (prefix: string) => {
+    const ids = [...read(files[prefix]!).matchAll(new RegExp(`^\\| (${prefix}-\\d\\d) \\|`, "gm"))].map((m) => m[1]!);
+    return ids;
+  };
+  const definedIds = Object.fromEntries(Object.keys(files).map((p) => [p, defined(p)]));
+  const cited = new Set<string>();
+  for (const text of [
+    read("package-designer-role-contract.md"),
+    read("package-designer-input-contract.ts"),
+    read("package-quality-rubric.md"),
+    read("package-quality-gate-role-contract.md"),
+    read("package-quality-gate-input-contract.ts"),
+  ]) {
+    for (const m of text.matchAll(/\b(SG|CG|VP|PS|DC|RB|GC)-(\d\d)\b/g)) cited.add(m[0]);
+  }
+  const missing = [...cited].filter((id) => !definedIds[id.slice(0, 2)]!.includes(id));
+  const dc = definedIds["DC"]!;
+  const gc = definedIds["GC"]!;
+  const unique = new Set(dc).size === dc.length && dc.length === 19 && new Set(gc).size === gc.length && gc.length === 10;
+  check("K7 cited rule IDs", missing.length === 0 && unique, `${cited.size} cited, ${missing.length} missing${missing.length ? ": " + missing.join(", ") : ""}; ${dc.length} DC rules, ${gc.length} GC rules`);
+}
+
+// K8
+{
+  const rubric = read("package-quality-rubric.md");
+  const need = [
+    ...Array.from({ length: 25 }, (_, i) => `SG-${String(i + 1).padStart(2, "0")}`),
+    "VP-03", "VP-04", "VP-05", "CG-12", "CG-13", "CG-15", "CG-16", "CG-17", "CG-18",
+    "RB-01", "RB-02", "RB-03", "RB-04", "RB-05",
+  ];
+  const missing = need.filter((id) => !new RegExp(`^\\| ${id} \\|`, "m").test(rubric));
+  if (!/^\| CG-21, CG-23 \|/m.test(rubric)) missing.push("CG-21, CG-23");
+  check("K8 Rubric rows", missing.length === 0, missing.length ? `missing ${missing.join(", ")}` : `${need.length + 1} rows`);
+}
+
+// K9
+{
+  const rubric = read("package-quality-rubric.md");
+  const items = [
+    "capability alignment", "Practice Family alignment", "Interaction Requirement fit", "inherited evaluation fidelity",
+    "meaningful ambiguity", "hidden-answer risk", "puzzle risk", "Scenario World coherence", "perturbation validity",
+    "observability of arrival", "attractive-failure coverage", "Collins grounding", "distinction between source and simulation",
+    "structural rather than cosmetic variation", "transfer value", "excessive breadth or unnecessary complexity",
+  ];
+  const missing = items.filter((item) => !new RegExp(`^\\| ${item} \\|`, "m").test(rubric));
+  check("K9 Rubric covers SC §15.4's sixteen items", items.length === 16 && missing.length === 0, missing.join(", "));
+}
+
+// K10
+{
+  const collins = loadCollins();
+  const concept = collins.list({ type: "Concept" }).find((c) => c.direction !== "Output")!;
+  const bundle = composeBundle(collins, concept.id, "k10");
+  const pkg = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json")));
+  const own = { ...pkg, references: { ...pkg.references, collinsEvidenceBundleId: bundle.id } };
+  const aCase = bundle.entries.find((e) => e.nodeType === "Case Study")!;
+  const aNode = bundle.entries[0]!;
+  const grounded = (ref: string) => ({
+    ...own,
+    scenarioWorld: {
+      ...own.scenarioWorld,
+      facts: [{ ...own.scenarioWorld.facts[0]!, source: { kind: "graph-grounded" as const, sourceRef: ref } }, ...own.scenarioWorld.facts.slice(1)],
+    },
+  });
+  const passes = checkPackageAgainstBundle(own, bundle).length === 0;
+  const groundedOk = checkPackageAgainstBundle(grounded(`${aNode.nodeId} / Essence`), bundle).length === 0;
+  const groundedBad = checkPackageAgainstBundle(grounded("not-a-node / Essence"), bundle).some((v) => v.startsWith("CG-20"));
+  const modelledBad = checkPackageAgainstBundle({ ...own, sceneSource: { kind: "simulated", modelledOn: [concept.id] } }, bundle).some((v) => v.startsWith("CG-20"));
+  const modelledOk = checkPackageAgainstBundle({ ...own, sceneSource: { kind: "simulated", modelledOn: [aCase.nodeId] } }, bundle).length === 0;
+  check("K10 package against bundle", passes && groundedOk && groundedBad && modelledBad && modelledOk);
+}
+
+// K11
+{
+  const rubric = read("package-quality-rubric.md");
+  const blocks = parseRubric(rubric);
+  const ids = [...blocks.keys()];
+  const find = (ruleId: string, result: "pass" | "fail" | "not applicable", change?: string) => ({
+    ruleId,
+    result,
+    evidence: [`quoted words for ${ruleId}`],
+    ...(change ? { change } : {}),
+  });
+  const base = (min: number, over: Record<string, "fail" | "not applicable"> = {}) => ({
+    id: "report-1",
+    flightPackageId: "package-1",
+    minimumStructuralDifferences: min,
+    codeChecks: [{ check: "schema", passed: true }],
+    rubricMarkdown: rubric,
+    findings: {
+      findings: ids.map((id) => {
+        const r = over[id] ?? (min === 0 && (id === "VP-03" || id === "VP-04") ? "not applicable" : "pass");
+        return find(id, r, r === "fail" ? `change for ${id}` : undefined);
+      }),
+    },
+  });
+  const throws = (f: () => unknown) => {
+    try {
+      f();
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  const parsedAll = ids.length === 41 && blocks.get("CG-21") === true && blocks.get("CG-23") === true && blocks.get("SG-11") === false && blocks.get("SG-01") === true;
+  const allPass = assembleReport(base(2));
+  const blockingFail = assembleReport(base(2, { "SG-01": "fail" }));
+  const softFail = assembleReport(base(2, { "SG-11": "fail" }));
+  const codeFail = assembleReport({ ...base(2), codeChecks: [{ check: "VP-02", passed: false, detail: "industry on the avoid list" }] });
+  const dropped = base(2);
+  dropped.findings.findings = dropped.findings.findings.slice(1);
+  const unknown = base(2);
+  unknown.findings.findings = [...unknown.findings.findings, find("SG-99", "pass")];
+  const twice = base(2);
+  twice.findings.findings = [...twice.findings.findings, find("SG-01", "pass")];
+  const naWrong = base(2, { "VP-03": "not applicable" });
+  const judgedAtZero = base(0);
+  judgedAtZero.findings.findings = judgedAtZero.findings.findings.map((f) => (f.ruleId === "VP-03" ? find("VP-03", "pass") : f));
+  const noChange = Finding_failsWithoutChange();
+  check(
+    "K11 verdict by code",
+    parsedAll &&
+      allPass.verdict === "approve" && allPass.blockingReasons.length === 0 &&
+      blockingFail.verdict === "revise" && blockingFail.blockingReasons.some((b) => b.ruleId === "SG-01") &&
+      softFail.verdict === "approve" && softFail.recommendedChanges.some((c) => c.ruleId === "SG-11" && !c.blocking) &&
+      codeFail.verdict === "revise" && codeFail.blockingReasons.some((b) => b.ruleId === "VP-02") &&
+      throws(() => assembleReport(dropped)) && throws(() => assembleReport(unknown)) && throws(() => assembleReport(twice)) &&
+      throws(() => assembleReport(naWrong)) && throws(() => assembleReport(judgedAtZero)) && noChange &&
+      QualityGateReport.safeParse(allPass).success,
+    `${ids.length} rules parsed`,
+  );
+}
+
+function Finding_failsWithoutChange(): boolean {
+  const bare = { findings: [{ ruleId: "SG-01", result: "fail", evidence: ["x"] }] };
+  const noEvidence = { findings: [{ ruleId: "SG-01", result: "pass", evidence: [] }] };
+  return !GateFindings.safeParse(bare).success && !GateFindings.safeParse(noEvidence).success;
+}
+
+process.exit(results.every(Boolean) ? 0 : 1);
