@@ -1,10 +1,10 @@
 # Collins Strategic Flight Simulator — MVP Definition
 
-**Version:** 0.7 **Date:** 10 October 2026 **Owner:** Roi
+**Version:** 0.8 **Date:** 11 October 2026 **Owner:** Roi
 **Status:** Agreed design decisions for the MVP phase, before any build. Each decision was taken jointly with Roi, in sessions on 2 and 3 October 2026, and each section rests on the one before it.
 **Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF).
 **Kind:** **Not a governing document** (PC §6). It records the design team's decisions for one phase. Where a decision implies a rule the product must satisfy, the rule is stated by the artifact MVP §10 names for it, and binds from there; until then the decision is a design commitment, not a product rule. **One decision conflicts with CMDF** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
-**Technical status:** Selects two tools — create-t3-app for the application shell and LangGraph.js for the flight pipeline, so the language is TypeScript (MVP §11). Selects no model, storage, database library or deployment, nor how a pilot identifies themself. Those are open (MVP §11).
+**Technical status:** Selects two tools — create-t3-app for the application shell and LangGraph.js for the flight pipeline, so the language is TypeScript — and the model: Anthropic's API, with a model for each component (MVP §11). Selects no storage, database library or deployment, nor how a pilot identifies themself. Those are open (MVP §11).
 
 **Citation convention.** Every cross-reference names its document — `PC §9`, `SC §15.1`, `PC AT-16`, `SC AT-15`, `MVP §4` — because the documents share section and test numbers.
 
@@ -230,6 +230,8 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 - **Roi's developer access is a second difference between the pilots.** Every flight-record row is visible to the developer (MVP §8), and Roi is the developer, so he can read his own past flight records and in practice raise a dispute after leaving the debrief; Moshiko cannot. One kind of pilot (MVP §1) holds for the product's interface, not for what Roi can reach outside it.
 - **The reading prohibition is procedural** (SC §14, DR-0013) — on-demand generation narrows the window; it does not close it.
 - **Stage A has no blind reader** from Moshiko's first debrief until #27 names one, and CMDF §16 item 7 can no longer be met by him (MVP §1).
+- **The Package Designer and the Package Quality Gate start on the same model** (MVP §11), so they may share blind spots. Roi's hypothesis is that blind spots come from the prompt, the role and the context, not from the model, and the MVP tests it: a Quality Gate false accept traced to a flaw in the Package Designer's output would count against it. SC §11.6 permits it; the test belongs with the Quality Gate calibration (SC §15.5, `SC-OQ-13`).
+- **The cost of a flight is a rough estimate**, about $2.60 without prompt caching and about $1.70 with it, which is 40 to 60 flights a month inside $100. It assumes about 20 Runtime turns, a Collins Evidence Bundle of about 20,000 tokens in every call (the bundles run from 36,485 to 104,012 characters), and Anthropic's prices on 11 October 2026; it leaves out any extra output from thinking. Roi confirmed on 11 October 2026 that his credits cover our application's API calls.
 - **The governing-document consequences of one kind of pilot are not yet swept** — [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27).
 
 ---
@@ -273,11 +275,33 @@ Both are TypeScript, so the MVP's language is TypeScript.
 
 **These rules govern how the design team builds the MVP**, as the defect test does (MVP §2). They are not product rules.
 
-**Still open:** the model vendor and family, the storage technology and the database library, and the deployment topology — all on SC §22's list — and how a pilot identifies themself to the interface. The deployment must provide a long-running server or a job queue — generating a Flight Package, with its Quality Gate review and any regeneration, may take minutes, and the Session Analyzer runs while the pilot is not waiting (MVP §8) — and create-t3-app supplies neither, so the deployment or an added dependency must supply it.
+### The model
+
+**Chosen jointly with Roi on 11 October 2026**, closing SC §22's *model vendor*, *model family* and *whether all LLM roles use the same model*. Roi has $100 a month of Anthropic credits and expects the MVP to use them; he wants the best model for each component, and a change of model to be a small change in code. SC §11.1 permits one base model across roles and does not require it, and SC §11.6 requires neither several vendors nor several families — independence comes from fresh contexts and the Context Assembler (SC §11.4), not from different models.
+
+**The vendor is Anthropic, called through its API, and each LLM component has its own model.** The starting assignment is a hypothesis, revised from flights (MVP §12):
+
+| Component | Model | Effort | Why |
+|---|---|---|---|
+| Package Designer | `claude-opus-5-5` | `medium` | the hardest generation task, once for each flight and once more for each retry |
+| Package Quality Gate | `claude-opus-5-5` | `medium` | a judgment against the Package Quality Rubric, once for each package |
+| Runtime | `claude-sonnet-5-5` | `high` | about 20 turns for a flight and the pilot waits on every one; the bundle is sent again every turn |
+| Evaluator | `claude-opus-5-5` | `medium` | the debrief is what the pilot reads; `claude-fable-5-1` is the named step up |
+| Session Analyzer | `claude-opus-5-5` | `medium` | finding help nobody declared is judgment, and the pilot is not waiting |
+
+The effort for each component is the model's own default (Anthropic's models page), **set explicitly in the call** so the stamp below is true. A component's effort rises only when its first real run shows a need.
+
+**Three rules bind how the model is used.** Like MVP §11's three rules above, they govern how the design team builds the MVP and are not product rules.
+
+1. **Every flight-record entry a component produces carries that component's model ID and effort setting**, beside the artifact versions SC §5.4 requires it to retain; SC §5.4 does not name the model, so this is the design team's addition, made for the defect test (MVP §2). Anthropic states that *"every Claude model ID is a pinned snapshot, including the dateless IDs"*, so the ID names one model. A failed flight then points at that component's model, effort and artifact versions.
+2. **One place in the code holds each component's model and effort, and every model step reads it there.** Our Zod schemas stay the authority on every output. Anthropic's constrained output, if used, takes a reduced copy of a schema: the API answers an unsupported constraint with a 400 error, and the Flight Package schema uses string and number limits and `refine` checks that JSON Schema cannot hold. No layer for several providers is built before a second provider exists (SC §4.1). A change of model is a new pinned version, and the authored artifacts tuned for the old one are tuned again as new versions (MVP §12).
+3. **The first real run of each component is the test of its model.** No comparison of models is made before it. What would change the choice — for a start, the share of outputs that fail their schema (MVP §11's second rule, above, records each one) and an Evaluator that classifies arrival on a well-organized answer with no usable move (SC AT-16) — is written down before the run. Evals for models, prompts and effort come as the system matures.
+
+**Still open:** the storage technology and the database library, and the deployment topology — both on SC §22's list — and how a pilot identifies themself to the interface. The deployment must provide a long-running server or a job queue — generating a Flight Package, with its Quality Gate review and any regeneration, may take minutes, and the Session Analyzer runs while the pilot is not waiting (MVP §8) — and create-t3-app supplies neither, so the deployment or an added dependency must supply it.
 
 MVP §12 orders when each open item is decided.
 
-**Warrant.** SC §22 says these decisions *"MUST be derived later from validated product needs."* This choice is derived from the needs the MVP states (MVP §3–§8), and none of them has yet been validated by use — the MVP is what will test them. Whether needs stated but not yet validated meet that `MUST` is a judgment, not a check; the design team made the choice on that reading, and records it here so it can be revisited.
+**Warrant.** SC §22 says these decisions *"MUST be derived later from validated product needs."* These choices are derived from the needs the MVP states (MVP §3–§8) — the model choice also from the credits Roi has — and none of those needs has yet been validated by use — the MVP is what will test them. Whether needs stated but not yet validated meet that `MUST` is a judgment, not a check; the design team made the choice on that reading, and records it here so it can be revisited.
 
 ---
 
