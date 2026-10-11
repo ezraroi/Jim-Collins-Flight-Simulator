@@ -116,7 +116,7 @@ export function assembleReport(input: ReportInput): QualityGateReport {
   const failedCode = input.codeChecks.filter((c) => !c.passed);
   const blockingReasons = [
     ...failedCode.map((c) => ({ ruleId: c.check, reason: c.detail ?? `${c.check} failed` })),
-    ...blockingFindings.map((f) => ({ ruleId: f.ruleId, reason: f.evidence[0]!.quote })),
+    ...blockingFindings.map((f) => ({ ruleId: f.ruleId, reason: f.change! })),
   ];
   return QualityGateReport.parse({
     id: input.id,

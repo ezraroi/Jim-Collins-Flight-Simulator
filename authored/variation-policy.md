@@ -2,7 +2,7 @@
 
 **Version:** 0.1 **Date:** 11 October 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
-**Kind:** An authored artifact (MVP §12) and a replaceable policy (SC §19.3). It is the policy SC §6.6 defines and SC §12.1 requires the Package Designer to obey.
+**Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.6 defines and SC §12.1 requires the Package Designer to obey.
 
 **What this file is.** The rules for how one flight must differ from the pilot's earlier flights. Part 1 holds the two closed lists a Flight Package declares from and the eight structural dimensions. Part 2 states the rules, each read from named fields of the Flight Package and the Practice Brief.
 

@@ -6,7 +6,7 @@
  * space (MVP §6). Shape only.
  *
  * What the copy states: for each section of text, its kind; for each link, its
- * role. That keeps PC P13's kinds apart, so nothing reads as better warranted
+ * role. That keeps the two kinds of text apart, so nothing reads as better warranted
  * than it is (PC P15).
  *
  * What the copy does not state: which Collins work a text came from. The graph
@@ -23,7 +23,7 @@ const id = z.string().min(1);
 export const NodeType = z.enum(["Concept", "Case Study", "Stage", "Tool", "Article"]);
 
 /**
- * What kind of text a section is. PC P13, §8.4.
+ * What kind of text a section is. PC §8.4.
  * - source text: Collins's own published words, as the graph holds them.
  * - generated report: written by a model from the sources, when the graph was
  *   made. Many are in Collins's first person; they are not his words.

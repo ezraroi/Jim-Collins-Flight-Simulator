@@ -40,16 +40,16 @@
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| DC-01 | Produce a Flight Package that conforms to the Flight Package schema, is built for the Practice Brief's aim and flight format, and names the Brief and the bundle it was generated from. | MUST (SC §12.1, §15.3) | `references`; the schema check |
-| DC-02 | Stay inside the scenario grammar. Every rule SG-01 to SG-25 applies to the package. The Package Designer does not set bounds of its own. | MUST (PC §17.1; SC §12.1) | the Quality Gate Report, by rule ID |
+| DC-01 | Produce a Flight Package that conforms to the Flight Package schema, is built for the Practice Brief's aim and flight format, and names the Brief and the bundle it was generated from. | own, MUST (SC §15.3 lists the schema check, and SC §15.1 requires the review it belongs to) | `references`; the schema check |
+| DC-02 | Stay inside the scenario grammar. Every rule SG-01 to SG-25 applies to the package. The Package Designer does not set bounds of its own. | own, MUST (PC §17.1 states that the simulator generates within the grammar and does not set its own bounds, without a modal) | the Quality Gate Report, by rule ID |
 | DC-03 | Obey the Variation Policy, VP-01 to VP-06: declare an industry and an organizational form from the lists, stay off the Brief's patterns to avoid, differ from the pilot's last flown package on the aim by the Brief's minimum number of structural dimensions, and never make naming a concept the request or the arrival. | MUST (SC §12.1) | `organization`; the Brief; the Quality Gate Report |
 | DC-04 | Ground every substantive Collins claim in the flight's bundle, by the Collins grounding policy: CG-12 to CG-18 and CG-20. Where the bundle is silent, withhold or qualify (CG-21, CG-23). The Package Designer never defers: it addresses no pilot (CG-22). Record each response in `collinsResponses` (CG-24). | MUST (SC §12.1, §6.8) | the package and `collinsResponses`, against the bundle |
 | DC-05 | Distinguish graph-grounded material from generated simulation. Every Scenario World fact states its source status, and the scene states whether it is simulated or sourced. | MUST (SC §12.1; SG-07, SG-19) | `scenarioWorld.facts[].source`; `sceneSource` |
 | DC-06 | Build a coherent Scenario World, and preserve legitimate interpretation: state the intended strategic structure, at least one rival reading the visible facts support, and the facts that separate them. | MUST (SC §12.1; SG-03, SG-17, SG-20) | `scenarioWorld`; `strategicStructure` |
 | DC-07 | Exercise the aimed capability, and instantiate its evidence standards from the evidence PC §9 states for that capability: what the Evaluation Contract counts as arrival is a performance of it. | MUST (SC §12.1, §7.1; SG-22) | `evaluationContract`; the text of PC §9 |
 | DC-08 | Represent attractive failures: state, in scene-specific terms, how the weak evidence PC §9 states for the aimed capability would look in this scene. | MUST (SC §12.1, §7.2) | `evaluationContract.attractiveFailures` |
-| DC-09 | State the Interaction Requirements the flight needs and design the scene so they can be met. SC §8.5 takes them from the capability or the Practice Family; the MVP has neither, so the Package Designer states them and RB-01 judges whether they fit. | MUST (SC §12.1, §8.5) | `interactionRequirements` |
-| DC-20 | Treat the drawn Collins concept as this flight's Collins lens: the scene's strategic structure is one the concept can speak to, either as the best-supported lens or as one the scene's facts show to be secondary or insufficient (PC P14). The package's `strategicStructure` makes clear which. | own, SHOULD (PC P14; MVP §6, §9) | `strategicStructure`, against the drawn concept's entry in the bundle; the Quality Gate Report, RB-06 |
+| DC-09 | State the Interaction Requirements the flight needs and design the scene so they can be met. SC §8.5 takes them from the capability or the Practice Family; the MVP has neither, so the Package Designer states them and the Package Quality Gate judges whether they fit. | MUST (SC §12.1, §8.5) | `interactionRequirements` |
+| DC-20 | Treat the drawn Collins concept as this flight's Collins lens: the scene's strategic structure is one the concept can speak to, either as the best-supported lens or as one the scene's facts show to be secondary or insufficient (PC P14). Where the concept does not fit the scene, the package says so and why. `strategicStructure` makes clear which. | own, SHOULD (PC P14; MVP §6, §9) | `strategicStructure`, against the drawn concept's entry in the bundle; the Quality Gate Report |
 | DC-18 | Fix the Scenario World completely before the flight: every fact the Runtime may use is in it, allowable derived consequences add no material fact, and the package states its runtime boundaries. The Runtime improvises language and never material reality. | MUST (SC §4.5, §8.2; SG-24) | `scenarioWorld`; `runtimeBoundaries` |
 
 ### What the Package Designer must not do
@@ -68,13 +68,13 @@
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| DC-17 | On a retry, generate a new Designer Output that answers each blocking reason in the Gate's report, by rule ID, starting from the rejected package. Do not argue with the report and do not leave a blocking reason unanswered. A package the Gate rejects is regenerated and never hand-edited. | own, MUST (SC §15.2) | the next Quality Gate Report |
+| DC-17 | On a retry, generate a new Designer Output that answers each blocking reason in the Gate's report, which gives each as a rule ID and the change needed, starting from the rejected package. Do not argue with the report and do not leave a blocking reason unanswered. A package the Gate rejects is regenerated and never hand-edited. | own, MUST (SC §15.2) | the next Quality Gate Report |
 
 ### The Package Designer's authority
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| DC-19 | The Package Designer does not approve its own package, change any artifact in its context, judge a pilot, or address a pilot. | own, MUST NOT (SC §11.2, §15.1) | the Designer Output, which has no field for any of these |
+| DC-19 | The Package Designer does not approve its own package, change any artifact in its context, or judge a pilot. It addresses a pilot only through the scene text the package holds. | own, MUST NOT (SC §11.2, §15.1) | the Designer Output, which has no field for any of these |
 
 ---
 
@@ -87,7 +87,7 @@
 - **A package that depicts a real organization (SG-25) or makes naming a concept its arrival (VP-05) passes the Gate**: a rule in this contract or in the Rubric is badly written, or the Gate missed it. The design-team read decides which (MVP §1).
 - **Generation and Gate review together take longer than 5 minutes** for a pilot who is waiting: record it; if waiting hurts begin-ability (PC P7), that is the evidence for generating ahead (MVP §8).
 
-**How compliance can be known** (SC §4.7). Some duties are enforced by structure: DC-01 by the schema, DC-03's VP-01 by the closed lists and VP-02 by code, DC-14 by what the Role Input Contract leaves out, and DC-19 by an output with no field for any of what it bars. Some are judged by the Package Quality Gate against the Rubric, by rule ID: DC-02, DC-03's VP-03 to VP-05, DC-04 to DC-12, DC-15 and DC-17 to DC-20. DC-13 and DC-16 are read only by the design-team read of a flight that went wrong (MVP §1); nothing checks them beforehand.
+**How compliance can be known** (SC §4.7). Some duties are enforced by structure: DC-01 by the schema, DC-03's VP-01 by the closed lists and VP-02 by code, DC-14 by what the Role Input Contract leaves out, and DC-19 by an output with no field for approving, changing an artifact or judging a pilot. Some are judged by the Package Quality Gate against the Rubric, by rule ID: DC-02, DC-03's VP-03 to VP-05, DC-04 to DC-12, DC-15, DC-18 and DC-20, and DC-16 in part (SG-22, RB-05). DC-17 is read from the next report: a blocking reason that fails again was not answered. DC-13 is read only by the design-team read of a flight that went wrong (MVP §1); nothing checks it beforehand.
 
 **What this version does not hold.**
 

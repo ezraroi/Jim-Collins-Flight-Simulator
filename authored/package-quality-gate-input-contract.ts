@@ -96,11 +96,11 @@ export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
     },
     {
       artifact: "rejected-package",
-      reason: "SC §11.2: each review starts fresh, so an earlier attempt cannot anchor it",
+      reason: "SC §11.2 (a fresh context) and §11.3 (an earlier attempt could anchor the review): each review starts fresh",
     },
     {
       artifact: "quality-gate-report",
-      reason: "SC §11.2: as for the rejected package, an earlier report cannot anchor a new review",
+      reason: "SC §11.2, §11.3: as for the rejected package, an earlier report could anchor a new review",
     },
     {
       artifact: "code-check-results",

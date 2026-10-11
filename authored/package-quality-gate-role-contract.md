@@ -22,9 +22,9 @@
 
 **Purpose.** Review one generated Flight Package before it reaches the Runtime, so that no package proceeds unreviewed (SC §15.1), and report, rule by rule, whether it meets the Package Quality Rubric (SC §15.4).
 
-**Inputs.** Exactly the ones the Role Input Contract lists: the Rubric and the rules it cites, the evidence PC §9 states for the aimed capability, the text of PC §11.2, the Brief's aim, format, Collins retrieval direction and minimum structural differences, the shape of its own findings, the flight's bundle, the Designer Output (the package and the Package Designer's list of Collins responses), and the pilot's last flown package on the aim where the Brief's minimum is above 0.
+**Inputs.** Exactly the ones the Role Input Contract lists: the Rubric and the rules it cites, the evidence PC §9 states for the aimed capability, the text of PC §11.2, the Brief's id, aim, format, Collins retrieval direction and minimum structural differences (a quotation from the Brief is checked against these five fields only), the shape of its own findings, the flight's bundle, the Designer Output (the package and the Package Designer's list of Collins responses), and the pilot's last flown package on the aim where the Brief's minimum is above 0.
 
-**Outputs.** One set of findings: a finding for each rule the Rubric holds. Code runs its own four checks (`gate-code-checks.ts`), derives the verdict, and assembles the Quality Gate Report (`gate-verdict.ts`). The Gate's LLM reviews every package, whether or not a code check failed, so one report holds every failure and the Package Designer can answer them together.
+**Outputs.** One set of findings: a finding for each rule the Rubric holds. Code runs its own four checks (`gate-code-checks.ts`), derives the verdict, and assembles the Quality Gate Report (`gate-verdict.ts`). The Gate's LLM reviews every package, whether or not a code check failed, so one report holds every failure and the Package Designer can answer them together. An output that fails its schema is retried by the pipeline before it reaches the Gate (MVP §11), so in the normal flow the Gate's schema check records a pass.
 
 **Authority limits.** The Gate's LLM judges and does not decide. It does not choose the verdict, repair the package, approve a package a code check failed, or change the Rubric. No human approves a package either (SC §15.1, DR-0005), so the report is the only review a package gets before the flight.
 
@@ -40,12 +40,12 @@
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| GC-01 | Give one finding for every rule in the Rubric, including those the package passes. A finding gives the rule ID, *pass*, *fail* or *not applicable*, and the words it rests on, each copied exactly from the input it names. | MUST (SC §15.4; Rubric, Part 1) | the findings; `gate-verdict.ts` refuses a report that leaves a rule unjudged or quotes words that are not in the input |
+| GC-01 | Give one finding for every rule in the Rubric, including those the package passes. A finding gives the rule ID, *pass*, *fail* or *not applicable*, and the words it rests on, each copied exactly from the input it names. | own, MUST (SC §15.1 requires the review, and SC §15.4 lists what it examines; Rubric, Part 1) | the findings; `gate-verdict.ts` refuses a report that leaves a rule unjudged or quotes words that are not in the input |
 | GC-02 | Judge the package as written. Do not credit an intention the package does not show. | own, MUST (SC §11.3 asks, at `SHOULD`, that the Gate inspect the package and not the Package Designer's reasoning) | the findings |
 | GC-03 | Judge VP-03 and VP-04 against the pilot's last flown package on the aim. Where the Brief's minimum number of structural differences is 0, give *not applicable* for both. | MUST (Variation Policy, VP-03; Rubric, Part 1) | the findings; `gate-verdict.ts` |
 | GC-04 | Judge every Collins claim against the flight's bundle alone, by the Collins grounding policy. What you know of Collins from elsewhere is not evidence. | own, MUST (the Collins grounding policy adds the Gate to SC §6.8's roles; CG-09, CG-12) | the findings, against the bundle |
 | GC-05 | Where one flaw breaks two rules, give a finding for each, with the same evidence, and name the first rule on the second finding as the same flaw. | own, MUST (Rubric, Part 1) | `sameFlawAs` |
-| GC-06 | For every fail, say what would have to change, by rule ID and in words a reader who has not seen the Rubric can follow: the Package Designer receives the change and not the Rubric. | MUST (SC §15.4: recommended changes) | `change` on each fail |
+| GC-06 | For every fail, say what would have to change, by rule ID and in words a reader who has not seen the Rubric can follow: the Package Designer receives the change and not the Rubric. | own, MUST (SC §15.4 lists recommended changes among the report's contents, without a modal) | `change` on each fail |
 | GC-07 | Do not give a verdict. Code derives it from your findings: *approve* when no failed rule blocks and no code check failed, *revise* otherwise. | own, MUST NOT (SC §5.3: mechanics are code; Rubric, Part 1: blocking follows from force) | the report |
 | GC-08 | Do not weaken a fail. A failed `MUST` or `MUST NOT` rule is a fail however slight the failure and however good the rest of the package is. | own, MUST NOT (Rubric, Part 1) | the findings |
 
@@ -73,7 +73,7 @@
 
 **What the report does with a recommendation that does not block.** On an approval, the recommended changes for `SHOULD` and `SHOULD NOT` rules reach no one in the flight. They stay in the flight record as evidence for revising the Rubric (SC §15.5, `SC-OQ-13`).
 
-**How compliance can be known** (SC §4.7). Structure enforces GC-01 (a report is refused for an unjudged rule or a quotation not in the input), GC-03's *not applicable* (only where the Brief's minimum is 0), GC-05 (a named flaw must have a finding), GC-06 (a fail with no change does not parse) and GC-07 (the findings have no verdict field). GC-02, GC-04, GC-08, GC-09 and GC-10 can be read only from the findings and the flight record, by the design-team read of a false accept or a false rejection (SC §15.5): code cannot tell a weakened fail from a pass.
+**How compliance can be known** (SC §4.7). Structure enforces GC-01's completeness and exactness (a report is refused for an unjudged rule or a quotation not in the input; nothing checks that a quotation supports the finding), GC-03's *not applicable* (only where the Brief's minimum is 0), GC-05 only so far as a named flaw must have a finding, GC-06 (a fail with no change does not parse) and GC-07 (the findings have no verdict field). GC-02, GC-04, GC-08, GC-09 and GC-10 can be read only from the findings and the flight record, by the design-team read of a false accept or a false rejection (SC §15.5): code cannot tell a weakened fail from a pass.
 
 **What this version does not hold.**
 

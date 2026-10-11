@@ -54,13 +54,13 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
       artifact: "capability-text",
       version: "current",
       when: "always: the section of PC §9 for the Brief's aim",
-      neededFor: "DC-07, DC-08: the Package Designer instantiates the capability's evidence standards and failures and does not own their meaning (SC §7.1)",
+      neededFor: "DC-07, DC-08, DC-16: the Package Designer instantiates the capability's evidence standards and failures and does not own their meaning (SC §7.1)",
     },
     {
       artifact: "flight-format-text",
       version: "current",
       when: "always: PC §11.2",
-      neededFor: "DC-01: the format the package is built for (SC §6.4)",
+      neededFor: "DC-01, DC-09: the format the package is built for, its typical experience and arrival pattern (SC §6.4)",
     },
     {
       artifact: "practice-brief",
