@@ -38,7 +38,7 @@
 
 **Sources.** PS-01 is SC §9.1's Invariant. PS-02 is MVP §3, which binds the MVP's selection to read counts and never performance, and SC §9.2's last bullet. PS-05 narrows MVP §7's earlier two-step draw (format, then aim) to one format, as decided on 11 October 2026. PS-06's formula is this policy's own; SC §9.2 states the strategy and fixes no formula. PS-08 is the determinism the Collins grounding policy requires of the bundle (CG-11), applied to the Brief. PS-09's window of 5 and PS-10's 2 are this policy's own and have no flight behind them.
 
-**Why the weighting is kept though history could be ignored.** PC §19.3 already requires the history input, since only past flights show which organizational patterns the pilot met. Weighting the aim and concept draws by the same history costs one count for each candidate. A simulation of 5 aims and 17 concepts, before any flight, shows the gain over a uniform draw: at 20 flights, 5.06 concepts never met on average against 3.21, and at 40 flights 1.5 against 0.17.
+**Why the weighting is kept though history could be ignored.** PC §19.3 already requires the history input, since only past flights show which organizational patterns the pilot met. Weighting the aim and concept draws by the same history costs one count for each candidate. `validate-selection.ts` (C9) simulates 200 pilots over 20 flights each, before any real flight, and compares the weighted draw with a uniform one: on average 3.24 of the 17 concepts are never met against 5.04, and 0.00 of the 5 aims against 0.06.
 
 ---
 

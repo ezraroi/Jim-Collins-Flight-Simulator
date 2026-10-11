@@ -19,12 +19,18 @@ export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.1";
 const text = z.string().min(1);
 const ruleId = z.string().regex(/^[A-Z]{2}-\d\d$/, "a rule ID such as SG-01");
 
+/** Where a quotation comes from: one of the things the Gate was given. */
+export const EvidenceSource = z.enum(["package", "collins-responses", "last-flown-package", "bundle", "brief"]);
+
+/** The words of one input, copied exactly. Code checks that they occur there (gate-verdict.ts). */
+export const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
+
 /** What the Gate's LLM gives for each rule it judges. Rubric, Part 1. */
 export const Finding = z
   .object({
     ruleId,
     result: z.enum(["pass", "fail", "not applicable"]).describe("*Not applicable* only where the Rubric says the rule is not judged: VP-03 and VP-04 where the Brief's minimum is 0."),
-    evidence: z.array(text).min(1).describe("The words of the package the finding rests on, quoted. A finding with none is not a finding."),
+    evidence: z.array(Evidence).describe("The words the finding rests on, each copied exactly from the input it names. Required on a pass or a fail; a finding with none is not a finding."),
     change: text.optional().describe("What would have to change. Required on a fail."),
     sameFlawAs: ruleId.optional().describe("Where one flaw breaks two rules, the second finding names the first."),
   })
@@ -32,6 +38,9 @@ export const Finding = z
   .superRefine((f, ctx) => {
     if (f.result === "fail" && !f.change) {
       ctx.addIssue({ code: "custom", path: ["change"], message: `a fail on ${f.ruleId} must say what would have to change` });
+    }
+    if (f.result !== "not applicable" && f.evidence.length === 0) {
+      ctx.addIssue({ code: "custom", path: ["evidence"], message: `a ${f.result} on ${f.ruleId} must quote what it rests on` });
     }
     if (f.sameFlawAs === f.ruleId) {
       ctx.addIssue({ code: "custom", path: ["sameFlawAs"], message: "a finding cannot name itself as the same flaw" });
@@ -41,7 +50,7 @@ export const Finding = z
 /** The Gate LLM's whole output. */
 export const GateFindings = z.object({ findings: z.array(Finding).min(1) }).strict();
 
-/** A check that code made: the schema, the references, VP-02, CG-20. SC §15.3. */
+/** A check that code made: `schema`, `references`, `VP-02` or `CG-20`. SC §15.3. */
 export const CodeCheck = z.object({ check: text, passed: z.boolean(), detail: text.optional() }).strict();
 
 export const QualityGateReport = z

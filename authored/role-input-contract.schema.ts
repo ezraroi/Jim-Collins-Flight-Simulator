@@ -36,6 +36,8 @@ export const InputArtifact = z.enum([
   "rejected-package",
   "quality-gate-report",
   "designer-output",
+  "designer-output-schema",
+  "gate-findings-schema",
   "code-check-results",
   "designer-reasoning",
   "evaluation-report",
@@ -44,6 +46,37 @@ export const InputArtifact = z.enum([
   "pilot-model-hypothesis",
   "flight-transcript",
 ]);
+
+/**
+ * What each artifact name loads. A contract names an artifact; the Context
+ * Assembler loads these files or records. Written as a total map so that a new
+ * artifact name cannot be added without saying what it loads.
+ */
+export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, string> = {
+  "role-contract": "the role's own Role Contract file",
+  "scenario-grammar": "scenario-grammar.md",
+  "variation-policy": "variation-policy.md, and variation-policy.ts for the two closed lists",
+  "collins-grounding-policy": "collins-grounding-policy.md; `fields` name its Parts",
+  "flight-package-schema": "flight-package.schema.ts",
+  "package-quality-rubric": "package-quality-rubric.md",
+  "capability-text": "the section of PC §9 for the Brief's aim, in product-constitution.md",
+  "flight-format-text": "PC §11.2, in product-constitution.md",
+  "practice-brief": "one PracticeBrief (practice-brief.schema.ts); `fields` name its fields",
+  "collins-evidence-bundle": "one CollinsEvidenceBundle (collins-evidence-bundle.schema.ts)",
+  "last-flown-package-on-aim": "the FlightPackage the pilot last flew for the Brief's aim",
+  "rejected-package": "the previous attempt's Designer Output for this flight",
+  "quality-gate-report": "one QualityGateReport (quality-gate-report.schema.ts); `fields` name its fields",
+  "designer-output": "one DesignerOutput (designer-output.schema.ts)",
+  "designer-output-schema": "designer-output.schema.ts, and collins-response.schema.ts",
+  "gate-findings-schema": "GateFindings in quality-gate-report.schema.ts",
+  "code-check-results": "the CodeCheck list for one package (gate-code-checks.ts)",
+  "designer-reasoning": "whatever the Package Designer produced beyond its Designer Output",
+  "evaluation-report": "an Evaluation Report",
+  "session-evidence-package": "a Session Evidence Package",
+  "feedback-record": "a Feedback Record",
+  "pilot-model-hypothesis": "a pilot-model hypothesis (the MVP has none)",
+  "flight-transcript": "a flight's transcript and event log",
+};
 
 export const RequiredInput = z
   .object({

@@ -23,7 +23,11 @@
  *      industry on the avoid list, its form on the avoid list, a different aim.
  *  C8  Coverage in a run (PS-06). Simulating 20 flights for 200 pilots, the
  *      mean number of aims never met is under 0.05 and of concepts under 4.
+ *  C9  Weighting beats a uniform draw (PS-06). On the same pilots and flights,
+ *      the mean number of concepts never met with the weights is below that of a
+ *      uniform draw, and so is the mean for aims, or equal at 0.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { loadCollins } from "./collins";
 import { drawableConcepts } from "./compose-bundle";
@@ -159,6 +163,38 @@ const history = Array.from({ length: 8 }, (_, i) => entry(i));
   const mA = unmetAims / pilots;
   const mC = unmetConcepts / pilots;
   check("C8 coverage in a run", mA < 0.05 && mC < 4, `mean unmet aims ${mA.toFixed(3)}, concepts ${mC.toFixed(2)}`);
+}
+
+// C9
+{
+  const pilots = 200;
+  const draw = (u: number, n: number) => Math.min(n - 1, Math.floor(u * n));
+  const unit = (key: string) => parseInt(createHash("sha256").update(key).digest("hex").slice(0, 8), 16) / 2 ** 32;
+  let uniformAims = 0;
+  let uniformConcepts = 0;
+  let weightedAims = 0;
+  let weightedConcepts = 0;
+  for (let p = 0; p < pilots; p++) {
+    const aimsMet = new Set<string>();
+    const conceptsMet = new Set<string>();
+    for (let f = 0; f < 20; f++) {
+      aimsMet.add(Aim.options[draw(unit(`u-${p}-${f}-aim`), 5)]!);
+      conceptsMet.add(concepts[draw(unit(`u-${p}-${f}-concept`), concepts.length)]!);
+    }
+    uniformAims += 5 - aimsMet.size;
+    uniformConcepts += concepts.length - conceptsMet.size;
+    const h: FlightHistoryEntry[] = [];
+    for (let f = 0; f < 20; f++) {
+      const b = selectPractice(collins, h, `pilot-${p}-flight-${f}`);
+      h.push(entry(f, { aim: b.aim, conceptId: b.collinsRetrievalDirection.conceptId }));
+    }
+    weightedAims += Aim.options.filter((a) => !h.some((x) => x.aim === a)).length;
+    weightedConcepts += concepts.filter((c) => !h.some((x) => x.conceptId === c)).length;
+  }
+  const f = (n: number) => (n / pilots).toFixed(2);
+  check("C9 weighting beats uniform",
+    weightedConcepts < uniformConcepts && weightedAims <= uniformAims,
+    `at 20 flights, mean never met — concepts: weighted ${f(weightedConcepts)}, uniform ${f(uniformConcepts)}; aims: weighted ${f(weightedAims)}, uniform ${f(uniformAims)}`);
 }
 
 process.exit(results.every(([, ok]) => ok) ? 0 : 1);

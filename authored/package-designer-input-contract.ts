@@ -17,7 +17,7 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
       artifact: "role-contract",
       version: "current",
       when: "always",
-      neededFor: "the Package Designer's stable prompt (SC §6.5); DC-01 to DC-19",
+      neededFor: "the Package Designer's stable prompt (SC §6.5); DC-01 to DC-20",
     },
     {
       artifact: "scenario-grammar",
@@ -37,6 +37,12 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
       version: "current",
       when: "always",
       neededFor: "DC-04: what a Collins claim is, how the Package Designer grounds one, and what it does when the bundle is silent (CG-12 to CG-24)",
+    },
+    {
+      artifact: "designer-output-schema",
+      version: "current",
+      when: "always",
+      neededFor: "DC-01, DC-04: the shape of the Designer Output, including the record of withheld and qualified Collins claims (CG-24)",
     },
     {
       artifact: "flight-package-schema",
@@ -60,7 +66,6 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
       artifact: "practice-brief",
       fields: [
         "id",
-        "producedWith",
         "aim",
         "flightFormat",
         "collinsRetrievalDirection",
@@ -69,7 +74,7 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
       ],
       version: "as recorded",
       when: "always",
-      neededFor: "DC-01, DC-03: the aim, the Collins concept and the variation constraints this package is generated for",
+      neededFor: "DC-01, DC-03, DC-20: the aim, the drawn Collins concept and the variation constraints this package is generated for",
     },
     {
       artifact: "collins-evidence-bundle",
@@ -92,6 +97,7 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
     },
     {
       artifact: "quality-gate-report",
+      fields: ["blockingReasons", "recommendedChanges"],
       version: "as recorded",
       when: "a retry: the report on the previous attempt",
       neededFor: "DC-17: its blocking reasons and recommended changes, by rule ID",
@@ -105,8 +111,8 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
     },
     {
       artifact: "practice-brief",
-      fields: ["selectionRationale"],
-      reason: "SC §9.1: the Package Designer MUST NOT depend on how a Practice Brief was selected",
+      fields: ["selectionRationale", "producedWith"],
+      reason: "selectionRationale: SC §9.1, the Package Designer MUST NOT depend on how a Practice Brief was selected. producedWith: no duty needs the Brief's version stamps (SC §11.3)",
     },
     {
       artifact: "pilot-model-hypothesis",

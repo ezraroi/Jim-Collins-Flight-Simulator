@@ -57,11 +57,17 @@ export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
       neededFor: "GC-01: SG-02 and RB-01 are judged against the format's size",
     },
     {
+      artifact: "gate-findings-schema",
+      version: "current",
+      when: "always",
+      neededFor: "GC-01, GC-06: the shape the Gate's findings must take, quotation sources included",
+    },
+    {
       artifact: "practice-brief",
-      fields: ["id", "producedWith", "aim", "flightFormat", "collinsRetrievalDirection", "scenarioVariationConstraints"],
+      fields: ["id", "aim", "flightFormat", "collinsRetrievalDirection", "scenarioVariationConstraints"],
       version: "as recorded",
       when: "always",
-      neededFor: "GC-01, GC-03: the aim, the drawn concept and the minimum structural differences the package is judged against",
+      neededFor: "GC-01, GC-03: the aim, the drawn concept (RB-06) and the minimum structural differences the package is judged against",
     },
     {
       artifact: "collins-evidence-bundle",
@@ -102,8 +108,8 @@ export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
     },
     {
       artifact: "practice-brief",
-      fields: ["patternsToAvoid", "selectionRationale"],
-      reason: "VP-02 is decided by code, and no rule the Gate judges needs how the aim was drawn (SC §11.3)",
+      fields: ["patternsToAvoid", "selectionRationale", "producedWith"],
+      reason: "VP-02 is decided by code, no rule the Gate judges needs how the aim was drawn, and none needs the Brief's version stamps (SC §11.3)",
     },
     {
       artifact: "pilot-model-hypothesis",

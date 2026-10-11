@@ -7,6 +7,7 @@
  * refused when the findings leave a rule unjudged or name one the Rubric does
  * not hold.
  */
+import { CODE_CHECKS } from "./gate-code-checks";
 import {
   CodeCheck,
   GateFindings,
@@ -14,8 +15,12 @@ import {
   QualityGateReport,
 } from "./quality-gate-report.schema";
 
-export const PACKAGE_QUALITY_RUBRIC_VERSION = "0.1";
-export const PACKAGE_QUALITY_GATE_ROLE_CONTRACT_VERSION = "0.1";
+/** The version a file states in its header: `**Version:** 0.1`. The report's stamps are read from the files judged under, never typed here. */
+export function versionOf(markdown: string): string {
+  const m = /\*\*Version:\*\*\s*([0-9][0-9.]*)/.exec(markdown);
+  if (!m) throw new Error("the file states no version in its header");
+  return m[1]!;
+}
 
 /** Rule IDs in the Rubric mapped to whether a failure of that rule blocks. */
 export function parseRubric(markdown: string): Map<string, boolean> {
@@ -31,6 +36,34 @@ export function parseRubric(markdown: string): Map<string, boolean> {
   return blocks;
 }
 
+/** The text of each input the Gate was given, for checking that its quotations are exact. */
+export type EvidenceTexts = {
+  package: string;
+  collinsResponses: string;
+  lastFlownPackage?: string;
+  bundle: string;
+  brief: string;
+};
+
+/** The strings in a value, in order, one to a line: what a reader of the record would call its words. */
+export function wordsOf(value: unknown): string {
+  const out: string[] = [];
+  const walk = (v: unknown) => {
+    if (typeof v === "string") out.push(v);
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") Object.values(v).forEach(walk);
+  };
+  walk(value);
+  return out.join("\n");
+}
+
+const normalize = (t: string) =>
+  t
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+
 export type ReportInput = {
   id: string;
   flightPackageId: string;
@@ -39,6 +72,8 @@ export type ReportInput = {
   codeChecks: CodeCheck[];
   findings: GateFindings;
   rubricMarkdown: string;
+  gateRoleContractMarkdown: string;
+  evidenceTexts: EvidenceTexts;
 };
 
 export function assembleReport(input: ReportInput): QualityGateReport {
@@ -56,6 +91,23 @@ export function assembleReport(input: ReportInput): QualityGateReport {
       throw new Error(`${f.ruleId} names ${f.sameFlawAs} as the same flaw, which has no finding`);
     }
   }
+  for (const name of CODE_CHECKS) {
+    if (input.codeChecks.filter((c) => c.check === name).length !== 1) throw new Error(`the code check "${name}" is not recorded exactly once`);
+  }
+  const texts: Record<string, string | undefined> = {
+    package: input.evidenceTexts.package,
+    "collins-responses": input.evidenceTexts.collinsResponses,
+    "last-flown-package": input.evidenceTexts.lastFlownPackage,
+    bundle: input.evidenceTexts.bundle,
+    brief: input.evidenceTexts.brief,
+  };
+  for (const f of findings) {
+    for (const e of f.evidence) {
+      const source = texts[e.from];
+      if (source === undefined) throw new Error(`${f.ruleId} quotes the ${e.from}, which the Gate was not given`);
+      if (!normalize(source).includes(normalize(e.quote))) throw new Error(`${f.ruleId} quotes words that are not in the ${e.from}: "${e.quote.slice(0, 60)}"`);
+    }
+  }
   const unjudged = [...rubric.keys()].filter((id) => !seen.has(id));
   if (unjudged.length > 0) throw new Error(`the findings leave ${unjudged.join(", ")} unjudged`);
 
@@ -64,14 +116,14 @@ export function assembleReport(input: ReportInput): QualityGateReport {
   const failedCode = input.codeChecks.filter((c) => !c.passed);
   const blockingReasons = [
     ...failedCode.map((c) => ({ ruleId: c.check, reason: c.detail ?? `${c.check} failed` })),
-    ...blockingFindings.map((f) => ({ ruleId: f.ruleId, reason: f.evidence[0]! })),
+    ...blockingFindings.map((f) => ({ ruleId: f.ruleId, reason: f.evidence[0]!.quote })),
   ];
   return QualityGateReport.parse({
     id: input.id,
     producedWith: {
       qualityGateReportSchema: QUALITY_GATE_REPORT_SCHEMA_VERSION,
-      packageQualityRubric: PACKAGE_QUALITY_RUBRIC_VERSION,
-      packageQualityGateRoleContract: PACKAGE_QUALITY_GATE_ROLE_CONTRACT_VERSION,
+      packageQualityRubric: versionOf(input.rubricMarkdown),
+      packageQualityGateRoleContract: versionOf(input.gateRoleContractMarkdown),
     },
     flightPackageId: input.flightPackageId,
     codeChecks: input.codeChecks,

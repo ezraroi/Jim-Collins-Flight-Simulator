@@ -22,7 +22,7 @@
 
 **Purpose.** Create one coherent Flight Package for one flight, aimed at the capability the Practice Brief names, inside the scenario grammar and the Variation Policy, and grounded in the Collins Evidence Bundle the flight was given (SC §12.1).
 
-**Inputs.** Exactly the ones the Role Input Contract lists. For a first attempt: the rules (the scenario grammar, the Variation Policy, Parts 1, 3 and 4 of the Collins grounding policy), the Flight Package schema, the text of PC §9 for the aimed capability, the text of PC §11.2, the Practice Brief without its selection rationale, the flight's bundle, and the pilot's last flown package on the same aim where the Brief's minimum structural differences is above 0. For a retry: also the rejected package and the Package Quality Gate's report on it.
+**Inputs.** Exactly the ones the Role Input Contract lists. For a first attempt: the rules (the scenario grammar, the Variation Policy, Parts 1, 3 and 4 of the Collins grounding policy), the Flight Package schema, the evidence PC §9 states for the aimed capability, the text of PC §11.2, the Practice Brief without its selection rationale and its version stamps, the shape of the Designer Output, the flight's bundle, and the pilot's last flown package on the same aim where the Brief's minimum structural differences is above 0. For a retry: also the rejected package and the blocking reasons and recommended changes from the Package Quality Gate's report on it.
 
 **Outputs.** One Designer Output: a Flight Package, and a record of each Collins claim it withheld or qualified for lack of evidence (`collinsResponses`).
 
@@ -46,9 +46,10 @@
 | DC-04 | Ground every substantive Collins claim in the flight's bundle, by the Collins grounding policy: CG-12 to CG-18 and CG-20. Where the bundle is silent, withhold or qualify (CG-21, CG-23). The Package Designer never defers: it addresses no pilot (CG-22). Record each response in `collinsResponses` (CG-24). | MUST (SC §12.1, §6.8) | the package and `collinsResponses`, against the bundle |
 | DC-05 | Distinguish graph-grounded material from generated simulation. Every Scenario World fact states its source status, and the scene states whether it is simulated or sourced. | MUST (SC §12.1; SG-07, SG-19) | `scenarioWorld.facts[].source`; `sceneSource` |
 | DC-06 | Build a coherent Scenario World, and preserve legitimate interpretation: state the intended strategic structure, at least one rival reading the visible facts support, and the facts that separate them. | MUST (SC §12.1; SG-03, SG-17, SG-20) | `scenarioWorld`; `strategicStructure` |
-| DC-07 | Exercise the aimed capability, and instantiate its evidence standards from the text of PC §9 for that capability: what the Evaluation Contract counts as arrival is a performance of it. | MUST (SC §12.1, §7.1; SG-22) | `evaluationContract`; the text of PC §9 |
-| DC-08 | Represent attractive failures: state, in scene-specific terms, how the weak evidence PC §9 names for the aimed capability would look in this scene. | MUST (SC §12.1, §7.2) | `evaluationContract.attractiveFailures` |
-| DC-09 | Satisfy the Interaction Requirements, and state them in the package. | MUST (SC §12.1, §8.5) | `interactionRequirements` |
+| DC-07 | Exercise the aimed capability, and instantiate its evidence standards from the evidence PC §9 states for that capability: what the Evaluation Contract counts as arrival is a performance of it. | MUST (SC §12.1, §7.1; SG-22) | `evaluationContract`; the text of PC §9 |
+| DC-08 | Represent attractive failures: state, in scene-specific terms, how the weak evidence PC §9 states for the aimed capability would look in this scene. | MUST (SC §12.1, §7.2) | `evaluationContract.attractiveFailures` |
+| DC-09 | State the Interaction Requirements the flight needs and design the scene so they can be met. SC §8.5 takes them from the capability or the Practice Family; the MVP has neither, so the Package Designer states them and RB-01 judges whether they fit. | MUST (SC §12.1, §8.5) | `interactionRequirements` |
+| DC-20 | Treat the drawn Collins concept as this flight's Collins lens: the scene's strategic structure is one the concept can speak to, either as the best-supported lens or as one the scene's facts show to be secondary or insufficient (PC P14). The package's `strategicStructure` makes clear which. | own, SHOULD (PC P14; MVP §6, §9) | `strategicStructure`, against the drawn concept's entry in the bundle; the Quality Gate Report, RB-06 |
 | DC-18 | Fix the Scenario World completely before the flight: every fact the Runtime may use is in it, allowable derived consequences add no material fact, and the package states its runtime boundaries. The Runtime improvises language and never material reality. | MUST (SC §4.5, §8.2; SG-24) | `scenarioWorld`; `runtimeBoundaries` |
 
 ### What the Package Designer must not do
@@ -61,7 +62,7 @@
 | DC-13 | Infer pilot psychology. The Package Designer builds no scene from a guess about the pilot. | MUST NOT (SC §12.1; PC P23) | the package |
 | DC-14 | Optimize for a predicted pilot failure. The Package Designer receives none: the Role Input Contract keeps it out, so this is not a promise the Package Designer makes (SC §6.9). | MUST NOT (SC §12.1) | the assembled context |
 | DC-15 | Overfit to recent familiar scenarios. VP-02 and VP-03 are how this is read. | MUST NOT (SC §12.1) | the Quality Gate Report |
-| DC-16 | Silently weaken the evidence standards of PC §9 for the aimed capability. A scene-specific standard that is narrower says so in the Evaluation Contract. | MUST NOT (SC §12.1, §7.1) | `evaluationContract` against the text of PC §9 |
+| DC-16 | Silently weaken the evidence standards PC §9 states for the aimed capability. A scene-specific standard that is narrower says so in the Evaluation Contract. | MUST NOT (SC §12.1, §7.1) | `evaluationContract` against the text of PC §9 |
 
 ### When the Package Quality Gate sends a package back
 
@@ -85,6 +86,8 @@
 - **The Gate sends back more than half of first attempts for a rule the Package Designer was given**, over the first 5 flights: revise this contract and the rules it points to before the model.
 - **A package that depicts a real organization (SG-25) or makes naming a concept its arrival (VP-05) passes the Gate**: a rule in this contract or in the Rubric is badly written, or the Gate missed it. The design-team read decides which (MVP §1).
 - **Generation and Gate review together take longer than 5 minutes** for a pilot who is waiting: record it; if waiting hurts begin-ability (PC P7), that is the evidence for generating ahead (MVP §8).
+
+**How compliance can be known** (SC §4.7). Some duties are enforced by structure: DC-01 by the schema, DC-03's VP-01 by the closed lists and VP-02 by code, DC-14 by what the Role Input Contract leaves out, and DC-19 by an output with no field for any of what it bars. Some are judged by the Package Quality Gate against the Rubric, by rule ID: DC-02, DC-03's VP-03 to VP-05, DC-04 to DC-12, DC-15 and DC-17 to DC-20. DC-13 and DC-16 are read only by the design-team read of a flight that went wrong (MVP §1); nothing checks them beforehand.
 
 **What this version does not hold.**
 

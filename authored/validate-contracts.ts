@@ -23,7 +23,7 @@
  *      Contract defines is defined once.
  *  K8  The Rubric holds a how-to-judge row for every rule the Gate's LLM judges:
  *      SG-01 to SG-25, VP-03 to VP-05, CG-12, CG-13, CG-15 to CG-18, CG-21 and
- *      CG-23, and its own RB-01 to RB-05.
+ *      CG-23, and its own RB-01 to RB-06.
  *  K9  The Rubric's coverage table names each of SC §15.4's sixteen review items.
  *  K11 The verdict is derived by code. From the Rubric alone, the parser finds
  *      every rule the Gate judges with its Blocks value (`CG-21, CG-23` as two).
@@ -35,6 +35,15 @@
  *      VP-03 is judged where the Brief's minimum is 0, or *not applicable* is
  *      given where the minimum is above 0. A fail with no change, and a finding
  *      with no evidence, do not parse.
+ *  K12 Every artifact name a contract can use says what it loads.
+ *  K13 Quotations are checked: words copied exactly from the package pass, also
+ *      with other spacing; words the package never contains fail; a quotation
+ *      from an input the Gate was not given fails; a report with no code checks
+ *      is refused; the report's version stamps are read from the Rubric and the
+ *      Gate Role Contract.
+ *  K14 The four code checks run and are named in order; a package whose
+ *      industry is on the avoid list fails VP-02 alone; an output that does not
+ *      conform to the schema fails all four.
  *  K10 Package against bundle (CG-20). A fixture package passes against a bundle
  *      it names; a graph-grounded fact whose source names no node of the bundle
  *      fails; a scene modelled on a node that is not a case of the bundle fails;
@@ -45,9 +54,12 @@ import { DesignerOutput } from "./designer-output.schema";
 import { FlightPackage } from "./flight-package.schema";
 import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "./package-designer-input-contract";
 import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "./package-quality-gate-input-contract";
-import { assembleReport, parseRubric } from "./gate-verdict";
+import { assembleReport, parseRubric, versionOf, wordsOf } from "./gate-verdict";
+import { CODE_CHECKS, runCodeChecks } from "./gate-code-checks";
+import { INPUT_ARTIFACT_SOURCES, InputArtifact } from "./role-input-contract.schema";
 import { GateFindings, QualityGateReport } from "./quality-gate-report.schema";
 import { PracticeBrief } from "./practice-brief.schema";
+import { selectPractice } from "./select-practice";
 import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import { composeBundle } from "./compose-bundle";
 import { loadCollins } from "./collins";
@@ -167,7 +179,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
   const missing = [...cited].filter((id) => !definedIds[id.slice(0, 2)]!.includes(id));
   const dc = definedIds["DC"]!;
   const gc = definedIds["GC"]!;
-  const unique = new Set(dc).size === dc.length && dc.length === 19 && new Set(gc).size === gc.length && gc.length === 10;
+  const unique = new Set(dc).size === dc.length && dc.length === 20 && new Set(gc).size === gc.length && gc.length === 10;
   check("K7 cited rule IDs", missing.length === 0 && unique, `${cited.size} cited, ${missing.length} missing${missing.length ? ": " + missing.join(", ") : ""}; ${dc.length} DC rules, ${gc.length} GC rules`);
 }
 
@@ -177,7 +189,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
   const need = [
     ...Array.from({ length: 25 }, (_, i) => `SG-${String(i + 1).padStart(2, "0")}`),
     "VP-03", "VP-04", "VP-05", "CG-12", "CG-13", "CG-15", "CG-16", "CG-17", "CG-18",
-    "RB-01", "RB-02", "RB-03", "RB-04", "RB-05",
+    "RB-01", "RB-02", "RB-03", "RB-04", "RB-05", "RB-06",
   ];
   const missing = need.filter((id) => !new RegExp(`^\\| ${id} \\|`, "m").test(rubric));
   if (!/^\| CG-21, CG-23 \|/m.test(rubric)) missing.push("CG-21, CG-23");
@@ -226,18 +238,22 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
   const rubric = read("package-quality-rubric.md");
   const blocks = parseRubric(rubric);
   const ids = [...blocks.keys()];
+  const pkgForQuotes = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json")));
+  const quote = pkgForQuotes.initialScene.slice(0, 40);
   const find = (ruleId: string, result: "pass" | "fail" | "not applicable", change?: string) => ({
     ruleId,
     result,
-    evidence: [`quoted words for ${ruleId}`],
+    evidence: result === "not applicable" ? [] : [{ from: "package" as const, quote }],
     ...(change ? { change } : {}),
   });
   const base = (min: number, over: Record<string, "fail" | "not applicable"> = {}) => ({
     id: "report-1",
     flightPackageId: "package-1",
     minimumStructuralDifferences: min,
-    codeChecks: [{ check: "schema", passed: true }],
+    codeChecks: CODE_CHECKS.map((check) => ({ check, passed: true })),
     rubricMarkdown: rubric,
+    gateRoleContractMarkdown: read("package-quality-gate-role-contract.md"),
+    evidenceTexts: { package: wordsOf(pkgForQuotes), collinsResponses: "", bundle: "", brief: "" },
     findings: {
       findings: ids.map((id) => {
         const r = over[id] ?? (min === 0 && (id === "VP-03" || id === "VP-04") ? "not applicable" : "pass");
@@ -253,11 +269,14 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
       return true;
     }
   };
-  const parsedAll = ids.length === 41 && blocks.get("CG-21") === true && blocks.get("CG-23") === true && blocks.get("SG-11") === false && blocks.get("SG-01") === true;
+  const parsedAll = ids.length === 42 && blocks.get("CG-21") === true && blocks.get("CG-23") === true && blocks.get("SG-11") === false && blocks.get("SG-01") === true;
   const allPass = assembleReport(base(2));
   const blockingFail = assembleReport(base(2, { "SG-01": "fail" }));
   const softFail = assembleReport(base(2, { "SG-11": "fail" }));
-  const codeFail = assembleReport({ ...base(2), codeChecks: [{ check: "VP-02", passed: false, detail: "industry on the avoid list" }] });
+  const codeFail = assembleReport({
+    ...base(2),
+    codeChecks: CODE_CHECKS.map((check) => (check === "VP-02" ? { check, passed: false, detail: "industry on the avoid list" } : { check, passed: true })),
+  });
   const dropped = base(2);
   dropped.findings.findings = dropped.findings.findings.slice(1);
   const unknown = base(2);
@@ -286,6 +305,81 @@ function Finding_failsWithoutChange(): boolean {
   const bare = { findings: [{ ruleId: "SG-01", result: "fail", evidence: ["x"] }] };
   const noEvidence = { findings: [{ ruleId: "SG-01", result: "pass", evidence: [] }] };
   return !GateFindings.safeParse(bare).success && !GateFindings.safeParse(noEvidence).success;
+}
+
+// K12
+{
+  const complete = InputArtifact.options.every((a) => (INPUT_ARTIFACT_SOURCES[a] ?? "").length > 0);
+  const named = contracts.flatMap(([, c]) => [...c.required, ...c.forbidden].map((i) => i.artifact));
+  check("K12 every artifact name loads something", complete && named.every((a) => a in INPUT_ARTIFACT_SOURCES), `${InputArtifact.options.length} artifact names`);
+}
+
+// K13
+{
+  const rubric = read("package-quality-rubric.md");
+  const gate = read("package-quality-gate-role-contract.md");
+  const pkg = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json")));
+  const ids = [...parseRubric(rubric).keys()];
+  const mk = (quoteText: string, from: "package" | "bundle" = "package") => ({
+    id: "r",
+    flightPackageId: "p",
+    minimumStructuralDifferences: 2,
+    codeChecks: CODE_CHECKS.map((check) => ({ check, passed: true })),
+    rubricMarkdown: rubric,
+    gateRoleContractMarkdown: gate,
+    evidenceTexts: { package: wordsOf(pkg), collinsResponses: "", bundle: "", brief: "" },
+    findings: { findings: ids.map((id) => ({ ruleId: id, result: "pass" as const, evidence: [{ from, quote: quoteText }] })) },
+  });
+  const throwsOn = (f: () => unknown) => {
+    try {
+      f();
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  const exact = pkg.initialScene.slice(10, 60);
+  const okExact = !throwsOn(() => assembleReport(mk(exact)));
+  const okSpacing = !throwsOn(() => assembleReport(mk(exact.replace(/ /g, "  "))));
+  const badInvented = throwsOn(() => assembleReport(mk("a sentence the package never contains")));
+  const badSource = throwsOn(() => assembleReport(mk(exact, "bundle")));
+  const report = assembleReport(mk(exact));
+  const noCodeChecks = throwsOn(() => assembleReport({ ...mk(exact), codeChecks: [] }));
+  const stamps = report.producedWith.packageQualityRubric === versionOf(rubric) && report.producedWith.packageQualityGateRoleContract === versionOf(gate);
+  check("K13 quotations and stamps", okExact && okSpacing && badInvented && badSource && noCodeChecks && stamps);
+}
+
+// K14
+{
+  const collins = loadCollins();
+  const concept = collins.list({ type: "Concept" }).find((c) => c.direction !== "Output")!;
+  const bundle = composeBundle(collins, concept.id, "k14");
+  const pkg = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json")));
+  const own = { ...pkg, references: { ...pkg.references, collinsEvidenceBundleId: bundle.id } };
+  const brief = PracticeBrief.parse({
+    ...selectForCheck(collins),
+    id: pkg.references.practiceBriefId,
+    aim: pkg.references.capability,
+    patternsToAvoid: { industries: [], organizationalForms: [] },
+  });
+  const names = (checks: ReturnType<typeof runCodeChecks>) => checks.map((c) => c.check).join(",");
+  const clean = runCodeChecks({ package: own, collinsResponses: [] }, brief, bundle);
+  const avoided = runCodeChecks(
+    { package: own, collinsResponses: [] },
+    { ...brief, patternsToAvoid: { industries: [pkg.organization.industry], organizationalForms: [] } },
+    bundle,
+  );
+  const broken = runCodeChecks({ package: { not: "a package" }, collinsResponses: [] }, brief, bundle);
+  check(
+    "K14 code checks",
+    names(clean) === CODE_CHECKS.join(",") && clean.every((c) => c.passed) &&
+      avoided.find((c) => c.check === "VP-02")?.passed === false && avoided.filter((c) => !c.passed).length === 1 &&
+      broken.length === 4 && broken.every((c) => !c.passed),
+  );
+}
+
+function selectForCheck(collins: ReturnType<typeof loadCollins>) {
+  return selectPractice(collins, [], "k14");
 }
 
 process.exit(results.every(Boolean) ? 0 : 1);

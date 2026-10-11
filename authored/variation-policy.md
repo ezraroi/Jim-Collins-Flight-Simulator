@@ -8,7 +8,7 @@
 
 **Part of this policy:** [`variation-policy.ts`](variation-policy.ts), which holds the policy's version, the two closed lists, and the number VP-03 uses. The lists are not repeated here, so they have one source. A change to either list is a new version of this policy.
 
-**Who receives it.** The Package Designer generates within it and does not set its own bounds (SC §10.5). The Package Quality Gate checks each generated Flight Package against it and reports a failure by rule ID. Code checks VP-01 and VP-02 (`check-package-against-brief.ts`); the Gate's LLM judges VP-03 to VP-05.
+**Who receives it.** The Package Designer generates within it and does not set its own bounds (SC §10.5). The Package Quality Gate checks each generated Flight Package against it and reports a failure by rule ID. The Flight Package schema checks VP-01 (its closed lists), and code checks VP-02 (`check-package-against-brief.ts`); the Gate's LLM judges VP-03 to VP-05.
 
 **What it leaves to other artifacts.**
 
@@ -56,7 +56,7 @@ SC §10.2 lists what structural variation may alter. This policy takes those eig
 | ID | Rule | Force | Judged by | Read from |
 |---|---|---|---|---|
 | VP-01 | A Flight Package declares one industry and one organizational form, each from the lists in `variation-policy.ts`. | own, MUST (PC §19.3: scenarios vary in industry and organizational form) | code | `organization` |
-| VP-02 | A Flight Package's industry is not among the industries in its Practice Brief's patterns to avoid, and its organizational form is not among the forms. | MUST NOT (PC §19.3: the same organizational pattern is not reused repeatedly; this policy reads *pattern* as each of the two) | code | `organization`; the Brief's `patternsToAvoid` |
+| VP-02 | A Flight Package's industry is not among the industries in its Practice Brief's patterns to avoid, and its organizational form is not among the forms. | own, MUST NOT (PC §19.3: the same organizational pattern is not reused *repeatedly*; this policy reads *pattern* as each of the two, and *repeatedly* as any reuse within the pilot's last 5 flights, which is stricter than the clause) | code | `organization`; the Brief's `patternsToAvoid` |
 
 PC §19.3 requires scenarios to vary in industry **and** in organizational form. A rule on the pair alone would let one stay fixed while the other changed, so VP-02 applies to each. A package that passes VP-02 also differs from each of the pilot's last 5 flights in the pair.
 

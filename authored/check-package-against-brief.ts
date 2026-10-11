@@ -1,8 +1,9 @@
 /**
  * The code half of the Package Quality Gate's check of a Flight Package against
  * the Practice Brief it was generated from (SC §15.3: references resolve, output
- * conforms). It reads the Variation Policy's rules VP-01 and VP-02, which code
- * can decide from declared values, and the Brief's own fields.
+ * conforms). It reads the Variation Policy's rule VP-02, which code can decide
+ * from declared values, and the Brief's own fields. VP-01, the closed lists, is
+ * the Flight Package schema's.
  *
  * The package's own shape is the schema's (flight-package.schema.ts). This
  * check needs the Brief as well, which the schema does not hold.
