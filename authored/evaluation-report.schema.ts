@@ -8,8 +8,8 @@
  *
  * The report holds more than the pilot sees. What the pilot sees is derived by
  * code (`pilotView` in evaluation-report-checks.ts): the debrief, the
- * classification in plain words, the criteria the debrief states, and each
- * judgment with the transcript quotes it rests on. Quotes from the Flight
+ * classification as a route in plain words, the criteria the debrief states,
+ * and each judgment with the transcript quotes it rests on. Quotes from the Flight
  * Package or the bundle, the undeclared help found, and the package problems
  * stay internal (MVP §8).
  *
@@ -25,8 +25,11 @@ export const EVALUATION_REPORT_SCHEMA_VERSION = "0.1";
 const id = z.string().min(1);
 const text = z.string().min(1);
 
-/** Where a quotation comes from: one of the things the Evaluator was given. */
-export const EvidenceSource = z.enum(["transcript", "flight-package", "bundle"]);
+/**
+ * Where a quotation comes from: one of the things the Evaluator was given. The
+ * transcript is two sources: the pilot's own words, and the Runtime's.
+ */
+export const EvidenceSource = z.enum(["pilot", "runtime", "flight-package", "bundle"]);
 
 /** The words of one input, copied exactly. Code checks that they occur there (evaluation-report-checks.ts). PC §18.2. */
 export const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
@@ -42,10 +45,16 @@ export const Judgment = z
     kind: z.enum(["direct", "contestable"]).describe("PC P10; PC §15.2, §15.3; SC §12.3."),
     claim: text.describe("What the Evaluator judged, in the words the pilot reads. EV-08."),
     rationale: text.optional().describe("Why. Required for a contestable judgment, which MUST be inspectable and contestable. PC §15.3; SC §12.3."),
-    evidence: z.array(Evidence).min(1).describe("The exact session evidence the judgment rests on. PC §18.2; SC §12.3."),
+    evidence: z
+      .array(Evidence)
+      .min(1)
+      .describe("The exact session evidence the judgment rests on, at least one quote of the pilot's own words among it. PC P10, §18.2; SC §12.3; EV-03."),
   })
   .strict()
   .superRefine((j, ctx) => {
+    if (!j.evidence.some((e) => e.from === "pilot")) {
+      ctx.addIssue({ code: "custom", path: ["evidence"], message: `judgment ${j.id} must quote the pilot's own words (PC P10)` });
+    }
     if (j.kind === "contestable" && !j.rationale) {
       ctx.addIssue({ code: "custom", path: ["rationale"], message: `contestable judgment ${j.id} must state its rationale (PC §15.3)` });
     }
@@ -63,7 +72,7 @@ export const OutcomeLabel = z.enum([
 export const Classification = z
   .object({
     label: OutcomeLabel.describe("SC §14.1; PC §13.3."),
-    route: text.describe("The route in plain words, with its reason: a description, never a badge, colour or score (EV-07; PC §13.3, §10.6)."),
+    route: text.describe("The route in plain words, with its reason, naming the label in its sentence: a description, never a badge, colour or score. The pilot sees this and not the bare label (EV-07; PC §13.3, §10.6)."),
     judgmentIds: z.array(id).min(1).describe("The judgments the classification rests on."),
   })
   .strict();
@@ -82,7 +91,7 @@ export const CriteriaStated = z
           .object({
             failureId: id.describe("An attractive failure of the package's Evaluation Contract. SC §8.6."),
             statement: text.describe("How the debrief names it to the pilot."),
-            quote: text.describe("The pilot's words that show it, copied exactly from the transcript."),
+            quote: text.describe("The pilot's own words that show it, copied exactly."),
           })
           .strict(),
       )
@@ -94,7 +103,7 @@ export const CriteriaStated = z
 export const UndeclaredHelp = z
   .object({
     turnIndex: z.number().int().min(1).describe("The Runtime turn that gave it."),
-    quote: text.describe("The words that gave it, copied exactly from the transcript."),
+    quote: text.describe("The Runtime's words that gave it, copied exactly."),
     what: text.describe("What it supplied, and which pilot reply followed it."),
   })
   .strict();
@@ -140,7 +149,7 @@ export const EvaluationReport = z
     packageProblems: z.array(PackageProblem),
     collinsResponses: z
       .array(CollinsResponse)
-      .describe("Each Collins concept the bundle is silent on that this report did not judge. CG-22, CG-24; EV-14."),
+      .describe("Each Collins concept the bundle is silent on that this report withheld, deferred or qualified. CG-21 to CG-24; EV-14."),
   })
   .strict();
 

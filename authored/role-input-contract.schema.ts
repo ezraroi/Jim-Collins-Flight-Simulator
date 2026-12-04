@@ -60,6 +60,7 @@ export const InputArtifact = z.enum([
   "feedback-record-schema",
   "dispute-conversation",
   "collins-entry-for-dispute",
+  "evaluation-authority-text",
 ]);
 
 /**
@@ -102,6 +103,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "feedback-record-schema": "feedback-record.schema.ts",
   "dispute-conversation": "one dispute's entries in the Feedback Record so far: its opening, its turns and any type reading",
   "collins-entry-for-dispute": "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
+  "evaluation-authority-text": "PC §12.8, §13 and §15, in product-constitution.md",
 };
 
 export const RequiredInput = z

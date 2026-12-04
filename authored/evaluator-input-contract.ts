@@ -27,7 +27,13 @@ const FLIGHT_AND_STANDARDS: RequiredInput[] = [
       "EV-05, EV-06, EV-09, EV-10, EV-12: the Evaluation Contract it applies (SC §7.1, §7.3, §12.3), and the Scenario World and runtime boundaries the transcript is read against for undeclared help",
   },
   { artifact: "capability-text", version: "current", when: "always: the section of PC §9 for the package's aim", neededFor: "EV-06: the capability the Evaluation Contract instantiates (SC §7.3, §12.3; no Capability Definition exists)" },
-  { artifact: "scaffold-ladder-text", version: "current", when: "always", neededFor: "EV-05: what counts as a scaffold, declared or not (PC §14.2, §14.3; RC-10's ladder test)" },
+  { artifact: "scaffold-ladder-text", version: "current", when: "always", neededFor: "EV-05: what counts as a scaffold, declared or not (PC §14.2, §14.3)" },
+  {
+    artifact: "evaluation-authority-text",
+    version: "current",
+    when: "always",
+    neededFor: "EV-04, EV-06, EV-07, EV-08, EV-10: what may be judged firmly and what is contestable, what arrival is and is not, and what a debrief holds (PC §12.8, §13, §15)",
+  },
   { artifact: "collins-evidence-bundle", version: "as recorded", when: "always: this flight's bundle, unchanged", neededFor: "EV-13, EV-14, EV-18: the whole of the Collins world for this flight (CG-09; SC §12.3)" },
   { artifact: "flight-transcript", version: "as recorded", when: "always: this flight's whole transcript and event log, and no other flight's", neededFor: "EV-02, EV-03, EV-05, EV-07: the completed Flight Run (SC §12.3, §16.5)" },
   {

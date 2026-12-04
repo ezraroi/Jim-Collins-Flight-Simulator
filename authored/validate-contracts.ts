@@ -71,9 +71,11 @@
  * Added on 4 December 2026 with the Evaluator's contracts, written before their
  * first run:
  *  K18 Each of the Evaluator's three assemblies forbids the Runtime's context,
- *      the Brief, the Designer Output, the Gate Report, the Rubric, the code
- *      checks and the Session Evidence Package, and receives the Moves only as
- *      the Moves view. Only the two dispute assemblies receive an Evaluation
+ *      the Brief, the Designer Output and the Designer's reasoning, the Gate
+ *      Report, the Rubric, the code checks, rejected packages, the last flown
+ *      package, the Session Evidence Package and any pilot-model hypothesis,
+ *      receives PC §12.8, §13 and §15, and receives the Moves only as the Moves
+ *      view. Only the two dispute assemblies receive an Evaluation
  *      Report, and they mark it a prior role output. The Moves view of flight 01
  *      carries no scaffold reason and no end ground. K1, K3, K4 and K7 cover the
  *      three contracts.
@@ -95,6 +97,16 @@
  *      feedback with a turn; an entry after a decision; an option mapped to the
  *      wrong type; a dispute about a judgment the report lacks; a Collins
  *      dispute not upheld without a citation.
+ *
+ * Amended on 4 December 2026 after the cold read of the Evaluator's artifacts:
+ *  K21 also fails a judgment that quotes no words of the pilot (PC P10), an
+ *      attractive failure quoting the Runtime's words, and a route that does not
+ *      name its label (EV-07); and the pilot view carries the route, not the
+ *      bare label.
+ *  K22 also fails a contested judgment with no retest, an Evaluator turn or a
+ *      decision with no version stamp, a corrected report that does not exist
+ *      or does not name its dispute, a picked Collins entry the bundle already
+ *      holds, and *not judged* where an entry was picked.
  */
 import { readFileSync } from "node:fs";
 import { DesignerOutput } from "./designer-output.schema";
@@ -514,13 +526,17 @@ const flight01 = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json"))
 const flight01Turns = JSON.parse(read("fixtures/flight-01-turns.json")) as { pilotReplies: number; pilotMessages: string[]; turns: unknown[] };
 const flight01Moves = flight01Turns.turns.map((t) => RuntimeTurn.parse(t).move);
 {
-  const never = ["runtime-context", "practice-brief", "designer-output", "quality-gate-report", "package-quality-rubric", "code-check-results", "session-evidence-package"];
+  const never = [
+    "runtime-context", "practice-brief", "designer-output", "designer-reasoning", "quality-gate-report", "package-quality-rubric",
+    "code-check-results", "rejected-package", "last-flown-package-on-aim", "session-evidence-package", "pilot-model-hypothesis",
+  ];
   const problems: string[] = [];
   for (const c of EVALUATOR_INPUT_CONTRACTS) {
     const forbidsWhole = (a: string) => c.forbidden.some((f) => f.artifact === a && !f.fields);
     const req = (a: string) => c.required.find((r) => r.artifact === a);
     never.filter((a) => !forbidsWhole(a)).forEach((a) => problems.push(`${c.assembly} does not forbid ${a}`));
     if (!req("runtime-moves-view") || req("runtime-move-schema")) problems.push(`${c.assembly} does not receive the Moves as the Moves view`);
+    if (!req("evaluation-authority-text")) problems.push(`${c.assembly} does not receive PC §12.8, §13 and §15`);
     const report = req("evaluation-report");
     if (c.assembly === "debrief" ? report || !forbidsWhole("evaluation-report") : !report?.priorRoleOutput) problems.push(`${c.assembly}: wrong access to an Evaluation Report`);
   }
@@ -540,20 +556,32 @@ const flight01Moves = flight01Turns.turns.map((t) => RuntimeTurn.parse(t).move);
 const flight02 = FlightPackage.parse(JSON.parse(read("fixtures/flight-02.json")));
 const reportBundle = (() => {
   const collins = loadCollins();
-  const concept = collins.list({ type: "Concept" }).find((c) => c.direction !== "Output")!;
-  return composeBundle(collins, concept.id, "k20");
+  // A bundle that does not hold Fire Bullets, Then Cannonballs, the entry the fixture's Collins dispute picks (CG-27).
+  const picked = "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa";
+  return collins
+    .list({ type: "Concept" })
+    .filter((c) => c.direction !== "Output")
+    .map((c) => composeBundle(collins, c.id, "k20"))
+    .find((b) => !b.entries.some((e) => e.nodeId === picked))!;
 })();
 const sourcesFor = (pkg: FlightPackage, file: string): ReportSources => {
   const f = JSON.parse(read(file)) as { pilotReplies: number; pilotMessages: string[]; turns: unknown[] };
   const moves = f.turns.map((t) => RuntimeTurn.parse(t).move);
-  const transcript = [...f.turns.map((t) => (t as { message: string }).message), ...f.pilotMessages].join("\n\n");
-  return { pkg, transcript, bundle: reportBundle, route: declaredRoute(moves, f.pilotReplies, pkg) };
+  const runtimeText = f.turns.map((t) => (t as { message: string }).message).join("\n\n");
+  return { pkg, pilotText: f.pilotMessages.join("\n\n"), runtimeText, bundle: reportBundle, route: declaredRoute(moves, f.pilotReplies, pkg) };
 };
 const src01 = sourcesFor(flight01, "fixtures/flight-01-turns.json");
 const src02 = sourcesFor(flight02, "fixtures/flight-02-turns.json");
 const report01 = JSON.parse(read("fixtures/flight-01-evaluation.json"));
 const report02 = JSON.parse(read("fixtures/flight-02-evaluation.json"));
-const judgmentIds = new Map([["r-flight-01", new Set((report01.judgments as { id: string }[]).map((j) => j.id))]]);
+const correctedReport = { ...structuredClone(report01), id: "r-flight-01-c1", corrects: { evaluationReportId: "r-flight-01", feedbackId: "fb2" } };
+const fbSources = {
+  reports: new Map<string, { judgmentIds: Set<string>; correctsFeedbackId?: string }>([
+    ["r-flight-01", { judgmentIds: new Set((report01.judgments as { id: string }[]).map((j) => j.id)) }],
+    ["r-flight-01-c1", { judgmentIds: new Set((report01.judgments as { id: string }[]).map((j) => j.id)), correctsFeedbackId: "fb2" }],
+  ]),
+  bundleNodeIds: new Set(reportBundle.entries.map((e) => e.nodeId)),
+};
 const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Record<string, unknown>[];
 {
   const problems: string[] = [];
@@ -567,9 +595,10 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
   problems.push(...checkEvaluationReport(report01, src01).map((x) => `report 01: ${x}`));
   problems.push(...checkEvaluationReport(report02, src02).map((x) => `report 02: ${x}`));
   const pv = JSON.stringify(pilotView(EvaluationReport.parse(report01))) + JSON.stringify(pilotView(EvaluationReport.parse(report02)));
-  if (pv.includes("could disconfirm Daniel's own framing\"") || /undeclaredHelp|packageProblems|"from"/.test(pv)) problems.push("the pilot view carries internal material");
+  if (pv.includes("could disconfirm Daniel's own framing\"") || /undeclaredHelp|packageProblems|"from"|"label"/.test(pv)) problems.push("the pilot view carries internal material");
+  problems.push(...checkEvaluationReport(correctedReport, src01).map((x) => `corrected report: ${x}`));
   if (pv.includes("asks a question that could disconfirm Daniel's own framing\"]")) problems.push("package quote leaked");
-  problems.push(...checkFeedbackRecord(feedback01, judgmentIds).map((x) => `feedback: ${x}`));
+  problems.push(...checkFeedbackRecord(feedback01, fbSources).map((x) => `feedback: ${x}`));
   check("K20 reports and feedback pass", problems.length === 0, problems.join(" | ") || "2 reports, 5 disputes");
 }
 
@@ -583,12 +612,15 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
   const fails = (v: string[], rule: string) => v.length > 0 && v.every((x) => x.startsWith(rule));
   const cases: [string, boolean][] = [
     ["invented quote", fails(bad((r) => (r.judgments[0].evidence[0].quote = "I asked about the gate first")), "EV-03")],
-    ["independent arrival over a declared scaffold", fails(bad((r) => (r.classification.label = "independent arrival")), "EV-05")],
-    ["independent arrival over undeclared help", fails(bad((r) => (r.classification.label = "independent arrival"), src02, report02), "EV-05")],
+    ["independent arrival over a declared scaffold", fails(bad((r) => Object.assign(r.classification, { label: "independent arrival", route: "This counts as an independent arrival." })), "EV-05")],
+    ["independent arrival over undeclared help", fails(bad((r) => Object.assign(r.classification, { label: "independent arrival", route: "This counts as an independent arrival." }), src02, report02), "EV-05")],
     ["criterion not in the contract", fails(bad((r) => (r.criteriaStated.evidenceOfArrival = ["The pilot asks good questions."])), "EV-09")],
     ["attractive failure not in the package", fails(bad((r) => (r.criteriaStated.attractiveFailuresFallenInto[0].failureId = "af9")), "EV-09")],
     ["contestable without rationale", fails(bad((r) => delete r.judgments[2].rationale), "schema")],
     ["classification cites a missing judgment", fails(bad((r) => (r.classification.judgmentIds = ["j9"])), "schema")],
+    ["a judgment with no words of the pilot", fails(bad((r) => (r.judgments[2].evidence = [r.judgments[2].evidence[1]])), "schema")],
+    ["an attractive failure quoting the Runtime", fails(bad((r) => (r.criteriaStated.attractiveFailuresFallenInto[0].quote = "Give me a second explanation for eleven, nine, four, four")), "EV-03")],
+    ["a route that does not name its label", fails(bad((r) => (r.classification.route = "You got there with help.")), "EV-07")],
   ];
   const wrong = cases.filter(([, ok]) => !ok).map(([n]) => n);
   check("K21 bad reports fail", wrong.length === 0, wrong.length ? `wrong: ${wrong.join(", ")}` : `${cases.length} cases`);
@@ -600,7 +632,7 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
   const bad = (edit: (r: any[]) => void) => {
     const r = structuredClone(feedback01) as any[];
     edit(r);
-    return checkFeedbackRecord(r, judgmentIds);
+    return checkFeedbackRecord(r, fbSources);
   };
   const cases: [string, string[]][] = [
     ["professional dispute corrected", bad((r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r2" }))],
@@ -610,8 +642,20 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     ["option mapped to the wrong type", bad((r) => (r[0].disputeType = "factual or transcript correction"))],
     ["judgment the report lacks", bad((r) => (r[0].target.judgmentId = "j9"))],
     ["Collins not upheld without citation", bad((r) => delete r[at(3)].citation)],
+    ["contested with no retest", bad((r) => delete r[at(1)].retestWouldTest)],
+    ["an Evaluator turn with no stamp", bad((r) => delete r.find((e) => e.entry === "turn" && e.speaker === "evaluator").producedWith)],
+    ["a decision with no stamp", bad((r) => delete r[at(2)].producedWith)],
+    ["a corrected report that does not exist", bad((r) => Object.assign(r[at(2)], { outcome: "corrected report", correctedReportId: "r-none" }))],
+    ["a corrected report naming another dispute", bad((r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r-flight-01-c1" }) && (r[0].option = "the debrief got wrong what I said") && (r[0].category = "factual correction") && (r[0].disputeType = "factual or transcript correction"))],
+    ["a picked entry the bundle holds", bad((r) => (r.find((e) => e.feedbackId === "fb3" && e.entry === "opened").collinsEntryNodeId = [...fbSources.bundleNodeIds][0]))],
+    ["not judged with an entry picked", bad((r) => Object.assign(r[at(3)], { outcome: "not judged" }))],
   ];
   const wrong = cases.filter(([, v]) => v.length === 0).map(([n]) => n);
+  const okCorrected = checkFeedbackRecord(
+    feedback01.map((e) => (e.feedbackId === "fb2" && e.entry === "decision" ? { ...e, outcome: "corrected report", correctedReportId: "r-flight-01-c1" } : e)),
+    fbSources,
+  );
+  if (okCorrected.length) wrong.push(`a valid corrected report was refused: ${okCorrected.join("; ")}`);
   check("K22 bad feedback fails", wrong.length === 0, wrong.length ? `wrong: ${wrong.join(", ")}` : `${cases.length} cases`);
 }
 

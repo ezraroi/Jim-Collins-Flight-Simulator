@@ -97,8 +97,8 @@ SC §6.8: *"When sufficient support is unavailable, the component MUST qualify, 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | CG-21 | **Withhold.** The component does not state what the concept holds. | MUST, one of three | the component's output |
-| CG-22 | **Defer.** A component that addresses the pilot neither credits nor counts against the pilot their use of the concept, and tells the pilot what it did judge (*"I judged how your use of Flywheel fit the scene's facts"*). It never tells the pilot that the evidence does not cover the concept, and never names the bundle. | MUST, one of three | the component's output |
-| CG-23 | **Qualify.** The component states what the bundle supports, and says that the bundle goes no further. | MUST, one of three | the component's output |
+| CG-22 | **Defer.** A component that addresses the pilot neither credits nor counts against the pilot their use of the concept, and tells the pilot what it did judge (*"I judged how your use of Flywheel fit the scene's facts"*). It never tells the pilot that the evidence does not cover the concept, and never names the bundle. | MUST, one of three; own, MUST NOT for the last sentence | the component's output |
+| CG-23 | **Qualify.** The component states what the bundle supports, and says in plain words that it takes the claim no further (*"that's as far as I'd take it here"*). A component that addresses the pilot never names the bundle or the evidence. | MUST, one of three; own, MUST NOT for the last sentence | the component's output |
 | CG-24 | Each such response is recorded in the component's own output: the concept named, which of the three it was, and where in the flight. | own, MUST | the flight record (MVP §5, row 8) |
 | CG-25 | The Evaluator still judges the pilot's reasoning against the scenario's facts. Only the judgment of what the concept holds is deferred. | own, MUST | the Evaluation Report |
 
@@ -113,7 +113,7 @@ SC §16.6: for a Collins/content correction the system *"SHOULD retrieve and re-
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | CG-26 | Where the bundle holds the concept in dispute, the dispute is re-examined against the bundle, by fresh Evaluator contexts while the pilot is at the debrief (MVP §5; Evaluator Role Contract, EV-17, EV-18). | SHOULD | the flight record |
-| CG-27 | Where the bundle does not hold it, the pilot picks the entry they mean from the names in the product's copy of the Collins graph, and code loads that entry, whole, before either context that answers the dispute starts. The dispute is then re-examined as CG-26 says, against the bundle and that entry. Picking names the concept the pilot meant; nothing infers that the concept applies to the scene (CG-17). A concept not in the copy is answered as CG-22 says, and the dispute is stored as a Feedback Record. | own, MUST | the Feedback Record; the dispute contexts (MVP §5, row 5) |
+| CG-27 | Where the bundle does not hold it, the pilot picks the entry they mean from the names in the product's copy of the Collins graph, and code loads that entry, whole, before either context that answers the dispute starts. The dispute is then re-examined as CG-26 says, against the bundle and that entry. Picking names the concept the pilot meant; nothing infers that the concept applies to the scene (CG-17). A concept not in the copy is decided *not judged*: the pilot is told what was judged, as CG-22 says, and the dispute is stored as a Feedback Record. | own, MUST | the Feedback Record; the dispute contexts (MVP §5, row 5) |
 | CG-28 | A dispute that shows the copy to be wrong is corrected in the graph, and reaches flights with the next version of the copy. No component is told to correct for it. | own, MUST | the copy's manifest |
 
 **Who re-examines.** The Evaluator, in fresh contexts that talk the dispute through and then decide it (EV-15, EV-17, EV-18).

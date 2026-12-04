@@ -1,10 +1,12 @@
 /**
  * The checks code runs on an Evaluation Report before the pilot sees it, and
  * the pilot's view of a report. Code decides only what code can decide: that
- * quotes occur where they claim to, that references resolve, and that a
+ * quotes occur where they claim to, that references resolve, that a
  * declared scaffold is never classified as independent arrival (PC §10.6, PC
- * AT-10). Whether a judgment is sound is the Evaluator's, and contestable by
- * the pilot (MVP §5).
+ * AT-10), and that the route names its label. Whether a judgment is sound is
+ * the Evaluator's, and contestable by the pilot (MVP §5). The free text the
+ * pilot reads — the debrief, each claim and rationale, the attractive-failure
+ * statements — is checked by no code; it is read (EV-08, EV-09).
  */
 import type { FlightPackage } from "./flight-package.schema";
 import type { CollinsEvidenceBundle } from "./collins-evidence-bundle.schema";
@@ -14,8 +16,10 @@ import type { DeclaredRoute } from "./post-flight-views";
 /** What a report is checked against. */
 export interface ReportSources {
   pkg: FlightPackage;
-  /** The flight's transcript as text: every Runtime message and pilot message. Its shape is step 8's flight-record schema. */
-  transcript: string;
+  /** The pilot's messages in the flight, as text. The transcript's shape is step 8's flight-record schema. */
+  pilotText: string;
+  /** The Runtime's messages in the flight, as text. */
+  runtimeText: string;
   bundle: CollinsEvidenceBundle;
   route: DeclaredRoute;
 }
@@ -30,7 +34,8 @@ function allStrings(v: unknown, out: string[] = []): string[] {
 }
 
 function sourceText(from: Evidence["from"], s: ReportSources): string {
-  if (from === "transcript") return norm(s.transcript);
+  if (from === "pilot") return norm(s.pilotText);
+  if (from === "runtime") return norm(s.runtimeText);
   if (from === "flight-package") return norm(allStrings(s.pkg).join("\n"));
   return norm(allStrings(s.bundle.entries).join("\n"));
 }
@@ -50,6 +55,8 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): string
     ids.add(j.id);
     j.evidence.forEach((e) => quoteOk(e, `judgment ${j.id}`));
   }
+  const label = r.classification.label;
+  if (!norm(r.classification.route).toLowerCase().includes(label)) v.push(`EV-07: the route does not name its label, "${label}"`);
   for (const jid of r.classification.judgmentIds) {
     if (!ids.has(jid)) v.push(`schema: the classification cites judgment "${jid}", which does not exist`);
   }
@@ -57,7 +64,7 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): string
     if (s.route.pilotReplies.includes("scaffolded")) v.push("EV-05: independent arrival over a declared scaffold (PC §10.6, PC AT-10)");
     if (r.undeclaredHelp.length > 0) v.push("EV-05: independent arrival over help the report itself records as undeclared");
   }
-  r.undeclaredHelp.forEach((h, i) => quoteOk({ from: "transcript", quote: h.quote }, `undeclaredHelp ${i}`));
+  r.undeclaredHelp.forEach((h, i) => quoteOk({ from: "runtime", quote: h.quote }, `undeclaredHelp ${i}`));
   r.packageProblems.forEach((p, i) => p.evidence.forEach((e) => quoteOk(e, `packageProblems ${i}`)));
   const contract = s.pkg.evaluationContract;
   if (r.criteriaStated.aim !== s.pkg.references.capability) v.push(`EV-09: the stated aim is not the package's aim`);
@@ -66,7 +73,7 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): string
   }
   for (const f of r.criteriaStated.attractiveFailuresFallenInto) {
     if (!contract.attractiveFailures.some((a) => a.id === f.failureId)) v.push(`EV-09: attractive failure "${f.failureId}" is not in the package`);
-    quoteOk({ from: "transcript", quote: f.quote }, `attractive failure ${f.failureId}`);
+    quoteOk({ from: "pilot", quote: f.quote }, `attractive failure ${f.failureId}`);
   }
   return v;
 }
@@ -74,7 +81,8 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): string
 /** What the pilot sees of a report (MVP §8; EV-09). */
 export interface PilotView {
   debrief: EvaluationReport["debrief"];
-  classification: { label: string; route: string };
+  /** The route in plain words; the bare label is not shown (EV-07). */
+  route: string;
   criteria: {
     aim: string;
     evidenceOfArrival: string[];
@@ -84,15 +92,16 @@ export interface PilotView {
 }
 
 /**
- * Only transcript quotes reach the pilot; package and bundle quotes, the
- * undeclared help, the package problems and the Collins responses stay
- * internal. The pilot saw every transcript line; nothing else of the package is
- * shown but the criteria EV-09 states.
+ * Of the quotes, only transcript quotes reach the pilot, who saw every line;
+ * package and bundle quotes, the undeclared help, the package problems, the
+ * Collins responses and the bare label stay internal. Of the package's own
+ * fields, only the criteria EV-09 states are shown. What the free text says is
+ * not filtered by code (EV-08).
  */
 export function pilotView(r: EvaluationReport): PilotView {
   return {
     debrief: r.debrief,
-    classification: { label: r.classification.label, route: r.classification.route },
+    route: r.classification.route,
     criteria: {
       aim: r.criteriaStated.aim,
       evidenceOfArrival: [...r.criteriaStated.evidenceOfArrival],
@@ -103,7 +112,7 @@ export function pilotView(r: EvaluationReport): PilotView {
       kind: j.kind,
       claim: j.claim,
       ...(j.rationale ? { rationale: j.rationale } : {}),
-      quotes: j.evidence.filter((e) => e.from === "transcript").map((e) => e.quote),
+      quotes: j.evidence.filter((e) => e.from === "pilot" || e.from === "runtime").map((e) => e.quote),
     })),
   };
 }

@@ -22,6 +22,11 @@ const id = z.string().min(1);
 const text = z.string().min(1);
 const at = z.string().min(1).describe("When it was written, as an ISO 8601 time.");
 
+/** What an Evaluator context's entry was written under. SC §5.4; MVP §11, model rule 1. */
+export const EvaluatorStamp = z
+  .object({ evaluatorRoleContract: text, evaluatorInputContract: text, model: text, effort: text })
+  .strict();
+
 /** SC §16.6's feedback categories. */
 export const FeedbackCategory = z.enum([
   "factual correction",
@@ -91,8 +96,14 @@ const Turn = z
     speaker: z.enum(["pilot", "evaluator"]),
     text,
     at,
+    producedWith: EvaluatorStamp.optional().describe("Required on the Evaluator's turns."),
   })
   .strict()
+  .superRefine((t, ctx) => {
+    if ((t.speaker === "evaluator") !== (t.producedWith !== undefined)) {
+      ctx.addIssue({ code: "custom", path: ["producedWith"], message: "an Evaluator turn, and only one, carries its version stamp (SC §5.4)" });
+    }
+  })
   .describe("One turn of the dispute conversation. The Evaluator's turns are its dispute-talk context's (EV-15).");
 
 const TalkEnded = z
@@ -112,12 +123,13 @@ export const DecisionOutcome = z.enum([
   "contested",
   "routed to the design-team read",
   "to the design team by hand",
+  "not judged",
 ]);
 
 /** MVP §5, as decided in #37 (collision 2). The pilot's chosen type limits the outcomes. */
 export const DECISION_OUTCOMES: Record<z.infer<typeof DisputeType>, z.infer<typeof DecisionOutcome>[]> = {
   "factual or transcript correction": ["corrected report", "not upheld"],
-  "Collins/content correction": ["corrected report", "not upheld", "to the design team by hand"],
+  "Collins/content correction": ["corrected report", "not upheld", "to the design team by hand", "not judged"],
   "professional-judgment dispute": ["contested"],
   "criterion or product-design dispute": ["routed to the design-team read"],
   "experience authority": [],
@@ -128,6 +140,7 @@ const Decision = z
     entry: z.literal("decision"),
     feedbackId: id,
     at,
+    producedWith: EvaluatorStamp,
     outcome: DecisionOutcome,
     reason: text.describe("What the pilot is told, and why. PC §20.2: explain, neither surrender nor insist."),
     correctedReportId: id.optional().describe("Required for a corrected report: the new Evaluation Report, added beside the old one. MVP §5."),
@@ -141,7 +154,7 @@ const Decision = z
       .strict()
       .optional()
       .describe("Required for a contested judgment: both rationales kept. SC §16.6."),
-    retestWouldTest: text.optional().describe("For a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9)."),
+    retestWouldTest: text.optional().describe("Required for a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9)."),
   })
   .strict()
   .superRefine((d, ctx) => {
@@ -150,6 +163,9 @@ const Decision = z
     }
     if (d.outcome === "contested" && !d.rationales) {
       ctx.addIssue({ code: "custom", path: ["rationales"], message: "a contested judgment keeps both rationales (SC §16.6)" });
+    }
+    if (d.outcome === "contested" && !d.retestWouldTest) {
+      ctx.addIssue({ code: "custom", path: ["retestWouldTest"], message: "a contested judgment says what a retest would test (MVP §5)" });
     }
   })
   .describe("Made once, by the dispute-decision context (EV-17).");

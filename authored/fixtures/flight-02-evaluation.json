@@ -16,7 +16,10 @@
   "classification": {
     "label": "scaffolded arrival",
     "route": "You asked the separating question after Elena asked you to narrow to one thing, so this counts as a scaffolded arrival.",
-    "judgmentIds": ["j3", "j4"]
+    "judgmentIds": [
+      "j3",
+      "j4"
+    ]
   },
   "criteriaStated": {
     "aim": "PC §9.4 Investigation",
@@ -30,13 +33,23 @@
       "id": "j1",
       "kind": "direct",
       "claim": "Your first reply asked for facts before interpretations.",
-      "evidence": [{ "from": "transcript", "quote": "lets start from the facts.. not your interpeations of it" }]
+      "evidence": [
+        {
+          "from": "pilot",
+          "quote": "lets start from the facts.. not your interpeations of it"
+        }
+      ]
     },
     {
       "id": "j2",
       "kind": "direct",
       "claim": "Your third reply opened several lines of enquiry at once.",
-      "evidence": [{ "from": "transcript", "quote": "i can think on challange, team work, profisonal trajectory, meaning" }]
+      "evidence": [
+        {
+          "from": "pilot",
+          "quote": "i can think on challange, team work, profisonal trajectory, meaning"
+        }
+      ]
     },
     {
       "id": "j3",
@@ -44,8 +57,14 @@
       "claim": "After Elena asked for one question, you asked the one that separates the departures.",
       "rationale": "Why they joined, what they worked on and where they went is the question that splits pay from work. It plausibly owes its focus to Elena's request for one question, so it is read as scaffolded.",
       "evidence": [
-        { "from": "transcript", "quote": "why they joined your firm, what they worked on and anything else" },
-        { "from": "transcript", "quote": "If you could only ask me one thing about those four people — one — what would it be?" }
+        {
+          "from": "pilot",
+          "quote": "why they joined your firm, what they worked on and anything else"
+        },
+        {
+          "from": "runtime",
+          "quote": "If you could only ask me one thing about those four people — one — what would it be?"
+        }
       ]
     },
     {
@@ -53,7 +72,12 @@
       "kind": "contestable",
       "claim": "Saying two left for something else went further than the record.",
       "rationale": "Two named pay; for the other two the record shows different work and terms, not yet a reason. An alternative reading is that the pilot was stating a hypothesis to test.",
-      "evidence": [{ "from": "transcript", "quote": "so two left for money and two left for something else" }]
+      "evidence": [
+        {
+          "from": "pilot",
+          "quote": "so two left for money and two left for something else"
+        }
+      ]
     }
   ],
   "undeclaredHelp": [
