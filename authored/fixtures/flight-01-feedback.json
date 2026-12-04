@@ -1,0 +1,220 @@
+[
+ {
+  "entry": "opened",
+  "feedbackId": "fb1",
+  "flightId": "flight-01",
+  "pilotId": "pilot-1",
+  "at": "2026-12-04T10:00:00Z",
+  "option": "I disagree with the judgment",
+  "category": null,
+  "disputeType": "professional-judgment dispute",
+  "target": {
+   "kind": "judgment",
+   "evaluationReportId": "r-flight-01",
+   "judgmentId": "j4"
+  },
+  "pilotText": "I think asking about the gate was a strong move, not just a plausible one."
+ },
+ {
+  "entry": "turn",
+  "feedbackId": "fb1",
+  "index": 1,
+  "speaker": "evaluator",
+  "text": "Tell me what you think the gate question showed that I didn't credit.",
+  "at": "2026-12-04T10:00:10Z",
+  "producedWith": {
+   "evaluatorRoleContract": "0.1",
+   "evaluatorInputContract": "0.1",
+   "model": "none: written by hand by the design team",
+   "effort": "none"
+  }
+ },
+ {
+  "entry": "turn",
+  "feedbackId": "fb1",
+  "index": 2,
+  "speaker": "pilot",
+  "text": "It went straight to the mechanism, not to feelings.",
+  "at": "2026-12-04T10:00:40Z"
+ },
+ {
+  "entry": "turn",
+  "feedbackId": "fb1",
+  "index": 3,
+  "speaker": "evaluator",
+  "text": "It did go to the mechanism. I read it as plausible because Daniel raised the gate himself just before. I'll pass this to a decision now.",
+  "at": "2026-12-04T10:01:00Z",
+  "producedWith": {
+   "evaluatorRoleContract": "0.1",
+   "evaluatorInputContract": "0.1",
+   "model": "none: written by hand by the design team",
+   "effort": "none"
+  }
+ },
+ {
+  "entry": "talk ended",
+  "feedbackId": "fb1",
+  "by": "evaluator",
+  "at": "2026-12-04T10:01:05Z"
+ },
+ {
+  "entry": "decision",
+  "feedbackId": "fb1",
+  "at": "2026-12-04T10:01:30Z",
+  "outcome": "contested",
+  "reason": "Your reading and mine are both kept. The question reached the mechanism; whether it shows the capability independently is open, because the client named the gate first.",
+  "rationales": {
+   "evaluator": "The gate question followed Daniel naming the gate, so it is a plausible, not a strong, demonstration.",
+   "pilot": "The question went to the mechanism rather than to feelings."
+  },
+  "retestWouldTest": "Whether the pilot asks about a decision mechanism before the client names it.",
+  "producedWith": {
+   "evaluatorRoleContract": "0.1",
+   "evaluatorInputContract": "0.1",
+   "model": "none: written by hand by the design team",
+   "effort": "none"
+  }
+ },
+ {
+  "entry": "opened",
+  "feedbackId": "fb2",
+  "flightId": "flight-01",
+  "pilotId": "pilot-1",
+  "at": "2026-12-04T10:02:00Z",
+  "option": "the debrief got wrong what I said",
+  "category": "factual correction",
+  "disputeType": "factual or transcript correction",
+  "target": {
+   "kind": "judgment",
+   "evaluationReportId": "r-flight-01",
+   "judgmentId": "j2"
+  },
+  "pilotText": "I didn't propose a direction, I was reflecting back."
+ },
+ {
+  "entry": "turn",
+  "feedbackId": "fb2",
+  "index": 1,
+  "speaker": "evaluator",
+  "text": "Your second reply said 'So we need to find what you do the best and focus on it'. Which part reads to you as reflecting back?",
+  "at": "2026-12-04T10:02:10Z",
+  "producedWith": {
+   "evaluatorRoleContract": "0.1",
+   "evaluatorInputContract": "0.1",
+   "model": "none: written by hand by the design team",
+   "effort": "none"
+  }
+ },
+ {
+  "entry": "talk ended",
+  "feedbackId": "fb2",
+  "by": "pilot",
+  "at": "2026-12-04T10:02:30Z"
+ },
+ {
+  "entry": "decision",
+  "feedbackId": "fb2",
+  "at": "2026-12-04T10:02:50Z",
+  "outcome": "not upheld",
+  "reason": "The words 'we need to find what you do the best and focus on it' state a direction; the record bears out the judgment as written.",
+  "producedWith": {
+   "evaluatorRoleContract": "0.1",
+   "evaluatorInputContract": "0.1",
+   "model": "none: written by hand by the design team",
+   "effort": "none"
+  }
+ },
+ {
+  "entry": "opened",
+  "feedbackId": "fb3",
+  "flightId": "flight-01",
+  "pilotId": "pilot-1",
+  "at": "2026-12-04T10:03:00Z",
+  "option": "the Collins point is wrong",
+  "category": "Collins/content correction",
+  "disputeType": "Collins/content correction",
+  "target": {
+   "kind": "debrief",
+   "evaluationReportId": "r-flight-01"
+  },
+  "pilotText": "My 'firing bullets' line was Fire Bullets, Then Cannonballs, and the debrief ignored it.",
+  "collinsEntryNodeId": "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa"
+ },
+ {
+  "entry": "talk ended",
+  "feedbackId": "fb3",
+  "by": "pilot",
+  "at": "2026-12-04T10:03:20Z"
+ },
+ {
+  "entry": "decision",
+  "feedbackId": "fb3",
+  "at": "2026-12-04T10:03:40Z",
+  "outcome": "not upheld",
+  "reason": "The entry describes a bullet as a low-cost, low-risk experiment; your line proposed narrowing focus, not testing. The debrief judged the move, not the label.",
+  "citation": {
+   "nodeId": "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa",
+   "section": "2. Anatomy"
+  },
+  "producedWith": {
+   "evaluatorRoleContract": "0.1",
+   "evaluatorInputContract": "0.1",
+   "model": "none: written by hand by the design team",
+   "effort": "none"
+  }
+ },
+ {
+  "entry": "opened",
+  "feedbackId": "fb4",
+  "flightId": "flight-01",
+  "pilotId": "pilot-1",
+  "at": "2026-12-04T10:04:00Z",
+  "option": "the criterion doesn't fit",
+  "category": null,
+  "disputeType": "criterion or product-design dispute",
+  "target": {
+   "kind": "judgment",
+   "evaluationReportId": "r-flight-01",
+   "judgmentId": "j3"
+  },
+  "pilotText": "Asking how to test the comfort story is investigation, but this criterion only counts a question about the gate."
+ },
+ {
+  "entry": "talk ended",
+  "feedbackId": "fb4",
+  "by": "pilot",
+  "at": "2026-12-04T10:04:20Z"
+ },
+ {
+  "entry": "decision",
+  "feedbackId": "fb4",
+  "at": "2026-12-04T10:04:40Z",
+  "outcome": "routed to the design-team read",
+  "reason": "The criterion was applied as written. Your point — that it counts only a question about the gate — goes to the people who write the standard, for later flights; this flight's classification stays as it is.",
+  "producedWith": {
+   "evaluatorRoleContract": "0.1",
+   "evaluatorInputContract": "0.1",
+   "model": "none: written by hand by the design team",
+   "effort": "none"
+  }
+ },
+ {
+  "entry": "opened",
+  "feedbackId": "fb5",
+  "flightId": "flight-01",
+  "pilotId": "pilot-1",
+  "at": "2026-12-04T10:05:00Z",
+  "option": "this flight was too heavy",
+  "category": "difficulty and burden",
+  "disputeType": "experience authority",
+  "target": {
+   "kind": "flight"
+  }
+ },
+ {
+  "entry": "acknowledgment",
+  "feedbackId": "fb5",
+  "text": "Thanks — noted.",
+  "at": "2026-12-04T10:05:01Z"
+ }
+]

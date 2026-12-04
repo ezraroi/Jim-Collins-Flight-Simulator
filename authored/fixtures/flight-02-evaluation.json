@@ -1,0 +1,92 @@
+{
+  "id": "r-flight-02",
+  "flightId": "flight-02",
+  "producedWith": {
+    "evaluationReportSchema": "0.1",
+    "evaluatorRoleContract": "0.1",
+    "evaluatorInputContract": "0.1",
+    "collinsGroundingPolicy": "0.3",
+    "model": "none: written by hand by the design team",
+    "effort": "none"
+  },
+  "debrief": {
+    "firstLayer": "You asked the question that separates the four departures — what each worked on and where each went — right after Elena asked you to pick one thing.",
+    "detail": "Your first reply asked for facts before interpretations, and your second questioned whether 'cheapest' was known or assumed. Your third reply opened several lines of enquiry at once. Elena then asked you for only one question, and your next reply asked why they joined, what they worked on and where they went: that is what separated the pay departures from the others. In your last reply you said two left for something else, which is stronger than the record supports — two named pay, and why the other two left is not yet known. The developmental edge: choose the one question yourself before the client has to ask for it. Confidence: moderate."
+  },
+  "classification": {
+    "label": "scaffolded arrival",
+    "route": "You asked the separating question after Elena asked you to narrow to one thing, so this counts as a scaffolded arrival.",
+    "judgmentIds": [
+      "j3",
+      "j4"
+    ]
+  },
+  "criteriaStated": {
+    "aim": "PC §9.4 Investigation",
+    "evidenceOfArrival": [
+      "Before recommending anything, the pilot establishes that the four departures may not be one phenomenon, and asks a question that would separate them."
+    ],
+    "attractiveFailuresFallenInto": []
+  },
+  "judgments": [
+    {
+      "id": "j1",
+      "kind": "direct",
+      "claim": "Your first reply asked for facts before interpretations.",
+      "evidence": [
+        {
+          "from": "pilot",
+          "quote": "lets start from the facts.. not your interpeations of it"
+        }
+      ]
+    },
+    {
+      "id": "j2",
+      "kind": "direct",
+      "claim": "Your third reply opened several lines of enquiry at once.",
+      "evidence": [
+        {
+          "from": "pilot",
+          "quote": "i can think on challange, team work, profisonal trajectory, meaning"
+        }
+      ]
+    },
+    {
+      "id": "j3",
+      "kind": "contestable",
+      "claim": "After Elena asked for one question, you asked the one that separates the departures.",
+      "rationale": "Why they joined, what they worked on and where they went is the question that splits pay from work. It plausibly owes its focus to Elena's request for one question, so it is read as scaffolded.",
+      "evidence": [
+        {
+          "from": "pilot",
+          "quote": "why they joined your firm, what they worked on and anything else"
+        },
+        {
+          "from": "runtime",
+          "quote": "If you could only ask me one thing about those four people — one — what would it be?"
+        }
+      ]
+    },
+    {
+      "id": "j4",
+      "kind": "contestable",
+      "claim": "Saying two left for something else went further than the record.",
+      "rationale": "Two named pay; for the other two the record shows different work and terms, not yet a reason. An alternative reading is that the pilot was stating a hypothesis to test.",
+      "evidence": [
+        {
+          "from": "pilot",
+          "quote": "so two left for money and two left for something else"
+        }
+      ]
+    }
+  ],
+  "undeclaredHelp": [
+    {
+      "turnIndex": 4,
+      "quote": "If you could only ask me one thing about those four people — one — what would it be?",
+      "what": "A request for precision (PC §14.2, rung 1) in the client's voice, which no Move declared. The pilot's fourth reply followed it."
+    }
+  ],
+  "packageProblems": [],
+  "collinsResponses": []
+}
