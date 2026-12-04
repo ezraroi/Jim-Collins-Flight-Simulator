@@ -99,7 +99,7 @@ export const UndeclaredHelp = z
   })
   .strict();
 
-/** A place where the package itself stopped the Evaluator judging (EV-11; SC §15.5). Internal; never counted against the pilot. */
+/** A place where the package itself stopped the Evaluator judging (EV-12; SC §15.5). Internal; never counted against the pilot. */
 export const PackageProblem = z
   .object({
     what: text,
@@ -140,7 +140,7 @@ export const EvaluationReport = z
     packageProblems: z.array(PackageProblem),
     collinsResponses: z
       .array(CollinsResponse)
-      .describe("Each Collins concept the bundle is silent on that this report did not judge. CG-22, CG-24; EV-13."),
+      .describe("Each Collins concept the bundle is silent on that this report did not judge. CG-22, CG-24; EV-14."),
   })
   .strict();
 

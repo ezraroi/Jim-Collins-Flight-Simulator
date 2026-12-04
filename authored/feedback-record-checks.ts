@@ -3,7 +3,7 @@
  * appended. Code decides what code can decide: that entries link up, that the
  * pilot's option was mapped to its two axes, that a dispute is decided once and
  * only with an outcome its type allows (MVP §5), and that nothing follows a
- * decision. Whether a decision is right is the Evaluator's (EV-16), and the
+ * decision. Whether a decision is right is the Evaluator's (EV-17), and the
  * record keeps both sides.
  */
 import { DECISION_OUTCOMES, FeedbackRecord, PILOT_OPTIONS } from "./feedback-record.schema";

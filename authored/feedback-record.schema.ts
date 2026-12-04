@@ -8,7 +8,7 @@
  * **Append-only by shape.** A Feedback Record is a log of entries, each written
  * once and linked by `feedbackId`; nothing is edited (SC §16.6 Invariant; MVP
  * §5). A dispute is opened, talked through with one fresh Evaluator context,
- * and decided once by another (evaluator-role-contract.md, EV-14 to EV-18).
+ * and decided once by another (evaluator-role-contract.md, EV-15 to EV-18).
  * Experience feedback is acknowledged and not argued (PC §20.2).
  *
  * Every entry is kept for product-health review and never becomes a claim about
@@ -93,7 +93,7 @@ const Turn = z
     at,
   })
   .strict()
-  .describe("One turn of the dispute conversation (EV-14). The Evaluator's turns are its dispute-talk context's.");
+  .describe("One turn of the dispute conversation. The Evaluator's turns are its dispute-talk context's (EV-15).");
 
 const TalkEnded = z
   .object({ entry: z.literal("talk ended"), feedbackId: id, by: z.enum(["pilot", "evaluator"]), at })
@@ -103,7 +103,7 @@ const TalkEnded = z
 const TypeReading = z
   .object({ entry: z.literal("type reading"), feedbackId: id, readAs: DisputeType, why: text, at })
   .strict()
-  .describe("The dispute talk read the dispute as another type. Recorded beside the pilot's choice, never replacing it (EV-15).");
+  .describe("The dispute talk read the dispute as another type. Recorded beside the pilot's choice, never replacing it (EV-16).");
 
 /** The outcomes a decision may have. Which are allowed for which dispute type is in DECISION_OUTCOMES. */
 export const DecisionOutcome = z.enum([
@@ -141,7 +141,7 @@ const Decision = z
       .strict()
       .optional()
       .describe("Required for a contested judgment: both rationales kept. SC §16.6."),
-    retestWouldTest: text.optional().describe("For a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-18; decided in #37, Q9)."),
+    retestWouldTest: text.optional().describe("For a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9)."),
   })
   .strict()
   .superRefine((d, ctx) => {
@@ -152,7 +152,7 @@ const Decision = z
       ctx.addIssue({ code: "custom", path: ["rationales"], message: "a contested judgment keeps both rationales (SC §16.6)" });
     }
   })
-  .describe("Made once, by the dispute-decision context (EV-16).");
+  .describe("Made once, by the dispute-decision context (EV-17).");
 
 const Acknowledgment = z
   .object({ entry: z.literal("acknowledgment"), feedbackId: id, text, at })

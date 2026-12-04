@@ -1,5 +1,5 @@
 /**
- * Role Input Contract schema, version 0.2.
+ * Role Input Contract schema, version 0.3.
  *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
@@ -13,10 +13,14 @@
  * allowed Pilot Adaptation Overlay fields (`overlayFields`), whether prior role
  * outputs may be included (`required` items marked `priorRoleOutput`), and
  * retention (`retention`).
+ *
+ * A role assembled in more than one way has one contract for each assembly,
+ * named by `assembly`: the Evaluator's debrief, dispute talk and dispute
+ * decision are three fresh contexts with different inputs (evaluator-input-contract.ts).
  */
 import { z } from "zod/v4";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.2";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.3";
 
 const text = z.string().min(1);
 
@@ -49,6 +53,13 @@ export const InputArtifact = z.enum([
   "scaffold-ladder-text",
   "runtime-move-schema",
   "run-state",
+  "runtime-context",
+  "runtime-moves-view",
+  "declared-route",
+  "evaluation-report-schema",
+  "feedback-record-schema",
+  "dispute-conversation",
+  "collins-entry-for-dispute",
 ]);
 
 /**
@@ -84,6 +95,13 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "scaffold-ladder-text": "PC §14.2 and §14.3, in product-constitution.md",
   "runtime-move-schema": "runtime-move.schema.ts, and collins-response.schema.ts",
   "run-state": "the Run Harness's current run state (RunState in runtime-turn-checks.ts)",
+  "runtime-context": "any part of a Runtime turn's assembled context, and anything the Runtime produced beyond its turns",
+  "runtime-moves-view": "each Runtime Move of the flight as movesView gives it (post-flight-views.ts): what it declared happened, without a scaffold's reason or an end proposal's ground",
+  "declared-route": "declaredRoute for the flight (post-flight-views.ts): each pilot reply independent or scaffolded, from the Moves alone",
+  "evaluation-report-schema": "evaluation-report.schema.ts, and collins-response.schema.ts",
+  "feedback-record-schema": "feedback-record.schema.ts",
+  "dispute-conversation": "one dispute's entries in the Feedback Record so far: its opening, its turns and any type reading",
+  "collins-entry-for-dispute": "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
 };
 
 export const RequiredInput = z
@@ -110,6 +128,7 @@ export const ForbiddenInput = z
 export const RoleInputContract = z
   .object({
     role: z.enum(["Package Designer", "Package Quality Gate", "Runtime", "Evaluator", "Session Analyzer"]),
+    assembly: text.optional().describe("For a role assembled in more than one way: which assembly this contract governs."),
     version: text,
     required: z.array(RequiredInput).min(1),
     forbidden: z.array(ForbiddenInput),
@@ -121,3 +140,5 @@ export const RoleInputContract = z
   .strict();
 
 export type RoleInputContract = z.infer<typeof RoleInputContract>;
+export type RequiredInput = z.input<typeof RequiredInput>;
+export type ForbiddenInput = z.input<typeof ForbiddenInput>;
