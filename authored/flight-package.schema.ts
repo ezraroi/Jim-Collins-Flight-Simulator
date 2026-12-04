@@ -1,16 +1,20 @@
 /**
- * Flight Package schema, version 0.5.
+ * Flight Package schema, version 0.6.
  *
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
  * or a clause of the System Constitution ("SC") or Product Constitution ("PC").
  * A domain meaning stated only here is a defect (SC §5.2). Identifiers, names
  * and version stamps are mechanics and cite nothing.
+ *
+ * The package holds no version stamp: the Package Designer writes it, and no
+ * model writes its own stamp. Code records the package with a stamp beside it
+ * (stamp.schema.ts; MVP §11).
  */
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.5";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.6";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -47,15 +51,6 @@ export const References = z
     collinsEvidenceBundleId: id.describe("The Collins Evidence Bundle. SC §8.2, §8.7."),
   })
   .strict();
-
-/** SC §5.4: a generated artifact retains references to the versions that produced it. */
-export const ProducedWith = z
-  .object({
-    flightPackageSchema: text,
-    scenarioGrammar: text,
-    variationPolicy: text.optional(),
-  })
-  .catchall(text);
 
 export const FactSource = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("simulator-generated") }).strict(),
@@ -177,7 +172,6 @@ export const EvaluationContract = z
 export const FlightPackage = z
   .object({
     id,
-    producedWith: ProducedWith,
     references: References,
     initialScene: text.describe("Initial scene. SG §1.1."),
     organization: Organization,

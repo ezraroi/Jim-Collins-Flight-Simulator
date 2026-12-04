@@ -1,5 +1,5 @@
 /**
- * Evaluation Report schema, version 0.1.
+ * Evaluation Report schema, version 0.2.
  *
  * Shape only. The Evaluation Report is the immediate, pilot-facing assessment an
  * independent Evaluator context produces after the Flight Run (SC §8.9, §12.3).
@@ -15,12 +15,16 @@
  *
  * A corrected report, after a dispute, is a new report beside the old one; it
  * never replaces it (MVP §5).
+ *
+ * The report holds no version stamp: the Evaluator writes it, and no model
+ * writes its own stamp. Code records the report with a stamp beside it
+ * (stamp.schema.ts; MVP §11).
  */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
 
-export const EVALUATION_REPORT_SCHEMA_VERSION = "0.1";
+export const EVALUATION_REPORT_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -120,17 +124,6 @@ export const EvaluationReport = z
   .object({
     id,
     flightId: id,
-    producedWith: z
-      .object({
-        evaluationReportSchema: text,
-        evaluatorRoleContract: text,
-        evaluatorInputContract: text,
-        collinsGroundingPolicy: text,
-        model: text.describe("MVP §11, model rule 1."),
-        effort: text.describe("MVP §11, model rule 1."),
-      })
-      .strict()
-      .describe("SC §5.4; MVP §11."),
     corrects: z
       .object({ evaluationReportId: id, feedbackId: id })
       .strict()

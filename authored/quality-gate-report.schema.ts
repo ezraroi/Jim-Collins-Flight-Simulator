@@ -1,5 +1,5 @@
 /**
- * Quality Gate Report schema, version 0.1.
+ * Quality Gate Report schema, version 0.2.
  *
  * Shape only. Two shapes: `GateFindings` is what the Package Quality Gate's LLM
  * produces, one finding for each rule it judges (package-quality-rubric.md,
@@ -11,10 +11,15 @@
  * or reject, blocking reasons, and recommended changes. SC §15.5 requires the
  * verdict to stay linked to the flight that followed, which it does through the
  * Flight Package it names.
+ *
+ * The findings hold no stamp: no model writes its own (MVP §11). The report,
+ * which code assembles, carries its own `producedWith` and, beside the findings,
+ * the stamp code wrote for the Gate LLM's call (stamp.schema.ts).
  */
 import { z } from "zod/v4";
+import { Stamp } from "./stamp.schema";
 
-export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.1";
+export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.2";
 
 const text = z.string().min(1);
 const ruleId = z.string().regex(/^[A-Z]{2}-\d\d$/, "a rule ID such as SG-01");
@@ -66,6 +71,9 @@ export const QualityGateReport = z
     flightPackageId: text.describe("The Flight Package this report is for. SC §8.17; §15.5."),
     codeChecks: z.array(CodeCheck),
     findings: z.array(Finding).min(1),
+    findingsStamp: Stamp.refine((st) => st.component === "Package Quality Gate", { message: "the findings' stamp names the Package Quality Gate" }).describe(
+      "What produced the findings: the Gate LLM's model, effort and context versions. Written by code. SC §5.4; MVP §11.",
+    ),
     verdict: z.enum(["approve", "revise", "reject"]).describe("Derived by code. The MVP produces approve and revise; reject is held (GC-07)."),
     blockingReasons: z.array(z.object({ ruleId: text, reason: text }).strict()),
     recommendedChanges: z.array(z.object({ ruleId: text, change: text, blocking: z.boolean() }).strict()),

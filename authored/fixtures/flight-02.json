@@ -1,6 +1,5 @@
 {
   "id": "hand-run-flight-02",
-  "producedWith": { "flightPackageSchema": "0.1", "scenarioGrammar": "0.1" },
   "references": {
     "capability": "PC §9.4 Investigation",
     "flightFormat": "conversational simulation",

@@ -1,5 +1,5 @@
 /**
- * Feedback Record schema, version 0.1.
+ * Feedback Record schema, version 0.2.
  *
  * Shape only. A Feedback Record is the structured record of what a pilot says
  * back about a flight: disputes, corrections and experience feedback (SC §8.11,
@@ -15,17 +15,16 @@
  * the pilot (SC §16.7, AT-30). The checks are feedback-record-checks.ts.
  */
 import { z } from "zod/v4";
+import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.1";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
 const at = z.string().min(1).describe("When it was written, as an ISO 8601 time.");
 
-/** What an Evaluator context's entry was written under. SC §5.4; MVP §11, model rule 1. */
-export const EvaluatorStamp = z
-  .object({ evaluatorRoleContract: text, evaluatorInputContract: text, model: text, effort: text })
-  .strict();
+/** What an Evaluator context's entry was produced by: the shared stamp, whose component is the Evaluator. Code writes it (stamp.schema.ts; MVP §11). */
+const EvaluatorStamp = Stamp.refine((st) => st.component === "Evaluator", { message: "an Evaluator entry's stamp names the Evaluator" });
 
 /** SC §16.6's feedback categories. */
 export const FeedbackCategory = z.enum([
@@ -96,12 +95,12 @@ const Turn = z
     speaker: z.enum(["pilot", "evaluator"]),
     text,
     at,
-    producedWith: EvaluatorStamp.optional().describe("Required on the Evaluator's turns."),
+    stamp: EvaluatorStamp.optional().describe("Required on the Evaluator's turns."),
   })
   .strict()
   .superRefine((t, ctx) => {
-    if ((t.speaker === "evaluator") !== (t.producedWith !== undefined)) {
-      ctx.addIssue({ code: "custom", path: ["producedWith"], message: "an Evaluator turn, and only one, carries its version stamp (SC §5.4)" });
+    if ((t.speaker === "evaluator") !== (t.stamp !== undefined)) {
+      ctx.addIssue({ code: "custom", path: ["stamp"], message: "an Evaluator turn, and only one, carries its stamp (SC §5.4)" });
     }
   })
   .describe("One turn of the dispute conversation. The Evaluator's turns are its dispute-talk context's (EV-15).");
@@ -140,7 +139,7 @@ const Decision = z
     entry: z.literal("decision"),
     feedbackId: id,
     at,
-    producedWith: EvaluatorStamp,
+    stamp: EvaluatorStamp,
     outcome: DecisionOutcome,
     reason: text.describe("What the pilot is told, and why. PC §20.2: explain, neither surrender nor insist."),
     correctedReportId: id.optional().describe("Required for a corrected report: the new Evaluation Report, added beside the old one. MVP §5."),
