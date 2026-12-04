@@ -1,6 +1,6 @@
 # Runtime Role Contract
 
-**Version:** 0.1 **Date:** 4 December 2026 **Owner:** Roi
+**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Runtime turn the flight record holds records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Runtime LLM's stable prompt; Parts 1 and 3 are for people.
 
@@ -110,7 +110,7 @@
 **What this version does not hold.**
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to `claude-sonnet-5-5` (MVP §11).
-- **What the Evaluator and Session Analyzer see of each Move** (MVP §9). Step 7 decides it. RC-17 keeps a scaffold's reason a statement about a gap, so that line can be drawn without a claim about the pilot in it.
+- **What the Session Analyzer sees of each Move** (MVP §9), which "The Session Analyzer" (#48) decides. The Evaluator sees what each Move declares happened, without a scaffold's reason or an end proposal's ground (the Evaluator's Role Input Contract); RC-17 keeps a scaffold's reason a statement about a gap all the same.
 - **A hard stop on a runaway flight, and how the Run Harness ends the flight on a proposal.** "The Run Harness" ticket (#46) decides them; RC-16's ending message is delivered before the Run Harness ends the flight.
 - **A first reply that only asks about the requested format** (PC §12.3) counts as the independent attempt (RC-06), so code would then allow rungs 8 and 9. Logged, not guarded, until a flight shows it.
 - **Patterns across flights.** PC P4's *teaching does not become the default final activity* and PC §14.3's reduce and reintroduce support across flights are read across flights, which the Runtime does not see.
