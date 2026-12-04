@@ -1,16 +1,16 @@
 # Package Quality Rubric
 
-**Version:** 0.1 **Date:** 11 October 2026 **Owner:** Roi
+**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights (`SC-OQ-13`: how false approvals, false rejections and missed failures should change the Gate); every revision is a new version, and each Quality Gate Report records the version it judged under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the standard SC §6.7 defers to and SC §15.4's sixteen review items are judged against.
 
-**What this file is.** For each rule the Package Quality Gate's LLM judges: how to judge it, what a failure looks like, and whether the failure blocks. It cites the rules of the scenario grammar, the Variation Policy and the Collins grounding policy by ID and restates none of them; it adds six rules of its own: five for what SC §15.4 asks and no rule covers, and one for the flight's drawn Collins concept.
+**What this file is.** For each rule the Package Quality Gate's LLM judges: how to judge it, what a failure looks like, and whether the failure blocks. It cites the rules of the scenario grammar, the Variation Policy and the Collins grounding policy by ID and restates none of them; it adds seven rules of its own: five for what SC §15.4 asks and no rule covers, one for the flight's drawn Collins concept, and one for the package's runtime boundaries.
 
 **Who receives it.** The Package Quality Gate's LLM only. The Package Designer does not receive it (the Package Designer's Role Input Contract), so it works to the rules and not to the Gate's way of judging them.
 
 **What it leaves to other artifacts.**
 
-- The **rules** judged here are the grammar's (SG), the Variation Policy's (VP), the Collins grounding policy's (CG), and this file's six (RB).
+- The **rules** judged here are the grammar's (SG), the Variation Policy's (VP), the Collins grounding policy's (CG), and this file's seven (RB).
 - What **code** has already checked is not judged again: the schema; VP-01 and VP-02; CG-20; that the package names the Brief and the bundle it was generated from.
 - The **verdict** the Gate gives, and what happens after it, is the Gate's Role Contract's.
 
@@ -111,6 +111,8 @@ The Gate takes each substantive Collins claim in the package: a statement of wha
 
 | RB-06 | The scene is one the drawn Collins concept can speak to: the concept bears on the intended structure or the rival reading, either as the best-supported lens or as one the scene's facts show to be secondary or insufficient, or the package says the concept does not fit and why. | own, SHOULD (PC P14: Collins may be secondary, incomplete or inappropriate; MVP §6, §9) | Read the bundle's entry with the role `drawn concept` beside `strategicStructure`. | the scene could be read in full with the concept removed, nothing in the intended structure or the rival reading engages it, and the package does not say that the concept does not fit the scene and why | no |
 
+| RB-07 | Each runtime boundary names one thing the Runtime must not say or do in this scene that no general rule covers: it is specific to this scene, does not restate a rule of the Runtime's Role Contract or a field of the package, and does not contradict the Scenario World. | own, MUST (SC §8.2's *package-specific runtime boundaries*; the Runtime obeys them, RC-04) | Read each item of `runtimeBoundaries` against `scenarioWorld`, `simulatedClient.permissibleBehavior` and the general rules a Runtime is bound by: does it name something only this scene needs held back or held to? | a boundary is generic (*"no fact outside the package"*), restates the client's permissible behavior, or contradicts a fact | yes |
+
 **RB-04 settles a tension.** SG-15 bars relying on one magic undisclosed fact, and SG-20 requires facts that separate the intended structure from the rival reading. A package with exactly one separating fact does not fail SG-15 if RB-04 holds: a fact an ordinary question reaches is not magic.
 
 **RB-05 and SC §7.2.** SC §7.2 bars lower levels from removing canonical failures, and RB-05 lets a package omit an instantiation if it says why the scene cannot tempt it. This Rubric reads that as no removal: the Evaluator inherits the failures PC §9 states for the aim whichever ones a package instantiates (SC §7.1), so an omitted instantiation leaves the canonical failure in force. That is a reading and a judgment, not a check, and a flight that shows the omission to hurt revises it (PC P15).
@@ -144,7 +146,7 @@ Every item the Gate examines, and the rule that judges it.
 
 ## What this version does not hold
 
-- **How to judge the pilot's role, the runtime boundaries, and the simulated client's name and role** beyond their being present. No rule in the grammar judges them.
+- **How to judge the pilot's role and the simulated client's name and role** beyond their being present. No rule in the grammar judges them.
 - **A judge for SG-11 to SG-14 beyond the test stated.** The cold read of the grammar found them flat. The tests above are first versions.
 - **A calibration of the Gate.** How false approvals, false rejections and missed failures change this file is `SC-OQ-13`, to be learned from flights (SC §15.5).
 - **A test that an attractive failure tempts.** RB-05 checks that one is stated for each weak-evidence item the scene could tempt. Whether it tempts a pilot is what flights show.

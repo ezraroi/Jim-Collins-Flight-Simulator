@@ -1,5 +1,5 @@
 /**
- * Flight Package schema, version 0.4.
+ * Flight Package schema, version 0.5.
  *
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
@@ -10,7 +10,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.4";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.5";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -193,7 +193,10 @@ export const FlightPackage = z
     validPerturbations: z.array(Perturbation).describe("SG §1.7; SC §8.4."),
     interactionRequirements: InteractionRequirements,
     evaluationContract: EvaluationContract,
-    runtimeBoundaries: z.array(text).min(1).describe("Package-specific runtime boundaries. SC §8.2."),
+    runtimeBoundaries: z
+      .array(text)
+      .min(1)
+      .describe("Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene that no general rule covers. SC §8.2; RB-07; RC-04."),
   })
   .strict()
   .superRefine((pkg, ctx) => {

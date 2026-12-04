@@ -1,0 +1,81 @@
+/**
+ * The checks the Run Harness runs on every Runtime turn before the pilot sees
+ * it, and what it works out from a flight's Runtime Moves. Code decides only
+ * what code can decide from declared values (SC §14: the Run Harness MAY enforce
+ * whether a move is allowed, and SHOULD NOT choose the best intervention). It
+ * never reads the message text: a turn that does what its Move does not declare
+ * is the Session Analyzer's to find (MVP §4, *detected, not declared*).
+ *
+ * The Run Harness wires these in; that is "The Run Harness" ticket's (#46).
+ */
+import type { FlightPackage } from "./flight-package.schema";
+import { RuntimeTurn, TEACHING_RUNGS, type RuntimeMove } from "./runtime-move.schema";
+
+/** The run state a turn is checked against. */
+export interface RunState {
+  /** The turnIndex the next Runtime turn must carry. */
+  nextTurnIndex: number;
+  /** Pilot messages so far in this flight. */
+  pilotRepliesSoFar: number;
+}
+
+/** One violation per string, each naming the rule it breaks. Empty means the turn may be delivered. */
+export function checkRuntimeTurn(turn: unknown, pkg: FlightPackage, state: RunState): string[] {
+  const parsed = RuntimeTurn.safeParse(turn);
+  if (!parsed.success) {
+    return parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`);
+  }
+  const move = parsed.data.move;
+  const violations: string[] = [];
+  if (move.turnIndex !== state.nextTurnIndex) {
+    violations.push(`schema: turnIndex ${move.turnIndex}, expected ${state.nextTurnIndex}`);
+  }
+  const facts = new Map(pkg.scenarioWorld.facts.map((f) => [f.id, f]));
+  for (const factId of move.revealedFactIds) {
+    const fact = facts.get(factId);
+    if (!fact) {
+      violations.push(`RC-03: revealed fact "${factId}" is not in the Scenario World`);
+    } else if (move.voice === "client" && fact.status === "unavailable-to-client") {
+      violations.push(`RC-03: the client revealed "${factId}", which the package marks unavailable to the client`);
+    }
+  }
+  if (move.perturbationId && !pkg.validPerturbations.some((p) => p.id === move.perturbationId)) {
+    violations.push(`RC-03: perturbation "${move.perturbationId}" is not among the package's valid perturbations`);
+  }
+  if (move.scaffold && TEACHING_RUNGS.includes(move.scaffold.rung) && state.pilotRepliesSoFar === 0) {
+    violations.push(`RC-06: rung "${move.scaffold.rung}" before the pilot's first reply`);
+  }
+  return violations;
+}
+
+/** What the Run Harness works out from a flight's Moves (SC §14; MVP §4). */
+export interface DerivedRun {
+  /** For each pilot reply, in order: independent if no scaffold was declared before it. The first reply is the independent attempt (PC §4.4). */
+  pilotReplies: ("independent" | "scaffolded")[];
+  /** Interaction Requirement tracking, for the items code can count (SC §8.5, §14). */
+  independentAttempts: number;
+  perturbationKindsUsed: string[];
+  coachingOccurred: boolean;
+  /** The Runtime's end proposal, where the flight ended on one. */
+  endProposal?: RuntimeMove["endProposal"];
+}
+
+/** `moves[k]` is Runtime turn k + 1; pilot reply k + 1 answers it. Replies beyond `pilotReplyCount` are not counted. */
+export function deriveRun(moves: RuntimeMove[], pilotReplyCount: number, pkg: FlightPackage): DerivedRun {
+  const pilotReplies: ("independent" | "scaffolded")[] = [];
+  let scaffolded = false;
+  for (let k = 0; k < pilotReplyCount; k++) {
+    if (moves[k]?.scaffold) scaffolded = true;
+    pilotReplies.push(scaffolded ? "scaffolded" : "independent");
+  }
+  const kinds = new Map(pkg.validPerturbations.map((p) => [p.id, p.kind]));
+  const used = moves.flatMap((m) => (m.perturbationId && kinds.has(m.perturbationId) ? [kinds.get(m.perturbationId)!] : []));
+  const last = moves[moves.length - 1];
+  return {
+    pilotReplies,
+    independentAttempts: pilotReplies.filter((r) => r === "independent").length,
+    perturbationKindsUsed: [...new Set(used)],
+    coachingOccurred: moves.some((m) => m.behavior === "coaching"),
+    ...(last?.endProposal ? { endProposal: last.endProposal } : {}),
+  };
+}

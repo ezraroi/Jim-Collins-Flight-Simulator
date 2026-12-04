@@ -1,6 +1,6 @@
 # Package Designer Role Contract
 
-**Version:** 0.1 **Date:** 11 October 2026 **Owner:** Roi
+**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package and each flight-record entry the Package Designer produces records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Package Designer LLM's stable prompt; Parts 1 and 3 are for people.
 
@@ -50,7 +50,7 @@
 | DC-08 | Represent attractive failures: state, in scene-specific terms, how the weak evidence PC §9 states for the aimed capability would look in this scene. | MUST (SC §12.1, §7.2) | `evaluationContract.attractiveFailures` |
 | DC-09 | State the Interaction Requirements the flight needs and design the scene so they can be met. SC §8.5 takes them from the capability or the Practice Family; the MVP has neither, so the Package Designer states them and the Package Quality Gate judges whether they fit. | MUST (SC §12.1, §8.5) | `interactionRequirements` |
 | DC-20 | Treat the drawn Collins concept as this flight's Collins lens: the scene's strategic structure is one the concept can speak to, either as the best-supported lens or as one the scene's facts show to be secondary or insufficient (PC P14). Where the concept does not fit the scene, the package says so and why. `strategicStructure` makes clear which. | own, SHOULD (PC P14; MVP §6, §9) | `strategicStructure`, against the drawn concept's entry in the bundle; the Quality Gate Report |
-| DC-18 | Fix the Scenario World completely before the flight: every fact the Runtime may use is in it, allowable derived consequences add no material fact, and the package states its runtime boundaries. The Runtime improvises language and never material reality. | MUST (SC §4.5, §8.2; SG-24) | `scenarioWorld`; `runtimeBoundaries` |
+| DC-18 | Fix the Scenario World completely before the flight: every fact the Runtime may use is in it, allowable derived consequences add no material fact, and the package states its runtime boundaries. Each runtime boundary names one thing the Runtime must not say or do in this scene that no general rule covers, such as a fact the client never concedes or a line no coach step-out may take; it does not restate a general rule or the client's permissible behavior. The Runtime improvises language and never material reality. | MUST (SC §4.5, §8.2; SG-24) | `scenarioWorld`; `runtimeBoundaries` |
 
 ### What the Package Designer must not do
 
