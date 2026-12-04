@@ -6,7 +6,9 @@
  * never reads the message text: a turn that does what its Move does not declare
  * is the Session Analyzer's to find (MVP §4, *detected, not declared*).
  *
- * The Run Harness wires these in; that is "The Run Harness" ticket's (#46).
+ * The Run Harness runs `checkRuntimeTurn` on every Runtime turn before the pilot
+ * sees it; a refused turn is kept, and the Runtime is asked for a new one, given
+ * the refused turn and these reasons, at most twice (MVP §11).
  */
 import type { FlightPackage } from "./flight-package.schema";
 import { RuntimeTurn, TEACHING_RUNGS, type RuntimeMove } from "./runtime-move.schema";
@@ -62,7 +64,7 @@ export interface DerivedRun {
   independentAttempts: number;
   perturbationKindsUsed: string[];
   coachingOccurred: boolean;
-  /** The Runtime's end proposal, where the flight ended on one. */
+  /** The Runtime's end proposal, where the last Runtime turn made one. Only the pilot's End flight ends a flight (RC-16). */
   endProposal?: RuntimeMove["endProposal"];
 }
 
