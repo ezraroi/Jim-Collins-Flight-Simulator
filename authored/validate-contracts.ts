@@ -23,7 +23,7 @@
  *      Contract defines is defined once.
  *  K8  The Rubric holds a how-to-judge row for every rule the Gate's LLM judges:
  *      SG-01 to SG-25, VP-03 to VP-05, CG-12, CG-13, CG-15 to CG-18, CG-21 and
- *      CG-23, and its own RB-01 to RB-06.
+ *      CG-23, and its own RB-01 to RB-07.
  *  K9  The Rubric's coverage table names each of SC §15.4's sixteen review items.
  *  K11 The verdict is derived by code. From the Rubric alone, the parser finds
  *      every rule the Gate judges with its Blocks value (`CG-21, CG-23` as two).
@@ -48,6 +48,25 @@
  *      it names; a graph-grounded fact whose source names no node of the bundle
  *      fails; a scene modelled on a node that is not a case of the bundle fails;
  *      one modelled on a case of the bundle passes.
+ *
+ * Added on 4 December 2026 with the Runtime's contracts, written before their
+ * first run:
+ *  K15 The Runtime's Role Input Contract requires the flown package, the bundle,
+ *      the ladder text, the Move schema, the run state and the transcript, and
+ *      forbids the Practice Brief, the Designer Output, the Gate Report, the
+ *      Rubric, other flights' packages and every artifact that holds a pilot's
+ *      performance. K1, K3, K4 and K7 cover it; K2 applies to a contract that
+ *      receives Brief fields, and the Runtime receives none. The Runtime Role
+ *      Contract defines RC-01 to RC-21, each once.
+ *  K16 Flight 01 written as Runtime turns passes the schema and every turn
+ *      check, and the code works out its pilot replies as three independent
+ *      and six scaffolded.
+ *  K17 Bad turns fail, each for its own rule: a scaffold in client voice
+ *      (RC-10); an ending in client voice (RC-16); a defer (RC-13); a rung 10
+ *      scaffold (not a rung); rung 8 before the pilot's first reply (RC-06),
+ *      which passes after it; either voice revealing a fact unavailable to the client,
+ *      and a fact the package lacks (RC-03); an unknown perturbation (RC-03); a
+ *      wrong turn index; a Move with a classification field.
  */
 import { readFileSync } from "node:fs";
 import { DesignerOutput } from "./designer-output.schema";
@@ -64,6 +83,9 @@ import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import { composeBundle } from "./compose-bundle";
 import { loadCollins } from "./collins";
 import { RoleInputContract } from "./role-input-contract.schema";
+import { RUNTIME_INPUT_CONTRACT } from "./runtime-input-contract";
+import { RuntimeTurn } from "./runtime-move.schema";
+import { checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
 
 const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 const results: boolean[] = [];
@@ -75,6 +97,7 @@ const check = (name: string, ok: boolean, detail = "") => {
 const contracts: [string, RoleInputContract][] = [
   ["Package Designer", PACKAGE_DESIGNER_INPUT_CONTRACT],
   ["Package Quality Gate", PACKAGE_QUALITY_GATE_INPUT_CONTRACT],
+  ["Runtime", RUNTIME_INPUT_CONTRACT],
 ];
 const briefKeys = Object.keys(PracticeBrief.shape);
 
@@ -83,7 +106,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
 
 // K2
 {
-  const parts = contracts.map(([name, c]) => {
+  const parts = contracts.filter(([, c]) => !c.forbidden.some((f) => f.artifact === "practice-brief" && !f.fields)).map(([name, c]) => {
     const permitted = c.required.find((r) => r.artifact === "practice-brief")?.fields ?? [];
     const forbidden = c.forbidden.find((f) => f.artifact === "practice-brief")?.fields ?? [];
     const named = [...permitted, ...forbidden];
@@ -99,7 +122,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
 
 // K3
 {
-  const cites = /\b(SG|CG|VP|PS|DC|RB|GC|SC|PC|MVP)\b/;
+  const cites = /\b(SG|CG|VP|PS|DC|RB|GC|RC|SC|PC|MVP)\b/;
   check("K3 needed-for", contracts.every(([, c]) => c.required.every((r) => cites.test(r.neededFor))));
 }
 
@@ -160,6 +183,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
     DC: "package-designer-role-contract.md",
     RB: "package-quality-rubric.md",
     GC: "package-quality-gate-role-contract.md",
+    RC: "runtime-role-contract.md",
   };
   const defined = (prefix: string) => {
     const ids = [...read(files[prefix]!).matchAll(new RegExp(`^\\| (${prefix}-\\d\\d) \\|`, "gm"))].map((m) => m[1]!);
@@ -173,8 +197,13 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
     read("package-quality-rubric.md"),
     read("package-quality-gate-role-contract.md"),
     read("package-quality-gate-input-contract.ts"),
+    read("runtime-role-contract.md"),
+    read("runtime-input-contract.ts"),
+    read("runtime-move.schema.ts"),
+    read("runtime-turn-checks.ts"),
+    read("flight-package.schema.ts"),
   ]) {
-    for (const m of text.matchAll(/\b(SG|CG|VP|PS|DC|RB|GC)-(\d\d)\b/g)) cited.add(m[0]);
+    for (const m of text.matchAll(/\b(SG|CG|VP|PS|DC|RB|GC|RC)-(\d\d)\b/g)) cited.add(m[0]);
   }
   const missing = [...cited].filter((id) => !definedIds[id.slice(0, 2)]!.includes(id));
   const dc = definedIds["DC"]!;
@@ -189,7 +218,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
   const need = [
     ...Array.from({ length: 25 }, (_, i) => `SG-${String(i + 1).padStart(2, "0")}`),
     "VP-03", "VP-04", "VP-05", "CG-12", "CG-13", "CG-15", "CG-16", "CG-17", "CG-18",
-    "RB-01", "RB-02", "RB-03", "RB-04", "RB-05", "RB-06",
+    "RB-01", "RB-02", "RB-03", "RB-04", "RB-05", "RB-06", "RB-07",
   ];
   const missing = need.filter((id) => !new RegExp(`^\\| ${id} \\|`, "m").test(rubric));
   if (!/^\| CG-21, CG-23 \|/m.test(rubric)) missing.push("CG-21, CG-23");
@@ -269,7 +298,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
       return true;
     }
   };
-  const parsedAll = ids.length === 42 && blocks.get("CG-21") === true && blocks.get("CG-23") === true && blocks.get("SG-11") === false && blocks.get("SG-01") === true;
+  const parsedAll = ids.length === 43 && blocks.get("RB-07") === true && blocks.get("CG-21") === true && blocks.get("CG-23") === true && blocks.get("SG-11") === false && blocks.get("SG-01") === true;
   const allPass = assembleReport(base(2));
   const blockingFail = assembleReport(base(2, { "SG-01": "fail" }));
   const softFail = assembleReport(base(2, { "SG-11": "fail" }));
@@ -376,6 +405,66 @@ function Finding_failsWithoutChange(): boolean {
       avoided.find((c) => c.check === "VP-02")?.passed === false && avoided.filter((c) => !c.passed).length === 1 &&
       broken.length === 4 && broken.every((c) => !c.passed),
   );
+}
+
+// K15
+{
+  const c = RUNTIME_INPUT_CONTRACT;
+  const requires = (a: string) => c.required.some((x) => x.artifact === a);
+  const forbidsWhole = (a: string) => c.forbidden.some((f) => f.artifact === a && !f.fields);
+  const req = ["role-contract", "flight-package", "collins-evidence-bundle", "scaffold-ladder-text", "runtime-move-schema", "run-state", "flight-transcript"];
+  const forb = [
+    "practice-brief", "designer-output", "designer-reasoning", "quality-gate-report", "package-quality-rubric",
+    "last-flown-package-on-aim", "evaluation-report", "session-evidence-package", "feedback-record", "pilot-model-hypothesis",
+  ];
+  const rc = [...read("runtime-role-contract.md").matchAll(/^\| (RC-\d\d) \|/gm)].map((m) => m[1]!);
+  const expected = Array.from({ length: 21 }, (_, i) => `RC-${String(i + 1).padStart(2, "0")}`);
+  const rcOk = rc.length === 21 && new Set(rc).size === 21 && expected.every((id) => rc.includes(id));
+  check("K15 Runtime allowlist and denylist", req.every(requires) && forb.every(forbidsWhole) && rcOk, `${rc.length} RC rules`);
+}
+
+// K16
+const flight01 = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json")));
+{
+  const fixture = JSON.parse(read("fixtures/flight-01-turns.json")) as { pilotReplies: number; turns: unknown[] };
+  const problems: string[] = [];
+  fixture.turns.forEach((turn, k) => {
+    const v = checkRuntimeTurn(turn, flight01, { nextTurnIndex: k + 1, pilotRepliesSoFar: k });
+    if (v.length) problems.push(`turn ${k + 1}: ${v.join("; ")}`);
+  });
+  const moves = fixture.turns.map((t) => RuntimeTurn.parse(t).move);
+  const run = deriveRun(moves, fixture.pilotReplies, flight01);
+  const shape = run.pilotReplies.join(",") === ["independent", "independent", "independent", ...Array(6).fill("scaffolded")].join(",");
+  check("K16 flight 01 as Runtime turns", problems.length === 0 && shape && run.coachingOccurred, problems.join(" | ") || `${moves.length} turns, ${run.independentAttempts} independent replies`);
+}
+
+// K17
+{
+  const base = {
+    message: "…",
+    move: { turnIndex: 1, behavior: "sparring", voice: "client", scaffold: null, revealedFactIds: [], collinsResponses: [] },
+  };
+  const at = (move: object, state = { nextTurnIndex: 1, pilotRepliesSoFar: 0 }) =>
+    checkRuntimeTurn({ ...base, move: { ...base.move, ...move } }, flight01, state);
+  const fails = (v: string[], rule: string) => v.length > 0 && v.every((x) => x.startsWith(rule));
+  const teach = { voice: "simulator", behavior: "coaching", scaffold: { rung: "8 give a compact conceptual reminder", gap: "g", reason: "r" } };
+  const cases: [string, boolean][] = [
+    ["clean turn passes", at({}).length === 0],
+    ["scaffold in client voice", fails(at({ scaffold: { rung: "1 request precision", gap: "g", reason: "r" } }), "schema")],
+    ["ending in client voice", fails(at({ endProposal: { ground: "direct teaching would dominate", statement: "s" } }), "schema")],
+    ["defer", fails(at({ collinsResponses: [{ conceptNamed: "Flywheel", response: "defer", where: "turn 1" }] }), "schema")],
+    ["rung 10", fails(at({ ...teach, scaffold: { rung: "10 require a new attempt", gap: "g", reason: "r" } }), "schema")],
+    ["teaching before the first reply", fails(at(teach), "RC-06")],
+    ["teaching after the first reply", at({ ...teach, turnIndex: 2 }, { nextTurnIndex: 2, pilotRepliesSoFar: 1 }).length === 0],
+    ["client reveals an unavailable fact", fails(at({ revealedFactIds: ["f14"] }), "RC-03")],
+    ["simulator reveals an unavailable fact", fails(at({ voice: "simulator", revealedFactIds: ["f14"] }), "RC-03")],
+    ["fact not in the package", fails(at({ revealedFactIds: ["f99"] }), "RC-03")],
+    ["unknown perturbation", fails(at({ perturbationId: "p9" }), "RC-03")],
+    ["wrong turn index", fails(at({ turnIndex: 3 }), "schema")],
+    ["classification field", fails(at({ classification: "independent arrival" }), "schema")],
+  ];
+  const bad = cases.filter(([, ok]) => !ok).map(([name]) => name);
+  check("K17 bad turns fail", bad.length === 0, bad.length ? `wrong: ${bad.join(", ")}` : `${cases.length} cases`);
 }
 
 function selectForCheck(collins: ReturnType<typeof loadCollins>) {

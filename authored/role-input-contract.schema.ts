@@ -1,5 +1,5 @@
 /**
- * Role Input Contract schema, version 0.1.
+ * Role Input Contract schema, version 0.2.
  *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
@@ -16,7 +16,7 @@
  */
 import { z } from "zod/v4";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.1";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.2";
 
 const text = z.string().min(1);
 
@@ -45,6 +45,10 @@ export const InputArtifact = z.enum([
   "feedback-record",
   "pilot-model-hypothesis",
   "flight-transcript",
+  "flight-package",
+  "scaffold-ladder-text",
+  "runtime-move-schema",
+  "run-state",
 ]);
 
 /**
@@ -76,6 +80,10 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "feedback-record": "a Feedback Record",
   "pilot-model-hypothesis": "a pilot-model hypothesis (the MVP has none)",
   "flight-transcript": "a flight's transcript and event log",
+  "flight-package": "the FlightPackage this flight flies, the one the Package Quality Gate approved",
+  "scaffold-ladder-text": "PC §14.2 and §14.3, in product-constitution.md",
+  "runtime-move-schema": "runtime-move.schema.ts, and collins-response.schema.ts",
+  "run-state": "the Run Harness's current run state (RunState in runtime-turn-checks.ts)",
 };
 
 export const RequiredInput = z
