@@ -196,7 +196,7 @@ export const FlightPackage = z
     runtimeBoundaries: z
       .array(text)
       .min(1)
-      .describe("Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene that no general rule covers. SC §8.2; RB-07; RC-04."),
+      .describe("Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene, which would not hold for any other scene. SC §8.2; RB-07; RC-04."),
   })
   .strict()
   .superRefine((pkg, ctx) => {

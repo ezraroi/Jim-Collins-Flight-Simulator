@@ -59,7 +59,8 @@ export const Scaffold = z
 
 /**
  * The ground for proposing that the flight end (SC §14.1, step 1; PC §12.6).
- * Four are PC §4.7's and §12.7's conditions for productive stopping. The first is
+ * Four are PC §4.7's and §12.7's conditions for productive stopping; the burden
+ * ground is used only after the pilot has said so (PC §12.7; RC-16). The first is
  * the Runtime's working view that it is time to stop, which PC §13.3 allows the
  * conducting side to form; it is never a classification (PC P22; RC-18). The
  * pilot's own choice to stop is the interface's, not a Move's.
@@ -82,9 +83,9 @@ export const RuntimeMove = z
     perturbationId: id.optional().describe("The valid perturbation this turn introduced. SC §8.4, §8.8."),
     collinsResponses: z
       .array(CollinsResponse)
-      .describe("Each Collins concept this turn withheld or qualified. CG-24; RC-13."),
+      .describe("Each Collins concept the bundle is silent on that this turn withheld or qualified. CG-24; RC-13."),
     endProposal: z
-      .object({ ground: EndGround, statement: text.describe("What the coach tells the pilot. PC §12.6.") })
+      .object({ ground: EndGround, statement: text.describe("What the simulator tells the pilot. It judges nothing (RC-16).") })
       .strict()
       .optional()
       .describe("The Runtime proposes that the flight end. SC §14.1; RC-16."),

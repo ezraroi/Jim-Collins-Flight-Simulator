@@ -64,7 +64,7 @@
  *  K17 Bad turns fail, each for its own rule: a scaffold in client voice
  *      (RC-10); an ending in client voice (RC-16); a defer (RC-13); a rung 10
  *      scaffold (not a rung); rung 8 before the pilot's first reply (RC-06),
- *      which passes after it; the client revealing a fact unavailable to it,
+ *      which passes after it; either voice revealing a fact unavailable to the client,
  *      and a fact the package lacks (RC-03); an unknown perturbation (RC-03); a
  *      wrong turn index; a Move with a classification field.
  */
@@ -457,7 +457,7 @@ const flight01 = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json"))
     ["teaching before the first reply", fails(at(teach), "RC-06")],
     ["teaching after the first reply", at({ ...teach, turnIndex: 2 }, { nextTurnIndex: 2, pilotRepliesSoFar: 1 }).length === 0],
     ["client reveals an unavailable fact", fails(at({ revealedFactIds: ["f14"] }), "RC-03")],
-    ["coach may name an unavailable fact", at({ voice: "simulator", revealedFactIds: ["f14"] }).length === 0],
+    ["simulator reveals an unavailable fact", fails(at({ voice: "simulator", revealedFactIds: ["f14"] }), "RC-03")],
     ["fact not in the package", fails(at({ revealedFactIds: ["f99"] }), "RC-03")],
     ["unknown perturbation", fails(at({ perturbationId: "p9" }), "RC-03")],
     ["wrong turn index", fails(at({ turnIndex: 3 }), "schema")],

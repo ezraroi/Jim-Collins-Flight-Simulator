@@ -35,8 +35,8 @@ export function checkRuntimeTurn(turn: unknown, pkg: FlightPackage, state: RunSt
     const fact = facts.get(factId);
     if (!fact) {
       violations.push(`RC-03: revealed fact "${factId}" is not in the Scenario World`);
-    } else if (move.voice === "client" && fact.status === "unavailable-to-client") {
-      violations.push(`RC-03: the client revealed "${factId}", which the package marks unavailable to the client`);
+    } else if (fact.status === "unavailable-to-client" && !introducedBy(move, pkg, factId)) {
+      violations.push(`RC-03: "${factId}" is marked unavailable to the client, and no perturbation this turn introduces it`);
     }
   }
   if (move.perturbationId && !pkg.validPerturbations.some((p) => p.id === move.perturbationId)) {
@@ -46,6 +46,12 @@ export function checkRuntimeTurn(turn: unknown, pkg: FlightPackage, state: RunSt
     violations.push(`RC-06: rung "${move.scaffold.rung}" before the pilot's first reply`);
   }
   return violations;
+}
+
+/** True where the perturbation this turn introduced carries the fact. */
+function introducedBy(move: RuntimeMove, pkg: FlightPackage, factId: string): boolean {
+  const p = pkg.validPerturbations.find((x) => x.id === move.perturbationId);
+  return p?.kind === "fact" && p.introducesFactIds.includes(factId);
 }
 
 /** What the Run Harness works out from a flight's Moves (SC §14; MVP §4). */
