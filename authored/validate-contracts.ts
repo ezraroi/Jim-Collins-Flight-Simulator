@@ -111,11 +111,13 @@
  * Added on 4 December 2026 for "The Run Harness" (#46), written before its run:
  *  K23 No model writes a stamp (MVP §11, model rule 1). The schema of every
  *      LLM output — the Designer Output with its Flight Package, the Gate's
- *      findings, a Runtime turn, an Evaluation Report — holds no field named
+ *      findings, a Runtime turn, an Evaluation Report, a dispute-talk turn and
+ *      a dispute decision — holds no field named
  *      `producedWith`, `model`, `effort` or `stamp` at any depth. As a control,
  *      the same walk finds them in the Quality Gate Report, which code writes.
  *      The Feedback Record's Evaluator entries and the Gate Report's findings
- *      parse only with a stamp naming their own component.
+ *      parse only with a stamp naming their own component, and a stamp naming
+ *      no artifact version fails.
  */
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
@@ -141,7 +143,7 @@ import { movesView, declaredRoute } from "./post-flight-views";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { EvaluationReport } from "./evaluation-report.schema";
 import { checkFeedbackRecord } from "./feedback-record-checks";
-import { FeedbackRecord } from "./feedback-record.schema";
+import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "./feedback-record.schema";
 
 const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 const results: boolean[] = [];
@@ -692,6 +694,8 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     ["Gate findings", GateFindings],
     ["Runtime turn", RuntimeTurn],
     ["Evaluation Report", EvaluationReport],
+    ["dispute-talk turn", DisputeTalkOutput],
+    ["dispute decision", DisputeDecisionOutput],
   ];
   const offending = llmOutputs.flatMap(([n, s]) => STAMP_FIELDS.filter((f) => fieldNames(s).has(f)).map((f) => `${n}.${f}`));
   const controlFound = STAMP_FIELDS.filter((f) => fieldNames(QualityGateReport).has(f)).length >= 3;
@@ -699,7 +703,10 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
   const evaluatorTurn = feedback.findIndex((e: { entry: string; speaker?: string }) => e.entry === "turn" && e.speaker === "evaluator");
   const wrongComponent = structuredClone(feedback);
   wrongComponent[evaluatorTurn].stamp.component = "Runtime";
-  const ownComponent = FeedbackRecord.safeParse(feedback).success && !FeedbackRecord.safeParse(wrongComponent).success;
+  const noVersions = structuredClone(feedback);
+  noVersions[evaluatorTurn].stamp.producedWith = {};
+  const ownComponent =
+    FeedbackRecord.safeParse(feedback).success && !FeedbackRecord.safeParse(wrongComponent).success && !FeedbackRecord.safeParse(noVersions).success;
   check(
     "K23 no model writes a stamp",
     offending.length === 0 && controlFound && ownComponent,

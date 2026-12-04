@@ -72,7 +72,7 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
     {
       artifact: "refused-runtime-turn",
       version: "as recorded",
-      when: "a retry after the Run Harness refused a turn: each refused attempt at this turn index, with the reasons, at most two (MVP §11)",
+      when: "a retry after the Run Harness refused a turn: each refused turn at this turn index, with the reasons, at most two (MVP §11)",
       neededFor: "RC-01: a new turn that answers each reason the checks gave (MVP §4)",
     },
   ],

@@ -7,7 +7,7 @@
  * domain meaning cites where that meaning is stated; the rule IDs `RC-nn` are
  * the Runtime's Role Contract (runtime-role-contract.md).
  *
- * The Run Harness rejects a Runtime turn without a Move (MVP §4), and runs
+ * The Run Harness refuses a Runtime turn without a Move (MVP §4), and runs
  * runtime-turn-checks.ts on every turn before the pilot sees it. The Move holds
  * no stamp: code records each turn with one beside it (stamp.schema.ts).
  */

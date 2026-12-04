@@ -134,39 +134,55 @@ export const DECISION_OUTCOMES: Record<z.infer<typeof DisputeType>, z.infer<type
   "experience authority": [],
 };
 
+/**
+ * What the dispute-decision context produces: the decision alone. It holds no
+ * stamp; code adds the entry's identifiers, time and stamp (MVP §11).
+ */
+const decisionFields = {
+  outcome: DecisionOutcome,
+  reason: text.describe("What the pilot is told, and why. PC §20.2: explain, neither surrender nor insist."),
+  correctedReportId: id.optional().describe("Required for a corrected report: the new Evaluation Report, added beside the old one. MVP §5."),
+  citation: z
+    .object({ nodeId: id, section: text })
+    .strict()
+    .optional()
+    .describe("Required for a Collins dispute not upheld: the entry and section relied on. CG-19."),
+  rationales: z
+    .object({ evaluator: text, pilot: text })
+    .strict()
+    .optional()
+    .describe("Required for a contested judgment: both rationales kept. SC §16.6."),
+  retestWouldTest: text.optional().describe("Required for a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9)."),
+};
+
+type DecisionLike = { outcome: z.infer<typeof DecisionOutcome>; correctedReportId?: string; rationales?: unknown; retestWouldTest?: string };
+const decisionRules = (d: DecisionLike, ctx: z.RefinementCtx) => {
+  if (d.outcome === "corrected report" && !d.correctedReportId) {
+    ctx.addIssue({ code: "custom", path: ["correctedReportId"], message: "a corrected report names the new report" });
+  }
+  if (d.outcome === "contested" && !d.rationales) {
+    ctx.addIssue({ code: "custom", path: ["rationales"], message: "a contested judgment keeps both rationales (SC §16.6)" });
+  }
+  if (d.outcome === "contested" && !d.retestWouldTest) {
+    ctx.addIssue({ code: "custom", path: ["retestWouldTest"], message: "a contested judgment says what a retest would test (MVP §5)" });
+  }
+};
+
+export const DisputeDecisionOutput = z.object(decisionFields).strict().superRefine(decisionRules);
+
+/** What the dispute-talk context produces for one turn: its words alone. Code adds the rest (MVP §11). */
+export const DisputeTalkOutput = z.object({ text }).strict();
+
 const Decision = z
   .object({
     entry: z.literal("decision"),
     feedbackId: id,
     at,
     stamp: EvaluatorStamp,
-    outcome: DecisionOutcome,
-    reason: text.describe("What the pilot is told, and why. PC §20.2: explain, neither surrender nor insist."),
-    correctedReportId: id.optional().describe("Required for a corrected report: the new Evaluation Report, added beside the old one. MVP §5."),
-    citation: z
-      .object({ nodeId: id, section: text })
-      .strict()
-      .optional()
-      .describe("Required for a Collins dispute not upheld: the entry and section relied on. CG-19."),
-    rationales: z
-      .object({ evaluator: text, pilot: text })
-      .strict()
-      .optional()
-      .describe("Required for a contested judgment: both rationales kept. SC §16.6."),
-    retestWouldTest: text.optional().describe("Required for a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9)."),
+    ...decisionFields,
   })
   .strict()
-  .superRefine((d, ctx) => {
-    if (d.outcome === "corrected report" && !d.correctedReportId) {
-      ctx.addIssue({ code: "custom", path: ["correctedReportId"], message: "a corrected report names the new report" });
-    }
-    if (d.outcome === "contested" && !d.rationales) {
-      ctx.addIssue({ code: "custom", path: ["rationales"], message: "a contested judgment keeps both rationales (SC §16.6)" });
-    }
-    if (d.outcome === "contested" && !d.retestWouldTest) {
-      ctx.addIssue({ code: "custom", path: ["retestWouldTest"], message: "a contested judgment says what a retest would test (MVP §5)" });
-    }
-  })
+  .superRefine(decisionRules)
   .describe("Made once, by the dispute-decision context (EV-17).");
 
 const Acknowledgment = z

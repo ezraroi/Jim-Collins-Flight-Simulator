@@ -4,12 +4,12 @@
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
  * or a clause of the System Constitution ("SC") or Product Constitution ("PC").
- * A domain meaning stated only here is a defect (SC §5.2). Identifiers, names
- * and version stamps are mechanics and cite nothing.
+ * A domain meaning stated only here is a defect (SC §5.2). Identifiers and
+ * names are mechanics and cite nothing.
  *
- * The package holds no version stamp: the Package Designer writes it, and no
- * model writes its own stamp. Code records the package with a stamp beside it
- * (stamp.schema.ts; MVP §11).
+ * The package holds no version stamp. The Package Designer writes the package,
+ * and no model writes its own stamp: code records the package with a stamp
+ * beside it (stamp.schema.ts; MVP §11).
  */
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";

@@ -16,8 +16,8 @@
  * A corrected report, after a dispute, is a new report beside the old one; it
  * never replaces it (MVP §5).
  *
- * The report holds no version stamp: the Evaluator writes it, and no model
- * writes its own stamp. Code records the report with a stamp beside it
+ * The report holds no version stamp. The Evaluator writes the report, and no
+ * model writes its own stamp: code records the report with a stamp beside it
  * (stamp.schema.ts; MVP §11).
  */
 import { z } from "zod/v4";
