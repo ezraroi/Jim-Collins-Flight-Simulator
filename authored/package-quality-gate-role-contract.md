@@ -1,6 +1,6 @@
 # Package Quality Gate Role Contract
 
-**Version:** 0.1 **Date:** 11 October 2026 **Owner:** Roi
+**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Quality Gate Report and each flight-record entry the Gate produces records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Gate LLM's stable prompt; Parts 1 and 3 are for people. SC §12 has no subsection for this role, so this contract supplies the purpose, inputs, outputs and authority limits SC §4.3 requires.
 
@@ -78,5 +78,5 @@
 **What this version does not hold.**
 
 - **A second independent reviewer.** Held until flights show a false-accept rate that earns one (SC §4.1, SC §15.5).
-- **A limit on retries,** and the use of the `reject` verdict. The MVP produces `approve` and `revise`; how many times a package may be sent back is the Run Harness's, held for step 6 (PR #30).
+- **A limit on retries,** and the use of the `reject` verdict. The MVP produces `approve` and `revise`. The Run Harness allows three Flight Packages for one request, and a loop that runs out is its event, not a verdict (MVP §11).
 - **Prompt wording tuned to the model.** The first real run decides how the rules read best to `claude-opus-5-5` (MVP §11).

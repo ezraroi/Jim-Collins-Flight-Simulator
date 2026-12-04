@@ -3,7 +3,7 @@
  *
  * Shape only. A stamp says what produced one LLM output: which LLM component,
  * on which model and effort, and the versions of the artifacts its context was
- * built from (SC §5.4; MVP §11, the stamp rule). Decided in "The Run Harness"
+ * built from (SC §5.4; MVP §11, model rule 1). Decided in "The Run Harness"
  * (#46).
  *
  * **No model writes a stamp.** An LLM output's own schema holds content only,

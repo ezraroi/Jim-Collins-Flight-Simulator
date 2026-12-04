@@ -1,6 +1,6 @@
 # Evaluator Role Contract
 
-**Version:** 0.1 **Date:** 4 December 2026 **Owner:** Roi
+**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Evaluation Report, and each entry an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Evaluator LLM's stable prompt; Parts 1 and 3 are for people.
 
@@ -129,7 +129,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 - **How much the criteria reveal, tuned to real debriefs.** EV-09 is a first version, revised with real debriefs in hand (MVP §9).
 - **A retest.** A contested judgment records what a retest would test; nothing acts on it in the MVP, since selection never reads performance (PS-02) and there is no Pilot Model (#37, Q9).
 - **Disagreement between this role and the Session Analyzer.** The Session Analyzer's reading sits beside the report and never overwrites it; how disagreement is used is "The Session Analyzer"'s (#48) and SC §16.1's `OQ-08`.
-- **Who ended the flight, and the transcript's shape.** The event log's shape is "The Run Harness"'s (#46); the flight record's is step 8's. This contract needs from them only the transcript, each Runtime Move, and whether the Runtime proposed the ending or the pilot ended the flight.
+- **The transcript's shape.** The events the Run Harness writes are MVP §11's; the flight record's shape is step 8's. This contract needs from them only the transcript, each Runtime Move, and the *End flight* event with whether an end proposal was open. Every flight ends on the pilot's *End flight* (MVP §8), so the label *pilot-ended session* is never read from that event alone (EV-07).
 - **A dispute after the pilot leaves the debrief.** The MVP has no view of past flights (MVP §8, §9).
 - **Three of SC §16.6's categories** — interaction preference, developmental self-observation, later real-world outcome — have no option the pilot can pick in this version.
 - **Status labels the pilot can see** (PC §8.4, `SHOULD`): the debrief does not label each statement's kind (MVP §9).

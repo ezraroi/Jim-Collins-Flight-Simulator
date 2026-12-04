@@ -109,7 +109,7 @@
  *      holds, and *not judged* where an entry was picked.
  *
  * Added on 4 December 2026 for "The Run Harness" (#46), written before its run:
- *  K23 No model writes a stamp (MVP §11, the stamp rule). The schema of every
+ *  K23 No model writes a stamp (MVP §11, model rule 1). The schema of every
  *      LLM output — the Designer Output with its Flight Package, the Gate's
  *      findings, a Runtime turn, an Evaluation Report — holds no field named
  *      `producedWith`, `model`, `effort` or `stamp` at any depth. As a control,

@@ -20,7 +20,7 @@ import {
   type OrganizationalForm,
 } from "./variation-policy";
 
-export const PRACTICE_SELECTION_POLICY_VERSION = "0.1";
+export const PRACTICE_SELECTION_POLICY_VERSION = "0.2";
 
 /** PS-09: how many of the pilot's most recent flights the patterns to avoid are read from. */
 export const PATTERN_WINDOW = 5;

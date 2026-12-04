@@ -1,6 +1,6 @@
 # Practice Selection Policy
 
-**Version:** 0.1 **Date:** 11 October 2026 **Owner:** Roi
+**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Practice Brief records the version it was written under.
 **Kind:** An authored artifact (MVP §12) and a replaceable policy (SC §19.3). It is the strategy behind SC §9.1's replaceable boundary, implemented as code (MVP §7).
 
@@ -61,4 +61,4 @@ All three are first guesses, with no flight behind them.
 - **Pilot identity.** The caller supplies each pilot's history. How a pilot identifies themself is held (MVP §11).
 - **Selection informed by a Pilot Model.** The MVP has none (MVP §3).
 - **A choice of the drawn aim's weight by performance.** PS-02 forbids it.
-- **A hard stop on how long a flight runs.** It belongs to the Run Harness, not to selection.
+- **How long a flight runs.** It is not selection's: a flight ends only when the pilot ends it, and there is no turn cap (MVP §11).
