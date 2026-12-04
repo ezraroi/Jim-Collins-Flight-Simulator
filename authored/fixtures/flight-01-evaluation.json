@@ -1,14 +1,6 @@
 {
   "id": "r-flight-01",
   "flightId": "flight-01",
-  "producedWith": {
-    "evaluationReportSchema": "0.1",
-    "evaluatorRoleContract": "0.1",
-    "evaluatorInputContract": "0.1",
-    "collinsGroundingPolicy": "0.3",
-    "model": "none: written by hand by the design team",
-    "effort": "none"
-  },
   "debrief": {
     "firstLayer": "You reached the question that matters — what changed in how launches are decided — but only after three step-outs, and after you had already pointed Daniel toward a plan.",
     "detail": "On your own, your first reply refused Daniel's broad framing and asked what had actually worked, in which fields and for which clients. Your next two replies then went with his reading: you proposed focusing on what Brookline does best, and told him he already knew the answers. Each step-out pushed you back toward evidence, and by the end you asked what in those years would reveal the real reason, then asked how the gate had affected results. That is the decisive unknown, reached with help. The developmental edge: hold a client's own diagnosis as one reading until something in the scene has tested it. Worth testing later in a different industry: whether you ask for a rival explanation without being prompted. Confidence: moderate — the flight ended as Daniel answered, so what you would have done next is open."

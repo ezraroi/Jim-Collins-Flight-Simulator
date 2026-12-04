@@ -1,5 +1,5 @@
 /**
- * Role Input Contract schema, version 0.3.
+ * Role Input Contract schema, version 0.4.
  *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
@@ -19,8 +19,9 @@
  * decision are three fresh contexts with different inputs (evaluator-input-contract.ts).
  */
 import { z } from "zod/v4";
+import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.3";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.4";
 
 const text = z.string().min(1);
 
@@ -61,6 +62,7 @@ export const InputArtifact = z.enum([
   "dispute-conversation",
   "collins-entry-for-dispute",
   "evaluation-authority-text",
+  "refused-runtime-turn",
 ]);
 
 /**
@@ -104,6 +106,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "dispute-conversation": "one dispute's entries in the Feedback Record so far: its opening, its turns and any type reading",
   "collins-entry-for-dispute": "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
   "evaluation-authority-text": "PC §12.8, §13 and §15, in product-constitution.md",
+  "refused-runtime-turn": "each Runtime turn the Run Harness refused at this turn index, with the reasons its checks gave (runtime-turn-checks.ts)",
 };
 
 export const RequiredInput = z
@@ -129,7 +132,7 @@ export const ForbiddenInput = z
 
 export const RoleInputContract = z
   .object({
-    role: z.enum(["Package Designer", "Package Quality Gate", "Runtime", "Evaluator", "Session Analyzer"]),
+    role: LlmComponent,
     assembly: text.optional().describe("For a role assembled in more than one way: which assembly this contract governs."),
     version: text,
     required: z.array(RequiredInput).min(1),

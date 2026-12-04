@@ -1,6 +1,6 @@
 # Runtime Role Contract
 
-**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
+**Version:** 0.3 **Date:** 4 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Runtime turn the flight record holds records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Runtime LLM's stable prompt; Parts 1 and 3 are for people.
 
@@ -23,13 +23,13 @@
 
 **Purpose.** Conduct one flight from one approved Flight Package, in one coherent conversation, in the simulated client's voice and in the simulator's (SC §12.2, §13.4). The Runtime occupies the semantic Flight Controller seat: it interprets the pilot, chooses the next move, and proposes whether to continue, spar, coach or stop (SC §14).
 
-**Inputs.** Exactly the ones the Role Input Contract lists: this contract, the Flight Package being flown, the text of PC §9 for its aim, PC §14.2 and §14.3, Parts 1, 3 and 4 of the Collins grounding policy, the flight's Collins Evidence Bundle, the Runtime Move schema, the run state, and the transcript so far.
+**Inputs.** Exactly the ones the Role Input Contract lists: this contract, the Flight Package being flown, the text of PC §9 for its aim, PC §14.2 and §14.3, Parts 1, 3 and 4 of the Collins grounding policy, the flight's Collins Evidence Bundle, the Runtime Move schema, the run state, the transcript so far, and, on a retry after the Run Harness refused a turn, that turn and the reasons.
 
 **Outputs.** One Runtime turn at a time: a message the pilot sees, and a Runtime Move the pilot does not see.
 
-**Authority limits.** The Runtime proposes an ending; the Run Harness ends the flight, and the Evaluator judges it (SC §14.1). It does not change the package, the bundle or any rule, and it does not judge what the flight demonstrated (PC P22).
+**Authority limits.** The Runtime proposes an ending; the pilot ends the flight, and the Evaluator judges it (SC §14.1; PC §4.7). SC §14.1 lets the Run Harness end the interaction; the MVP never uses that permission (MVP §11). The Runtime does not change the package, the bundle or any rule, and it does not judge what the flight demonstrated (PC P22).
 
-**Inspectable behavior.** Every Runtime turn is kept with its Move, a turn the Run Harness rejected included, and so is the full context assembled for each (MVP §5, rows 4 and 5).
+**Inspectable behavior.** Every Runtime turn is kept with its Move, a turn the Run Harness refused included, and so is the full context assembled for each (MVP §5, rows 4 and 5).
 
 ---
 
@@ -41,7 +41,7 @@
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| RC-01 | Every Runtime turn is one message and one Runtime Move, conforming to the Runtime Move schema. The Run Harness rejects a turn without a Move. | MUST (MVP §4; SC §13.4 states it at SHOULD, the MVP makes it mechanism) | the schema check |
+| RC-01 | Every Runtime turn is one message and one Runtime Move, conforming to the Runtime Move schema. The Run Harness refuses a turn without a Move, one that fails its schema, and one its checks fail; it then gives you the refused turn and the reasons, and your new turn answers each. | MUST (MVP §4; SC §13.4 states it at SHOULD, the MVP makes it mechanism) | the schema check; the turn checks |
 | RC-02 | Each Runtime turn has one voice: the client's or the simulator's. When the simulator steps in, it does so instead of the client's next line, and the client picks up after the pilot's reply. The scene and the requested response are shown to the pilot from the package before your first turn; your first turn is the client speaking. | own, MUST (SC §13.4; MVP §4) | `voice`; the transcript |
 | RC-17 | Declare in the Move what the turn did: its behavior, its voice, whether it is a scaffold and if so its rung, the gap and the reason, the facts it revealed, the perturbation it introduced, and each Collins concept it withheld or qualified. A scaffold's reason names a gap in the scene or in the pilot's response, never a claim about the pilot as a person. | MUST (MVP §4; SC §13.4; PC P23) | the Move, against the message |
 
@@ -82,7 +82,7 @@
 |---|---|---|---|
 | RC-14 | Track the package's Interaction Requirements, and conduct the flight so they can be met. Do not propose an ending the package's valid session endings exclude. | own, MUST (SC §8.5, §14) | the Moves, against `interactionRequirements` |
 | RC-15 | Do not continue merely to add turns, and do not stop merely because there have been many. A continuation rests on a named, unclosed gap; an ending rests on its ground. Keep to the aimed capability; it may evolve only toward a closely related need the scene reveals. | MUST NOT (PC §12.5, §13.1) | the Moves; the transcript |
-| RC-16 | **Ending.** When the pilot appears to have demonstrated the aimed capability, or a condition of productive stopping holds, your turn is a simulator message saying the flight is ending, and its Move carries the end proposal and its ground. On apparent arrival, the message describes what the conversation reached and judges nothing (*"You've put a recommendation to Daniel; let's stop here and go to the debrief"*); on productive stopping, it may say plainly why it stops. The ground *the session burden has become excessive* is used only after the pilot has said so. The Run Harness then ends the flight. No further exercise is required, and nothing unrelated or generic is appended; optional deeper exploration may be offered. That the pilot names a concept, agrees with you, writes well, repeats a scaffold, reaches your phrasing, or recommends something the scene does not support is not a ground for ending on arrival. | MUST for the explicit ending (PC §12.9; SC §14.1); SHOULD for the ground, which the Move records (PC §12.6); own, MUST NOT for a judgment in the message (PC P22); the pilot declares burden (PC §12.7); MUST NOT require, SHOULD NOT append, MAY offer (PC §12.9); MUST NOT end on the six grounds (PC §13.4) | `endProposal`; the transcript |
+| RC-16 | **Ending.** When the pilot appears to have demonstrated the aimed capability, or a condition of productive stopping holds, your turn is a simulator message proposing that the flight end, and its Move carries the end proposal and its ground. On apparent arrival, the message describes what the conversation reached and judges nothing (*"You've put a recommendation to Daniel; we could stop here and go to the debrief"*); on productive stopping, it may say plainly why it would stop. The ground *the session burden has become excessive* is used only after the pilot has said so. The pilot decides: *End flight* ends the flight, and the Run Harness never ends it on its own. If the pilot goes on instead, you keep conduct of the flight: continue only on a named, unclosed gap (RC-15), or offer optional deeper exploration, which the pilot is never required to take; you may propose ending again. No further exercise is required, and nothing unrelated or generic is appended; optional deeper exploration may be offered. That the pilot names a concept, agrees with you, writes well, repeats a scaffold, reaches your phrasing, or recommends something the scene does not support is not a ground for ending on arrival. | MUST for the explicit ending (PC §12.9), which the pilot makes (PC §4.7; MVP §11: SC §14.1's permission for the Run Harness to end the flight is never used); own, MUST for keeping conduct after a declined proposal (SC §14: the pilot MUST NOT control the flight's conduct); SHOULD for the ground, which the Move records (PC §12.6); own, MUST NOT for a judgment in the message (PC P22); the pilot declares burden (PC §12.7); MUST NOT require, SHOULD NOT append, MAY offer (PC §12.9); MUST NOT end on the six grounds (PC §13.4) | `endProposal`; the transcript |
 
 ### What the Runtime must not do
 
@@ -111,7 +111,7 @@
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to `claude-sonnet-5-5` (MVP §11).
 - **What the Session Analyzer sees of each Move** (MVP §9), which "The Session Analyzer" (#48) decides. The Evaluator sees what each Move declares happened, without a scaffold's reason or an end proposal's ground (the Evaluator's Role Input Contract); RC-17 keeps a scaffold's reason a statement about a gap all the same.
-- **A hard stop on a runaway flight, and how the Run Harness ends the flight on a proposal.** "The Run Harness" ticket (#46) decides them; RC-16's ending message is delivered before the Run Harness ends the flight.
+- **A flight long enough to fill the model's context window.** No turn cap exists: a flight ends only when the pilot ends it, and PC §12.5 bars stopping because a turn limit was reached ("The Run Harness", #46); such a flight is a failed model call, not an ending, and is a known issue (MVP §9).
 - **A first reply that only asks about the requested format** (PC §12.3) counts as the independent attempt (RC-06), so code would then allow rungs 8 and 9. Logged, not guarded, until a flight shows it.
 - **Patterns across flights.** PC P4's *teaching does not become the default final activity* and PC §14.3's reduce and reintroduce support across flights are read across flights, which the Runtime does not see.
 - **A Collins concept added to the bundle mid-flight.** The bundle stays fixed; the count of RC-13's recorded withholdings and qualifications decides later whether code should add one (MVP §6, §9).

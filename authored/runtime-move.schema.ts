@@ -1,5 +1,5 @@
 /**
- * Runtime Move schema, version 0.1.
+ * Runtime Move schema, version 0.2.
  *
  * Shape only. One Runtime turn is one Runtime output between two pilot messages:
  * the message the pilot sees, and the Runtime Move that declares what the turn
@@ -7,13 +7,14 @@
  * domain meaning cites where that meaning is stated; the rule IDs `RC-nn` are
  * the Runtime's Role Contract (runtime-role-contract.md).
  *
- * The Run Harness rejects a Runtime turn without a Move (MVP §4), and runs
- * runtime-turn-checks.ts on every turn before the pilot sees it.
+ * The Run Harness refuses a Runtime turn without a Move (MVP §4), and runs
+ * runtime-turn-checks.ts on every turn before the pilot sees it. The Move holds
+ * no stamp: code records each turn with one beside it (stamp.schema.ts).
  */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 
-export const RUNTIME_MOVE_SCHEMA_VERSION = "0.1";
+export const RUNTIME_MOVE_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -88,7 +89,7 @@ export const RuntimeMove = z
       .object({ ground: EndGround, statement: text.describe("What the simulator tells the pilot. It judges nothing (RC-16).") })
       .strict()
       .optional()
-      .describe("The Runtime proposes that the flight end. SC §14.1; RC-16."),
+      .describe("The Runtime proposes that the flight end; the pilot decides, and only End flight ends it. SC §14.1; RC-16."),
   })
   .strict()
   .superRefine((move, ctx) => {

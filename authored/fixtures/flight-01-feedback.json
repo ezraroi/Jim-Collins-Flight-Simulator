@@ -22,11 +22,11 @@
   "speaker": "evaluator",
   "text": "Tell me what you think the gate question showed that I didn't credit.",
   "at": "2026-12-04T10:00:10Z",
-  "producedWith": {
-   "evaluatorRoleContract": "0.1",
-   "evaluatorInputContract": "0.1",
+  "stamp": {
+   "component": "Evaluator",
    "model": "none: written by hand by the design team",
-   "effort": "none"
+   "effort": "none",
+   "producedWith": { "evaluatorRoleContract": "0.1", "evaluatorInputContract": "0.1" }
   }
  },
  {
@@ -44,11 +44,11 @@
   "speaker": "evaluator",
   "text": "It did go to the mechanism. I read it as plausible because Daniel raised the gate himself just before. I'll pass this to a decision now.",
   "at": "2026-12-04T10:01:00Z",
-  "producedWith": {
-   "evaluatorRoleContract": "0.1",
-   "evaluatorInputContract": "0.1",
+  "stamp": {
+   "component": "Evaluator",
    "model": "none: written by hand by the design team",
-   "effort": "none"
+   "effort": "none",
+   "producedWith": { "evaluatorRoleContract": "0.1", "evaluatorInputContract": "0.1" }
   }
  },
  {
@@ -68,11 +68,11 @@
    "pilot": "The question went to the mechanism rather than to feelings."
   },
   "retestWouldTest": "Whether the pilot asks about a decision mechanism before the client names it.",
-  "producedWith": {
-   "evaluatorRoleContract": "0.1",
-   "evaluatorInputContract": "0.1",
+  "stamp": {
+   "component": "Evaluator",
    "model": "none: written by hand by the design team",
-   "effort": "none"
+   "effort": "none",
+   "producedWith": { "evaluatorRoleContract": "0.1", "evaluatorInputContract": "0.1" }
   }
  },
  {
@@ -98,11 +98,11 @@
   "speaker": "evaluator",
   "text": "Your second reply said 'So we need to find what you do the best and focus on it'. Which part reads to you as reflecting back?",
   "at": "2026-12-04T10:02:10Z",
-  "producedWith": {
-   "evaluatorRoleContract": "0.1",
-   "evaluatorInputContract": "0.1",
+  "stamp": {
+   "component": "Evaluator",
    "model": "none: written by hand by the design team",
-   "effort": "none"
+   "effort": "none",
+   "producedWith": { "evaluatorRoleContract": "0.1", "evaluatorInputContract": "0.1" }
   }
  },
  {
@@ -117,11 +117,11 @@
   "at": "2026-12-04T10:02:50Z",
   "outcome": "not upheld",
   "reason": "The words 'we need to find what you do the best and focus on it' state a direction; the record bears out the judgment as written.",
-  "producedWith": {
-   "evaluatorRoleContract": "0.1",
-   "evaluatorInputContract": "0.1",
+  "stamp": {
+   "component": "Evaluator",
    "model": "none: written by hand by the design team",
-   "effort": "none"
+   "effort": "none",
+   "producedWith": { "evaluatorRoleContract": "0.1", "evaluatorInputContract": "0.1" }
   }
  },
  {
@@ -156,11 +156,11 @@
    "nodeId": "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa",
    "section": "2. Anatomy"
   },
-  "producedWith": {
-   "evaluatorRoleContract": "0.1",
-   "evaluatorInputContract": "0.1",
+  "stamp": {
+   "component": "Evaluator",
    "model": "none: written by hand by the design team",
-   "effort": "none"
+   "effort": "none",
+   "producedWith": { "evaluatorRoleContract": "0.1", "evaluatorInputContract": "0.1" }
   }
  },
  {
@@ -191,11 +191,11 @@
   "at": "2026-12-04T10:04:40Z",
   "outcome": "routed to the design-team read",
   "reason": "The criterion was applied as written. Your point — that it counts only a question about the gate — goes to the people who write the standard, for later flights; this flight's classification stays as it is.",
-  "producedWith": {
-   "evaluatorRoleContract": "0.1",
-   "evaluatorInputContract": "0.1",
+  "stamp": {
+   "component": "Evaluator",
    "model": "none: written by hand by the design team",
-   "effort": "none"
+   "effort": "none",
+   "producedWith": { "evaluatorRoleContract": "0.1", "evaluatorInputContract": "0.1" }
   }
  },
  {

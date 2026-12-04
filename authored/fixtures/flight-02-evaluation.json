@@ -1,14 +1,6 @@
 {
   "id": "r-flight-02",
   "flightId": "flight-02",
-  "producedWith": {
-    "evaluationReportSchema": "0.1",
-    "evaluatorRoleContract": "0.1",
-    "evaluatorInputContract": "0.1",
-    "collinsGroundingPolicy": "0.3",
-    "model": "none: written by hand by the design team",
-    "effort": "none"
-  },
   "debrief": {
     "firstLayer": "You asked the question that separates the four departures — what each worked on and where each went — right after Elena asked you to pick one thing.",
     "detail": "Your first reply asked for facts before interpretations, and your second questioned whether 'cheapest' was known or assumed. Your third reply opened several lines of enquiry at once. Elena then asked you for only one question, and your next reply asked why they joined, what they worked on and where they went: that is what separated the pay departures from the others. In your last reply you said two left for something else, which is stronger than the record supports — two named pay, and why the other two left is not yet known. The developmental edge: choose the one question yourself before the client has to ask for it. Confidence: moderate."

@@ -107,8 +107,20 @@
  *      decision with no version stamp, a corrected report that does not exist
  *      or does not name its dispute, a picked Collins entry the bundle already
  *      holds, and *not judged* where an entry was picked.
+ *
+ * Added on 4 December 2026 for "The Run Harness" (#46), written before its run:
+ *  K23 No model writes a stamp (MVP §11, model rule 1). The schema of every
+ *      LLM output — the Designer Output with its Flight Package, the Gate's
+ *      findings, a Runtime turn, an Evaluation Report, a dispute-talk turn and
+ *      a dispute decision — holds no field named
+ *      `producedWith`, `model`, `effort` or `stamp` at any depth. As a control,
+ *      the same walk finds them in the Quality Gate Report, which code writes.
+ *      The Feedback Record's Evaluator entries and the Gate Report's findings
+ *      parse only with a stamp naming their own component, and a stamp naming
+ *      no artifact version fails.
  */
 import { readFileSync } from "node:fs";
+import { z } from "zod/v4";
 import { DesignerOutput } from "./designer-output.schema";
 import { FlightPackage } from "./flight-package.schema";
 import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "./package-designer-input-contract";
@@ -131,6 +143,7 @@ import { movesView, declaredRoute } from "./post-flight-views";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { EvaluationReport } from "./evaluation-report.schema";
 import { checkFeedbackRecord } from "./feedback-record-checks";
+import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "./feedback-record.schema";
 
 const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 const results: boolean[] = [];
@@ -335,6 +348,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
     flightPackageId: "package-1",
     minimumStructuralDifferences: min,
     codeChecks: CODE_CHECKS.map((check) => ({ check, passed: true })),
+    findingsStamp: { component: "Package Quality Gate" as const, model: "claude-opus-5-5", effort: "medium", producedWith: { packageQualityRubric: versionOf(rubric) } },
     rubricMarkdown: rubric,
     gateRoleContractMarkdown: read("package-quality-gate-role-contract.md"),
     evidenceTexts: { package: wordsOf(pkgForQuotes), collinsResponses: "", bundle: "", brief: "" },
@@ -409,6 +423,7 @@ function Finding_failsWithoutChange(): boolean {
     flightPackageId: "p",
     minimumStructuralDifferences: 2,
     codeChecks: CODE_CHECKS.map((check) => ({ check, passed: true })),
+    findingsStamp: { component: "Package Quality Gate" as const, model: "claude-opus-5-5", effort: "medium", producedWith: { packageQualityRubric: versionOf(rubric) } },
     rubricMarkdown: rubric,
     gateRoleContractMarkdown: gate,
     evidenceTexts: { package: wordsOf(pkg), collinsResponses: "", bundle: "", brief: "" },
@@ -643,8 +658,8 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     ["judgment the report lacks", bad((r) => (r[0].target.judgmentId = "j9"))],
     ["Collins not upheld without citation", bad((r) => delete r[at(3)].citation)],
     ["contested with no retest", bad((r) => delete r[at(1)].retestWouldTest)],
-    ["an Evaluator turn with no stamp", bad((r) => delete r.find((e) => e.entry === "turn" && e.speaker === "evaluator").producedWith)],
-    ["a decision with no stamp", bad((r) => delete r[at(2)].producedWith)],
+    ["an Evaluator turn with no stamp", bad((r) => delete r.find((e) => e.entry === "turn" && e.speaker === "evaluator").stamp)],
+    ["a decision with no stamp", bad((r) => delete r[at(2)].stamp)],
     ["a corrected report that does not exist", bad((r) => Object.assign(r[at(2)], { outcome: "corrected report", correctedReportId: "r-none" }))],
     ["a corrected report naming another dispute", bad((r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r-flight-01-c1" }) && (r[0].option = "the debrief got wrong what I said") && (r[0].category = "factual correction") && (r[0].disputeType = "factual or transcript correction"))],
     ["a picked entry the bundle holds", bad((r) => (r.find((e) => e.feedbackId === "fb3" && e.entry === "opened").collinsEntryNodeId = [...fbSources.bundleNodeIds][0]))],
@@ -657,6 +672,46 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
   );
   if (okCorrected.length) wrong.push(`a valid corrected report was refused: ${okCorrected.join("; ")}`);
   check("K22 bad feedback fails", wrong.length === 0, wrong.length ? `wrong: ${wrong.join(", ")}` : `${cases.length} cases`);
+}
+
+// K23
+{
+  const STAMP_FIELDS = ["producedWith", "model", "effort", "stamp"];
+  const fieldNames = (schema: z.ZodType) => {
+    const out = new Set<string>();
+    const walk = (j: unknown) => {
+      if (j && typeof j === "object") {
+        const props = (j as { properties?: Record<string, unknown> }).properties;
+        if (props) Object.keys(props).forEach((k) => out.add(k));
+        Object.values(j).forEach(walk);
+      }
+    };
+    walk(z.toJSONSchema(schema, { unrepresentable: "any" }));
+    return out;
+  };
+  const llmOutputs: [string, z.ZodType][] = [
+    ["Designer Output", DesignerOutput],
+    ["Gate findings", GateFindings],
+    ["Runtime turn", RuntimeTurn],
+    ["Evaluation Report", EvaluationReport],
+    ["dispute-talk turn", DisputeTalkOutput],
+    ["dispute decision", DisputeDecisionOutput],
+  ];
+  const offending = llmOutputs.flatMap(([n, s]) => STAMP_FIELDS.filter((f) => fieldNames(s).has(f)).map((f) => `${n}.${f}`));
+  const controlFound = STAMP_FIELDS.filter((f) => fieldNames(QualityGateReport).has(f)).length >= 3;
+  const feedback = JSON.parse(read("fixtures/flight-01-feedback.json"));
+  const evaluatorTurn = feedback.findIndex((e: { entry: string; speaker?: string }) => e.entry === "turn" && e.speaker === "evaluator");
+  const wrongComponent = structuredClone(feedback);
+  wrongComponent[evaluatorTurn].stamp.component = "Runtime";
+  const noVersions = structuredClone(feedback);
+  noVersions[evaluatorTurn].stamp.producedWith = {};
+  const ownComponent =
+    FeedbackRecord.safeParse(feedback).success && !FeedbackRecord.safeParse(wrongComponent).success && !FeedbackRecord.safeParse(noVersions).success;
+  check(
+    "K23 no model writes a stamp",
+    offending.length === 0 && controlFound && ownComponent,
+    offending.length ? `stamp fields in: ${offending.join(", ")}` : `${llmOutputs.length} LLM output schemas`,
+  );
 }
 
 function selectForCheck(collins: ReturnType<typeof loadCollins>) {

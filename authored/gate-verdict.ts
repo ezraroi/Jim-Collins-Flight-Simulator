@@ -14,6 +14,7 @@ import {
   QUALITY_GATE_REPORT_SCHEMA_VERSION,
   QualityGateReport,
 } from "./quality-gate-report.schema";
+import type { Stamp } from "./stamp.schema";
 
 /** The version a file states in its header: `**Version:** 0.1`. The report's stamps are read from the files judged under, never typed here. */
 export function versionOf(markdown: string): string {
@@ -71,6 +72,8 @@ export type ReportInput = {
   minimumStructuralDifferences: number;
   codeChecks: CodeCheck[];
   findings: GateFindings;
+  /** The stamp code wrote for the Gate LLM's call that produced the findings. */
+  findingsStamp: Stamp;
   rubricMarkdown: string;
   gateRoleContractMarkdown: string;
   evidenceTexts: EvidenceTexts;
@@ -128,6 +131,7 @@ export function assembleReport(input: ReportInput): QualityGateReport {
     flightPackageId: input.flightPackageId,
     codeChecks: input.codeChecks,
     findings,
+    findingsStamp: input.findingsStamp,
     verdict: blockingReasons.length === 0 ? "approve" : "revise",
     blockingReasons,
     recommendedChanges: failed.map((f) => ({ ruleId: f.ruleId, change: f.change!, blocking: rubric.get(f.ruleId)! })),

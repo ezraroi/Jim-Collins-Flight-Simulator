@@ -1,6 +1,6 @@
 # Package Designer Role Contract
 
-**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
+**Version:** 0.3 **Date:** 4 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package and each flight-record entry the Package Designer produces records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Package Designer LLM's stable prompt; Parts 1 and 3 are for people.
 
@@ -92,5 +92,5 @@
 **What this version does not hold.**
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to `claude-opus-5-5` (MVP §11).
-- **A limit on retries.** How many times the Gate may send a package back before a flight is abandoned is the Run Harness's, and is held for step 6 (PR #30).
+- **A limit on retries.** It is the Run Harness's (MVP §11): three Flight Packages at most for one request.
 - **The Package Quality Rubric.** The Package Designer does not receive it.

@@ -1,5 +1,5 @@
 /**
- * Feedback Record schema, version 0.1.
+ * Feedback Record schema, version 0.2.
  *
  * Shape only. A Feedback Record is the structured record of what a pilot says
  * back about a flight: disputes, corrections and experience feedback (SC §8.11,
@@ -15,17 +15,16 @@
  * the pilot (SC §16.7, AT-30). The checks are feedback-record-checks.ts.
  */
 import { z } from "zod/v4";
+import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.1";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
 const at = z.string().min(1).describe("When it was written, as an ISO 8601 time.");
 
-/** What an Evaluator context's entry was written under. SC §5.4; MVP §11, model rule 1. */
-export const EvaluatorStamp = z
-  .object({ evaluatorRoleContract: text, evaluatorInputContract: text, model: text, effort: text })
-  .strict();
+/** What an Evaluator context's entry was produced by: the shared stamp, whose component is the Evaluator. Code writes it (stamp.schema.ts; MVP §11). */
+const EvaluatorStamp = Stamp.refine((st) => st.component === "Evaluator", { message: "an Evaluator entry's stamp names the Evaluator" });
 
 /** SC §16.6's feedback categories. */
 export const FeedbackCategory = z.enum([
@@ -96,12 +95,12 @@ const Turn = z
     speaker: z.enum(["pilot", "evaluator"]),
     text,
     at,
-    producedWith: EvaluatorStamp.optional().describe("Required on the Evaluator's turns."),
+    stamp: EvaluatorStamp.optional().describe("Required on the Evaluator's turns."),
   })
   .strict()
   .superRefine((t, ctx) => {
-    if ((t.speaker === "evaluator") !== (t.producedWith !== undefined)) {
-      ctx.addIssue({ code: "custom", path: ["producedWith"], message: "an Evaluator turn, and only one, carries its version stamp (SC §5.4)" });
+    if ((t.speaker === "evaluator") !== (t.stamp !== undefined)) {
+      ctx.addIssue({ code: "custom", path: ["stamp"], message: "an Evaluator turn, and only one, carries its stamp (SC §5.4)" });
     }
   })
   .describe("One turn of the dispute conversation. The Evaluator's turns are its dispute-talk context's (EV-15).");
@@ -135,39 +134,55 @@ export const DECISION_OUTCOMES: Record<z.infer<typeof DisputeType>, z.infer<type
   "experience authority": [],
 };
 
+/**
+ * What the dispute-decision context produces: the decision alone. It holds no
+ * stamp; code adds the entry's identifiers, time and stamp (MVP §11).
+ */
+const decisionFields = {
+  outcome: DecisionOutcome,
+  reason: text.describe("What the pilot is told, and why. PC §20.2: explain, neither surrender nor insist."),
+  correctedReportId: id.optional().describe("Required for a corrected report: the new Evaluation Report, added beside the old one. MVP §5."),
+  citation: z
+    .object({ nodeId: id, section: text })
+    .strict()
+    .optional()
+    .describe("Required for a Collins dispute not upheld: the entry and section relied on. CG-19."),
+  rationales: z
+    .object({ evaluator: text, pilot: text })
+    .strict()
+    .optional()
+    .describe("Required for a contested judgment: both rationales kept. SC §16.6."),
+  retestWouldTest: text.optional().describe("Required for a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9)."),
+};
+
+type DecisionLike = { outcome: z.infer<typeof DecisionOutcome>; correctedReportId?: string; rationales?: unknown; retestWouldTest?: string };
+const decisionRules = (d: DecisionLike, ctx: z.RefinementCtx) => {
+  if (d.outcome === "corrected report" && !d.correctedReportId) {
+    ctx.addIssue({ code: "custom", path: ["correctedReportId"], message: "a corrected report names the new report" });
+  }
+  if (d.outcome === "contested" && !d.rationales) {
+    ctx.addIssue({ code: "custom", path: ["rationales"], message: "a contested judgment keeps both rationales (SC §16.6)" });
+  }
+  if (d.outcome === "contested" && !d.retestWouldTest) {
+    ctx.addIssue({ code: "custom", path: ["retestWouldTest"], message: "a contested judgment says what a retest would test (MVP §5)" });
+  }
+};
+
+export const DisputeDecisionOutput = z.object(decisionFields).strict().superRefine(decisionRules);
+
+/** What the dispute-talk context produces for one turn: its words alone. Code adds the rest (MVP §11). */
+export const DisputeTalkOutput = z.object({ text }).strict();
+
 const Decision = z
   .object({
     entry: z.literal("decision"),
     feedbackId: id,
     at,
-    producedWith: EvaluatorStamp,
-    outcome: DecisionOutcome,
-    reason: text.describe("What the pilot is told, and why. PC §20.2: explain, neither surrender nor insist."),
-    correctedReportId: id.optional().describe("Required for a corrected report: the new Evaluation Report, added beside the old one. MVP §5."),
-    citation: z
-      .object({ nodeId: id, section: text })
-      .strict()
-      .optional()
-      .describe("Required for a Collins dispute not upheld: the entry and section relied on. CG-19."),
-    rationales: z
-      .object({ evaluator: text, pilot: text })
-      .strict()
-      .optional()
-      .describe("Required for a contested judgment: both rationales kept. SC §16.6."),
-    retestWouldTest: text.optional().describe("Required for a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9)."),
+    stamp: EvaluatorStamp,
+    ...decisionFields,
   })
   .strict()
-  .superRefine((d, ctx) => {
-    if (d.outcome === "corrected report" && !d.correctedReportId) {
-      ctx.addIssue({ code: "custom", path: ["correctedReportId"], message: "a corrected report names the new report" });
-    }
-    if (d.outcome === "contested" && !d.rationales) {
-      ctx.addIssue({ code: "custom", path: ["rationales"], message: "a contested judgment keeps both rationales (SC §16.6)" });
-    }
-    if (d.outcome === "contested" && !d.retestWouldTest) {
-      ctx.addIssue({ code: "custom", path: ["retestWouldTest"], message: "a contested judgment says what a retest would test (MVP §5)" });
-    }
-  })
+  .superRefine(decisionRules)
   .describe("Made once, by the dispute-decision context (EV-17).");
 
 const Acknowledgment = z
