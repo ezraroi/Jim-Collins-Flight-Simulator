@@ -1,14 +1,14 @@
 # Collins grounding policy
 
-**Version:** 0.2 **Date:** 11 October 2026 **Owner:** Roi
+**Version:** 0.3 **Date:** 4 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Collins Evidence Bundle records the version it was composed under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to.
 
 **What this file is.** What a substantive Collins claim is, how one flight's Collins Evidence Bundle is composed, how each LLM component grounds a claim in it, and what a component does when the bundle is silent.
 
-**The constraint every rule here follows from.** For each LLM component, the Collins Evidence Bundle it received is the whole of the Collins world, and that bundle is fixed before the component runs (MVP §6). So choosing what goes into a bundle decides what can be claimed in that flight.
+**The constraint every rule here follows from.** For each LLM component, the Collins Evidence Bundle it received is the whole of the Collins world, and that bundle is fixed before the component runs (MVP §6). So choosing what goes into a bundle decides what can be claimed in that flight. A Collins dispute after the flight is the one case where a context receives more: the bundle and one entry the pilot picked, fixed before that context starts (CG-27).
 
-**Who receives it.** `compose-bundle.ts` implements Part 2. The Role Contracts of the five LLM components state Parts 3 to 5 for their own role (SC §6.5), and the Context Assembler loads the bundle (SC §11.4).
+**Who receives it.** `compose-bundle.ts` implements Part 2. The Role Contracts of the five LLM components state Parts 3 to 5 for their own role (SC §6.5), and the Context Assembler loads the bundle, and for a Collins dispute the entry the pilot picked (SC §11.4).
 
 **What it leaves to other artifacts.**
 
@@ -50,7 +50,7 @@ The name in `code font` is a field of the Collins Evidence Bundle schema.
 | CG-06 | The bundle holds two cases that demonstrate the drawn concept, drawn by code from a recorded seed, whole. Each brings one case it is a matched pair with, whole, where it has one. A concept with fewer than two cases brings what it has. | own, MUST | roles `demonstrates`, `matched pair`; `seed` |
 | CG-07 | The bundle holds the stage the drawn concept belongs to, whole, where it has one. | own, MUST | role `belongs to` |
 | CG-08 | The bundle holds an article, or more than 120,000 characters of section text. | MUST NOT | `entries[].nodeType`, `entries[].sections` |
-| CG-09 | A flight has one bundle. Every LLM component that receives Collins evidence receives that bundle, unchanged, from the Context Assembler. No LLM component retrieves. | own, MUST | the assembled contexts (MVP §5, row 5) |
+| CG-09 | A flight has one bundle. Every LLM component that receives Collins evidence receives that bundle, unchanged, from the Context Assembler. No LLM component retrieves. The one addition is CG-27's: the contexts that answer a Collins dispute also receive the entry the pilot picked. | own, MUST | the assembled contexts (MVP §5, row 5) |
 | CG-10 | The bundle names the version of the copy it came from, and the versions of this policy and of the two schemas. | MUST | `producedWith` |
 | CG-11 | The same concept, seed and copy give the same bundle. | MUST | `compose-bundle.ts` |
 
@@ -97,7 +97,7 @@ SC §6.8: *"When sufficient support is unavailable, the component MUST qualify, 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | CG-21 | **Withhold.** The component does not state what the concept holds. | MUST, one of three | the component's output |
-| CG-22 | **Defer.** A component that addresses the pilot tells the pilot that this flight's evidence does not cover the concept, so the pilot's use of it is neither credited nor counted against them. | MUST, one of three | the component's output |
+| CG-22 | **Defer.** A component that addresses the pilot neither credits nor counts against the pilot their use of the concept, and tells the pilot what it did judge (*"I judged how your use of Flywheel fit the scene's facts"*). It never tells the pilot that the evidence does not cover the concept, and never names the bundle. | MUST, one of three | the component's output |
 | CG-23 | **Qualify.** The component states what the bundle supports, and says that the bundle goes no further. | MUST, one of three | the component's output |
 | CG-24 | Each such response is recorded in the component's own output: the concept named, which of the three it was, and where in the flight. | own, MUST | the flight record (MVP §5, row 8) |
 | CG-25 | The Evaluator still judges the pilot's reasoning against the scenario's facts. Only the judgment of what the concept holds is deferred. | own, MUST | the Evaluation Report |
@@ -112,13 +112,13 @@ SC §16.6: for a Collins/content correction the system *"SHOULD retrieve and re-
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| CG-26 | Where the bundle holds the concept in dispute, the dispute is re-examined against the bundle (MVP §5). | SHOULD | the flight record |
-| CG-27 | Where the bundle does not hold it, the pilot is told at the debrief that this flight's evidence does not cover the concept and that the dispute is not settled there. The dispute is stored as a Feedback Record, and the design team reads it against the copy by hand. | own, MUST | the Feedback Record |
+| CG-26 | Where the bundle holds the concept in dispute, the dispute is re-examined against the bundle, by fresh Evaluator contexts while the pilot is at the debrief (MVP §5; Evaluator Role Contract, EV-17, EV-18). | SHOULD | the flight record |
+| CG-27 | Where the bundle does not hold it, the pilot picks the entry they mean from the names in the product's copy of the Collins graph, and code loads that entry, whole, before either context that answers the dispute starts. The dispute is then re-examined as CG-26 says, against the bundle and that entry. Picking names the concept the pilot meant; nothing infers that the concept applies to the scene (CG-17). A concept not in the copy is answered as CG-22 says, and the dispute is stored as a Feedback Record. | own, MUST | the Feedback Record; the dispute contexts (MVP §5, row 5) |
 | CG-28 | A dispute that shows the copy to be wrong is corrected in the graph, and reaches flights with the next version of the copy. No component is told to correct for it. | own, MUST | the copy's manifest |
 
-**Who re-examines under CG-26, and when, is not stated here.** MVP §5 states it for a factual dispute and not for a Collins one; the Evaluator's Role Contract decides it.
+**Who re-examines.** The Evaluator, in fresh contexts that talk the dispute through and then decide it (EV-15, EV-17, EV-18).
 
-**Why by hand.** Building a bundle for the disputed concept needs something that turns the pilot's words into a node: a keyword match, which PC §8.1 bars as proof, or a new LLM step, which SC §4.1 asks to be earned. Manual governance is one of SC §4.1's four alternatives. The count of disputes that take this path is evidence for whether a post-flight bundle is earned (MVP §9).
+**Why the pilot picks the entry.** Building material for a concept the bundle lacks needs something that turns the pilot's words into a node: a keyword match, which PC §8.1 bars as proof, or a new LLM step, which SC §4.1 asks to be earned. The pilot naming the entry needs neither: it is the pilot's own statement of what they meant, and code loads what was named. Each context that receives it still has its Collins material fixed before it runs. Until version 0.3 the design team read these disputes by hand, and the pilot never heard the outcome, since the MVP has no view of past flights (DR-0021). What still goes by hand is a claim that the copy itself is wrong (CG-28).
 
 ---
 
@@ -130,5 +130,5 @@ SC §16.6: for a Collins/content correction the system *"SHOULD retrieve and re-
 - **Cases that fit the aim.** The two cases are drawn, not chosen, so they may fit a flight's aim poorly.
 - **Articles.** A component can attribute exact words to Collins only from a tool or from the book excerpts a concept node carries. Of the drawable concepts, Five Stages of Decline carries under 600 characters of excerpt; the others carry 2,800 or more.
 - **A *What It Is NOT* section for every concept.** Level 5 Leadership has none under that heading, so as an adjacent concept it brings its *Essence* only.
-- **A post-flight bundle.** Held until flights show a need (MVP §9).
+- **Collins material after the flight beyond a dispute.** A dispute's contexts receive the one entry the pilot picked (CG-27); nothing else is added after the flight (DR-0021).
 - **The Pilot Model.** SC §6.8 names it; the MVP does not have one.

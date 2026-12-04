@@ -93,6 +93,8 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 
 - **[DR-0020 — The bundle is the whole of the Collins world](decisions/0020-the-bundle-is-the-whole-of-the-collins-world.md)** — why code draws the concept and composes the bundle, why a generated report grounds a plainly stated claim, what kind still changes, and why no scene depicts a real organization.
 
+- **[DR-0021 — A Collins dispute is answered at the debrief](decisions/0021-a-collins-dispute-is-answered-at-the-debrief.md)** — why the pilot picks the disputed Collins entry and the Evaluator answers on the spot, what stays read by hand, and how DR-0020's constraint survives it.
+
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 
 ## Un-kinded
