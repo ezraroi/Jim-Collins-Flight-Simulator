@@ -802,7 +802,7 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     ["an Evaluator turn with no stamp", bad((r) => delete r.find((e) => e.kind === "turn" && e.speaker === "evaluator").stamp)],
     ["a decision with no stamp", bad((r) => delete r[at(2)].stamp)],
     ["a corrected report that does not exist", bad((r) => Object.assign(r[at(2)], { outcome: "corrected report", correctedReportId: "r-none" }))],
-    ["a corrected report naming another dispute", bad((r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r-flight-01-c1" }) && (r[0].option = "the debrief got wrong what I said") && (r[0].category = "factual correction") && (r[0].disputeType = "factual or transcript correction"))],
+    ["a corrected report naming another dispute", bad((r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r-flight-01-c1" }) && (r[0].option = "factual") && (r[0].category = "factual correction") && (r[0].disputeType = "factual or transcript correction"))],
     ["a picked entry the bundle holds", bad((r) => (r.find((e) => e.feedbackId === "fb3" && e.kind === "opened").collinsEntryNodeId = [...fbSources.bundleNodeIds][0]))],
     ["not judged with an entry picked", bad((r) => Object.assign(r[at(3)], { outcome: "not judged" }))],
   ];
