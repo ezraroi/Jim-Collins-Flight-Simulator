@@ -140,7 +140,7 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
   return v;
 }
 
-/** What the flight record holds that the join needs. */
+/** What the join needs from the flight record, as `sessionEvidencePackage` in flight-record-views.ts reads it from the events. */
 export interface FlightRecordForJoin {
   flightId: string;
   /** The delivered Runtime turns, with their full Moves; `turns[k - 1]` is turn k. */

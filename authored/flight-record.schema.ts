@@ -226,13 +226,11 @@ const base = {
 };
 
 const eventFor = <S extends z.infer<typeof Step>>(step: S) => z.object({ ...base, step: z.literal(step), data: DATA[step] }).strict();
+type EventSchema = { [S in z.infer<typeof Step>]: ReturnType<typeof eventFor<S>> }[z.infer<typeof Step>];
 
 /** One event of the flight record. */
 export const FlightEvent = z
-  .discriminatedUnion(
-    "step",
-    Step.options.map((s) => eventFor(s)) as unknown as [ReturnType<typeof eventFor<"request">>, ...ReturnType<typeof eventFor>[]],
-  )
+  .discriminatedUnion("step", Step.options.map((s) => eventFor(s)) as unknown as [EventSchema, ...EventSchema[]])
   .superRefine((e, ctx) => {
     const parts = KEY_PARTS[e.step];
     const attemptOk = {

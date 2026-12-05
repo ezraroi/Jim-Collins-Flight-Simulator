@@ -46,6 +46,6 @@ The packages carry no version stamp: no model writes its own, and code records a
 - **An *end flight* event is written for each flight.** Neither hand-run flight ended with a control: flight 01 stopped at *"[END OF CONVERSATION]"*.
 - **The pilot is `pilot-1`** in both, as in `flight-01-feedback.json`.
 
-`flight-01.json`, `flight-02.json`, the `-turns`, `-evaluation`, `-feedback` and `-session-analyzer-output` files remain as the artifacts the views are compared with. The hand-given IDs in them (`hand-run-flight-01`, `r-flight-01`) differ from the IDs code gives an artifact from its event's key; the comparison maps one to the other and says so.
+`flight-01.json`, `flight-02.json`, the `-turns`, `-evaluation`, `-feedback` and `-session-analyzer-output` files remain as the artifacts the views are compared with. The hand-given IDs in them (`hand-run-flight-01`, `r-flight-01`) differ from the IDs code gives an artifact from its event's key; the comparison maps one to the other and says so. Inside `flight-01-record.json` itself, each dispute's target names the debrief by its key (`flight-01 | evaluator |  | 0 | 0`), as code would.
 
 **`flight-01-session-analyzer-output.json` and `flight-02-session-analyzer-output.json`** no longer carry `flightId`: no LLM output holds an identifier code already knows.

@@ -1444,7 +1444,7 @@
       "disputeType": "professional-judgment dispute",
       "target": {
         "kind": "judgment",
-        "evaluationReportId": "r-flight-01",
+        "evaluationReportId": "flight-01 | evaluator |  | 0 | 0",
         "judgmentId": "j4"
       },
       "pilotText": "I think asking about the gate was a strong move, not just a plausible one."
@@ -1570,7 +1570,7 @@
       "disputeType": "factual or transcript correction",
       "target": {
         "kind": "judgment",
-        "evaluationReportId": "r-flight-01",
+        "evaluationReportId": "flight-01 | evaluator |  | 0 | 0",
         "judgmentId": "j2"
       },
       "pilotText": "I didn't propose a direction, I was reflecting back."
@@ -1659,7 +1659,7 @@
       "disputeType": "Collins/content correction",
       "target": {
         "kind": "debrief",
-        "evaluationReportId": "r-flight-01"
+        "evaluationReportId": "flight-01 | evaluator |  | 0 | 0"
       },
       "pilotText": "My 'firing bullets' line was Fire Bullets, Then Cannonballs, and the debrief ignored it.",
       "collinsEntryNodeId": "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa"
@@ -1723,7 +1723,7 @@
       "disputeType": "criterion or product-design dispute",
       "target": {
         "kind": "judgment",
-        "evaluationReportId": "r-flight-01",
+        "evaluationReportId": "flight-01 | evaluator |  | 0 | 0",
         "judgmentId": "j3"
       },
       "pilotText": "Asking how to test the comfort story is investigation, but this criterion only counts a question about the gate."
