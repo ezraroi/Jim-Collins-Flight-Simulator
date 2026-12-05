@@ -57,12 +57,13 @@ function sourceText(from: Evidence["from"], s: AnalyzerSources): string {
 }
 
 /** The Session Analyzer's own words, where a percentage of the pilot's contribution would be written. */
-const ownWordFields = ["supplied", "rungMismatch", "statement", "rationale", "test", "claim"];
+const ownWordFields = ["supplied", "rungMismatch", "statement", "rationale", "test", "claim", "unknowable"];
 function ownWords(v: unknown, out: string[] = []): string[] {
   if (Array.isArray(v)) v.forEach((x) => ownWords(x, out));
   else if (v && typeof v === "object") {
     for (const [k, x] of Object.entries(v)) {
       if (ownWordFields.includes(k) && typeof x === "string") out.push(x);
+      else if (ownWordFields.includes(k) && Array.isArray(x)) x.filter((y) => typeof y === "string").forEach((y) => out.push(y));
       else ownWords(x, out);
     }
   }
@@ -112,10 +113,10 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
   });
   const facts = new Set(s.pkg.scenarioWorld.facts.map((f) => f.id));
   o.factFindings.forEach((f, i) => {
-    if (!facts.has(f.factId)) v.push(`SA-07: fact finding ${i}: "${f.factId}" is not in the Scenario World`);
+    if (f.factId !== undefined && !facts.has(f.factId)) v.push(`SA-07: fact finding ${i}: "${f.factId}" is not in the Scenario World`);
     inTurn(f.turnIndex, f.quote, `fact finding ${i}`);
     const declared = s.moves.find((m) => m.turnIndex === f.turnIndex)?.revealedFactIds ?? [];
-    if (f.finding === "given and not declared" && declared.includes(f.factId)) {
+    if (f.finding === "given and not declared" && f.factId !== undefined && declared.includes(f.factId)) {
       v.push(`SA-07: fact finding ${i}: turn ${f.turnIndex}'s Move declared "${f.factId}"`);
     }
   });
@@ -152,8 +153,11 @@ export interface FlightRecordForJoin {
 /**
  * Joins a checked Session Analyzer Output with the flight record into the
  * Session Evidence Package (SC §8.10, §8.15). Code fills each scaffold's exact
- * text, timing and declaration, its reason included, and the pilot's whole
- * reply that followed; the judgments are the Session Analyzer's, unchanged.
+ * text and declaration, its reason included, its timing where the record holds
+ * it, and the pilot's whole reply that followed; the judgments are the Session
+ * Analyzer's, unchanged. It refuses an output whose weighed scaffolds are not
+ * exactly the turns whose Moves declared one, so the profile covers every
+ * declared scaffold even where the output's checks were not run first.
  */
 export function assembleSessionEvidencePackage(
   output: SessionAnalyzerOutput,
@@ -161,6 +165,11 @@ export function assembleSessionEvidencePackage(
   analyzerStamp: Stamp,
   id: string,
 ): SessionEvidencePackage {
+  const declaredTurns = record.turns.filter((t) => t.move.scaffold).map((t) => t.move.turnIndex).sort((a, b) => a - b);
+  const weighed = output.declaredScaffolds.map((j) => j.turnIndex).sort((a, b) => a - b);
+  if (declaredTurns.join() !== weighed.join()) {
+    throw new Error(`SA-04: weighed scaffolds at turns [${weighed.join(", ")}], declared at [${declaredTurns.join(", ")}]`);
+  }
   const at = (k: number) => record.deliveredAt?.[k - 1] ?? null;
   const reply = (k: number) => record.pilotMessages[k - 1] ?? null;
   const declared: AssistanceProfileEntry[] = output.declaredScaffolds.map((j) => {

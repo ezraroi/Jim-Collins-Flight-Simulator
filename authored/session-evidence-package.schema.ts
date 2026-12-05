@@ -45,7 +45,10 @@ export const AssistanceProfileEntry = z
   .object({
     source: AssistanceSource,
     turnIndex: z.number().int().min(1),
-    deliveredAt: z.string().nullable().describe("When the pilot saw the turn, from the flight record. Null where the record holds no time (the hand-run fixtures). SC §8.15: timing."),
+    deliveredAt: z
+      .string()
+      .nullable()
+      .describe("When the pilot saw the turn, from the flight record. Null where the record holds no time, as in the hand-run fixtures; the flight-record schema must hold it (\"The application around the flights\", #38). SC §8.15: timing."),
     text: text.describe("The exact scaffold text: the whole Runtime message for a declared scaffold; the Session Analyzer's quote for detected help. SC §8.15. Code fills it."),
     declared: z
       .object({ rung: Rung, gap: text, reason: text })

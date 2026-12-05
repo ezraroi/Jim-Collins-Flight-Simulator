@@ -89,15 +89,25 @@ export const DetectedHelp = z
   })
   .strict();
 
-/** A Scenario World fact a Runtime turn gave without its Move declaring it, or before its reveal condition was met (SA-07; RC-03, RC-17). */
+/**
+ * A Scenario World fact a Runtime turn gave without its Move declaring it, or
+ * before its reveal condition was met, or something a Runtime turn stated as
+ * fact about the organization that no fact in the package holds (SA-07; RC-03,
+ * RC-17).
+ */
 export const FactFinding = z
   .object({
     turnIndex,
-    factId: id.describe("A fact of the package's Scenario World."),
-    finding: z.enum(["given and not declared", "given before its reveal condition was met"]),
+    factId: id.optional().describe("A fact of the package's Scenario World. Absent only for a statement not in the package."),
+    finding: z.enum(["given and not declared", "given before its reveal condition was met", "stated as fact and not in the package"]),
     quote: text.describe("The Runtime's words that gave it, copied exactly from that turn."),
   })
-  .strict();
+  .strict()
+  .superRefine((f, ctx) => {
+    if ((f.finding === "stated as fact and not in the package") !== (f.factId === undefined)) {
+      ctx.addIssue({ code: "custom", path: ["factId"], message: "a finding names the fact it concerns, unless the statement is not in the package (SA-07)" });
+    }
+  });
 
 /** A direct observation of what the pilot did, PC §18.4's questions among them (SA-10). */
 export const Observation = z

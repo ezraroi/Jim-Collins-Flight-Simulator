@@ -130,7 +130,9 @@
  *      flown package, other Session Evidence Packages and any pilot-model
  *      hypothesis; receives the flown package, PC §9's text, the ladder, the
  *      bundle, the transcript and the declared route, and the Moves only as the
- *      Moves view, its one prior role output. K1, K3, K4 and K7 cover it.
+ *      Moves view, its one prior role output. K1, K3, K4 and K7 cover it. The
+ *      flight transcript, which every post-flight assembly loads, is defined to
+ *      carry no Runtime Moves and no refused turns.
  *  K25 The Session Analyzer Role Contract defines SA-01 to SA-16, each once.
  *  K26 The two hand-written Session Analyzer Outputs pass every check. Joined
  *      with the flight record, flight 01's package keeps each declared
@@ -139,7 +141,8 @@
  *      Compared with the hand-written Evaluation Reports, flight 02's
  *      undeclared help agrees at turn 4 and flight 01 has none, so neither
  *      calls for the design-team read; a package that misses turn 4 does.
- *      The package parses only with a stamp naming the Session Analyzer.
+ *      The package parses only with a stamp naming the Session Analyzer, and
+ *      the join refuses an output that leaves a declared scaffold unweighed.
  *  K27 Bad outputs fail, each for its own rule: an invented quote (SA-03); a
  *      declared scaffold weighed twice, or not at all, and a turn weighed that
  *      declared none (SA-04); a following-reply quote from another reply, and
@@ -147,8 +150,9 @@
  *      that declared a scaffold (SA-06); a fact not in the package, and a
  *      declared fact called undeclared (SA-07); a percentage (SA-09); a
  *      Collins claim on a node or section the bundle lacks (SA-15), while one
- *      on a section it holds passes; a classification field and a stamp field
- *      (schema).
+ *      on a section it holds passes; a percentage in what the record cannot
+ *      show (SA-09); a statement not in the package that names a fact, and a
+ *      classification field and a stamp field (schema).
  *  K28 A dropped declaration is found: a refused attempt at flight 02's turn 4
  *      that declared the request for precision in client voice, and a
  *      delivered turn declaring none, is flagged at turn 4; a refused attempt
@@ -786,6 +790,7 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
   if (req("runtime-move-schema")) problems.push("receives the Moves' schema, not only the Moves view");
   const prior = c.required.filter((r) => r.priorRoleOutput).map((r) => r.artifact);
   if (prior.join() !== "runtime-moves-view") problems.push(`prior role outputs: ${prior.join(", ")}`);
+  if (!INPUT_ARTIFACT_SOURCES["flight-transcript"].includes("without the Runtime Moves and refused Runtime turns")) problems.push("the flight transcript may carry Moves or refused turns");
   check("K24 Session Analyzer assembly", problems.length === 0, problems.join("; ") || `${c.required.length} required, ${c.forbidden.length} forbidden`);
 }
 
@@ -843,6 +848,15 @@ const saStamp = {
   const cm = compareUndeclaredHelp(EvaluationReport.parse(report02), missed);
   if (!cm.callsForDesignTeamRead || cm.evaluatorOnly.join() !== "4") problems.push("a missed turn 4 should call for the design-team read");
   if (SessionEvidencePackage.safeParse({ ...sep01, analyzerStamp: { ...saStamp, component: "Evaluator" } }).success) problems.push("a package stamped by another component parses");
+  let refusedJoin = false;
+  try {
+    const short = SessionAnalyzerOutput.parse({ ...out01, declaredScaffolds: out01.declaredScaffolds.slice(1) });
+    assembleSessionEvidencePackage(short, { flightId: "flight-01", ...rec01 }, SessionEvidencePackage.shape.analyzerStamp.parse(saStamp), "x");
+  } catch {
+    refusedJoin = true;
+  }
+  if (!refusedJoin) problems.push("the join accepted an output that leaves a declared scaffold unweighed");
+  if (!sep02.factFindings.some((f) => f.turnIndex === 6 && f.finding === "stated as fact and not in the package")) problems.push("sep 02 should record turn 6's statement not in the package");
   check("K26 analyzer outputs pass and join", problems.length === 0, problems.join(" | ") || "2 outputs, 2 packages, 2 comparisons");
 }
 
@@ -871,6 +885,8 @@ const saStamp = {
     ["a Collins claim on a node the bundle lacks", fails(bad(claim("not-a-node", heading)), "SA-15")],
     ["a Collins claim on a section the entry lacks", fails(bad(claim(node.nodeId, "No Such Section")), "SA-15")],
     ["a Collins claim on a section the bundle holds passes", bad(claim(node.nodeId, heading)).length === 0],
+    ["a percentage in what the record cannot show", fails(bad((o) => (o.unknowable[0] = "About 40% of the move was the pilot's.")), "SA-09")],
+    ["a statement not in the package naming a fact", fails(bad((o) => (o.factFindings[1].factId = "f08"), as02, out02), "schema")],
     ["a classification field", fails(bad((o) => (o.classification = "scaffolded arrival")), "schema")],
     ["a stamp field", fails(bad((o) => (o.stamp = saStamp)), "schema")],
   ];
