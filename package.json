@@ -1,0 +1,8 @@
+{
+  "name": "collins-strategic-flight-simulator",
+  "private": true,
+  "workspaces": [
+    "authored",
+    "mechanics"
+  ]
+}

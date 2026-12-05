@@ -13,9 +13,10 @@ import {
   type NodeType,
   type Section,
   type SectionKind,
-} from "./collins.schema";
+} from "authored/collins.schema";
 
-const DEFAULT_DIR = new URL("./collins/", import.meta.url);
+/** The copy lives in the `authored/` folder, an authored artifact (MVP §6). */
+const DEFAULT_DIR = new URL("../authored/collins/", import.meta.url);
 
 export function loadCollins(dir: URL = DEFAULT_DIR) {
   const read = (path: string) => JSON.parse(readFileSync(new URL(path, dir), "utf8"));

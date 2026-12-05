@@ -1,5 +1,5 @@
 import { loadCollins } from "./collins";
-import { NodeType } from "./collins.schema";
+import { NodeType } from "authored/collins.schema";
 
 // loadCollins parses every file through the schema and throws on the first that does not fit.
 const collins = loadCollins();

@@ -158,34 +158,34 @@
  *      delivered turn declaring none, is flagged at turn 4; a refused attempt
  *      with no scaffold, or a delivered turn that keeps its scaffold, is not.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { z } from "zod/v4";
-import { DesignerOutput } from "./designer-output.schema";
-import { FlightPackage } from "./flight-package.schema";
-import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "./package-designer-input-contract";
-import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "./package-quality-gate-input-contract";
+import { DesignerOutput } from "authored/designer-output.schema";
+import { FlightPackage } from "authored/flight-package.schema";
+import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "authored/package-designer-input-contract";
+import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "authored/package-quality-gate-input-contract";
 import { assembleReport, parseRubric, versionOf, wordsOf } from "./gate-verdict";
 import { CODE_CHECKS, runCodeChecks } from "./gate-code-checks";
-import { INPUT_ARTIFACT_SOURCES, InputArtifact } from "./role-input-contract.schema";
-import { GateFindings, QualityGateReport } from "./quality-gate-report.schema";
-import { PracticeBrief } from "./practice-brief.schema";
+import { INPUT_ARTIFACT_SOURCES, InputArtifact } from "authored/role-input-contract.schema";
+import { GateFindings, QualityGateReport } from "authored/quality-gate-report.schema";
+import { PracticeBrief } from "authored/practice-brief.schema";
 import { selectPractice } from "./select-practice";
 import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import { composeBundle } from "./compose-bundle";
 import { loadCollins } from "./collins";
-import { RoleInputContract } from "./role-input-contract.schema";
-import { RUNTIME_INPUT_CONTRACT } from "./runtime-input-contract";
-import { RuntimeTurn } from "./runtime-move.schema";
+import { RoleInputContract } from "authored/role-input-contract.schema";
+import { RUNTIME_INPUT_CONTRACT } from "authored/runtime-input-contract";
+import { RuntimeTurn } from "authored/runtime-move.schema";
 import { checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
-import { EVALUATOR_INPUT_CONTRACTS } from "./evaluator-input-contract";
+import { EVALUATOR_INPUT_CONTRACTS } from "authored/evaluator-input-contract";
 import { movesView, declaredRoute } from "./post-flight-views";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
-import { EvaluationReport } from "./evaluation-report.schema";
+import { EvaluationReport } from "authored/evaluation-report.schema";
 import { checkFeedbackRecord } from "./feedback-record-checks";
-import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "./feedback-record.schema";
-import { SESSION_ANALYZER_INPUT_CONTRACT } from "./session-analyzer-input-contract";
-import { SessionAnalyzerOutput } from "./session-analyzer-output.schema";
-import { SessionEvidencePackage } from "./session-evidence-package.schema";
+import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "authored/feedback-record.schema";
+import { SESSION_ANALYZER_INPUT_CONTRACT } from "authored/session-analyzer-input-contract";
+import { SessionAnalyzerOutput } from "authored/session-analyzer-output.schema";
+import { SessionEvidencePackage } from "authored/session-evidence-package.schema";
 import {
   assembleSessionEvidencePackage,
   checkSessionAnalyzerOutput,
@@ -194,7 +194,11 @@ import {
   type AnalyzerSources,
 } from "./session-evidence-checks";
 
-const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+/** Reads a file by name: from `mechanics/` when it is here (code and fixtures), otherwise from the `authored/` folder. */
+const read = (name: string) => {
+  const here = new URL(`./${name}`, import.meta.url);
+  return readFileSync(existsSync(here) ? here : new URL(`../authored/${name}`, import.meta.url), "utf8");
+};
 const results: boolean[] = [];
 const check = (name: string, ok: boolean, detail = "") => {
   results.push(ok);
@@ -288,7 +292,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
     SG: "scenario-grammar.md",
     CG: "collins-grounding-policy.md",
     VP: "variation-policy.md",
-    PS: "practice-selection-policy.md",
+    PS: "practice-selection-strategy.md",
     DC: "package-designer-role-contract.md",
     RB: "package-quality-rubric.md",
     GC: "package-quality-gate-role-contract.md",

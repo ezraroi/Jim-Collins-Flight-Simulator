@@ -13,8 +13,8 @@ import {
   GateFindings,
   QUALITY_GATE_REPORT_SCHEMA_VERSION,
   QualityGateReport,
-} from "./quality-gate-report.schema";
-import type { Stamp } from "./stamp.schema";
+} from "authored/quality-gate-report.schema";
+import type { Stamp } from "authored/stamp.schema";
 
 /** The version a file states in its header: `**Version:** 0.1`. The report's stamps are read from the files judged under, never typed here. */
 export function versionOf(markdown: string): string {

@@ -10,8 +10,8 @@
  * sees it; a refused turn is kept, and the Runtime is asked for a new one, given
  * the refused turn and these reasons, at most twice (MVP §11).
  */
-import type { FlightPackage } from "./flight-package.schema";
-import { RuntimeTurn, TEACHING_RUNGS, type RuntimeMove } from "./runtime-move.schema";
+import type { FlightPackage } from "authored/flight-package.schema";
+import { RuntimeTurn, TEACHING_RUNGS, type RuntimeMove } from "authored/runtime-move.schema";
 
 /** The run state a turn is checked against. */
 export interface RunState {

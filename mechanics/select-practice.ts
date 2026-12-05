@@ -1,6 +1,7 @@
 /**
- * The Practice Selection Policy as code (practice-selection-policy.md, PS-01 to
- * PS-12): from a pilot's flight history and a seed, one Practice Brief.
+ * The Practice Selection Strategy's code (practice-selection-strategy.md, PS-01
+ * to PS-12), which the Practice Selection Policy runs: from a pilot's flight
+ * history and a seed, one Practice Brief.
  *
  * Code, never an LLM (MVP §7). The same history, seed and copy give the same
  * Brief (PS-08). It reads which aims, concepts, industries and organizational
@@ -10,7 +11,7 @@
 import { createHash } from "node:crypto";
 import type { Collins } from "./collins";
 import { drawableConcepts } from "./compose-bundle";
-import { PracticeBrief, Aim, PRACTICE_BRIEF_SCHEMA_VERSION } from "./practice-brief.schema";
+import { PracticeBrief, Aim, PRACTICE_BRIEF_SCHEMA_VERSION } from "authored/practice-brief.schema";
 import {
   INDUSTRIES,
   MINIMUM_STRUCTURAL_DIFFERENCES,
@@ -18,9 +19,9 @@ import {
   VARIATION_POLICY_VERSION,
   type Industry,
   type OrganizationalForm,
-} from "./variation-policy";
+} from "authored/variation-policy";
 
-export const PRACTICE_SELECTION_POLICY_VERSION = "0.2";
+export const PRACTICE_SELECTION_STRATEGY_VERSION = "0.3";
 
 /** PS-09: how many of the pilot's most recent flights the patterns to avoid are read from. */
 export const PATTERN_WINDOW = 5;
@@ -87,7 +88,7 @@ export function selectPractice(
     id: `practice-brief:${seed}`,
     producedWith: {
       practiceBriefSchema: PRACTICE_BRIEF_SCHEMA_VERSION,
-      practiceSelectionPolicy: PRACTICE_SELECTION_POLICY_VERSION,
+      practiceSelectionStrategy: PRACTICE_SELECTION_STRATEGY_VERSION,
       variationPolicy: VARIATION_POLICY_VERSION,
       collinsCopy: String(collins.manifest.version),
     },

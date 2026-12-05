@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { z } from "zod/v4";
-import { FlightPackage } from "./flight-package.schema";
+import { FlightPackage } from "authored/flight-package.schema";
 
 const dir = new URL("./fixtures/", import.meta.url);
 let failed = false;

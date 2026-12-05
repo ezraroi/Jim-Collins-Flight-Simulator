@@ -1,6 +1,6 @@
 /**
- * Checks the Practice Selection Policy's code against its rules
- * (practice-selection-policy.md) and the Variation Policy's code half
+ * Checks the Practice Selection Strategy's code against its rules
+ * (practice-selection-strategy.md) and the Variation Policy's code half
  * (variation-policy.md, VP-01 and VP-02).
  *
  * PASS CONDITIONS, written before the first run:
@@ -31,11 +31,11 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { loadCollins } from "./collins";
 import { drawableConcepts } from "./compose-bundle";
-import { FlightPackage } from "./flight-package.schema";
-import { PracticeBrief, Aim } from "./practice-brief.schema";
+import { FlightPackage } from "authored/flight-package.schema";
+import { PracticeBrief, Aim } from "authored/practice-brief.schema";
 import { selectPractice, PATTERN_WINDOW, type FlightHistoryEntry, type AimValue } from "./select-practice";
 import { checkPackageAgainstBrief } from "./check-package-against-brief";
-import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
+import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "authored/variation-policy";
 
 const collins = loadCollins();
 const results: [string, boolean, string][] = [];

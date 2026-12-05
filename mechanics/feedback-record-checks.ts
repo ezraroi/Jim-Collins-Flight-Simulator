@@ -6,7 +6,7 @@
  * decision. Whether a decision is right is the Evaluator's (EV-17), and the
  * record keeps both sides.
  */
-import { DECISION_OUTCOMES, FeedbackRecord, PILOT_OPTIONS } from "./feedback-record.schema";
+import { DECISION_OUTCOMES, FeedbackRecord, PILOT_OPTIONS } from "authored/feedback-record.schema";
 
 /** What a Feedback Record is checked against: the flight's Evaluation Reports, and its bundle. */
 export interface FeedbackSources {

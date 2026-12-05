@@ -1,5 +1,5 @@
 /**
- * The Variation Policy's data, version 0.1: its version, the two closed lists a
+ * The Variation Policy's data, version 0.2: its version, the two closed lists a
  * Flight Package declares from, and the numbers its rules use.
  *
  * Part of the Variation Policy (variation-policy.md), which states what each of
@@ -7,7 +7,7 @@
  * policy's version; a change to either list is a new version of the policy.
  */
 
-export const VARIATION_POLICY_VERSION = "0.1";
+export const VARIATION_POLICY_VERSION = "0.2";
 
 /** What the organization does. VP-01. */
 export const INDUSTRIES = [
