@@ -88,5 +88,5 @@ PC §19.3 requires scenarios to vary in industry **and** in organizational form.
 - **A threshold beyond a guess.** The 2 of VP-03 has no flight behind it; SC OQ-06 leaves open which dimensions create genuine transfer.
 - **Lists of kinds** of strategic structure. Each package states its structure in words (scenario grammar).
 - **How a Practice Family would vary its instances** (SC §10.4). No Practice Family exists in the MVP.
-- **A rule on the other SC §6.6 dimensions** (organization size, the pilot's advisory role, client authority, decision type, pressure mechanism, concept visibility, conversational setting, scenario source). *Collins concept neighborhood* is varied by the concept draw (PS-07 of the Practice Selection Policy); the rest are not governed.
+- **A rule on the other SC §6.6 dimensions** (organization size, the pilot's advisory role, client authority, decision type, pressure mechanism, concept visibility, conversational setting, scenario source). *Collins concept neighborhood* is varied by the concept draw (PS-07 of the Practice Selection Strategy); the rest are not governed.
 - **A count of concept identification across flights.** VP-05 makes it unnecessary.
