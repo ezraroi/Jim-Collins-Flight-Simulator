@@ -292,7 +292,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
     SG: "scenario-grammar.md",
     CG: "collins-grounding-policy.md",
     VP: "variation-policy.md",
-    PS: "practice-selection-policy.md",
+    PS: "practice-selection-strategy.md",
     DC: "package-designer-role-contract.md",
     RB: "package-quality-rubric.md",
     GC: "package-quality-gate-role-contract.md",

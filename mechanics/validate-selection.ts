@@ -1,6 +1,6 @@
 /**
- * Checks the Practice Selection Policy's code against its rules
- * (practice-selection-policy.md) and the Variation Policy's code half
+ * Checks the Practice Selection Strategy's code against its rules
+ * (practice-selection-strategy.md) and the Variation Policy's code half
  * (variation-policy.md, VP-01 and VP-02).
  *
  * PASS CONDITIONS, written before the first run:

@@ -1,6 +1,6 @@
 # Variation Policy
 
-**Version:** 0.1 **Date:** 11 October 2026 **Owner:** Roi
+**Version:** 0.2 **Date:** 5 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.6 defines and SC §12.1 requires the Package Designer to obey.
 
@@ -13,7 +13,7 @@
 **What it leaves to other artifacts.**
 
 - The **shape** of a Flight Package, including the `organization` field, is the Flight Package schema's.
-- The **Practice Brief** carries the per-flight values: the patterns to avoid and the minimum number of structural differences. The Practice Selection Policy (`practice-selection-policy.md`) computes them.
+- The **Practice Brief** carries the per-flight values: the patterns to avoid and the minimum number of structural differences. The Practice Selection Policy computes them, under the Practice Selection Strategy (`practice-selection-strategy.md`).
 - Whether a scene is a valid scenario at all is the scenario grammar's. Every grammar rule is judged on one scenario alone; every rule here compares a scenario with the pilot's earlier flights, except VP-01, VP-05 and VP-06.
 - **How** the Package Quality Gate judges VP-03 to VP-05, and which failures block, is the Package Quality Rubric's (SC §6.7).
 - **Which package the Gate and the Package Designer receive as the pilot's last flown package** is for the Role Input Contracts (SC §6.9).

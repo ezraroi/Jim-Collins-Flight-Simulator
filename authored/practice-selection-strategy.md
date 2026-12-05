@@ -1,10 +1,10 @@
-# Practice Selection Policy
+# Practice Selection Strategy
 
-**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
+**Version:** 0.3 **Date:** 5 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Practice Brief records the version it was written under.
-**Kind:** An authored artifact (MVP §12) and a replaceable policy (SC §19.3). It is the strategy behind SC §9.1's replaceable boundary, implemented as code (MVP §7).
+**Kind:** An authored artifact (MVP §12). It is the strategy behind SC §9.1's replaceable `PracticeSelectionPolicy` boundary — SC §9.1's *replaceable strategy*, §9.2's *initial strategy* — implemented as code (MVP §7). The **Practice Selection Policy** is the component behind that boundary (MVP §3); this file states the rules of the strategy it runs, and `select-practice.ts` is the strategy's code.
 
-**What this file is.** What the Practice Selection Policy reads of a pilot, and how it draws a flight's aim and Collins concept and fills the Practice Brief. The weights and numbers are in the *Parameters* table below, as SC §22 asks (*exact selection percentages*).
+**What this file is.** Under this strategy, what the Practice Selection Policy reads of a pilot, and how it draws a flight's aim and Collins concept and fills the Practice Brief. The weights and numbers are in the *Parameters* table below, as SC §22 asks (*exact selection percentages*).
 
 **Who receives it.** `select-practice.ts` implements it. `practice-brief.schema.ts` holds the shape of what it writes. `validate-selection.ts` checks the code against these rules.
 
@@ -15,7 +15,7 @@
 - What a pilot's last industry, form and structure must differ from is the Variation Policy's (`variation-policy.md`).
 - Who receives the Brief, and which of its fields they receive, is for the Role Input Contracts (SC §6.9).
 
-**Citation convention.** `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition. **Force** is the force the source clause carries; *own* marks a rule no source clause states, at the force this policy gives it.
+**Citation convention.** `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition. **Force** is the force the source clause carries; *own* marks a rule no source clause states, at the force this strategy gives it.
 
 ---
 
@@ -36,7 +36,7 @@
 | PS-11 | The Brief holds the aim, the flight format, the Collins retrieval direction, the patterns to avoid, the scenario variation constraints and the selection rationale. It holds no prediction of how the pilot will fail and no pilot-model hypothesis. | MUST NOT (SC §8.1) | the Brief schema, which has no such field |
 | PS-12 | The selection rationale is kept in the Brief, which is the flight record's first row (MVP §5), and is not something the Package Designer depends on. | MUST NOT depend on how a Brief was selected (SC §9.1) | the Package Designer's Role Input Contract (`package-designer-input-contract.ts`) |
 
-**Sources.** PS-01 is SC §9.1's Invariant. PS-02 is MVP §3, which binds the MVP's selection to read counts and never performance, and SC §9.2's last bullet. PS-05 narrows MVP §7's earlier two-step draw (format, then aim) to one format, as decided on 11 October 2026. PS-06's formula is this policy's own; SC §9.2 states the strategy and fixes no formula. PS-08 is the determinism the Collins grounding policy requires of the bundle (CG-11), applied to the Brief. PS-09's window of 5 and PS-10's 2 are this policy's own and have no flight behind them.
+**Sources.** PS-01 is SC §9.1's Invariant. PS-02 is MVP §3, which binds the MVP's selection to read counts and never performance, and SC §9.2's last bullet. PS-05 narrows MVP §7's earlier two-step draw (format, then aim) to one format, as decided on 11 October 2026. PS-06's formula is this strategy's own; SC §9.2 states the strategy and fixes no formula. PS-08 is the determinism the Collins grounding policy requires of the bundle (CG-11), applied to the Brief. PS-09's window of 5 and PS-10's 2 are this strategy's own and have no flight behind them.
 
 **Why the weighting is kept though history could be ignored.** PC §19.3 already requires the history input, since only past flights show which organizational patterns the pilot met. Weighting the aim and concept draws by the same history costs one count for each candidate. `validate-selection.ts` (C9) simulates 200 pilots over 20 flights each, before any real flight, and compares the weighted draw with a uniform one: on average 3.24 of the 17 concepts are never met against 5.04, and 0.00 of the 5 aims against 0.06.
 
