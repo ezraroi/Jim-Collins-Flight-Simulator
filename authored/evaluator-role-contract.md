@@ -1,6 +1,6 @@
 # Evaluator Role Contract
 
-**Version:** 0.2 **Date:** 4 December 2026 **Owner:** Roi
+**Version:** 0.3 **Date:** 5 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Evaluation Report, and each entry an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Evaluator LLM's stable prompt; Parts 1 and 3 are for people.
 
@@ -119,16 +119,16 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 - **A decision upholds a dispute on nothing the flight record bears out**, in any flight: the Evaluator gave in; revise EV-15 and EV-17.
 - **A pilot reports not being heard in a dispute conversation**: revise EV-15.
 - **The package-problems field is filled in more than 1 flight**: the design-team read looks first at the Package Designer and the Package Quality Gate (MVP §1).
-- **The Session Analyzer finds help nobody declared that the report did not record**, in more than 1 flight: revise EV-05 (needs "The Session Analyzer", #48).
+- **The Session Analyzer finds help nobody declared that the report did not record**, in more than 1 flight: revise EV-05. Code's comparison of the two roles' undeclared help shows it (`session-evidence-checks.ts`).
 
-**How compliance can be known** (SC §4.7). Some duties are enforced by structure: EV-01 by the schema; EV-03's quotations and its quote of the pilot, EV-05's refusal of independent arrival over recorded help, EV-07's label in the route and EV-09's criteria by `evaluation-report-checks.ts` before the pilot sees the report; EV-02 by the Context Assembler, which K18 in `validate-contracts.ts` checks against the Role Input Contract; EV-17's outcomes, and a corrected report's link to its dispute, by `feedback-record-checks.ts`; EV-19 by schemas with no field for a change. **What the pilot reads is mostly free text** — the debrief, each claim and rationale, the attractive-failure statements, the dispute turns and decisions — and no code checks what it says: whether it judges the person, speaks of the system's material, or shows package text beyond EV-09 is read. **The rest are read** too, from the report and the dispute record against the flight record: by the pilot, through a dispute; by the design-team read (MVP §1). No component reads the Evaluator's report against this contract: the Session Analyzer must not inherit its conclusions (SC §12.4, AT-03).
+**How compliance can be known** (SC §4.7). Some duties are enforced by structure: EV-01 by the schema; EV-03's quotations and its quote of the pilot, EV-05's refusal of independent arrival over recorded help, EV-07's label in the route and EV-09's criteria by `evaluation-report-checks.ts` before the pilot sees the report; EV-02 by the Context Assembler, which K18 in `validate-contracts.ts` checks against the Role Input Contract; EV-17's outcomes, and a corrected report's link to its dispute, by `feedback-record-checks.ts`; EV-19 by schemas with no field for a change. **What the pilot reads is mostly free text** — the debrief, each claim and rationale, the attractive-failure statements, the dispute turns and decisions — and no code checks what it says: whether it judges the person, speaks of the system's material, or shows package text beyond EV-09 is read. **The rest are read** too, from the report and the dispute record against the flight record: by the pilot, through a dispute; by the design-team read (MVP §1). No component reads the Evaluator's report against this contract: the Session Analyzer must not inherit its conclusions (SC §12.4, AT-03), and code's comparison reads only the turns EV-05 recorded.
 
 **What this version does not hold.**
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to `claude-opus-5-5` (MVP §11).
 - **How much the criteria reveal, tuned to real debriefs.** EV-09 is a first version, revised with real debriefs in hand (MVP §9).
 - **A retest.** A contested judgment records what a retest would test; nothing acts on it in the MVP, since selection never reads performance (PS-02) and there is no Pilot Model (#37, Q9).
-- **Disagreement between this role and the Session Analyzer.** The Session Analyzer's reading sits beside the report and never overwrites it; how disagreement is used is "The Session Analyzer"'s (#48) and SC §16.1's `OQ-08`.
+- **Disagreement with the Session Analyzer shown to anyone but the design team.** Code compares the two roles' undeclared help by turn once both exist, changes neither, and a disagreement calls for the design-team read; the pilot never sees it ("The Session Analyzer", #48; SC §16.1's `OQ-08`, answered for the MVP only).
 - **The transcript's shape.** The events the Run Harness writes are MVP §11's; the flight record's shape is step 8's. This contract needs from them only the transcript, each Runtime Move, and the *End flight* event with whether an end proposal was open. Every flight ends on the pilot's *End flight* (MVP §8), so the label *pilot-ended session* is never read from that event alone (EV-07).
 - **A dispute after the pilot leaves the debrief.** The MVP has no view of past flights (MVP §8, §9).
 - **Three of SC §16.6's categories** — interaction preference, developmental self-observation, later real-world outcome — have no option the pilot can pick in this version.

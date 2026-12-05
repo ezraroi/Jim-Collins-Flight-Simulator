@@ -1,6 +1,6 @@
 # Runtime Role Contract
 
-**Version:** 0.3 **Date:** 4 December 2026 **Owner:** Roi
+**Version:** 0.4 **Date:** 5 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Runtime turn the flight record holds records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Runtime LLM's stable prompt; Parts 1 and 3 are for people.
 
@@ -105,12 +105,13 @@
 - **The median wait for a Runtime turn is above 15 seconds**: try effort `medium` (MVP §11).
 - **A pilot reports that the simulator's step-outs broke the flight**: revisit RC-02 and RC-10.
 
-**How compliance can be known** (SC §4.7). Some duties are enforced by structure: RC-01 by the schema; RC-10's simulator voice for a declared scaffold, RC-13's *never defer* and RC-16's simulator voice for an ending by the schema's checks; RC-03's revealed facts and perturbations, and RC-06 for declared rungs 8 and 9, by `runtime-turn-checks.ts` before the pilot sees the turn; RC-18 and RC-21 by a turn with no field for a classification, a judgment or a change. **Those checks trust the Move.** A turn that scaffolds, teaches or reveals without declaring it passes them, and is found only by the Session Analyzer reading the transcript against the package (MVP §4, *detected, not declared*), or by the design-team read. RC-03's undeclared facts, RC-04, RC-05, RC-07 to RC-09, RC-11, RC-12, RC-15, RC-19 and RC-20 are read from the transcript in that way. RC-14 is read from the Moves against the package.
+**How compliance can be known** (SC §4.7). Some duties are enforced by structure: RC-01 by the schema; RC-10's simulator voice for a declared scaffold, RC-13's *never defer* and RC-16's simulator voice for an ending by the schema's checks; RC-03's revealed facts and perturbations, and RC-06 for declared rungs 8 and 9, by `runtime-turn-checks.ts` before the pilot sees the turn; RC-18 and RC-21 by a turn with no field for a classification, a judgment or a change. **Those checks trust the Move.** A turn that scaffolds, teaches or reveals without declaring it passes them, and is found only by the Session Analyzer reading the transcript against the package (MVP §4, *detected, not declared*), or by the design-team read. **The Session Analyzer reads what changed what the pilot had** ([its Role Contract](session-analyzer-role-contract.md), SA-06 to SA-08): RC-03's facts given undeclared or before their reveal condition, RC-06's teaching before the first reply, RC-07's and RC-11's diagnosis or advisory move carried by a scaffold, and RC-10's help in the client's voice. Code compares its undeclared help with the Evaluator's (EV-05), and flags a turn where a refused attempt declared a scaffold and the delivered turn declares none. **RC-04, RC-05, RC-08, RC-09, RC-12, RC-15, RC-19 and RC-20 are read only by the design-team read** (MVP §9). RC-14 is read from the Moves against the package.
 
 **What this version does not hold.**
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to `claude-sonnet-5-5` (MVP §11).
-- **What the Session Analyzer sees of each Move** (MVP §9), which "The Session Analyzer" (#48) decides. The Evaluator sees what each Move declares happened, without a scaffold's reason or an end proposal's ground (the Evaluator's Role Input Contract); RC-17 keeps a scaffold's reason a statement about a gap all the same.
+- **A reader of a scaffold's reason.** Neither post-flight role sees a scaffold's reason or an end proposal's ground (their Role Input Contracts); the Session Evidence Package keeps the reason beside the Session Analyzer's judgment, for the design team. RC-17 keeps a scaffold's reason a statement about a gap all the same.
+- **A routine reader of RC-04, RC-05, RC-08, RC-09, RC-12, RC-15, RC-19 and RC-20.** Only the design-team read reads them, when a flight visibly goes wrong (MVP §1, §9).
 - **A flight long enough to fill the model's context window.** No turn cap exists: a flight ends only when the pilot ends it, and PC §12.5 bars stopping because a turn limit was reached ("The Run Harness", #46); such a flight is a failed model call, not an ending, and is a known issue (MVP §9).
 - **A first reply that only asks about the requested format** (PC §12.3) counts as the independent attempt (RC-06), so code would then allow rungs 8 and 9. Logged, not guarded, until a flight shows it.
 - **Patterns across flights.** PC P4's *teaching does not become the default final activity* and PC §14.3's reduce and reintroduce support across flights are read across flights, which the Runtime does not see.
