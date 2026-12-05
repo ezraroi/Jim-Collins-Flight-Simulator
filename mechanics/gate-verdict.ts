@@ -6,11 +6,16 @@
  * column of the Package Quality Rubric, so the rule has one source. A report is
  * refused when the findings leave a rule unjudged or name one the Rubric does
  * not hold.
+ *
+ * The flight record stores only what code decides here (`gateVerdictOf`); the
+ * findings stay on the Gate's model-call event, and the report is built from
+ * both when read (flight-record-views.ts).
  */
 import { CODE_CHECKS } from "./gate-code-checks";
 import {
   CodeCheck,
   GateFindings,
+  GateVerdict,
   QUALITY_GATE_REPORT_SCHEMA_VERSION,
   QualityGateReport,
 } from "authored/quality-gate-report.schema";
@@ -136,4 +141,10 @@ export function assembleReport(input: ReportInput): QualityGateReport {
     blockingReasons,
     recommendedChanges: failed.map((f) => ({ ruleId: f.ruleId, change: f.change!, blocking: rubric.get(f.ruleId)! })),
   });
+}
+
+/** What the flight record stores of a report: code's verdict and what follows from it, with the versions it was derived under. */
+export function gateVerdictOf(report: QualityGateReport): GateVerdict {
+  const { producedWith, verdict, blockingReasons, recommendedChanges } = report;
+  return GateVerdict.parse({ producedWith, verdict, blockingReasons, recommendedChanges });
 }

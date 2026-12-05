@@ -1,5 +1,5 @@
 /**
- * The Package Designer's Role Input Contract, version 0.1: what the Context
+ * The Package Designer's Role Input Contract, version 0.2: what the Context
  * Assembler loads into the Package Designer's context and what it leaves out
  * (SC §6.9, §11.4). The Package Designer's Role Contract
  * (package-designer-role-contract.md) states the duties these inputs serve;
@@ -7,7 +7,7 @@
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.1";
+export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.2";
 
 export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Package Designer",
@@ -15,6 +15,7 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
   required: [
     {
       artifact: "role-contract",
+      fields: ["Part 2"],
       version: "current",
       when: "always",
       neededFor: "the Package Designer's stable prompt (SC §6.5); DC-01 to DC-20",

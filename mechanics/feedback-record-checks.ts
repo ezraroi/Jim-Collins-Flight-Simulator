@@ -1,6 +1,7 @@
 /**
- * The checks code runs on a flight's Feedback Record each time an entry is
- * appended. Code decides what code can decide: that entries link up, that the
+ * The checks code runs on a flight's Feedback Record, the view built from the
+ * flight record's events (feedback-record.schema.ts), each time an event is
+ * appended. Code decides what code can decide: that its parts link up, that the
  * pilot's option was mapped to its two axes, that a dispute is decided once and
  * only with an outcome its type allows (MVP §5), and that nothing follows a
  * decision. Whether a decision is right is the Evaluator's (EV-17), and the
@@ -21,12 +22,12 @@ export function checkFeedbackRecord(record: unknown, s: FeedbackSources): string
   const parsed = FeedbackRecord.safeParse(record);
   if (!parsed.success) return parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`);
   const v: string[] = [];
-  const opened = new Map<string, Extract<(typeof parsed.data)[number], { entry: "opened" }>>();
+  const opened = new Map<string, Extract<(typeof parsed.data)[number], { kind: "opened" }>>();
   const decided = new Set<string>();
   const lastTurn = new Map<string, number>();
   parsed.data.forEach((e, i) => {
-    const where = `entry ${i} (${e.entry})`;
-    if (e.entry === "opened") {
+    const where = `part ${i} (${e.kind})`;
+    if (e.kind === "opened") {
       if (opened.has(e.feedbackId)) v.push(`${where}: feedback "${e.feedbackId}" is opened twice`);
       opened.set(e.feedbackId, e);
       const map = PILOT_OPTIONS[e.option];
@@ -47,15 +48,15 @@ export function checkFeedbackRecord(record: unknown, s: FeedbackSources): string
     }
     if (decided.has(e.feedbackId)) v.push(`${where}: written after feedback "${e.feedbackId}" was decided or acknowledged`);
     const experience = o.disputeType === "experience authority";
-    if (e.entry === "acknowledgment") {
+    if (e.kind === "acknowledgment") {
       if (!experience) v.push(`${where}: only experience feedback is acknowledged; a dispute is decided`);
       decided.add(e.feedbackId);
     } else if (experience) {
       v.push(`${where}: experience feedback has no conversation and no decision (PC §20.2)`);
-    } else if (e.entry === "turn") {
+    } else if (e.kind === "turn") {
       if (e.index !== (lastTurn.get(e.feedbackId) ?? 0) + 1) v.push(`${where}: turn ${e.index} is out of order`);
       lastTurn.set(e.feedbackId, e.index);
-    } else if (e.entry === "decision") {
+    } else if (e.kind === "decision") {
       if (!DECISION_OUTCOMES[o.disputeType].includes(e.outcome)) v.push(`${where}: "${e.outcome}" is not an outcome a ${o.disputeType} may have (MVP §5)`);
       if (o.disputeType === "Collins/content correction" && e.outcome === "not upheld" && !e.citation) v.push(`${where}: a Collins dispute not upheld names the entry and section (CG-19)`);
       if (e.outcome === "not judged" && o.collinsEntryNodeId) v.push(`${where}: "not judged" is for a concept not in the copy, and an entry was picked (CG-27)`);

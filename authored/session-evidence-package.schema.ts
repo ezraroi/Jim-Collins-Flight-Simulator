@@ -1,5 +1,5 @@
 /**
- * Session Evidence Package schema, version 0.1.
+ * Session Evidence Package schema, version 0.2.
  *
  * Shape only. The Session Evidence Package is the structured post-flight
  * evidence an independent Session Analyzer context produces (SC §8.10), with the
@@ -14,6 +14,15 @@
  * pilot ("The Session Analyzer", #48): the comparison of the help no Move
  * declared, as the Evaluator and the Session Analyzer each found it, and the
  * turns where a declaration was dropped on a retry.
+ *
+ * **Each fact is stored once** (flight-record.schema.ts). The flight record
+ * holds the Session Analyzer Output, with its stamp, on the Session Analyzer's
+ * model-call event; the scaffolds, their timing and the replies on the flight's
+ * own events; and, on a *session evidence package* event, only that code accepted
+ * the join and the versions it joined under (`SessionEvidenceJoin`). The package
+ * is the view code builds from them (flight-record-views.ts); its ID and flight
+ * come from the keys. The comparison is stored without the identifiers code
+ * reads from the keys.
  *
  * Nothing reads the package in the MVP but the design team: there is no Pilot
  * Model and no Evidence Portfolio (MVP §3), and selection never reads it (MVP §7).
@@ -32,7 +41,7 @@ import {
   TransferTest,
 } from "./session-analyzer-output.schema";
 
-export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.1";
+export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -48,7 +57,7 @@ export const AssistanceProfileEntry = z
     deliveredAt: z
       .string()
       .nullable()
-      .describe("When the pilot saw the turn, from the flight record. Null where the record holds no time, as in the hand-run fixtures; the flight-record schema must hold it (\"The application around the flights\", #38). SC §8.15: timing."),
+      .describe("When the turn was delivered: the time on the Runtime's model-call event that delivered it, which is when the server sent it (flight-record.schema.ts). Null where the record holds no time. SC §8.15: timing."),
     text: text.describe("The exact scaffold text: the whole Runtime message for a declared scaffold; the Session Analyzer's quote for detected help. SC §8.15. Code fills it."),
     declared: z
       .object({ rung: Rung, gap: text, reason: text })
@@ -72,20 +81,26 @@ export const AssistanceProfileEntry = z
     }
   });
 
+const JoinProducedWith = z
+  .object({
+    sessionEvidencePackageSchema: text,
+    sessionAnalyzerOutputSchema: text,
+    runtimeMoveSchema: text,
+  })
+  .catchall(text)
+  .describe("The versions code joined the package under. SC §5.4.");
+
+/** What the flight record stores of the join: that code accepted it, and under which versions. */
+export const SessionEvidenceJoin = z.object({ producedWith: JoinProducedWith }).strict();
+
+/** The package as code builds it from the flight record's events. */
 export const SessionEvidencePackage = z
   .object({
     id,
     flightId: id,
-    producedWith: z
-      .object({
-        sessionEvidencePackageSchema: text,
-        sessionAnalyzerOutputSchema: text,
-        runtimeMoveSchema: text,
-      })
-      .catchall(text)
-      .describe("The versions code joined the package under. SC §5.4."),
+    producedWith: JoinProducedWith,
     analyzerStamp: Stamp.refine((st) => st.component === "Session Analyzer", { message: "the analyzer's stamp names the Session Analyzer" }).describe(
-      "What produced the Session Analyzer Output in this package: its model, effort and context versions. Written by code. SC §5.4; MVP §11.",
+      "What produced the Session Analyzer Output in this package: the stamp on its model-call event, shown here. SC §5.4; MVP §11.",
     ),
     assistanceProfile: z.array(AssistanceProfileEntry).describe("In turn order. SC §8.15, §12.4 MUST."),
     factFindings: z.array(FactFinding),
@@ -132,6 +147,7 @@ export const DroppedDeclaration = z
   .strict();
 
 export type AssistanceProfileEntry = z.infer<typeof AssistanceProfileEntry>;
+export type SessionEvidenceJoin = z.infer<typeof SessionEvidenceJoin>;
 export type SessionEvidencePackage = z.infer<typeof SessionEvidencePackage>;
 export type UndeclaredHelpComparison = z.infer<typeof UndeclaredHelpComparison>;
 export type DroppedDeclaration = z.infer<typeof DroppedDeclaration>;

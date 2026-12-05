@@ -1,5 +1,5 @@
 /**
- * Session Analyzer Output schema, version 0.1.
+ * Session Analyzer Output schema, version 0.2.
  *
  * Shape only. The Session Analyzer Output is what the Session Analyzer LLM
  * writes about one completed flight: its judgments, and nothing code already
@@ -15,14 +15,16 @@
  * So the Session Analyzer judges, and code supplies what the flight record
  * already holds.
  *
- * The output holds no stamp. No model writes its own stamp: code records it with
- * one beside it (stamp.schema.ts; MVP §11).
+ * The output holds no stamp and no identifier code already knows, such as its
+ * flight, which the flight record's key holds (flight-record.schema.ts). No model
+ * writes its own stamp: code records it with one beside it (stamp.schema.ts;
+ * MVP §11).
  */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Evidence } from "./evaluation-report.schema";
 
-export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.1";
+export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -149,7 +151,6 @@ export const CollinsClaim = z
 
 export const SessionAnalyzerOutput = z
   .object({
-    flightId: id,
     declaredScaffolds: z.array(ScaffoldJudgment).describe("One for each scaffold a Runtime Move declared (SA-04)."),
     detectedHelp: z.array(DetectedHelp).describe("MVP §4, detected, not declared (SA-06)."),
     factFindings: z.array(FactFinding).describe("SA-07."),

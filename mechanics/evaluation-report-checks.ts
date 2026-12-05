@@ -16,7 +16,7 @@ import type { DeclaredRoute } from "./post-flight-views";
 /** What a report is checked against. */
 export interface ReportSources {
   pkg: FlightPackage;
-  /** The pilot's messages in the flight, as text. The transcript's shape is step 8's flight-record schema. */
+  /** The pilot's messages in the flight, as text. flight-record-views.ts reads them from the flight record. */
   pilotText: string;
   /** The Runtime's messages in the flight, as text. */
   runtimeText: string;

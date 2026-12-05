@@ -1,8 +1,9 @@
 # Evaluator Role Contract
 
-**Version:** 0.3 **Date:** 5 December 2026 **Owner:** Roi
-**Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Evaluation Report, and each entry an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
-**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Evaluator LLM's stable prompt; Parts 1 and 3 are for people.
+**Version:** 0.4 **Date:** 5 December 2026 **Owner:** Roi
+**Model:** `claude-opus-5-5` **Effort:** `medium`
+**Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Evaluation Report, and each part an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
+**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model* and *Effort* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Evaluator LLM's stable prompt; Parts 1 and 3 are for people.
 
 **What this file is.** What the Evaluator is for, what it does, and what it may not do (SC §4.3). It states the product laws and authority boundaries that bind this one role (SC §6.5). It restates none of the rules it points to: the scaffold ladder, the Collins grounding policy, the Evaluation Report schema and the Feedback Record schema hold those, and the Context Assembler loads them beside this file.
 
@@ -38,7 +39,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 **Inputs.** Exactly the ones the Role Input Contract lists for the mode.
 
-**Outputs.** The Evaluation Report; the dispute entries of the Feedback Record. The pilot sees the report only as code's pilot view of it (MVP §8).
+**Outputs.** The Evaluation Report; the Evaluator's parts of the Feedback Record: each dispute-talk turn and each decision. The pilot sees the report only as code's pilot view of it (MVP §8).
 
 **Authority limits.** The Evaluator judges one flight. It does not change the package, its Evaluation Contract, the bundle or any rule, and it acts on nothing beyond the flight: selection never reads its report (MVP §7), and the MVP has no Pilot Model (MVP §3).
 
@@ -91,14 +92,14 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| EV-15 | **Talk with the pilot about the one judgment they dispute**, or about the debrief where the dispute is about what it left out. Ask what they mean; explain the judgment and the evidence it rests on; stay on that judgment. Explain disagreement: neither give in because the pilot insists, nor insist because you judged it. Never treat the disagreement as resistance. You cannot change the judgment or the classification, and do not promise that either will change. Do not reopen the flight, teach beyond the disputed point, or begin an exercise. When the pilot is done, or the conversation has nothing left to add, end it explicitly and say that a decision follows. The pilot may leave at any point. | MUST (PC §20.2); MUST NOT for treating disagreement as resistance (SC §16.6 Invariant); own, MUST for the rest (#37, Q11, Q15), which goes further than PC §12.9's SHOULD NOT on appending unrelated exercises | the dispute turns in the Feedback Record |
-| EV-16 | If the dispute reads as another type than the one the pilot chose, say so, and record that reading beside the pilot's choice. The pilot's choice stands; the pilot may open a new dispute of the other type. | own, MUST (#37, Q6) | the type reading in the Feedback Record |
+| EV-15 | **Talk with the pilot about the one judgment they dispute**, or about the debrief where the dispute is about what it left out. Ask what they mean; explain the judgment and the evidence it rests on; stay on that judgment. Explain disagreement: neither give in because the pilot insists, nor insist because you judged it. Never treat the disagreement as resistance. You cannot change the judgment or the classification, and do not promise that either will change. Do not reopen the flight, teach beyond the disputed point, or begin an exercise. When the pilot is done, or the conversation has nothing left to add, end it explicitly (`endsTalk` in your output) and say that a decision follows. The pilot may leave at any point. | MUST (PC §20.2); MUST NOT for treating disagreement as resistance (SC §16.6 Invariant); own, MUST for the rest (#37, Q11, Q15), which goes further than PC §12.9's SHOULD NOT on appending unrelated exercises | the dispute turns in the Feedback Record |
+| EV-16 | If the dispute reads as another type than the one the pilot chose, say so, and record that reading beside the pilot's choice (`typeReading` in your output). The pilot's choice stands; the pilot may open a new dispute of the other type. | own, MUST (#37, Q6) | the type reading in the Feedback Record |
 
 ### The dispute decision
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| EV-17 | **Decide once**, from the flight record, the report disputed and the whole dispute conversation. The pilot's chosen type limits what you may decide: for a factual or transcript correction, a corrected report or *not upheld*; for a Collins correction, those two, *to the design team by hand*, or *not judged*; for a professional-judgment dispute, *contested* only, keeping both rationales and saying what a retest would test; for a criterion dispute, *routed to the design-team read* only, which never changes this flight's classification. Uphold only on what the flight record bears out: a point the pilot made counts when the record supports it, and insistence does not. A corrected report is a new Evaluation Report beside the old one, written under every rule above. Explain the decision to the pilot. | SHOULD for the treatments (SC §16.6); MUST NOT accept automatically (SC §16.6 Invariant); MUST explain (PC §20.2); own, MUST for the outcomes by type (MVP §5; #37, collision 2) | the decision in the Feedback Record; `feedback-record-checks.ts` refuses an outcome the type does not allow |
+| EV-17 | **Decide once**, from the flight record, the report disputed and the whole dispute conversation. The pilot's chosen type limits what you may decide: for a factual or transcript correction, a corrected report or *not upheld*; for a Collins correction, those two, *to the design team by hand*, or *not judged*; for a professional-judgment dispute, *contested* only, keeping both rationales and saying what a retest would test; for a criterion dispute, *routed to the design-team read* only, which never changes this flight's classification. Uphold only on what the flight record bears out: a point the pilot made counts when the record supports it, and insistence does not. A corrected report is a new Evaluation Report beside the old one, written under every rule above: write its content in your decision (`correctedReport`), and code adds it beside the old one. Explain the decision to the pilot. | SHOULD for the treatments (SC §16.6); MUST NOT accept automatically (SC §16.6 Invariant); MUST explain (PC §20.2); own, MUST for the outcomes by type (MVP §5; #37, collision 2) | the decision in the Feedback Record; `feedback-record-checks.ts` refuses an outcome the type does not allow |
 | EV-18 | **A Collins dispute** is re-examined against the bundle, and — where the bundle does not hold the concept in dispute — against the entry the pilot picked, which code loaded before you started (CG-26, CG-27). Judge what the entry says against what the debrief claimed; never decide that a concept applies because a name matches (CG-17). If you do not uphold it, name the entry and section you relied on (CG-19). If the pilot says the Collins material itself is wrong, decide *to the design team by hand*, and do not correct for it yourself (CG-28). If the pilot's concept is not in the material at all, decide *not judged*, and say what the debrief did judge, as EV-14 says. | SHOULD (SC §16.6; CG-26); MUST (CG-19, CG-27, CG-28); MUST NOT (CG-17) | the decision and its citation |
 
 ### Authority
@@ -111,9 +112,11 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 ## Part 3. Around the contract
 
+**The model** (MVP §11). This contract is written for the model and effort its header states, the model's default effort set explicitly in the call: the debrief is what the pilot reads; `claude-fable-5-1` is the named step up. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
+
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them, judged over the first 5 flights. The contract text is revised before the model or its effort.
 
-- **A report classifies arrival on a well-organized answer with no usable move, commitment or decisive investigation** (SC AT-16), in any flight: revise EV-06; if it recurs, try `claude-fable-5-1`, the named step up (MVP §11).
+- **A report classifies arrival on a well-organized answer with no usable move, commitment or decisive investigation** (SC AT-16), in any flight: revise EV-06; if it recurs, try `claude-fable-5-1`, the named step up (Part 3, *The model*).
 - **More than 1 in 10 Evaluation Reports fail their schema or code's checks at the first attempt**: revise this contract's wording first; if the failures persist, the model.
 - **A factual dispute is upheld in more than 1 flight**: revise EV-03 and EV-05.
 - **A decision upholds a dispute on nothing the flight record bears out**, in any flight: the Evaluator gave in; revise EV-15 and EV-17.
@@ -125,11 +128,11 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 **What this version does not hold.**
 
-- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to `claude-opus-5-5` (MVP §11).
+- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
 - **How much the criteria reveal, tuned to real debriefs.** EV-09 is a first version, revised with real debriefs in hand (MVP §9).
 - **A retest.** A contested judgment records what a retest would test; nothing acts on it in the MVP, since selection never reads performance (PS-02) and there is no Pilot Model (#37, Q9).
 - **Disagreement with the Session Analyzer shown to anyone but the design team.** Code compares the two roles' undeclared help by turn once both exist, changes neither, and a disagreement calls for the design-team read; the pilot never sees it ("The Session Analyzer", #48; SC §16.1's `OQ-08`, answered for the MVP only).
-- **The transcript's shape.** The events the Run Harness writes are MVP §11's; the flight record's shape is step 8's. This contract needs from them only the transcript, each Runtime Move, and the *End flight* event with whether an end proposal was open. Every flight ends on the pilot's *End flight* (MVP §8), so the label *pilot-ended session* is never read from that event alone (EV-07).
+- **The transcript's shape.** The events the Run Harness writes are MVP §11's, and the flight record's shape is the flight-record schema's (`flight-record.schema.ts`). This contract needs from them only the transcript, each Runtime Move, and the *End flight* event with whether an end proposal was open. Every flight ends on the pilot's *End flight* (MVP §8), so the label *pilot-ended session* is never read from that event alone (EV-07).
 - **A dispute after the pilot leaves the debrief.** The MVP has no view of past flights (MVP §8, §9).
 - **Three of SC §16.6's categories** — interaction preference, developmental self-observation, later real-world outcome — have no option the pilot can pick in this version.
 - **Status labels the pilot can see** (PC §8.4, `SHOULD`): the debrief does not label each statement's kind (MVP §9).

@@ -1,0 +1,295 @@
+/**
+ * Flight-record schema, version 0.1.
+ *
+ * Shape only. The flight record is what the MVP is built to keep (MVP §2): one
+ * flight's events, from the pilot's request to the end of the Session Analyzer's
+ * work, each written once by our code and never changed (MVP §5, §11; SC §14's
+ * "immutable event record"). Decided in "The flight record" (#55).
+ *
+ * **One log of events.** Every row of MVP §5's table is an event here or is read
+ * from events; nothing is kept in a separate store that can be changed. The SC
+ * §8.8 Flight Run is the part of the record from *scene shown* to *end flight*.
+ *
+ * **Each event has a key** that says what it is: the flight, the step, the
+ * attempt, the turn index and the retry number (`KEY_PARTS` says which parts each
+ * step uses). A step re-run after a crash builds the same key and finds its event;
+ * a retry builds a new key; a pilot message is keyed by its turn index, so a double
+ * submit is written once (MVP §11): the first write stands, and a second write
+ * at a taken key is refused whatever it holds. A part a step does not use is `""`
+ * or `0`, never empty, so that a unique key in storage catches a repeat. After
+ * every retry of a Runtime turn is refused, the pilot's *try again* continues the
+ * retry count at the same turn index (3, 4, 5), each request allowed MVP §11's
+ * two retries. Turn indexes count two ways: in the flight, pilot message k
+ * answers Runtime turn k; in a dispute, the pilot's turns and the Evaluator's
+ * share one sequence.
+ *
+ * **Write order is kept.** The views read events in the order code wrote them,
+ * so storage keeps that order (a sequence column), and times may tie.
+ *
+ * **Each fact is stored once.** An event holds what happened or what was
+ * produced, never a copy of another event: no event repeats what its key holds,
+ * and an artifact code assembles stores only code's own decisions and is built,
+ * when read, from the events it rests on (flight-record-views.ts). Three things
+ * are exempt: each model call's full assembled context (MVP §5, row 5) and its
+ * stamp (MVP §11, model rule 1), because they are the evidence of what was sent;
+ * and `pilotId` on every event, so that each pilot's records staying separate
+ * can be checked on every event (SC §16.8).
+ *
+ * **Worked out, not stored:** how long the pilot waited (the gap between two
+ * events' times), whether a flight is still open (*package flown* with no *end
+ * flight*), whether an end proposal was open at *End flight* (the last Runtime
+ * Move before it), each end proposal (read from its Move), and MVP §5's row 8 (the `collinsResponses` of the outputs that
+ * carry them; the event's key says where in the flight).
+ */
+import { z } from "zod/v4";
+import { CollinsEvidenceBundle } from "./collins-evidence-bundle.schema";
+import { Acknowledgment, FeedbackOpened, PilotDisputeTurn } from "./feedback-record.schema";
+import { PracticeBrief } from "./practice-brief.schema";
+import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
+import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
+import { LlmComponent, Stamp } from "./stamp.schema";
+
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.1";
+
+const id = z.string().min(1);
+const text = z.string().min(1);
+
+/** The steps of the flight pipeline that write an event (MVP §11), in the order a flight meets them. */
+export const Step = z.enum([
+  // before the flight
+  "request",
+  "practice brief",
+  "bundle",
+  "package designer",
+  "code checks",
+  "package quality gate",
+  "quality gate report",
+  "package loop exhausted",
+  "package flown",
+  // in the flight
+  "scene shown",
+  "pilot message",
+  "runtime",
+  "end flight",
+  // after the flight
+  "evaluator",
+  "debrief shown",
+  "feedback opened",
+  "pilot dispute turn",
+  "dispute talk",
+  "talk ended",
+  "dispute decision",
+  "acknowledgment",
+  "session analyzer",
+  "session evidence package",
+  "undeclared-help comparison",
+  "dropped declarations",
+  // at any time
+  "design-team read",
+]);
+
+/**
+ * What the key's attempt part names for a step: nothing, which Flight Package
+ * (1 to 3), which dispute (its `feedbackId`), or which design-team read.
+ */
+type AttemptPart = "none" | "package" | "dispute or first debrief" | "dispute" | "read";
+
+/** Which key parts each step uses. A part not used is `""` (attempt) or `0` (turn index, retry). */
+export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; turnIndex: boolean; retry: boolean }> = {
+  request: { attempt: "none", turnIndex: false, retry: false },
+  "practice brief": { attempt: "none", turnIndex: false, retry: false },
+  bundle: { attempt: "none", turnIndex: false, retry: false },
+  "package designer": { attempt: "package", turnIndex: false, retry: true },
+  "code checks": { attempt: "package", turnIndex: false, retry: false },
+  "package quality gate": { attempt: "package", turnIndex: false, retry: true },
+  "quality gate report": { attempt: "package", turnIndex: false, retry: false },
+  "package loop exhausted": { attempt: "none", turnIndex: false, retry: false },
+  "package flown": { attempt: "none", turnIndex: false, retry: false },
+  "scene shown": { attempt: "none", turnIndex: false, retry: false },
+  "pilot message": { attempt: "none", turnIndex: true, retry: false },
+  runtime: { attempt: "none", turnIndex: true, retry: true },
+  "end flight": { attempt: "none", turnIndex: false, retry: false },
+  evaluator: { attempt: "none", turnIndex: false, retry: true },
+  "debrief shown": { attempt: "dispute or first debrief", turnIndex: false, retry: false },
+  "feedback opened": { attempt: "dispute", turnIndex: false, retry: false },
+  "pilot dispute turn": { attempt: "dispute", turnIndex: true, retry: false },
+  "dispute talk": { attempt: "dispute", turnIndex: true, retry: true },
+  "talk ended": { attempt: "dispute", turnIndex: false, retry: false },
+  "dispute decision": { attempt: "dispute", turnIndex: false, retry: true },
+  acknowledgment: { attempt: "dispute", turnIndex: false, retry: false },
+  "session analyzer": { attempt: "none", turnIndex: false, retry: true },
+  "session evidence package": { attempt: "none", turnIndex: false, retry: false },
+  "undeclared-help comparison": { attempt: "none", turnIndex: false, retry: false },
+  "dropped declarations": { attempt: "none", turnIndex: false, retry: false },
+  "design-team read": { attempt: "read", turnIndex: false, retry: false },
+};
+
+/** The steps that are one model call, and the component each calls. */
+export const MODEL_CALL_STEPS = {
+  "package designer": "Package Designer",
+  "package quality gate": "Package Quality Gate",
+  runtime: "Runtime",
+  evaluator: "Evaluator",
+  "dispute talk": "Evaluator",
+  "dispute decision": "Evaluator",
+  "session analyzer": "Session Analyzer",
+} as const satisfies Partial<Record<z.infer<typeof Step>, z.infer<typeof LlmComponent>>>;
+
+/**
+ * One model call, written when the call returns (MVP §11). The output is kept as
+ * the model returned it, its JSON or its text, and not also as a parsed copy:
+ * the parsed form is read from it under `outputSchema`.
+ *
+ * - **accepted**: the output parsed and passed every check code runs before using it.
+ * - **delivered**: the same, for a Runtime turn, which the server then sent to the pilot; the event's time is `deliveredAt`.
+ * - **refused**: the output failed its schema or a check (the turn checks, a Gate
+ *   report's quotations, the Session Analyzer join); `reasons` holds what failed,
+ *   and a retry follows under MVP §11's limits. *Refuse* is the Run Harness's
+ *   word; *reject* is only the Gate's verdict.
+ * - **failed**: the call itself failed, a context-window overflow included (MVP §9); `error` holds it.
+ */
+const modelCall = (component: z.infer<typeof LlmComponent>) =>
+  z
+    .object({
+      context: z
+        .unknown()
+        .refine((c) => c !== undefined && c !== null, { message: "a model call keeps its full assembled context" })
+        .describe("The full assembled context, exactly as sent. Its shape is the Context Assembler's. MVP §5, row 5; SC §11.4."),
+      outputSchema: z.object({ name: text, version: text }).strict().describe("The schema the output is read under."),
+      outcome: z.enum(["accepted", "delivered", "refused", "failed"]),
+      output: z.unknown().optional().describe("As the model returned it: its JSON, or its text where it is not JSON. Absent only on a failed call."),
+      reasons: z.array(text).min(1).optional().describe("Required on a refused output: each schema issue or check that failed."),
+      error: z
+        .object({ message: text, retryable: z.boolean().describe("False for a request the API refuses outright, which is not retried (MVP §11).") })
+        .strict()
+        .optional()
+        .describe("Required on a failed call."),
+      stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
+    })
+    .strict()
+    .superRefine((call, ctx) => {
+      if (call.stamp.component !== component) {
+        ctx.addIssue({ code: "custom", path: ["stamp", "component"], message: `this step calls the ${component}` });
+      }
+      const runtime = component === "Runtime";
+      if (call.outcome === (runtime ? "accepted" : "delivered")) {
+        ctx.addIssue({ code: "custom", path: ["outcome"], message: runtime ? "a Runtime turn is delivered, not accepted" : "only a Runtime turn is delivered" });
+      }
+      if ((call.outcome === "failed") !== (call.output === undefined)) {
+        ctx.addIssue({ code: "custom", path: ["output"], message: "every call but a failed one keeps its output" });
+      }
+      if ((call.outcome === "refused") !== (call.reasons !== undefined)) {
+        ctx.addIssue({ code: "custom", path: ["reasons"], message: "a refused output, and only one, says why" });
+      }
+      if ((call.outcome === "failed") !== (call.error !== undefined)) {
+        ctx.addIssue({ code: "custom", path: ["error"], message: "a failed call, and only one, keeps its error" });
+      }
+    });
+
+const nothing = z.object({}).strict();
+const producedWith = z
+  .record(z.string(), text)
+  .refine((v) => Object.keys(v).length > 0, { message: "names at least one version" })
+  .describe("The versions code made this decision under. SC §5.4.");
+
+/** What each step's event holds. */
+const DATA = {
+  request: nothing.describe("The pilot asked for a flight. Each request is its own flight (PS-03)."),
+  "practice brief": PracticeBrief,
+  bundle: CollinsEvidenceBundle.describe("Stored whole, once (CG-10, CG-11)."),
+  "package designer": modelCall("Package Designer"),
+  "code checks": z.object({ checks: z.array(CodeCheck).min(1) }).strict().describe("The Package Quality Gate's code half on one package. SC §15.3."),
+  "package quality gate": modelCall("Package Quality Gate"),
+  "quality gate report": GateVerdict,
+  "package loop exhausted": nothing.describe("The Gate sent back the third Flight Package: a Run Harness event, not a verdict (MVP §11)."),
+  "package flown": z
+    .object({ packageAttempt: z.enum(["1", "2", "3"]).describe("Which package of the loop the pilot flies. MVP §5, row 3.") })
+    .strict(),
+  "scene shown": nothing.describe("The scene and the requested response were shown from the Flight Package (RC-02)."),
+  "pilot message": z.object({ text }).strict().describe("Pilot message k answers Runtime turn k."),
+  runtime: modelCall("Runtime"),
+  "end flight": nothing.describe("The pilot pressed End flight; only the pilot ends a flight (MVP §8, §11)."),
+  evaluator: modelCall("Evaluator"),
+  "debrief shown": nothing.describe("The pilot was shown the debrief, or with a dispute as its attempt, the corrected one."),
+  "feedback opened": FeedbackOpened,
+  "pilot dispute turn": PilotDisputeTurn,
+  "dispute talk": modelCall("Evaluator"),
+  "talk ended": nothing.describe("The pilot ended the dispute talk. The Evaluator ends it in its own output (`endsTalk`)."),
+  "dispute decision": modelCall("Evaluator"),
+  acknowledgment: Acknowledgment,
+  "session analyzer": modelCall("Session Analyzer"),
+  "session evidence package": SessionEvidenceJoin,
+  "undeclared-help comparison": UndeclaredHelpComparison.omit({ flightId: true, evaluationReportId: true, sessionEvidencePackageId: true, callsForDesignTeamRead: true })
+    .extend({ producedWith })
+    .strict()
+    .describe("Code's comparison, kept as it was made. Whether it calls for the design-team read is read from its lists."),
+  "dropped declarations": z.object({ producedWith, dropped: z.array(DroppedDeclaration) }).strict(),
+  "design-team read": z
+    .object({
+      readBy: text,
+      why: z.enum(["a flight visibly went wrong", "a criterion dispute", "a package problem the Evaluator recorded"]),
+      findings: text,
+    })
+    .strict()
+    .describe("The design-team read of the Flight Package against its outcome (MVP §1, §5 row 10). Which pilot flew it is the event's pilotId (MVP §9)."),
+} satisfies Record<z.infer<typeof Step>, z.ZodType>;
+
+const base = {
+  flightId: id,
+  attempt: z.string().describe("Which package, dispute or read; \"\" where the step uses none."),
+  turnIndex: z.number().int().min(0).describe("The Runtime turn, or the turn of a dispute talk; 0 where the step uses none."),
+  retry: z.number().int().min(0).describe("0 for the first try of a model call; 0 where the step has no retries."),
+  pilotId: id.describe("On every event: each pilot's records stay separate. SC §16.8."),
+  at: z.iso.datetime().describe("When code wrote the event."),
+};
+
+const eventFor = <S extends z.infer<typeof Step>>(step: S) => z.object({ ...base, step: z.literal(step), data: DATA[step] }).strict();
+type EventSchema = { [S in z.infer<typeof Step>]: ReturnType<typeof eventFor<S>> }[z.infer<typeof Step>];
+
+/** One event of the flight record. */
+export const FlightEvent = z
+  .discriminatedUnion("step", Step.options.map((s) => eventFor(s)) as unknown as [EventSchema, ...EventSchema[]])
+  .superRefine((e, ctx) => {
+    const parts = KEY_PARTS[e.step];
+    const attemptOk = {
+      none: e.attempt === "",
+      package: ["1", "2", "3"].includes(e.attempt),
+      "dispute or first debrief": true,
+      dispute: e.attempt !== "",
+      read: /^[1-9]\d*$/.test(e.attempt),
+    }[parts.attempt];
+    if (!attemptOk) ctx.addIssue({ code: "custom", path: ["attempt"], message: `"${e.step}" takes attempt of kind ${parts.attempt}` });
+    if (parts.turnIndex !== e.turnIndex > 0) ctx.addIssue({ code: "custom", path: ["turnIndex"], message: `"${e.step}" ${parts.turnIndex ? "needs a turn index from 1" : "uses no turn index: 0"}` });
+    if (!parts.retry && e.retry !== 0) ctx.addIssue({ code: "custom", path: ["retry"], message: `"${e.step}" has no retries: 0` });
+  });
+
+/** The key that says what an event is. Unique within the flight record. */
+export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">) =>
+  [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
+
+/**
+ * One flight's record: its events, in the order code wrote them, every key once,
+ * one flight and one pilot, and at most one used output (accepted or delivered)
+ * at one flight, step, attempt and turn index.
+ */
+export const FlightRecord = z.array(FlightEvent).superRefine((events, ctx) => {
+  const seen = new Set<string>();
+  const used = new Set<string>();
+  events.forEach((e, i) => {
+    const key = keyOf(e);
+    if (seen.has(key)) ctx.addIssue({ code: "custom", path: [i], message: `key "${key}" is written twice` });
+    seen.add(key);
+    const outcome = (e.data as { outcome?: string }).outcome;
+    if (e.step in MODEL_CALL_STEPS && (outcome === "accepted" || outcome === "delivered")) {
+      const place = keyOf({ ...e, retry: 0 });
+      if (used.has(place)) ctx.addIssue({ code: "custom", path: [i], message: `a second used output at "${place}"` });
+      used.add(place);
+    }
+    if (e.flightId !== events[0]!.flightId) ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
+    if (e.pilotId !== events[0]!.pilotId) ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
+  });
+});
+
+export type Step = z.infer<typeof Step>;
+export type FlightEvent = z.infer<typeof FlightEvent>;
+export type FlightRecord = z.infer<typeof FlightRecord>;

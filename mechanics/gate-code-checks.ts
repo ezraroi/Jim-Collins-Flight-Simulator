@@ -1,7 +1,8 @@
 /**
  * Runs the code half of the Package Quality Gate on one Designer Output and
- * returns one CodeCheck for each of the four checks (SC §15.3): the schema, the
- * references, VP-02 and CG-20. gate-verdict.ts refuses a report that lacks any.
+ * returns one CodeCheck for each of the three checks (SC §15.3): the schema,
+ * VP-02 and CG-20. The package's references need no check: code fills them when
+ * it builds the package (flight-package.schema.ts). gate-verdict.ts refuses a report that lacks any.
  */
 import { DesignerOutput } from "authored/designer-output.schema";
 import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
@@ -10,7 +11,7 @@ import { checkPackageAgainstBrief } from "./check-package-against-brief";
 import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import type { CodeCheck } from "authored/quality-gate-report.schema";
 
-export const CODE_CHECKS = ["schema", "references", "VP-02", "CG-20"] as const;
+export const CODE_CHECKS = ["schema", "VP-02", "CG-20"] as const;
 
 export function runCodeChecks(output: unknown, brief: PracticeBrief, bundle: CollinsEvidenceBundle): CodeCheck[] {
   const parsed = DesignerOutput.safeParse(output);
@@ -31,7 +32,6 @@ export function runCodeChecks(output: unknown, brief: PracticeBrief, bundle: Col
   });
   return [
     { check: "schema", passed: true },
-    result("references", of("references:")),
     result("VP-02", of("VP-02:")),
     result("CG-20", of("CG-20:")),
   ];

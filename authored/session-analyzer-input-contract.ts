@@ -1,5 +1,5 @@
 /**
- * The Session Analyzer's Role Input Contract, version 0.1: what the Context
+ * The Session Analyzer's Role Input Contract, version 0.2: what the Context
  * Assembler loads into the Session Analyzer's context for one completed flight,
  * and what it leaves out (SC §6.9, §11.4). The Session Analyzer's Role Contract
  * (session-analyzer-role-contract.md) states the duties these inputs serve;
@@ -16,13 +16,13 @@
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.1";
+export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.2";
 
 export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Session Analyzer",
   version: SESSION_ANALYZER_INPUT_CONTRACT_VERSION,
   required: [
-    { artifact: "role-contract", version: "current", when: "always", neededFor: "the Session Analyzer's stable prompt (SC §6.5); SA-01 to SA-16" },
+    { artifact: "role-contract", fields: ["Part 2"], version: "current", when: "always", neededFor: "the Session Analyzer's stable prompt (SC §6.5); SA-01 to SA-16" },
     {
       artifact: "flight-package",
       version: "as recorded",
@@ -59,7 +59,7 @@ export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
     { artifact: "runtime-context", reason: "SC §12.4: a fresh context independent of Runtime conclusions" },
     { artifact: "refused-runtime-turn", reason: "#48, Q6: a refused turn never reached the pilot, and code flags a dropped declaration for the design team so the Session Analyzer's own detection stays independent" },
     { artifact: "evaluation-report", reason: "own (#48), tightening SC §12.4 and AT-03, which bar evaluator conclusions before this role's own extraction: it answers none, so it receives none at any point; code compares the two roles' undeclared help afterwards" },
-    { artifact: "feedback-record", reason: "SC §12.4: the dispute entries carry the Evaluator's conclusions; another flight's feedback would anchor this one (PC P17)" },
+    { artifact: "feedback-record", reason: "SC §12.4: the dispute parts carry the Evaluator's conclusions; another flight's feedback would anchor this one (PC P17)" },
     { artifact: "practice-brief", reason: "SC §11.3: no Session Analyzer duty needs how the flight was selected; the aim is in the package" },
     { artifact: "designer-output", reason: "SC §11.3: the Session Analyzer reads the approved package, not the Package Designer's record of its Collins responses" },
     { artifact: "designer-reasoning", reason: "SC §11.3, §11.4: hidden reasoning is excluded" },

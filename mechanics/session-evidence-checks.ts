@@ -43,7 +43,7 @@ export interface AnalyzerSources {
   bundle: CollinsEvidenceBundle;
   /** The Moves as the Session Analyzer saw them (post-flight-views.ts). */
   moves: MoveView[];
-  /** The Runtime's delivered messages; `runtimeMessages[k - 1]` is turn k. The transcript's shape is step 8's flight-record schema. */
+  /** The Runtime's delivered messages; `runtimeMessages[k - 1]` is turn k. flight-record-views.ts reads them from the flight record. */
   runtimeMessages: string[];
   /** The pilot's messages; `pilotMessages[k - 1]` is the reply that followed turn k. */
   pilotMessages: string[];
@@ -140,7 +140,7 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
   return v;
 }
 
-/** What the flight record holds that the join needs. */
+/** What the join needs from the flight record, as `sessionEvidencePackage` in flight-record-views.ts reads it from the events. */
 export interface FlightRecordForJoin {
   flightId: string;
   /** The delivered Runtime turns, with their full Moves; `turns[k - 1]` is turn k. */
@@ -165,7 +165,7 @@ export function assembleSessionEvidencePackage(
   analyzerStamp: Stamp,
   id: string,
 ): SessionEvidencePackage {
-  const declaredTurns = record.turns.filter((t) => t.move.scaffold).map((t) => t.move.turnIndex).sort((a, b) => a - b);
+  const declaredTurns = record.turns.flatMap((t, k) => (t.move.scaffold ? [k + 1] : []));
   const weighed = output.declaredScaffolds.map((j) => j.turnIndex).sort((a, b) => a - b);
   if (declaredTurns.join() !== weighed.join()) {
     throw new Error(`SA-04: weighed scaffolds at turns [${weighed.join(", ")}], declared at [${declaredTurns.join(", ")}]`);

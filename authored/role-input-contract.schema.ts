@@ -1,5 +1,5 @@
 /**
- * Role Input Contract schema, version 0.5.
+ * Role Input Contract schema, version 0.6.
  *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
@@ -21,7 +21,7 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.5";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.6";
 
 const text = z.string().min(1);
 
@@ -73,7 +73,7 @@ export const InputArtifact = z.enum([
  * artifact name cannot be added without saying what it loads.
  */
 export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, string> = {
-  "role-contract": "the role's own Role Contract file",
+  "role-contract": "the role's own Role Contract file; `fields` name its Parts, and an LLM receives Part 2, its stable prompt, as each contract's header says",
   "scenario-grammar": "scenario-grammar.md",
   "variation-policy": "variation-policy.md, and variation-policy.ts for the two closed lists",
   "collins-grounding-policy": "collins-grounding-policy.md; `fields` name its Parts",
@@ -106,7 +106,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "declared-route": "declaredRoute for the flight (post-flight-views.ts): each pilot reply independent or scaffolded, from the Moves alone",
   "evaluation-report-schema": "evaluation-report.schema.ts, and collins-response.schema.ts",
   "feedback-record-schema": "feedback-record.schema.ts",
-  "dispute-conversation": "one dispute's entries in the Feedback Record so far: its opening, its turns and any type reading",
+  "dispute-conversation": "one dispute's parts in the Feedback Record so far, as code builds them from the flight record's events: its opening, its turns and any type reading",
   "collins-entry-for-dispute": "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
   "evaluation-authority-text": "PC §12.8, §13 and §15, in product-constitution.md",
   "refused-runtime-turn": "each Runtime turn the Run Harness refused at this turn index, with the reasons its checks gave (runtime-turn-checks.ts)",
