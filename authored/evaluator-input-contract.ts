@@ -1,5 +1,5 @@
 /**
- * The Evaluator's Role Input Contracts, version 0.1: what the Context Assembler
+ * The Evaluator's Role Input Contracts, version 0.2: what the Context Assembler
  * loads into each of the Evaluator's three fresh contexts, and what it leaves
  * out (SC §6.9, §11.4). The Evaluator's Role Contract (evaluator-role-contract.md)
  * states the duties these inputs serve; every input names the rule that needs it.
@@ -14,11 +14,11 @@
  */
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
-export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.1";
+export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.2";
 
 /** What all three assemblies receive: the flight record and the standards (EV-02). */
 const FLIGHT_AND_STANDARDS: RequiredInput[] = [
-  { artifact: "role-contract", version: "current", when: "always", neededFor: "the Evaluator's stable prompt (SC §6.5); EV-01 to EV-19" },
+  { artifact: "role-contract", fields: ["Part 2"], version: "current", when: "always", neededFor: "the Evaluator's stable prompt (SC §6.5); EV-01 to EV-19" },
   {
     artifact: "flight-package",
     version: "as recorded",

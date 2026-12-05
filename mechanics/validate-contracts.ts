@@ -180,7 +180,7 @@ import { checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
 import { EVALUATOR_INPUT_CONTRACTS } from "authored/evaluator-input-contract";
 import { movesView, declaredRoute } from "./post-flight-views";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
-import { EvaluationReport } from "authored/evaluation-report.schema";
+import { EvaluationReport, EvaluatorOutput } from "authored/evaluation-report.schema";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "authored/feedback-record.schema";
 import { SESSION_ANALYZER_INPUT_CONTRACT } from "authored/session-analyzer-input-contract";
@@ -703,7 +703,7 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
 
 // K22
 {
-  const at = (i: number) => feedback01.findIndex((e) => e.feedbackId === `fb${i}` && e.entry === "decision");
+  const at = (i: number) => feedback01.findIndex((e) => e.feedbackId === `fb${i}` && e.kind === "decision");
   const bad = (edit: (r: any[]) => void) => {
     const r = structuredClone(feedback01) as any[];
     edit(r);
@@ -712,22 +712,22 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
   const cases: [string, string[]][] = [
     ["professional dispute corrected", bad((r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r2" }))],
     ["criterion dispute not upheld", bad((r) => (r[at(4)].outcome = "not upheld"))],
-    ["experience feedback with a turn", bad((r) => r.push({ entry: "turn", feedbackId: "fb5", index: 1, speaker: "pilot", text: "t", at: "x" }))],
-    ["entry after a decision", bad((r) => r.push({ entry: "turn", feedbackId: "fb2", index: 2, speaker: "pilot", text: "t", at: "x" }))],
+    ["experience feedback with a turn", bad((r) => r.push({ kind: "turn", feedbackId: "fb5", index: 1, speaker: "pilot", text: "t", at: "x" }))],
+    ["a part after a decision", bad((r) => r.push({ kind: "turn", feedbackId: "fb2", index: 2, speaker: "pilot", text: "t", at: "x" }))],
     ["option mapped to the wrong type", bad((r) => (r[0].disputeType = "factual or transcript correction"))],
     ["judgment the report lacks", bad((r) => (r[0].target.judgmentId = "j9"))],
     ["Collins not upheld without citation", bad((r) => delete r[at(3)].citation)],
     ["contested with no retest", bad((r) => delete r[at(1)].retestWouldTest)],
-    ["an Evaluator turn with no stamp", bad((r) => delete r.find((e) => e.entry === "turn" && e.speaker === "evaluator").stamp)],
+    ["an Evaluator turn with no stamp", bad((r) => delete r.find((e) => e.kind === "turn" && e.speaker === "evaluator").stamp)],
     ["a decision with no stamp", bad((r) => delete r[at(2)].stamp)],
     ["a corrected report that does not exist", bad((r) => Object.assign(r[at(2)], { outcome: "corrected report", correctedReportId: "r-none" }))],
     ["a corrected report naming another dispute", bad((r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r-flight-01-c1" }) && (r[0].option = "the debrief got wrong what I said") && (r[0].category = "factual correction") && (r[0].disputeType = "factual or transcript correction"))],
-    ["a picked entry the bundle holds", bad((r) => (r.find((e) => e.feedbackId === "fb3" && e.entry === "opened").collinsEntryNodeId = [...fbSources.bundleNodeIds][0]))],
+    ["a picked entry the bundle holds", bad((r) => (r.find((e) => e.feedbackId === "fb3" && e.kind === "opened").collinsEntryNodeId = [...fbSources.bundleNodeIds][0]))],
     ["not judged with an entry picked", bad((r) => Object.assign(r[at(3)], { outcome: "not judged" }))],
   ];
   const wrong = cases.filter(([, v]) => v.length === 0).map(([n]) => n);
   const okCorrected = checkFeedbackRecord(
-    feedback01.map((e) => (e.feedbackId === "fb2" && e.entry === "decision" ? { ...e, outcome: "corrected report", correctedReportId: "r-flight-01-c1" } : e)),
+    feedback01.map((e) => (e.feedbackId === "fb2" && e.kind === "decision" ? { ...e, outcome: "corrected report", correctedReportId: "r-flight-01-c1" } : e)),
     fbSources,
   );
   if (okCorrected.length) wrong.push(`a valid corrected report was refused: ${okCorrected.join("; ")}`);
@@ -753,7 +753,7 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     ["Designer Output", DesignerOutput],
     ["Gate findings", GateFindings],
     ["Runtime turn", RuntimeTurn],
-    ["Evaluation Report", EvaluationReport],
+    ["Evaluator Output", EvaluatorOutput],
     ["dispute-talk turn", DisputeTalkOutput],
     ["dispute decision", DisputeDecisionOutput],
     ["Session Analyzer Output", SessionAnalyzerOutput],
@@ -763,7 +763,7 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     STAMP_FIELDS.filter((f) => fieldNames(QualityGateReport).has(f)).length >= 3 &&
     ["producedWith", "model", "effort"].every((f) => fieldNames(SessionEvidencePackage).has(f));
   const feedback = JSON.parse(read("fixtures/flight-01-feedback.json"));
-  const evaluatorTurn = feedback.findIndex((e: { entry: string; speaker?: string }) => e.entry === "turn" && e.speaker === "evaluator");
+  const evaluatorTurn = feedback.findIndex((e: { kind: string; speaker?: string }) => e.kind === "turn" && e.speaker === "evaluator");
   const wrongComponent = structuredClone(feedback);
   wrongComponent[evaluatorTurn].stamp.component = "Runtime";
   const noVersions = structuredClone(feedback);

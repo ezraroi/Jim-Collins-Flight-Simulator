@@ -1,6 +1,6 @@
 [
  {
-  "entry": "opened",
+  "kind": "opened",
   "feedbackId": "fb1",
   "flightId": "flight-01",
   "pilotId": "pilot-1",
@@ -16,7 +16,7 @@
   "pilotText": "I think asking about the gate was a strong move, not just a plausible one."
  },
  {
-  "entry": "turn",
+  "kind": "turn",
   "feedbackId": "fb1",
   "index": 1,
   "speaker": "evaluator",
@@ -30,7 +30,7 @@
   }
  },
  {
-  "entry": "turn",
+  "kind": "turn",
   "feedbackId": "fb1",
   "index": 2,
   "speaker": "pilot",
@@ -38,7 +38,7 @@
   "at": "2026-12-04T10:00:40Z"
  },
  {
-  "entry": "turn",
+  "kind": "turn",
   "feedbackId": "fb1",
   "index": 3,
   "speaker": "evaluator",
@@ -52,13 +52,13 @@
   }
  },
  {
-  "entry": "talk ended",
+  "kind": "talk ended",
   "feedbackId": "fb1",
   "by": "evaluator",
   "at": "2026-12-04T10:01:05Z"
  },
  {
-  "entry": "decision",
+  "kind": "decision",
   "feedbackId": "fb1",
   "at": "2026-12-04T10:01:30Z",
   "outcome": "contested",
@@ -76,7 +76,7 @@
   }
  },
  {
-  "entry": "opened",
+  "kind": "opened",
   "feedbackId": "fb2",
   "flightId": "flight-01",
   "pilotId": "pilot-1",
@@ -92,7 +92,7 @@
   "pilotText": "I didn't propose a direction, I was reflecting back."
  },
  {
-  "entry": "turn",
+  "kind": "turn",
   "feedbackId": "fb2",
   "index": 1,
   "speaker": "evaluator",
@@ -106,13 +106,13 @@
   }
  },
  {
-  "entry": "talk ended",
+  "kind": "talk ended",
   "feedbackId": "fb2",
   "by": "pilot",
   "at": "2026-12-04T10:02:30Z"
  },
  {
-  "entry": "decision",
+  "kind": "decision",
   "feedbackId": "fb2",
   "at": "2026-12-04T10:02:50Z",
   "outcome": "not upheld",
@@ -125,7 +125,7 @@
   }
  },
  {
-  "entry": "opened",
+  "kind": "opened",
   "feedbackId": "fb3",
   "flightId": "flight-01",
   "pilotId": "pilot-1",
@@ -141,13 +141,13 @@
   "collinsEntryNodeId": "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa"
  },
  {
-  "entry": "talk ended",
+  "kind": "talk ended",
   "feedbackId": "fb3",
   "by": "pilot",
   "at": "2026-12-04T10:03:20Z"
  },
  {
-  "entry": "decision",
+  "kind": "decision",
   "feedbackId": "fb3",
   "at": "2026-12-04T10:03:40Z",
   "outcome": "not upheld",
@@ -164,7 +164,7 @@
   }
  },
  {
-  "entry": "opened",
+  "kind": "opened",
   "feedbackId": "fb4",
   "flightId": "flight-01",
   "pilotId": "pilot-1",
@@ -180,13 +180,13 @@
   "pilotText": "Asking how to test the comfort story is investigation, but this criterion only counts a question about the gate."
  },
  {
-  "entry": "talk ended",
+  "kind": "talk ended",
   "feedbackId": "fb4",
   "by": "pilot",
   "at": "2026-12-04T10:04:20Z"
  },
  {
-  "entry": "decision",
+  "kind": "decision",
   "feedbackId": "fb4",
   "at": "2026-12-04T10:04:40Z",
   "outcome": "routed to the design-team read",
@@ -199,7 +199,7 @@
   }
  },
  {
-  "entry": "opened",
+  "kind": "opened",
   "feedbackId": "fb5",
   "flightId": "flight-01",
   "pilotId": "pilot-1",
@@ -212,7 +212,7 @@
   }
  },
  {
-  "entry": "acknowledgment",
+  "kind": "acknowledgment",
   "feedbackId": "fb5",
   "text": "Thanks — noted.",
   "at": "2026-12-04T10:05:01Z"

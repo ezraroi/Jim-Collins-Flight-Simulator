@@ -1,5 +1,5 @@
 /**
- * The Session Analyzer's Role Input Contract, version 0.1: what the Context
+ * The Session Analyzer's Role Input Contract, version 0.2: what the Context
  * Assembler loads into the Session Analyzer's context for one completed flight,
  * and what it leaves out (SC §6.9, §11.4). The Session Analyzer's Role Contract
  * (session-analyzer-role-contract.md) states the duties these inputs serve;
@@ -16,13 +16,13 @@
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.1";
+export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.2";
 
 export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Session Analyzer",
   version: SESSION_ANALYZER_INPUT_CONTRACT_VERSION,
   required: [
-    { artifact: "role-contract", version: "current", when: "always", neededFor: "the Session Analyzer's stable prompt (SC §6.5); SA-01 to SA-16" },
+    { artifact: "role-contract", fields: ["Part 2"], version: "current", when: "always", neededFor: "the Session Analyzer's stable prompt (SC §6.5); SA-01 to SA-16" },
     {
       artifact: "flight-package",
       version: "as recorded",

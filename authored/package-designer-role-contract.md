@@ -1,8 +1,9 @@
 # Package Designer Role Contract
 
-**Version:** 0.3 **Date:** 4 December 2026 **Owner:** Roi
-**Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package and each flight-record entry the Package Designer produces records the version it ran under (SC §5.4).
-**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Package Designer LLM's stable prompt; Parts 1 and 3 are for people.
+**Version:** 0.4 **Date:** 5 December 2026 **Owner:** Roi
+**Model:** `claude-opus-5-5` **Effort:** `medium`
+**Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package and each flight-record event the Package Designer produces records the version it ran under (SC §5.4).
+**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model* and *Effort* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Package Designer LLM's stable prompt; Parts 1 and 3 are for people.
 
 **What this file is.** What the Package Designer is for, what it does, and what it may not do (SC §4.3). It states the product laws and authority boundaries that bind this one role (SC §6.5). It restates none of the rules it points to: the scenario grammar, the Variation Policy and the Collins grounding policy hold those, and the Context Assembler loads them into the Package Designer's context beside this file.
 
@@ -79,6 +80,8 @@
 ---
 
 ## Part 3. Around the contract
+
+**The model** (MVP §11). This contract is written for `claude-opus-5-5` at `medium`, the model's default effort set explicitly in the call: the hardest generation task, once for each flight and once more for each retry. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them. Roi's hypothesis is that a failure comes from the prompt, the role and the context before it comes from the model, so the contract text is revised before the model or its effort.
 

@@ -1,5 +1,5 @@
 /**
- * The Runtime's Role Input Contract, version 0.3: what the Context Assembler
+ * The Runtime's Role Input Contract, version 0.4: what the Context Assembler
  * loads into the Runtime's context on every Runtime turn and what it leaves out
  * (SC §6.9, §11.4). The Runtime's Role Contract (runtime-role-contract.md)
  * states the duties these inputs serve; every input below names the duty or
@@ -7,7 +7,7 @@
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const RUNTIME_INPUT_CONTRACT_VERSION = "0.3";
+export const RUNTIME_INPUT_CONTRACT_VERSION = "0.4";
 
 export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Runtime",
@@ -15,6 +15,7 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
   required: [
     {
       artifact: "role-contract",
+      fields: ["Part 2"],
       version: "current",
       when: "always",
       neededFor: "the Runtime's stable prompt (SC §6.5, §12.2); RC-01 to RC-21",

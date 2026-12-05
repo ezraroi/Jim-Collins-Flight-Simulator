@@ -1,10 +1,16 @@
 /**
- * Evaluation Report schema, version 0.2.
+ * Evaluation Report schema, version 0.3.
  *
  * Shape only. The Evaluation Report is the immediate, pilot-facing assessment an
  * independent Evaluator context produces after the Flight Run (SC §8.9, §12.3).
  * The rule IDs `EV-nn` are the Evaluator's Role Contract
  * (evaluator-role-contract.md).
+ *
+ * Two shapes. `EvaluatorOutput` is what the Evaluator writes: its judgments, and
+ * no identifier that code already knows. `EvaluationReport` is the artifact code
+ * builds from it (flight-record-views.ts): the output with the report's ID, its
+ * flight, and, for a corrected report, what it corrects, all read from the
+ * flight record's keys (flight-record.schema.ts). Each fact is stored once.
  *
  * The report holds more than the pilot sees. What the pilot sees is derived by
  * code (`pilotView` in evaluation-report-checks.ts): the debrief, the
@@ -14,7 +20,8 @@
  * stay internal (MVP §8).
  *
  * A corrected report, after a dispute, is a new report beside the old one; it
- * never replaces it (MVP §5).
+ * never replaces it (MVP §5). The dispute-decision context writes its content
+ * (`correctedReport` in feedback-record.schema.ts).
  *
  * The report holds no version stamp. The Evaluator writes the report, and no
  * model writes its own stamp: code records the report with a stamp beside it
@@ -24,7 +31,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
 
-export const EVALUATION_REPORT_SCHEMA_VERSION = "0.2";
+export const EVALUATION_REPORT_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -120,15 +127,9 @@ export const PackageProblem = z
   })
   .strict();
 
-export const EvaluationReport = z
+/** What the Evaluator writes. It holds no identifier code knows and no stamp (MVP §11). */
+export const EvaluatorOutput = z
   .object({
-    id,
-    flightId: id,
-    corrects: z
-      .object({ evaluationReportId: id, feedbackId: id })
-      .strict()
-      .optional()
-      .describe("For a corrected report: the report it corrects and the dispute that led to it. MVP §5."),
     debrief: z
       .object({
         firstLayer: text.describe("The key point, visible quickly. PC §21.3."),
@@ -146,6 +147,18 @@ export const EvaluationReport = z
   })
   .strict();
 
+/** The artifact code builds: the Evaluator's output, with what code reads from the flight record's keys. */
+export const EvaluationReport = EvaluatorOutput.extend({
+  id: id.describe("Code gives it from the event's key."),
+  flightId: id,
+  corrects: z
+    .object({ evaluationReportId: id, feedbackId: id })
+    .strict()
+    .optional()
+    .describe("For a corrected report: the report it corrects and the dispute that led to it. MVP §5."),
+}).strict();
+
 export type Evidence = z.infer<typeof Evidence>;
 export type Judgment = z.infer<typeof Judgment>;
+export type EvaluatorOutput = z.infer<typeof EvaluatorOutput>;
 export type EvaluationReport = z.infer<typeof EvaluationReport>;
