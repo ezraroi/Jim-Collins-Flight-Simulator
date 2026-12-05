@@ -203,6 +203,9 @@
  *  K34 Each Role Contract states its Model and Effort once, in its header.
  *  K35 Each Role Input Contract loads Part 2 of its Role Contract only, and
  *      each Role Contract has a Part 2.
+ *  K36 *Debrief closed* (interface specification, IF-19): flight 01 with the
+ *      pilot leaving its debrief parses; a dispute opened after it, a dispute
+ *      turn after it, and a debrief closed before any debrief was shown do not.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -1213,6 +1216,22 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   });
   const missingPart2 = ["package-designer", "package-quality-gate", "runtime", "evaluator", "session-analyzer"].filter((r) => !/^## Part 2\. /m.test(read(`${r}-role-contract.md`)));
   check("K35 Part 2 only", problems.length === 0 && missingPart2.length === 0, [...problems, ...missingPart2].join(", ") || `${contracts.length} assemblies`);
+}
+
+// K36
+{
+  const last = record01.at(-1)!;
+  const closed = { flightId: last.flightId, pilotId: last.pilotId, attempt: "", turnIndex: 0, retry: 0, step: "debrief closed", at: "2026-12-04T10:07:00Z", data: {} };
+  const opened = record01.find((e) => e.step === "feedback opened")!;
+  const beforeShown = record01.slice(0, record01.findIndex((e) => e.step === "debrief shown"));
+  const cases: [string, unknown[], boolean][] = [
+    ["flight 01, debrief closed", [...record01, closed], true],
+    ["a dispute opened after it", [...record01, closed, { ...opened, attempt: "fb-late", at: "2026-12-04T10:08:00Z" }], false],
+    ["a dispute turn after it", [...record01, closed, { ...closed, step: "pilot dispute turn", attempt: opened.attempt, turnIndex: 9, data: { text: "one more thing" } }], false],
+    ["closed before any debrief was shown", [...beforeShown, closed], false],
+  ];
+  const wrong = cases.filter(([, events, ok]) => FlightRecord.safeParse(events).success !== ok).map(([name]) => name);
+  check("K36 debrief closed", wrong.length === 0, wrong.length ? `wrong: ${wrong.join(", ")}` : `${cases.length} cases`);
 }
 
 function selectForCheck(collins: ReturnType<typeof loadCollins>) {
