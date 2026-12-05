@@ -8,12 +8,12 @@
  */
 import { createHash } from "node:crypto";
 import type { Collins } from "./collins";
-import { COLLINS_SCHEMA_VERSION, type CollinsNode, type LinkRole, type Section } from "./collins.schema";
+import { COLLINS_SCHEMA_VERSION, type CollinsNode, type LinkRole, type Section } from "authored/collins.schema";
 import {
   COLLINS_EVIDENCE_BUNDLE_SCHEMA_VERSION,
   CollinsEvidenceBundle,
   type BundleEntry,
-} from "./collins-evidence-bundle.schema";
+} from "authored/collins-evidence-bundle.schema";
 
 export const COLLINS_GROUNDING_POLICY_VERSION = "0.3";
 

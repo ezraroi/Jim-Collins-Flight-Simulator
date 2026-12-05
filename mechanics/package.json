@@ -1,0 +1,23 @@
+{
+  "name": "mechanics",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "validate-layout": "tsx validate-layout.ts",
+    "validate-fixtures": "tsx validate-fixtures.ts",
+    "validate-collins": "tsx validate-collins.ts",
+    "validate-bundles": "tsx validate-bundles.ts",
+    "validate-selection": "tsx validate-selection.ts",
+    "validate-contracts": "tsx validate-contracts.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "authored": "*",
+    "zod": "^3.23.8"
+  }
+}

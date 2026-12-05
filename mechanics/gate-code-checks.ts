@@ -3,12 +3,12 @@
  * returns one CodeCheck for each of the four checks (SC §15.3): the schema, the
  * references, VP-02 and CG-20. gate-verdict.ts refuses a report that lacks any.
  */
-import { DesignerOutput } from "./designer-output.schema";
-import type { CollinsEvidenceBundle } from "./collins-evidence-bundle.schema";
-import type { PracticeBrief } from "./practice-brief.schema";
+import { DesignerOutput } from "authored/designer-output.schema";
+import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
+import type { PracticeBrief } from "authored/practice-brief.schema";
 import { checkPackageAgainstBrief } from "./check-package-against-brief";
 import { checkPackageAgainstBundle } from "./check-package-against-bundle";
-import type { CodeCheck } from "./quality-gate-report.schema";
+import type { CodeCheck } from "authored/quality-gate-report.schema";
 
 export const CODE_CHECKS = ["schema", "references", "VP-02", "CG-20"] as const;
 

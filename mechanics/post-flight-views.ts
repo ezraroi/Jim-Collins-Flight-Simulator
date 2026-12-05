@@ -10,8 +10,8 @@
  * side's conclusions, and are dropped. The ending's message is in the transcript,
  * which the pilot saw.
  */
-import type { FlightPackage } from "./flight-package.schema";
-import type { RuntimeMove } from "./runtime-move.schema";
+import type { FlightPackage } from "authored/flight-package.schema";
+import type { RuntimeMove } from "authored/runtime-move.schema";
 import { deriveRun } from "./runtime-turn-checks";
 
 /** One Runtime Move as a post-flight role sees it. */
