@@ -1,5 +1,5 @@
 /**
- * Role Input Contract schema, version 0.4.
+ * Role Input Contract schema, version 0.5.
  *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
@@ -21,7 +21,7 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.4";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.5";
 
 const text = z.string().min(1);
 
@@ -63,6 +63,7 @@ export const InputArtifact = z.enum([
   "collins-entry-for-dispute",
   "evaluation-authority-text",
   "refused-runtime-turn",
+  "session-analyzer-output-schema",
 ]);
 
 /**
@@ -107,6 +108,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "collins-entry-for-dispute": "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
   "evaluation-authority-text": "PC §12.8, §13 and §15, in product-constitution.md",
   "refused-runtime-turn": "each Runtime turn the Run Harness refused at this turn index, with the reasons its checks gave (runtime-turn-checks.ts)",
+  "session-analyzer-output-schema": "session-analyzer-output.schema.ts, the Evidence shape it reuses from evaluation-report.schema.ts and no other part of that file, and collins-response.schema.ts",
 };
 
 export const RequiredInput = z
