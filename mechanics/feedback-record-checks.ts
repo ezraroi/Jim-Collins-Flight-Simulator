@@ -9,12 +9,10 @@
  */
 import { DECISION_OUTCOMES, FeedbackRecord, PILOT_OPTIONS } from "authored/feedback-record.schema";
 
-/** What a Feedback Record is checked against: the flight's Evaluation Reports, and its bundle. */
+/** What a Feedback Record is checked against: the flight's Evaluation Reports. */
 export interface FeedbackSources {
   /** Each Evaluation Report of the flight, by ID: its judgment IDs, and for a corrected report the dispute it answers. */
   reports: Map<string, { judgmentIds: Set<string>; correctsFeedbackId?: string }>;
-  /** The node IDs the flight's bundle holds. */
-  bundleNodeIds: Set<string>;
 }
 
 /** One violation per string. Empty means the record is well formed. */
@@ -25,6 +23,7 @@ export function checkFeedbackRecord(record: unknown, s: FeedbackSources): string
   const opened = new Map<string, Extract<(typeof parsed.data)[number], { kind: "opened" }>>();
   const decided = new Set<string>();
   const lastTurn = new Map<string, number>();
+  const typeOnTarget = new Set<string>();
   parsed.data.forEach((e, i) => {
     const where = `part ${i} (${e.kind})`;
     if (e.kind === "opened") {
@@ -38,7 +37,11 @@ export function checkFeedbackRecord(record: unknown, s: FeedbackSources): string
         v.push(`${where}: judgment "${e.target.judgmentId}" is not in report "${e.target.evaluationReportId}"`);
       }
       if (e.collinsEntryNodeId && e.disputeType !== "Collins/content correction") v.push(`${where}: only a Collins dispute picks a Collins entry`);
-      if (e.collinsEntryNodeId && s.bundleNodeIds.has(e.collinsEntryNodeId)) v.push(`${where}: the picked entry is in the bundle already; only a concept the bundle does not hold is picked (CG-27)`);
+      if (!experience) {
+        const on = `${e.target.kind === "judgment" ? `judgment ${e.target.judgmentId}` : "the debrief"} / ${e.disputeType}`;
+        if (typeOnTarget.has(on)) v.push(`${where}: a second dispute of one type about one target (${on}); another type is allowed (EV-16; interface specification, IF-26)`);
+        typeOnTarget.add(on);
+      }
       return;
     }
     const o = opened.get(e.feedbackId);

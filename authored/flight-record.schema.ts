@@ -1,5 +1,5 @@
 /**
- * Flight-record schema, version 0.1.
+ * Flight-record schema, version 0.2.
  *
  * Shape only. The flight record is what the MVP is built to keep (MVP §2): one
  * flight's events, from the pilot's request to the end of the Session Analyzer's
@@ -17,9 +17,11 @@
  * submit is written once (MVP §11): the first write stands, and a second write
  * at a taken key is refused whatever it holds. A part a step does not use is `""`
  * or `0`, never empty, so that a unique key in storage catches a repeat. After
- * every retry of a Runtime turn is refused, the pilot's *try again* continues the
- * retry count at the same turn index (3, 4, 5), each request allowed MVP §11's
- * two retries. Turn indexes count two ways: in the flight, pilot message k
+ * every retry of a Runtime turn is refused, or of the Evaluator's debrief, the
+ * pilot's *try again* continues the retry count at the same step and turn, each
+ * attempt under a new key (3, 4, 5), each
+ * request allowed MVP §11's two retries; *try again* writes no event of its own
+ * (interface specification, IF-12, IF-17). Turn indexes count two ways: in the flight, pilot message k
  * answers Runtime turn k; in a dispute, the pilot's turns and the Evaluator's
  * share one sequence.
  *
@@ -37,7 +39,9 @@
  *
  * **Worked out, not stored:** how long the pilot waited (the gap between two
  * events' times), whether a flight is still open (*package flown* with no *end
- * flight*), whether an end proposal was open at *End flight* (the last Runtime
+ * flight*), the pilot's current flight (from *request* to *debrief closed*, or to
+ * *package loop exhausted* when no flight could be prepared; interface
+ * specification, IF-04), whether an end proposal was open at *End flight* (the last Runtime
  * Move before it), each end proposal (read from its Move), and MVP §5's row 8 (the `collinsResponses` of the outputs that
  * carry them; the event's key says where in the flight).
  */
@@ -49,7 +53,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.1";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -80,6 +84,7 @@ export const Step = z.enum([
   "talk ended",
   "dispute decision",
   "acknowledgment",
+  "debrief closed",
   "session analyzer",
   "session evidence package",
   "undeclared-help comparison",
@@ -117,6 +122,7 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   "talk ended": { attempt: "dispute", turnIndex: false, retry: false },
   "dispute decision": { attempt: "dispute", turnIndex: false, retry: true },
   acknowledgment: { attempt: "dispute", turnIndex: false, retry: false },
+  "debrief closed": { attempt: "none", turnIndex: false, retry: false },
   "session analyzer": { attempt: "none", turnIndex: false, retry: true },
   "session evidence package": { attempt: "none", turnIndex: false, retry: false },
   "undeclared-help comparison": { attempt: "none", turnIndex: false, retry: false },
@@ -217,6 +223,7 @@ const DATA = {
   "talk ended": nothing.describe("The pilot ended the dispute talk. The Evaluator ends it in its own output (`endsTalk`)."),
   "dispute decision": modelCall("Evaluator"),
   acknowledgment: Acknowledgment,
+  "debrief closed": nothing.describe("The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only after an Evaluator call failed (IF-17)."),
   "session analyzer": modelCall("Session Analyzer"),
   "session evidence package": SessionEvidenceJoin,
   "undeclared-help comparison": UndeclaredHelpComparison.omit({ flightId: true, evaluationReportId: true, sessionEvidencePackageId: true, callsForDesignTeamRead: true })
@@ -269,12 +276,17 @@ export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "tu
 
 /**
  * One flight's record: its events, in the order code wrote them, every key once,
- * one flight and one pilot, and at most one used output (accepted or delivered)
- * at one flight, step, attempt and turn index.
+ * one flight and one pilot, at most one used output (accepted or delivered)
+ * at one flight, step, attempt and turn index, and *debrief closed* only after
+ * the debrief was shown or an Evaluator call failed, with no act of the pilot's
+ * at the debrief after it.
  */
 export const FlightRecord = z.array(FlightEvent).superRefine((events, ctx) => {
   const seen = new Set<string>();
   const used = new Set<string>();
+  let shown = false;
+  let evaluatorFailed = false;
+  let closed = false;
   events.forEach((e, i) => {
     const key = keyOf(e);
     if (seen.has(key)) ctx.addIssue({ code: "custom", path: [i], message: `key "${key}" is written twice` });
@@ -287,6 +299,14 @@ export const FlightRecord = z.array(FlightEvent).superRefine((events, ctx) => {
     }
     if (e.flightId !== events[0]!.flightId) ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
     if (e.pilotId !== events[0]!.pilotId) ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
+    if (e.step === "debrief shown") shown = true;
+    if (e.step === "evaluator" && (e.data as { outcome?: string }).outcome === "failed") evaluatorFailed = true;
+    if (e.step === "debrief closed") {
+      if (!shown && !evaluatorFailed) ctx.addIssue({ code: "custom", path: [i], message: "the debrief is closed before it was shown, and no Evaluator call failed" });
+      closed = true;
+    } else if (closed && (e.step === "feedback opened" || e.step === "pilot dispute turn" || e.step === "talk ended")) {
+      ctx.addIssue({ code: "custom", path: [i], message: `"${e.step}" after the pilot left the debrief (MVP §9)` });
+    }
   });
 });
 

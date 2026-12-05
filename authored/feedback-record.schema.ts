@@ -1,5 +1,5 @@
 /**
- * Feedback Record schema, version 0.3.
+ * Feedback Record schema, version 0.4.
  *
  * Shape only. A Feedback Record is the structured record of what a pilot says
  * back about a flight: disputes, corrections and experience feedback (SC §8.11,
@@ -30,7 +30,7 @@ import { z } from "zod/v4";
 import { EvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.3";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -60,17 +60,23 @@ export const DisputeType = z.enum([
 ]);
 
 /**
- * The options the pilot picks from (decided in #37, Q6). These are working
- * labels; the words the pilot sees are the interface specification's (step 8).
- * Each maps to SC §16.6's two axes. A pilot's own words go in `pilotText`.
+ * The options the pilot picks from, each under a stable ID (decided in #37, Q6;
+ * the set and the IDs in #56, Q20 and Q25). The words the pilot sees are not
+ * here: they are `PILOT_OPTION_WORDS` in interface-words.ts, so a change of
+ * wording changes no stored option. Each ID maps to SC §16.6's two axes. The
+ * four experience options are balanced, two on burden and two on usefulness;
+ * *scenario relevance* holds usefulness too, which PC §20.2 makes the pilot's
+ * call beside relevance. A pilot's own words go in `pilotText`.
  */
 export const PILOT_OPTIONS = {
-  "the debrief got wrong what I said": { category: "factual correction", disputeType: "factual or transcript correction" },
-  "the Collins point is wrong": { category: "Collins/content correction", disputeType: "Collins/content correction" },
-  "I disagree with the judgment": { category: null, disputeType: "professional-judgment dispute" },
-  "the criterion doesn't fit": { category: null, disputeType: "criterion or product-design dispute" },
-  "this flight was too heavy": { category: "difficulty and burden", disputeType: "experience authority" },
-  "this flight was not useful or relevant": { category: "scenario relevance", disputeType: "experience authority" },
+  factual: { category: "factual correction", disputeType: "factual or transcript correction" },
+  collins: { category: "Collins/content correction", disputeType: "Collins/content correction" },
+  judgment: { category: null, disputeType: "professional-judgment dispute" },
+  criterion: { category: null, disputeType: "criterion or product-design dispute" },
+  "too-heavy": { category: "difficulty and burden", disputeType: "experience authority" },
+  "too-light": { category: "difficulty and burden", disputeType: "experience authority" },
+  useful: { category: "scenario relevance", disputeType: "experience authority" },
+  "not-useful": { category: "scenario relevance", disputeType: "experience authority" },
 } as const satisfies Record<string, { category: z.infer<typeof FeedbackCategory> | null; disputeType: z.infer<typeof DisputeType> }>;
 
 export const PilotOption = z.enum(Object.keys(PILOT_OPTIONS) as [keyof typeof PILOT_OPTIONS, ...(keyof typeof PILOT_OPTIONS)[]]);
@@ -92,7 +98,7 @@ export const FeedbackOpened = z
     pilotText: text.optional(),
     collinsEntryNodeId: id
       .optional()
-      .describe("A Collins dispute about a concept the bundle does not hold: the entry the pilot picked from the copy's names, which code loads (CG-27)."),
+      .describe("A Collins dispute: the entry the pilot picked from the copy's names, which code loads where the bundle does not hold it (CG-27)."),
   })
   .strict();
 

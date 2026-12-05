@@ -109,8 +109,10 @@
  *      bare label.
  *  K22 also fails a contested judgment with no retest, an Evaluator turn or a
  *      decision with no version stamp, a corrected report that does not exist
- *      or does not name its dispute, a picked Collins entry the bundle already
- *      holds, and *not judged* where an entry was picked.
+ *      or does not name its dispute, and *not judged* where an entry was
+ *      picked. Amended for "The pilot's interface" (#56): a picked Collins entry
+ *      the bundle holds is accepted (CG-27), and a second dispute of one type
+ *      about one target fails (IF-26).
  *
  * Added on 4 December 2026 for "The Run Harness" (#46), written before its run:
  *  K23 No model writes a stamp (MVP §11, model rule 1). The schema of every
@@ -203,6 +205,14 @@
  *  K34 Each Role Contract states its Model and Effort once, in its header.
  *  K35 Each Role Input Contract loads Part 2 of its Role Contract only, and
  *      each Role Contract has a Part 2.
+ *  K36 *Debrief closed* (interface specification, IF-19): flight 01 with the
+ *      pilot leaving its debrief parses; a dispute opened after it, a dispute
+ *      turn after it, and a debrief closed before any debrief was shown do not,
+ *      unless an Evaluator call failed (IF-17), which parses.
+ *  K37 The interface specification's words (IF-nn): every word ID and option ID
+ *      it cites exists in interface-words.ts; every word there is cited, so
+ *      none is orphaned; every option in PILOT_OPTIONS has its words; and the
+ *      specification states the version interface-words.ts carries.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -254,7 +264,8 @@ import { movesView, declaredRoute } from "./post-flight-views";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { EvaluationReport, EvaluatorOutput } from "authored/evaluation-report.schema";
 import { checkFeedbackRecord } from "./feedback-record-checks";
-import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "authored/feedback-record.schema";
+import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord, PILOT_OPTIONS } from "authored/feedback-record.schema";
+import { INTERFACE_SPECIFICATION_VERSION, PILOT_OPTION_WORDS, WORDS } from "authored/interface-words";
 import { SESSION_ANALYZER_INPUT_CONTRACT } from "authored/session-analyzer-input-contract";
 import { SessionAnalyzerOutput } from "authored/session-analyzer-output.schema";
 import { SessionEvidencePackage } from "authored/session-evidence-package.schema";
@@ -728,7 +739,6 @@ const fbSources = {
     ["r-flight-01", { judgmentIds: new Set((report01.judgments as { id: string }[]).map((j) => j.id)) }],
     ["r-flight-01-c1", { judgmentIds: new Set((report01.judgments as { id: string }[]).map((j) => j.id)), correctsFeedbackId: "fb2" }],
   ]),
-  bundleNodeIds: new Set(reportBundle.entries.map((e) => e.nodeId)),
 };
 const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Record<string, unknown>[];
 {
@@ -794,8 +804,8 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     ["an Evaluator turn with no stamp", bad((r) => delete r.find((e) => e.kind === "turn" && e.speaker === "evaluator").stamp)],
     ["a decision with no stamp", bad((r) => delete r[at(2)].stamp)],
     ["a corrected report that does not exist", bad((r) => Object.assign(r[at(2)], { outcome: "corrected report", correctedReportId: "r-none" }))],
-    ["a corrected report naming another dispute", bad((r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r-flight-01-c1" }) && (r[0].option = "the debrief got wrong what I said") && (r[0].category = "factual correction") && (r[0].disputeType = "factual or transcript correction"))],
-    ["a picked entry the bundle holds", bad((r) => (r.find((e) => e.feedbackId === "fb3" && e.kind === "opened").collinsEntryNodeId = [...fbSources.bundleNodeIds][0]))],
+    ["a corrected report naming another dispute", bad((r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r-flight-01-c1" }) && (r[0].option = "factual") && (r[0].category = "factual correction") && (r[0].disputeType = "factual or transcript correction"))],
+    ["a second dispute of one type about one judgment", bad((r) => r.splice(1, 0, { ...structuredClone(r[0]), feedbackId: "fb9" }))],
     ["not judged with an entry picked", bad((r) => Object.assign(r[at(3)], { outcome: "not judged" }))],
   ];
   const wrong = cases.filter(([, v]) => v.length === 0).map(([n]) => n);
@@ -804,6 +814,10 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     fbSources,
   );
   if (okCorrected.length) wrong.push(`a valid corrected report was refused: ${okCorrected.join("; ")}`);
+  const heldPick = structuredClone(feedback01) as any[];
+  heldPick.find((e) => e.feedbackId === "fb3" && e.kind === "opened").collinsEntryNodeId = reportBundle.entries[0]!.nodeId;
+  const okHeld = checkFeedbackRecord(heldPick, fbSources);
+  if (okHeld.length) wrong.push(`a pick the bundle holds was refused: ${okHeld.join("; ")}`);
   check("K22 bad feedback fails", wrong.length === 0, wrong.length ? `wrong: ${wrong.join(", ")}` : `${cases.length} cases`);
 }
 
@@ -1172,7 +1186,7 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   const corrected = { outcome: "corrected report", reason: "The debrief misquoted you; the corrected report quotes you exactly.", correctedReport: evaluatorOutput };
   const disputed = FlightRecord.parse([
     ...record01,
-    { ...fb, step: "feedback opened", at: "2026-12-04T10:07:00Z", data: { option: "the debrief got wrong what I said", category: "factual correction", disputeType: "factual or transcript correction", target: { kind: "judgment", evaluationReportId: debriefKey(record01), judgmentId: "j2" } } },
+    { ...fb, step: "feedback opened", at: "2026-12-04T10:07:00Z", data: { option: "factual", category: "factual correction", disputeType: "factual or transcript correction", target: { kind: "judgment", evaluationReportId: debriefKey(record01), judgmentId: "j1" } } },
     { ...fb, step: "dispute talk", turnIndex: 1, at: "2026-12-04T10:07:10Z", data: { ...decision.data, outputSchema: { name: "DisputeTalkOutput", version: "0.3" }, output: { text: "This reads as a dispute about the judgment, not the quote.", typeReading: { readAs: "professional-judgment dispute", why: "The quote is exact; the pilot disagrees with what it shows." }, endsTalk: true } } },
     { ...fb, step: "dispute decision", at: "2026-12-04T10:07:20Z", data: { ...decision.data, outcome: "refused", reasons: ["schema: correctedReport: missing"], output: { outcome: "corrected report", reason: "r" } } },
     { ...fb, step: "dispute decision", retry: 1, at: "2026-12-04T10:07:30Z", data: { ...decision.data, output: corrected } },
@@ -1185,7 +1199,6 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   if (parts6 !== "opened,turn,type reading,talk ended,decision") problems.push(`fb6 parts: ${parts6}`);
   const sources = {
     reports: new Map(reports.map((r) => [r.id, { judgmentIds: new Set(r.judgments.map((j) => j.id)), ...(r.corrects ? { correctsFeedbackId: r.corrects.feedbackId } : {}) }])),
-    bundleNodeIds: fbSources.bundleNodeIds,
   };
   const fbProblems = checkFeedbackRecord(fr, sources);
   if (fbProblems.length) problems.push(`feedback checks: ${fbProblems.join("; ")}`);
@@ -1213,6 +1226,44 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   });
   const missingPart2 = ["package-designer", "package-quality-gate", "runtime", "evaluator", "session-analyzer"].filter((r) => !/^## Part 2\. /m.test(read(`${r}-role-contract.md`)));
   check("K35 Part 2 only", problems.length === 0 && missingPart2.length === 0, [...problems, ...missingPart2].join(", ") || `${contracts.length} assemblies`);
+}
+
+// K36
+{
+  const last = record01.at(-1)!;
+  const closed = { flightId: last.flightId, pilotId: last.pilotId, attempt: "", turnIndex: 0, retry: 0, step: "debrief closed", at: "2026-12-04T10:07:00Z", data: {} };
+  const opened = record01.find((e) => e.step === "feedback opened")!;
+  const beforeShown = record01.slice(0, record01.findIndex((e) => e.step === "debrief shown"));
+  const cases: [string, unknown[], boolean][] = [
+    ["flight 01, debrief closed", [...record01, closed], true],
+    ["a dispute opened after it", [...record01, closed, { ...opened, attempt: "fb-late", at: "2026-12-04T10:08:00Z" }], false],
+    ["a dispute turn after it", [...record01, closed, { ...closed, step: "pilot dispute turn", attempt: opened.attempt, turnIndex: 9, data: { text: "one more thing" } }], false],
+    ["closed before any debrief was shown", [...beforeShown, closed], false],
+    ["closed after an Evaluator call failed, with no debrief", [...beforeShown.filter((e) => e.step !== "evaluator"), { ...record01.find((e) => e.step === "evaluator")!, data: { ...(record01.find((e) => e.step === "evaluator")!.data as object), outcome: "failed", output: undefined, error: { message: "context window exceeded", retryable: false } } }, closed], true],
+  ];
+  const wrong = cases.filter(([, events, ok]) => FlightRecord.safeParse(events).success !== ok).map(([name]) => name);
+  check("K36 debrief closed", wrong.length === 0, wrong.length ? `wrong: ${wrong.join(", ")}` : `${cases.length} cases`);
+}
+
+// K37
+{
+  const wordProblems = (spec: string) => {
+    const cited = new Set([...spec.matchAll(/`([a-z]+(?:-[a-z]+)*(?:\.[a-z]+(?:-[a-z]+)*)?)`/g)].map((m) => m[1]!).filter((c) => !/\.(ts|md)$/.test(c)));
+    const known = new Set<string>([...Object.keys(WORDS), ...Object.keys(PILOT_OPTION_WORDS)]);
+    return {
+      cited,
+      problems: [
+        ...[...cited].filter((c) => !known.has(c)).map((c) => `cited but not a word: ${c}`),
+        ...[...known].filter((k) => !cited.has(k)).map((k) => `never cited: ${k}`),
+        ...Object.keys(PILOT_OPTIONS).filter((o) => !(o in PILOT_OPTION_WORDS)).map((o) => `no words: ${o}`),
+        ...(spec.includes(`**Version:** ${INTERFACE_SPECIFICATION_VERSION} `) ? [] : [`the specification does not state version ${INTERFACE_SPECIFICATION_VERSION}`]),
+      ],
+    };
+  };
+  const spec = read("interface-specification.md");
+  const { cited, problems } = wordProblems(spec);
+  const planted = wordProblems(`${spec}\n\`entry.nowhere\``).problems.some((p) => p.includes("entry.nowhere"));
+  check("K37 interface words", problems.length === 0 && planted, problems.join(", ") || `${cited.size} IDs cited, every word cited once or more; a planted ID is caught`);
 }
 
 function selectForCheck(collins: ReturnType<typeof loadCollins>) {

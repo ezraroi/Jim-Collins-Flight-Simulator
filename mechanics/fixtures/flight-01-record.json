@@ -1429,7 +1429,7 @@
     "pilotId": "pilot-1",
     "at": "2026-12-04T10:00:00Z",
     "data": {
-      "option": "I disagree with the judgment",
+      "option": "judgment",
       "category": null,
       "disputeType": "professional-judgment dispute",
       "target": {
@@ -1555,7 +1555,7 @@
     "pilotId": "pilot-1",
     "at": "2026-12-04T10:02:00Z",
     "data": {
-      "option": "the debrief got wrong what I said",
+      "option": "factual",
       "category": "factual correction",
       "disputeType": "factual or transcript correction",
       "target": {
@@ -1644,7 +1644,7 @@
     "pilotId": "pilot-1",
     "at": "2026-12-04T10:03:00Z",
     "data": {
-      "option": "the Collins point is wrong",
+      "option": "collins",
       "category": "Collins/content correction",
       "disputeType": "Collins/content correction",
       "target": {
@@ -1708,7 +1708,7 @@
     "pilotId": "pilot-1",
     "at": "2026-12-04T10:04:00Z",
     "data": {
-      "option": "the criterion doesn't fit",
+      "option": "criterion",
       "category": null,
       "disputeType": "criterion or product-design dispute",
       "target": {
@@ -1768,7 +1768,7 @@
     "pilotId": "pilot-1",
     "at": "2026-12-04T10:05:00Z",
     "data": {
-      "option": "this flight was too heavy",
+      "option": "too-heavy",
       "category": "difficulty and burden",
       "disputeType": "experience authority",
       "target": {
