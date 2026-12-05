@@ -1,6 +1,6 @@
 # Collins grounding policy
 
-**Version:** 0.3 **Date:** 4 December 2026 **Owner:** Roi
+**Version:** 0.4 **Date:** 5 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Collins Evidence Bundle records the version it was composed under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to.
 
@@ -14,7 +14,7 @@
 
 - The **shape** of a bundle is the Collins Evidence Bundle schema's (`collins-evidence-bundle.schema.ts`).
 - The **text** a bundle is composed from is the product's copy of the Collins graph (`collins/`), whose schema states what the copy does not hold.
-- **How** the concept is drawn, and its weights, is the Practice Selection Policy's (SC §9.1, MVP §7).
+- **How** the concept is drawn, and its weights, is the Practice Selection Strategy's (SC §9.1, MVP §7).
 - That **no scene depicts a real organization** is the scenario grammar's.
 
 **Citation convention.** `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition. **Force** is the force the source clause carries; *own* marks a rule no source clause states, at the force this policy gives it. A rule with force `MUST NOT` states the condition that is barred.
