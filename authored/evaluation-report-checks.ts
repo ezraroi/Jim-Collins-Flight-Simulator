@@ -24,9 +24,9 @@ export interface ReportSources {
   route: DeclaredRoute;
 }
 
-const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+export const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
-function allStrings(v: unknown, out: string[] = []): string[] {
+export function allStrings(v: unknown, out: string[] = []): string[] {
   if (typeof v === "string") out.push(v);
   else if (Array.isArray(v)) v.forEach((x) => allStrings(x, out));
   else if (v && typeof v === "object") Object.values(v).forEach((x) => allStrings(x, out));
