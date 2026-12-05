@@ -1,5 +1,5 @@
 /**
- * Role Input Contract schema, version 0.4.
+ * Role Input Contract schema, version 0.5.
  *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
@@ -21,7 +21,7 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.4";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.5";
 
 const text = z.string().min(1);
 
@@ -63,6 +63,8 @@ export const InputArtifact = z.enum([
   "collins-entry-for-dispute",
   "evaluation-authority-text",
   "refused-runtime-turn",
+  "session-analyzer-output-schema",
+  "runtime-moves",
 ]);
 
 /**
@@ -93,7 +95,8 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "session-evidence-package": "a Session Evidence Package",
   "feedback-record": "a Feedback Record",
   "pilot-model-hypothesis": "a pilot-model hypothesis (the MVP has none)",
-  "flight-transcript": "a flight's transcript and event log",
+  "flight-transcript":
+    "a flight's delivered messages, the pilot's and the Runtime's, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves, runtime-moves-view or refused-runtime-turn",
   "flight-package": "the FlightPackage this flight flies, the one the Package Quality Gate approved",
   "scaffold-ladder-text": "PC §14.2 and §14.3, in product-constitution.md",
   "runtime-move-schema": "runtime-move.schema.ts, and collins-response.schema.ts",
@@ -107,6 +110,8 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "collins-entry-for-dispute": "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
   "evaluation-authority-text": "PC §12.8, §13 and §15, in product-constitution.md",
   "refused-runtime-turn": "each Runtime turn the Run Harness refused at this turn index, with the reasons its checks gave (runtime-turn-checks.ts)",
+  "runtime-moves": "each delivered Runtime turn's Move in this flight so far, in full, a scaffold's reason and an end proposal's ground included: the Runtime's own record of what it declared",
+  "session-analyzer-output-schema": "session-analyzer-output.schema.ts, the Evidence shape it reuses from evaluation-report.schema.ts and no other part of that file, and collins-response.schema.ts",
 };
 
 export const RequiredInput = z

@@ -43,7 +43,8 @@ export function movesView(moves: RuntimeMove[]): MoveView[] {
 /**
  * The declared route: for each pilot reply, independent or scaffolded, from the
  * Moves alone (MVP §4). A reply after help no Move declared still reads
- * independent here; the Evaluator reads the transcript for that (EV-05).
+ * independent here; the Evaluator and the Session Analyzer each read the
+ * transcript for that (EV-05, SA-06).
  */
 export interface DeclaredRoute {
   pilotReplies: ("independent" | "scaffolded")[];

@@ -118,6 +118,45 @@
  *      The Feedback Record's Evaluator entries and the Gate Report's findings
  *      parse only with a stamp naming their own component, and a stamp naming
  *      no artifact version fails.
+ *
+ * Added on 5 December 2026 for "The Session Analyzer" (#48), written before its
+ * first run:
+ *  K23 also covers the Session Analyzer Output, and finds the stamp fields in
+ *      the Session Evidence Package, which code writes, as a second control.
+ *  K24 The Session Analyzer's Role Input Contract forbids the Runtime's
+ *      context, refused Runtime turns, the Evaluation Report, the Feedback
+ *      Record, the Brief, the Designer Output and the Designer's reasoning, the
+ *      Gate Report, the Rubric, the code checks, rejected packages, the last
+ *      flown package, other Session Evidence Packages and any pilot-model
+ *      hypothesis; receives the flown package, PC §9's text, the ladder, the
+ *      bundle, the transcript and the declared route, and the Moves only as the
+ *      Moves view, its one prior role output. K1, K3, K4 and K7 cover it. The
+ *      flight transcript, which every post-flight assembly loads, is defined to
+ *      carry no Runtime Moves and no refused turns.
+ *  K25 The Session Analyzer Role Contract defines SA-01 to SA-16, each once.
+ *  K26 The two hand-written Session Analyzer Outputs pass every check. Joined
+ *      with the flight record, flight 01's package keeps each declared
+ *      scaffold's whole message, rung, gap and reason, and the pilot reply
+ *      that followed; flight 02's holds turn 4 as detected, not declared.
+ *      Compared with the hand-written Evaluation Reports, flight 02's
+ *      undeclared help agrees at turn 4 and flight 01 has none, so neither
+ *      calls for the design-team read; a package that misses turn 4 does.
+ *      The package parses only with a stamp naming the Session Analyzer, and
+ *      the join refuses an output that leaves a declared scaffold unweighed.
+ *  K27 Bad outputs fail, each for its own rule: an invented quote (SA-03); a
+ *      declared scaffold weighed twice, or not at all, and a turn weighed that
+ *      declared none (SA-04); a following-reply quote from another reply, and
+ *      no reply claimed where one followed (SA-05); detected help at a turn
+ *      that declared a scaffold (SA-06); a fact not in the package, and a
+ *      declared fact called undeclared (SA-07); a percentage (SA-09); a
+ *      Collins claim on a node or section the bundle lacks (SA-15), while one
+ *      on a section it holds passes; a percentage in what the record cannot
+ *      show (SA-09); a statement not in the package that names a fact, and a
+ *      classification field and a stamp field (schema).
+ *  K28 A dropped declaration is found: a refused attempt at flight 02's turn 4
+ *      that declared the request for precision in client voice, and a
+ *      delivered turn declaring none, is flagged at turn 4; a refused attempt
+ *      with no scaffold, or a delivered turn that keeps its scaffold, is not.
  */
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
@@ -144,6 +183,16 @@ import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluati
 import { EvaluationReport } from "./evaluation-report.schema";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "./feedback-record.schema";
+import { SESSION_ANALYZER_INPUT_CONTRACT } from "./session-analyzer-input-contract";
+import { SessionAnalyzerOutput } from "./session-analyzer-output.schema";
+import { SessionEvidencePackage } from "./session-evidence-package.schema";
+import {
+  assembleSessionEvidencePackage,
+  checkSessionAnalyzerOutput,
+  compareUndeclaredHelp,
+  findDroppedDeclarations,
+  type AnalyzerSources,
+} from "./session-evidence-checks";
 
 const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 const results: boolean[] = [];
@@ -157,6 +206,7 @@ const contracts: [string, RoleInputContract][] = [
   ["Package Quality Gate", PACKAGE_QUALITY_GATE_INPUT_CONTRACT],
   ["Runtime", RUNTIME_INPUT_CONTRACT],
   ...EVALUATOR_INPUT_CONTRACTS.map((c): [string, RoleInputContract] => [`Evaluator (${c.assembly})`, c]),
+  ["Session Analyzer", SESSION_ANALYZER_INPUT_CONTRACT],
 ];
 const briefKeys = Object.keys(PracticeBrief.shape);
 
@@ -181,7 +231,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
 
 // K3
 {
-  const cites = /\b(SG|CG|VP|PS|DC|RB|GC|RC|EV|SC|PC|MVP)\b/;
+  const cites = /\b(SG|CG|VP|PS|DC|RB|GC|RC|EV|SA|SC|PC|MVP)\b/;
   check("K3 needed-for", contracts.every(([, c]) => c.required.every((r) => cites.test(r.neededFor))));
 }
 
@@ -244,6 +294,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
     GC: "package-quality-gate-role-contract.md",
     RC: "runtime-role-contract.md",
     EV: "evaluator-role-contract.md",
+    SA: "session-analyzer-role-contract.md",
   };
   const defined = (prefix: string) => {
     const ids = [...read(files[prefix]!).matchAll(new RegExp(`^\\| (${prefix}-\\d\\d) \\|`, "gm"))].map((m) => m[1]!);
@@ -270,8 +321,13 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
     read("feedback-record-checks.ts"),
     read("post-flight-views.ts"),
     read("collins-grounding-policy.md"),
+    read("session-analyzer-role-contract.md"),
+    read("session-analyzer-input-contract.ts"),
+    read("session-analyzer-output.schema.ts"),
+    read("session-evidence-package.schema.ts"),
+    read("session-evidence-checks.ts"),
   ]) {
-    for (const m of text.matchAll(/\b(SG|CG|VP|PS|DC|RB|GC|RC|EV)-(\d\d)\b/g)) cited.add(m[0]);
+    for (const m of text.matchAll(/\b(SG|CG|VP|PS|DC|RB|GC|RC|EV|SA)-(\d\d)\b/g)) cited.add(m[0]);
   }
   const missing = [...cited].filter((id) => !definedIds[id.slice(0, 2)]!.includes(id));
   const dc = definedIds["DC"]!;
@@ -696,9 +752,12 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     ["Evaluation Report", EvaluationReport],
     ["dispute-talk turn", DisputeTalkOutput],
     ["dispute decision", DisputeDecisionOutput],
+    ["Session Analyzer Output", SessionAnalyzerOutput],
   ];
   const offending = llmOutputs.flatMap(([n, s]) => STAMP_FIELDS.filter((f) => fieldNames(s).has(f)).map((f) => `${n}.${f}`));
-  const controlFound = STAMP_FIELDS.filter((f) => fieldNames(QualityGateReport).has(f)).length >= 3;
+  const controlFound =
+    STAMP_FIELDS.filter((f) => fieldNames(QualityGateReport).has(f)).length >= 3 &&
+    ["producedWith", "model", "effort"].every((f) => fieldNames(SessionEvidencePackage).has(f));
   const feedback = JSON.parse(read("fixtures/flight-01-feedback.json"));
   const evaluatorTurn = feedback.findIndex((e: { entry: string; speaker?: string }) => e.entry === "turn" && e.speaker === "evaluator");
   const wrongComponent = structuredClone(feedback);
@@ -711,6 +770,146 @@ const feedback01 = JSON.parse(read("fixtures/flight-01-feedback.json")) as Recor
     "K23 no model writes a stamp",
     offending.length === 0 && controlFound && ownComponent,
     offending.length ? `stamp fields in: ${offending.join(", ")}` : `${llmOutputs.length} LLM output schemas`,
+  );
+}
+
+// K24
+{
+  const c = SESSION_ANALYZER_INPUT_CONTRACT;
+  const forbidsWhole = (a: string) => c.forbidden.some((f) => f.artifact === a && !f.fields);
+  const req = (a: string) => c.required.find((r) => r.artifact === a);
+  const problems: string[] = [];
+  [
+    "runtime-context", "refused-runtime-turn", "evaluation-report", "feedback-record", "practice-brief", "designer-output",
+    "designer-reasoning", "quality-gate-report", "package-quality-rubric", "code-check-results", "rejected-package",
+    "last-flown-package-on-aim", "session-evidence-package", "pilot-model-hypothesis",
+  ].filter((a) => !forbidsWhole(a)).forEach((a) => problems.push(`does not forbid ${a}`));
+  ["flight-package", "capability-text", "scaffold-ladder-text", "collins-evidence-bundle", "flight-transcript", "declared-route", "runtime-moves-view"]
+    .filter((a) => !req(a))
+    .forEach((a) => problems.push(`does not receive ${a}`));
+  if (req("runtime-move-schema")) problems.push("receives the Moves' schema, not only the Moves view");
+  const prior = c.required.filter((r) => r.priorRoleOutput).map((r) => r.artifact);
+  if (prior.join() !== "runtime-moves-view") problems.push(`prior role outputs: ${prior.join(", ")}`);
+  if (!INPUT_ARTIFACT_SOURCES["flight-transcript"].includes("without the Runtime Moves and refused Runtime turns")) problems.push("the flight transcript may carry Moves or refused turns");
+  check("K24 Session Analyzer assembly", problems.length === 0, problems.join("; ") || `${c.required.length} required, ${c.forbidden.length} forbidden`);
+}
+
+// K25
+{
+  const sa = [...read("session-analyzer-role-contract.md").matchAll(/^\| (SA-\d\d) \|/gm)].map((m) => m[1]!);
+  const expected = Array.from({ length: 16 }, (_, i) => `SA-${String(i + 1).padStart(2, "0")}`);
+  check("K25 SA rules", sa.length === 16 && new Set(sa).size === 16 && expected.every((id) => sa.includes(id)), `${sa.length} SA rules`);
+}
+
+// K26
+const turnsOf = (file: string) => {
+  const f = JSON.parse(read(file)) as { pilotMessages: string[]; turns: unknown[] };
+  const turns = f.turns.map((t) => RuntimeTurn.parse(t));
+  return { turns, pilotMessages: f.pilotMessages };
+};
+const rec01 = turnsOf("fixtures/flight-01-turns.json");
+const rec02 = turnsOf("fixtures/flight-02-turns.json");
+const analyzerSources = (pkg: FlightPackage, r: ReturnType<typeof turnsOf>): AnalyzerSources => ({
+  pkg,
+  bundle: reportBundle,
+  moves: movesView(r.turns.map((t) => t.move)),
+  runtimeMessages: r.turns.map((t) => t.message),
+  pilotMessages: r.pilotMessages,
+});
+const as01 = analyzerSources(flight01, rec01);
+const as02 = analyzerSources(flight02, rec02);
+const out01 = JSON.parse(read("fixtures/flight-01-session-analyzer-output.json"));
+const out02 = JSON.parse(read("fixtures/flight-02-session-analyzer-output.json"));
+const saStamp = {
+  component: "Session Analyzer",
+  model: "written by hand",
+  effort: "written by hand",
+  producedWith: { sessionAnalyzerRoleContract: "0.1", sessionAnalyzerInputContract: "0.1" },
+};
+{
+  const problems: string[] = [];
+  problems.push(...checkSessionAnalyzerOutput(out01, as01).map((x) => `output 01: ${x}`));
+  problems.push(...checkSessionAnalyzerOutput(out02, as02).map((x) => `output 02: ${x}`));
+  const sep01 = assembleSessionEvidencePackage(SessionAnalyzerOutput.parse(out01), { flightId: "flight-01", ...rec01 }, SessionEvidencePackage.shape.analyzerStamp.parse(saStamp), "sep-flight-01");
+  const sep02 = assembleSessionEvidencePackage(SessionAnalyzerOutput.parse(out02), { flightId: "flight-02", ...rec02 }, SessionEvidencePackage.shape.analyzerStamp.parse(saStamp), "sep-flight-02");
+  for (const e of sep01.assistanceProfile) {
+    const t = rec01.turns[e.turnIndex - 1]!;
+    if (e.text !== t.message || e.declared?.reason !== t.move.scaffold?.reason || e.declared?.rung !== t.move.scaffold?.rung) problems.push(`sep 01 turn ${e.turnIndex}: not joined from the Move`);
+    if (e.followingReply.text !== rec01.pilotMessages[e.turnIndex - 1]) problems.push(`sep 01 turn ${e.turnIndex}: wrong following reply`);
+  }
+  if (sep01.assistanceProfile.length !== 3) problems.push("sep 01 should hold three declared scaffolds");
+  const d02 = sep02.assistanceProfile;
+  if (d02.length !== 1 || d02[0]!.source !== "detected, not declared" || d02[0]!.turnIndex !== 4 || d02[0]!.declared !== null) problems.push("sep 02 should hold turn 4 as detected, not declared");
+  const c01 = compareUndeclaredHelp(EvaluationReport.parse(report01), sep01);
+  const c02 = compareUndeclaredHelp(EvaluationReport.parse(report02), sep02);
+  if (c01.callsForDesignTeamRead || c01.both.length) problems.push("flight 01 comparison should be empty");
+  if (c02.callsForDesignTeamRead || c02.both.join() !== "4") problems.push("flight 02 comparison should agree at turn 4");
+  const missed = { ...sep02, assistanceProfile: [] };
+  const cm = compareUndeclaredHelp(EvaluationReport.parse(report02), missed);
+  if (!cm.callsForDesignTeamRead || cm.evaluatorOnly.join() !== "4") problems.push("a missed turn 4 should call for the design-team read");
+  if (SessionEvidencePackage.safeParse({ ...sep01, analyzerStamp: { ...saStamp, component: "Evaluator" } }).success) problems.push("a package stamped by another component parses");
+  let refusedJoin = false;
+  try {
+    const short = SessionAnalyzerOutput.parse({ ...out01, declaredScaffolds: out01.declaredScaffolds.slice(1) });
+    assembleSessionEvidencePackage(short, { flightId: "flight-01", ...rec01 }, SessionEvidencePackage.shape.analyzerStamp.parse(saStamp), "x");
+  } catch {
+    refusedJoin = true;
+  }
+  if (!refusedJoin) problems.push("the join accepted an output that leaves a declared scaffold unweighed");
+  if (!sep02.factFindings.some((f) => f.turnIndex === 6 && f.finding === "stated as fact and not in the package")) problems.push("sep 02 should record turn 6's statement not in the package");
+  check("K26 analyzer outputs pass and join", problems.length === 0, problems.join(" | ") || "2 outputs, 2 packages, 2 comparisons");
+}
+
+// K27
+{
+  const bad = (edit: (o: any) => void, s: AnalyzerSources = as01, base = out01) => {
+    const o = structuredClone(base);
+    edit(o);
+    return checkSessionAnalyzerOutput(o, s);
+  };
+  const fails = (v: string[], rule: string) => v.length > 0 && v.every((x) => x.startsWith(rule));
+  const node = reportBundle.entries[0]!;
+  const heading = node.sections.find((x) => x.heading !== null)!.heading!;
+  const claim = (nodeId: string, section: string) => (o: any) => (o.collinsClaims = [{ where: "o1", claim: "A claim.", nodeId, section }]);
+  const cases: [string, boolean][] = [
+    ["invented quote", fails(bad((o) => (o.observations[0].evidence[0].quote = "I asked about the gate first")), "SA-03")],
+    ["a declared scaffold weighed twice", fails(bad((o) => o.declaredScaffolds.push(structuredClone(o.declaredScaffolds[0]))), "SA-04")],
+    ["a declared scaffold not weighed", fails(bad((o) => o.declaredScaffolds.pop()), "SA-04")],
+    ["a turn weighed that declared none", fails(bad((o) => Object.assign(o.declaredScaffolds[0], { turnIndex: 4, followingReply: o.detectedHelp[0].followingReply }), as02, { ...structuredClone(out02), declaredScaffolds: [structuredClone(out01.declaredScaffolds[0])] }), "SA-04")],
+    ["a following-reply quote from another reply", fails(bad((o) => (o.declaredScaffolds[0].followingReply.evidence[0].quote = "So we need to find what you do the best")), "SA-05")],
+    ["no reply claimed where one followed", fails(bad((o) => (o.declaredScaffolds[0].followingReply = { contributed: "no reply followed", evidence: [] })), "SA-05")],
+    ["detected help at a declared turn", fails(bad((o) => o.detectedHelp.push({ turnIndex: 4, quote: "Pausing the room for a moment.", kind: "procedural support", supplied: "It paused.", followingReply: structuredClone(o.declaredScaffolds[0].followingReply) })), "SA-06")],
+    ["a fact not in the package", fails(bad((o) => (o.factFindings[0].factId = "f99"), as02, out02), "SA-07")],
+    ["a declared fact called undeclared", fails(bad((o) => Object.assign(o.factFindings[0], { factId: "f10", finding: "given and not declared", quote: "The RIBA benchmark, national." }), as02, out02), "SA-07")],
+    ["a percentage", fails(bad((o) => (o.declaredScaffolds[2].supplied = "It carried about 60% of the reasoning.")), "SA-09")],
+    ["a Collins claim on a node the bundle lacks", fails(bad(claim("not-a-node", heading)), "SA-15")],
+    ["a Collins claim on a section the entry lacks", fails(bad(claim(node.nodeId, "No Such Section")), "SA-15")],
+    ["a Collins claim on a section the bundle holds passes", bad(claim(node.nodeId, heading)).length === 0],
+    ["a percentage in what the record cannot show", fails(bad((o) => (o.unknowable[0] = "About 40% of the move was the pilot's.")), "SA-09")],
+    ["a statement not in the package naming a fact", fails(bad((o) => (o.factFindings[1].factId = "f08"), as02, out02), "schema")],
+    ["a classification field", fails(bad((o) => (o.classification = "scaffolded arrival")), "schema")],
+    ["a stamp field", fails(bad((o) => (o.stamp = saStamp)), "schema")],
+  ];
+  const wrong = cases.filter(([, ok]) => !ok).map(([n]) => n);
+  check("K27 bad outputs fail", wrong.length === 0, wrong.length ? `wrong: ${wrong.join(", ")}` : `${cases.length} cases`);
+}
+
+// K28
+{
+  const delivered = rec02.turns[3]!;
+  const refused = structuredClone(delivered) as any;
+  refused.move.scaffold = { rung: "1 request precision", gap: "Several lines of enquiry at once.", reason: "The last reply opened six investigations." };
+  const refusedPlain = structuredClone(delivered);
+  const keptScaffold = rec01.turns[3]!;
+  const flagged = findDroppedDeclarations([{ turnIndex: 4, refused: [refused], delivered }]);
+  const none = findDroppedDeclarations([
+    { turnIndex: 4, refused: [refusedPlain], delivered },
+    { turnIndex: 4, refused: [refused], delivered: keptScaffold },
+  ]);
+  const refusedFailsChecks = checkRuntimeTurn(refused, flight02, { nextTurnIndex: 4, pilotRepliesSoFar: 3 }).some((x) => x.includes("RC-10"));
+  check(
+    "K28 dropped declaration",
+    flagged.length === 1 && flagged[0]!.turnIndex === 4 && flagged[0]!.refusedRung === "1 request precision" && none.length === 0 && refusedFailsChecks,
   );
 }
 

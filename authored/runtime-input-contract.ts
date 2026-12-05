@@ -1,5 +1,5 @@
 /**
- * The Runtime's Role Input Contract, version 0.2: what the Context Assembler
+ * The Runtime's Role Input Contract, version 0.3: what the Context Assembler
  * loads into the Runtime's context on every Runtime turn and what it leaves out
  * (SC §6.9, §11.4). The Runtime's Role Contract (runtime-role-contract.md)
  * states the duties these inputs serve; every input below names the duty or
@@ -7,7 +7,7 @@
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const RUNTIME_INPUT_CONTRACT_VERSION = "0.2";
+export const RUNTIME_INPUT_CONTRACT_VERSION = "0.3";
 
 export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Runtime",
@@ -68,6 +68,12 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
       version: "current",
       when: "always: this flight's transcript so far, and no other flight's",
       neededFor: "RC-02, RC-15: one coherent conversation (SC §12.2's current transcript)",
+    },
+    {
+      artifact: "runtime-moves",
+      version: "current",
+      when: "always: this flight's delivered Moves so far, and no other flight's",
+      neededFor: "RC-14, RC-15, RC-16: the Interaction Requirements it tracks, the gaps it named and the end proposals it made, from its own declarations (MVP §4)",
     },
     {
       artifact: "refused-runtime-turn",
