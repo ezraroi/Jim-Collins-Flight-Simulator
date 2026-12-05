@@ -206,6 +206,10 @@
  *  K36 *Debrief closed* (interface specification, IF-19): flight 01 with the
  *      pilot leaving its debrief parses; a dispute opened after it, a dispute
  *      turn after it, and a debrief closed before any debrief was shown do not.
+ *  K37 The interface specification's words (IF-nn): every word ID and option ID
+ *      it cites exists in interface-words.ts; every word there is cited, so
+ *      none is orphaned; every option in PILOT_OPTIONS has its words; and the
+ *      specification states the version interface-words.ts carries.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -257,7 +261,8 @@ import { movesView, declaredRoute } from "./post-flight-views";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { EvaluationReport, EvaluatorOutput } from "authored/evaluation-report.schema";
 import { checkFeedbackRecord } from "./feedback-record-checks";
-import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "authored/feedback-record.schema";
+import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord, PILOT_OPTIONS } from "authored/feedback-record.schema";
+import { INTERFACE_SPECIFICATION_VERSION, PILOT_OPTION_WORDS, WORDS } from "authored/interface-words";
 import { SESSION_ANALYZER_INPUT_CONTRACT } from "authored/session-analyzer-input-contract";
 import { SessionAnalyzerOutput } from "authored/session-analyzer-output.schema";
 import { SessionEvidencePackage } from "authored/session-evidence-package.schema";
@@ -1232,6 +1237,27 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   ];
   const wrong = cases.filter(([, events, ok]) => FlightRecord.safeParse(events).success !== ok).map(([name]) => name);
   check("K36 debrief closed", wrong.length === 0, wrong.length ? `wrong: ${wrong.join(", ")}` : `${cases.length} cases`);
+}
+
+// K37
+{
+  const wordProblems = (spec: string) => {
+    const cited = new Set([...spec.matchAll(/`([a-z]+(?:-[a-z]+)*(?:\.[a-z]+(?:-[a-z]+)*)?)`/g)].map((m) => m[1]!).filter((c) => !/\.(ts|md)$/.test(c)));
+    const known = new Set<string>([...Object.keys(WORDS), ...Object.keys(PILOT_OPTION_WORDS)]);
+    return {
+      cited,
+      problems: [
+        ...[...cited].filter((c) => !known.has(c)).map((c) => `cited but not a word: ${c}`),
+        ...[...known].filter((k) => !cited.has(k)).map((k) => `never cited: ${k}`),
+        ...Object.keys(PILOT_OPTIONS).filter((o) => !(o in PILOT_OPTION_WORDS)).map((o) => `no words: ${o}`),
+        ...(spec.includes(`**Version:** ${INTERFACE_SPECIFICATION_VERSION} `) ? [] : [`the specification does not state version ${INTERFACE_SPECIFICATION_VERSION}`]),
+      ],
+    };
+  };
+  const spec = read("interface-specification.md");
+  const { cited, problems } = wordProblems(spec);
+  const planted = wordProblems(`${spec}\n\`entry.nowhere\``).problems.some((p) => p.includes("entry.nowhere"));
+  check("K37 interface words", problems.length === 0 && planted, problems.join(", ") || `${cited.size} IDs cited, every word cited once or more; a planted ID is caught`);
 }
 
 function selectForCheck(collins: ReturnType<typeof loadCollins>) {
