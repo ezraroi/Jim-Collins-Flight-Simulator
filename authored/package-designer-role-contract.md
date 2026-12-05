@@ -81,7 +81,7 @@
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for `claude-opus-5-5` at `medium`, the model's default effort set explicitly in the call: the hardest generation task, once for each flight and once more for each retry. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
+**The model** (MVP §11). This contract is written for the model and effort its header states, the model's default effort set explicitly in the call: the hardest generation task, once for each flight and once more for each retry. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them. Roi's hypothesis is that a failure comes from the prompt, the role and the context before it comes from the model, so the contract text is revised before the model or its effort.
 
@@ -94,6 +94,6 @@
 
 **What this version does not hold.**
 
-- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to `claude-opus-5-5` (MVP §11).
+- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
 - **A limit on retries.** It is the Run Harness's (MVP §11): three Flight Packages at most for one request.
 - **The Package Quality Rubric.** The Package Designer does not receive it.

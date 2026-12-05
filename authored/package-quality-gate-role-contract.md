@@ -25,7 +25,7 @@
 
 **Inputs.** Exactly the ones the Role Input Contract lists: the Rubric and the rules it cites, the evidence PC §9 states for the aimed capability, the text of PC §11.2, the Brief's id, aim, format, Collins retrieval direction and minimum structural differences (a quotation from the Brief is checked against these five fields only), the shape of its own findings, the flight's bundle, the Designer Output (the package and the Package Designer's list of Collins responses), and the pilot's last flown package on the aim where the Brief's minimum is above 0.
 
-**Outputs.** One set of findings: a finding for each rule the Rubric holds. Code runs its own four checks (`gate-code-checks.ts`), derives the verdict, and assembles the Quality Gate Report (`gate-verdict.ts`). The Gate's LLM reviews every package, whether or not a code check failed, so one report holds every failure and the Package Designer can answer them together. An output that fails its schema is retried by the pipeline before it reaches the Gate (MVP §11), so in the normal flow the Gate's schema check records a pass.
+**Outputs.** One set of findings: a finding for each rule the Rubric holds. Code runs its own three checks (`gate-code-checks.ts`), derives the verdict, and assembles the Quality Gate Report (`gate-verdict.ts`). The Gate's LLM reviews every package, whether or not a code check failed, so one report holds every failure and the Package Designer can answer them together. An output that fails its schema is retried by the pipeline before it reaches the Gate (MVP §11), so in the normal flow the Gate's schema check records a pass.
 
 **Authority limits.** The Gate's LLM judges and does not decide. It does not choose the verdict, repair the package, approve a package a code check failed, or change the Rubric. No human approves a package either (SC §15.1, DR-0005), so the report is the only review a package gets before the flight.
 
@@ -61,7 +61,7 @@
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for `claude-opus-5-5` at `medium`, the model's default effort set explicitly in the call: a judgment against the Package Quality Rubric, once for each package. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
+**The model** (MVP §11). This contract is written for the model and effort its header states, the model's default effort set explicitly in the call: a judgment against the Package Quality Rubric, once for each package. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
 
 **What a reader of the flight record does with it.** The Gate and the Package Designer start on the same model (MVP §11) and may share blind spots. Roi's hypothesis is that blind spots come from the prompt, the role and the context and not from the model, and the MVP tests it: a false accept (a package the Gate approved that the design-team read finds in breach) traced to a flaw in the Package Designer's output counts against the hypothesis (MVP §9). Because every finding quotes the package and cites a rule, a false accept points to one of three causes: the Gate missed a rule that was written, a rule is badly written, or a rule is missing.
 
@@ -82,4 +82,4 @@
 
 - **A second independent reviewer.** Held until flights show a false-accept rate that earns one (SC §4.1, SC §15.5).
 - **A limit on retries,** and the use of the `reject` verdict. The MVP produces `approve` and `revise`. The Run Harness allows three Flight Packages for one request, and a loop that runs out is its event, not a verdict (MVP §11).
-- **Prompt wording tuned to the model.** The first real run decides how the rules read best to `claude-opus-5-5` (MVP §11).
+- **Prompt wording tuned to the model.** The first real run decides how the rules read best to the model its header states (MVP §11).

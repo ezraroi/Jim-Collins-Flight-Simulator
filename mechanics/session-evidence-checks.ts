@@ -43,7 +43,7 @@ export interface AnalyzerSources {
   bundle: CollinsEvidenceBundle;
   /** The Moves as the Session Analyzer saw them (post-flight-views.ts). */
   moves: MoveView[];
-  /** The Runtime's delivered messages; `runtimeMessages[k - 1]` is turn k. The transcript's shape is step 8's flight-record schema. */
+  /** The Runtime's delivered messages; `runtimeMessages[k - 1]` is turn k. flight-record-views.ts reads them from the flight record. */
   runtimeMessages: string[];
   /** The pilot's messages; `pilotMessages[k - 1]` is the reply that followed turn k. */
   pilotMessages: string[];

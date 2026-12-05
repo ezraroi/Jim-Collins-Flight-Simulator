@@ -11,15 +11,17 @@
  * the stamp beside the output when it records it: the model and effort from the
  * one place in code that holds each component's configuration, and
  * `producedWith` from the Context Assembler, which read those artifacts. The
- * stored entry, the output with its stamp, is the generated artifact that
+ * stored event, the output with its stamp, is the generated artifact that
  * retains the references SC §5.4 requires.
  *
- * **What the application adds** ("The application around the flights", #38): the
- * one configuration of each component's model and effort, a `generate()`
- * function that is the only path to a model, and a wrapper type for an output
- * with its stamp, branded so that code outside `generate()` cannot build one by
- * accident. The brand is a compile-time check on our own write path; it does not
- * survive storage, where this schema is the check.
+ * **What the application adds** ("The flight record", #55; MVP §11): `MODELS`,
+ * built from the *Model* and *Effort* lines of the five Role Contracts, so that a
+ * contract and its model are one pair under one version; `generate()`, the only
+ * path to a model, which makes one attempt and writes one model-call event with
+ * the stamp on it (flight-record.schema.ts); and `Generated<T>`, the output with
+ * its stamp and key, branded so that code outside `generate()` cannot build one
+ * by accident. The brand is a compile-time check on our own write path; it does
+ * not survive storage, where this schema is the check.
  *
  * `producedWith` is the one name, across every generated artifact, for the
  * versions that produced it: a code-made artifact (a Practice Brief, a Collins

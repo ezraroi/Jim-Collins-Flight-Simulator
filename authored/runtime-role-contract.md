@@ -98,7 +98,7 @@
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for `claude-sonnet-5-5` at `high`, the model's default effort set explicitly in the call: a flight runs a few turns (the hand-run flights ran 5 to 10 minutes), the pilot waits on every one, and the bundle is sent again every turn. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
+**The model** (MVP §11). This contract is written for the model and effort its header states, the model's default effort set explicitly in the call: a flight runs a few turns (the hand-run flights ran 5 to 10 minutes), the pilot waits on every one, and the bundle is sent again every turn. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them, judged over the first 5 flights. As for the Package Designer, the contract text is revised before the model or its effort.
 
@@ -112,7 +112,7 @@
 
 **What this version does not hold.**
 
-- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to `claude-sonnet-5-5` (MVP §11).
+- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
 - **A reader of a scaffold's reason.** Neither post-flight role sees a scaffold's reason or an end proposal's ground (their Role Input Contracts); the Session Evidence Package keeps the reason beside the Session Analyzer's judgment, for the design team. RC-17 keeps a scaffold's reason a statement about a gap all the same.
 - **A routine reader of RC-04, RC-05, RC-08, RC-09, RC-12, RC-15, RC-19 and RC-20.** Only the design-team read reads them, when a flight visibly goes wrong (MVP §1, §9).
 - **A flight long enough to fill the model's context window.** No turn cap exists: a flight ends only when the pilot ends it, and PC §12.5 bars stopping because a turn limit was reached ("The Run Harness", #46); such a flight is a failed model call, not an ending, and is a known issue (MVP §9).

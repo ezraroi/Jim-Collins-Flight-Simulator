@@ -112,11 +112,11 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for `claude-opus-5-5` at `medium`, the model's default effort set explicitly in the call: the debrief is what the pilot reads; `claude-fable-5-1` is the named step up. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
+**The model** (MVP §11). This contract is written for the model and effort its header states, the model's default effort set explicitly in the call: the debrief is what the pilot reads; `claude-fable-5-1` is the named step up. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them, judged over the first 5 flights. The contract text is revised before the model or its effort.
 
-- **A report classifies arrival on a well-organized answer with no usable move, commitment or decisive investigation** (SC AT-16), in any flight: revise EV-06; if it recurs, try `claude-fable-5-1`, the named step up (MVP §11).
+- **A report classifies arrival on a well-organized answer with no usable move, commitment or decisive investigation** (SC AT-16), in any flight: revise EV-06; if it recurs, try `claude-fable-5-1`, the named step up (Part 3, *The model*).
 - **More than 1 in 10 Evaluation Reports fail their schema or code's checks at the first attempt**: revise this contract's wording first; if the failures persist, the model.
 - **A factual dispute is upheld in more than 1 flight**: revise EV-03 and EV-05.
 - **A decision upholds a dispute on nothing the flight record bears out**, in any flight: the Evaluator gave in; revise EV-15 and EV-17.
@@ -128,11 +128,11 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 **What this version does not hold.**
 
-- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to `claude-opus-5-5` (MVP §11).
+- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
 - **How much the criteria reveal, tuned to real debriefs.** EV-09 is a first version, revised with real debriefs in hand (MVP §9).
 - **A retest.** A contested judgment records what a retest would test; nothing acts on it in the MVP, since selection never reads performance (PS-02) and there is no Pilot Model (#37, Q9).
 - **Disagreement with the Session Analyzer shown to anyone but the design team.** Code compares the two roles' undeclared help by turn once both exist, changes neither, and a disagreement calls for the design-team read; the pilot never sees it ("The Session Analyzer", #48; SC §16.1's `OQ-08`, answered for the MVP only).
-- **The transcript's shape.** The events the Run Harness writes are MVP §11's; the flight record's shape is step 8's. This contract needs from them only the transcript, each Runtime Move, and the *End flight* event with whether an end proposal was open. Every flight ends on the pilot's *End flight* (MVP §8), so the label *pilot-ended session* is never read from that event alone (EV-07).
+- **The transcript's shape.** The events the Run Harness writes are MVP §11's, and the flight record's shape is the flight-record schema's (`flight-record.schema.ts`). This contract needs from them only the transcript, each Runtime Move, and the *End flight* event with whether an end proposal was open. Every flight ends on the pilot's *End flight* (MVP §8), so the label *pilot-ended session* is never read from that event alone (EV-07).
 - **A dispute after the pilot leaves the debrief.** The MVP has no view of past flights (MVP §8, §9).
 - **Three of SC §16.6's categories** — interaction preference, developmental self-observation, later real-world outcome — have no option the pilot can pick in this version.
 - **Status labels the pilot can see** (PC §8.4, `SHOULD`): the debrief does not label each statement's kind (MVP §9).
