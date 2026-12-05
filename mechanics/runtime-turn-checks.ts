@@ -13,9 +13,9 @@
 import type { FlightPackage } from "authored/flight-package.schema";
 import { RuntimeTurn, TEACHING_RUNGS, type RuntimeMove } from "authored/runtime-move.schema";
 
-/** The run state a turn is checked against. */
+/** The run state the Runtime receives, and a turn is checked against. */
 export interface RunState {
-  /** The turnIndex the next Runtime turn must carry. */
+  /** The index of the next Runtime turn: 1 for the first. */
   nextTurnIndex: number;
   /** Pilot messages so far in this flight. */
   pilotRepliesSoFar: number;
@@ -29,9 +29,6 @@ export function checkRuntimeTurn(turn: unknown, pkg: FlightPackage, state: RunSt
   }
   const move = parsed.data.move;
   const violations: string[] = [];
-  if (move.turnIndex !== state.nextTurnIndex) {
-    violations.push(`schema: turnIndex ${move.turnIndex}, expected ${state.nextTurnIndex}`);
-  }
   const facts = new Map(pkg.scenarioWorld.facts.map((f) => [f.id, f]));
   for (const factId of move.revealedFactIds) {
     const fact = facts.get(factId);

@@ -1,5 +1,5 @@
 /**
- * Runtime Move schema, version 0.2.
+ * Runtime Move schema, version 0.3.
  *
  * Shape only. One Runtime turn is one Runtime output between two pilot messages:
  * the message the pilot sees, and the Runtime Move that declares what the turn
@@ -9,12 +9,14 @@
  *
  * The Run Harness refuses a Runtime turn without a Move (MVP §4), and runs
  * runtime-turn-checks.ts on every turn before the pilot sees it. The Move holds
- * no stamp: code records each turn with one beside it (stamp.schema.ts).
+ * no stamp and no turn number: code records each turn on a model-call event
+ * whose key holds its turn index, with the stamp beside it (flight-record.schema.ts;
+ * stamp.schema.ts).
  */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 
-export const RUNTIME_MOVE_SCHEMA_VERSION = "0.2";
+export const RUNTIME_MOVE_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -76,7 +78,6 @@ export const EndGround = z.enum([
 
 export const RuntimeMove = z
   .object({
-    turnIndex: z.number().int().min(1).describe("1 for the Runtime's first turn. MVP §4."),
     behavior: Behavior.describe("SC §13.4."),
     voice: Voice.describe("SC §13.4; RC-02."),
     scaffold: Scaffold.nullable().describe("Null: the turn is not a scaffold. MVP §4; PC §14.3."),

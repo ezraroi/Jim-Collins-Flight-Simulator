@@ -68,7 +68,9 @@
  *      scaffold (not a rung); rung 8 before the pilot's first reply (RC-06),
  *      which passes after it; either voice revealing a fact unavailable to the client,
  *      and a fact the package lacks (RC-03); an unknown perturbation (RC-03); a
- *      wrong turn index; a Move with a classification field.
+ *      Move with a classification field. (Amended for "The flight record", #55:
+ *      a Move with a turn number fails its schema, since the event's key holds
+ *      it; the wrong-turn-index case retired with the field.)
  *
  * Added on 4 December 2026 with the Evaluator's contracts, written before their
  * first run:
@@ -113,11 +115,11 @@
  * Added on 4 December 2026 for "The Run Harness" (#46), written before its run:
  *  K23 No model writes a stamp (MVP §11, model rule 1). The schema of every
  *      LLM output — the Designer Output with its Flight Package, the Gate's
- *      findings, a Runtime turn, an Evaluation Report, a dispute-talk turn and
+ *      findings, a Runtime turn, an Evaluation Report (now the Evaluator Output), a dispute-talk turn and
  *      a dispute decision — holds no field named
  *      `producedWith`, `model`, `effort` or `stamp` at any depth. As a control,
  *      the same walk finds them in the Quality Gate Report, which code writes.
- *      The Feedback Record's Evaluator entries and the Gate Report's findings
+ *      The Feedback Record's Evaluator parts and the Gate Report's findings
  *      parse only with a stamp naming their own component, and a stamp naming
  *      no artifact version fails.
  *
@@ -175,6 +177,7 @@
  *      its key), a pilot message submitted twice, a second pilot, a key part a
  *      step does not use, and a package attempt above 3. A retry is a new key:
  *      a refused Runtime turn at retry 0 and the delivered one at retry 1 parse,
+ *      while a second used output at one key without its retry does not,
  *      the views keep the delivered turn, the refused one reaches only
  *      `refusedRuntimeTurns`, and a scaffold it declared and the delivered turn
  *      dropped is found. Package 2 and package 1's first retry are two keys.
@@ -642,7 +645,7 @@ const flight01 = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json"))
 {
   const base = {
     message: "…",
-    move: { turnIndex: 1, behavior: "sparring", voice: "client", scaffold: null, revealedFactIds: [], collinsResponses: [] },
+    move: { behavior: "sparring", voice: "client", scaffold: null, revealedFactIds: [], collinsResponses: [] },
   };
   const at = (move: object, state = { nextTurnIndex: 1, pilotRepliesSoFar: 0 }) =>
     checkRuntimeTurn({ ...base, move: { ...base.move, ...move } }, flight01, state);
@@ -655,12 +658,12 @@ const flight01 = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json"))
     ["defer", fails(at({ collinsResponses: [{ conceptNamed: "Flywheel", response: "defer", where: "turn 1" }] }), "schema")],
     ["rung 10", fails(at({ ...teach, scaffold: { rung: "10 require a new attempt", gap: "g", reason: "r" } }), "schema")],
     ["teaching before the first reply", fails(at(teach), "RC-06")],
-    ["teaching after the first reply", at({ ...teach, turnIndex: 2 }, { nextTurnIndex: 2, pilotRepliesSoFar: 1 }).length === 0],
+    ["teaching after the first reply", at(teach, { nextTurnIndex: 2, pilotRepliesSoFar: 1 }).length === 0],
     ["client reveals an unavailable fact", fails(at({ revealedFactIds: ["f14"] }), "RC-03")],
     ["simulator reveals an unavailable fact", fails(at({ voice: "simulator", revealedFactIds: ["f14"] }), "RC-03")],
     ["fact not in the package", fails(at({ revealedFactIds: ["f99"] }), "RC-03")],
     ["unknown perturbation", fails(at({ perturbationId: "p9" }), "RC-03")],
-    ["wrong turn index", fails(at({ turnIndex: 3 }), "schema")],
+    ["a turn number in the Move", fails(at({ turnIndex: 1 }), "schema")],
     ["classification field", fails(at({ classification: "independent arrival" }), "schema")],
   ];
   const bad = cases.filter(([, ok]) => !ok).map(([name]) => name);
@@ -1047,8 +1050,9 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   if (parses(withEvent(record01, { ...eventAt(record01, "end flight"), attempt: "1", step: "debrief shown", turnIndex: 2 }))) problems.push("an unused key part parses");
   const designer = eventAt(record01, "package designer");
   if (parses(withEvent(record01, { ...designer, attempt: "4" }))) problems.push("package 4 parses");
-  const both = [...record01, { ...designer, attempt: "2" }, { ...designer, attempt: "1", retry: 1 }];
+  const both = [...record01, { ...designer, attempt: "2" }, { ...designer, attempt: "1", retry: 1, data: { ...designer.data, outcome: "refused", reasons: ["schema: x"] } }];
   if (!parses(both)) problems.push("package 2 and package 1's first retry collide");
+  if (parses([...record01, { ...designer, retry: 1 }])) problems.push("a second used output at one key parses");
   const disputesWithTurn1 = record01.filter((e) => e.step === "dispute talk" && e.turnIndex === 1).length;
   if (disputesWithTurn1 < 2) problems.push("the fixture should hold two disputes with a turn 1");
   // A refused attempt at flight 02's turn 4 that declared the request for precision, then the delivered turn as retry 1.
@@ -1108,7 +1112,7 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   const replied = FlightRecord.parse([...proposed.slice(0, endAt), { ...eventAt(record02, "pilot message", 5), turnIndex: 6 }, ...proposed.slice(endAt)]);
   if (endProposalOpenAtEnd(replied) !== false) problems.push("a pilot message after the proposal should close it");
   const w = waits(record01);
-  if (w.length !== 11 || w.some((x) => x.seconds < 0)) problems.push(`waits: ${w.length}`);
+  if (w.length !== 12 || w.some((x) => x.seconds < 0)) problems.push(`waits: ${w.length}`);
   const unflown = FlightRecord.parse(record01.filter((e) => ["request", "practice brief", "bundle", "package designer"].includes(e.step)).map((e) => ({ ...e, flightId: "flight-03" })));
   const later = (r: FlightRecord) => FlightRecord.parse(r.map((e) => ({ ...e, at: new Date(Date.parse(e.at) + 86_400_000).toISOString() })));
   const history = flightHistory([later(record02), unflown, record01], "pilot-1");

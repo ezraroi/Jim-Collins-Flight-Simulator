@@ -39,7 +39,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 **Inputs.** Exactly the ones the Role Input Contract lists for the mode.
 
-**Outputs.** The Evaluation Report; the dispute entries of the Feedback Record. The pilot sees the report only as code's pilot view of it (MVP §8).
+**Outputs.** The Evaluation Report; the Evaluator's parts of the Feedback Record: each dispute-talk turn and each decision. The pilot sees the report only as code's pilot view of it (MVP §8).
 
 **Authority limits.** The Evaluator judges one flight. It does not change the package, its Evaluation Contract, the bundle or any rule, and it acts on nothing beyond the flight: selection never reads its report (MVP §7), and the MVP has no Pilot Model (MVP §3).
 

@@ -27,9 +27,10 @@ export interface MoveView {
   endProposed: boolean;
 }
 
+/** `moves[k]` is Runtime turn k + 1. */
 export function movesView(moves: RuntimeMove[]): MoveView[] {
-  return moves.map((m) => ({
-    turnIndex: m.turnIndex,
+  return moves.map((m, k) => ({
+    turnIndex: k + 1,
     behavior: m.behavior,
     voice: m.voice,
     scaffold: m.scaffold ? { rung: m.scaffold.rung, gap: m.scaffold.gap } : null,

@@ -133,11 +133,11 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
 }
 
 /** Each delivered Runtime turn, in turn order, with when it was delivered: the time on its event (MVP §11). */
-export function deliveredTurns(record: FlightRecord): { turn: RuntimeTurn; deliveredAt: string }[] {
+export function deliveredTurns(record: FlightRecord): { turnIndex: number; turn: RuntimeTurn; deliveredAt: string }[] {
   return of(record, "runtime")
     .filter((e) => e.data.outcome === "delivered")
     .sort((a, b) => a.turnIndex - b.turnIndex)
-    .map((e) => ({ turn: RuntimeTurn.parse(e.data.output), deliveredAt: e.at }));
+    .map((e) => ({ turnIndex: e.turnIndex, turn: RuntimeTurn.parse(e.data.output), deliveredAt: e.at }));
 }
 
 /** The pilot's messages, in turn order; message k answers Runtime turn k. */
@@ -177,9 +177,9 @@ export const refusedRuntimeTurns = (record: FlightRecord, turnIndex: number) =>
 
 /** The attempts at each turn index, refused and delivered, as `findDroppedDeclarations` reads them. */
 export const runtimeAttempts = (record: FlightRecord) =>
-  deliveredTurns(record).map(({ turn }) => ({
-    turnIndex: turn.move.turnIndex,
-    refused: refusedRuntimeTurns(record, turn.move.turnIndex).map((r) => r.attempt),
+  deliveredTurns(record).map(({ turnIndex, turn }) => ({
+    turnIndex,
+    refused: refusedRuntimeTurns(record, turnIndex).map((r) => r.attempt),
     delivered: turn,
   }));
 
@@ -199,12 +199,13 @@ export function sessionEvidencePackage(record: FlightRecord): SessionEvidencePac
 
 /** The comparison of the two post-flight roles' undeclared help, with the identifiers code reads from the keys. */
 export function undeclaredHelpComparison(record: FlightRecord): UndeclaredHelpComparison {
-  const stored = one(record, "undeclared-help comparison").data;
+  const { producedWith: _versions, ...stored } = one(record, "undeclared-help comparison").data;
   return UndeclaredHelpComparison.parse({
     flightId: record[0]!.flightId,
     evaluationReportId: keyOf(usedCall(record, "evaluator")),
     sessionEvidencePackageId: keyOf(one(record, "session evidence package")),
     ...stored,
+    callsForDesignTeamRead: stored.evaluatorOnly.length + stored.analyzerOnly.length > 0,
   });
 }
 
@@ -234,7 +235,11 @@ export function endProposalOpenAtEnd(record: FlightRecord): boolean | null {
   return !before.slice(before.indexOf(lastTurn)).some((e) => e.step === "pilot message");
 }
 
-/** Each wait the pilot met, in seconds: from asking to the scene, from each message to the next Runtime turn, and from End flight to the debrief. */
+/**
+ * Each wait the pilot met, in seconds: from asking to the scene, or to being told
+ * no flight could be prepared; from the scene to the client's first turn; from
+ * each message to the next Runtime turn; and from End flight to the debrief.
+ */
 export function waits(record: FlightRecord): { from: string; to: string; seconds: number }[] {
   const seconds = (a: FlightEvent, b: FlightEvent) => (Date.parse(b.at) - Date.parse(a.at)) / 1000;
   const out: { from: string; to: string; seconds: number }[] = [];
@@ -242,7 +247,9 @@ export function waits(record: FlightRecord): { from: string; to: string; seconds
     if (a && b) out.push({ from, to, seconds: seconds(a, b) });
   };
   pair(of(record, "request")[0], of(record, "scene shown")[0], "request", "scene shown");
+  pair(of(record, "request")[0], of(record, "package loop exhausted")[0], "request", "package loop exhausted");
   const delivered = of(record, "runtime").filter((e) => e.data.outcome === "delivered");
+  pair(of(record, "scene shown")[0], delivered.find((t) => t.turnIndex === 1), "scene shown", "runtime turn 1");
   for (const m of of(record, "pilot message")) {
     pair(m, delivered.find((t) => t.turnIndex === m.turnIndex + 1), `pilot message ${m.turnIndex}`, `runtime turn ${m.turnIndex + 1}`);
   }

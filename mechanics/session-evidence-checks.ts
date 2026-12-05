@@ -165,7 +165,7 @@ export function assembleSessionEvidencePackage(
   analyzerStamp: Stamp,
   id: string,
 ): SessionEvidencePackage {
-  const declaredTurns = record.turns.filter((t) => t.move.scaffold).map((t) => t.move.turnIndex).sort((a, b) => a - b);
+  const declaredTurns = record.turns.flatMap((t, k) => (t.move.scaffold ? [k + 1] : []));
   const weighed = output.declaredScaffolds.map((j) => j.turnIndex).sort((a, b) => a - b);
   if (declaredTurns.join() !== weighed.join()) {
     throw new Error(`SA-04: weighed scaffolds at turns [${weighed.join(", ")}], declared at [${declaredTurns.join(", ")}]`);

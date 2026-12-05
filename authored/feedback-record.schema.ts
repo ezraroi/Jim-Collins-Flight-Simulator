@@ -11,8 +11,9 @@
  * `PilotDisputeTurn`, `Acknowledgment`); the Evaluator's parts are the outputs of
  * its dispute-talk and dispute-decision model calls (`DisputeTalkOutput`,
  * `DisputeDecisionOutput`), each stored with its stamp on that call's event. None
- * of them repeats what the event's key holds: the flight, the dispute's
- * `feedbackId`, the pilot, or the time. `FeedbackRecord` is the view code builds
+ * of them repeats what its event holds: the flight and the dispute's
+ * `feedbackId`, which are in the key, or the pilot and the time, which are on
+ * the event. `FeedbackRecord` is the view code builds
  * from those events (flight-record-views.ts), with each part's identifiers,
  * time and stamp filled in from its event.
  *

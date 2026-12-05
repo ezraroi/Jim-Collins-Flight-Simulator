@@ -14,20 +14,31 @@
  * attempt, the turn index and the retry number (`KEY_PARTS` says which parts each
  * step uses). A step re-run after a crash builds the same key and finds its event;
  * a retry builds a new key; a pilot message is keyed by its turn index, so a double
- * submit is written once (MVP §11). A part a step does not use is `""` or `0`,
- * never empty, so that a unique key in storage catches a repeat.
+ * submit is written once (MVP §11): the first write stands, and a second write
+ * at a taken key is refused whatever it holds. A part a step does not use is `""`
+ * or `0`, never empty, so that a unique key in storage catches a repeat. After
+ * every retry of a Runtime turn is refused, the pilot's *try again* continues the
+ * retry count at the same turn index (3, 4, 5), each request allowed MVP §11's
+ * two retries. Turn indexes count two ways: in the flight, pilot message k
+ * answers Runtime turn k; in a dispute, the pilot's turns and the Evaluator's
+ * share one sequence.
+ *
+ * **Write order is kept.** The views read events in the order code wrote them,
+ * so storage keeps that order (a sequence column), and times may tie.
  *
  * **Each fact is stored once.** An event holds what happened or what was
  * produced, never a copy of another event: no event repeats what its key holds,
  * and an artifact code assembles stores only code's own decisions and is built,
- * when read, from the events it rests on (flight-record-views.ts). Two things are
- * exempt, because they are the evidence of what was sent: each model call's full
- * assembled context (MVP §5, row 5) and its stamp (MVP §11, model rule 1).
+ * when read, from the events it rests on (flight-record-views.ts). Three things
+ * are exempt: each model call's full assembled context (MVP §5, row 5) and its
+ * stamp (MVP §11, model rule 1), because they are the evidence of what was sent;
+ * and `pilotId` on every event, so that each pilot's records staying separate
+ * can be checked on every event (SC §16.8).
  *
  * **Worked out, not stored:** how long the pilot waited (the gap between two
  * events' times), whether a flight is still open (*package flown* with no *end
  * flight*), whether an end proposal was open at *End flight* (the last Runtime
- * Move before it), and MVP §5's row 8 (the `collinsResponses` of the outputs that
+ * Move before it), each end proposal (read from its Move), and MVP §5's row 8 (the `collinsResponses` of the outputs that
  * carry them; the event's key says where in the flight).
  */
 import { z } from "zod/v4";
@@ -176,6 +187,10 @@ const modelCall = (component: z.infer<typeof LlmComponent>) =>
     });
 
 const nothing = z.object({}).strict();
+const producedWith = z
+  .record(z.string(), text)
+  .refine((v) => Object.keys(v).length > 0, { message: "names at least one version" })
+  .describe("The versions code made this decision under. SC §5.4.");
 
 /** What each step's event holds. */
 const DATA = {
@@ -204,8 +219,11 @@ const DATA = {
   acknowledgment: Acknowledgment,
   "session analyzer": modelCall("Session Analyzer"),
   "session evidence package": SessionEvidenceJoin,
-  "undeclared-help comparison": UndeclaredHelpComparison.omit({ flightId: true, evaluationReportId: true, sessionEvidencePackageId: true }).strict(),
-  "dropped declarations": z.object({ dropped: z.array(DroppedDeclaration) }).strict(),
+  "undeclared-help comparison": UndeclaredHelpComparison.omit({ flightId: true, evaluationReportId: true, sessionEvidencePackageId: true, callsForDesignTeamRead: true })
+    .extend({ producedWith })
+    .strict()
+    .describe("Code's comparison, kept as it was made. Whether it calls for the design-team read is read from its lists."),
+  "dropped declarations": z.object({ producedWith, dropped: z.array(DroppedDeclaration) }).strict(),
   "design-team read": z
     .object({
       readBy: text,
@@ -249,13 +267,24 @@ export const FlightEvent = z
 export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">) =>
   [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
-/** One flight's record: its events, in the order code wrote them, every key once, one flight and one pilot. */
+/**
+ * One flight's record: its events, in the order code wrote them, every key once,
+ * one flight and one pilot, and at most one used output (accepted or delivered)
+ * at one flight, step, attempt and turn index.
+ */
 export const FlightRecord = z.array(FlightEvent).superRefine((events, ctx) => {
   const seen = new Set<string>();
+  const used = new Set<string>();
   events.forEach((e, i) => {
     const key = keyOf(e);
     if (seen.has(key)) ctx.addIssue({ code: "custom", path: [i], message: `key "${key}" is written twice` });
     seen.add(key);
+    const outcome = (e.data as { outcome?: string }).outcome;
+    if (e.step in MODEL_CALL_STEPS && (outcome === "accepted" || outcome === "delivered")) {
+      const place = keyOf({ ...e, retry: 0 });
+      if (used.has(place)) ctx.addIssue({ code: "custom", path: [i], message: `a second used output at "${place}"` });
+      used.add(place);
+    }
     if (e.flightId !== events[0]!.flightId) ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
     if (e.pilotId !== events[0]!.pilotId) ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
   });

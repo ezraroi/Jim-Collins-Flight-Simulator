@@ -89,7 +89,7 @@ const DISPUTE: RequiredInput[] = [
     neededFor: "EV-15, EV-17: the judgment disputed is the thing answered (#37's governing constraint; MVP §5)",
     priorRoleOutput: true,
   },
-  { artifact: "dispute-conversation", version: "as recorded", when: "always: this dispute's entries so far", neededFor: "EV-15, EV-16, EV-17: what the pilot disputes and has said (PC §20.2)" },
+  { artifact: "dispute-conversation", version: "as recorded", when: "always: this dispute's parts so far", neededFor: "EV-15, EV-16, EV-17: what the pilot disputes and has said (PC §20.2)" },
   { artifact: "feedback-record-schema", version: "current", when: "always", neededFor: "EV-16, EV-17: the dispute's types, and the outcomes each type allows (MVP §5)" },
   {
     artifact: "collins-entry-for-dispute",
