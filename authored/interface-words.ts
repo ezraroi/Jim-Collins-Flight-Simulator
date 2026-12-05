@@ -21,6 +21,7 @@ export const INTERFACE_SPECIFICATION_VERSION = "0.1";
 export const WORDS = {
   // Signing in (IF-30)
   "sign-in": "Sign in with Google",
+  "sign-in.refused": "This account can't sign in here.",
 
   // The entry screen (IF-01 to IF-04)
   "entry.start": "Start a flight",
@@ -51,13 +52,15 @@ export const WORDS = {
 
   // Ending the flight (IF-14, IF-15)
   "end.confirm": "End the flight and go to the debrief?",
-  "end.confirm-end": "End flight",
   "end.keep-going": "Keep going",
   "end.divider": "Flight ended",
 
   // The debrief (IF-16 to IF-19)
   "debrief.writing": "Writing your debrief…",
   "debrief.failed": "The debrief couldn't be written just now.",
+  "debrief.cannot": "The debrief can't be written for this flight.",
+  "judgment.direct": "From the transcript",
+  "judgment.contestable": "A judgment call",
   "debrief.judged-against": "What this flight was judged against",
   "debrief.aim": "Aim",
   "debrief.evidence-of-arrival": "Evidence of arrival",
@@ -70,13 +73,16 @@ export const WORDS = {
   // Talking about a judgment (IF-20 to IF-26)
   "dispute.talk-about-this": "Talk about this",
   "dispute.talk-about-missed": "Talk about something the debrief missed",
-  "dispute.sentence": "Add a sentence (optional)",
   "dispute.start": "Start",
   "dispute.collins-pick": "Which Collins idea do you mean? (optional)",
   "voice.evaluator": "Evaluator",
   "dispute.im-done": "I'm done",
   "dispute.deciding": "Deciding…",
   "dispute.decision": "Decision",
+  "dispute.decision-failed": "The decision couldn't be made just now.",
+
+  // Shared by talking about a judgment and saying something about the flight (IF-21, IF-27)
+  "optional-sentence": "Add a sentence (optional)",
 
   // Experience feedback (IF-27, IF-28)
   "feedback.prompt": "Anything about this flight?",

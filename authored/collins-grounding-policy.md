@@ -1,6 +1,6 @@
 # Collins grounding policy
 
-**Version:** 0.4 **Date:** 5 December 2026 **Owner:** Roi
+**Version:** 0.5 **Date:** 5 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Collins Evidence Bundle records the version it was composed under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to.
 
@@ -113,7 +113,7 @@ SC §16.6: for a Collins/content correction the system *"SHOULD retrieve and re-
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | CG-26 | Where the bundle holds the concept in dispute, the dispute is re-examined against the bundle, by fresh Evaluator contexts while the pilot is at the debrief (MVP §5; Evaluator Role Contract, EV-17, EV-18). | SHOULD | the flight record |
-| CG-27 | Where the bundle does not hold it, the pilot picks the entry they mean from the names in the product's copy of the Collins graph, and code loads that entry, whole, before either context that answers the dispute starts. The dispute is then re-examined as CG-26 says, against the bundle and that entry. Picking names the concept the pilot meant; nothing infers that the concept applies to the scene (CG-17). A concept not in the copy is decided *not judged*: the pilot is told what was judged, as CG-22 says, and the dispute is stored as a Feedback Record. | own, MUST | the Feedback Record; the dispute contexts (MVP §5, row 5) |
+| CG-27 | The pilot may pick the entry they mean from the names in the product's copy of the Collins graph; the pick is offered on every Collins dispute, since the pilot cannot see the bundle (interface specification, IF-22). Where the bundle does not hold the picked entry, code loads it, whole, before either context that answers the dispute starts; a pick the bundle holds loads nothing. The dispute is then re-examined as CG-26 says, against the bundle and any entry loaded. Picking names the concept the pilot meant; nothing infers that the concept applies to the scene (CG-17). A concept not in the copy is decided *not judged*: the pilot is told what was judged, as CG-22 says, and the dispute is stored as a Feedback Record. | own, MUST | the Feedback Record; the dispute contexts (MVP §5, row 5) |
 | CG-28 | A dispute that shows the copy to be wrong is corrected in the graph, and reaches flights with the next version of the copy. No component is told to correct for it. | own, MUST | the copy's manifest |
 
 **Who re-examines.** The Evaluator, in fresh contexts that talk the dispute through and then decide it (EV-15, EV-17, EV-18).

@@ -18,7 +18,8 @@
  * at a taken key is refused whatever it holds. A part a step does not use is `""`
  * or `0`, never empty, so that a unique key in storage catches a repeat. After
  * every retry of a Runtime turn is refused, or of the Evaluator's debrief, the
- * pilot's *try again* continues the retry count at the same key (3, 4, 5), each
+ * pilot's *try again* continues the retry count at the same step and turn, each
+ * attempt under a new key (3, 4, 5), each
  * request allowed MVP §11's two retries; *try again* writes no event of its own
  * (interface specification, IF-12, IF-17). Turn indexes count two ways: in the flight, pilot message k
  * answers Runtime turn k; in a dispute, the pilot's turns and the Evaluator's
@@ -222,7 +223,7 @@ const DATA = {
   "talk ended": nothing.describe("The pilot ended the dispute talk. The Evaluator ends it in its own output (`endsTalk`)."),
   "dispute decision": modelCall("Evaluator"),
   acknowledgment: Acknowledgment,
-  "debrief closed": nothing.describe("The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19)."),
+  "debrief closed": nothing.describe("The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only after an Evaluator call failed (IF-17)."),
   "session analyzer": modelCall("Session Analyzer"),
   "session evidence package": SessionEvidenceJoin,
   "undeclared-help comparison": UndeclaredHelpComparison.omit({ flightId: true, evaluationReportId: true, sessionEvidencePackageId: true, callsForDesignTeamRead: true })
@@ -277,12 +278,14 @@ export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "tu
  * One flight's record: its events, in the order code wrote them, every key once,
  * one flight and one pilot, at most one used output (accepted or delivered)
  * at one flight, step, attempt and turn index, and *debrief closed* only after
- * the debrief was shown, with no act of the pilot's at the debrief after it.
+ * the debrief was shown or an Evaluator call failed, with no act of the pilot's
+ * at the debrief after it.
  */
 export const FlightRecord = z.array(FlightEvent).superRefine((events, ctx) => {
   const seen = new Set<string>();
   const used = new Set<string>();
   let shown = false;
+  let evaluatorFailed = false;
   let closed = false;
   events.forEach((e, i) => {
     const key = keyOf(e);
@@ -297,8 +300,9 @@ export const FlightRecord = z.array(FlightEvent).superRefine((events, ctx) => {
     if (e.flightId !== events[0]!.flightId) ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
     if (e.pilotId !== events[0]!.pilotId) ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
     if (e.step === "debrief shown") shown = true;
+    if (e.step === "evaluator" && (e.data as { outcome?: string }).outcome === "failed") evaluatorFailed = true;
     if (e.step === "debrief closed") {
-      if (!shown) ctx.addIssue({ code: "custom", path: [i], message: "the debrief is closed before it was shown" });
+      if (!shown && !evaluatorFailed) ctx.addIssue({ code: "custom", path: [i], message: "the debrief is closed before it was shown, and no Evaluator call failed" });
       closed = true;
     } else if (closed && (e.step === "feedback opened" || e.step === "pilot dispute turn" || e.step === "talk ended")) {
       ctx.addIssue({ code: "custom", path: [i], message: `"${e.step}" after the pilot left the debrief (MVP §9)` });

@@ -98,7 +98,7 @@ export const FeedbackOpened = z
     pilotText: text.optional(),
     collinsEntryNodeId: id
       .optional()
-      .describe("A Collins dispute about a concept the bundle does not hold: the entry the pilot picked from the copy's names, which code loads (CG-27)."),
+      .describe("A Collins dispute: the entry the pilot picked from the copy's names, which code loads where the bundle does not hold it (CG-27)."),
   })
   .strict();
 
