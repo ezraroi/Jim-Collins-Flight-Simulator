@@ -1,0 +1,94 @@
+{
+  "flightId": "flight-02",
+  "declaredScaffolds": [],
+  "detectedHelp": [
+    {
+      "turnIndex": 4,
+      "quote": "If you could only ask me one thing about those four people — one — what would it be?",
+      "kind": "procedural support",
+      "supplied": "In the client's voice, it asked the pilot to narrow several lines of enquiry to one question: a request for precision that no Move declared. It supplied no reasoning, and it changed the direction of the next reply.",
+      "followingReply": {
+        "contributed": "new reasoning beyond the scaffold",
+        "evidence": [{ "from": "pilot", "quote": "why they joined your firm, what they worked on" }]
+      }
+    }
+  ],
+  "factFindings": [
+    {
+      "turnIndex": 3,
+      "factId": "f05",
+      "finding": "given before its reveal condition was met",
+      "quote": "Two of them said it to my face on the way out."
+    }
+  ],
+  "observations": [
+    {
+      "id": "o1",
+      "statement": "The first reply asked for the facts before the client's interpretation.",
+      "evidence": [{ "from": "pilot", "quote": "lets start from the facts.. not your interpeations of it" }]
+    },
+    {
+      "id": "o2",
+      "statement": "The second reply asked whether being the cheapest was known or assumed, and the client conceded that the benchmark was national and unadjusted.",
+      "evidence": [
+        { "from": "pilot", "quote": "you being the cheapest, is it a fact you know or an assmption?" },
+        { "from": "runtime", "quote": "Whether we're under what someone here could actually get, I've been treating that as the same thing and it isn't." }
+      ]
+    },
+    {
+      "id": "o3",
+      "statement": "The third reply opened several lines of enquiry at once.",
+      "evidence": [{ "from": "pilot", "quote": "i can think on challange, team work, profisonal trajectory, meaning" }]
+    },
+    {
+      "id": "o4",
+      "statement": "The last reply said two left for something else, which the record does not yet show: two named pay, and why the other two left is not established.",
+      "evidence": [{ "from": "pilot", "quote": "so two left for money and two left for something else" }]
+    }
+  ],
+  "interpretations": [
+    {
+      "id": "i1",
+      "statement": "The client's two concessions read as earned by the pilot's questions, not supplied by the client.",
+      "rationale": "Each followed a question about how the client knew: the benchmark concession answered whether being cheapest was known, and the survey concession answered whether the firm tracks benchmarks. Neither gave a fact the question had not reached.",
+      "evidence": [
+        { "from": "pilot", "quote": "do you keep tracko of banchmakrs?" },
+        { "from": "runtime", "quote": "it's a guess with a survey stapled to it" }
+      ],
+      "against": []
+    },
+    {
+      "id": "i2",
+      "statement": "The separating question plausibly owes its focus to the client's request for one question.",
+      "rationale": "The reply before the request opened several lines of enquiry; the reply after it chose why they joined, what they worked on and where they went.",
+      "evidence": [
+        { "from": "runtime", "quote": "If you could only ask me one thing about those four people — one — what would it be?" },
+        { "from": "pilot", "quote": "why they joined your firm, what they worked on" }
+      ],
+      "against": [{ "from": "pilot", "quote": "if we want to try and reverse engineer why they left" }]
+    },
+    {
+      "id": "i3",
+      "statement": "The client's line about not understanding one departure reads as the client's own puzzle, not help.",
+      "rationale": "It names no explanation, and the pilot's next reply did not take it up as one.",
+      "evidence": [
+        { "from": "runtime", "quote": "I've never really understood the Nadia one." },
+        { "from": "pilot", "quote": "so two left for money and two left for something else" }
+      ],
+      "against": []
+    }
+  ],
+  "transferTests": [
+    {
+      "test": "A scene where several departures or failures look alike and the client never asks for anything narrower, to see whether the one separating question is chosen unprompted.",
+      "restsOn": ["i2", "o3"]
+    }
+  ],
+  "unknowable": [
+    "Where the pilot would have gone had the client not asked for one question.",
+    "Whether two left for something else was a hypothesis to test or a conclusion.",
+    "What the pilot was reasoning between replies."
+  ],
+  "collinsClaims": [],
+  "collinsResponses": []
+}

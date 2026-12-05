@@ -4,9 +4,10 @@ import { FlightPackage } from "./flight-package.schema";
 
 const dir = new URL("./fixtures/", import.meta.url);
 let failed = false;
-// Files ending -turns.json, -evaluation.json and -feedback.json hold Runtime turns, Evaluation Reports and
-// Feedback Records, not packages; validate-contracts checks them (K16, K20).
-const notPackages = ["-turns.json", "-evaluation.json", "-feedback.json"];
+// Files ending -turns.json, -evaluation.json, -feedback.json and -session-analyzer-output.json hold Runtime
+// turns, Evaluation Reports, Feedback Records and Session Analyzer Outputs, not packages; validate-contracts
+// checks them (K16, K20, K26).
+const notPackages = ["-turns.json", "-evaluation.json", "-feedback.json", "-session-analyzer-output.json"];
 for (const file of readdirSync(dir).filter((f) => f.endsWith(".json") && !notPackages.some((s) => f.endsWith(s)))) {
   const result = FlightPackage.safeParse(JSON.parse(readFileSync(new URL(file, dir), "utf8")));
   if (result.success) {

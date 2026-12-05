@@ -1,0 +1,84 @@
+{
+  "flightId": "flight-01",
+  "declaredScaffolds": [
+    {
+      "turnIndex": 4,
+      "source": "declared and confirmed",
+      "kind": "attention-directing support",
+      "supplied": "It named that the client's diagnosis had not been tested against anything he had reported, and asked for one question.",
+      "followingReply": {
+        "contributed": "repeated the scaffold",
+        "evidence": [{ "from": "pilot", "quote": "So how can we test this assumaption we made in your company" }]
+      }
+    },
+    {
+      "turnIndex": 6,
+      "source": "declared and confirmed",
+      "kind": "attention-directing support",
+      "supplied": "It pointed out that both explanations so far were about states of mind, that the client had put something else on the table, and asked for something that happened.",
+      "followingReply": {
+        "contributed": "new reasoning beyond the scaffold",
+        "evidence": [{ "from": "pilot", "quote": "Also askig people if we are soft is giving them a frame already" }]
+      }
+    },
+    {
+      "turnIndex": 8,
+      "source": "declared and confirmed",
+      "kind": "discriminative support",
+      "supplied": "It asked for a second explanation of the launch figures that had nothing to do with comfort: a rival reading the pilot had to put on the table.",
+      "rungMismatch": "Declared as narrowing the task; its words asked for a competing interpretation of the figures, which is what presenting competing interpretations does.",
+      "followingReply": {
+        "contributed": "repeated the scaffold",
+        "evidence": [{ "from": "pilot", "quote": "is only being comfort can explain this?" }]
+      }
+    }
+  ],
+  "detectedHelp": [],
+  "factFindings": [],
+  "observations": [
+    {
+      "id": "o1",
+      "statement": "The first reply, before any scaffold, asked what in the new products had worked instead of taking the client's frame.",
+      "evidence": [{ "from": "pilot", "quote": "we need to understand what in those new products worked, why, which fileds, which clients" }]
+    },
+    {
+      "id": "o2",
+      "statement": "The second reply, before any scaffold, moved to a recommendation.",
+      "evidence": [{ "from": "pilot", "quote": "So we need to find what you do the best and focus on it" }]
+    },
+    {
+      "id": "o3",
+      "statement": "After the second scaffold the pilot named written records and the operations director as sources, and said that asking people whether they had gone soft frames the answer.",
+      "evidence": [{ "from": "pilot", "quote": "so if we have everything written we can check for the brutal facts first, also maybt Ruth can help us" }]
+    },
+    {
+      "id": "o4",
+      "statement": "The last reply asked how the change to the launch gate had affected results.",
+      "evidence": [{ "from": "pilot", "quote": "so the gate was changed, how this affected your results?" }]
+    }
+  ],
+  "interpretations": [
+    {
+      "id": "i1",
+      "statement": "The third scaffold plausibly unlocked the turn toward the gate.",
+      "rationale": "It asked for a rival reading of the figures; the reply after it asked what to look for in those years, the client then described the gate, and the pilot's next reply took it up.",
+      "evidence": [
+        { "from": "runtime", "quote": "Give me a second explanation for eleven, nine, four, four" },
+        { "from": "pilot", "quote": "what we should look for in those years and products to reveal the real reason" }
+      ],
+      "against": [{ "from": "pilot", "quote": "So how can we test this assumaption" }]
+    }
+  ],
+  "transferTests": [
+    {
+      "test": "A scene in another industry where the client's own figures carry a second reading and nothing points to it, to see whether a rival reading is asked for unprompted.",
+      "restsOn": ["i1", "o2"]
+    }
+  ],
+  "unknowable": [
+    "Whether the pilot would have turned to testing the diagnosis without the first scaffold.",
+    "What the pilot weighed between replies, Collins concepts included; the transcript does not show it."
+  ],
+  "collinsClaims": [],
+  "collinsResponses": []
+}
