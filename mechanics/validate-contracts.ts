@@ -1172,7 +1172,7 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   const corrected = { outcome: "corrected report", reason: "The debrief misquoted you; the corrected report quotes you exactly.", correctedReport: evaluatorOutput };
   const disputed = FlightRecord.parse([
     ...record01,
-    { ...fb, step: "feedback opened", at: "2026-12-04T10:07:00Z", data: { option: "the debrief got wrong what I said", category: "factual correction", disputeType: "factual or transcript correction", target: { kind: "judgment", evaluationReportId: debriefKey(record01), judgmentId: "j2" } } },
+    { ...fb, step: "feedback opened", at: "2026-12-04T10:07:00Z", data: { option: "factual", category: "factual correction", disputeType: "factual or transcript correction", target: { kind: "judgment", evaluationReportId: debriefKey(record01), judgmentId: "j2" } } },
     { ...fb, step: "dispute talk", turnIndex: 1, at: "2026-12-04T10:07:10Z", data: { ...decision.data, outputSchema: { name: "DisputeTalkOutput", version: "0.3" }, output: { text: "This reads as a dispute about the judgment, not the quote.", typeReading: { readAs: "professional-judgment dispute", why: "The quote is exact; the pilot disagrees with what it shows." }, endsTalk: true } } },
     { ...fb, step: "dispute decision", at: "2026-12-04T10:07:20Z", data: { ...decision.data, outcome: "refused", reasons: ["schema: correctedReport: missing"], output: { outcome: "corrected report", reason: "r" } } },
     { ...fb, step: "dispute decision", retry: 1, at: "2026-12-04T10:07:30Z", data: { ...decision.data, output: corrected } },
