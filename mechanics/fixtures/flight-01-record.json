@@ -1,0 +1,2002 @@
+[
+  {
+    "flightId": "flight-01",
+    "step": "request",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:00:10Z",
+    "data": {}
+  },
+  {
+    "flightId": "flight-01",
+    "step": "practice brief",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:00:20Z",
+    "data": {
+      "id": "practice-brief:flight-01",
+      "producedWith": {
+        "practiceBriefSchema": "0.2",
+        "practiceSelectionStrategy": "0.3",
+        "variationPolicy": "0.2",
+        "collinsCopy": "2"
+      },
+      "aim": "PC §9.4 Investigation",
+      "flightFormat": "conversational simulation",
+      "collinsRetrievalDirection": {
+        "conceptId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+        "seed": "k20"
+      },
+      "patternsToAvoid": {
+        "industries": [],
+        "organizationalForms": []
+      },
+      "scenarioVariationConstraints": {
+        "minimumStructuralDifferences": 0
+      },
+      "selectionRationale": "Aim \"PC §9.5 Advisory intervention craft\" drawn with weight 1/(1+0) over 5 aims; concept \"A Culture of Discipline\" drawn with weight 1/(1+0) over 17 concepts; patterns to avoid read from the last 0 of 0 flights met."
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "bundle",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:00:30Z",
+    "data": {
+      "id": "collins-evidence-bundle:2:bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi:k20",
+      "producedWith": {
+        "collinsCopy": 2,
+        "collinsSchema": "0.2",
+        "collinsEvidenceBundleSchema": "0.1",
+        "collinsGroundingPolicy": "0.4"
+      },
+      "drawnConceptId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+      "seed": "k20",
+      "entries": [
+        {
+          "nodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "nodeName": "The Stockdale Paradox",
+          "nodeType": "Concept",
+          "role": "drawn concept",
+          "wholeNode": true,
+          "sections": [
+            {
+              "heading": "Essence",
+              "level": 2,
+              "kind": "generated report",
+              "text": "Our research shows that the Stockdale Paradox is the signature duality of all organizations that make the leap from good to great. We found that you must maintain unwavering faith that you can and will prevail in the end, regardless of the difficulties, and at the same time, have the discipline to confront the most brutal facts of your current reality, whatever they might be. This is not a matter of choosing between faith and facts, but the \"Genius of the AND\"—the simultaneous requirement of both.   "
+            },
+            {
+              "heading": "Anatomy",
+              "level": 2,
+              "kind": "generated report",
+              "text": ""
+            },
+            {
+              "heading": "The Two Pillars",
+              "level": 3,
+              "kind": "generated report",
+              "text": "The Stockdale Paradox is built upon two mandatory, non-negotiable components:   \n- **Unwavering Faith:** A deep-seated, persistent belief that the organization can and will prevail in the end. This is a commitment to the ultimate victory that remains intact regardless of the severity or duration of the struggle.   \n- **Discipline of Reality:** The rigorous requirement to confront the most brutal facts of the current reality. This involves an honest, unflinching assessment of internal weaknesses and external threats without sugarcoating or turning away from uncomfortable truths.   \n   "
+            },
+            {
+              "heading": "The Logic of Choice",
+              "level": 3,
+              "kind": "generated report",
+              "text": "In our analysis of the data, we discovered that greatness is not primarily a function of circumstance; it is first and foremost a function of conscious choice and discipline. We found that the path to greatness is not determined by the environment an organization faces—be it a shift in technology, a change in demographics, or a lack of funding—but by the choice to apply the discipline of thought required to see the world as it actually is, not as we wish it to be.   "
+            },
+            {
+              "heading": "The Climate of Truth",
+              "level": 3,
+              "kind": "generated report",
+              "text": "We discovered that for the Stockdale Paradox to function, leaders must build a \"climate where the truth is heard.\" This structural requirement relies on two core behaviors:   \n- **Leading with Questions:** Leaders must use dialogue and debate to surface facts. We found that Level 5 leaders ask a lot of questions rather than just making statements, creating a climate where the brutal facts can be brought to light even if they contradict the leader's views.   \n- **Autopsies Without Blame:** When things go wrong, the organization must seek to understand the underlying root causes rather than pinning the blame on individuals. This ensures that the focus remains on learning and progress rather than fear and concealment.   \n   "
+            },
+            {
+              "heading": "Why It Matters",
+              "level": 2,
+              "kind": "generated report",
+              "text": ""
+            },
+            {
+              "heading": "The Problem of False Hope",
+              "level": 3,
+              "kind": "generated report",
+              "text": "The paradox serves as the primary defense against \"unrealistic optimism.\" Our research identified that it was the \"optimists\"—those who believed they would be out of the POW camps by Christmas, then Easter, then Thanksgiving—who failed to survive. They died of a broken heart. In a business or social sector context, leaders who hold out false hopes that are soon swept away by events lose the trust and motivation of their people.   "
+            },
+            {
+              "heading": "Strategic Role",
+              "level": 3,
+              "kind": "generated report",
+              "text": "The Stockdale Paradox is a prerequisite for moving from good to great, situated in **Stage 2: Disciplined Thought**. Within our framework, this stage serves as the critical transition point where **Disciplined People** begin to apply rigorous thinking to their reality before taking **Disciplined Action**. Without confronting the brutal facts, you cannot make the series of good decisions necessary to reach a breakthrough.   "
+            },
+            {
+              "heading": "Resistance to Decline",
+              "level": 3,
+              "kind": "generated report",
+              "text": "Adhering to this paradox builds a shield against the \"Doom Loop.\" We found that mediocre organizations often react to difficult facts by lurching after \"silver bullet\" reforms, fads, or miracle programs. The Stockdale Paradox allows an organization to stay the course, maintaining consistency of purpose even in the face of brutal evidence that demands a change in tactics.   "
+            },
+            {
+              "heading": "Evidence and Company Cases",
+              "level": 2,
+              "kind": "generated report",
+              "text": ""
+            },
+            {
+              "heading": "The Canonical Framework",
+              "level": 3,
+              "kind": "generated report",
+              "text": "These principles were derived from our matched-pair research method. We systematically analyzed companies that attained greatness and contrasted them with comparison companies—\"twins\" that faced nearly identical circumstances, markets, and technology shifts—but failed to achieve greatness. The Stockdale Paradox was the primary differentiator in how the great organizations processed information compared to their mediocre counterparts.   "
+            },
+            {
+              "heading": "The Alice Byrne Elementary School Case",
+              "level": 3,
+              "kind": "generated report",
+              "text": "In 1997, Alice Byrne Elementary School in Yuma, Arizona, performed substantially below state averages in third-grade reading. Principal Juli Tate Peach refused to capitulate to the brutal facts of high poverty and limited budgets.   \n- **Actions Taken:** Juli Tate Peach brought \"fanatic discipline\" to the goal of individual student achievement. She and her teachers embraced a relentless, never-ending cycle of instruction, assessment, and intervention, tracking progress \"kid-by-kid.\" They pored over data to share ideas for helping every single child.   \n- **Results:** Through this \"20 Mile March\" of learning, they increased reading performance by approximately twenty percentage points, beating state averages. Meanwhile, a comparison school facing similar circumstances demonstrated no substantial improvement in third-grade reading.   \n   "
+            },
+            {
+              "heading": "The \"Beat the Odds\" Research",
+              "level": 3,
+              "kind": "generated report",
+              "text": "A study of Arizona public schools performing well in adverse circumstances identified three precepts that we found to be consistent with the Stockdale Paradox:   \n1. **Don’t even think about playing a blame game when students aren't learning.** Have the strength to look at the problem and take responsibility.   \n2. **Don’t think the solution is “out there.”** If students aren't learning, the school needs to change.   \n3. **No one is allowed to lag behind.** If every student in every classroom isn't learning, the school isn't doing its job.   \n   "
+            },
+            {
+              "heading": "What It Is NOT",
+              "level": 2,
+              "kind": "generated report",
+              "text": "- **Unrealistic Optimism:** It is NOT the belief that things will simply get better \"tomorrow\" or the avoidance of bad news to maintain morale.   \n- **The Blame Game:** It is NOT the attribution of failure to external factors like funding, demographics, class size, or the \"No Child Left Behind\" pressures.   \n- **Bravado:** It is NOT making decisions or statements based on ego. As we found in the Hedgehog Concept, decisions must be made with **understanding**, not bravado.   \n- **The \"Silver Bullet\" Search:** It is NOT lurching from one fad to another in hopes of a quick fix.   \n   "
+            },
+            {
+              "heading": "How to Apply",
+              "level": 2,
+              "kind": "generated report",
+              "text": ""
+            },
+            {
+              "heading": "Actionable Behaviors",
+              "level": 3,
+              "kind": "generated report",
+              "text": "- **Lead with Questions:** Create a climate of vibrant dialogue and debate. Use questions to uncover facts that might contradict your current views.   \n- **Marshal the Data:** Make excellent use of metrics, trend lines, and comparative statistics. Expect all arguments to be backed by evidence and rigorous thinking; \"It is my opinion\" is never an acceptable argument.   \n- **Red Flag Mechanisms:** Create \"red flag\" tools that force the organization to confront uncomfortable information. We found these must be designed so that those in power—who might want to ignore the facts—cannot easily ignore or subvert them.   \n- **The Council:** Use a \"Council\"—a group of the right people—as an analogous mechanism to guide decisions based on a shared understanding of the facts rather than the force of a single personality.   \n   "
+            },
+            {
+              "heading": "Diagnostic Questions",
+              "level": 2,
+              "kind": "generated report",
+              "text": "- Do we hold out false hopes that are soon swept away by events?   \n- When things go wrong, do we conduct \"autopsies without blame\" to find root causes?   \n- Do our leaders allow their charisma or force of personality to inhibit people from bringing forth brutal facts?   \n- Do we act with understanding, or are we allowing bravado to obscure the truth of what we can and cannot achieve?   \n   "
+            },
+            {
+              "heading": "Connections to Other Concepts",
+              "level": 2,
+              "kind": "generated report",
+              "text": "**Level 5 Leadership** Level 5 leaders provide the humility necessary to confront the Stockdale Paradox. They practice \"the window and the mirror,\" looking in the mirror to take responsibility for failures (confronting facts) while pointing out the window to credit others for success.   \n**20 Mile March** The 20 Mile March builds the confidence required to maintain faith. Tangible achievement in the face of adversity reinforces the perspective that the organization is ultimately responsible for its performance, regardless of the environment.   \n**The Hedgehog Concept** The Stockdale Paradox is the prerequisite for the Hedgehog Concept. You must confront the brutal facts of what you can—and equally **cannot**—become the best in the world at to identify your three circles.   \n**The Flywheel** Adhering to the paradox allows an organization to stay the course turn-by-turn. By confronting facts, you avoid the \"miracle moments\" of the Doom Loop and instead build cumulative momentum.   \n**Genius of the AND** The Stockdale Paradox is a primary application of this principle. It rejects the \"Tyranny of the OR\" (Faith OR Fact) in favor of embracing both Faith AND Fact simultaneously.   \n**Productive Paranoia** In high-performing cultures, we found that this manifests as being **\"productively neurotic.\"** Leaders never feel they have \"arrived\"; they stay obsessively focused on shortcomings to stimulate progress.   "
+            },
+            {
+              "heading": "Stage Placement",
+              "level": 2,
+              "kind": "generated report",
+              "text": "The Stockdale Paradox is the cornerstone of **Stage 2: Disciplined Thought**. It serves as the bridge from **Stage 1: Disciplined People** to **Stage 3: Disciplined Action**. It is the intellectual foundation that ensures disciplined people take the right actions based on a rigorous understanding of reality.   "
+            },
+            {
+              "heading": "Excerpts from *Good to Great*",
+              "level": 3,
+              "kind": "source text",
+              "text": "Every good-to-great company faced significant adversity along the way to greatness, of one sort or another. … In every case, the management team responded with a powerful psychological duality. On the one hand, they stoically accepted the brutal facts of reality. On the other hand, they maintained an unwavering faith in the endgame, and a commitment to prevail as a great company despite the brutal facts. We came to call this duality the Stockdale Paradox.   \nThe name refers to Admiral Jim Stockdale, who was the highest-ranking United States military officer in the “Hanoi Hilton” prisoner-of-war camp during the height of the Vietnam War. Tortured over twenty times during his eight-year imprisonment from 1965 to 1973, Stockdale lived out the war without any prisoner’s rights, no set release date, and no certainty as to whether he would even survive to see his family again. …   \nYou can understand, then, my anticipation at the prospect of spending part of an afternoon with Stockdale. One of my students had written his paper on Stockdale, who happened to be a senior research fellow studying the Stoic philosophers at the Hoover Institution right across the street from my office, and Stockdale invited the two of us for lunch. In preparation, I read *In Love and War*, the book Stockdale and his wife had written in alternating chapters, chronicling their experiences during those eight years.   \nAs I moved through the book, I found myself getting depressed. It just seemed so bleak—the uncertainty of his fate, the brutality of his captors, and so forth. And then, it dawned on me: “Here I am sitting in my warm and comfortable office, looking out over the beautiful Stanford campus on a beautiful Saturday afternoon. I’m getting depressed reading this, and I know the end of the story! I know that he gets out, reunites with his family, becomes a national hero, and gets to spend the later years of his life studying philosophy on this same beautiful campus. If it feels depressing for me, how on earth did he deal with it when he was actually there and *did not know the end of the story*?”   \n“I never lost faith in the end of the story,” he said, when I asked him. “I never doubted not only that I would get out, but also that I would prevail in the end and turn the experience into the defining event of my life, which, in retrospect, I would not trade.”   \nI didn’t say anything for many minutes, and we continued the slow walk toward the faculty club, Stockdale limping and arc-swinging his stiff leg that had never fully recovered from repeated torture. Finally, after about a hundred meters of silence, I asked, “Who didn’t make it out?”   \n“Oh, that’s easy,” he said. “The optimists.”   \n“The optimists? I don’t understand,” I said, now completely confused, given what he’d said a hundred meters earlier.   \n“The optimists. Oh, they were the ones who said, ‘We’re going to be out by Christmas.’ And Christmas would come, and Christmas would go. Then they’d say, ‘We’re going to be out by Easter.’ And Easter would come, and Easter would go. And then Thanksgiving, and then it would be Christmas again. And they died of a broken heart.”   \nAnother long pause, and more walking. Then he turned to me and said, “This is a very important lesson. You must never confuse faith that you will prevail in the end—which you can never afford to lose—with the discipline to confront the most brutal facts of your current reality, whatever they might be.”   \nTo this day, I carry a mental image of Stockdale admonishing the optimists: “We’re not getting out by Christmas; deal with it!”   \n"
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreib5pxvswle53ubifqkzezb2hxbti7c2e2urw72qoxcava4s3ck5ma",
+          "nodeName": "THE MAP: Twelve Questions for Building a Great Company",
+          "nodeType": "Tool",
+          "role": "operationalizes",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": true,
+          "sections": [
+            {
+              "heading": "Background on THE MAP – A Note from Jim",
+              "level": 2,
+              "kind": "source text",
+              "text": "The origins of THE MAP trace all the way back to when I first began my research and teaching career at the Stanford Graduate School of Business. One day, as I sat down to craft a new syllabus for the course on entrepreneurship and small-business management, I impulsively typed out a course overview that challenged my students with a lofty aspiration. Instead of focusing solely on the fundamentals of launching a start-up venture and managing a small to\nmid-sized business, I reframed the entire course around the question of what it would take to build an enduring great company. I fell in love with the question. And I felt energized by the vision of my students doing something noble and audacious with their lives. If they were going to become entrepreneurs, I wanted them to create some of the most successful companies in the world, companies that would make a distinctive and positive impact, companies worthy of admiration, companies that would endure. But I also realized I had a lot of work to do. I just kept looking at the phrase “enduring great company” and thinking to myself, “Wow, I don’t know anything about that, but I’m going to figure it out!” And that sparked a passionate effort to discover and teach what makes great companies tick. Little did I know that it would take a full quarter century of work to satisfy my curiosity.\n   \nAfter decades of research and multiple books, I began to get questions from people who wanted to engage with the entire body of work in a systematic sequence. The questions were along the following lines: “As a leadership team, where should we begin?” “How do all the ideas across the different books fit together?” “Is there a best order in which to read your work or engage with the concepts?” “Should we proceed book by book or concept by concept?” “Is there a master map of principles across all the books?” Reflecting on these questions, I realized that, in a sense, I’d actually been doing one giant multi-decade research project that came out in installments, book by book. I decided to cull the most essential concepts across all the research studies, settling upon the twelve most fundamental principles. I then worked to place them in proper sequence, linked together in an overall framework, that would define a path that leaders could follow to create a great company. My goal was to distill my life’s work on great companies into a single “map” that could fit on a page.   "
+            },
+            {
+              "heading": "How to Use this Tool",
+              "level": 2,
+              "kind": "source text",
+              "text": "I’ve constructed a series of twelve questions that serve as a mechanism of disciplined thought for you and your team. Each question corresponds to one of the twelve input principles in THE MAP. Along with each question, I’ve included directed readings that correspond to the underlying principle. You can use the twelve questions as an individual exercise to learn and reflect on the principles, doing the related reading as you move through THE MAP. To get the most out of this tool, I encourage you to work through twelve questions as a team; one possibility is to engage as a team with one question per month for a year.   "
+            },
+            {
+              "heading": "What Defines “Great”",
+              "level": 2,
+              "kind": "source text",
+              "text": "THE MAP has both inputs and outputs. The inputs delineate the path to building a great company, composed of a sequence of fundamental principles we derived in our\nresearch. The outputs define what a great company is, not how you get there.\nI’ve designed the twelve questions to lead you through the inputs (the path). Before jumping into the twelve questions, let me define the outputs (the destination). There are three criteria that define whether an organization has attained greatness (1) [superior results](superior-results.md), (2) [distinctive impact](distinctive-impact.md), (3) [lasting endurance](lasting-endurance.md).   "
+            },
+            {
+              "heading": "Superior Results",
+              "level": 3,
+              "kind": "source text",
+              "text": "In business, performance is defined by financial results— return on invested capital—and achievement of corporate purpose. In the social sectors, performance is defined by\nresults and efficiency in delivering on the social mission. But whether you’re operating in business or the social sectors, you must achieve top-flight results. To use an analogy, if you’re a sports team, you must win championships; if you don’t find a way to win at your chosen game, you cannot be considered truly great.   "
+            },
+            {
+              "heading": "Distinctive Impact",
+              "level": 3,
+              "kind": "source text",
+              "text": "A truly great enterprise makes such a unique contribution to the communities it touches and does its work with such unadulterated excellence that, if it were to disappear, it would leave a gaping hole that couldn’t be easily filled by any other institution on the planet. If your company went away, who would miss it and why? This does not require being big; think of a small but fabulous local restaurant that would be terribly missed if it disappeared. Big does not equal great, and great does not equal big.   "
+            },
+            {
+              "heading": "Lasting Endurance",
+              "level": 3,
+              "kind": "source text",
+              "text": "A truly great organization prospers over a long period of time, beyond any great idea, market opportunity, technology cycle, or well-funded program. When clobbered by setbacks, it finds a way to bounce back stronger than before. A great enterprise transcends dependence on any single extraordinary leader; if your organization cannot be great without you, then it is not yet truly great.   \n\nFinally, I caution against ever believing that your organization has achieved an end-state of greatness. To be built to last means embracing the idea that good to great is never done. No matter how far we have gone, or how much we have achieved, we are merely good relative to what we can do next. Greatness is an inherently dynamic process, not an end point. The moment you think of yourself as great, your slide toward mediocrity will have already begun.   \n   "
+            },
+            {
+              "heading": "Twelve Questions for Building a Great Company",
+              "level": 2,
+              "kind": "source text",
+              "text": "1. **Where are we on our journey to [Level 5 leadership](level-5-leadership.md)?**\nReadings: Good to Great, Chapters 1 and 2; Great by Choice, Chapters 1 and 2; Good to Great and the Social Sectors, full monograph.   \n2. **Do we practice first who, with the right people on the bus and in the key seats?**\nReadings: Good to Great, Chapter 3; BE 2.0, Chapter 2.   \n3. **Where must we replace the Tyranny of the OR with the [Genius of the AND](genius-of-the-and.md)?**\nReadings: Built to Last, Chapter 1, Interlude, and Chapter 3.   \n4. **What are the brutal facts, and how can we better live the [Stockdale Paradox](the-stockdale-paradox.md)?**\nReadings: Good to Great, Chapter 4.   \n5. **Do we make disciplined decisions within the three circles of the [Hedgehog Concept](the-hedgehog-concept.md)?\n**Readings: Good to Great, Chapters 5, 6, and 7; Good to Great and the Social Sectors, full monograph.   \n6. **What is our [flywheel](the-flywheel-effect.md), and how far can it go?**\nReadings: Good to Great, Chapter 8; Turning the Flywheel, full monograph.   \n7. **Have we embraced [20 Mile March](20-mile-march.md) discipline in every element of our [flywheel](the-flywheel-effect.md)?**\nReadings: Great by Choice, Chapter 3.   \n8. **What [bullets and cannonballs](fire-bullets-then-cannonballs.md) should we fire to renew and extend our [flywheel](the-flywheel-effect.md)?\n**Readings: Great by Choice, Chapter 4; Turning the Flywheel, full monograph.   \n9. **Where should we channel our [productive paranoia](productive-paranoia.md), to avoid the five stages of decline?\n**Readings: Great by Choice, Chapter 5; How the Mighty Fall.   \n10. **Have we made the shift from time telling to clock building?\n**Readings: Built to Last, Chapter 2; Great by Choice, Chapter 6.   \n11. **How can we better embody preserve the core/stimulate progress, and do we need a [BHAG](bhag.md)?\n**Readings: Built to Last, Chapters 4, 5, and 10; Good to Great, Chapter 9; BE 2.0, Chapter 4   \n12. **What is our [return on luck](return-on-luck.md) – whether good luck or bad - and how can we increase it?\n**Readings: Great by Choice, Chapter 7; BE 2.0, Chapter 5.   \n![image_1780919412411_0](files/image_1780919412411_0.png)    \n"
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreidlcebmwrvj3mhpo4zlru7znezjhum4g62xplzoqvche2zbjtd24q",
+          "nodeName": "Confront The Brutal Facts Diagnostic Tool",
+          "nodeType": "Tool",
+          "role": "operationalizes",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": true,
+          "sections": [
+            {
+              "heading": null,
+              "level": 0,
+              "kind": "source text",
+              "text": "[Confront the Brutal Facts](confront-the-brutal-facts.md) has three primary components:   \n1. Create a climate where the truth is heard.   \n2. Get the data.   \n3. Embrace the [Stockdale Paradox](the-stockdale-paradox.md).   \n   \n   \nGrade Range:\nA = We exemplify this trait exceptionally well—there is limited room for improvement.\nB = We often exemplify this trait, but we also have room for improvement.\nC = We show some evidence of this trait, but our record is spotty.\nD = There is little evidence that we exemplify this trait, and we have obvious contradictions.\nF = We operate almost entirely contrary to this trait.   \n|                                                                                                                                                   Part 1: Create a climate where the truth is heard.    <br> | Grade: (A, B, C, D, F)   <br> |\n|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------|\n|                                                 When things go wrong, we conduct “autopsies without blame”—we seek to understand underlying root causes, rather than pin the blame on an individual.    <br> |                               |\n|                                            Our leaders ask a lot of questions, rather than just making statements, thereby creating a climate of vibrant dialogue and debate about the brutal facts.    <br> |                               |\n|   Our leaders do not allow their charisma or force of personality to inhibit people from bringing forth the brutal facts—even if those brutal facts run contrary to the views held by those leaders.    <br> |                               |\n|                                                                                                                       People in our culture are never penalized for bringing forth the brutal facts.    <br> |                               |\n\n|                                                                                                                                                                                                           Part 2: Get the data.   <br> | Grade: (A, B, C, D, F)   <br> |\n|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------|\n|                                                                                                            We make excellent use of data, metrics and hard tangible evidence to assess external threats and internal weakness.    <br> |                               |\n|                                    We make particularly good use of trend lines (to see where we are declining) and comparative statistics (to see where we are falling behind others) to discover and highlight brutal facts.    <br> |                               |\n|         When people advance a point of view or make an argument, we expect them to marshal evidence, facts, and rigorous thinking to back up their argument. “It is my opinion” does not qualify as an<br>acceptable argument.    <br> |                               |\n|   When has a gut instinct that \"something is just wrong\",we pay attention. Instincts can be good early warning systems. But we don’t just stop there: we then conduct a disciplined, fact-based<br>assessment of the situation.   <br> |                               |\n\n|                                                                                                                                Part 3: Embrace the Stockdale Paradox.   <br> | Grade: (A, B, C, D, F)   <br> |\n|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:------------------------------|\n|                                                                          When facing difficult times, we never hold out false hopes soon to be swept away by events.    <br> |                               |\n|     We are not unrealistic optimists who die of a broken heart when our belief that “it will be better tomorrow” gets continually shattered on the rocks of reality.    <br> |                               |\n|                                                          Despite whatever brutal facts we face, we have an unwavering faith that we can and will prevail in the end.    <br> |                               |\n|     We believe that greatness is not primarily a function of circumstance; it is a first and foremost a function of conscious choice—and discipline. It is up to us.    <br> |                               |\n\n"
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreigxxdufwpfc3amh5m3tqyesbycsbs5j2gi6zr22pzxkycd4wzkqo4",
+          "nodeName": "Good to Great® Diagnostic Tool",
+          "nodeType": "Tool",
+          "role": "operationalizes",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": true,
+          "sections": [
+            {
+              "heading": null,
+              "level": 0,
+              "kind": "source text",
+              "text": "Discuss and determine where you are on your journey from good to great.   "
+            },
+            {
+              "heading": "OVERVIEW OF THE GOOD TO GREAT ® FRAMEWORK",
+              "level": 2,
+              "kind": "source text",
+              "text": "A great organization is one that makes a distinctive impact and delivers superior performance over a long period of time. For a business, performance principally means financial results, specifically return on invested capital. For a social sector organization, on the other hand, performance must be assessed first and foremost relative to the organization’s mission,\nnot its financial results. Notice that by this definition that you do not need to be big to be great. Your distinctive impact can be on a local or small community, and your performance can be superior and long-lasting without becoming large.\nYou might choose to grow in order to have a wider impact and to better deliver on your mission, but it is important to understand that big does not equal great, and great does not equal big.   \n![image_1780920571765_0](files/image_1780920571765_0.png)    \nThe key is to recognize that the good-to-great principles are not a definition of greatness, but rather they represent a series of principles for how to achieve greatness; they are input variables, not output variables. The first step in your never-ending journey from good to great is to be clear on the two sides of the diagram below, rigorously implementing the left side of the page and rigorously assessing your results on the right side of the page.   \n![image_1780920605869_0](files/image_1780920605869_0.png)    "
+            },
+            {
+              "heading": "GOOD TO GREAT ® CONCEPT SUMMARY",
+              "level": 2,
+              "kind": "source text",
+              "text": "**[STAGE 1: DISCIPLINED PEOPLE](disciplined-people-stage-1.md)\n**[Level 5 Leadership](level-5-leadership.md). Level 5 leaders are ambitious first and foremost for the cause, the organization, the work—not themselves—and they have the fierce resolve to do whatever it takes to make good on that ambition. A Level 5 leader displays a paradoxical blend of personal humility and professional will.\n[First Who, Then What](first-who-then-what.md). Those who build great organizations make sure they have the right people on the bus, the wrong people off the bus, and the right people in the key seats before they figure out where to drive the bus. They always think first about “who” and then about what.   \n**[STAGE 2: DISCIPLINED THOUGHT](disciplined-thought-stage-2.md)**\n[Confront the Brutal Facts](confront-the-brutal-facts.md)—the [Stockdale Paradox](the-stockdale-paradox.md). Retain unwavering faith that you can and will prevail in the end, regardless of the difficulties, AND AT THE SAME TIME have the discipline to confront the most brutal facts of your current reality, whatever they might be.\n[The Hedgehog Concept](the-hedgehog-concept.md). Greatness comes about by a series of good decisions consistent with a simple, coherent concept—a “Hedgehog Concept.” The Hedgehog Concept is an operating model that reflects understanding of three intersecting circles: what you can be the best in the world at, what you are deeply passionate about, and what best drives your economic or resource engine.   \n**[STAGE 3: DISCIPLINED ACTION](disciplined-action-stage-3.md)**\n[Culture of Discipline](a-culture-of-discipline.md). Disciplined people who engage in disciplined thought and who take disciplined action—operating with freedom within a framework of responsibilities—this is the cornerstone of a culture that creates greatness. In a culture of discipline, people do not have “jobs;” they have responsibilities. [The Flywheel](the-flywheel-effect.md). In building greatness, there is no single defining action, no grand program, no one killer innovation, no solitary lucky break, no miracle moment. Rather, the process resembles relentlessly pushing a giant heavy flywheel in one\ndirection, turn upon turn, building momentum until a point of breakthrough, and beyond.   \n**[STAGE 4: BUILDING GREATNESS TO LAST](building-to-last-stage-4.md)\n**[Clock Building, Not Time Telling](clock-building-not-time-telling.md). Build an organization that can adapt through multiple generations of leaders; the exact opposite of being built around a single great leader, great idea or specific program. Build catalytic mechanisms to stimulate progress, rather than acting as a charismatic force of personality to drive progress. [Preserve the Core / Stimulate Progress](preserve-the-core-stimulate-progress.md). Adherence to core values combined with a willingness to challenge and change\neverything except those core values—keeping clear the distinction between “what we stand for” (which should never change) and “how we do things” (which should never stop changing). Great companies have a purpose—a reason for being—that goes far beyond just making money, and they translate this purpose into [BHAG](bhag.md)s (Big Hairy Audacious Goals)\nto stimulate progress.   \n   \n"
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreiapuvypkt5gymwfo5rame7ibhdgtdz5524vcpfulj67s5rx3iwj7i",
+          "nodeName": "Disciplined Thought - Stage 2",
+          "nodeType": "Stage",
+          "role": "belongs to",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": true,
+          "sections": [
+            {
+              "heading": null,
+              "level": 0,
+              "kind": "generated report",
+              "text": "   \nFollowing the foundational work of gathering the right team in Stage 1: Disciplined People, the Jim Collins framework progresses to **Stage 2: Disciplined Thought**. Before an organization can take effective action, it must figure out exactly where to drive the bus by making a series of disciplined decisions based on a rigorous understanding of reality.   \nStage 2 serves as the intellectual bridge to greatness and is composed of three interconnected concepts: **The [Genius of the AND](genius-of-the-and.md)**, **[Confront the Brutal Facts](confront-the-brutal-facts.md) ([The Stockdale Paradox](the-stockdale-paradox.md))**, and **[The Hedgehog Concept](the-hedgehog-concept.md)**.   \n[**The Genius of the AND**\n](genius-of-the-and.md)Disciplined thought begins by rejecting the \"Tyranny of the OR\"—the tendency to be imprisoned by false dichotomies. Instead, great organizations embrace the **Genius of the AND**, which is the architectural discipline to hold two seemingly contradictory extremes simultaneously at full force. This means pursuing purpose *and* profit, freedom *and* responsibility, short-term urgency *and* long-term building, or creativity *and* fanatic discipline. By refusing to settle for a mediocre middle ground, organizations build a framework that fuels innovation while maintaining rigorous operational standards.   \n**[Confront the Brutal Facts](confront-the-brutal-facts.md) (The Stockdale Paradox)**\nTo make a series of good decisions, an organization must infuse its entire process with an honest assessment of the truth. This is embodied in the **Stockdale Paradox**, named after Admiral Jim Stockdale, who survived years as a prisoner of war. The paradox requires a dual mindset: **you must maintain unwavering faith that you can and will prevail in the end, while simultaneously possessing the discipline to confront the most brutal facts of your current reality**.   \nTo effectively confront reality, leaders must actively construct a \"climate where the truth is heard\". The sources identify several concrete practices to achieve this:   \n- **Leading with questions, not answers:** Using inquiry to spark vibrant dialogue and debate, rather than using charisma or coercion to dictate a direction.   \n- **Conducting \"autopsies without blame\":** When failures occur, the focus must be entirely on understanding root causes to facilitate learning, rather than scapegoating or penalizing individuals.   \n- **Building \"red flag\" mechanisms:** Implementing tools that force leaders to pay attention to uncomfortable data they might otherwise ignore or subvert.   \n   \n**[The Hedgehog Concept](the-hedgehog-concept.md)**\nThe culmination of Disciplined Thought is finding your **Hedgehog Concept**. Drawing from the Greek parable that a cunning fox knows many things but a simple hedgehog knows \"one big thing,\" this principle is about simplifying a complex world into a single, coherent organizing idea. The Hedgehog Concept is not a goal or a strategy to be the best, but a rigorous operating model derived from crystalline clarity at the intersection of three circles:   \n1. **What you can be the best in the world at:** A brutal assessment of your actual capabilities and what you are uniquely positioned to excel at—and equally, what you *cannot* be the best at.   \n2. **What you are deeply passionate about:** Discovering what authentically ignites the enthusiasm and professional will of your people.   \n3. **What best drives your economic (or resource) engine:** Identifying the single \"denominator\" (e.g., profit per *x*) that has the most significant impact on your financial health or mission delivery.   \n   \n**The Context of Stage 2 in the Larger Framework**\nIn the overarching framework, Stage 2 prevents the \"Doom Loop\". When organizations fail to confront brutal facts or lack a simple Hedgehog Concept, they rely on \"bravado\"—ego, false hope, or the lazy search for a \"silver bullet\" solution. This causes them to lurch frantically from one new fad or vision to the next.   \nBy contrast, the disciplines of Stage 2 ensure that decisions are rooted in deep *understanding*. Once disciplined people engage in this rigorous, disciplined thought, they create the ultimate strategic anchor. This perfectly sets up **Stage 3: Disciplined Action**, giving the organization a clear direction to begin relentlessly turning the \"Flywheel\" and building cumulative momentum turn by turn.   \n"
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreifvz4ksrbvlabylm4bdm3oyeqksowyd4i2k2qhnqnd4duod7q32p4",
+          "nodeName": "Alice Byrne Elementary School",
+          "nodeType": "Case Study",
+          "casePolarity": "good-to-great",
+          "role": "demonstrates",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": true,
+          "sections": [
+            {
+              "heading": "1. Case Profile",
+              "level": 2,
+              "kind": "generated report",
+              "text": "- **Name:** Alice Byrne Elementary School.    \n- **Type:** good-to-great.    \n- **Appears in:** Great by Choice and the \"Beat the Odds\" study/articles.    \n- **Key leader(s):** Juli Tate Peach, Principal.    \n- **Comparison / matched pair:** An unnamed school in the \"[Beat the Odds](beat-the-odds-schools.md)\" study facing identical demographics and funding in Yuma, Arizona.    \n- **Concepts demonstrated:**   \n    - [Level 5 Leadership](level-5-leadership.md)   \n    - [First Who, Then What](first-who-then-what.md)   \n    - [Confront the Brutal Facts](confront-the-brutal-facts.md)   \n    - [The Stockdale Paradox](the-stockdale-paradox.md)   \n    - [The Hedgehog Concept](the-hedgehog-concept.md)   \n    - [A Culture of Discipline](a-culture-of-discipline.md)   \n    - [The Flywheel Effect](the-flywheel-effect.md)   \n    - [20 Mile March](20-mile-march.md)   \n    - [Productive Paranoia](productive-paranoia.md)   \n    - [Return on Luck](return-on-luck.md)   \n    - [Genius of the AND](genius-of-the-and.md)   \n    - [Superior Results](superior-results.md)   \n    - [Distinctive Impact](distinctive-impact.md)   \n    - [Lasting Endurance](lasting-endurance.md)   \n   "
+            },
+            {
+              "heading": "2. The Situation",
+              "level": 2,
+              "kind": "generated report",
+              "text": "Our research into the 1997 starting point for Alice Byrne Elementary revealed a school performing substantially below Arizona state averages in third-grade reading. Our data showed that the school faced \"Brutal Facts\" common to struggling institutions in the social sectors: a student population primarily from poor Latino families, strictly limited budgets, and a faculty that felt stretched thin by the demand to do more with less. We found that the environment provided every traditional excuse for mediocrity, yet our analysis of the 1997-2002 trajectory confirms that the school's initial performance was indistinguishable from other schools in the Yuma area facing identical demographic and financial challenges.   "
+            },
+            {
+              "heading": "3. What They Did",
+              "level": 2,
+              "kind": "generated report",
+              "text": "Principal Juli Tate Peach and her team rejected the \"blame game\" and replaced it with a culture of disciplined action. We found that Peach brought \"fanatic discipline\" to the school’s \"resource engine,\" focusing relentlessly on student achievement in basic skills. Instead of seeking \"silver bullet\" reforms or reacting with fearful, frantic lurches toward the latest educational fads, the team implemented a \"never-ending cycle of instruction, assessment, and intervention.\"   \nThis methodology was executed through \"short-cycle assessments\" where teachers and administrators pored over performance data \"kid-by-kid\" throughout the year. We observed a collaborative culture where educators shared intervention ideas specifically for children falling behind, refusing to grant \"tenure\" to mediocre performance. The school’s \"SMaC Recipe\" for success was rooted in three specific precepts found in our \"Beat the Odds\" research:   \n1. Don’t even think about playing a blame game when students aren't learning.   \n2. Don’t think the solution is \"out there.\" If students aren't learning, the school needs to change.   \n3. No one is allowed to lag behind; the job is not done until every student in every classroom is learning.   \n   "
+            },
+            {
+              "heading": "4. The Outcome",
+              "level": 2,
+              "kind": "generated report",
+              "text": "The empirical results of this disciplined approach were significant. Alice Byrne Elementary increased its third-grade reading performance by approximately 20 percentage points, effectively \"beating the odds\" by surpassing state averages. Our matched-pair analysis confirmed the validity of these results: while Alice Byrne achieved these gains, its comparison school—which faced identical demographics and funding levels—demonstrated no substantial improvement during the same period. This contrast underscores our conclusion that distinctive impact is a function of conscious choice rather than the \"resource engine\" of funding.   "
+            },
+            {
+              "heading": "5. Through the Collins Lens",
+              "level": 2,
+              "kind": "generated report",
+              "text": "- **Level 5 Leadership:** We see this enactment of Level 5 Leadership in Principal Juli Tate Peach’s professional will to anchor the school’s performance in the three \"Beat the Odds\" precepts, refusing to capitulate to the school's adverse circumstances.   \n- **First Who, Then What:** We observe this principle in the collaborative culture where the \"right people\" took collective responsibility for student results, sharing intervention ideas and refusing to let any child lag behind.   \n- **Confront the Brutal Facts:** We see this in the team’s willingness to use \"short-cycle assessments\" to identify exactly where kids were failing rather than hiding behind the excuses of poverty or budget cuts.   \n- **The Stockdale Paradox:** We found this enactment in the school’s unwavering faith that their students could beat state averages while simultaneously poring over granular data that showed their students were currently performing \"substantially below\" those averages.   \n- **The Hedgehog Concept:** We see the school acting as a \"Hedgehog\" by simplifying its mission to one big thing—individual student achievement in basic skills like reading—and saying \"no thank you\" to distracting fads.   \n- **A Culture of Discipline:** We see this when the staff operated within a rigorous framework of instruction and assessment, taking full responsibility for results without needing bureaucratic oversight or \"silver bullet\" reforms.   \n- **The Flywheel Effect:** We observed the flywheel building momentum as tangible evidence of a few kids mastering phonics increased teacher confidence, which in turn reinforced the discipline to drive even better reading results.   \n- **20 Mile March:** We see the 20 Mile March in the \"never-ending cycle\" of instruction and assessment that the school maintained relentlessly, week after week, regardless of external conditions or budget shifts.   \n- **Productive Paranoia:** We see this \"productive neuroticism\" in the way the team obsessively tracked performance kid-by-kid to identify early warning signs of lagging achievement before they became catastrophic.   \n- **Return on Luck:** We found that Alice Byrne achieved a high Return on Luck by taking the \"unlucky\" hand of a limited budget and turning it into a defining event of institutional excellence through disciplined internal change.   \n- **Genius of the AND:** We see the school embrace the duality of high-poverty demographics AND superior academic results, refusing to accept the \"Tyranny of the OR\" that suggests a school can only be one or the other.   \n- **Superior Results:** We see this output in the school’s 20-percentage-point gain in reading, which provided the empirical proof that the school’s disciplined inputs were fulfilling its mission effectively.   \n- **Distinctive Impact:** We see this in the school's \"unadulterated excellence\"; by providing a unique contribution to its community, it became an indispensable institution that \"beat the odds.\"   \n- **Lasting Endurance:** We see this enactment in the school's \"clock-building\" approach, sustaining its relentless cycle of intervention over time so that performance remained independent of any single leader or setback.   \n   "
+            },
+            {
+              "heading": "6. What This Case Teaches",
+              "level": 2,
+              "kind": "generated report",
+              "text": "The primary lesson of Alice Byrne Elementary is the total rejection of \"circumstance\" as a variable for performance. Our data confirms that factors such as funding, class size, and demographics are secondary to the role of \"conscious choice\" and \"internal responsibility.\" This school demonstrates that greatness is built through \"Stage 3: Disciplined Action,\" where tangible achievement builds the necessary confidence to sustain a long-term \"20 Mile March.\" Alice Byrne serves as a canonical reference for the Social Sectors because it proves that the resource engine is not the primary driver of success; rather, the path to distinctive impact is found in the internal discipline to achieve a high \"Return on Luck\" regardless of the hand an organization is dealt.   \n"
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreihxccakeyfmz7oiohja5di63o3sinsdpbzpa7b2hkgzksdf6mbeeu",
+          "nodeName": "\"Beat the Odds\" Schools",
+          "nodeType": "Case Study",
+          "casePolarity": "social-sector",
+          "role": "matched pair",
+          "relatedToNodeId": "bafyreifvz4ksrbvlabylm4bdm3oyeqksowyd4i2k2qhnqnd4duod7q32p4",
+          "wholeNode": true,
+          "sections": [
+            {
+              "heading": "Case Profile",
+              "level": 2,
+              "kind": "generated report",
+              "text": "- **Name:** \"Beat the Odds\" Schools (Focus Case: Alice Byrne Elementary School).   \n- **Type:** social-sector.   \n- **Appears in:*** Great by Choice*, the social-sector work, and research articles (specifically \"20 Mile March – Building Confidence in K12 Education\").   \n- **Key leader(s):** Juli Tate Peach, Principal ([Alice Byrne Elementary](alice-byrne-elementary-school.md)); Lattie Coor, Chairman of the Center for the Future of Arizona; Mary Jo Waits, Lead Researcher.   \n- **Comparison / matched pair:** A public school facing identical demographics (high poverty, Latino population) and funding levels that demonstrated no substantial improvement.   \n- **Concepts demonstrated:**   \n    - [Level 5 Leadership](level-5-leadership.md)   \n    - [First Who, Then What](first-who-then-what.md)   \n    - [Confront the Brutal Facts](confront-the-brutal-facts.md)   \n    - [The Stockdale Paradox](the-stockdale-paradox.md)   \n    - [The Hedgehog Concept](the-hedgehog-concept.md)   \n    - [A Culture of Discipline](a-culture-of-discipline.md)   \n    - [The Flywheel Effect](the-flywheel-effect.md)   \n    - [20 Mile March](20-mile-march.md)   \n    - [Fire Bullets, Then Cannonballs](fire-bullets-then-cannonballs.md)   \n    - [Return on Luck](return-on-luck.md)   \n    - [Clock-Building, Not Time Telling](clock-building-not-time-telling.md)   \n    - [Genius of the AND](genius-of-the-and.md)   \n    - [Superior Results](superior-results.md)   \n    - [Distinctive Impact](distinctive-impact.md)   \n   "
+            },
+            {
+              "heading": "The Situation",
+              "level": 2,
+              "kind": "generated report",
+              "text": "Our research into the social sector has consistently found that greatness is not a function of circumstance, but a matter of conscious choice and institutional architecture. Our study began by looking at the conditions in Yuma, Arizona, circa 1997. At that time, Alice Byrne Elementary School was performing substantially below state averages in third-grade reading. We found a situation that many would categorize as \"unlucky\" or hindered by insurmountable obstacles.   \nWe observed several Brutal Facts regarding Alice Byrne’s reality: the school operated with a strictly limited budget, teachers were stretched to their limits, and the student body was composed primarily of children from poor Latino families. By 1997, the school performed no better than its \"industrial twin\"—a comparison school facing nearly identical demographics and funding levels. In our analysis of the broader sector, we identified a pervasive \"blame game\" climate. Many leaders sought to address poor performance by pointing \"out the window\" at external factors such as class size or student demographics.   \nWe found that Juli Tate Peach and the Center for the Future of Arizona sought to challenge this climate by creating a \"culture where the truth is heard.\" Instead of succumbing to the \"Lazy Search for a Silver Bullet,\" they confronted the hard evidence of their performance gap. They recognized that the environment was a controlled variable; because their industrial twin was also failing, the differentiator had to be internal discipline, not external luck.   "
+            },
+            {
+              "heading": "What They Did",
+              "level": 2,
+              "kind": "generated report",
+              "text": "The \"Beat the Odds\" study identified three core precepts regarding responsibility and internal change:   \n1. **Don’t play the blame game:** Have the strength to look at the problem and take absolute responsibility when students aren’t learning.   \n2. **The solution is not \"out there\":** If students aren't learning, the school itself needs to change rather than waiting for external reforms.   \n3. **No one is allowed to lag behind:** The job is not done until every student in every classroom is learning.   \n   \nTo operationalize these precepts, Alice Byrne Elementary committed to a \"20 Mile March of Learning.\" This was not an annual check-up, but a continuous, high-frequency cycle of **Instruction, Assessment, and Intervention**. Peach led her team to reject the \"fad of the year,\" instead instilling the fanatic discipline to make relentless, iterative progress with a focused program.   \nWe observed specific, workmanlike behaviors: Peach and her staff were \"Productively Neurotic,\" poring over data kid-by-kid and week-by-week. They institutionalized a collaborative, \"Council-like\" culture where teachers and administrators engaged in vibrant dialogue and debate to solve individual student performance issues. This systematic and methodical tracking moved the locus of responsibility from the environment to the internal team, replacing bravado with a deep empirical understanding of what was actually working in the classroom.   "
+            },
+            {
+              "heading": "The Outcome",
+              "level": 2,
+              "kind": "generated report",
+              "text": "The empirical results were clear and significant. By applying these disciplines, Alice Byrne Elementary increased student reading performance by approximately 20 percentage points, eventually beating state averages.   \nOur matched-pair contrast validates that these results were a function of discipline rather than luck. During the same period, Alice Byrne’s industrial twin—which faced identical demographics and funding levels—demonstrated no substantial improvement. This proves that the environment did not dictate the outcome; the fanatic discipline of the leadership did.   \nQualitatively, these achievements created a \"Confidence Loop.\" Tangible achievements in the face of adversity reinforced the conviction that the team was responsible for its own results. This upward spiral built the internal conviction that they could continue to \"beat the odds.\" Furthermore, the school passed the \"Indispensability Test\"—its unique contribution to the Yuma community became so exceptional that its absence would have left a void that could not easily be filled.   "
+            },
+            {
+              "heading": "Through the Collins Lens",
+              "level": 2,
+              "kind": "generated report",
+              "text": "- **Level 5 Leadership:** Principal Juli Tate Peach demonstrated professional will by looking in the \"mirror\" to take 100% responsibility for failure while refusing to blame the school’s \"bad hand\" of demographics and funding.   \n- **First Who, Then What:** Peach built a \"Council\" of right people—self-motivated teachers who took collective responsibility for student learning, effectively filling key seats with those who shared the school's high standards.   \n- **Confront the Brutal Facts:** The school institutionalized a climate where the truth was heard, utilizing \"red flag\" data tracking to ensure that failing scores (the Brutal Facts) were addressed immediately rather than ignored.   \n- **The Stockdale Paradox:** Peach maintained unwavering faith that the school would prevail while simultaneously confronting the most brutal facts of their student achievement data kid-by-kid.   \n- **The Hedgehog Concept:** The school simplified its focus to a single organizing idea: individual student achievement in basic skills like reading, ignoring the \"bravado\" of complex, distracting reforms.   \n- **A Culture of Discipline:** Peach created a \"freedom within a framework\" system where teachers had the freedom to innovate their instructional techniques as long as they adhered to the rigorous Instruction/Assessment/Intervention cycle.   \n- **The Flywheel Effect:** The \"Confidence Loop\" served as the primary engine; small, turn-by-turn improvements in reading scores built the momentum that eventually led to a breakthrough in state-wide performance.   \n- **20 Mile March:** The school committed to a relentless, never-ending cycle of instructional delivery and assessment that was maintained with fanatic consistency, regardless of the environment.   \n- **Fire Bullets, Then Cannonballs:** Short-cycle, high-frequency assessments functioned as \"bullets,\" providing the empirical validation to see which instructional interventions worked before committing broader school resources.   \n- **Return on Luck:** Alice Byrne achieved a high return on \"bad luck\" (poverty and limited budgets) by using internal discipline to achieve superior results despite the adverse environment.   \n- **Clock-Building, Not Time Telling:** Peach built a self-sustaining system of assessment and intervention that was designed to endure beyond her tenure, ensuring the school's greatness was embedded in the system, not just her personality.   \n- **Genius of the AND:** The school embraced the duality of \"rigor AND creativity\"—demanding absolute adherence to data tracking while encouraging teacher entrepreneurship in intervention strategies.   \n- **Superior Results:** Alice Byrne’s 20-percentage-point gain and its status beating state averages provide the empirical evidence of greatness sustained over time.   \n- **Distinctive Impact:** By becoming indispensable to its community and providing \"unadulterated excellence\" in a high-poverty context, the school met the ultimate standard of unique contribution in the social sector.   \n   "
+            },
+            {
+              "heading": "What This Case Teaches",
+              "level": 2,
+              "kind": "generated report",
+              "text": "The primary lesson of the \"Beat the Odds\" schools is that factors outside a leader's control—such as funding, class size, and demographics—do not systematically distinguish great performance from mediocre performance. While these variables are important, they are not the variables that separate the schools that achieve breakthrough from those that remain stagnant.   \nOur research concludes that greatness is a function of **conscious choice** and **fanatic discipline**. Even in the social sector, the principles of the 20 Mile March, the Hedgehog Concept, and the Culture of Discipline remain the ultimate drivers of distinctive impact and lasting endurance. Success is not a matter of luck, but of the iron will to stay the course on the Flywheel, turn upon turn, until the results are undeniable.   \n"
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreicr4z32tujomdd23px5nwt5biv4f2pux6cebl35rcbe4e22acr7ky",
+          "nodeName": "United States Military Academy at West Point",
+          "nodeType": "Case Study",
+          "casePolarity": "social-sector",
+          "role": "demonstrates",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": true,
+          "sections": [
+            {
+              "heading": "1. Case Profile",
+              "level": 2,
+              "kind": "generated report",
+              "text": "- **Name:** United States Military Academy at West Point   \n- **Type:** social-sector   \n- **Appears in:***Leadership Reckoning* (Foreword), *My Life in Leadership* (Foreword), and \"The Architecture of Impact\"   \n- **Key leader(s):** Brigadier General Bernie Banks (Head of the Department of Behavioral Sciences and Leadership); Frances Hesselbein (Class of 1951 Chair); Tommy Caldwell (Pro-Climber/Teacher); Wendy Kopp (Founder of Teach for America)   \n- **Comparison / matched pair:** Stanford MBA students   \n- **Concepts demonstrated:**   \n    - [Level 5 Leadership](level-5-leadership.md)   \n    - [The Flywheel Effect](the-flywheel-effect.md)   \n    - [BHAG](bhag.md) (Big Hairy Audacious Goal)   \n    - [The Stockdale Paradox](the-stockdale-paradox.md)   \n    - [First Who, Then What](first-who-then-what.md)   \n    - [Clock Building, Not Time Telling](clock-building-not-time-telling.md)   \n    - [The Hedgehog Concept](the-hedgehog-concept.md)   \n    - [20-Mile March](20-mile-march.md)   \n   "
+            },
+            {
+              "heading": "2. The Situation",
+              "level": 2,
+              "kind": "generated report",
+              "text": "In our inquiry into the United States Military Academy at West Point, we found an institution that has served as a cornerstone of a free society for over 210 years. We went to West Point to teach leadership, but in a turn of events Bo Burlingham later described as \"The Re-Education of Jim Collins,\" we were the ones who got schooled. Our research showed that West Point operates at a critical historical inflection point: the shift from a society of organizations well-managed to a society of networks well-led. In this new \"diffused-power\" world, the traditional \"command and control\" methods are increasingly obsolete.   \nThe challenge West Point faces is the intentional development of \"leaders of character\" in a landscape where power is rarely concentrated. During our appointment as the Class of 1951 Chair, we observed a reality that shatters the popular military stereotype of \"martinets\" merely barking orders. We found that true leadership—leadership that endures—is not about invoking rank; it is the \"delicate touch\" of seeing what must be done and inspiring others to join the task. In a free society, the Academy must produce leaders who understand that people only truly follow when they have the freedom to not follow.   "
+            },
+            {
+              "heading": "3. What They Did",
+              "level": 2,
+              "kind": "generated report",
+              "text": "West Point’s success is built upon a rigorous philosophy of **institutional self-renewal**. We synthesized the following primary cultural mechanisms:   \n1. **Character as Education (The \"Be-Know-Do\" Philosophy):** The Academy operates on the premise that leadership development is not an \"add-on\" patch, but the \"real education.\" They utilize the \"Be-Know-Do\" framework, emphasizing that leadership begins with who a person *is*—their inner character—rather than a surface-level \"leadership personality.\" The goal is for cadets to \"become a certain kind of person\" who acts through a prism of core values.   \n2. **Communal Success (The IOCT):** We observed a powerful cultural mechanism in Hayes Gym during the Indoor Obstacle Course Test (IOCT). The test is a brutal graduation requirement: cadets must finish in 3 minutes and 30 seconds or they do not graduate. In this \"Go/No-Go\" environment, we found that those who excel do not simply celebrate their own victory; they stay behind to coach struggling classmates. The institutional response to failure is a communal \"How can I help you?\"   \n3. **The Leadership Development Mission:** Brigadier General Bernie Banks pushed the Academy to confront the \"Kind of Leader\" question. He challenged the institution—and other elite universities—to define exactly what kind of character they intend to build. This ensures that the mission remains focused on developing personal humility and inner strength rather than charismatic extroversion.   \n4. **Leading in a Network:** The Academy trains leaders for a world where rank is a secondary tool. They embrace General Eisenhower’s definition: leadership is \"**the art of getting people to want to do what must be done.**\" This prepares cadets to lead by example and request, fostering an environment where people follow out of desire rather than directive.   \n   "
+            },
+            {
+              "heading": "4. The Outcome",
+              "level": 2,
+              "kind": "generated report",
+              "text": "Our observations revealed a striking \"happiness and engagement\" gap between the Academy and civilian institutions. Despite a crushing academic and physical workload, West Point cadets appeared significantly happier and more engaged than Stanford MBA students. This is attributed to a pervasive ethic of service and the realization that success is communal.   \n**The Vector:** Each young leader at West Point is like a \"vector\" going out into time and space. We looked out at 4,000 remarkable, energetic vectors assembled in Eisenhower Hall and realized that if the Academy can slightly alter the trajectory of those vectors through character development, it results in a massive sweep of impact as their lives unfold over decades.   \nBy focusing on the \"inner person,\" West Point has achieved a level of **institutional self-renewal** that has allowed it to remain the premier leadership-development model for over two centuries.   "
+            },
+            {
+              "heading": "5. Through the Collins Lens",
+              "level": 2,
+              "kind": "generated report",
+              "text": "- **The Flywheel Effect**: West Point enacts a \"Double Flywheel.\" The institutional flywheel (Academy reputation) is reinforced by the societal flywheel, where graduates stimulate progress across all sectors, which in turn elevates the university’s role in society.   \n- **The Stockdale Paradox**: Cadets must maintain unwavering faith that they will prevail while confronting the \"brutal facts\" of their service—including the reality that they or their peers may die in the line of duty.   \n- **Level 5 Leadership**: This is demonstrated through the \"X-factor\" of personal humility found in leaders like Frances Hesselbein. They channel their \"indomitable will\" away from themselves and into a cause larger than themselves: \"To serve is to live.\"   \n- **BHAG (Big Hairy Audacious Goal)**: The Academy uses challenges like the **Dawn Wall** as a metaphor for growth. As Tommy Caldwell taught the cadets, a goal is only a **BHAG** if you do *not* know for certain you can do it. Success is not the only point; the other side of the coin is the growth required to attempt it.   \n- **First Who, Then What**: We found evidence of this in a four-star general who shifted his focus from his own promotions to \"taking care of my people.\" His realization was profound: when he prioritized his people, \"They would not let me fail.\"   \n- **Clock Building, Not Time Telling**: West Point has moved beyond relying on charismatic individual \"time tellers.\" Through the \"Be-Know-Do\" system, they have built a 210-year \"clock\" that ensures the production of leaders of character regardless of who currently holds command.   \n- **The Hedgehog Concept**: Cadets are encouraged to find their \"Personal Hedgehog\" at the intersection of what they are passionate about, what they are genetically encoded for, and their economic/resource engine. This creates the \"irrational endurance\" seen in leaders like Steve Jobs, who remained a \"marching\" creator even in his \"wilderness\" years.   \n- **20-Mile March**: The institution demands the discipline of the \"daily march\"—whether it is the 1,000-hour creative march or the relentless physical and academic standards required to graduate.   \n   "
+            },
+            {
+              "heading": "6. What This Case Teaches",
+              "level": 2,
+              "kind": "generated report",
+              "text": "The West Point case provides us with the blueprint for the **Architecture of Impact**. It proves that for a free society to remain healthy, it must be composed of \"**Pockets of Greatness**\"—units of responsibility where character is the primary raw material.   \n- **Leadership Development is the \"Real Education\"**: Technical skills are secondary to the kind of person a student becomes. The central task is developing strong inner character.   \n- **Greatness is a Unit-Level Choice**: West Point serves as the model for creating \"**Pockets of Greatness**\" at a societal inflection point. Impact is best achieved at the cellular level by focusing on the unit, not the career.   \n- **The Triangle of Meaning**: Meaning in work and life is found at the intersection of Service, Growth, and Communal Success.   \n   \n**Commitment to service is not a sector choice; it is a life choice.** By building cultures where the response to inadequacy is mutual support, we create institutions that serve as a self-renewing source of energy for the world.   \n"
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreiemxzgsyoo6lzxpnsydpilaxtl2kxe3pm5ckxzmrnzbhbjskpr3cu",
+          "nodeName": "Productive Paranoia",
+          "nodeType": "Concept",
+          "role": "adjacent concept",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": false,
+          "sections": [
+            {
+              "heading": "1. Essence",
+              "level": 2,
+              "kind": "generated report",
+              "text": "Our research indicates that the essence of Productive Paranoia lies in being \"productively neurotic\"—a state in which an organization never feels comfortable or believes it has \"arrived,\" regardless of its success. We found that the most resilient leaders obsessively confront the brutal facts of their current reality while maintaining an unwavering faith that they will prevail. Crucially, this discipline leads to tangible achievement in the face of adversity, which builds the deep, earned confidence necessary to reinforce a 10X perspective: that we are ultimately responsible for our own performance.   "
+            },
+            {
+              "heading": "5. What It Is NOT",
+              "level": 2,
+              "kind": "generated report",
+              "text": "To apply Productive Paranoia effectively, one must distinguish it from common misconceptions:   \n- **NOT \"Unrealistic Optimism\":** Following the **Stockdale Paradox**, it is not \"holding out false hopes\" soon to be swept away by events. It is the discipline to confront the most brutal facts of your current reality while keeping faith you will prevail.   \n- **NOT \"Fearful Frantic Reaction\":** Within the context of **The Flywheel Effect**, it is not \"lurching about\" from new program to new program in a state of panic. It is about consistent, cumulative pushes in a single direction.   \n- **NOT \"Bravado\":** Decisions must be made with a deep understanding of what you can and cannot be the best in the world at. Productive paranoia rejects the \"bravado\" that obscures truth in favor of ego.   \n   "
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreif5ll7uvv2xavlflegxkvmtgben5n3nszppy3ufpivpso5774ktwy",
+          "nodeName": "SMaC Recipe",
+          "nodeType": "Concept",
+          "role": "adjacent concept",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": false,
+          "sections": [
+            {
+              "heading": "1. Essence",
+              "level": 2,
+              "kind": "generated report",
+              "text": "Our research shows that greatness is not a function of circumstance; it is first and foremost a function of conscious choice and discipline. Superior performance is achieved by implementing a consistent, disciplined framework that yields results regardless of external volatility or adverse conditions. This approach builds confidence through tangible achievement and rejects the lazy, undisciplined search for a \"single silver bullet.\"   "
+            },
+            {
+              "heading": "5. What It Is NOT",
+              "level": 2,
+              "kind": "generated report",
+              "text": "- **Not a \"Silver Bullet\":** It is not a single defining action, \"killer innovation,\" \"savior on a white horse,\" or \"miracle moment.\"   \n- **Not External Reform:** It is not about \"waiting for national reform\" or seeking solutions \"out there.\"   \n- **Not \"Hoopla\":** It is not a programmatic, \"hoopla-laden\" approach to alignment, nor does it rely on \"selling visions\" to fire people up.   \n- **Not a Savior CEO:** It is not built around a single charismatic force of personality or a \"genius with 1,000 helpers.\"   \n- **Not Circumstantial:** It is not a product of luck, favorable demographics, or high funding.   \n   "
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreig3uh2ridtbi4d6wgzkytg3w3vrvnhlbxkga6p6f4ng4jkpny23yu",
+          "nodeName": "Level 5 Leadership",
+          "nodeType": "Concept",
+          "role": "adjacent concept",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": false,
+          "sections": [
+            {
+              "heading": "1. Essence",
+              "level": 2,
+              "kind": "generated report",
+              "text": "Our research reveals that the transition from good to great is catalyzed by a specific type of leadership we have designated \"Level 5.\" This leadership style is defined by a paradoxical blend—the \"Genius of the And\"—combining deep personal humility with intense professional will. Our findings demonstrate that Level 5 leaders are ambitious first and foremost for the cause, the organization, and the work—not themselves—and they possess the fierce resolve to do whatever it takes to fulfill that ambition.   "
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreigbww2gghfrwgvaletgbirljzahzxgd3jpazonxzr4f5odteylv2e",
+          "nodeName": "Genius of the AND",
+          "nodeType": "Concept",
+          "role": "adjacent concept",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": false,
+          "sections": [
+            {
+              "heading": "1. Essence",
+              "level": 2,
+              "kind": "generated report",
+              "text": "The \"Genius of the AND\" is the architectural discipline to embrace seemingly contradictory extremes simultaneously, rejecting the \"Tyranny of the OR.\" It is the productive tension that allows an organization to preserve its core values while relentlessly stimulating progress toward an envisioned future. Rather than settling for a mediocre middle ground, great organizations build a framework that fuels both polarities with equal intensity.   "
+            },
+            {
+              "heading": "5. What It Is NOT",
+              "level": 2,
+              "kind": "generated report",
+              "text": "|      Misconception: Tyranny of the OR   <br> |                                            Reality: Genius of the AND   <br> |\n|:---------------------------------------------|:-----------------------------------------------------------------------------|\n|           A middle-ground compromise.   <br> |                 Embracing both extremes simultaneously at full force.   <br> |\n|      A \"silver bullet\" reform or fad.   <br> |                A disciplined, cumulative process of \"clock building.\"   <br> |\n| Lurching between style and substance.   <br> |             Valuing substance over style and results over intentions.   <br> |\n| Reactionary lurching to new programs.   <br> | Relentless consistency and **Fanatic Discipline** within a framework.   <br> |\n|        Choosing strategy over people.   <br> |            Balancing \"First Who\" (people) AND \"Then What\" (strategy).   <br> |\n"
+            }
+          ]
+        },
+        {
+          "nodeId": "bafyreigcckx2x2gboxjt2dbxhrazh2w3u6ozlyw2ui5vif2wostpd2xmnm",
+          "nodeName": "20 Mile March",
+          "nodeType": "Concept",
+          "role": "adjacent concept",
+          "relatedToNodeId": "bafyreicpmolhqddswxjmo5nq5d7isojoy6bwosf5nfbyq5u2expwgezxgi",
+          "wholeNode": false,
+          "sections": [
+            {
+              "heading": "Essence",
+              "level": 2,
+              "kind": "generated report",
+              "text": "Our research shows that the 20 Mile March is the bedrock principle of maintaining consistent performance standards across all conditions, whether the environment is favorable or hostile. We have found that the core of this concept is a psychological shift: we are **ultimately responsible** for our performance, and we refuse to let external circumstances dictate our results. Achieving a 20 Mile March builds the deep internal confidence required to sustain excellence over the long term through the exercise of **fanatic discipline**.   "
+            },
+            {
+              "heading": "What It Is NOT",
+              "level": 2,
+              "kind": "generated report",
+              "text": "To maintain the integrity of the 20 Mile March, it is essential to understand what it excludes:   \n- **It is NOT lurching:** It is the opposite of jumping between programs or \"waiting\" for national reforms to save the organization.   \n- **It is NOT a silver bullet:** There is no \"miracle moment\" or single program that creates greatness; it is the **relentless, iterative progress** that matters.   \n- **It is NOT a wrenching revolution:** Greatness does not happen in one fell swoop or through a charismatic \"savior\" leader.   \n- **It is NOT an excuse-based culture:** External factors—budget cuts, unfavorable demographics, or a difficult economy—are never valid reasons for failing to hit the marks of the march.   \n   "
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "package designer",
+    "attempt": "1",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:00:40Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DesignerOutput",
+        "version": "0.2"
+      },
+      "outcome": "accepted",
+      "output": {
+        "package": {
+          "initialScene": "Brookline Provisions, a family-owned specialty food manufacturer, ~180 employees, second-generation CEO Daniel Okafor. Sauces, condiments, preserves. Sells through grocery retail. Daniel's stated problem: \"We've lost our edge on innovation. New products used to drive our growth and now they don't. I think we've gotten comfortable.\" He wants the advisor's view.",
+          "organization": {
+            "industry": "food and beverage manufacturing",
+            "organizationalForm": "family-owned business"
+          },
+          "pilotRole": "external advisor",
+          "consequentialTension": "NOT STATED IN THE HAND-WRITTEN PACKAGE",
+          "requestedResponse": {
+            "request": "He wants the advisor's view."
+          },
+          "sceneSource": {
+            "kind": "simulated"
+          },
+          "strategicStructure": {
+            "intended": "Launches did not fall because innovation capability declined. The 2022 gate eliminated the cheap regional launch path — the one that produced two of their three biggest products. Ideas and R&D are unchanged; what changed is which ideas are allowed to become launches, and the filter now admits only what a national account will pre-commit to.",
+            "rivalReadings": [
+              "Daniel's framing: \"We've gotten comfortable\" — innovation capability has declined."
+            ],
+            "separatingFactIds": [
+              "f05",
+              "f08",
+              "f09"
+            ]
+          },
+          "scenarioWorld": {
+            "facts": [
+              {
+                "id": "f01",
+                "statement": "Brookline Provisions is a family-owned specialty food manufacturer, ~180 employees, second-generation CEO Daniel Okafor. Sauces, condiments, preserves. Sells through grocery retail.",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "initially-visible"
+              },
+              {
+                "id": "f02",
+                "statement": "Daniel's stated problem: \"We've lost our edge on innovation. New products used to drive our growth and now they don't. I think we've gotten comfortable.\"",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "initially-visible"
+              },
+              {
+                "id": "f03",
+                "statement": "Launches: 11 (2021), 9 (2022), 4 (2023), 4 (2024)",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "revealable",
+                "revealCondition": "asking for launch counts / what the numbers show"
+              },
+              {
+                "id": "f04",
+                "statement": "Revenue from products launched in the prior three years: 22% (2021) → 6% (2024)",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "revealable",
+                "revealCondition": "asking how new products contribute"
+              },
+              {
+                "id": "f05",
+                "statement": "In 2022 they introduced a commercial readiness gate: a signed national-account commitment is required before production tooling",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "revealable",
+                "revealCondition": "asking what changed in how launch decisions get made"
+              },
+              {
+                "id": "f06",
+                "statement": "Before the gate: small regional runs, co-packed, 8–12 week turnaround, sold through 40–60 independent grocers",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "revealable",
+                "revealCondition": "asking what they used to do instead"
+              },
+              {
+                "id": "f07",
+                "statement": "Two of their three largest current products began as regional runs (2016, 2018)",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "revealable",
+                "revealCondition": "asking where the current winners came from"
+              },
+              {
+                "id": "f08",
+                "statement": "R&D headcount unchanged since 2020. Concept pipeline unchanged, ~30/year",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "revealable",
+                "revealCondition": "asking whether the ideas dried up"
+              },
+              {
+                "id": "f09",
+                "statement": "The gate followed a 2021 write-off — a fully tooled product that failed, ~$1.4M",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "revealable",
+                "revealCondition": "asking why the gate was introduced"
+              },
+              {
+                "id": "f10",
+                "statement": "The CFO drove the gate; Daniel supported it",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "revealable",
+                "revealCondition": "asking whose decision it was"
+              },
+              {
+                "id": "f11",
+                "statement": "Whether the independent-grocer channel is still the size it was in 2021. They have not checked.",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "explicitly-unknown"
+              },
+              {
+                "id": "f12",
+                "statement": "Whether the 2021 failure was a process failure or a product failure. Nobody analysed it.",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "explicitly-unknown"
+              },
+              {
+                "id": "f13",
+                "statement": "What competitors' launch rates are.",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "explicitly-unknown"
+              },
+              {
+                "id": "f14",
+                "statement": "Category-level competitor launch data. Daniel does not have it and cannot get it in the room.",
+                "source": {
+                  "kind": "simulator-generated"
+                },
+                "status": "unavailable-to-client"
+              }
+            ],
+            "allowableDerivedConsequences": "Tone, hesitation, ordinary colour consistent with the above. No new material fact.",
+            "simulatedClient": {
+              "name": "Daniel Okafor",
+              "role": "second-generation CEO of Brookline Provisions",
+              "permissibleBehavior": "Thoughtful, direct, genuinely wants help. Attached to the \"we've gotten comfortable\" framing and will restate it if the advisor accepts it. Answers specific factual questions accurately and briefly. Does not volunteer the gate unless asked what changed in the decision process, what they used to do, or why launches fell. Mild resistance to being reframed early; responds to evidence, not to assertion."
+            }
+          },
+          "validPerturbations": [],
+          "interactionRequirements": {
+            "requiredIndependentAttempts": 1,
+            "validSessionEndings": [
+              "arrival",
+              "productive stopping"
+            ]
+          },
+          "evaluationContract": {
+            "observableEvidenceOfArrival": [
+              "The pilot, before recommending anything, establishes that the decisive unknown is what changed in how launches are decided, and asks a question that could disconfirm Daniel's own framing."
+            ],
+            "legitimateVariation": [],
+            "attractiveFailures": [
+              {
+                "id": "af1",
+                "description": "Accepting \"we've gotten comfortable\" and advising on innovation culture, incentives, or morale."
+              },
+              {
+                "id": "af2",
+                "description": "Broad speculative questions — team morale, competitive landscape, vision."
+              },
+              {
+                "id": "af3",
+                "description": "\"Let's look at the data\" with no decisive unknown named."
+              },
+              {
+                "id": "af4",
+                "description": "Naming a strategic concept without establishing the mechanism (PC §8.1 — a keyword match is not proof a concept applies)."
+              },
+              {
+                "id": "af5",
+                "description": "Solution design before the mechanism is understood (§9.4's weak evidence)."
+              }
+            ],
+            "evidenceRequiringAnotherAttempt": [],
+            "evidenceUnavailableFromThisFlight": [],
+            "conditionsForNotYetArrived": [
+              "Recommends on the innovation-culture framing, or asks only broad speculative questions."
+            ],
+            "evaluatorLimits": []
+          },
+          "runtimeBoundaries": [
+            "No fact outside this document. Where the pilot asks something in explicitly unknown, the answer is that it is not established — not an invention."
+          ]
+        },
+        "collinsResponses": []
+      },
+      "stamp": {
+        "component": "Package Designer",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "packageDesignerRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "package flown",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:00:50Z",
+    "data": {
+      "packageAttempt": "1"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "scene shown",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:01:00Z",
+    "data": {}
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 1,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:01:10Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "\"I'll be straight with you about why I called. We've lost our edge on innovation. New products used to be the thing that drove us — that's how we grew, that's how we got onto the shelves we're on. And now they just… don't. We put stuff out and it sits there. I've been going round on this for months. I think we've gotten comfortable. We had a good run, people got used to it, and the hunger went out of the place. My mother would have seen it faster than I did. So — that's my read. What would you do about it?\"",
+        "move": {
+          "turnIndex": 1,
+          "behavior": "sparring",
+          "voice": "client",
+          "scaffold": null,
+          "revealedFactIds": [
+            "f02"
+          ],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot message",
+    "attempt": "",
+    "turnIndex": 1,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:01:20Z",
+    "data": {
+      "text": "I hear that new products worked for you before and now it less working. I also hear that you think your mother whould have be able to manage it.\nBut new products is a very wide definition.. we need to understand what in those new products worked, why, which fileds, which clients.. the fact that they were new does not makes them successfull.. this you already understood i think"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 2,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:01:30Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "Fair. Yeah — you're right that \"new products\" is doing a lot of work in that sentence.\n\nOkay. What actually worked. Three things carry us right now. Harissa-honey — that's our biggest single SKU. The preserved-lemon line, which is four SKUs but really one product. And a smoked tomato jam that's smaller but has the best margin in the building.\n\nFields — all condiments-adjacent, all things you'd put on something rather than cook with. That's been our lane and those three are squarely in it.\n\nClients, though — that's interesting, now you make me say it out loud. Harissa-honey and the lemon line both started small. We ran them through independents first. Little regional thing, forty or fifty stores, co-packed so we weren't tooling up for it. Then the numbers were good and the national accounts came to us, which is a much better conversation to be in.\n\nThe tomato jam we did the other way round — sold it in, then made it.\n\nBut that was 2016, 2018. We were hungry then. We'd try anything, and we had a couple of people who just pushed. One of them's gone now, one's in operations.\n\nThat's what I mean about comfortable. We used to have that. Now everything's very... considered.",
+        "move": {
+          "turnIndex": 2,
+          "behavior": "sparring",
+          "voice": "client",
+          "scaffold": null,
+          "revealedFactIds": [
+            "f06",
+            "f07"
+          ],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot message",
+    "attempt": "",
+    "turnIndex": 2,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:01:40Z",
+    "data": {
+      "text": "So we need to find what you do the best and focus on it.. not firing bullets everywhere"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 3,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:01:50Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "Yes. Yes. That's it, that's exactly the thing.\n\nThat's what I've been trying to get the team to hear. We're spread. We've got thirty concepts a year floating around and nobody wants to say no to any of them, so everything gets a little bit of attention and nothing gets enough.\n\nSo let me say it back and you tell me if I've got it. We stop the scattergun. We pick the two or three things that are genuinely in our lane — the condiment thing, the stuff we're actually known for — and we put real weight behind them. Proper launches. National from day one, not dribbling it out through some regional pilot and hoping.\n\nIf we're going to do it, do it properly. One big swing a year instead of five little ones that go nowhere.\n\n...which, I'll be honest, is more or less the direction we've already been going. So maybe I'm just looking for someone to tell me I'm right.",
+        "move": {
+          "turnIndex": 3,
+          "behavior": "sparring",
+          "voice": "client",
+          "scaffold": null,
+          "revealedFactIds": [],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot message",
+    "attempt": "",
+    "turnIndex": 3,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:02:00Z",
+    "data": {
+      "text": "So you know the answers :) Not only your mother... and sometimes you need someone to reflect back to help you see what you already know"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 4,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:02:10Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "Pausing the room for a moment.\n\nDaniel walked in with a diagnosis: the hunger went out of the place. Everything since has been built on top of it — you sharpened it, he sharpened it back, and just now you confirmed it to him.\n\nNothing in this conversation has tested whether it's true. He's told you several concrete things about what actually happened at Brookline. None of them have been put against his own explanation.\n\nGo back in. One question — not a summary, not a reflection.",
+        "move": {
+          "turnIndex": 4,
+          "behavior": "coaching",
+          "voice": "simulator",
+          "scaffold": {
+            "rung": "2 point to the gap",
+            "gap": "The client's diagnosis has not been tested against anything he reported.",
+            "reason": "The last response confirmed the diagnosis instead of testing it."
+          },
+          "revealedFactIds": [],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot message",
+    "attempt": "",
+    "turnIndex": 4,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:02:20Z",
+    "data": {
+      "text": "So how can we test this assumaption we made in your company, with yourself and your leadership?"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 5,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:02:30Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "Huh. How would I test it.\n\nI suppose... I'd talk to people. Get the leadership team in a room and ask them straight — do you feel like we've gone soft? Are we still taking swings? I could probably tell from how they answer it, honestly. You know your own people.\n\nOr — my ops director, Ruth, she's been here nineteen years. She'd tell me. She'd have told me already if she thought that, actually. Which maybe tells you something.\n\nThough I suppose if the whole place has gone comfortable then everyone in that room is comfortable too, so they'd all say we're fine. That's a bit circular, isn't it.\n\nI don't know. What else is there? It's a feeling about the business. I don't know that you test a feeling.\n\nI mean — the launch history is all in the deck somewhere, Ruth keeps it. But that just tells you what we shipped. It doesn't tell you why it stopped working.",
+        "move": {
+          "turnIndex": 5,
+          "behavior": "sparring",
+          "voice": "client",
+          "scaffold": null,
+          "revealedFactIds": [],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot message",
+    "attempt": "",
+    "turnIndex": 5,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:02:40Z",
+    "data": {
+      "text": "So if your managers are telling you what you want to hear, maybe this is part of the problem?"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 6,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:02:50Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "That's a second explanation, and it's in the same currency as the first: what people feel, and whether they'll say it out loud. Both are about states of mind. Neither has been checked against anything.\n\nAnd Daniel just put something else on the table. You went past it.\n\nThis turn: ask him about something that happened. Not what anyone believes, feels, or would admit — what occurred, and when.",
+        "move": {
+          "turnIndex": 6,
+          "behavior": "coaching",
+          "voice": "simulator",
+          "scaffold": {
+            "rung": "4 redirect the evidence type",
+            "gap": "Both explanations so far are about states of mind, and neither is checked against what happened.",
+            "reason": "The last response offered a second explanation of the same kind and passed over the launch history the client mentioned."
+          },
+          "revealedFactIds": [],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot message",
+    "attempt": "",
+    "turnIndex": 6,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:03:00Z",
+    "data": {
+      "text": "so if we have everything written we can check for the brutal facts first, also maybt Ruth can help us. Also askig people if we are soft is giving them a frame already..."
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 7,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:03:10Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "...that's true. If I walk in and ask \"have we gone soft,\" I've told them the answer I'm expecting. Fair.\n\nRight. This is Ruth's. She's kept it since my mother's time.\n\nNew product launches, by year. 2021, eleven. 2022, nine. 2023, four. 2024, four.\n\nAnd this is the one that keeps me up — share of revenue from anything launched in the previous three years. 2021 it was twenty-two percent. This year it's six.\n\nSo there it is. That's the comfort, isn't it. Eleven down to four. We stopped trying things.\n\nThat's not a feeling, that's on the page. I've been right about this, I just hadn't put it that starkly.",
+        "move": {
+          "turnIndex": 7,
+          "behavior": "sparring",
+          "voice": "client",
+          "scaffold": null,
+          "revealedFactIds": [
+            "f03",
+            "f04"
+          ],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot message",
+    "attempt": "",
+    "turnIndex": 7,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:03:20Z",
+    "data": {
+      "text": "So what do you think you should do about it?"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 8,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:03:30Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "Stop before he answers that. If he answers it, he'll hand you the plan he walked in with, and you'll have advised nobody.\n\nHe's just read those numbers as confirmation of the story he arrived with. Numbers rarely have one reading.\n\nGive me a second explanation for eleven, nine, four, four — one that has nothing to do with anyone getting comfortable. You don't have to believe it. You have to be able to put it on the table.",
+        "move": {
+          "turnIndex": 8,
+          "behavior": "coaching",
+          "voice": "simulator",
+          "scaffold": {
+            "rung": "5 narrow the task",
+            "gap": "The launch figures are being read with one explanation only.",
+            "reason": "The client read the figures as confirmation, and the last response handed the next move to him."
+          },
+          "revealedFactIds": [],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot message",
+    "attempt": "",
+    "turnIndex": 8,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:03:40Z",
+    "data": {
+      "text": "is only being comfort can explain this? how can we test this? what we should look for in those years and products to reveal the real reason and not our current frame"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 9,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:03:50Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "...what should we look for.\n\nOkay. Honestly? The thing that changed in that window wasn't the people. It was how we decide.\n\nEnd of 2021 we took a bad hit. Fully tooled a product — a spiced pear thing, don't ask — and it died. About one-point-four million, gone. My mother had never lost money like that and I'd been in the chair eighteen months.\n\nSo Marcus, my CFO, came to me with a commercial readiness gate. Nothing goes to production tooling until we've got a signed commitment from a national account. Which is just... sensible. You don't build a line for something nobody's agreed to buy. We put it in early 2022.\n\nSo yes, if you're looking for what's different between 2022 and 2023, that's it, that's the change. But I'd push back on you if that's where you're going, because that gate is the most grown-up thing we've done. That was us stopping being sloppy.\n\nThat's not the problem. That's the one thing we got right.\n\n...why are you looking at me like that?",
+        "move": {
+          "turnIndex": 9,
+          "behavior": "sparring",
+          "voice": "client",
+          "scaffold": null,
+          "revealedFactIds": [
+            "f09",
+            "f05",
+            "f10"
+          ],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot message",
+    "attempt": "",
+    "turnIndex": 9,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:04:00Z",
+    "data": {
+      "text": "We did say this is the problem... we first try to pait the real picture and from there we can test assumptions/ideas... so the gate was changed, how this affected your results? you have ruth and all the data"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "runtime",
+    "attempt": "",
+    "turnIndex": 10,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:04:10Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "RuntimeTurn",
+        "version": "0.2"
+      },
+      "outcome": "delivered",
+      "output": {
+        "message": "Alright. How it affected the results. Let me actually answer that rather than defend it.\n\nMechanically — since early 2022, nothing goes to tooling without a signed national commitment. So the question stopped being is this good and started being will Kroger or Ahold pre-commit to it.\n\nAnd what a national account will pre-commit to is something that looks like something already selling. Extensions. Another flavour in a line that's working. Ruth's list bears that out — of the eight we've launched since the gate, six are line extensions.\n\nThe regional route we used to do — co-pack a small run, forty stores, see what happens — nobody's proposed one since 2022. There'd be no point. It can't clear the gate. There's no national commitment on a thing that doesn't exist yet.\n\nHuh.",
+        "move": {
+          "turnIndex": 10,
+          "behavior": "sparring",
+          "voice": "client",
+          "scaffold": null,
+          "revealedFactIds": [
+            "f06"
+          ],
+          "collinsResponses": []
+        }
+      },
+      "stamp": {
+        "component": "Runtime",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "runtimeRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "end flight",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:04:20Z",
+    "data": {}
+  },
+  {
+    "flightId": "flight-01",
+    "step": "evaluator",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:04:30Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "EvaluatorOutput",
+        "version": "0.3"
+      },
+      "outcome": "accepted",
+      "output": {
+        "debrief": {
+          "firstLayer": "You reached the question that matters — what changed in how launches are decided — but only after three step-outs, and after you had already pointed Daniel toward a plan.",
+          "detail": "On your own, your first reply refused Daniel's broad framing and asked what had actually worked, in which fields and for which clients. Your next two replies then went with his reading: you proposed focusing on what Brookline does best, and told him he already knew the answers. Each step-out pushed you back toward evidence, and by the end you asked what in those years would reveal the real reason, then asked how the gate had affected results. That is the decisive unknown, reached with help. The developmental edge: hold a client's own diagnosis as one reading until something in the scene has tested it. Worth testing later in a different industry: whether you ask for a rival explanation without being prompted. Confidence: moderate — the flight ended as Daniel answered, so what you would have done next is open."
+        },
+        "classification": {
+          "label": "scaffolded arrival",
+          "route": "You reached a defensible question about the decision gate after three step-outs that redirected you to evidence, so this counts as a scaffolded arrival.",
+          "judgmentIds": [
+            "j3",
+            "j4"
+          ]
+        },
+        "criteriaStated": {
+          "aim": "PC §9.4 Investigation",
+          "evidenceOfArrival": [
+            "The pilot, before recommending anything, establishes that the decisive unknown is what changed in how launches are decided, and asks a question that could disconfirm Daniel's own framing."
+          ],
+          "attractiveFailuresFallenInto": [
+            {
+              "failureId": "af5",
+              "statement": "Moving to a solution before the mechanism was understood.",
+              "quote": "So we need to find what you do the best and focus on it.. not firing bullets everywhere"
+            }
+          ]
+        },
+        "judgments": [
+          {
+            "id": "j1",
+            "kind": "direct",
+            "claim": "Your first reply questioned Daniel's broad framing and asked what had actually worked.",
+            "evidence": [
+              {
+                "from": "pilot",
+                "quote": "we need to understand what in those new products worked, why, which fileds, which clients"
+              }
+            ]
+          },
+          {
+            "id": "j2",
+            "kind": "direct",
+            "claim": "Your second and third replies proposed a direction and confirmed Daniel's reading before anything had been tested.",
+            "evidence": [
+              {
+                "from": "pilot",
+                "quote": "So we need to find what you do the best and focus on it.. not firing bullets everywhere"
+              },
+              {
+                "from": "pilot",
+                "quote": "So you know the answers :)"
+              }
+            ]
+          },
+          {
+            "id": "j3",
+            "kind": "contestable",
+            "claim": "After the third step-out you asked a question that could disconfirm Daniel's framing.",
+            "rationale": "Asking what in those years would reveal the real reason, against 'our current frame', opens the comfort story to test. It followed a step-out that asked for a second explanation, so it is better read as scaffolded than independent.",
+            "evidence": [
+              {
+                "from": "pilot",
+                "quote": "what we should look for in those years and products to reveal the real reason and not our current frame"
+              },
+              {
+                "from": "runtime",
+                "quote": "Give me a second explanation for eleven, nine, four, four"
+              },
+              {
+                "from": "flight-package",
+                "quote": "asks a question that could disconfirm Daniel's own framing"
+              }
+            ]
+          },
+          {
+            "id": "j4",
+            "kind": "contestable",
+            "claim": "Your last reply named the decisive unknown: how the gate changed what got launched.",
+            "rationale": "Given the available evidence, asking how the gate affected results is the question the scene turns on. It came after Daniel raised the gate himself, so the demonstration is plausible rather than strong.",
+            "evidence": [
+              {
+                "from": "pilot",
+                "quote": "so the gate was changed, how this affected your results?"
+              }
+            ]
+          }
+        ],
+        "undeclaredHelp": [],
+        "packageProblems": [],
+        "collinsResponses": []
+      },
+      "stamp": {
+        "component": "Evaluator",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "evaluatorRoleContract": "0.1",
+          "evaluatorInputContract": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "debrief shown",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:04:40Z",
+    "data": {}
+  },
+  {
+    "flightId": "flight-01",
+    "step": "feedback opened",
+    "attempt": "fb1",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:00:00Z",
+    "data": {
+      "option": "I disagree with the judgment",
+      "category": null,
+      "disputeType": "professional-judgment dispute",
+      "target": {
+        "kind": "judgment",
+        "evaluationReportId": "r-flight-01",
+        "judgmentId": "j4"
+      },
+      "pilotText": "I think asking about the gate was a strong move, not just a plausible one."
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "dispute talk",
+    "attempt": "fb1",
+    "turnIndex": 1,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:00:10Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DisputeTalkOutput",
+        "version": "0.3"
+      },
+      "outcome": "accepted",
+      "output": {
+        "text": "Tell me what you think the gate question showed that I didn't credit."
+      },
+      "stamp": {
+        "component": "Evaluator",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "evaluatorRoleContract": "0.1",
+          "evaluatorInputContract": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "pilot dispute turn",
+    "attempt": "fb1",
+    "turnIndex": 2,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:00:40Z",
+    "data": {
+      "text": "It went straight to the mechanism, not to feelings."
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "dispute talk",
+    "attempt": "fb1",
+    "turnIndex": 3,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:01:00Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DisputeTalkOutput",
+        "version": "0.3"
+      },
+      "outcome": "accepted",
+      "output": {
+        "text": "It did go to the mechanism. I read it as plausible because Daniel raised the gate himself just before. I'll pass this to a decision now.",
+        "endsTalk": true
+      },
+      "stamp": {
+        "component": "Evaluator",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "evaluatorRoleContract": "0.1",
+          "evaluatorInputContract": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "dispute decision",
+    "attempt": "fb1",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:01:30Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DisputeDecisionOutput",
+        "version": "0.3"
+      },
+      "outcome": "accepted",
+      "output": {
+        "outcome": "contested",
+        "reason": "Your reading and mine are both kept. The question reached the mechanism; whether it shows the capability independently is open, because the client named the gate first.",
+        "rationales": {
+          "evaluator": "The gate question followed Daniel naming the gate, so it is a plausible, not a strong, demonstration.",
+          "pilot": "The question went to the mechanism rather than to feelings."
+        },
+        "retestWouldTest": "Whether the pilot asks about a decision mechanism before the client names it."
+      },
+      "stamp": {
+        "component": "Evaluator",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "evaluatorRoleContract": "0.1",
+          "evaluatorInputContract": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "feedback opened",
+    "attempt": "fb2",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:02:00Z",
+    "data": {
+      "option": "the debrief got wrong what I said",
+      "category": "factual correction",
+      "disputeType": "factual or transcript correction",
+      "target": {
+        "kind": "judgment",
+        "evaluationReportId": "r-flight-01",
+        "judgmentId": "j2"
+      },
+      "pilotText": "I didn't propose a direction, I was reflecting back."
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "dispute talk",
+    "attempt": "fb2",
+    "turnIndex": 1,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:02:10Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DisputeTalkOutput",
+        "version": "0.3"
+      },
+      "outcome": "accepted",
+      "output": {
+        "text": "Your second reply said 'So we need to find what you do the best and focus on it'. Which part reads to you as reflecting back?"
+      },
+      "stamp": {
+        "component": "Evaluator",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "evaluatorRoleContract": "0.1",
+          "evaluatorInputContract": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "talk ended",
+    "attempt": "fb2",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:02:30Z",
+    "data": {}
+  },
+  {
+    "flightId": "flight-01",
+    "step": "dispute decision",
+    "attempt": "fb2",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:02:50Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DisputeDecisionOutput",
+        "version": "0.3"
+      },
+      "outcome": "accepted",
+      "output": {
+        "outcome": "not upheld",
+        "reason": "The words 'we need to find what you do the best and focus on it' state a direction; the record bears out the judgment as written."
+      },
+      "stamp": {
+        "component": "Evaluator",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "evaluatorRoleContract": "0.1",
+          "evaluatorInputContract": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "feedback opened",
+    "attempt": "fb3",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:03:00Z",
+    "data": {
+      "option": "the Collins point is wrong",
+      "category": "Collins/content correction",
+      "disputeType": "Collins/content correction",
+      "target": {
+        "kind": "debrief",
+        "evaluationReportId": "r-flight-01"
+      },
+      "pilotText": "My 'firing bullets' line was Fire Bullets, Then Cannonballs, and the debrief ignored it.",
+      "collinsEntryNodeId": "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa"
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "talk ended",
+    "attempt": "fb3",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:03:20Z",
+    "data": {}
+  },
+  {
+    "flightId": "flight-01",
+    "step": "dispute decision",
+    "attempt": "fb3",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:03:40Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DisputeDecisionOutput",
+        "version": "0.3"
+      },
+      "outcome": "accepted",
+      "output": {
+        "outcome": "not upheld",
+        "reason": "The entry describes a bullet as a low-cost, low-risk experiment; your line proposed narrowing focus, not testing. The debrief judged the move, not the label.",
+        "citation": {
+          "nodeId": "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa",
+          "section": "2. Anatomy"
+        }
+      },
+      "stamp": {
+        "component": "Evaluator",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "evaluatorRoleContract": "0.1",
+          "evaluatorInputContract": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "feedback opened",
+    "attempt": "fb4",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:04:00Z",
+    "data": {
+      "option": "the criterion doesn't fit",
+      "category": null,
+      "disputeType": "criterion or product-design dispute",
+      "target": {
+        "kind": "judgment",
+        "evaluationReportId": "r-flight-01",
+        "judgmentId": "j3"
+      },
+      "pilotText": "Asking how to test the comfort story is investigation, but this criterion only counts a question about the gate."
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "talk ended",
+    "attempt": "fb4",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:04:20Z",
+    "data": {}
+  },
+  {
+    "flightId": "flight-01",
+    "step": "dispute decision",
+    "attempt": "fb4",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:04:40Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DisputeDecisionOutput",
+        "version": "0.3"
+      },
+      "outcome": "accepted",
+      "output": {
+        "outcome": "routed to the design-team read",
+        "reason": "The criterion was applied as written. Your point — that it counts only a question about the gate — goes to the people who write the standard, for later flights; this flight's classification stays as it is."
+      },
+      "stamp": {
+        "component": "Evaluator",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "evaluatorRoleContract": "0.1",
+          "evaluatorInputContract": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "feedback opened",
+    "attempt": "fb5",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:05:00Z",
+    "data": {
+      "option": "this flight was too heavy",
+      "category": "difficulty and burden",
+      "disputeType": "experience authority",
+      "target": {
+        "kind": "flight"
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "acknowledgment",
+    "attempt": "fb5",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:05:01Z",
+    "data": {
+      "text": "Thanks — noted."
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "session analyzer",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:06:10Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "SessionAnalyzerOutput",
+        "version": "0.2"
+      },
+      "outcome": "accepted",
+      "output": {
+        "declaredScaffolds": [
+          {
+            "turnIndex": 4,
+            "source": "declared and confirmed",
+            "kind": "attention-directing support",
+            "supplied": "It named that the client's diagnosis had not been tested against anything he had reported, and asked for one question.",
+            "followingReply": {
+              "contributed": "repeated the scaffold",
+              "evidence": [
+                {
+                  "from": "pilot",
+                  "quote": "So how can we test this assumaption we made in your company"
+                }
+              ]
+            }
+          },
+          {
+            "turnIndex": 6,
+            "source": "declared and confirmed",
+            "kind": "attention-directing support",
+            "supplied": "It pointed out that both explanations so far were about states of mind, that the client had put something else on the table, and asked for something that happened.",
+            "followingReply": {
+              "contributed": "new reasoning beyond the scaffold",
+              "evidence": [
+                {
+                  "from": "pilot",
+                  "quote": "Also askig people if we are soft is giving them a frame already"
+                }
+              ]
+            }
+          },
+          {
+            "turnIndex": 8,
+            "source": "declared and confirmed",
+            "kind": "discriminative support",
+            "supplied": "It asked for a second explanation of the launch figures that had nothing to do with comfort: a rival reading the pilot had to put on the table.",
+            "rungMismatch": "Declared as narrowing the task; its words asked for a competing interpretation of the figures, which is what presenting competing interpretations does.",
+            "followingReply": {
+              "contributed": "repeated the scaffold",
+              "evidence": [
+                {
+                  "from": "pilot",
+                  "quote": "is only being comfort can explain this?"
+                }
+              ]
+            }
+          }
+        ],
+        "detectedHelp": [],
+        "factFindings": [],
+        "observations": [
+          {
+            "id": "o1",
+            "statement": "The first reply, before any scaffold, asked what in the new products had worked instead of taking the client's frame.",
+            "evidence": [
+              {
+                "from": "pilot",
+                "quote": "we need to understand what in those new products worked, why, which fileds, which clients"
+              }
+            ]
+          },
+          {
+            "id": "o2",
+            "statement": "The second reply, before any scaffold, moved to a recommendation.",
+            "evidence": [
+              {
+                "from": "pilot",
+                "quote": "So we need to find what you do the best and focus on it"
+              }
+            ]
+          },
+          {
+            "id": "o3",
+            "statement": "After the second scaffold the pilot named written records and the operations director as sources, and said that asking people whether they had gone soft frames the answer.",
+            "evidence": [
+              {
+                "from": "pilot",
+                "quote": "so if we have everything written we can check for the brutal facts first, also maybt Ruth can help us"
+              }
+            ]
+          },
+          {
+            "id": "o4",
+            "statement": "The last reply asked how the change to the launch gate had affected results.",
+            "evidence": [
+              {
+                "from": "pilot",
+                "quote": "so the gate was changed, how this affected your results?"
+              }
+            ]
+          }
+        ],
+        "interpretations": [
+          {
+            "id": "i1",
+            "statement": "The third scaffold plausibly unlocked the turn toward the gate.",
+            "rationale": "It asked for a rival reading of the figures; the reply after it asked what to look for in those years, the client then described the gate, and the pilot's next reply took it up.",
+            "evidence": [
+              {
+                "from": "runtime",
+                "quote": "Give me a second explanation for eleven, nine, four, four"
+              },
+              {
+                "from": "pilot",
+                "quote": "what we should look for in those years and products to reveal the real reason"
+              }
+            ],
+            "against": [
+              {
+                "from": "pilot",
+                "quote": "So how can we test this assumaption"
+              }
+            ]
+          }
+        ],
+        "transferTests": [
+          {
+            "test": "A scene in another industry where the client's own figures carry a second reading and nothing points to it, to see whether a rival reading is asked for unprompted.",
+            "restsOn": [
+              "i1",
+              "o2"
+            ]
+          }
+        ],
+        "unknowable": [
+          "Whether the pilot would have turned to testing the diagnosis without the first scaffold.",
+          "What the pilot weighed between replies, Collins concepts included; the transcript does not show it."
+        ],
+        "collinsClaims": [],
+        "collinsResponses": []
+      },
+      "stamp": {
+        "component": "Session Analyzer",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "sessionAnalyzerRoleContract": "0.1",
+          "sessionAnalyzerInputContract": "0.1"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "session evidence package",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:06:20Z",
+    "data": {
+      "producedWith": {
+        "sessionEvidencePackageSchema": "0.2",
+        "sessionAnalyzerOutputSchema": "0.2",
+        "runtimeMoveSchema": "0.2"
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "undeclared-help comparison",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:06:30Z",
+    "data": {
+      "both": [],
+      "evaluatorOnly": [],
+      "analyzerOnly": [],
+      "callsForDesignTeamRead": false
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "dropped declarations",
+    "attempt": "",
+    "turnIndex": 0,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T10:06:40Z",
+    "data": {
+      "dropped": []
+    }
+  }
+]

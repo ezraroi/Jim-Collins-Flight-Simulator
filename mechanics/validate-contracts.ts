@@ -15,9 +15,10 @@
  *  K5  The Package Designer's contract requires the Collins Evidence Bundle and
  *      forbids the Package Quality Rubric, the selection rationale and every
  *      artifact that holds a pilot's performance.
- *  K6  The Designer Output parses with a package and an empty record; it does
- *      not parse with a `defer` response, nor with a field for the Designer's
- *      reasoning.
+ *  K6  The Designer Output parses with a package's content and an empty record;
+ *      it does not parse with a `defer` response, nor with a field for the
+ *      Designer's reasoning, nor with the package's ID or references, which
+ *      code fills (amended for "The flight record", #55).
  *  K7  Every rule ID a contract file or the Rubric cites is defined in the
  *      file that holds that prefix, and every rule ID the Package Designer Role
  *      Contract defines is defined once.
@@ -41,9 +42,10 @@
  *      from an input the Gate was not given fails; a report with no code checks
  *      is refused; the report's version stamps are read from the Rubric and the
  *      Gate Role Contract.
- *  K14 The four code checks run and are named in order; a package whose
+ *  K14 The three code checks run and are named in order; a package whose
  *      industry is on the avoid list fails VP-02 alone; an output that does not
- *      conform to the schema fails all four.
+ *      conform to the schema fails all three. (Amended for "The flight record",
+ *      #55: the references check retired, since code fills the references.)
  *  K10 Package against bundle (CG-20). A fixture package passes against a bundle
  *      it names; a graph-grounded fact whose source names no node of the bundle
  *      fails; a scene modelled on a node that is not a case of the bundle fails;
@@ -272,7 +274,8 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
 
 // K6
 {
-  const pkg = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json")));
+  const { id: _id, references: _references, ...pkg } = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json")));
+  const withReferences = DesignerOutput.safeParse({ package: { ...pkg, id: _id, references: _references }, collinsResponses: [] }).success;
   const good = DesignerOutput.safeParse({ package: pkg, collinsResponses: [] }).success;
   const withQualify = DesignerOutput.safeParse({
     package: pkg,
@@ -283,7 +286,7 @@ check("K1 contracts parse", contracts.every(([, c]) => RoleInputContract.safePar
     collinsResponses: [{ conceptNamed: "Flywheel Effect", response: "defer", where: "scenarioWorld.facts[3]" }],
   }).success;
   const reasoning = DesignerOutput.safeParse({ package: pkg, collinsResponses: [], reasoning: "..." }).success;
-  check("K6 Designer Output", good && withQualify && !defer && !reasoning);
+  check("K6 Designer Output", good && withQualify && !defer && !reasoning && !withReferences);
 }
 
 // K7
@@ -514,7 +517,7 @@ function Finding_failsWithoutChange(): boolean {
   const concept = collins.list({ type: "Concept" }).find((c) => c.direction !== "Output")!;
   const bundle = composeBundle(collins, concept.id, "k14");
   const pkg = FlightPackage.parse(JSON.parse(read("fixtures/flight-01.json")));
-  const own = { ...pkg, references: { ...pkg.references, collinsEvidenceBundleId: bundle.id } };
+  const { id: _id, references: _references, ...own } = pkg;
   const brief = PracticeBrief.parse({
     ...selectForCheck(collins),
     id: pkg.references.practiceBriefId,
@@ -533,7 +536,7 @@ function Finding_failsWithoutChange(): boolean {
     "K14 code checks",
     names(clean) === CODE_CHECKS.join(",") && clean.every((c) => c.passed) &&
       avoided.find((c) => c.check === "VP-02")?.passed === false && avoided.filter((c) => !c.passed).length === 1 &&
-      broken.length === 4 && broken.every((c) => !c.passed),
+      broken.length === 3 && broken.every((c) => !c.passed),
   );
 }
 

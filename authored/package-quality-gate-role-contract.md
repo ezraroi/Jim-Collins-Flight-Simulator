@@ -5,14 +5,14 @@
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Quality Gate Report and each flight-record event the Gate produces records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model* and *Effort* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Gate LLM's stable prompt; Parts 1 and 3 are for people. SC §12 has no subsection for this role, so this contract supplies the purpose, inputs, outputs and authority limits SC §4.3 requires.
 
-**What this file is.** What the Package Quality Gate is for, what its LLM half does, and what it may not do. The Gate has two halves (SC §15.2): code checks the schema, the references and the rules code can decide, and a fresh LLM judges the rest. This contract binds the LLM half. It restates none of the rules it points to.
+**What this file is.** What the Package Quality Gate is for, what its LLM half does, and what it may not do. The Gate has two halves (SC §15.2): code checks the schema and the rules code can decide, and a fresh LLM judges the rest; the package's references are filled by code, so none needs checking. This contract binds the LLM half. It restates none of the rules it points to.
 
 **Who receives it.** The Gate's LLM, as the stable part of its context. [The Gate's Role Input Contract](package-quality-gate-input-contract.ts) lists what the Context Assembler loads beside it and what it leaves out (SC §6.9, §11.4).
 
 **What it leaves to other artifacts.**
 
 - **How each rule is judged, and which failures block,** is the Package Quality Rubric's. It is the Gate's standard.
-- **What code checks** is `check-package-against-brief.ts` (VP-02, references), `check-package-against-bundle.ts` (CG-20, references) and the Flight Package schema. The Gate's LLM does not repeat those checks and does not receive their results.
+- **What code checks** is `check-package-against-brief.ts` (VP-02), `check-package-against-bundle.ts` (CG-20) and the Designer Output schema. The Gate's LLM does not repeat those checks and does not receive their results.
 - **The shape** of what the LLM produces and of the report is `quality-gate-report.schema.ts`. **The verdict** is derived by `gate-verdict.ts`.
 
 **Citation convention.** `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition. **Force** is the force the source clause carries; *own* marks a rule no source clause states, at the force this contract gives it. **Read from** says where a reader checks the rule.
@@ -55,7 +55,7 @@
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | GC-09 | The Gate's LLM does not edit or rewrite the package, and does not write a replacement. A package it sends back is regenerated, not hand-edited. | own, MUST NOT (SC §15.2) | the findings, which hold quotations and changes and no replacement package |
-| GC-10 | The Gate's LLM does not judge a pilot, infer anything about a pilot, or judge a rule code has already decided: the schema, VP-01, VP-02, CG-20 and the references. | own, MUST NOT (SC §15.3 places the schema, reference and source checks with code; the rest is this contract's own; PC P23) | the findings |
+| GC-10 | The Gate's LLM does not judge a pilot, infer anything about a pilot, or judge a rule code has already decided: the schema, VP-01, VP-02 and CG-20. | own, MUST NOT (SC §15.3 places the schema, reference and source checks with code; the rest is this contract's own; PC P23) | the findings |
 
 ---
 

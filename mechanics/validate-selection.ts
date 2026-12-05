@@ -19,8 +19,10 @@
  *      (PS-02, PS-11): it parses against its schema, a history entry with a
  *      performance field does not typecheck, and a Brief with one does not parse.
  *  C7  Package against Brief (VP-02). A fixture package with a matching Brief
- *      passes; the same package fails with each of the three changes: its
- *      industry on the avoid list, its form on the avoid list, a different aim.
+ *      passes; the same package fails with each of the two changes: its
+ *      industry on the avoid list, its form on the avoid list. (Amended for
+ *      "The flight record", #55: a different aim is no longer a case, since code
+ *      fills the package's aim from the Brief.)
  *  C8  Coverage in a run (PS-06). Simulating 20 flights for 200 pilots, the
  *      mean number of aims never met is under 0.05 and of concepts under 4.
  *  C9  Weighting beats a uniform draw (PS-06). On the same pilots and flights,
@@ -136,13 +138,12 @@ const history = Array.from({ length: 8 }, (_, i) => entry(i));
     aim: pkg.references.capability,
     patternsToAvoid: { industries: [], organizationalForms: [] },
   });
-  const passes = checkPackageAgainstBrief(pkg, base).length === 0;
-  const industryHit = checkPackageAgainstBrief(pkg, { ...base, patternsToAvoid: { industries: [pkg.organization.industry], organizationalForms: [] } });
-  const formHit = checkPackageAgainstBrief(pkg, { ...base, patternsToAvoid: { industries: [], organizationalForms: [pkg.organization.organizationalForm] } });
-  const otherAim = Aim.options.find((a) => a !== pkg.references.capability)!;
-  const aimHit = checkPackageAgainstBrief(pkg, { ...base, aim: otherAim });
+  const { id: _id, references: _references, ...content } = pkg;
+  const passes = checkPackageAgainstBrief(content, base).length === 0;
+  const industryHit = checkPackageAgainstBrief(content, { ...base, patternsToAvoid: { industries: [pkg.organization.industry], organizationalForms: [] } });
+  const formHit = checkPackageAgainstBrief(content, { ...base, patternsToAvoid: { industries: [], organizationalForms: [pkg.organization.organizationalForm] } });
   check("C7 package against Brief",
-    passes && industryHit.some((v) => v.startsWith("VP-02")) && formHit.some((v) => v.startsWith("VP-02")) && aimHit.length === 1,
+    passes && industryHit.some((v) => v.startsWith("VP-02")) && formHit.some((v) => v.startsWith("VP-02")),
     `clean: ${passes}`);
 }
 

@@ -1,5 +1,5 @@
 /**
- * Flight Package schema, version 0.6.
+ * Flight Package schema, version 0.7.
  *
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
@@ -7,14 +7,21 @@
  * A domain meaning stated only here is a defect (SC §5.2). Identifiers and
  * names are mechanics and cite nothing.
  *
- * The package holds no version stamp. The Package Designer writes the package,
- * and no model writes its own stamp: code records the package with a stamp
- * beside it (stamp.schema.ts; MVP §11).
+ * Two shapes. `FlightPackageContent` is what the Package Designer writes: the
+ * scene and everything in it, and no identifier code already knows.
+ * `FlightPackage` is the package code builds from it (flight-record-views.ts):
+ * the content with the package's ID, from its event's key, and its
+ * `references`, from the Practice Brief and the bundle the flight record holds
+ * (SC §8.2). Each fact is stored once (flight-record.schema.ts).
+ *
+ * The package holds no version stamp. No model writes its own stamp: code
+ * records the Package Designer's output with a stamp on its model-call event
+ * (stamp.schema.ts; MVP §11).
  */
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.6";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.7";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -169,34 +176,33 @@ export const EvaluationContract = z
   .strict()
   .describe("Evaluation Contract. SC §8.6.");
 
-export const FlightPackage = z
-  .object({
-    id,
-    references: References,
-    initialScene: text.describe("Initial scene. SG §1.1."),
-    organization: Organization,
-    pilotRole: text.describe("The pilot's role. SG §1.2."),
-    consequentialTension: text.describe("SG §1.3."),
-    requestedResponse: z
-      .object({ request: text, constraint: text.optional() })
-      .strict()
-      .describe("Requested response. SG §1.4."),
-    sceneSource: SceneSource.describe("SG §1.8."),
-    strategicStructure: StrategicStructure,
-    scenarioWorld: ScenarioWorld,
-    validPerturbations: z.array(Perturbation).describe("SG §1.7; SC §8.4."),
-    interactionRequirements: InteractionRequirements,
-    evaluationContract: EvaluationContract,
-    runtimeBoundaries: z
-      .array(text)
-      .min(1)
-      .describe("Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene, which would not hold for any other scene. SC §8.2; RB-07; RC-04."),
-  })
-  .strict()
-  .superRefine((pkg, ctx) => {
-    // Mechanical checks (SC §15.3) on what this package alone can settle: identifiers are unique
-    // and separating facts and perturbation-introduced facts exist in the Scenario World. References to a Practice Brief or a
-    // Collins Evidence Bundle resolve against those artifacts, outside this schema.
+const contentFields = {
+  initialScene: text.describe("Initial scene. SG §1.1."),
+  organization: Organization,
+  pilotRole: text.describe("The pilot's role. SG §1.2."),
+  consequentialTension: text.describe("SG §1.3."),
+  requestedResponse: z
+    .object({ request: text, constraint: text.optional() })
+    .strict()
+    .describe("Requested response. SG §1.4."),
+  sceneSource: SceneSource.describe("SG §1.8."),
+  strategicStructure: StrategicStructure,
+  scenarioWorld: ScenarioWorld,
+  validPerturbations: z.array(Perturbation).describe("SG §1.7; SC §8.4."),
+  interactionRequirements: InteractionRequirements,
+  evaluationContract: EvaluationContract,
+  runtimeBoundaries: z
+    .array(text)
+    .min(1)
+    .describe("Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene, which would not hold for any other scene. SC §8.2; RB-07; RC-04."),
+};
+
+type ContentShape = z.infer<z.ZodObject<typeof contentFields>>;
+
+/** Mechanical checks (SC §15.3) on what the package alone can settle. */
+const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
+    // Identifiers are unique, and separating facts and perturbation-introduced facts exist in the
+    // Scenario World. The package's references are code's, filled from the flight record, so none can fail to resolve.
     const unique = (ids: string[], path: (string | number)[], what: string) => {
       ids.forEach((value, i) => {
         if (ids.indexOf(value) !== i) {
@@ -255,6 +261,20 @@ export const FlightPackage = z
         });
       }
     });
-  });
+  };
 
+/** What the Package Designer writes: the package's content, with no identifier code knows. */
+export const FlightPackageContent = z.object(contentFields).strict().superRefine(packageRules);
+
+/** The package as code builds it: the content, with its ID and its references (SC §8.2). */
+export const FlightPackage = z
+  .object({
+    id: id.describe("Code gives it from the Package Designer's event key."),
+    references: References.describe("Code fills it from the Practice Brief and the bundle. SC §8.2."),
+    ...contentFields,
+  })
+  .strict()
+  .superRefine(packageRules);
+
+export type FlightPackageContent = z.infer<typeof FlightPackageContent>;
 export type FlightPackage = z.infer<typeof FlightPackage>;
