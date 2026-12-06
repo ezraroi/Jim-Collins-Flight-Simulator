@@ -1,5 +1,5 @@
 /**
- * The interface specification's words, version 0.1: every word the pilot sees,
+ * The interface specification's words, version 0.2: every word the pilot sees,
  * each once, under a stable ID.
  *
  * Part of the interface specification (interface-specification.md), which
@@ -15,7 +15,7 @@
 
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.1";
+export const INTERFACE_SPECIFICATION_VERSION = "0.2";
 
 /** The words of every screen, by stable ID. */
 export const WORDS = {

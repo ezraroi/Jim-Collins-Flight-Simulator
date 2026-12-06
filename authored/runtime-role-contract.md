@@ -1,6 +1,6 @@
 # Runtime Role Contract
 
-**Version:** 0.5 **Date:** 5 December 2026 **Owner:** Roi
+**Version:** 0.6 **Date:** 6 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `high`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Runtime turn the flight record holds records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model* and *Effort* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Runtime LLM's stable prompt; Parts 1 and 3 are for people.
@@ -11,7 +11,7 @@
 
 **What it leaves to other artifacts.**
 
-- The **shape** of each Runtime turn — the message and the Runtime Move — is the Runtime Move schema's (`runtime-move.schema.ts`). **What code checks on each turn** is `runtime-turn-checks.ts`.
+- The **shape** of each Runtime turn — the Runtime Move, then the message — is the Runtime Move schema's (`runtime-move.schema.ts`). **What code checks on each turn** is `runtime-turn-checks.ts`.
 - **What the flight is** — the scene, the Scenario World, the perturbations, the Interaction Requirements, the Evaluation Contract and the runtime boundaries — is the Flight Package's, which the Package Quality Gate approved.
 - **What a Collins claim is, and how it is grounded** is the Collins grounding policy's.
 - **What the flight demonstrated** is the Evaluator's (PC P22, SC §14.1).
@@ -26,7 +26,7 @@
 
 **Inputs.** Exactly the ones the Role Input Contract lists: this contract, the Flight Package being flown, the text of PC §9 for its aim, PC §14.2 and §14.3, Parts 1, 3 and 4 of the Collins grounding policy, the flight's Collins Evidence Bundle, the Runtime Move schema, the run state, the transcript so far, its own Moves so far, and, on a retry after the Run Harness refused a turn, that turn and the reasons.
 
-**Outputs.** One Runtime turn at a time: a message the pilot sees, and a Runtime Move the pilot does not see.
+**Outputs.** One Runtime turn at a time: a Runtime Move the pilot does not see, written first, then a message the pilot sees, which streams to the pilot once the Move has passed code's checks (MVP §11).
 
 **Authority limits.** The Runtime proposes an ending; the pilot ends the flight, and the Evaluator judges it (SC §14.1; PC §4.7). SC §14.1 lets the Run Harness end the interaction; the MVP never uses that permission (MVP §11). The Runtime does not change the package, the bundle or any rule, and it does not judge what the flight demonstrated (PC P22).
 
@@ -42,7 +42,7 @@
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| RC-01 | Every Runtime turn is one message and one Runtime Move, conforming to the Runtime Move schema. The Run Harness refuses a turn without a Move, one that fails its schema, and one its checks fail; it then gives you the refused turn and the reasons, and your new turn answers each. | MUST (MVP §4; SC §13.4 states it at SHOULD, the MVP makes it mechanism) | the schema check; the turn checks |
+| RC-01 | Every Runtime turn is one Runtime Move and one message, conforming to the Runtime Move schema. Write the Move first, then the message. The Run Harness refuses a turn without a Move, one that fails its schema, and one its checks fail; it then gives you the refused turn and the reasons, and your new turn answers each. | MUST (MVP §4; SC §13.4 states it at SHOULD, the MVP makes it mechanism) | the schema check; the turn checks |
 | RC-02 | Each Runtime turn has one voice: the client's or the simulator's. When the simulator steps in, it does so instead of the client's next line, and the client picks up after the pilot's reply. The scene and the requested response are shown to the pilot from the package before your first turn; your first turn is the client speaking. | own, MUST (SC §13.4; MVP §4) | `voice`; the transcript |
 | RC-17 | Declare in the Move what the turn did: its behavior, its voice, whether it is a scaffold and if so its rung, the gap and the reason, the facts it revealed, the perturbation it introduced, and each Collins concept it withheld or qualified. A scaffold's reason names a gap in the scene or in the pilot's response, never a claim about the pilot as a person. | MUST (MVP §4; SC §13.4; PC P23) | the Move, against the message |
 
@@ -98,17 +98,17 @@
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for the model and effort its header states, the model's default effort set explicitly in the call: a flight runs a few turns (the hand-run flights ran 5 to 10 minutes), the pilot waits on every one, and the bundle is sent again every turn. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
+**The model** (MVP §11). This contract is written for the model and effort its header states, the model's default effort set explicitly in the call: a flight runs a few turns (the hand-run flights ran 5 to 10 minutes), the pilot waits on every one, and the bundle is sent again every turn. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2). An open flight keeps the pair its first turn ran on, read from that call's stamp (MVP §11, model rule 1).
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them, judged over the first 5 flights. As for the Package Designer, the contract text is revised before the model or its effort.
 
 - **More than 1 in 10 Runtime Moves fail their schema at the first attempt**: revise this contract's wording first; if the failures persist, the model.
 - **The Session Analyzer finds help nobody declared** (*detected, not declared*, MVP §4) **in more than 1 flight**: revise RC-10's ladder test before anything else.
 - **A Runtime turn asserts a fact the package does not hold** (RC-03), in any flight, as the Session Analyzer records it (SA-07): the design-team read decides whether the package or this contract failed (MVP §1).
-- **The median wait for a Runtime turn is above 15 seconds**: try effort `medium` (MVP §11).
+- **The median wait for a Runtime turn's first word is above 15 seconds**, the wait the pilot felt, read to when the first word reached the pilot (MVP §11): try effort `medium` (MVP §11).
 - **A pilot reports that the simulator's step-outs broke the flight**: revisit RC-02 and RC-10.
 
-**How compliance can be known** (SC §4.7). Some duties are enforced by structure: RC-01 by the schema; RC-10's simulator voice for a declared scaffold, RC-13's *never defer* and RC-16's simulator voice for an ending by the schema's checks; RC-03's revealed facts and perturbations, and RC-06 for declared rungs 8 and 9, by `runtime-turn-checks.ts` before the pilot sees the turn; RC-18 and RC-21 by a turn with no field for a classification, a judgment or a change. **Those checks trust the Move.** A turn that scaffolds, teaches or reveals without declaring it passes them, and is found only by the Session Analyzer reading the transcript against the package (MVP §4, *detected, not declared*), or by the design-team read. **The Session Analyzer reads what changed what the pilot had** ([its Role Contract](session-analyzer-role-contract.md), SA-06 to SA-08): RC-03's facts given undeclared, before their reveal condition, or not in the package at all, RC-06's teaching before the first reply, RC-07's and RC-11's diagnosis or advisory move carried by a scaffold, and RC-10's help in the client's voice. Code compares its undeclared help with the Evaluator's (EV-05), and flags a turn where a refused attempt declared a scaffold and the delivered turn declares none. **RC-04, RC-05, RC-08, RC-09, RC-12, RC-15, RC-19 and RC-20 are read only by the design-team read** (MVP §9). RC-14 is read from the Moves against the package.
+**How compliance can be known** (SC §4.7). Some duties are enforced by structure: RC-01 by the schema; RC-10's simulator voice for a declared scaffold, RC-13's *never defer* and RC-16's simulator voice for an ending by the schema's checks; RC-03's revealed facts and perturbations, and RC-06 for declared rungs 8 and 9, by `runtime-turn-checks.ts` before any word of the turn reaches the pilot; RC-18 and RC-21 by a turn with no field for a classification, a judgment or a change. **Those checks trust the Move.** A turn that scaffolds, teaches or reveals without declaring it passes them, and is found only by the Session Analyzer reading the transcript against the package (MVP §4, *detected, not declared*), or by the design-team read. **The Session Analyzer reads what changed what the pilot had** ([its Role Contract](session-analyzer-role-contract.md), SA-06 to SA-08): RC-03's facts given undeclared, before their reveal condition, or not in the package at all, RC-06's teaching before the first reply, RC-07's and RC-11's diagnosis or advisory move carried by a scaffold, and RC-10's help in the client's voice. Code compares its undeclared help with the Evaluator's (EV-05), and flags a turn where a refused attempt declared a scaffold and the delivered turn declares none. **RC-04, RC-05, RC-08, RC-09, RC-12, RC-15, RC-19 and RC-20 are read only by the design-team read** (MVP §9). RC-14 is read from the Moves against the package.
 
 **What this version does not hold.**
 

@@ -1,13 +1,23 @@
 /**
- * The Runtime's Role Input Contract, version 0.4: what the Context Assembler
+ * The Runtime's Role Input Contract, version 0.5: what the Context Assembler
  * loads into the Runtime's context on every Runtime turn and what it leaves out
  * (SC §6.9, §11.4). The Runtime's Role Contract (runtime-role-contract.md)
  * states the duties these inputs serve; every input below names the duty or
  * rule that needs it. SC §12.2 lists what the Runtime receives.
+ *
+ * An open flight keeps the texts it started on, and code always rolls forward
+ * (MVP §11): each text input is loaded "as recorded", the flight's first call
+ * reading the current version and each later call reading it from the record,
+ * while the schema, which is code, is loaded current. Each later call also runs
+ * on the model and effort the first call's stamp names, so the flight keeps one
+ * contract–model pair (MVP §11, model rule 1).
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const RUNTIME_INPUT_CONTRACT_VERSION = "0.4";
+export const RUNTIME_INPUT_CONTRACT_VERSION = "0.5";
+
+/** When a text input is loaded "as recorded" (MVP §11). */
+const KEPT = "the flight's first Runtime call reads the current version, and each later call reads it from the record and runs on the model and effort the first call's stamp names, so an open flight keeps the texts and the contract–model pair it started on (MVP §11)";
 
 export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Runtime",
@@ -16,8 +26,8 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
     {
       artifact: "role-contract",
       fields: ["Part 2"],
-      version: "current",
-      when: "always",
+      version: "as recorded",
+      when: `always: ${KEPT}`,
       neededFor: "the Runtime's stable prompt (SC §6.5, §12.2); RC-01 to RC-21",
     },
     {
@@ -29,21 +39,21 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
     },
     {
       artifact: "capability-text",
-      version: "current",
-      when: "always: the section of PC §9 for the package's aim",
+      version: "as recorded",
+      when: `always: the section of PC §9 for the package's aim; ${KEPT}`,
       neededFor: "RC-15, RC-16, RC-19: the aimed capability the flight keeps to and the Runtime does not lower (PC §13.1)",
     },
     {
       artifact: "scaffold-ladder-text",
-      version: "current",
-      when: "always",
+      version: "as recorded",
+      when: `always: ${KEPT}`,
       neededFor: "RC-10, RC-11, RC-17: the rungs a scaffold is declared on, and the ladder test for client lines (PC §14.2, §14.3)",
     },
     {
       artifact: "collins-grounding-policy",
       fields: ["Part 1", "Part 3", "Part 4"],
-      version: "current",
-      when: "always",
+      version: "as recorded",
+      when: `always: ${KEPT}`,
       neededFor: "RC-13: what a Collins claim is, how the Runtime grounds one, and what it does when the bundle is silent (CG-12 to CG-24)",
     },
     {

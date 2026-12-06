@@ -1,17 +1,20 @@
 /**
- * The checks the Run Harness runs on every Runtime turn before the pilot sees
- * it, and what it works out from a flight's Runtime Moves. Code decides only
- * what code can decide from declared values (SC §14: the Run Harness MAY enforce
- * whether a move is allowed, and SHOULD NOT choose the best intervention). It
- * never reads the message text: a turn that does what its Move does not declare
- * is the Session Analyzer's to find (MVP §4, *detected, not declared*).
+ * The checks the Run Harness runs on every Runtime turn, and what it works out
+ * from a flight's Runtime Moves. Code decides only what code can decide from
+ * declared values (SC §14: the Run Harness MAY enforce whether a move is
+ * allowed, and SHOULD NOT choose the best intervention). It never reads the
+ * message text: a turn that does what its Move does not declare is the Session
+ * Analyzer's to find (MVP §4, *detected, not declared*).
  *
- * The Run Harness runs `checkRuntimeTurn` on every Runtime turn before the pilot
- * sees it; a refused turn is kept, and the Runtime is asked for a new one, given
- * the refused turn and these reasons, at most twice (MVP §11).
+ * The Move comes first (MVP §11). The Run Harness runs `checkRuntimeMove` as
+ * soon as a turn's Move is complete, before any word of its message reaches the
+ * pilot: a turn whose Move fails is refused and shows nothing. When the turn
+ * ends, it runs `checkRuntimeTurn` on the whole turn. A refused turn is kept,
+ * and the Runtime is asked for a new one, given the refused turn and these
+ * reasons, at most twice (MVP §11).
  */
 import type { FlightPackage } from "authored/flight-package.schema";
-import { RuntimeTurn, TEACHING_RUNGS, type RuntimeMove } from "authored/runtime-move.schema";
+import { RuntimeMove, RuntimeTurn, TEACHING_RUNGS } from "authored/runtime-move.schema";
 
 /** The run state the Runtime receives, and a turn is checked against. */
 export interface RunState {
@@ -21,13 +24,26 @@ export interface RunState {
   pilotRepliesSoFar: number;
 }
 
-/** One violation per string, each naming the rule it breaks. Empty means the turn may be delivered. */
+/** The Move alone, as soon as it is complete. One violation per string, each naming the rule it breaks. Empty means the message may stream. */
+export function checkRuntimeMove(move: unknown, pkg: FlightPackage, state: RunState): string[] {
+  const parsed = RuntimeMove.safeParse(move);
+  if (!parsed.success) {
+    return parsed.error.issues.map((i) => `schema: ${["move", ...i.path].join(".")}: ${i.message}`);
+  }
+  return checkMove(parsed.data, pkg, state);
+}
+
+/** The whole turn, when it ends. One violation per string, each naming the rule it breaks. Empty means the turn may be delivered. */
 export function checkRuntimeTurn(turn: unknown, pkg: FlightPackage, state: RunState): string[] {
   const parsed = RuntimeTurn.safeParse(turn);
   if (!parsed.success) {
     return parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`);
   }
-  const move = parsed.data.move;
+  return checkMove(parsed.data.move, pkg, state);
+}
+
+/** The checks on a parsed Move, which both run. */
+function checkMove(move: RuntimeMove, pkg: FlightPackage, state: RunState): string[] {
   const violations: string[] = [];
   const facts = new Map(pkg.scenarioWorld.facts.map((f) => [f.id, f]));
   for (const factId of move.revealedFactIds) {

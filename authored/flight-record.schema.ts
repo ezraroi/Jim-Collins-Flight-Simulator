@@ -1,5 +1,5 @@
 /**
- * Flight-record schema, version 0.2.
+ * Flight-record schema, version 0.3.
  *
  * Shape only. The flight record is what the MVP is built to keep (MVP §2): one
  * flight's events, from the pilot's request to the end of the Session Analyzer's
@@ -38,7 +38,7 @@
  * can be checked on every event (SC §16.8).
  *
  * **Worked out, not stored:** how long the pilot waited (the gap between two
- * events' times), whether a flight is still open (*package flown* with no *end
+ * events' times, or to a streamed turn's `firstWordAt`), whether a flight is still open (*package flown* with no *end
  * flight*), the pilot's current flight (from *request* to *debrief closed*, or to
  * *package loop exhausted* when no flight could be prepared; interface
  * specification, IF-04), whether an end proposal was open at *End flight* (the last Runtime
@@ -53,7 +53,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.2";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -147,14 +147,25 @@ export const MODEL_CALL_STEPS = {
  * the parsed form is read from it under `outputSchema`.
  *
  * - **accepted**: the output parsed and passed every check code runs before using it.
- * - **delivered**: the same, for a Runtime turn, which the server then sent to the pilot; the event's time is `deliveredAt`.
+ * - **delivered**: the same, for a Runtime turn, whose message the server streamed to the pilot; the event is written when the turn ends, and its time is `deliveredAt`.
  * - **refused**: the output failed its schema or a check (the turn checks, a Gate
  *   report's quotations, the Session Analyzer join); `reasons` holds what failed,
  *   and a retry follows under MVP §11's limits. *Refuse* is the Run Harness's
  *   word; *reject* is only the Gate's verdict.
  * - **failed**: the call itself failed, a context-window overflow included (MVP §9); `error` holds it.
+ * - **stopped**: the pilot ended the flight while this Runtime turn streamed, and
+ *   code stopped the call (interface specification, IF-14).
+ *
+ * **Only whole outputs are stored** (MVP §11). A refused output is whole and is
+ * kept; a failed or stopped call keeps no output, and so no words of it.
+ *
+ * **A conversation turn streams** (MVP §11): a Runtime turn, once its Move has
+ * passed its checks, and a dispute-talk turn. `firstWordAt` keeps when its first
+ * word reached the pilot, so a wait is read to the first word. On a refused,
+ * failed or stopped call it also records that the attempt ended after its words
+ * reached the pilot; the words of a failed or stopped one are not kept (MVP §9).
  */
-const modelCall = (component: z.infer<typeof LlmComponent>) =>
+const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
   z
     .object({
       context: z
@@ -162,14 +173,18 @@ const modelCall = (component: z.infer<typeof LlmComponent>) =>
         .refine((c) => c !== undefined && c !== null, { message: "a model call keeps its full assembled context" })
         .describe("The full assembled context, exactly as sent. Its shape is the Context Assembler's. MVP §5, row 5; SC §11.4."),
       outputSchema: z.object({ name: text, version: text }).strict().describe("The schema the output is read under."),
-      outcome: z.enum(["accepted", "delivered", "refused", "failed"]),
-      output: z.unknown().optional().describe("As the model returned it: its JSON, or its text where it is not JSON. Absent only on a failed call."),
+      outcome: z.enum(["accepted", "delivered", "refused", "failed", "stopped"]),
+      output: z.unknown().optional().describe("As the model returned it, whole: its JSON, or its text where it is not JSON. Absent on a failed or stopped call."),
       reasons: z.array(text).min(1).optional().describe("Required on a refused output: each schema issue or check that failed."),
       error: z
         .object({ message: text, retryable: z.boolean().describe("False for a request the API refuses outright, which is not retried (MVP §11).") })
         .strict()
         .optional()
         .describe("Required on a failed call."),
+      firstWordAt: z.iso
+        .datetime()
+        .optional()
+        .describe("When the first word of a streamed turn reached the pilot; required on a used streamed call, absent on a call whose words never reached the pilot. MVP §5, row 4; MVP §11."),
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
     })
     .strict()
@@ -181,14 +196,24 @@ const modelCall = (component: z.infer<typeof LlmComponent>) =>
       if (call.outcome === (runtime ? "accepted" : "delivered")) {
         ctx.addIssue({ code: "custom", path: ["outcome"], message: runtime ? "a Runtime turn is delivered, not accepted" : "only a Runtime turn is delivered" });
       }
-      if ((call.outcome === "failed") !== (call.output === undefined)) {
-        ctx.addIssue({ code: "custom", path: ["output"], message: "every call but a failed one keeps its output" });
+      if (call.outcome === "stopped" && !(runtime && streams)) {
+        ctx.addIssue({ code: "custom", path: ["outcome"], message: "only a streaming Runtime turn is stopped, by End flight (IF-14)" });
+      }
+      if ((call.outcome === "failed" || call.outcome === "stopped") !== (call.output === undefined)) {
+        ctx.addIssue({ code: "custom", path: ["output"], message: "every call but a failed or stopped one keeps its whole output, and those keep none" });
       }
       if ((call.outcome === "refused") !== (call.reasons !== undefined)) {
         ctx.addIssue({ code: "custom", path: ["reasons"], message: "a refused output, and only one, says why" });
       }
       if ((call.outcome === "failed") !== (call.error !== undefined)) {
         ctx.addIssue({ code: "custom", path: ["error"], message: "a failed call, and only one, keeps its error" });
+      }
+      if (call.firstWordAt !== undefined && !streams) {
+        ctx.addIssue({ code: "custom", path: ["firstWordAt"], message: "only a conversation turn streams: a Runtime turn or a dispute-talk turn" });
+      }
+      const used = call.outcome === "accepted" || call.outcome === "delivered";
+      if (streams && (used || call.outcome === "stopped") && call.firstWordAt === undefined) {
+        ctx.addIssue({ code: "custom", path: ["firstWordAt"], message: "a used or stopped streamed call keeps when its first word reached the pilot" });
       }
     });
 
@@ -213,13 +238,13 @@ const DATA = {
     .strict(),
   "scene shown": nothing.describe("The scene and the requested response were shown from the Flight Package (RC-02)."),
   "pilot message": z.object({ text }).strict().describe("Pilot message k answers Runtime turn k."),
-  runtime: modelCall("Runtime"),
+  runtime: modelCall("Runtime", true),
   "end flight": nothing.describe("The pilot pressed End flight; only the pilot ends a flight (MVP §8, §11)."),
   evaluator: modelCall("Evaluator"),
   "debrief shown": nothing.describe("The pilot was shown the debrief, or with a dispute as its attempt, the corrected one."),
   "feedback opened": FeedbackOpened,
   "pilot dispute turn": PilotDisputeTurn,
-  "dispute talk": modelCall("Evaluator"),
+  "dispute talk": modelCall("Evaluator", true),
   "talk ended": nothing.describe("The pilot ended the dispute talk. The Evaluator ends it in its own output (`endsTalk`)."),
   "dispute decision": modelCall("Evaluator"),
   acknowledgment: Acknowledgment,
@@ -268,6 +293,10 @@ export const FlightEvent = z
     if (!attemptOk) ctx.addIssue({ code: "custom", path: ["attempt"], message: `"${e.step}" takes attempt of kind ${parts.attempt}` });
     if (parts.turnIndex !== e.turnIndex > 0) ctx.addIssue({ code: "custom", path: ["turnIndex"], message: `"${e.step}" ${parts.turnIndex ? "needs a turn index from 1" : "uses no turn index: 0"}` });
     if (!parts.retry && e.retry !== 0) ctx.addIssue({ code: "custom", path: ["retry"], message: `"${e.step}" has no retries: 0` });
+    const firstWordAt = (e.data as { firstWordAt?: string }).firstWordAt;
+    if (firstWordAt !== undefined && Date.parse(firstWordAt) > Date.parse(e.at)) {
+      ctx.addIssue({ code: "custom", path: ["data", "firstWordAt"], message: "the first word reached the pilot before the call's event was written" });
+    }
   });
 
 /** The key that says what an event is. Unique within the flight record. */

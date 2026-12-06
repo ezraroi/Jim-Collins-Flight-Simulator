@@ -1,5 +1,5 @@
 /**
- * Feedback Record schema, version 0.4.
+ * Feedback Record schema, version 0.5.
  *
  * Shape only. A Feedback Record is the structured record of what a pilot says
  * back about a flight: disputes, corrections and experience feedback (SC §8.11,
@@ -30,7 +30,7 @@ import { z } from "zod/v4";
 import { EvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.4";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.5";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -208,11 +208,18 @@ const Turn = z
     text,
     at,
     stamp: EvaluatorStamp.optional().describe("Required on the Evaluator's turns."),
+    replaced: z
+      .literal(true)
+      .optional()
+      .describe("An Evaluator turn refused after its words streamed to the pilot, read from its stored output; the next attempt at the same index replaced it (MVP §11)."),
   })
   .strict()
   .superRefine((t, ctx) => {
     if ((t.speaker === "evaluator") !== (t.stamp !== undefined)) {
       ctx.addIssue({ code: "custom", path: ["stamp"], message: "an Evaluator turn, and only one, carries its stamp (SC §5.4)" });
+    }
+    if (t.replaced && t.speaker !== "evaluator") {
+      ctx.addIssue({ code: "custom", path: ["replaced"], message: "only an Evaluator turn streams, and so only one is replaced" });
     }
   })
   .describe("One turn of the dispute conversation. The Evaluator's turns are its dispute-talk context's (EV-15).");

@@ -8,7 +8,9 @@
  * that event names; identifiers come from the events' keys (`keyOf`); code's own
  * decisions come from the events that store them. Only an output whose event
  * was accepted, or delivered, enters a view: a refused or failed attempt stays in
- * the record and reaches a role only as `refusedRuntimeTurns` gives it.
+ * the record and reaches a role only as `refusedRuntimeTurns` gives it, or, for
+ * a refused turn whose words streamed to the pilot, as `flightTranscript` and
+ * `feedbackRecord` give its words.
  */
 import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
 import { CollinsResponse } from "authored/collins-response.schema";
@@ -108,7 +110,10 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
       case "pilot dispute turn":
         return [{ kind: "turn", ...base, index: e.turnIndex, speaker: "pilot", text: e.data.text }];
       case "dispute talk": {
-        if (!isUsed(e)) return [];
+        if (!isUsed(e)) {
+          const shown = shownOfRefused(e, "text");
+          return shown === undefined ? [] : [{ kind: "turn", ...base, index: e.turnIndex, speaker: "evaluator", text: shown, stamp: e.data.stamp, replaced: true }];
+        }
         const t = DisputeTalkOutput.parse(e.data.output);
         return [
           { kind: "turn", ...base, index: e.turnIndex, speaker: "evaluator", text: t.text, stamp: e.data.stamp },
@@ -147,15 +152,32 @@ export const pilotMessages = (record: FlightRecord): string[] =>
     .map((e) => e.data.text);
 
 /**
+ * The words the pilot saw of a refused streamed turn: the field of its whole,
+ * stored output that streams, read once from there (MVP §11). A refused turn
+ * whose first word never reached the pilot, or whose output has no such field,
+ * gives none. A failed or stopped call stores no output, so its words are not
+ * kept (MVP §9).
+ */
+function shownOfRefused(e: { data: { outcome: string; firstWordAt?: string; output?: unknown } }, field: "message" | "text"): string | undefined {
+  if (e.data.outcome !== "refused" || e.data.firstWordAt === undefined) return undefined;
+  const value = (e.data.output as Record<string, unknown> | undefined)?.[field];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+/**
  * `flight-transcript`: the delivered messages, the pilot's and the Runtime's, and
- * the flight's event log, with no Runtime Move and no refused turn (Role Input
- * Contract schema).
+ * the flight's event log, with no Runtime Move and no refused turn the pilot did
+ * not see (Role Input Contract schema). Where a Runtime turn was refused after
+ * its message streamed to the pilot, that message is in it, marked `replaced`,
+ * where the pilot saw it (MVP §11).
  */
 export function flightTranscript(record: FlightRecord) {
   const inFlight: Step[] = ["scene shown", "pilot message", "runtime", "end flight"];
+  const shown = (e: FlightEvent) => e.step !== "runtime" || e.data.outcome === "delivered" || shownOfRefused(e, "message") !== undefined;
   return record
-    .filter((e) => inFlight.includes(e.step) && (e.step !== "runtime" || e.data.outcome === "delivered"))
+    .filter((e) => inFlight.includes(e.step) && shown(e))
     .map((e) => {
+      if (e.step === "runtime" && e.data.outcome !== "delivered") return { from: "runtime" as const, turnIndex: e.turnIndex, at: e.at, text: shownOfRefused(e, "message")!, replaced: true as const };
       if (e.step === "runtime") return { from: "runtime" as const, turnIndex: e.turnIndex, at: e.at, text: RuntimeTurn.parse(e.data.output).message };
       if (e.step === "pilot message") return { from: "pilot" as const, turnIndex: e.turnIndex, at: e.at, text: e.data.text };
       return { event: e.step, at: e.at };
@@ -237,23 +259,29 @@ export function endProposalOpenAtEnd(record: FlightRecord): boolean | null {
 
 /**
  * Each wait the pilot met, in seconds: from asking to the scene, or to being told
- * no flight could be prepared; from the scene to the client's first turn; from
- * each message to the next Runtime turn; and from End flight to the debrief.
+ * no flight could be prepared; from the scene to the first word of the client's
+ * first turn; from each message to the first word of the next Runtime turn, the
+ * earliest any attempt at it streamed (MVP §11); and from End flight to the
+ * debrief.
  */
 export function waits(record: FlightRecord): { from: string; to: string; seconds: number }[] {
-  const seconds = (a: FlightEvent, b: FlightEvent) => (Date.parse(b.at) - Date.parse(a.at)) / 1000;
   const out: { from: string; to: string; seconds: number }[] = [];
-  const pair = (a: FlightEvent | undefined, b: FlightEvent | undefined, from: string, to: string) => {
-    if (a && b) out.push({ from, to, seconds: seconds(a, b) });
+  const pair = (a: string | undefined, b: string | undefined, from: string, to: string) => {
+    if (a && b) out.push({ from, to, seconds: (Date.parse(b) - Date.parse(a)) / 1000 });
   };
-  pair(of(record, "request")[0], of(record, "scene shown")[0], "request", "scene shown");
-  pair(of(record, "request")[0], of(record, "package loop exhausted")[0], "request", "package loop exhausted");
-  const delivered = of(record, "runtime").filter((e) => e.data.outcome === "delivered");
-  pair(of(record, "scene shown")[0], delivered.find((t) => t.turnIndex === 1), "scene shown", "runtime turn 1");
+  const firstWord = (turnIndex: number) =>
+    of(record, "runtime")
+      .filter((e) => e.turnIndex === turnIndex && e.data.firstWordAt !== undefined)
+      .map((e) => e.data.firstWordAt!)
+      .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  const at = (e: FlightEvent | undefined) => e?.at;
+  pair(at(of(record, "request")[0]), at(of(record, "scene shown")[0]), "request", "scene shown");
+  pair(at(of(record, "request")[0]), at(of(record, "package loop exhausted")[0]), "request", "package loop exhausted");
+  pair(at(of(record, "scene shown")[0]), firstWord(1), "scene shown", "runtime turn 1");
   for (const m of of(record, "pilot message")) {
-    pair(m, delivered.find((t) => t.turnIndex === m.turnIndex + 1), `pilot message ${m.turnIndex}`, `runtime turn ${m.turnIndex + 1}`);
+    pair(m.at, firstWord(m.turnIndex + 1), `pilot message ${m.turnIndex}`, `runtime turn ${m.turnIndex + 1}`);
   }
-  pair(of(record, "end flight")[0], of(record, "debrief shown").find((e) => e.attempt === ""), "end flight", "debrief shown");
+  pair(at(of(record, "end flight")[0]), at(of(record, "debrief shown").find((e) => e.attempt === "")), "end flight", "debrief shown");
   return out;
 }
 

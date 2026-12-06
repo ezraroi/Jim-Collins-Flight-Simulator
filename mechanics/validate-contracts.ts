@@ -213,6 +213,39 @@
  *      it cites exists in interface-words.ts; every word there is cited, so
  *      none is orphaned; every option in PILOT_OPTIONS has its words; and the
  *      specification states the version interface-words.ts carries.
+ *
+ * Added on 6 December 2026 for "The stack and the deployment" (#57), written
+ * before their first run:
+ *  K38 The Move comes first. `RuntimeTurn` declares `move` before `message`, in
+ *      the schema and in the JSON Schema a model is given; `checkRuntimeMove`
+ *      passes every Move of flights 01 and 02; a Move revealing a fact
+ *      unavailable to the client fails RC-03 with no message written yet; a
+ *      scaffold in client voice fails its schema at `move.voice`; and a turn
+ *      with no message fails `checkRuntimeTurn` while its Move passes
+ *      `checkRuntimeMove`.
+ *  K39 Only whole outputs are stored, a stopped turn, and the first word. A
+ *      Runtime turn at flight 02's turn 4 refused when it ended, after its
+ *      message streamed, then the delivered turn as retry 1, parses; the
+ *      transcript reads that message from its stored output once, marked
+ *      replaced, before the delivered turn's message, and the delivered turns
+ *      and Moves are unchanged. A broken stream there, with no output, parses
+ *      and puts no words in the transcript. A dispute-talk turn refused after it
+ *      streamed, then its retry, puts its text in the dispute conversation,
+ *      marked replaced, and the Feedback Record checks pass. A turn End flight
+ *      stopped parses with no output and reaches no transcript. A first word
+ *      five seconds before its event shortens the wait by five seconds. A
+ *      stopped turn that keeps an output or has no first-word time, a stopped
+ *      dispute-talk turn, a delivered turn with no first-word time, a
+ *      first-word time on a debrief call, and one after its event do not parse,
+ *      each naming its own rule.
+ *  K40 An open conversation keeps its texts. The Runtime's and the dispute
+ *      talk's text inputs — the Role Contract, the capability text, the ladder
+ *      text, the grounding policy, and for the talk the evaluation-authority
+ *      text — are "as recorded", each `when` saying the first call reads the
+ *      current version; their schemas are current; and the debrief's and the
+ *      dispute decision's texts are current. Amended after the review of the
+ *      sweep (#57): each Role Contract input also says a later call runs on
+ *      the model and effort the first call's stamp names.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -258,7 +291,7 @@ import { loadCollins } from "./collins";
 import { RoleInputContract } from "authored/role-input-contract.schema";
 import { RUNTIME_INPUT_CONTRACT } from "authored/runtime-input-contract";
 import { RuntimeTurn } from "authored/runtime-move.schema";
-import { checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
+import { checkRuntimeMove, checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
 import { EVALUATOR_INPUT_CONTRACTS } from "authored/evaluator-input-contract";
 import { movesView, declaredRoute } from "./post-flight-views";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
@@ -1076,7 +1109,7 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   const retried = FlightRecord.safeParse(
     record02.flatMap((e): unknown[] =>
       e === t4
-        ? [{ ...t4, data: { ...t4.data, outcome: "refused", output: refusedTurn, reasons: ["schema: move.voice: RC-10: every intended scaffold is delivered in simulator voice"] } }, { ...t4, retry: 1 }]
+        ? [{ ...t4, data: { ...t4.data, firstWordAt: undefined, outcome: "refused", output: refusedTurn, reasons: ["schema: move.voice: RC-10: every intended scaffold is delivered in simulator voice"] } }, { ...t4, retry: 1 }]
         : [e],
     ),
   );
@@ -1187,7 +1220,7 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   const disputed = FlightRecord.parse([
     ...record01,
     { ...fb, step: "feedback opened", at: "2026-12-04T10:07:00Z", data: { option: "factual", category: "factual correction", disputeType: "factual or transcript correction", target: { kind: "judgment", evaluationReportId: debriefKey(record01), judgmentId: "j1" } } },
-    { ...fb, step: "dispute talk", turnIndex: 1, at: "2026-12-04T10:07:10Z", data: { ...decision.data, outputSchema: { name: "DisputeTalkOutput", version: "0.3" }, output: { text: "This reads as a dispute about the judgment, not the quote.", typeReading: { readAs: "professional-judgment dispute", why: "The quote is exact; the pilot disagrees with what it shows." }, endsTalk: true } } },
+    { ...fb, step: "dispute talk", turnIndex: 1, at: "2026-12-04T10:07:10Z", data: { ...decision.data, firstWordAt: "2026-12-04T10:07:10Z", outputSchema: { name: "DisputeTalkOutput", version: "0.3" }, output: { text: "This reads as a dispute about the judgment, not the quote.", typeReading: { readAs: "professional-judgment dispute", why: "The quote is exact; the pilot disagrees with what it shows." }, endsTalk: true } } },
     { ...fb, step: "dispute decision", at: "2026-12-04T10:07:20Z", data: { ...decision.data, outcome: "refused", reasons: ["schema: correctedReport: missing"], output: { outcome: "corrected report", reason: "r" } } },
     { ...fb, step: "dispute decision", retry: 1, at: "2026-12-04T10:07:30Z", data: { ...decision.data, output: corrected } },
   ]);
@@ -1264,6 +1297,137 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   const { cited, problems } = wordProblems(spec);
   const planted = wordProblems(`${spec}\n\`entry.nowhere\``).problems.some((p) => p.includes("entry.nowhere"));
   check("K37 interface words", problems.length === 0 && planted, problems.join(", ") || `${cited.size} IDs cited, every word cited once or more; a planted ID is caught`);
+}
+
+// K38
+{
+  const problems: string[] = [];
+  if (Object.keys(RuntimeTurn.shape).join() !== "move,message") problems.push(`schema order: ${Object.keys(RuntimeTurn.shape).join()}`);
+  const jsonOrder = Object.keys((z.toJSONSchema(RuntimeTurn, { unrepresentable: "any" }) as { properties: Record<string, unknown> }).properties).join();
+  if (jsonOrder !== "move,message") problems.push(`JSON Schema order: ${jsonOrder}`);
+  const both: [FlightPackage, string][] = [[flight01, "fixtures/flight-01-turns.json"], [flight02, "fixtures/flight-02-turns.json"]];
+  for (const [pkg, file] of both) {
+    (JSON.parse(read(file)) as { turns: { move: unknown }[] }).turns.forEach((t, k) => {
+      const v = checkRuntimeMove(t.move, pkg, { nextTurnIndex: k + 1, pilotRepliesSoFar: k });
+      if (v.length) problems.push(`${file} turn ${k + 1}: ${v.join("; ")}`);
+    });
+  }
+  const move = { behavior: "sparring", voice: "client", scaffold: null, revealedFactIds: [], collinsResponses: [] };
+  const state = { nextTurnIndex: 1, pilotRepliesSoFar: 0 };
+  const unavailable = checkRuntimeMove({ ...move, revealedFactIds: ["f14"] }, flight01, state);
+  if (!(unavailable.length > 0 && unavailable.every((x) => x.startsWith("RC-03")))) problems.push(`unavailable fact: ${unavailable.join("; ") || "passed"}`);
+  const clientScaffold = checkRuntimeMove({ ...move, scaffold: { rung: "1 request precision", gap: "g", reason: "r" } }, flight01, state);
+  if (!clientScaffold.some((x) => x.startsWith("schema: move.voice"))) problems.push(`client scaffold: ${clientScaffold.join("; ") || "passed"}`);
+  if (checkRuntimeMove(move, flight01, state).length !== 0 || checkRuntimeTurn({ move }, flight01, state).length === 0) problems.push("a turn with no message");
+  check("K38 the Move comes first", problems.length === 0, problems.join(" | ") || "schema and JSON Schema order, 15 Moves, 3 planted cases");
+}
+
+// K39
+{
+  const problems: string[] = [];
+  const parses = (r: unknown[]) => FlightRecord.safeParse(r).success;
+  const issues = (r: unknown[]) => {
+    const p = FlightRecord.safeParse(r);
+    return p.success ? "" : p.error.issues.map((i) => i.message).join("; ");
+  };
+  const t4 = eventAt(record02, "runtime", 4) as Extract<FlightEvent, { step: "runtime" }>;
+  const t4Message = RuntimeTurn.parse(t4.data.output).message;
+  const { output: _o, ...noOutput } = t4.data;
+  const unchanged = (r: FlightRecord, name: string) => {
+    if (!isDeepStrictEqual(deliveredTurns(r).map((d) => d.turn), deliveredTurns(record02).map((d) => d.turn)) || !isDeepStrictEqual(runtimeMoves(r), runtimeMoves(record02))) problems.push(`${name}: the delivered views changed`);
+  };
+  // A turn refused when it ended, after its message streamed: its whole output is kept, and the transcript reads the message from it, once.
+  const refusedEvents = record02.flatMap((e): unknown[] => (e === t4 ? [{ ...t4, data: { ...t4.data, outcome: "refused", reasons: ["schema: x: unrecognized key"] } }, { ...t4, retry: 1 }] : [e]));
+  const refused = FlightRecord.safeParse(refusedEvents);
+  if (!refused.success) problems.push(`a refused streamed turn and its retry do not parse: ${issues(refusedEvents)}`);
+  else {
+    const transcript = flightTranscript(refused.data);
+    const replaced = transcript.filter((t) => "replaced" in t);
+    const delivered = transcript.findIndex((t) => "from" in t && t.from === "runtime" && t.turnIndex === 4 && !("replaced" in t));
+    if (replaced.length !== 1 || replaced[0]!.text !== t4Message || transcript.indexOf(replaced[0]!) > delivered) problems.push("the refused turn's message is not in the transcript once, before the delivered turn");
+    unchanged(refused.data, "refused");
+  }
+  // A stream that broke: no output and no words, only that its words had reached the pilot.
+  const failedEvents = record02.flatMap((e): unknown[] => (e === t4 ? [{ ...t4, data: { ...noOutput, outcome: "failed", error: { message: "overloaded mid-stream", retryable: true } } }, { ...t4, retry: 1 }] : [e]));
+  const failed = FlightRecord.safeParse(failedEvents);
+  if (!failed.success) problems.push(`a broken stream and its retry do not parse: ${issues(failedEvents)}`);
+  else {
+    if (flightTranscript(failed.data).some((t) => "replaced" in t)) problems.push("a broken stream put words in the transcript");
+    unchanged(failed.data, "failed");
+  }
+  // A dispute-talk turn refused after it streamed, then its retry: the dispute decision's view holds its text, marked replaced.
+  const talk = eventAt(record01, "dispute talk", 1) as Extract<FlightEvent, { step: "dispute talk" }>;
+  const talkText = DisputeTalkOutput.parse(talk.data.output).text;
+  const refusedTalk = { ...talk, data: { ...talk.data, outcome: "refused", reasons: ["schema: endsTalk: invalid"] } };
+  const talked = FlightRecord.safeParse(record01.flatMap((e): unknown[] => (e === talk ? [refusedTalk, { ...talk, retry: 1 }] : [e])));
+  if (!talked.success) problems.push("a refused streamed talk turn and its retry do not parse");
+  else {
+    const fr = feedbackRecord(talked.data);
+    const shown = fr.filter((p) => p.kind === "turn" && p.replaced);
+    if (shown.length !== 1 || (shown[0] as { text: string }).text !== talkText || shown[0]!.feedbackId !== talk.attempt) problems.push("the dispute conversation does not hold the refused talk turn, marked replaced");
+    const sources = { reports: new Map(evaluationReports(talked.data).map((r) => [r.id, { judgmentIds: new Set(r.judgments.map((j) => j.id)) }])) };
+    const fbProblems = checkFeedbackRecord(fr, sources);
+    if (fbProblems.length) problems.push(`feedback checks with a replaced turn: ${fbProblems.join("; ")}`);
+  }
+  // End flight stops a streaming turn: kept as stopped, with no output and nothing in the transcript.
+  const endAt = record02.findIndex((e) => e.step === "end flight");
+  const last = [...record02].reverse().find((e) => e.step === "runtime")! as Extract<FlightEvent, { step: "runtime" }>;
+  const { output: _l, ...lastNoOutput } = last.data;
+  const stoppedEvents = [...record02.slice(0, endAt), { ...last, turnIndex: last.turnIndex + 1, data: { ...lastNoOutput, outcome: "stopped" } }, ...record02.slice(endAt)];
+  const stoppedRecord = FlightRecord.safeParse(stoppedEvents);
+  if (!stoppedRecord.success) problems.push(`a stopped turn does not parse: ${issues(stoppedEvents)}`);
+  else if (flightTranscript(stoppedRecord.data).filter((t) => "from" in t && t.from === "runtime").length !== deliveredTurns(record02).length) problems.push("the stopped turn reached the transcript");
+  // The wait is read to the first word.
+  const t2 = eventAt(record02, "runtime", 2) as Extract<FlightEvent, { step: "runtime" }>;
+  const early = new Date(Date.parse(t2.at) - 5000).toISOString();
+  const firstWordEarly = FlightRecord.parse(record02.map((e) => (e === t2 ? { ...t2, data: { ...t2.data, firstWordAt: early } } : e)));
+  const wait = (r: FlightRecord) => waits(r).find((w) => w.to === "runtime turn 2")!.seconds;
+  if (wait(record02) - wait(firstWordEarly) !== 5) problems.push("the wait is not read to the first word");
+  // Each planted case is otherwise valid (a key no other event uses), and must fail naming its own rule.
+  const at = <T extends { retry: number }>(e: T) => ({ ...e, retry: e.retry + 5 });
+  const alone = <T extends object>(e: T) => ({ ...e, turnIndex: 99 });
+  const ev = eventAt(record02, "evaluator") as Extract<FlightEvent, { step: "evaluator" }>;
+  const { output: _t, ...talkNoOutput } = talk.data;
+  const planted: [string, unknown[], string][] = [
+    ["a stopped turn that keeps an output", [...record02, alone({ ...t4, data: { ...t4.data, outcome: "stopped" } })], "keeps its whole output, and those keep none"],
+    ["a stopped turn with no first-word time", [...record02, alone({ ...t4, data: { ...noOutput, outcome: "stopped", firstWordAt: undefined } })], "a used or stopped streamed call keeps when its first word"],
+    ["a stopped dispute-talk turn", [...record01, at({ ...talk, data: { ...talkNoOutput, outcome: "stopped" } })], "only a streaming Runtime turn is stopped"],
+    ["a delivered turn with no first-word time", [...record02, alone({ ...t4, data: { ...t4.data, firstWordAt: undefined } })], "a used or stopped streamed call keeps when its first word"],
+    ["a first-word time on a debrief call", [...record02, at({ ...ev, data: { ...ev.data, firstWordAt: ev.at } })], "only a conversation turn streams"],
+    ["a first-word time after the event", [...record02, alone({ ...t4, data: { ...t4.data, firstWordAt: new Date(Date.parse(t4.at) + 1000).toISOString() } })], "before the call's event was written"],
+  ];
+  if (!parses([...record01, at({ ...talk, data: { ...talkNoOutput, outcome: "failed", error: { message: "connection reset", retryable: true } } })])) problems.push("a broken dispute-talk stream does not parse");
+  planted.forEach(([name, r, rule]) => {
+    const found = issues(r);
+    if (!found.includes(rule)) problems.push(`${name}: ${found || "parses"}`);
+  });
+  check("K39 only whole outputs, a stopped turn and the first word", problems.length === 0, problems.join(" | ") || `a refused and a broken stream, 1 refused talk turn, 1 stopped turn, the first-word wait, ${planted.length + 1} planted cases`);
+}
+
+// K40
+{
+  const problems: string[] = [];
+  const texts = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"];
+  const kept = (c: RoleInputContract, name: string, artifacts: string[]) =>
+    artifacts.forEach((a) => {
+      const r = c.required.find((x) => x.artifact === a);
+      if (!r || r.version !== "as recorded" || !/first (Runtime )?call reads the current version/.test(r.when)) problems.push(`${name}: ${a} is not kept`);
+      else if (a === "role-contract" && !/model and effort the first call's stamp names/.test(r.when)) problems.push(`${name}: the role contract does not keep its model and effort`);
+    });
+  const current = (c: RoleInputContract, name: string, artifacts: string[]) =>
+    artifacts.forEach((a) => {
+      const r = c.required.find((x) => x.artifact === a);
+      if (!r || r.version !== "current") problems.push(`${name}: ${a} is not current`);
+    });
+  const [debrief, talk, decision] = EVALUATOR_INPUT_CONTRACTS as [RoleInputContract, RoleInputContract, RoleInputContract];
+  kept(RUNTIME_INPUT_CONTRACT, "Runtime", texts);
+  current(RUNTIME_INPUT_CONTRACT, "Runtime", ["runtime-move-schema"]);
+  kept(talk, "dispute talk", [...texts, "evaluation-authority-text"]);
+  current(talk, "dispute talk", ["feedback-record-schema"]);
+  current(debrief, "debrief", [...texts, "evaluation-authority-text", "evaluation-report-schema"]);
+  current(decision, "dispute decision", [...texts, "evaluation-authority-text", "evaluation-report-schema"]);
+  if (talk.assembly !== "dispute talk") problems.push("the second Evaluator assembly is not the dispute talk");
+  check("K40 an open conversation keeps its texts", problems.length === 0, problems.join(" | ") || "Runtime and dispute talk kept; debrief and decision current");
 }
 
 function selectForCheck(collins: ReturnType<typeof loadCollins>) {
