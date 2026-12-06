@@ -12,7 +12,7 @@ The governing documents are deliberately implementation-neutral: they do not sel
 
 **Load [`docs/README.md`](docs/README.md) at the start of every session.** It is the index — what each document is for, what governs what, and the loading rules for all of them, including this one.
 
-This file names documents by role and never by path, and never states when to load one; the line above is the only path here. Documents are cited below by section (`SC §6.9`, `PC §9`) and the index resolves them to files.
+This file names documents by role and never by path, and never states when to load one; the line above is the only path here, except *Agent skills* at the end, which holds the paths the engineering skills need. Documents are cited below by section (`SC §6.9`, `PC §9`) and the index resolves them to files.
 
 ## Vocabulary is architecture
 
@@ -172,3 +172,23 @@ When something must not see something — a generator that must not know the ans
 **When an artifact changes, scan everything that references it and reconcile in the same pass.**
 
 **Report faithfully.** What is done, what was skipped, what failed — with the output. No hedging on verified work, no completion claims on partial work.
+
+## Agent skills
+
+The engineering skills (mattpocock-skills) find their configuration here.
+
+### Issue tracker
+
+GitHub Issues through the `gh` CLI, as the `ezraroi` account. See `docs/tooling/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage roles, each label named for its role. See `docs/tooling/triage-labels.md`.
+
+### Domain docs
+
+Single-context. `GLOSSARY.md` is first written by [#70](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/70); until then the terms are those PC §4, SC §6 and SC §8 define. See `docs/tooling/domain.md`.
+
+### Bugs: classify before fixing
+
+Once a bug's cause is found, and before any fix, name it. An **implementation bug** — the code breaks its documented design: a governing document, an authored artifact, an ADR or the spec — gets a code fix. A **design bug** — the code does what the design says, and the design is wrong — goes to Roi first, and the design changes before the code.
