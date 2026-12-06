@@ -51,3 +51,5 @@ The packages carry no version stamp: no model writes its own, and code records a
 **`flight-01-session-analyzer-output.json` and `flight-02-session-analyzer-output.json`** no longer carry `flightId`: no LLM output holds an identifier code already knows.
 
 **Changed on 5 December 2026** ("The flight record", #55): the Moves in `flight-01-turns.json` and `flight-02-turns.json` no longer carry `turnIndex`. A turn's number is the key of the event code records it on, and `turns[k - 1]` is Runtime turn k. The comparison and dropped-declarations events in the record fixtures carry the versions they were made under.
+
+**Changed on 6 December 2026** ("The stack and the deployment", #57): with the Runtime Move schema at version 0.4, every Runtime turn in `flight-01-turns.json`, `flight-02-turns.json` and the two records holds its `move` before its `message`, the order the model writes them in. The records' Runtime calls name `RuntimeTurn` 0.4, and their join and dropped-declarations events name the Runtime Move schema version they are made under, 0.4.

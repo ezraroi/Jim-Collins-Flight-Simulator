@@ -1,5 +1,5 @@
 /**
- * The Evaluator's Role Input Contracts, version 0.2: what the Context Assembler
+ * The Evaluator's Role Input Contracts, version 0.3: what the Context Assembler
  * loads into each of the Evaluator's three fresh contexts, and what it leaves
  * out (SC §6.9, §11.4). The Evaluator's Role Contract (evaluator-role-contract.md)
  * states the duties these inputs serve; every input names the rule that needs it.
@@ -11,10 +11,16 @@
  * (PC P22; SC §11.3, §12.3). So the Runtime Moves arrive as `movesView` gives
  * them, the Gate's report never arrives, and only the dispute assemblies receive
  * an Evaluation Report: the one the dispute answers.
+ *
+ * A dispute's talk is a conversation, and an open conversation keeps the texts
+ * it started on while code always rolls forward (MVP §11): its text inputs are
+ * loaded "as recorded", the talk's first call reading the current version and
+ * each later call reading it from the record. The debrief and the dispute
+ * decision are one call each, and load every text current.
  */
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
-export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.2";
+export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.3";
 
 /** What all three assemblies receive: the flight record and the standards (EV-02). */
 const FLIGHT_AND_STANDARDS: RequiredInput[] = [
@@ -104,11 +110,19 @@ const DISPUTE_FORBIDDEN: ForbiddenInput[] = [
   { artifact: "feedback-record", reason: "each dispute is answered on its own: other disputes of this flight, and every other flight's, are left out (SC §16.6; PC P17)" },
 ];
 
+/** The text inputs a dispute's talk keeps from its first call (MVP §11). */
+const TALK_TEXTS: RequiredInput["artifact"][] = ["role-contract", "capability-text", "scaffold-ladder-text", "evaluation-authority-text", "collins-grounding-policy"];
+const KEPT = "the talk's first call reads the current version, and each later call reads it from the record, so an open talk keeps the texts it started on (MVP §11)";
+const keptByTheTalk = (inputs: RequiredInput[]): RequiredInput[] =>
+  inputs.map((i) =>
+    TALK_TEXTS.includes(i.artifact) ? { ...i, version: "as recorded", when: i.when === "always" ? `always: ${KEPT}` : `${i.when}; ${KEPT}` } : i,
+  );
+
 export const EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Evaluator",
   assembly: "dispute talk",
   version: EVALUATOR_INPUT_CONTRACT_VERSION,
-  required: [...FLIGHT_AND_STANDARDS, ...DISPUTE],
+  required: keptByTheTalk([...FLIGHT_AND_STANDARDS, ...DISPUTE]),
   forbidden: DISPUTE_FORBIDDEN,
   overlayFields: [],
   retention: "full assembled context",

@@ -1,22 +1,28 @@
 /**
- * Runtime Move schema, version 0.3.
+ * Runtime Move schema, version 0.4.
  *
  * Shape only. One Runtime turn is one Runtime output between two pilot messages:
- * the message the pilot sees, and the Runtime Move that declares what the turn
- * did (MVP §4; SC §13.4). The pilot never sees the Move. A field that carries
+ * the Runtime Move that declares what the turn did, and the message the pilot
+ * sees (MVP §4; SC §13.4). The pilot never sees the Move. A field that carries
  * domain meaning cites where that meaning is stated; the rule IDs `RC-nn` are
  * the Runtime's Role Contract (runtime-role-contract.md).
  *
- * The Run Harness refuses a Runtime turn without a Move (MVP §4), and runs
- * runtime-turn-checks.ts on every turn before the pilot sees it. The Move holds
- * no stamp and no turn number: code records each turn on a model-call event
+ * The Run Harness refuses a Runtime turn without a Move (MVP §4). It checks each
+ * turn's Move as soon as the Move is complete, before any word of the message
+ * reaches the pilot, and the whole turn when it ends (runtime-turn-checks.ts).
+ *
+ * Version 0.4 declares `move` before `message`, so that the model writes the
+ * Move first and code checks it before the message streams (MVP §11, "The stack
+ * and the deployment", #57).
+ *
+ * The Move holds no stamp and no turn number: code records each turn on a model-call event
  * whose key holds its turn index, with the stamp beside it (flight-record.schema.ts;
  * stamp.schema.ts).
  */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 
-export const RUNTIME_MOVE_SCHEMA_VERSION = "0.3";
+export const RUNTIME_MOVE_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -107,10 +113,11 @@ export const RuntimeMove = z
     });
   });
 
+/** The Move comes first: the model writes it first, and code checks it before any word of the message reaches the pilot (MVP §11). */
 export const RuntimeTurn = z
   .object({
-    message: text.describe("What the pilot sees."),
     move: RuntimeMove,
+    message: text.describe("What the pilot sees. It streams once the Move has passed its checks."),
   })
   .strict();
 

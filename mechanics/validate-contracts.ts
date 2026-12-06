@@ -213,6 +213,29 @@
  *      it cites exists in interface-words.ts; every word there is cited, so
  *      none is orphaned; every option in PILOT_OPTIONS has its words; and the
  *      specification states the version interface-words.ts carries.
+ *
+ * Added on 6 December 2026 for "The stack and the deployment" (#57), written
+ * before their first run:
+ *  K38 The Move comes first. `RuntimeTurn` declares `move` before `message`, in
+ *      the schema and in the JSON Schema a model is given; `checkRuntimeMove`
+ *      passes every Move of flights 01 and 02; a Move revealing a fact
+ *      unavailable to the client fails RC-03 with no message written yet; a
+ *      scaffold in client voice fails its schema at `move.voice`; and a turn
+ *      with no message fails `checkRuntimeTurn` while its Move passes
+ *      `checkRuntimeMove`.
+ *  K39 A failed turn's streamed words. A failed Runtime call at flight 02's turn
+ *      4 that keeps the words it streamed, then the delivered turn as retry 1,
+ *      parses; the transcript holds those words once, marked replaced, before
+ *      the delivered turn's message, and the delivered turns and Moves are
+ *      unchanged; a dispute-talk call that failed with streamed words parses;
+ *      streamed words on a delivered Runtime turn, on a refused one, and on a
+ *      failed debrief call do not.
+ *  K40 An open conversation keeps its texts. The Runtime's and the dispute
+ *      talk's text inputs — the Role Contract, the capability text, the ladder
+ *      text, the grounding policy, and for the talk the evaluation-authority
+ *      text — are "as recorded", each `when` saying the first call reads the
+ *      current version; their schemas are current; and the debrief's and the
+ *      dispute decision's texts are current.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -258,7 +281,7 @@ import { loadCollins } from "./collins";
 import { RoleInputContract } from "authored/role-input-contract.schema";
 import { RUNTIME_INPUT_CONTRACT } from "authored/runtime-input-contract";
 import { RuntimeTurn } from "authored/runtime-move.schema";
-import { checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
+import { checkRuntimeMove, checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
 import { EVALUATOR_INPUT_CONTRACTS } from "authored/evaluator-input-contract";
 import { movesView, declaredRoute } from "./post-flight-views";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
@@ -1264,6 +1287,84 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   const { cited, problems } = wordProblems(spec);
   const planted = wordProblems(`${spec}\n\`entry.nowhere\``).problems.some((p) => p.includes("entry.nowhere"));
   check("K37 interface words", problems.length === 0 && planted, problems.join(", ") || `${cited.size} IDs cited, every word cited once or more; a planted ID is caught`);
+}
+
+// K38
+{
+  const problems: string[] = [];
+  if (Object.keys(RuntimeTurn.shape).join() !== "move,message") problems.push(`schema order: ${Object.keys(RuntimeTurn.shape).join()}`);
+  const jsonOrder = Object.keys((z.toJSONSchema(RuntimeTurn, { unrepresentable: "any" }) as { properties: Record<string, unknown> }).properties).join();
+  if (jsonOrder !== "move,message") problems.push(`JSON Schema order: ${jsonOrder}`);
+  const both: [FlightPackage, string][] = [[flight01, "fixtures/flight-01-turns.json"], [flight02, "fixtures/flight-02-turns.json"]];
+  for (const [pkg, file] of both) {
+    (JSON.parse(read(file)) as { turns: { move: unknown }[] }).turns.forEach((t, k) => {
+      const v = checkRuntimeMove(t.move, pkg, { nextTurnIndex: k + 1, pilotRepliesSoFar: k });
+      if (v.length) problems.push(`${file} turn ${k + 1}: ${v.join("; ")}`);
+    });
+  }
+  const move = { behavior: "sparring", voice: "client", scaffold: null, revealedFactIds: [], collinsResponses: [] };
+  const state = { nextTurnIndex: 1, pilotRepliesSoFar: 0 };
+  const unavailable = checkRuntimeMove({ ...move, revealedFactIds: ["f14"] }, flight01, state);
+  if (!(unavailable.length > 0 && unavailable.every((x) => x.startsWith("RC-03")))) problems.push(`unavailable fact: ${unavailable.join("; ") || "passed"}`);
+  const clientScaffold = checkRuntimeMove({ ...move, scaffold: { rung: "1 request precision", gap: "g", reason: "r" } }, flight01, state);
+  if (!clientScaffold.some((x) => x.startsWith("schema: move.voice"))) problems.push(`client scaffold: ${clientScaffold.join("; ") || "passed"}`);
+  if (checkRuntimeMove(move, flight01, state).length !== 0 || checkRuntimeTurn({ move }, flight01, state).length === 0) problems.push("a turn with no message");
+  check("K38 the Move comes first", problems.length === 0, problems.join(" | ") || "schema and JSON Schema order, 15 Moves, 3 planted cases");
+}
+
+// K39
+{
+  const problems: string[] = [];
+  const parses = (r: unknown[]) => FlightRecord.safeParse(r).success;
+  const t4 = eventAt(record02, "runtime", 4) as Extract<FlightEvent, { step: "runtime" }>;
+  const words = "If you could only ask me one thing about";
+  const { output: _o, ...noOutput } = t4.data;
+  const failed = { ...t4, data: { ...noOutput, outcome: "failed", error: { message: "overloaded mid-stream", retryable: true }, streamedToPilot: words } };
+  const retried = FlightRecord.safeParse(record02.flatMap((e): unknown[] => (e === t4 ? [failed, { ...t4, retry: 1 }] : [e])));
+  if (!retried.success) problems.push(`a failed streamed turn and its retry do not parse: ${retried.error.issues.map((i) => i.message).join("; ")}`);
+  else {
+    const r = retried.data;
+    const transcript = flightTranscript(r);
+    const replaced = transcript.filter((t) => "replaced" in t);
+    const delivered = transcript.findIndex((t) => "from" in t && t.from === "runtime" && t.turnIndex === 4 && !("replaced" in t));
+    if (replaced.length !== 1 || replaced[0]!.text !== words || transcript.indexOf(replaced[0]!) > delivered) problems.push("the streamed words are not in the transcript once, before the delivered turn");
+    if (!isDeepStrictEqual(deliveredTurns(r).map((d) => d.turn), deliveredTurns(record02).map((d) => d.turn)) || !isDeepStrictEqual(runtimeMoves(r), runtimeMoves(record02))) problems.push("the delivered views changed");
+  }
+  const talk = eventAt(record01, "dispute talk", 1) as Extract<FlightEvent, { step: "dispute talk" }>;
+  const { output: _t, ...talkNoOutput } = talk.data;
+  const at = <T extends { retry: number }>(e: T) => ({ ...e, retry: e.retry + 5 });
+  if (!parses([...record01, at({ ...talk, data: { ...talkNoOutput, outcome: "failed", error: { message: "connection reset", retryable: true }, streamedToPilot: "Here is how I read" } })])) problems.push("a failed dispute-talk turn with streamed words does not parse");
+  if (parses([...record02, at({ ...t4, data: { ...t4.data, streamedToPilot: words } })])) problems.push("streamed words on a delivered turn parse");
+  if (parses([...record02, at({ ...t4, data: { ...t4.data, outcome: "refused", reasons: ["schema: x"], streamedToPilot: words } })])) problems.push("streamed words on a refused turn parse");
+  const ev = eventAt(record02, "evaluator") as Extract<FlightEvent, { step: "evaluator" }>;
+  const { output: _e, ...evNoOutput } = ev.data;
+  if (parses([...record02, at({ ...ev, data: { ...evNoOutput, outcome: "failed", error: { message: "x", retryable: true }, streamedToPilot: "The debrief" } })])) problems.push("streamed words on a failed debrief call parse");
+  check("K39 a failed turn's streamed words", problems.length === 0, problems.join(" | ") || "1 retried turn, 4 planted cases");
+}
+
+// K40
+{
+  const problems: string[] = [];
+  const texts = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"];
+  const kept = (c: RoleInputContract, name: string, artifacts: string[]) =>
+    artifacts.forEach((a) => {
+      const r = c.required.find((x) => x.artifact === a);
+      if (!r || r.version !== "as recorded" || !/first (Runtime )?call reads the current version/.test(r.when)) problems.push(`${name}: ${a} is not kept`);
+    });
+  const current = (c: RoleInputContract, name: string, artifacts: string[]) =>
+    artifacts.forEach((a) => {
+      const r = c.required.find((x) => x.artifact === a);
+      if (!r || r.version !== "current") problems.push(`${name}: ${a} is not current`);
+    });
+  const [debrief, talk, decision] = EVALUATOR_INPUT_CONTRACTS as [RoleInputContract, RoleInputContract, RoleInputContract];
+  kept(RUNTIME_INPUT_CONTRACT, "Runtime", texts);
+  current(RUNTIME_INPUT_CONTRACT, "Runtime", ["runtime-move-schema"]);
+  kept(talk, "dispute talk", [...texts, "evaluation-authority-text"]);
+  current(talk, "dispute talk", ["feedback-record-schema"]);
+  current(debrief, "debrief", [...texts, "evaluation-authority-text", "evaluation-report-schema"]);
+  current(decision, "dispute decision", [...texts, "evaluation-authority-text", "evaluation-report-schema"]);
+  if (talk.assembly !== "dispute talk") problems.push("the second Evaluator assembly is not the dispute talk");
+  check("K40 an open conversation keeps its texts", problems.length === 0, problems.join(" | ") || "Runtime and dispute talk kept; debrief and decision current");
 }
 
 function selectForCheck(collins: ReturnType<typeof loadCollins>) {

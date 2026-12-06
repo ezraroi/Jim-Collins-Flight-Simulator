@@ -1,5 +1,5 @@
 /**
- * Role Input Contract schema, version 0.6.
+ * Role Input Contract schema, version 0.7.
  *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
@@ -21,7 +21,7 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.6";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.7";
 
 const text = z.string().min(1);
 
@@ -96,7 +96,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "feedback-record": "a Feedback Record",
   "pilot-model-hypothesis": "a pilot-model hypothesis (the MVP has none)",
   "flight-transcript":
-    "a flight's delivered messages, the pilot's and the Runtime's, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves, runtime-moves-view or refused-runtime-turn",
+    "a flight's delivered messages, the pilot's and the Runtime's, the words the pilot saw of a Runtime turn that failed while it streamed, marked as replaced, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves, runtime-moves-view or refused-runtime-turn",
   "flight-package": "the FlightPackage this flight flies, the one the Package Quality Gate approved",
   "scaffold-ladder-text": "PC §14.2 and §14.3, in product-constitution.md",
   "runtime-move-schema": "runtime-move.schema.ts, and collins-response.schema.ts",

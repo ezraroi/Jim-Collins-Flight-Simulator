@@ -1,5 +1,5 @@
 /**
- * Flight-record schema, version 0.2.
+ * Flight-record schema, version 0.3.
  *
  * Shape only. The flight record is what the MVP is built to keep (MVP §2): one
  * flight's events, from the pilot's request to the end of the Session Analyzer's
@@ -53,7 +53,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.2";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -147,14 +147,20 @@ export const MODEL_CALL_STEPS = {
  * the parsed form is read from it under `outputSchema`.
  *
  * - **accepted**: the output parsed and passed every check code runs before using it.
- * - **delivered**: the same, for a Runtime turn, which the server then sent to the pilot; the event's time is `deliveredAt`.
+ * - **delivered**: the same, for a Runtime turn, whose message the server streamed to the pilot; the event is written when the turn ends, and its time is `deliveredAt`.
  * - **refused**: the output failed its schema or a check (the turn checks, a Gate
  *   report's quotations, the Session Analyzer join); `reasons` holds what failed,
  *   and a retry follows under MVP §11's limits. *Refuse* is the Run Harness's
  *   word; *reject* is only the Gate's verdict.
  * - **failed**: the call itself failed, a context-window overflow included (MVP §9); `error` holds it.
+ *
+ * **A conversation turn streams** (MVP §11): a Runtime turn, once its Move has
+ * passed its checks, and a dispute-talk turn. When such a call fails after some
+ * of its words reached the pilot, `streamedToPilot` keeps those words, so that
+ * what the pilot read stays traceable (PC §14.3). A used output's words are its
+ * output, so only a failed call keeps them here, and only a call that streams.
  */
-const modelCall = (component: z.infer<typeof LlmComponent>) =>
+const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
   z
     .object({
       context: z
@@ -170,6 +176,9 @@ const modelCall = (component: z.infer<typeof LlmComponent>) =>
         .strict()
         .optional()
         .describe("Required on a failed call."),
+      streamedToPilot: text
+        .optional()
+        .describe("The words of a failed conversation turn that reached the pilot before it failed, as they were shown; absent when none did. MVP §5, row 4; MVP §11."),
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
     })
     .strict()
@@ -189,6 +198,12 @@ const modelCall = (component: z.infer<typeof LlmComponent>) =>
       }
       if ((call.outcome === "failed") !== (call.error !== undefined)) {
         ctx.addIssue({ code: "custom", path: ["error"], message: "a failed call, and only one, keeps its error" });
+      }
+      if (call.streamedToPilot !== undefined && !streams) {
+        ctx.addIssue({ code: "custom", path: ["streamedToPilot"], message: "only a conversation turn streams: a Runtime turn or a dispute-talk turn" });
+      }
+      if (call.streamedToPilot !== undefined && call.outcome !== "failed") {
+        ctx.addIssue({ code: "custom", path: ["streamedToPilot"], message: "only a failed call keeps the words it streamed; a used output's words are its output" });
       }
     });
 
@@ -213,13 +228,13 @@ const DATA = {
     .strict(),
   "scene shown": nothing.describe("The scene and the requested response were shown from the Flight Package (RC-02)."),
   "pilot message": z.object({ text }).strict().describe("Pilot message k answers Runtime turn k."),
-  runtime: modelCall("Runtime"),
+  runtime: modelCall("Runtime", true),
   "end flight": nothing.describe("The pilot pressed End flight; only the pilot ends a flight (MVP §8, §11)."),
   evaluator: modelCall("Evaluator"),
   "debrief shown": nothing.describe("The pilot was shown the debrief, or with a dispute as its attempt, the corrected one."),
   "feedback opened": FeedbackOpened,
   "pilot dispute turn": PilotDisputeTurn,
-  "dispute talk": modelCall("Evaluator"),
+  "dispute talk": modelCall("Evaluator", true),
   "talk ended": nothing.describe("The pilot ended the dispute talk. The Evaluator ends it in its own output (`endsTalk`)."),
   "dispute decision": modelCall("Evaluator"),
   acknowledgment: Acknowledgment,

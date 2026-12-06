@@ -8,7 +8,9 @@
  * that event names; identifiers come from the events' keys (`keyOf`); code's own
  * decisions come from the events that store them. Only an output whose event
  * was accepted, or delivered, enters a view: a refused or failed attempt stays in
- * the record and reaches a role only as `refusedRuntimeTurns` gives it.
+ * the record and reaches a role only as `refusedRuntimeTurns` gives it, or, for
+ * the words a failed Runtime turn streamed to the pilot, as `flightTranscript`
+ * gives them.
  */
 import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
 import { CollinsResponse } from "authored/collins-response.schema";
@@ -149,13 +151,18 @@ export const pilotMessages = (record: FlightRecord): string[] =>
 /**
  * `flight-transcript`: the delivered messages, the pilot's and the Runtime's, and
  * the flight's event log, with no Runtime Move and no refused turn (Role Input
- * Contract schema).
+ * Contract schema). Where a Runtime turn failed after some of its words reached
+ * the pilot, those words are in it, marked `replaced`, where the pilot saw them
+ * (MVP §11).
  */
 export function flightTranscript(record: FlightRecord) {
   const inFlight: Step[] = ["scene shown", "pilot message", "runtime", "end flight"];
+  const shown = (e: FlightEvent) =>
+    e.step !== "runtime" || e.data.outcome === "delivered" || (e.data.outcome === "failed" && e.data.streamedToPilot !== undefined);
   return record
-    .filter((e) => inFlight.includes(e.step) && (e.step !== "runtime" || e.data.outcome === "delivered"))
+    .filter((e) => inFlight.includes(e.step) && shown(e))
     .map((e) => {
+      if (e.step === "runtime" && e.data.outcome === "failed") return { from: "runtime" as const, turnIndex: e.turnIndex, at: e.at, text: e.data.streamedToPilot!, replaced: true as const };
       if (e.step === "runtime") return { from: "runtime" as const, turnIndex: e.turnIndex, at: e.at, text: RuntimeTurn.parse(e.data.output).message };
       if (e.step === "pilot message") return { from: "pilot" as const, turnIndex: e.turnIndex, at: e.at, text: e.data.text };
       return { event: e.step, at: e.at };
