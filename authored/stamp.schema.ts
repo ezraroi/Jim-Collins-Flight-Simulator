@@ -1,5 +1,5 @@
 /**
- * Stamp schema, version 0.1.
+ * Stamp schema, version 0.2.
  *
  * Shape only. A stamp says what produced one LLM output: which LLM component,
  * on which model and effort, and the versions of the artifacts its context was
@@ -8,8 +8,10 @@
  *
  * **No model writes a stamp.** An LLM output's own schema holds content only,
  * and has no field for a stamp (`validate-contracts.ts` checks it). Code puts
- * the stamp beside the output when it records it: the model and effort from the
- * one place in code that holds each component's configuration, and
+ * the stamp beside the output when it records it: the model and effort the call
+ * ran on — from `MODELS`, the one place in code that holds each component's
+ * configuration, or, for a later call in an open conversation, from that
+ * conversation's first call's stamp (MVP §11) — and
  * `producedWith` from the Context Assembler, which read those artifacts. The
  * stored event, the output with its stamp, is the generated artifact that
  * retains the references SC §5.4 requires.
@@ -30,7 +32,7 @@
  */
 import { z } from "zod/v4";
 
-export const STAMP_SCHEMA_VERSION = "0.1";
+export const STAMP_SCHEMA_VERSION = "0.2";
 
 const text = z.string().min(1);
 

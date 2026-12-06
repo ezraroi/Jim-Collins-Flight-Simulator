@@ -120,7 +120,7 @@ export const RequiredInput = z
     fields: z.array(text).min(1).optional().describe("Permitted fields. Absent: the whole artifact. SC §6.9."),
     version: z
       .enum(["current", "as recorded"])
-      .describe("The version the assembler loads: the current one, or the one the flight record names. SC §6.9, §11.4."),
+      .describe("The version the assembler loads: the current one, or the one the flight record names. A text loaded as recorded in an open conversation is read from its first call's stored context, which read the current version (MVP §11). SC §6.9, §11.4."),
     when: text.describe("When the assembler includes it: always, or the condition."),
     neededFor: text.describe("The duty or rule that needs this input, by ID or clause."),
     priorRoleOutput: z.boolean().optional().describe("True where the input is another role's output. SC §6.9."),
