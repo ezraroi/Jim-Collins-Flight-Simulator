@@ -4,7 +4,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 ## Account and repository
 
-This repository's `gh` commands run as the **`ezraroi`** account; another account may be logged in on the same machine. Before the first `gh issue create` of a session, check both: `gh api user --jq .login` must print `ezraroi`, and `gh repo view --json nameWithOwner --jq .nameWithOwner` must print `ezraroi/Jim-Collins-Flight-Simulator`. If either differs, stop and ask Roi before creating anything; never switch the account yourself, since the switch applies to every repository on the machine.
+This repository's `gh` commands run as the **`ezraroi`** account; another account may be the active one on the same machine. Before the first `gh` command of a session, check that `gh api user --jq .login` prints `ezraroi`. If it does not — the first read then fails with *Could not resolve to a Repository* — run each command as `GH_TOKEN=$(gh auth token --user ezraroi) gh …`, which leaves the active account alone; never switch the account itself, since the switch applies to every repository on the machine. Before the first `gh issue create`, also check that `gh repo view --json nameWithOwner --jq .nameWithOwner` prints `ezraroi/Jim-Collins-Flight-Simulator`; if it does not, ask Roi before creating anything.
 
 ## Conventions
 

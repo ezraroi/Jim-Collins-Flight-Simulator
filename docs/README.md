@@ -67,7 +67,7 @@ What the governing documents deliberately left open. The source documents remain
 
 ## `tooling/` — binds an agent's use of a tool, never the product
 
-The engineering skills open the first three through `CLAUDE.md`'s *Agent skills* section whenever they run; that is their load rule.
+The engineering skills that need the first three open them through `CLAUDE.md`'s *Agent skills* section; that is their load rule.
 
 - **[Issue tracker](tooling/issue-tracker.md)** — how this repository's tracker is addressed: `gh` CLI conventions and wayfinding operations.
 - **[Triage labels](tooling/triage-labels.md)** — the label strings this tracker actually uses.
@@ -110,7 +110,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 
 ## `adr/` — binds the code
 
-**Architecture decision records**: the code's architecture decisions, recorded by the engineering skills in their own format and only once Roi agrees one is warranted. A change to governance or to a domain definition is a DecisionRecord, above, never an ADR. **[The folder's README](adr/README.md)** says what goes there. The folder exists before its first record because the skills look for `docs/adr/` by that fixed path.
+**Architecture decision records**: the code's architecture decisions, recorded by the engineering skills. **[The folder's README](adr/README.md)** says what is an ADR and what is a DecisionRecord instead. The folder exists before its first record so that the README can sit where the skills look.
 
 ## Un-kinded
 

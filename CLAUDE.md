@@ -187,8 +187,8 @@ The five default triage roles, each label named for its role. See `docs/tooling/
 
 ### Domain docs
 
-Single-context. See `docs/tooling/domain.md`.
+Single-context. `GLOSSARY.md` is first written by [#70](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/70); until then the terms are those PC §4, SC §6 and SC §8 define. See `docs/tooling/domain.md`.
 
 ### Bugs: classify before fixing
 
-Once a bug's cause is found, and before any fix, name it. An **implementation bug** — the code breaks its documented design: a governing document, an authored artifact, an ADR or the spec — gets a code fix. A **design bug** — the code does what the design says, and the design is wrong — goes to Roi first, and the design changes before the code; a change to a governing document is a DecisionRecord.
+Once a bug's cause is found, and before any fix, name it. An **implementation bug** — the code breaks its documented design: a governing document, an authored artifact, an ADR or the spec — gets a code fix. A **design bug** — the code does what the design says, and the design is wrong — goes to Roi first, and the design changes before the code.
