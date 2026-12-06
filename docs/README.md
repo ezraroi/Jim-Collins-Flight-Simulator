@@ -10,7 +10,7 @@ This file and `CLAUDE.md` are the **only always-loaded documents** — by conven
 
 **A document is named for its role; the version lives inside it.** Filenames are role slugs — `governance/system-constitution.md`, never `… System Constitution v0.3.md` — and no reference to a document carries a version number either. The document states its own version in its header block and git holds the history, so a version bump changes the document and nothing that points at it. A version appears in prose only where it is a substantive claim (*"External Lens read v0.2"*, a provenance stamp), never as a way of naming the current document.
 
-**The folders layer by rate of change.** `governance/` changes rarely and by amendment; `method/` the same, on the collaboration rather than the product; `validation/` changes as evidence arrives; `decisions/` only ever grows; `tooling/` tracks whatever tools we happen to use and carries no product meaning. The layering is what tells you at a glance which decisions are settled and which are still open.
+**The folders layer by rate of change.** `governance/` changes rarely and by amendment; `method/` the same, on the collaboration rather than the product; `validation/` changes as evidence arrives; `decisions/` only ever grows, and so does `adr/`; `tooling/` tracks whatever tools we happen to use and carries no product meaning. The layering is what tells you at a glance which decisions are settled and which are still open.
 
 ---
 
@@ -67,9 +67,11 @@ What the governing documents deliberately left open. The source documents remain
 
 ## `tooling/` — binds an agent's use of a tool, never the product
 
+The engineering skills open the first three through `CLAUDE.md`'s *Agent skills* section whenever they run; that is their load rule.
+
 - **[Issue tracker](tooling/issue-tracker.md)** — how this repository's tracker is addressed: `gh` CLI conventions and wayfinding operations.
 - **[Triage labels](tooling/triage-labels.md)** — the label strings this tracker actually uses.
-- **[Domain docs](tooling/domain.md)** — how engineering skills consume this repository's documentation, and where its vocabulary lives.
+- **[Domain docs](tooling/domain.md)** — how engineering skills consume this repository's documentation: where its vocabulary lives, and which records of decisions they read.
 - **[Jim Collins Atlas](tooling/jim-collins-atlas.md)** — the map of the product's copy of the Collins graph, for a session grounding a Collins claim: every node's name and ID, and each concept's Essence. It maps the copy, and the copy is a snapshot of the graph, never the Collins corpus: most concept and case text in it is a generated report (PC §8.1). Generated from the copy by the refresh script; do not hand-edit.
 
 ## `decisions/` — binds
@@ -105,6 +107,10 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0021 — A Collins dispute is answered at the debrief](decisions/0021-a-collins-dispute-is-answered-at-the-debrief.md)** — why the pilot picks the disputed Collins entry and the Evaluator answers on the spot, what stays read by hand, and how DR-0020's constraint survives it.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
+
+## `adr/` — binds the code
+
+**Architecture decision records**: the code's architecture decisions, recorded by the engineering skills in their own format and only once Roi agrees one is warranted. A change to governance or to a domain definition is a DecisionRecord, above, never an ADR. **[The folder's README](adr/README.md)** says what goes there. The folder exists before its first record because the skills look for `docs/adr/` by that fixed path.
 
 ## Un-kinded
 
