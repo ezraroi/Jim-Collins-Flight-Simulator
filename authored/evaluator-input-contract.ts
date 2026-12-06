@@ -15,8 +15,10 @@
  * A dispute's talk is a conversation, and an open conversation keeps the texts
  * it started on while code always rolls forward (MVP §11): its text inputs are
  * loaded "as recorded", the talk's first call reading the current version and
- * each later call reading it from the record. The debrief and the dispute
- * decision are one call each, and load every text current.
+ * each later call reading it from the record and running on the model and
+ * effort the first call's stamp names, so the talk keeps one contract–model
+ * pair (MVP §11, model rule 1). The debrief and the dispute decision are one
+ * call each, and load every text current.
  */
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
@@ -112,7 +114,7 @@ const DISPUTE_FORBIDDEN: ForbiddenInput[] = [
 
 /** The text inputs a dispute's talk keeps from its first call (MVP §11). */
 const TALK_TEXTS: RequiredInput["artifact"][] = ["role-contract", "capability-text", "scaffold-ladder-text", "evaluation-authority-text", "collins-grounding-policy"];
-const KEPT = "the talk's first call reads the current version, and each later call reads it from the record, so an open talk keeps the texts it started on (MVP §11)";
+const KEPT = "the talk's first call reads the current version, and each later call reads it from the record and runs on the model and effort the first call's stamp names, so an open talk keeps the texts and the contract–model pair it started on (MVP §11)";
 const keptByTheTalk = (inputs: RequiredInput[]): RequiredInput[] =>
   inputs.map((i) =>
     TALK_TEXTS.includes(i.artifact) ? { ...i, version: "as recorded", when: i.when === "always" ? `always: ${KEPT}` : `${i.when}; ${KEPT}` } : i,

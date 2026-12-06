@@ -38,7 +38,7 @@
  * can be checked on every event (SC §16.8).
  *
  * **Worked out, not stored:** how long the pilot waited (the gap between two
- * events' times), whether a flight is still open (*package flown* with no *end
+ * events' times, or to a streamed turn's `firstWordAt`), whether a flight is still open (*package flown* with no *end
  * flight*), the pilot's current flight (from *request* to *debrief closed*, or to
  * *package loop exhausted* when no flight could be prepared; interface
  * specification, IF-04), whether an end proposal was open at *End flight* (the last Runtime
@@ -153,12 +153,17 @@ export const MODEL_CALL_STEPS = {
  *   and a retry follows under MVP §11's limits. *Refuse* is the Run Harness's
  *   word; *reject* is only the Gate's verdict.
  * - **failed**: the call itself failed, a context-window overflow included (MVP §9); `error` holds it.
+ * - **stopped**: the pilot ended the flight while this Runtime turn streamed, and
+ *   code stopped the call (interface specification, IF-14); `output` holds what
+ *   the model had returned when it stopped.
  *
  * **A conversation turn streams** (MVP §11): a Runtime turn, once its Move has
- * passed its checks, and a dispute-talk turn. When such a call fails after some
- * of its words reached the pilot, `streamedToPilot` keeps those words, so that
- * what the pilot read stays traceable (PC §14.3). A used output's words are its
- * output, so only a failed call keeps them here, and only a call that streams.
+ * passed its checks, and a dispute-talk turn. `firstWordAt` keeps when its first
+ * word reached the pilot, so a wait is read to the first word. When such a call
+ * is refused, fails or is stopped after some of its words reached the pilot,
+ * `streamedToPilot` keeps those words, so that what the pilot read stays
+ * traceable (PC §14.3). A used output's words are its output, so a used call
+ * keeps none here, and only a call that streams keeps either field.
  */
 const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
   z
@@ -168,7 +173,7 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         .refine((c) => c !== undefined && c !== null, { message: "a model call keeps its full assembled context" })
         .describe("The full assembled context, exactly as sent. Its shape is the Context Assembler's. MVP §5, row 5; SC §11.4."),
       outputSchema: z.object({ name: text, version: text }).strict().describe("The schema the output is read under."),
-      outcome: z.enum(["accepted", "delivered", "refused", "failed"]),
+      outcome: z.enum(["accepted", "delivered", "refused", "failed", "stopped"]),
       output: z.unknown().optional().describe("As the model returned it: its JSON, or its text where it is not JSON. Absent only on a failed call."),
       reasons: z.array(text).min(1).optional().describe("Required on a refused output: each schema issue or check that failed."),
       error: z
@@ -176,9 +181,13 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         .strict()
         .optional()
         .describe("Required on a failed call."),
+      firstWordAt: z.iso
+        .datetime()
+        .optional()
+        .describe("When the first word of a streamed turn reached the pilot; required on a streamed call whose words did, and on no other. MVP §11."),
       streamedToPilot: text
         .optional()
-        .describe("The words of a failed conversation turn that reached the pilot before it failed, as they were shown; absent when none did. MVP §5, row 4; MVP §11."),
+        .describe("The words of a refused, failed or stopped conversation turn that reached the pilot, as they were shown; absent when none did. MVP §5, row 4; MVP §11."),
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
     })
     .strict()
@@ -190,6 +199,9 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
       if (call.outcome === (runtime ? "accepted" : "delivered")) {
         ctx.addIssue({ code: "custom", path: ["outcome"], message: runtime ? "a Runtime turn is delivered, not accepted" : "only a Runtime turn is delivered" });
       }
+      if (call.outcome === "stopped" && !(runtime && streams)) {
+        ctx.addIssue({ code: "custom", path: ["outcome"], message: "only a streaming Runtime turn is stopped, by End flight (IF-14)" });
+      }
       if ((call.outcome === "failed") !== (call.output === undefined)) {
         ctx.addIssue({ code: "custom", path: ["output"], message: "every call but a failed one keeps its output" });
       }
@@ -199,11 +211,18 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
       if ((call.outcome === "failed") !== (call.error !== undefined)) {
         ctx.addIssue({ code: "custom", path: ["error"], message: "a failed call, and only one, keeps its error" });
       }
-      if (call.streamedToPilot !== undefined && !streams) {
+      if ((call.streamedToPilot !== undefined || call.firstWordAt !== undefined) && !streams) {
         ctx.addIssue({ code: "custom", path: ["streamedToPilot"], message: "only a conversation turn streams: a Runtime turn or a dispute-talk turn" });
       }
-      if (call.streamedToPilot !== undefined && call.outcome !== "failed") {
-        ctx.addIssue({ code: "custom", path: ["streamedToPilot"], message: "only a failed call keeps the words it streamed; a used output's words are its output" });
+      const used = call.outcome === "accepted" || call.outcome === "delivered";
+      if (call.streamedToPilot !== undefined && used) {
+        ctx.addIssue({ code: "custom", path: ["streamedToPilot"], message: "a used output's words are its output; only a refused, failed or stopped call keeps the words it streamed" });
+      }
+      if (call.outcome === "stopped" && call.streamedToPilot === undefined) {
+        ctx.addIssue({ code: "custom", path: ["streamedToPilot"], message: "a stopped turn keeps the words it had streamed" });
+      }
+      if (streams && (used || call.streamedToPilot !== undefined) !== (call.firstWordAt !== undefined)) {
+        ctx.addIssue({ code: "custom", path: ["firstWordAt"], message: "a streamed call keeps when its first word reached the pilot, and only one whose words did" });
       }
     });
 
@@ -283,6 +302,10 @@ export const FlightEvent = z
     if (!attemptOk) ctx.addIssue({ code: "custom", path: ["attempt"], message: `"${e.step}" takes attempt of kind ${parts.attempt}` });
     if (parts.turnIndex !== e.turnIndex > 0) ctx.addIssue({ code: "custom", path: ["turnIndex"], message: `"${e.step}" ${parts.turnIndex ? "needs a turn index from 1" : "uses no turn index: 0"}` });
     if (!parts.retry && e.retry !== 0) ctx.addIssue({ code: "custom", path: ["retry"], message: `"${e.step}" has no retries: 0` });
+    const firstWordAt = (e.data as { firstWordAt?: string }).firstWordAt;
+    if (firstWordAt !== undefined && Date.parse(firstWordAt) > Date.parse(e.at)) {
+      ctx.addIssue({ code: "custom", path: ["data", "firstWordAt"], message: "the first word reached the pilot before the call's event was written" });
+    }
   });
 
 /** The key that says what an event is. Unique within the flight record. */

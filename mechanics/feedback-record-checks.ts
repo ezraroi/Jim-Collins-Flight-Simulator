@@ -58,7 +58,7 @@ export function checkFeedbackRecord(record: unknown, s: FeedbackSources): string
       v.push(`${where}: experience feedback has no conversation and no decision (PC §20.2)`);
     } else if (e.kind === "turn") {
       if (e.index !== (lastTurn.get(e.feedbackId) ?? 0) + 1) v.push(`${where}: turn ${e.index} is out of order`);
-      lastTurn.set(e.feedbackId, e.index);
+      if (!e.replaced) lastTurn.set(e.feedbackId, e.index);
     } else if (e.kind === "decision") {
       if (!DECISION_OUTCOMES[o.disputeType].includes(e.outcome)) v.push(`${where}: "${e.outcome}" is not an outcome a ${o.disputeType} may have (MVP §5)`);
       if (o.disputeType === "Collins/content correction" && e.outcome === "not upheld" && !e.citation) v.push(`${where}: a Collins dispute not upheld names the entry and section (CG-19)`);

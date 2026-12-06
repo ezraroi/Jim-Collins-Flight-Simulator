@@ -8,14 +8,16 @@
  * An open flight keeps the texts it started on, and code always rolls forward
  * (MVP §11): each text input is loaded "as recorded", the flight's first call
  * reading the current version and each later call reading it from the record,
- * while the schema, which is code, is loaded current.
+ * while the schema, which is code, is loaded current. Each later call also runs
+ * on the model and effort the first call's stamp names, so the flight keeps one
+ * contract–model pair (MVP §11, model rule 1).
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
 export const RUNTIME_INPUT_CONTRACT_VERSION = "0.5";
 
 /** When a text input is loaded "as recorded" (MVP §11). */
-const KEPT = "the flight's first Runtime call reads the current version, and each later call reads it from the record, so an open flight keeps the texts it started on (MVP §11)";
+const KEPT = "the flight's first Runtime call reads the current version, and each later call reads it from the record and runs on the model and effort the first call's stamp names, so an open flight keeps the texts and the contract–model pair it started on (MVP §11)";
 
 export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Runtime",
