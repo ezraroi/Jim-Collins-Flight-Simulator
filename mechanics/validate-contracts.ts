@@ -223,24 +223,21 @@
  *      scaffold in client voice fails its schema at `move.voice`; and a turn
  *      with no message fails `checkRuntimeTurn` while its Move passes
  *      `checkRuntimeMove`.
- *  K39 A failed turn's streamed words. A failed Runtime call at flight 02's turn
- *      4 that keeps the words it streamed, then the delivered turn as retry 1,
- *      parses; the transcript holds those words once, marked replaced, before
- *      the delivered turn's message, and the delivered turns and Moves are
- *      unchanged; a dispute-talk call that failed with streamed words parses;
- *      streamed words on a delivered Runtime turn, on a refused one, and on a
- *      failed debrief call do not.
- *      Amended on 6 December 2026 after the review of the sweep (#57), before
- *      its run: a Runtime turn refused after it streamed keeps its words and
- *      the transcript holds them as for a failed one; a dispute-talk turn
- *      refused after it streamed, then its retry, puts the words in the
- *      dispute conversation, marked replaced, and the Feedback Record checks
- *      pass; a turn End flight stopped parses as stopped and its words are in
- *      the transcript; a first word five seconds before its event shortens the
- *      wait by five seconds. Streamed words on a delivered turn or a failed
- *      debrief call, a stopped turn with no words, a stopped dispute-talk turn,
- *      a delivered turn with no first-word time, a first-word time on a turn
- *      the pilot never saw, and one after its event do not parse.
+ *  K39 Only whole outputs are stored, a stopped turn, and the first word. A
+ *      Runtime turn at flight 02's turn 4 refused when it ended, after its
+ *      message streamed, then the delivered turn as retry 1, parses; the
+ *      transcript reads that message from its stored output once, marked
+ *      replaced, before the delivered turn's message, and the delivered turns
+ *      and Moves are unchanged. A broken stream there, with no output, parses
+ *      and puts no words in the transcript. A dispute-talk turn refused after it
+ *      streamed, then its retry, puts its text in the dispute conversation,
+ *      marked replaced, and the Feedback Record checks pass. A turn End flight
+ *      stopped parses with no output and reaches no transcript. A first word
+ *      five seconds before its event shortens the wait by five seconds. A
+ *      stopped turn that keeps an output or has no first-word time, a stopped
+ *      dispute-talk turn, a delivered turn with no first-word time, a
+ *      first-word time on a debrief call, and one after its event do not parse,
+ *      each naming its own rule.
  *  K40 An open conversation keeps its texts. The Runtime's and the dispute
  *      talk's text inputs — the Role Contract, the capability text, the ladder
  *      text, the grounding policy, and for the talk the evaluation-authority
@@ -1334,73 +1331,77 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
     return p.success ? "" : p.error.issues.map((i) => i.message).join("; ");
   };
   const t4 = eventAt(record02, "runtime", 4) as Extract<FlightEvent, { step: "runtime" }>;
-  const words = "If you could only ask me one thing about";
+  const t4Message = RuntimeTurn.parse(t4.data.output).message;
   const { output: _o, ...noOutput } = t4.data;
-  const transcriptHolds = (r: FlightRecord, name: string) => {
-    const transcript = flightTranscript(r);
-    const replaced = transcript.filter((t) => "replaced" in t);
-    const delivered = transcript.findIndex((t) => "from" in t && t.from === "runtime" && t.turnIndex === 4 && !("replaced" in t));
-    if (replaced.length !== 1 || replaced[0]!.text !== words || transcript.indexOf(replaced[0]!) > delivered) problems.push(`${name}: the streamed words are not in the transcript once, before the delivered turn`);
+  const unchanged = (r: FlightRecord, name: string) => {
     if (!isDeepStrictEqual(deliveredTurns(r).map((d) => d.turn), deliveredTurns(record02).map((d) => d.turn)) || !isDeepStrictEqual(runtimeMoves(r), runtimeMoves(record02))) problems.push(`${name}: the delivered views changed`);
   };
-  for (const [name, attempt] of [
-    ["failed", { ...t4, data: { ...noOutput, outcome: "failed", error: { message: "overloaded mid-stream", retryable: true }, streamedToPilot: words } }],
-    ["refused", { ...t4, data: { ...t4.data, outcome: "refused", reasons: ["schema: message: too short"], streamedToPilot: words } }],
-  ] as const) {
-    const events = record02.flatMap((e): unknown[] => (e === t4 ? [attempt, { ...t4, retry: 1 }] : [e]));
-    const retried = FlightRecord.safeParse(events);
-    if (!retried.success) problems.push(`a ${name} streamed turn and its retry do not parse: ${issues(events)}`);
-    else transcriptHolds(retried.data, name);
+  // A turn refused when it ended, after its message streamed: its whole output is kept, and the transcript reads the message from it, once.
+  const refusedEvents = record02.flatMap((e): unknown[] => (e === t4 ? [{ ...t4, data: { ...t4.data, outcome: "refused", reasons: ["schema: x: unrecognized key"] } }, { ...t4, retry: 1 }] : [e]));
+  const refused = FlightRecord.safeParse(refusedEvents);
+  if (!refused.success) problems.push(`a refused streamed turn and its retry do not parse: ${issues(refusedEvents)}`);
+  else {
+    const transcript = flightTranscript(refused.data);
+    const replaced = transcript.filter((t) => "replaced" in t);
+    const delivered = transcript.findIndex((t) => "from" in t && t.from === "runtime" && t.turnIndex === 4 && !("replaced" in t));
+    if (replaced.length !== 1 || replaced[0]!.text !== t4Message || transcript.indexOf(replaced[0]!) > delivered) problems.push("the refused turn's message is not in the transcript once, before the delivered turn");
+    unchanged(refused.data, "refused");
   }
-  // A dispute-talk turn refused after it streamed, then its retry: the dispute decision's view holds the words, marked replaced.
+  // A stream that broke: no output and no words, only that its words had reached the pilot.
+  const failedEvents = record02.flatMap((e): unknown[] => (e === t4 ? [{ ...t4, data: { ...noOutput, outcome: "failed", error: { message: "overloaded mid-stream", retryable: true } } }, { ...t4, retry: 1 }] : [e]));
+  const failed = FlightRecord.safeParse(failedEvents);
+  if (!failed.success) problems.push(`a broken stream and its retry do not parse: ${issues(failedEvents)}`);
+  else {
+    if (flightTranscript(failed.data).some((t) => "replaced" in t)) problems.push("a broken stream put words in the transcript");
+    unchanged(failed.data, "failed");
+  }
+  // A dispute-talk turn refused after it streamed, then its retry: the dispute decision's view holds its text, marked replaced.
   const talk = eventAt(record01, "dispute talk", 1) as Extract<FlightEvent, { step: "dispute talk" }>;
-  const talkWords = "Here is how I read";
-  const refusedTalk = { ...talk, data: { ...talk.data, outcome: "refused", reasons: ["schema: endsTalk: invalid"], streamedToPilot: talkWords } };
+  const talkText = DisputeTalkOutput.parse(talk.data.output).text;
+  const refusedTalk = { ...talk, data: { ...talk.data, outcome: "refused", reasons: ["schema: endsTalk: invalid"] } };
   const talked = FlightRecord.safeParse(record01.flatMap((e): unknown[] => (e === talk ? [refusedTalk, { ...talk, retry: 1 }] : [e])));
   if (!talked.success) problems.push("a refused streamed talk turn and its retry do not parse");
   else {
     const fr = feedbackRecord(talked.data);
     const shown = fr.filter((p) => p.kind === "turn" && p.replaced);
-    if (shown.length !== 1 || (shown[0] as { text: string }).text !== talkWords || shown[0]!.feedbackId !== talk.attempt) problems.push("the dispute conversation does not hold the replaced talk words");
+    if (shown.length !== 1 || (shown[0] as { text: string }).text !== talkText || shown[0]!.feedbackId !== talk.attempt) problems.push("the dispute conversation does not hold the refused talk turn, marked replaced");
     const sources = { reports: new Map(evaluationReports(talked.data).map((r) => [r.id, { judgmentIds: new Set(r.judgments.map((j) => j.id)) }])) };
     const fbProblems = checkFeedbackRecord(fr, sources);
     if (fbProblems.length) problems.push(`feedback checks with a replaced turn: ${fbProblems.join("; ")}`);
   }
-  // End flight stops a streaming turn: kept as stopped, its words in the transcript.
+  // End flight stops a streaming turn: kept as stopped, with no output and nothing in the transcript.
   const endAt = record02.findIndex((e) => e.step === "end flight");
   const last = [...record02].reverse().find((e) => e.step === "runtime")! as Extract<FlightEvent, { step: "runtime" }>;
-  const stopped = { ...last, turnIndex: last.turnIndex + 1, data: { ...last.data, outcome: "stopped", output: '{"move": {"behavior": "sparring"', streamedToPilot: "Same structure" } };
-  const stoppedEvents = [...record02.slice(0, endAt), stopped, ...record02.slice(endAt)];
+  const { output: _l, ...lastNoOutput } = last.data;
+  const stoppedEvents = [...record02.slice(0, endAt), { ...last, turnIndex: last.turnIndex + 1, data: { ...lastNoOutput, outcome: "stopped" } }, ...record02.slice(endAt)];
   const stoppedRecord = FlightRecord.safeParse(stoppedEvents);
   if (!stoppedRecord.success) problems.push(`a stopped turn does not parse: ${issues(stoppedEvents)}`);
-  else if (!flightTranscript(stoppedRecord.data).some((t) => "stopped" in t && t.text === "Same structure")) problems.push("the stopped turn's words are not in the transcript");
+  else if (flightTranscript(stoppedRecord.data).filter((t) => "from" in t && t.from === "runtime").length !== deliveredTurns(record02).length) problems.push("the stopped turn reached the transcript");
   // The wait is read to the first word.
   const t2 = eventAt(record02, "runtime", 2) as Extract<FlightEvent, { step: "runtime" }>;
   const early = new Date(Date.parse(t2.at) - 5000).toISOString();
   const firstWordEarly = FlightRecord.parse(record02.map((e) => (e === t2 ? { ...t2, data: { ...t2.data, firstWordAt: early } } : e)));
   const wait = (r: FlightRecord) => waits(r).find((w) => w.to === "runtime turn 2")!.seconds;
   if (wait(record02) - wait(firstWordEarly) !== 5) problems.push("the wait is not read to the first word");
+  // Each planted case is otherwise valid (a key no other event uses), and must fail naming its own rule.
   const at = <T extends { retry: number }>(e: T) => ({ ...e, retry: e.retry + 5 });
-  const ev = eventAt(record02, "evaluator") as Extract<FlightEvent, { step: "evaluator" }>;
-  const { output: _e, ...evNoOutput } = ev.data;
-  const { output: _t, ...talkNoOutput } = talk.data;
-  // Each planted case is otherwise valid (a turn index no other event uses), and must fail naming its own rule.
   const alone = <T extends object>(e: T) => ({ ...e, turnIndex: 99 });
+  const ev = eventAt(record02, "evaluator") as Extract<FlightEvent, { step: "evaluator" }>;
+  const { output: _t, ...talkNoOutput } = talk.data;
   const planted: [string, unknown[], string][] = [
-    ["streamed words on a delivered turn", [...record02, alone({ ...t4, data: { ...t4.data, streamedToPilot: words } })], "a used output's words are its output"],
-    ["streamed words on a failed debrief call", [...record02, at({ ...ev, data: { ...evNoOutput, outcome: "failed", error: { message: "x", retryable: true }, streamedToPilot: "The debrief" } })], "only a conversation turn streams"],
-    ["a stopped turn with no words", [...record02, alone({ ...t4, data: { ...t4.data, outcome: "stopped" } })], "a stopped turn keeps the words"],
-    ["a stopped dispute-talk turn", [...record01, at({ ...talk, data: { ...talk.data, outcome: "stopped", streamedToPilot: talkWords } })], "only a streaming Runtime turn is stopped"],
-    ["a delivered turn with no first-word time", [...record02, alone({ ...t4, data: { ...t4.data, firstWordAt: undefined } })], "keeps when its first word"],
-    ["a first-word time on a refused turn the pilot never saw", [...record02, alone({ ...t4, data: { ...t4.data, outcome: "refused", reasons: ["RC-03: x"] } })], "keeps when its first word"],
+    ["a stopped turn that keeps an output", [...record02, alone({ ...t4, data: { ...t4.data, outcome: "stopped" } })], "keeps its whole output, and those keep none"],
+    ["a stopped turn with no first-word time", [...record02, alone({ ...t4, data: { ...noOutput, outcome: "stopped", firstWordAt: undefined } })], "a used or stopped streamed call keeps when its first word"],
+    ["a stopped dispute-talk turn", [...record01, at({ ...talk, data: { ...talkNoOutput, outcome: "stopped" } })], "only a streaming Runtime turn is stopped"],
+    ["a delivered turn with no first-word time", [...record02, alone({ ...t4, data: { ...t4.data, firstWordAt: undefined } })], "a used or stopped streamed call keeps when its first word"],
+    ["a first-word time on a debrief call", [...record02, at({ ...ev, data: { ...ev.data, firstWordAt: ev.at } })], "only a conversation turn streams"],
     ["a first-word time after the event", [...record02, alone({ ...t4, data: { ...t4.data, firstWordAt: new Date(Date.parse(t4.at) + 1000).toISOString() } })], "before the call's event was written"],
   ];
-  if (!parses([...record01, at({ ...talk, data: { ...talkNoOutput, outcome: "failed", error: { message: "connection reset", retryable: true }, streamedToPilot: talkWords } })])) problems.push("a failed dispute-talk turn with streamed words does not parse");
+  if (!parses([...record01, at({ ...talk, data: { ...talkNoOutput, outcome: "failed", error: { message: "connection reset", retryable: true } } })])) problems.push("a broken dispute-talk stream does not parse");
   planted.forEach(([name, r, rule]) => {
     const found = issues(r);
     if (!found.includes(rule)) problems.push(`${name}: ${found || "parses"}`);
   });
-  check("K39 streamed words, a stopped turn and the first word", problems.length === 0, problems.join(" | ") || `2 retried turns, 1 replaced talk turn, 1 stopped turn, the first-word wait, ${planted.length + 1} planted cases`);
+  check("K39 only whole outputs, a stopped turn and the first word", problems.length === 0, problems.join(" | ") || `a refused and a broken stream, 1 refused talk turn, 1 stopped turn, the first-word wait, ${planted.length + 1} planted cases`);
 }
 
 // K40

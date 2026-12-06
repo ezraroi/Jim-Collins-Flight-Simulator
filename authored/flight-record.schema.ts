@@ -154,16 +154,16 @@ export const MODEL_CALL_STEPS = {
  *   word; *reject* is only the Gate's verdict.
  * - **failed**: the call itself failed, a context-window overflow included (MVP §9); `error` holds it.
  * - **stopped**: the pilot ended the flight while this Runtime turn streamed, and
- *   code stopped the call (interface specification, IF-14); `output` holds what
- *   the model had returned when it stopped.
+ *   code stopped the call (interface specification, IF-14).
+ *
+ * **Only whole outputs are stored** (MVP §11). A refused output is whole and is
+ * kept; a failed or stopped call keeps no output, and so no words of it.
  *
  * **A conversation turn streams** (MVP §11): a Runtime turn, once its Move has
  * passed its checks, and a dispute-talk turn. `firstWordAt` keeps when its first
- * word reached the pilot, so a wait is read to the first word. When such a call
- * is refused, fails or is stopped after some of its words reached the pilot,
- * `streamedToPilot` keeps those words, so that what the pilot read stays
- * traceable (PC §14.3). A used output's words are its output, so a used call
- * keeps none here, and only a call that streams keeps either field.
+ * word reached the pilot, so a wait is read to the first word. On a refused,
+ * failed or stopped call it also records that the attempt ended after its words
+ * reached the pilot; the words of a failed or stopped one are not kept (MVP §9).
  */
 const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
   z
@@ -174,7 +174,7 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         .describe("The full assembled context, exactly as sent. Its shape is the Context Assembler's. MVP §5, row 5; SC §11.4."),
       outputSchema: z.object({ name: text, version: text }).strict().describe("The schema the output is read under."),
       outcome: z.enum(["accepted", "delivered", "refused", "failed", "stopped"]),
-      output: z.unknown().optional().describe("As the model returned it: its JSON, or its text where it is not JSON. Absent only on a failed call."),
+      output: z.unknown().optional().describe("As the model returned it, whole: its JSON, or its text where it is not JSON. Absent on a failed or stopped call."),
       reasons: z.array(text).min(1).optional().describe("Required on a refused output: each schema issue or check that failed."),
       error: z
         .object({ message: text, retryable: z.boolean().describe("False for a request the API refuses outright, which is not retried (MVP §11).") })
@@ -184,10 +184,7 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
       firstWordAt: z.iso
         .datetime()
         .optional()
-        .describe("When the first word of a streamed turn reached the pilot; required on a streamed call whose words did, and on no other. MVP §11."),
-      streamedToPilot: text
-        .optional()
-        .describe("The words of a refused, failed or stopped conversation turn that reached the pilot, as they were shown; absent when none did. MVP §5, row 4; MVP §11."),
+        .describe("When the first word of a streamed turn reached the pilot; required on a used streamed call, absent on a call whose words never reached the pilot. MVP §5, row 4; MVP §11."),
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
     })
     .strict()
@@ -202,8 +199,8 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
       if (call.outcome === "stopped" && !(runtime && streams)) {
         ctx.addIssue({ code: "custom", path: ["outcome"], message: "only a streaming Runtime turn is stopped, by End flight (IF-14)" });
       }
-      if ((call.outcome === "failed") !== (call.output === undefined)) {
-        ctx.addIssue({ code: "custom", path: ["output"], message: "every call but a failed one keeps its output" });
+      if ((call.outcome === "failed" || call.outcome === "stopped") !== (call.output === undefined)) {
+        ctx.addIssue({ code: "custom", path: ["output"], message: "every call but a failed or stopped one keeps its whole output, and those keep none" });
       }
       if ((call.outcome === "refused") !== (call.reasons !== undefined)) {
         ctx.addIssue({ code: "custom", path: ["reasons"], message: "a refused output, and only one, says why" });
@@ -211,18 +208,12 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
       if ((call.outcome === "failed") !== (call.error !== undefined)) {
         ctx.addIssue({ code: "custom", path: ["error"], message: "a failed call, and only one, keeps its error" });
       }
-      if ((call.streamedToPilot !== undefined || call.firstWordAt !== undefined) && !streams) {
-        ctx.addIssue({ code: "custom", path: ["streamedToPilot"], message: "only a conversation turn streams: a Runtime turn or a dispute-talk turn" });
+      if (call.firstWordAt !== undefined && !streams) {
+        ctx.addIssue({ code: "custom", path: ["firstWordAt"], message: "only a conversation turn streams: a Runtime turn or a dispute-talk turn" });
       }
       const used = call.outcome === "accepted" || call.outcome === "delivered";
-      if (call.streamedToPilot !== undefined && used) {
-        ctx.addIssue({ code: "custom", path: ["streamedToPilot"], message: "a used output's words are its output; only a refused, failed or stopped call keeps the words it streamed" });
-      }
-      if (call.outcome === "stopped" && call.streamedToPilot === undefined) {
-        ctx.addIssue({ code: "custom", path: ["streamedToPilot"], message: "a stopped turn keeps the words it had streamed" });
-      }
-      if (streams && (used || call.streamedToPilot !== undefined) !== (call.firstWordAt !== undefined)) {
-        ctx.addIssue({ code: "custom", path: ["firstWordAt"], message: "a streamed call keeps when its first word reached the pilot, and only one whose words did" });
+      if (streams && (used || call.outcome === "stopped") && call.firstWordAt === undefined) {
+        ctx.addIssue({ code: "custom", path: ["firstWordAt"], message: "a used or stopped streamed call keeps when its first word reached the pilot" });
       }
     });
 

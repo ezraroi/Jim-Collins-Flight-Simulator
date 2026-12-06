@@ -211,7 +211,7 @@ const Turn = z
     replaced: z
       .literal(true)
       .optional()
-      .describe("The words the pilot saw of an Evaluator turn that was refused or failed after they streamed; the next attempt at the same index replaced them (MVP §11)."),
+      .describe("An Evaluator turn refused after its words streamed to the pilot, read from its stored output; the next attempt at the same index replaced it (MVP §11)."),
   })
   .strict()
   .superRefine((t, ctx) => {

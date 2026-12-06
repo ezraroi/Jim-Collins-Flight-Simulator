@@ -96,7 +96,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "feedback-record": "a Feedback Record",
   "pilot-model-hypothesis": "a pilot-model hypothesis (the MVP has none)",
   "flight-transcript":
-    "a flight's delivered messages, the pilot's and the Runtime's, the words the pilot saw of a Runtime turn that was refused or failed after they streamed, marked as replaced, or that End flight stopped, marked as stopped, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves, runtime-moves-view or refused-runtime-turn",
+    "a flight's delivered messages, the pilot's and the Runtime's, the message of a Runtime turn refused after it streamed to the pilot, marked as replaced, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves, runtime-moves-view or refused-runtime-turn",
   "flight-package": "the FlightPackage this flight flies, the one the Package Quality Gate approved",
   "scaffold-ladder-text": "PC §14.2 and §14.3, in product-constitution.md",
   "runtime-move-schema": "runtime-move.schema.ts, and collins-response.schema.ts",
@@ -106,7 +106,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "declared-route": "declaredRoute for the flight (post-flight-views.ts): each pilot reply independent or scaffolded, from the Moves alone",
   "evaluation-report-schema": "evaluation-report.schema.ts, and collins-response.schema.ts",
   "feedback-record-schema": "feedback-record.schema.ts",
-  "dispute-conversation": "one dispute's parts in the Feedback Record so far, as code builds them from the flight record's events: its opening, its turns, the words the pilot saw of an Evaluator turn that was refused or failed after they streamed, marked as replaced, and any type reading",
+  "dispute-conversation": "one dispute's parts in the Feedback Record so far, as code builds them from the flight record's events: its opening, its turns, the text of an Evaluator turn refused after it streamed to the pilot, marked as replaced, and any type reading",
   "collins-entry-for-dispute": "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
   "evaluation-authority-text": "PC §12.8, §13 and §15, in product-constitution.md",
   "refused-runtime-turn": "each Runtime turn the Run Harness refused at this turn index, with the reasons its checks gave (runtime-turn-checks.ts)",

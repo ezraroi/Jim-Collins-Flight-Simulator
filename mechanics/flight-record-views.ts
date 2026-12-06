@@ -9,8 +9,8 @@
  * decisions come from the events that store them. Only an output whose event
  * was accepted, or delivered, enters a view: a refused or failed attempt stays in
  * the record and reaches a role only as `refusedRuntimeTurns` gives it, or, for
- * the words a refused, failed or stopped turn streamed to the pilot, as
- * `flightTranscript` and `feedbackRecord` give them.
+ * a refused turn whose words streamed to the pilot, as `flightTranscript` and
+ * `feedbackRecord` give its words.
  */
 import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
 import { CollinsResponse } from "authored/collins-response.schema";
@@ -111,7 +111,7 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
         return [{ kind: "turn", ...base, index: e.turnIndex, speaker: "pilot", text: e.data.text }];
       case "dispute talk": {
         if (!isUsed(e)) {
-          const shown = e.data.streamedToPilot;
+          const shown = shownOfRefused(e, "text");
           return shown === undefined ? [] : [{ kind: "turn", ...base, index: e.turnIndex, speaker: "evaluator", text: shown, stamp: e.data.stamp, replaced: true }];
         }
         const t = DisputeTalkOutput.parse(e.data.output);
@@ -152,21 +152,32 @@ export const pilotMessages = (record: FlightRecord): string[] =>
     .map((e) => e.data.text);
 
 /**
+ * The words the pilot saw of a refused streamed turn: the field of its whole,
+ * stored output that streams, read once from there (MVP §11). A refused turn
+ * whose first word never reached the pilot, or whose output has no such field,
+ * gives none. A failed or stopped call stores no output, so its words are not
+ * kept (MVP §9).
+ */
+function shownOfRefused(e: { data: { outcome: string; firstWordAt?: string; output?: unknown } }, field: "message" | "text"): string | undefined {
+  if (e.data.outcome !== "refused" || e.data.firstWordAt === undefined) return undefined;
+  const value = (e.data.output as Record<string, unknown> | undefined)?.[field];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+/**
  * `flight-transcript`: the delivered messages, the pilot's and the Runtime's, and
- * the flight's event log, with no Runtime Move and no refused turn (Role Input
- * Contract schema). Where a Runtime turn was refused or failed after some of
- * its words reached the pilot, those words are in it, marked `replaced`, where
- * the pilot saw them; where the pilot's End flight stopped a turn as it
- * streamed, its words are in it, marked `stopped` (MVP §11).
+ * the flight's event log, with no Runtime Move and no refused turn the pilot did
+ * not see (Role Input Contract schema). Where a Runtime turn was refused after
+ * its message streamed to the pilot, that message is in it, marked `replaced`,
+ * where the pilot saw it (MVP §11).
  */
 export function flightTranscript(record: FlightRecord) {
   const inFlight: Step[] = ["scene shown", "pilot message", "runtime", "end flight"];
-  const shown = (e: FlightEvent) => e.step !== "runtime" || e.data.outcome === "delivered" || e.data.streamedToPilot !== undefined;
+  const shown = (e: FlightEvent) => e.step !== "runtime" || e.data.outcome === "delivered" || shownOfRefused(e, "message") !== undefined;
   return record
     .filter((e) => inFlight.includes(e.step) && shown(e))
     .map((e) => {
-      if (e.step === "runtime" && e.data.outcome === "stopped") return { from: "runtime" as const, turnIndex: e.turnIndex, at: e.at, text: e.data.streamedToPilot!, stopped: true as const };
-      if (e.step === "runtime" && e.data.outcome !== "delivered") return { from: "runtime" as const, turnIndex: e.turnIndex, at: e.at, text: e.data.streamedToPilot!, replaced: true as const };
+      if (e.step === "runtime" && e.data.outcome !== "delivered") return { from: "runtime" as const, turnIndex: e.turnIndex, at: e.at, text: shownOfRefused(e, "message")!, replaced: true as const };
       if (e.step === "runtime") return { from: "runtime" as const, turnIndex: e.turnIndex, at: e.at, text: RuntimeTurn.parse(e.data.output).message };
       if (e.step === "pilot message") return { from: "pilot" as const, turnIndex: e.turnIndex, at: e.at, text: e.data.text };
       return { event: e.step, at: e.at };
