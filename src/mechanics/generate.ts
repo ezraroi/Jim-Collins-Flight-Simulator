@@ -57,6 +57,8 @@ interface Streamed {
   sendWords: (words: string) => void;
   // IF-14: whether the conversation has ended, read from the record, and the reason a turn arriving after it is refused
   ended?: { check: () => Promise<boolean>; reason: string };
+  // MVP §11, *The Run Harness*: whether a used output already stands at this turn, read from the record, and the reason a second one is refused
+  taken?: { check: () => Promise<boolean>; reason: string };
 }
 
 export interface ModelCall<T> {
@@ -301,18 +303,19 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   return written(store, event, call);
 }
 
-// MVP §11, *The Run Harness*: the first write at a key stands; IF-14: a turn the record refuses because the flight ended meanwhile is kept as refused
+// MVP §11, *The Run Harness*: the first write at a key stands, and a delivered turn the record refuses is kept as refused when the flight ended meanwhile (IF-14) or another used output already stands at its turn
 async function written<T>(store: FlightRecordStore, event: FlightEvent, call: ModelCall<T>): Promise<Generation<T>> {
   const appended = await store.append(event);
   if (appended.ok) return generationOf(appended.value, call.output.schema);
   const raced = await store.eventAt(call.pilotId, call.key);
   if (raced !== undefined) return generationOf(raced, call.output.schema);
-  const ended = call.streamed?.ended;
-  if (event.step === "runtime" && event.data.outcome === "delivered" && ended !== undefined && (await ended.check()))
-    return written(
-      store,
-      FlightEvent.parse({ ...event, data: { ...event.data, outcome: "refused", reasons: [ended.reason] } }),
-      call,
-    );
+  if (event.step === "runtime" && event.data.outcome === "delivered")
+    for (const kept of [call.streamed?.ended, call.streamed?.taken])
+      if (kept !== undefined && (await kept.check()))
+        return written(
+          store,
+          FlightEvent.parse({ ...event, data: { ...event.data, outcome: "refused", reasons: [kept.reason] } }),
+          call,
+        );
   throw new Error(`the record refused "${call.key.step}": ${appended.reasons.join("; ")}`);
 }
