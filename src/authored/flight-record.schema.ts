@@ -416,7 +416,8 @@ export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "tu
 /**
  * One flight's record: its events, in the order code wrote them, every key once,
  * one flight and one pilot, at most one used output (accepted or delivered)
- * at one flight, step, attempt and turn index, and *debrief closed* only after
+ * at one flight, step, attempt and turn index, no pilot message and no delivered
+ * Runtime turn after *end flight* (interface specification, IF-14), and *debrief closed* only after
  * the debrief was shown or an Evaluator call failed, with no act of the pilot's
  * at the debrief after it.
  */
@@ -427,6 +428,7 @@ export const FlightRecord = z.array(FlightEvent).check(
     let shown = false;
     let evaluatorFailed = false;
     let closed = false;
+    let ended = false;
     const [first] = events;
     if (first === undefined) return;
     events.forEach((e, i) => {
@@ -443,6 +445,9 @@ export const FlightRecord = z.array(FlightEvent).check(
         ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
       if (e.pilotId !== first.pilotId)
         ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
+      if (ended && ((e.step === "runtime" && outcome === "delivered") || e.step === "pilot message"))
+        ctx.addIssue({ code: "custom", path: [i], message: `"${e.step}" after the flight ended (IF-14)` });
+      if (e.step === "end flight") ended = true;
       if (e.step === "debrief shown") shown = true;
       if (e.step === "evaluator" && e.data.outcome === "failed") evaluatorFailed = true;
       if (e.step === "debrief closed") {

@@ -21,7 +21,13 @@ export type ScriptedReply =
   | { text: string }
   | { status: number }
   | { findings: Record<string, FindingOverride> }
-  | { chunks: string[]; breaks?: "with an error event" | "with the connection" };
+  | { chunks: string[]; breaks?: "with an error event" | "with the connection"; pauses?: Pause };
+
+// IF-14: a stream held before one chunk until the test lets it go on
+export interface Pause {
+  before: number;
+  until: Promise<void>;
+}
 
 // package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts
 type Role = "designer" | "gate" | "runtime";
@@ -95,6 +101,7 @@ function streamed(
   chunks: readonly string[],
   model: unknown,
   breaks?: "with an error event" | "with the connection",
+  pauses?: Pause,
 ): Response {
   const event = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
   const body = [
@@ -136,6 +143,26 @@ function streamed(
     event("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } }),
     event("message_stop", {}),
   ].join("");
+  if (pauses !== undefined) {
+    const encoder = new TextEncoder();
+    const parts = [
+      body.slice(0, body.indexOf("event: content_block_delta")),
+      ...chunks.map((text) => event("content_block_delta", { index: 0, delta: { type: "text_delta", text } })),
+      end,
+    ];
+    let next = 0;
+    return new Response(
+      new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          if (next === pauses.before + 1) await pauses.until;
+          const part = parts[next++];
+          if (part === undefined) controller.close();
+          else controller.enqueue(encoder.encode(part));
+        },
+      }),
+      { headers: { "content-type": "text/event-stream" } },
+    );
+  }
   return new Response(body + end, { headers: { "content-type": "text/event-stream" } });
 }
 
@@ -173,7 +200,7 @@ const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown): Respon
     );
   if (field(body, "stream") === true)
     return "chunks" in scripted
-      ? streamed(scripted.chunks, model, scripted.breaks)
+      ? streamed(scripted.chunks, model, scripted.breaks, scripted.pauses)
       : streamed(chunked("text" in scripted ? scripted.text : ""), model);
   const text =
     "text" in scripted
