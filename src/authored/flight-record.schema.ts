@@ -300,7 +300,7 @@ const DATA = {
   "dispute decision": modelCall("Evaluator"),
   acknowledgment: Acknowledgment,
   "debrief closed": nothing.describe(
-    "The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only after an Evaluator call failed (IF-17).",
+    "The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only after Evaluator calls that gave no usable report, each failed or refused (IF-17).",
   ),
   "session analyzer": modelCall("Session Analyzer"),
   "session evidence package": SessionEvidenceJoin,
@@ -428,7 +428,7 @@ export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "tu
  * at one flight, step, attempt and turn index, one ending of the request
  * (`ENDINGS`), no pilot message and no delivered Runtime turn after *end flight*
  * (interface specification, IF-14), and *debrief closed* only after
- * the debrief was shown or an Evaluator call failed, with no act of the pilot's
+ * the debrief was shown or Evaluator calls gave no usable report, with no act of the pilot's
  * at the debrief after it.
  */
 export const FlightRecord = z.array(FlightEvent).check(
@@ -436,7 +436,8 @@ export const FlightRecord = z.array(FlightEvent).check(
     const seen = new Set<string>();
     const used = new Set<string>();
     let shown = false;
-    let evaluatorFailed = false;
+    let evaluatorUnused = false;
+    let evaluatorUsed = false;
     let closed = false;
     let ended = false;
     let flightEnded = false;
@@ -465,13 +466,17 @@ export const FlightRecord = z.array(FlightEvent).check(
         ended = true;
       }
       if (e.step === "debrief shown") shown = true;
-      if (e.step === "evaluator" && e.data.outcome === "failed") evaluatorFailed = true;
+      if (e.step === "evaluator") {
+        if (e.data.outcome === "accepted") evaluatorUsed = true;
+        else evaluatorUnused = true;
+      }
       if (e.step === "debrief closed") {
-        if (!shown && !evaluatorFailed)
+        if (!shown && (evaluatorUsed || !evaluatorUnused))
           ctx.addIssue({
             code: "custom",
             path: [i],
-            message: "the debrief is closed before it was shown, and no Evaluator call failed",
+            message:
+              "the debrief is closed before it was shown, and no Evaluator call failed or was refused without a usable report",
           });
         closed = true;
       } else if (

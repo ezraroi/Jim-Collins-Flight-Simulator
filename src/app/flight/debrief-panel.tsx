@@ -1,11 +1,12 @@
 "use client";
-// IF-15 to IF-19, IF-11, IF-32; MVP §8; #85, look E: the debrief as a panel on its own surface over the blurred, read-only conversation
+// IF-15 to IF-19, IF-27, IF-28, IF-11, IF-32; MVP §8; #85, look E: the debrief as a panel on its own surface over the blurred, read-only conversation
 import { useEffect, useRef, useState } from "react";
 import { Capability } from "@/authored/flight-package.schema";
 import { AIM_WORDS, WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import type { DebriefView } from "@/mechanics/debrief";
 import type { PilotView } from "@/mechanics/evaluation-report-checks";
+import { ExperienceFeedback, type ExperienceFeedbackView } from "./experience-feedback";
 import { WaitForChange } from "./wait-for-change";
 
 // IF-18; §1.1: the aim in its own word, never the value the report stores
@@ -31,7 +32,7 @@ function Done() {
 }
 
 // IF-18: what `pilotView` returns, in its order, and nothing else of the report
-function Debrief({ view }: { view: PilotView }) {
+function Debrief({ view, feedback }: { view: PilotView; feedback: ExperienceFeedbackView }) {
   const recorded = useRef(false);
   useEffect(() => {
     if (recorded.current) return;
@@ -97,6 +98,7 @@ function Debrief({ view }: { view: PilotView }) {
         <summary className="cursor-pointer text-sm font-semibold text-primary">{WORDS["debrief.more-detail"]}</summary>
         <p className="mt-3 text-sm leading-relaxed whitespace-pre-line">{view.debrief.detail}</p>
       </details>
+      <ExperienceFeedback {...feedback} />
       <Done />
     </div>
   );
@@ -137,7 +139,7 @@ function Failed() {
   );
 }
 
-function Content({ debrief }: { debrief: DebriefView }) {
+function Content({ debrief, feedback }: { debrief: DebriefView; feedback: ExperienceFeedbackView }) {
   switch (debrief.stands) {
     case "writing":
       return (
@@ -160,11 +162,11 @@ function Content({ debrief }: { debrief: DebriefView }) {
         </div>
       );
     case "shown":
-      return <Debrief view={debrief.view} />;
+      return <Debrief view={debrief.view} feedback={feedback} />;
   }
 }
 
-export function DebriefPanel({ debrief }: { debrief: DebriefView }) {
+export function DebriefPanel({ debrief, feedback }: { debrief: DebriefView; feedback: ExperienceFeedbackView }) {
   return (
     <div className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-foreground/20 px-4 py-[5vh] backdrop-blur-md">
       <section
@@ -174,7 +176,7 @@ export function DebriefPanel({ debrief }: { debrief: DebriefView }) {
         <h2 id="debrief-heading" className="mb-6 text-xs font-semibold text-muted-foreground">
           {WORDS["end.divider"]}
         </h2>
-        <Content debrief={debrief} />
+        <Content debrief={debrief} feedback={feedback} />
       </section>
     </div>
   );

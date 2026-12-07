@@ -288,6 +288,15 @@ describe("a debrief that cannot be written leaves the pilot free to leave (IF-17
     expect(await debriefOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
     expect((await tryAgainDebrief(pilotActs(), pilotId)).ok).toBe(true);
   });
+
+  test("done leaves after three refused reports, recording debrief closed and ending the current flight", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const notJson: ScriptedReply = { text: "not a report" };
+    await writeDebrief(servicesWith(fakeAnthropic({ evaluator: [notJson, notJson, notJson] })), job);
+    expect(await closeDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    expect((await store().flight(pilotId, flightId)).at(-1)).toMatchObject({ step: "debrief closed" });
+    expect(await debriefOf(store(), pilotId)).toBeUndefined();
+  });
 });
 
 // #79, *The context each model receives*
