@@ -1,7 +1,3 @@
-/**
- * Renders the Jim Collins Graph Atlas from the product's copy of the Collins
- * graph. A pure rendering: every name, ID and Essence is copied from the copy.
- */
 import assert from "node:assert/strict";
 import type { CollinsLink, CollinsManifest, CollinsNode } from "./collins.schema";
 
@@ -37,7 +33,7 @@ export function renderAtlas(manifest: CollinsManifest, nodes: CollinsNode[], lin
   const count = (role: CollinsLink["role"]) => links.filter((l) => l.role === role).length;
   const stageLabel = (s: CollinsNode) => `Stage ${stageNumber(s)} — ${stageTitle(s)}`;
 
-  /** Concept-to-concept links are written on one side only, so a concept's neighbours are both directions. */
+  /** MVP §6 */
   const related = (c: CollinsNode) =>
     [
       ...new Set(

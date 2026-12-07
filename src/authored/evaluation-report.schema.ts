@@ -1,7 +1,3 @@
-/**
- * SC §8.9, §12.3; MVP §5; MVP §8; MVP §11; evaluator-role-contract.md; flight-record.schema.ts;
- * feedback-record.schema.ts; stamp.schema.ts
- */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
@@ -11,20 +7,13 @@ export const EVALUATION_REPORT_SCHEMA_VERSION = "0.5";
 const id = z.string().min(1);
 const text = z.string().min(1);
 
-/**
- * Where a quotation comes from: one of the things the Evaluator was given. The
- * transcript is two sources: the pilot's own words, and the Runtime's.
- */
+/** EV-03 */
 const EvidenceSource = z.enum(["pilot", "runtime", "flight-package", "bundle"]);
 
 /** PC §18.2 */
 export const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
 
-/**
- * One judgment. PC P10: every evaluation refers to observable evidence and
- * distinguishes direct assessment (PC §15.2) from contestable professional
- * judgment (PC §15.3). A dispute attaches to one judgment by its ID.
- */
+/** PC P10, §15.2, §15.3 */
 const Judgment = z
   .object({
     id,
@@ -120,7 +109,7 @@ const PackageProblem = z
   })
   .strict();
 
-/** What the Evaluator writes. It holds no identifier code knows and no stamp (MVP §11). */
+/** MVP §5; MVP §11, *The model* */
 export const EvaluatorOutput = z
   .object({
     debrief: z
@@ -142,7 +131,7 @@ export const EvaluatorOutput = z
   })
   .strict();
 
-/** The artifact code builds: the Evaluator's output, with what code reads from the flight record's keys. */
+/** MVP §5 */
 export const EvaluationReport = EvaluatorOutput.extend({
   id: id.describe("Code gives it from the event's key."),
   flightId: id,

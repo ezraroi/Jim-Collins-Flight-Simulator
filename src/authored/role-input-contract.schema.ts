@@ -1,4 +1,3 @@
-/** SC §5.5, §6.9, §11.3, §11.4; EV-15; evaluator-input-contract.ts */
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 

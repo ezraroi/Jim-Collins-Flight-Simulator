@@ -1,4 +1,3 @@
-/** SC §8.10, §8.15, §12.4; MVP §4; MVP §5, row 7; MVP §7; session-analyzer-output.schema.ts; #48 */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Rung } from "./runtime-move.schema";
@@ -79,10 +78,10 @@ const JoinProducedWith = z
   .catchall(text)
   .describe("The versions code joined the package under. SC §5.4.");
 
-/** What the flight record stores of the join: that code accepted it, and under which versions. */
+/** MVP §5 */
 export const SessionEvidenceJoin = z.object({ producedWith: JoinProducedWith }).strict();
 
-/** The package as code builds it from the flight record's events. */
+/** MVP §5 */
 export const SessionEvidencePackage = z
   .object({
     id,

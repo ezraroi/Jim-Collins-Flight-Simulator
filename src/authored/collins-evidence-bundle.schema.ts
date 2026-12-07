@@ -1,4 +1,3 @@
-/** SC §8.7; MVP §6; collins-grounding-policy.md */
 import { z } from "zod/v4";
 import { LinkRole, NodeType, Section } from "./collins.schema";
 
@@ -7,11 +6,7 @@ export const COLLINS_EVIDENCE_BUNDLE_SCHEMA_VERSION = "0.2";
 const id = z.string().min(1);
 const text = z.string().min(1);
 
-/**
- * Why an entry is in the bundle. CG-03 to CG-07.
- * - drawn concept: the concept the Practice Selection Policy drew for this flight.
- * - a link role: the role of the link that brought the node in. SC §8.7.
- */
+/** CG-03 to CG-07; SC §8.7 */
 const EntryRole = z.union([z.literal("drawn concept"), LinkRole]);
 
 export const BundleEntry = z

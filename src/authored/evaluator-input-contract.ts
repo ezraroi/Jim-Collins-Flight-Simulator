@@ -1,4 +1,3 @@
-/** SC §6.9, §11.3, §11.4, §12.3; evaluator-role-contract.md; #37; PC P22; MVP §11, *How the application runs*, model rule 1 */
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
 export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.5";

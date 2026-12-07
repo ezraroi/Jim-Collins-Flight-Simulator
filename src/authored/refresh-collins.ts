@@ -1,12 +1,3 @@
-/**
- * Rebuilds the product's copy of the Collins graph from a markdown export of
- * the AnyType JIM COLLINS space, and the Atlas from the copy.
- *
- *   npm run refresh-collins -- <export folder> <version> [<export date, YYYY-MM-DD>]
- *
- * One pass, by hand. It copies; it never summarizes or rewrites. If any link
- * points at a missing node, or a node has an unknown type, it writes nothing.
- */
 import assert from "node:assert/strict";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -49,7 +40,7 @@ const plain = (heading: string) =>
     .trim()
     .toLowerCase();
 
-/** The fixed table: a section's kind from its node type and heading. No judgment. */
+/** MVP §6 */
 function classify(type: NodeType, sections: Omit<Section, "kind">[]): Section[] {
   let sourceBelow = 0;
   let inArticle = false;
@@ -166,11 +157,7 @@ for (const r of raw) {
   }
 }
 
-/**
- * A link between two cases is a matched pair only where one of the two names
- * the other on a line that says "matched pair". The graph also links cases that
- * are merely related, and a case whose line says it has no matched pair.
- */
+/** MVP §6 */
 const slugOf = new Map(nodes.map((n) => [n.id, n.slug]));
 const pairLines = new Map(
   nodes.map((n) => [n.id, n.sections.flatMap((s) => s.text.split("\n")).filter((l) => /matched[- ]pair/i.test(l))]),

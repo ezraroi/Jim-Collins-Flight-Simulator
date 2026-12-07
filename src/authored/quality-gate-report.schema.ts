@@ -1,4 +1,3 @@
-/** package-quality-rubric.md, Part 1; package-quality-gate-role-contract.md, GC-07; SC §8.17, §15.4, §15.5; MVP §5; MVP §11, *The Run Harness*, model rule 1; stamp.schema.ts */
 import { z } from "zod/v4";
 import { Stamp } from "./stamp.schema";
 
@@ -7,10 +6,10 @@ export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.4";
 const text = z.string().min(1);
 const ruleId = z.string().regex(/^[A-Z]{2}-\d\d$/, "a rule ID such as SG-01");
 
-/** Where a quotation comes from: one of the things the Gate was given. */
+/** GC-01 */
 const EvidenceSource = z.enum(["package", "collins-responses", "last-flown-package", "bundle", "brief"]);
 
-/** The words of one input, copied exactly. Code checks that they occur there (gate-verdict.ts). */
+/** GC-01; gate-verdict.ts */
 const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
 
 /** Rubric, Part 1 */
@@ -75,7 +74,7 @@ const Verdict = z
   .enum(["approve", "revise", "reject"])
   .describe("Derived by code. The MVP produces approve and revise; reject is held (GC-07).");
 
-/** What code decides, and the flight record stores: the verdict and what follows from it, with the versions it was derived under. */
+/** MVP §5 */
 export const GateVerdict = z
   .object({
     producedWith: ReportProducedWith,
@@ -85,7 +84,7 @@ export const GateVerdict = z
   })
   .strict();
 
-/** The report as code builds it from the flight record's events. */
+/** MVP §5 */
 export const QualityGateReport = z
   .object({
     id: text,

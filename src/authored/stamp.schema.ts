@@ -1,4 +1,3 @@
-/** SC §5.4; MVP §11, model rule 1, *The Run Harness*; #46; #55; flight-record.schema.ts */
 import { z } from "zod/v4";
 
 export const STAMP_SCHEMA_VERSION = "0.3";

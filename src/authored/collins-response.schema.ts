@@ -1,4 +1,3 @@
-/** SC §6.8; CG-21 to CG-24; MVP §5, row 8 */
 import { z } from "zod/v4";
 
 export const COLLINS_RESPONSE_SCHEMA_VERSION = "0.2";

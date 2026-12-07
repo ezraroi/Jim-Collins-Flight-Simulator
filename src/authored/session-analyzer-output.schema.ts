@@ -1,7 +1,3 @@
-/**
- * SC §8.10; MVP §5, row 7; #48; SC §8.15; PC P22; SC §11.3; MVP §11; session-analyzer-role-contract.md;
- * session-evidence-package.schema.ts; flight-record.schema.ts; stamp.schema.ts
- */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Evidence } from "./evaluation-report.schema";
@@ -53,10 +49,7 @@ export const FollowingReply = z
     }),
   );
 
-/**
- * One scaffold a Runtime Move declared, weighed. The Session Analyzer gives one
- * for every declared scaffold, and for nothing else (session-evidence-checks.ts).
- */
+/** SA-04 */
 const ScaffoldJudgment = z
   .object({
     turnIndex,

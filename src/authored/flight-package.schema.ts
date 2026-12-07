@@ -1,4 +1,3 @@
-/** SC §5.2, §8.2; scenario-grammar.md; MVP §5; MVP §11, *The Run Harness*; stamp.schema.ts */
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
@@ -7,7 +6,7 @@ export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.8";
 const id = z.string().min(1);
 const text = z.string().min(1);
 
-/** PC §9's seven, as written. No Capability Definition exists; the reference is to the PC section. */
+/** PC §9 */
 export const Capability = z.enum([
   "PC §9.1 Recognition",
   "PC §9.2 Conceptual accuracy",
@@ -134,7 +133,7 @@ const InteractionRequirements = z
   })
   .describe("Interaction Requirements. SC §8.5.");
 
-/** SC §8.6. The seven items that section lists. Whether an empty list is acceptable is a judgment, not a shape. */
+/** SC §8.6 */
 const EvaluationContract = z
   .object({
     observableEvidenceOfArrival: z.array(text).min(1),
@@ -240,10 +239,10 @@ const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
   });
 };
 
-/** What the Package Designer writes: the package's content, with no identifier code knows. */
+/** MVP §5 */
 export const FlightPackageContent = z.object(contentFields).strict().check(z.superRefine(packageRules));
 
-/** The package as code builds it: the content, with its ID and its references (SC §8.2). */
+/** SC §8.2; MVP §5 */
 export const FlightPackage = z
   .object({
     id: id.describe("Code gives it from the Package Designer's event key."),

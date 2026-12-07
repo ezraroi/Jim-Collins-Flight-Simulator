@@ -1,4 +1,3 @@
-/** SC §8.11, §16.6, §16.7, AT-30; MVP §5, §8; flight-record.schema.ts; EV-15 to EV-18; PC §20.2 */
 import { z } from "zod/v4";
 import { EvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
@@ -78,7 +77,6 @@ const Target = z.discriminatedUnion("kind", [
     .describe("Experience feedback: about the flight, not a judgment."),
 ]);
 
-/** What the pilot's opening produces. Stored as a *feedback opened* event. */
 export const FeedbackOpened = z
   .object({
     option: PilotOption,
@@ -94,17 +92,12 @@ export const FeedbackOpened = z
   })
   .strict();
 
-/** One turn the pilot writes in a dispute talk. Stored as a *pilot dispute turn* event. */
 export const PilotDisputeTurn = z.object({ text }).strict();
 
-/** Experience feedback's fixed acknowledgment from code, no argument (PC §20.2). Stored as an *acknowledgment* event. */
+/** PC §20.2 */
 export const Acknowledgment = z.object({ text }).strict();
 
-/**
- * What the dispute-talk context produces for one turn (EV-15, EV-16): its words,
- * and, when it has them, a reading of the dispute as another type and the end
- * of the talk. It holds no stamp and no identifier; they are on its event.
- */
+/** EV-15, EV-16; MVP §5 */
 export const DisputeTalkOutput = z
   .object({
     text,
@@ -178,12 +171,7 @@ const decisionRules = (d: DecisionLike, ctx: z.RefinementCtx) => {
   }
 };
 
-/**
- * What the dispute-decision context produces: the decision alone and, for a
- * corrected report, that report's content, which code builds into a new
- * Evaluation Report beside the old one (EV-17; MVP §5). It holds no stamp and no
- * identifier; code gives the corrected report its ID from this call's key.
- */
+/** EV-17; MVP §5 */
 export const DisputeDecisionOutput = z
   .object({
     ...decisionFields,
@@ -294,7 +282,7 @@ const Acknowledged = Acknowledgment.extend({ kind: z.literal("acknowledgment"), 
 
 const FeedbackPart = z.discriminatedUnion("kind", [Opened, Turn, TalkEnded, TypeReading, Decision, Acknowledged]);
 
-/** One flight's Feedback Record, as code builds it: its parts, in the order their events were written. */
+/** MVP §5; MVP §11, *The flight record* */
 export const FeedbackRecord = z.array(FeedbackPart);
 
 export type FeedbackOpened = z.infer<typeof FeedbackOpened>;

@@ -1,4 +1,3 @@
-/** SC §6.9, §11.3, §11.4, §12.4; session-analyzer-role-contract.md; #37; #48; PC P22 */
 import { RoleInputContract } from "./role-input-contract.schema";
 
 export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.5";

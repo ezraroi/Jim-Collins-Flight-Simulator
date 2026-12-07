@@ -1,4 +1,3 @@
-/** SC §12.1; MVP §5, row 8; flight-package.schema.ts; runtime-input-contract.ts; CG-22, CG-24; SC §11.3 */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { FlightPackageContent } from "./flight-package.schema";

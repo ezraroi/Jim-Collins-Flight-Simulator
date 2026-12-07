@@ -1,4 +1,3 @@
-/** MVP §4; SC §13.4; MVP §11; #57; runtime-role-contract.md; flight-record.schema.ts; stamp.schema.ts */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 

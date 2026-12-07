@@ -1,4 +1,3 @@
-/** SC §6.9, §11.4; package-quality-gate-role-contract.md */
 import { RoleInputContract } from "./role-input-contract.schema";
 
 export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT_VERSION = "0.3";

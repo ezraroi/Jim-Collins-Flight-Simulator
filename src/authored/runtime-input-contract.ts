@@ -1,4 +1,3 @@
-/** SC §6.9, §11.4, §12.2; runtime-role-contract.md; MVP §11, *How the application runs*, model rule 1 */
 import { RoleInputContract } from "./role-input-contract.schema";
 
 export const RUNTIME_INPUT_CONTRACT_VERSION = "0.7";

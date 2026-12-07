@@ -1,5 +1,3 @@
-/** variation-policy.md; VP-01 to VP-06 */
-
 export const VARIATION_POLICY_VERSION = "0.3";
 
 /** VP-01 */
@@ -39,9 +37,5 @@ export const ORGANIZATIONAL_FORMS = [
 export type Industry = (typeof INDUSTRIES)[number];
 export type OrganizationalForm = (typeof ORGANIZATIONAL_FORMS)[number];
 
-/**
- * VP-03: how many of the eight structural dimensions a package must differ in
- * from the pilot's last flown package on the same aim. A first guess; no
- * clause fixes a threshold (SC OQ-06).
- */
+/** VP-03 */
 export const MINIMUM_STRUCTURAL_DIFFERENCES = 2;

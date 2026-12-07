@@ -1,4 +1,3 @@
-/** MVP §2; MVP §5; MVP §11, *The Run Harness*, *The flight record*; SC §14, §16.8; #55; IF-04, IF-12, IF-17 */
 import assert from "node:assert/strict";
 import { z } from "zod/v4";
 import { CollinsEvidenceBundle } from "./collins-evidence-bundle.schema";
@@ -47,13 +46,10 @@ export const Step = z.enum([
   "design-team read",
 ]);
 
-/**
- * What the key's attempt part names for a step: nothing, which Flight Package
- * (1 to 3), which dispute (its `feedbackId`), or which design-team read.
- */
+/** MVP §11, *The Run Harness* */
 type AttemptPart = "none" | "package" | "dispute or first debrief" | "dispute" | "read";
 
-/** Which key parts each step uses. A part not used is `""` (attempt) or `0` (turn index, retry). */
+/** MVP §11, *The Run Harness* */
 export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; turnIndex: boolean; retry: boolean }> = {
   request: { attempt: "none", turnIndex: false, retry: false },
   "practice brief": { attempt: "none", turnIndex: false, retry: false },
@@ -361,7 +357,7 @@ export const ENDINGS = [
   "preparation failed",
 ] as const satisfies readonly Step[];
 
-/** The key that says what an event is. Unique within the flight record. */
+/** MVP §11, *The Run Harness* */
 export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">) =>
   [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 

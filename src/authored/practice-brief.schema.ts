@@ -1,4 +1,3 @@
-/** SC §8.1; practice-selection-strategy.md; PS-11 */
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 import { Capability, FlightFormat } from "./flight-package.schema";
