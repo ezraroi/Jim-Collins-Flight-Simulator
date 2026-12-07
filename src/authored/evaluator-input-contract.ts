@@ -1,25 +1,4 @@
-/**
- * The Evaluator's Role Input Contracts: what the Context Assembler
- * loads into each of the Evaluator's three fresh contexts, and what it leaves
- * out (SC §6.9, §11.4). The Evaluator's Role Contract (evaluator-role-contract.md)
- * states the duties these inputs serve; every input names the rule that needs it.
- * SC §12.3 lists what the Evaluator receives.
- *
- * The governing constraint ("After the flight", #37): each post-flight role
- * judges from the flight record and the standards it inherits, and no other
- * component's conclusion reaches it, except one it was given in order to answer
- * (PC P22; SC §11.3, §12.3). So the Runtime Moves arrive as `movesView` gives
- * them, the Gate's report never arrives, and only the dispute assemblies receive
- * an Evaluation Report: the one the dispute answers.
- *
- * A dispute's talk is a conversation, and an open conversation keeps the texts
- * it started on while code always rolls forward (MVP §11): its text inputs are
- * loaded "as recorded", the talk's first call reading the current version and
- * each later call reading it from the record and running on the model and
- * effort the first call's stamp names, so the talk keeps one contract–model
- * pair (MVP §11, model rule 1). The debrief and the dispute decision are one
- * call each, and load every text current.
- */
+/** SC §6.9, §11.3, §11.4, §12.3; evaluator-role-contract.md; #37; PC P22; MVP §11, *How the application runs*, model rule 1 */
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
 export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.5";

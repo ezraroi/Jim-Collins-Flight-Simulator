@@ -65,7 +65,7 @@ export const WORDS = {
   "debrief.see-original": "See the original",
   "debrief.done": "Done",
 
-  // IF-18: the aim under `debrief.aim`, one word for each of PC §9's seven
+  // IF-18
   "aim.recognition": "Recognition",
   "aim.conceptual-accuracy": "Conceptual accuracy",
   "aim.discrimination": "Discrimination",

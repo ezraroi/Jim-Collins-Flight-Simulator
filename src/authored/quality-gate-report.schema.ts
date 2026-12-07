@@ -1,27 +1,4 @@
-/**
- * Shape only. Three shapes: `GateFindings` is what the Package Quality Gate's LLM
- * produces, one finding for each rule it judges (package-quality-rubric.md,
- * Part 1); `GateVerdict` is what code decides from those findings and the code
- * checks (gate-verdict.ts); `QualityGateReport` is the artifact code builds when
- * it is read. The verdict is never the LLM's: code derives it
- * (package-quality-gate-role-contract.md, GC-07).
- *
- * **Each fact is stored once** (flight-record.schema.ts). The flight record
- * holds the Gate's findings, with their stamp, on the Gate's model-call event,
- * the code checks on a *code checks* event, and `GateVerdict` on a *quality gate
- * report* event, all three keyed by the same flight and package attempt. Code
- * builds the report from them (flight-record-views.ts); its ID and its Flight
- * Package come from those keys.
- *
- * SC §8.17 and §15.4 state the report's contents: a verdict of approve, revise
- * or reject, blocking reasons, and recommended changes. SC §15.5 requires the
- * verdict to stay linked to the flight that followed, which it does through the
- * Flight Package it names.
- *
- * The findings hold no stamp: no model writes its own (MVP §11). The report, as
- * code builds it, shows its own `producedWith` and, beside the findings, the
- * stamp on the Gate LLM's model-call event (stamp.schema.ts).
- */
+/** package-quality-rubric.md, Part 1; package-quality-gate-role-contract.md, GC-07; SC §8.17, §15.4, §15.5; MVP §5; MVP §11, *The Run Harness*, model rule 1; stamp.schema.ts */
 import { z } from "zod/v4";
 import { Stamp } from "./stamp.schema";
 

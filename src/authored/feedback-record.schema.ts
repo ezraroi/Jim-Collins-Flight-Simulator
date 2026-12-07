@@ -1,29 +1,4 @@
-/**
- * Shape only. A Feedback Record is the structured record of what a pilot says
- * back about a flight: disputes, corrections and experience feedback (SC §8.11,
- * §16.6). In the MVP the pilot gives it at the debrief (MVP §8).
- *
- * **What is stored, and what is built.** Each fact is stored once, as an event
- * of the flight record (flight-record.schema.ts). The pilot's parts are stored
- * as the shapes below that the pilot's actions produce (`FeedbackOpened`,
- * `PilotDisputeTurn`, `Acknowledgment`); the Evaluator's parts are the outputs of
- * its dispute-talk and dispute-decision model calls (`DisputeTalkOutput`,
- * `DisputeDecisionOutput`), each stored with its stamp on that call's event. None
- * of them repeats what its event holds: the flight and the dispute's
- * `feedbackId`, which are in the key, or the pilot and the time, which are on
- * the event. `FeedbackRecord` is the view code builds
- * from those events (flight-record-views.ts), with each part's identifiers,
- * time and stamp filled in from its event.
- *
- * **Append-only.** Every part is written once and linked by `feedbackId`;
- * nothing is edited (SC §16.6 Invariant; MVP §5). A dispute is opened, talked
- * through with one fresh Evaluator context, and decided once by another
- * (evaluator-role-contract.md, EV-15 to EV-18). Experience feedback is
- * acknowledged and not argued (PC §20.2).
- *
- * Every part is kept for product-health review and never becomes a claim about
- * the pilot (SC §16.7, AT-30). The checks are feedback-record-checks.ts.
- */
+/** SC §8.11, §16.6, §16.7, AT-30; MVP §5, §8; flight-record.schema.ts; EV-15 to EV-18; PC §20.2 */
 import { z } from "zod/v4";
 import { EvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
@@ -87,13 +62,7 @@ export const PILOT_OPTIONS = {
 
 const PilotOption = z.enum(PILOT_OPTION_IDS);
 
-/**
- * What a dispute about the debrief as a whole is about, as the pilot opened it
- * (interface specification, IF-20): the classification, from the route; the
- * standard it was judged against, from the judged-against block; or something
- * the debrief left out. Each is a target of its own (IF-26). Decided jointly
- * with Roi on 7 December 2026 (#79).
- */
+/** IF-20, IF-26; #79 */
 export const DebriefAbout = z.enum(["classification", "standard", "omission"]);
 
 /** #37, Q13 */

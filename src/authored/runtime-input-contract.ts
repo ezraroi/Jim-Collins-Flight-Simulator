@@ -1,17 +1,4 @@
-/**
- * The Runtime's Role Input Contract: what the Context Assembler
- * loads into the Runtime's context on every Runtime turn and what it leaves out
- * (SC §6.9, §11.4). The Runtime's Role Contract (runtime-role-contract.md)
- * states the duties these inputs serve; every input below names the duty or
- * rule that needs it. SC §12.2 lists what the Runtime receives.
- *
- * An open flight keeps the texts it started on, and code always rolls forward
- * (MVP §11): each text input is loaded "as recorded", the flight's first call
- * reading the current version and each later call reading it from the record,
- * while the schema, which is code, is loaded current. Each later call also runs
- * on the model and effort the first call's stamp names, so the flight keeps one
- * contract–model pair (MVP §11, model rule 1).
- */
+/** SC §6.9, §11.4, §12.2; runtime-role-contract.md; MVP §11, *How the application runs*, model rule 1 */
 import { RoleInputContract } from "./role-input-contract.schema";
 
 export const RUNTIME_INPUT_CONTRACT_VERSION = "0.7";

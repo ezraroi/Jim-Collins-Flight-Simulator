@@ -1,48 +1,4 @@
-/**
- * Shape only. The flight record is what the MVP is built to keep (MVP §2): one
- * flight's events, from the pilot's request to the end of the Session Analyzer's
- * work, each written once by our code and never changed (MVP §5, §11; SC §14's
- * "immutable event record"). Decided in "The flight record" (#55).
- *
- * **One log of events.** Every row of MVP §5's table is an event here or is read
- * from events; nothing is kept in a separate store that can be changed. The SC
- * §8.8 Flight Run is the part of the record from *scene shown* to *end flight*.
- *
- * **Each event has a key** that says what it is: the flight, the step, the
- * attempt, the turn index and the retry number (`KEY_PARTS` says which parts each
- * step uses). A step re-run after a crash builds the same key and finds its event;
- * a retry builds a new key; a pilot message is keyed by its turn index, so a double
- * submit is written once (MVP §11): the first write stands, and a second write
- * at a taken key is refused whatever it holds. A part a step does not use is `""`
- * or `0`, never empty, so that a unique key in storage catches a repeat. After
- * every retry of a Runtime turn is refused, or of the Evaluator's debrief, the
- * pilot's *try again* continues the retry count at the same step and turn, each
- * attempt under a new key (3, 4, 5), each
- * request allowed MVP §11's two retries; *try again* writes no event of its own
- * (interface specification, IF-12, IF-17). Turn indexes count two ways: in the flight, pilot message k
- * answers Runtime turn k; in a dispute, the pilot's turns and the Evaluator's
- * share one sequence.
- *
- * **Write order is kept.** The views read events in the order code wrote them,
- * so storage keeps that order (a sequence column), and times may tie.
- *
- * **Each fact is stored once.** An event holds what happened or what was
- * produced, never a copy of another event: no event repeats what its key holds,
- * and an artifact code assembles stores only code's own decisions and is built,
- * when read, from the events it rests on (flight-record-views.ts). Three things
- * are exempt: each model call's full assembled context (MVP §5, row 5) and its
- * stamp (MVP §11, model rule 1), because they are the evidence of what was sent;
- * and `pilotId` on every event, so that each pilot's records staying separate
- * can be checked on every event (SC §16.8).
- *
- * **Worked out, not stored:** how long the pilot waited (the gap between two
- * events' times, or to a streamed turn's `firstWordAt`), whether a flight is still open (*package flown* with no *end
- * flight*), the pilot's current flight (from *request* to *debrief closed*, or to
- * *package loop exhausted* or *preparation failed* when no flight could be
- * prepared; interface specification, IF-04), whether an end proposal was open at *End flight* (the last Runtime
- * Move before it), each end proposal (read from its Move), and MVP §5's row 8 (the `collinsResponses` of the outputs that
- * carry them; the event's key says where in the flight).
- */
+/** MVP §2; MVP §5; MVP §11, *The Run Harness*, *The flight record*; SC §14, §16.8; #55; IF-04, IF-12, IF-17 */
 import assert from "node:assert/strict";
 import { z } from "zod/v4";
 import { CollinsEvidenceBundle } from "./collins-evidence-bundle.schema";
@@ -141,32 +97,7 @@ export const MODEL_CALL_STEPS = {
   "session analyzer": "Session Analyzer",
 } as const satisfies Partial<Record<z.infer<typeof Step>, z.infer<typeof LlmComponent>>>;
 
-/**
- * One model call, written when the call returns (MVP §11). The output is kept as
- * the model returned it, its JSON or its text, and not also as a parsed copy:
- * the parsed form is read from it under `outputSchema`.
- *
- * - **accepted**: the output parsed and passed every check code runs before using it.
- * - **delivered**: the same, for a Runtime turn, whose message the server streamed to the pilot; the event is written when the turn ends, and its time is `deliveredAt`.
- * - **refused**: code will not use the output: it failed its schema or a check (the
- *   turn checks, a Gate report's quotations, the Session Analyzer join), or it is a
- *   Runtime turn that arrived after *end flight* (IF-14) or a second used output at
- *   one turn (MVP §11, *The Run Harness*); `reasons` holds why. A retry follows,
- *   under MVP §11's limits, only an output that failed its schema or a check.
- *   *Refuse* is the Run Harness's word; *reject* is only the Gate's verdict.
- * - **failed**: the call itself failed, a context-window overflow included (MVP §9); `error` holds it.
- * - **stopped**: the pilot ended the flight while this Runtime turn streamed, and
- *   code stopped the call (interface specification, IF-14).
- *
- * **Only whole outputs are stored** (MVP §11). A refused output is whole and is
- * kept; a failed or stopped call keeps no output, and so no words of it.
- *
- * **A conversation turn streams** (MVP §11): a Runtime turn, once its Move has
- * passed its checks, and a dispute-talk turn. `firstWordAt` keeps when its first
- * word reached the pilot, so a wait is read to the first word. On a refused,
- * failed or stopped call it also records that the attempt ended after its words
- * reached the pilot; the words of a failed or stopped one are not kept (MVP §9).
- */
+/** MVP §5, row 4; MVP §9; MVP §11, *The Run Harness*, *How the application runs*, model rule 1; IF-14 */
 const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
   z
     .object({
@@ -423,7 +354,7 @@ export const FlightEvent = z.discriminatedUnion("step", [firstEventSchema, ...ot
   }),
 );
 
-/** The endings of one request: at most one is written (MVP §11, *The Run Harness*). */
+/** MVP §11, *The Run Harness* */
 export const ENDINGS = [
   "package flown",
   "package loop exhausted",
@@ -434,18 +365,7 @@ export const ENDINGS = [
 export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">) =>
   [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
-/**
- * One flight's record: its events, in the order code wrote them, every key once,
- * one flight and one pilot, at most one used output (accepted or delivered)
- * at one flight, step, attempt and turn index, one ending of the request
- * (`ENDINGS`), no pilot message and no delivered Runtime turn after *end flight*
- * (interface specification, IF-14), no *debrief failed* after a report was
- * accepted or the debrief shown, no *decision failed* after its dispute's decision
- * was accepted, and *debrief closed* only after the debrief was
- * shown or, with no report accepted, after Evaluator calls gave no usable report or
- * the debrief's job failed for good (IF-17), with no act of the pilot's at the
- * debrief after it.
- */
+/** MVP §11, *The Run Harness*; IF-14, IF-17, IF-19, IF-25 */
 export const FlightRecord = z.array(FlightEvent).check(
   z.superRefine((events, ctx) => {
     const seen = new Set<string>();

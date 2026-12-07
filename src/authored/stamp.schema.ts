@@ -1,11 +1,4 @@
-/**
- * SC §5.4; MVP §11, model rule 1; #46; #55; flight-record.schema.ts
- *
- * `producedWith` is the one name, across every generated artifact, for the
- * versions that produced it: a code-made artifact (a Practice Brief, a Collins
- * Evidence Bundle, a Quality Gate Report) carries it directly, and an LLM output
- * carries it inside its stamp.
- */
+/** SC §5.4; MVP §11, model rule 1, *The Run Harness*; #46; #55; flight-record.schema.ts */
 import { z } from "zod/v4";
 
 export const STAMP_SCHEMA_VERSION = "0.3";

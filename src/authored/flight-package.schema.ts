@@ -1,21 +1,4 @@
-/**
- * Shape only. A field that carries domain meaning cites where that meaning is
- * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
- * or a clause of the System Constitution ("SC") or Product Constitution ("PC").
- * A domain meaning stated only here is a defect (SC §5.2). Identifiers and
- * names are mechanics and cite nothing.
- *
- * Two shapes. `FlightPackageContent` is what the Package Designer writes: the
- * scene and everything in it, and no identifier code already knows.
- * `FlightPackage` is the package code builds from it (flight-record-views.ts):
- * the content with the package's ID, from its event's key, and its
- * `references`, from the Practice Brief and the bundle the flight record holds
- * (SC §8.2). Each fact is stored once (flight-record.schema.ts).
- *
- * The package holds no version stamp. No model writes its own stamp: code
- * records the Package Designer's output with a stamp on its model-call event
- * (stamp.schema.ts; MVP §11).
- */
+/** SC §5.2, §8.2; scenario-grammar.md; MVP §5; MVP §11, *The Run Harness*; stamp.schema.ts */
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
@@ -195,8 +178,6 @@ type ContentShape = z.infer<z.ZodObject<typeof contentFields>>;
 
 /** SC §15.3 */
 const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
-  // Identifiers are unique, and separating facts and perturbation-introduced facts exist in the
-  // Scenario World. The package's references are code's, filled from the flight record, so none can fail to resolve.
   const unique = (ids: string[], path: (string | number)[], what: string) => {
     ids.forEach((value, i) => {
       if (ids.indexOf(value) !== i) {

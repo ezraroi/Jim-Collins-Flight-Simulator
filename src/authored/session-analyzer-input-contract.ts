@@ -1,19 +1,4 @@
-/**
- * The Session Analyzer's Role Input Contract: what the Context
- * Assembler loads into the Session Analyzer's context for one completed flight,
- * and what it leaves out (SC §6.9, §11.4). The Session Analyzer's Role Contract
- * (session-analyzer-role-contract.md) states the duties these inputs serve;
- * every input names the rule that needs it. SC §12.4 lists what the Session
- * Analyzer receives.
- *
- * The governing constraint ("After the flight", #37, carried over in "The
- * Session Analyzer", #48): each post-flight role judges from the flight record
- * and the standards it inherits, and no other component's conclusion reaches it,
- * except one it was given in order to answer (PC P22; SC §11.3, §12.4). The
- * Session Analyzer answers no other component, so it receives none: the Runtime
- * Moves arrive as `movesView` gives them, and the Gate's report, the Evaluation
- * Report, the Feedback Record and refused Runtime turns never arrive.
- */
+/** SC §6.9, §11.3, §11.4, §12.4; session-analyzer-role-contract.md; #37; #48; PC P22 */
 import { RoleInputContract } from "./role-input-contract.schema";
 
 export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.5";

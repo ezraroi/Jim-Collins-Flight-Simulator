@@ -1,14 +1,4 @@
-/**
- * Shape only. A bundle is the part of the product's copy of the Collins graph
- * that one flight loads (SC §8.7, MVP §6). Which nodes and sections it holds is
- * stated by the Collins grounding policy (collins-grounding-policy.md, "CG-nn"),
- * and compose-bundle.ts builds it.
- *
- * What an entry cannot hold of SC §8.7's list, because the copy does not hold
- * it: an identifier for the Collins work a text came from, a locator finer than
- * a section, and a permitted use or known limitation. The source identifier
- * here is the node ID with the section heading.
- */
+/** SC §8.7; MVP §6; collins-grounding-policy.md */
 import { z } from "zod/v4";
 import { LinkRole, NodeType, Section } from "./collins.schema";
 

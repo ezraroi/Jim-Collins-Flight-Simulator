@@ -1,30 +1,4 @@
-/**
- * Shape only. The Session Evidence Package is the structured post-flight
- * evidence an independent Session Analyzer context produces (SC §8.10), with the
- * source-labelled Assistance Profile in it (SC §8.15, §12.4; MVP §4, §5 row 7).
- * Code builds it (`assembleSessionEvidencePackage` in session-evidence-checks.ts)
- * by joining the Session Analyzer Output (session-analyzer-output.schema.ts) with
- * what the flight record holds: each declared scaffold's exact text, timing,
- * rung, gap and reason, and the pilot reply that followed (SC §8.15). The Session
- * Analyzer never sees a scaffold's reason; the package keeps it.
- *
- * Two more records sit beside it, each written by code and never shown to the
- * pilot ("The Session Analyzer", #48): the comparison of the help no Move
- * declared, as the Evaluator and the Session Analyzer each found it, and the
- * turns where a declaration was dropped on a retry.
- *
- * **Each fact is stored once** (flight-record.schema.ts). The flight record
- * holds the Session Analyzer Output, with its stamp, on the Session Analyzer's
- * model-call event; the scaffolds, their timing and the replies on the flight's
- * own events; and, on a *session evidence package* event, only that code accepted
- * the join and the versions it joined under (`SessionEvidenceJoin`). The package
- * is the view code builds from them (flight-record-views.ts); its ID and flight
- * come from the keys. The comparison is stored without the identifiers code
- * reads from the keys.
- *
- * Nothing reads the package in the MVP but the design team: there is no Pilot
- * Model LLM and no Evidence Portfolio (MVP §3), and selection never reads it (MVP §7).
- */
+/** SC §8.10, §8.15, §12.4; MVP §4; MVP §5, row 7; MVP §7; session-analyzer-output.schema.ts; #48 */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Rung } from "./runtime-move.schema";

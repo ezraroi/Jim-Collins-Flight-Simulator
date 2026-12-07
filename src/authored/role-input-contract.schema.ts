@@ -1,21 +1,4 @@
-/**
- * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
- * role may and must not receive (SC §6.9), enforced by the Context Assembler
- * (SC §11.4). Which inputs a role gets, and why, is each contract's own content.
- *
- * Every input names the duty or rule that needs it (`neededFor`): an input is
- * allowed because a named duty needs it, never because it might help (SC §11.3,
- * §5.5). The seven things SC §6.9 says a contract may specify map to the fields
- * here: required artifacts and permitted fields (`required`), forbidden artifacts
- * or conclusions (`forbidden`), version requirements (`version` on each input),
- * allowed Pilot Adaptation Overlay fields (`overlayFields`), whether prior role
- * outputs may be included (`required` items marked `priorRoleOutput`), and
- * retention (`retention`).
- *
- * A role assembled in more than one way has one contract for each assembly,
- * named by `assembly`: the Evaluator's debrief, dispute talk and dispute
- * decision are three fresh contexts with different inputs (evaluator-input-contract.ts).
- */
+/** SC §5.5, §6.9, §11.3, §11.4; EV-15; evaluator-input-contract.ts */
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 

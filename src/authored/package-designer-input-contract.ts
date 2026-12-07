@@ -1,10 +1,4 @@
-/**
- * The Package Designer's Role Input Contract: what the Context
- * Assembler loads into the Package Designer's context and what it leaves out
- * (SC §6.9, §11.4). The Package Designer's Role Contract
- * (package-designer-role-contract.md) states the duties these inputs serve;
- * every input below names the duty or rule that needs it.
- */
+/** SC §6.9, §11.4; package-designer-role-contract.md */
 import { RoleInputContract } from "./role-input-contract.schema";
 
 export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.3";

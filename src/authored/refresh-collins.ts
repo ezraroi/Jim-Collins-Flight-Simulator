@@ -31,10 +31,7 @@ if (!exportDir || !/^\d+$/.test(versionArg ?? "") || !exportDate) {
   process.exit(1);
 }
 
-/**
- * SC §8.7's relationship role, worked out from the node types at the two ends.
- * A link between two cases is the one exception: see matchedPair below.
- */
+/** SC §8.7; MVP §6 */
 const ROLES: Record<string, LinkRole> = {
   "Case Study>Concept": "demonstrates",
   "Case Study>Case Study": "matched pair",
