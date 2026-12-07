@@ -1,5 +1,7 @@
 // MVP §11, *The guardrails*
-import { defineConfig } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import playwright from "eslint-plugin-playwright";
+import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 // PS-08; MVP §11, *The guardrails*
@@ -44,9 +46,23 @@ const mockSyntax = [
   },
 ];
 
+// MVP §11, *The guardrails*
+const CONFIG = "src/mechanics/config.ts";
+const envProperty = [
+  { object: "process", property: "env", message: `process.env is read only in ${CONFIG} (MVP §11, L6, L7).` },
+];
+
+// MVP §11, *The guardrails*
+const jsxA11y = nextVitals.flatMap((c) => Object.entries(c.plugins ?? {})).find(([name]) => name === "jsx-a11y")?.[1];
+const jsxA11yRecommended = jsxA11y?.configs?.recommended;
+if (jsxA11yRecommended === undefined || Array.isArray(jsxA11yRecommended) || !("rules" in jsxA11yRecommended))
+  throw new Error("eslint-config-next no longer registers jsx-a11y with its recommended rules");
+
 export default defineConfig(
+  globalIgnores([".next/**", "next-env.d.ts", "test-results/**", "playwright-report/**"]),
+  ...nextVitals,
   {
-    files: ["**/*.ts"],
+    files: ["**/*.{ts,tsx}"],
     extends: [tseslint.configs.strictTypeChecked],
     languageOptions: {
       parserOptions: {
@@ -78,7 +94,12 @@ export default defineConfig(
     },
   },
   {
-    files: ["src/**/*.ts"],
+    files: ["**/*.{ts,tsx}"],
+    ignores: [CONFIG],
+    rules: { "no-restricted-properties": ["error", ...envProperty] },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
     rules: { "no-restricted-syntax": ["error", ...mockSyntax] },
   },
   {
@@ -88,5 +109,17 @@ export default defineConfig(
   {
     files: [CLOCK_AND_IDS],
     rules: { "no-restricted-syntax": ["error", ...mockSyntax] },
+  },
+  {
+    files: ["src/app/**/*.tsx"],
+    rules: {
+      ...jsxA11yRecommended.rules,
+      "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true }],
+    },
+  },
+  {
+    files: ["e2e/**/*.ts"],
+    extends: [playwright.configs["flat/recommended"]],
+    rules: { "playwright/no-raw-locators": "error" },
   },
 );

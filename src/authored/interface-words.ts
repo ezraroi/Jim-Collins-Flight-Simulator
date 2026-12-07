@@ -4,6 +4,9 @@ import type { PILOT_OPTIONS } from "./feedback-record.schema";
 export const INTERFACE_SPECIFICATION_VERSION = "0.4";
 
 export const WORDS = {
+  // IF-32
+  "app.title": "Flight Simulator",
+
   // IF-30
   "sign-in": "Sign in with Google",
   "sign-in.refused": "This account can't sign in here.",
@@ -72,6 +75,9 @@ export const WORDS = {
   // IF-27, IF-28
   "feedback.prompt": "Anything about this flight?",
   "feedback.acknowledgment": "Noted — thank you.",
+
+  // IF-31
+  "failure.unexpected": "Something went wrong just now.",
 } as const;
 
 export type WordId = keyof typeof WORDS;

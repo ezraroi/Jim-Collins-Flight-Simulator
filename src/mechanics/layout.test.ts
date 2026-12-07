@@ -28,6 +28,10 @@ describe("each folder imports only what it may (MVP §11; #54, #71)", () => {
     ["mechanics", "x.ts", `import { run } from "../worker/run";`],
     ["app", "page.tsx", `import { run } from "@/worker/run";`],
     ["worker", "run.ts", `import Page from "../app/page";`],
+    ["components", "ui/x.tsx", `import { WORDS } from "@/authored/interface-words";`],
+    ["components", "ui/x.tsx", `import { ok } from "@/mechanics/result";`],
+    ["lib", "x.ts", `import { Button } from "@/components/ui/button";`],
+    ["worker", "run.ts", `import { cn } from "@/lib/utils";`],
   ])("the check fails on a planted import in src/%s/%s: %s", (folder, name, line) => {
     expect(problemsIn(folder, name, line)).not.toEqual([]);
   });
@@ -36,6 +40,8 @@ describe("each folder imports only what it may (MVP §11; #54, #71)", () => {
     ["authored", "x.ts", `import { z } from "zod/v4";`],
     ["mechanics", "x.ts", `import { FlightPackage } from "@/authored/flight-package.schema";`],
     ["mechanics", "x.ts", `import { FlightPackage } from "../authored/flight-package.schema";`],
+    ["app", "page.tsx", `import { Button } from "@/components/ui/button";`],
+    ["components", "ui/x.tsx", `import { cn } from "@/lib/utils";`],
   ])("an allowed import passes in src/%s/%s: %s", (folder, name, line) => {
     expect(problemsIn(folder, name, line)).toEqual([]);
   });
@@ -50,7 +56,7 @@ describe("every file under src/ lies in a folder the table lists (MVP §11)", ()
     expect(failures).toEqual([]);
   });
 
-  test.each(["components/ui/button.tsx", "lib/utils.ts", "db/schema.ts", "x.ts"])(
+  test.each(["hooks/use-x.ts", "db/schema.ts", "auth/config.ts", "x.ts"])(
     "the check fails on a planted file outside the table: src/%s",
     (file) => {
       expect(locationProblem(join(SRC, file))).toBeDefined();

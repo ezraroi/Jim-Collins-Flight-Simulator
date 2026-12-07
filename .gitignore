@@ -4,3 +4,8 @@ node_modules/
 !.env.example
 .claude/settings.local.json
 .claude/worktrees/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/

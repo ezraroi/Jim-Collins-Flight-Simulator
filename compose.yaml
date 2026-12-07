@@ -1,0 +1,40 @@
+# MVP §11, *How the application runs*; #79
+x-application: &application
+  build: .
+  image: ${COMPOSE_PROJECT_NAME}-application
+  environment:
+    DATABASE_URL: postgres://postgres@postgres:5432/postgres
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *application
+    ports:
+      - "127.0.0.1::3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 2s
+      retries: 30
+
+  worker:
+    <<: *application
+    command: ["node_modules/.bin/tsx", "src/worker/main.ts"]
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1::5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30

@@ -6,15 +6,17 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 export const ROOT = process.cwd();
 export const SRC = join(ROOT, "src");
 
-const FOLDERS = ["authored", "mechanics", "app", "worker"] as const;
+const FOLDERS = ["authored", "mechanics", "app", "worker", "components", "lib"] as const;
 export type Folder = (typeof FOLDERS)[number];
 
 // MVP §11
 const MAY_IMPORT: Record<Folder, Folder[]> = {
   authored: ["authored"],
   mechanics: ["authored", "mechanics"],
-  app: ["authored", "mechanics", "app"],
+  app: ["authored", "mechanics", "app", "components", "lib"],
   worker: ["authored", "mechanics", "worker"],
+  components: ["components", "lib"],
+  lib: ["lib"],
 };
 
 // MVP §11
@@ -69,7 +71,7 @@ export function problemWith(spec: string, fromFile: string): string | undefined 
     return undefined;
   }
   const to = folderOf(target.path);
-  if (to === "outside") return `imports ${spec}, outside the four folders of src/`;
+  if (to === "outside") return `imports ${spec}, outside the folders of src/ MVP §11's table lists`;
   if (!MAY_IMPORT[from].includes(to))
     return `imports ${spec}; src/${from}/ may import only ${MAY_IMPORT[from].map((f) => `src/${f}/`).join(" and ")}`;
   if (!exists(target.path)) return `imports ${spec}, which is no file`;
