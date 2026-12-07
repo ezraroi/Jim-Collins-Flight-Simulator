@@ -1,0 +1,52 @@
+// MVP §11, *How the application runs*, *The Run Harness*, L4; MVP §11, *The guardrails*: one Zod schema for each job's data, of key fields only
+import type { ConstructorOptions, PgBoss } from "pg-boss";
+import { z } from "zod/v4";
+
+const id = z.string().min(1);
+
+// L4; flight-record.schema.ts, `KEY_PARTS`
+export const JOBS = {
+  "prepare-flight": z.object({ flightId: id }).strict(),
+} as const;
+
+export type JobName = keyof typeof JOBS;
+export type JobData<N extends JobName> = z.infer<(typeof JOBS)[N]>;
+
+export const JOB_NAMES = Object.keys(JOBS).filter((name): name is JobName => name in JOBS);
+
+// MVP §11, *The Run Harness*, L2
+export const QUEUE_OPTIONS = { retryLimit: 2, retryDelay: 5, retryBackoff: true, expireInSeconds: 900 } as const;
+
+// MVP §11, *How the application runs*
+export const QUEUE_SCHEMA = "pgboss";
+
+// MVP §11, *The flight record*: only the owner role installs and migrates the queue
+export const queueSettings = (connectionString: string, worker: boolean): ConstructorOptions => ({
+  connectionString,
+  schema: QUEUE_SCHEMA,
+  migrate: false,
+  createSchema: false,
+  schedule: false,
+  supervise: worker,
+  reindex: false,
+});
+
+export interface Connection {
+  executeSql(text: string, values?: unknown[]): Promise<{ rows: unknown[] }>;
+}
+
+export interface JobQueue {
+  send<N extends JobName>(name: N, data: JobData<N>, connection?: Connection): Promise<void>;
+}
+
+export function jobQueue(boss: PgBoss): JobQueue {
+  return {
+    async send(name, data, connection) {
+      const checked = JOBS[name].parse(data);
+      const sent = await boss.send(name, checked, connection === undefined ? {} : { db: connection });
+      if (sent === null) throw new Error(`the queue took no "${name}" job`);
+    },
+  };
+}
+
+export const jobDataOf = <N extends JobName>(name: N, data: unknown): JobData<N> => JOBS[name].parse(data);

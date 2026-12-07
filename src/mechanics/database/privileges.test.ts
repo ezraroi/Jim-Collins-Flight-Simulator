@@ -37,10 +37,7 @@ describe("the application's role adds to the pilot directory and never rewrites 
     "ALTER TABLE pilots ADD COLUMN planted int",
     "DROP TABLE flight_events",
     "ALTER TABLE flight_events DROP CONSTRAINT flight_events_key",
-  ])(
-    "only the owner role changes the tables: %s",
-    async (statement) => {
-      await expect(database().applicationPool.query(statement)).rejects.toThrow(/permission denied|must be owner/);
-    },
-  );
+  ])("only the owner role changes the tables: %s", async (statement) => {
+    await expect(database().applicationPool.query(statement)).rejects.toThrow(/permission denied|must be owner/);
+  });
 });

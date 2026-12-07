@@ -43,7 +43,11 @@ const PARTS = {
   request: {},
 };
 
-const evaluatorCall = (flightId: string, producedWith: Record<string, string>, context: unknown = PARTS): FlightEvent => ({
+const evaluatorCall = (
+  flightId: string,
+  producedWith: Record<string, string>,
+  context: unknown = PARTS,
+): FlightEvent => ({
   flightId,
   step: "evaluator",
   attempt: "",

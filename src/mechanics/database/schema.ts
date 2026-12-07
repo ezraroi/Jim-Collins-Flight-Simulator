@@ -1,5 +1,17 @@
 // MVP §11, *How a pilot identifies themself*, *The flight record*; #87
-import { bigint, boolean, index, integer, json, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  boolean,
+  index,
+  integer,
+  json,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 // MVP §11, *How a pilot identifies themself*
 export const pilots = pgTable("pilots", {

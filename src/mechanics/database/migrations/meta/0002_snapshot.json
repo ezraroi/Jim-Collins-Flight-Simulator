@@ -95,12 +95,8 @@
           "name": "better_auth_account_user_id_better_auth_user_id_fk",
           "tableFrom": "better_auth_account",
           "tableTo": "better_auth_user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -172,12 +168,8 @@
           "name": "better_auth_session_user_id_better_auth_user_id_fk",
           "tableFrom": "better_auth_session",
           "tableTo": "better_auth_user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -187,9 +179,7 @@
         "better_auth_session_token_unique": {
           "name": "better_auth_session_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -253,9 +243,7 @@
         "better_auth_user_email_unique": {
           "name": "better_auth_user_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -412,13 +400,7 @@
         "flight_events_key": {
           "name": "flight_events_key",
           "nullsNotDistinct": false,
-          "columns": [
-            "flight_id",
-            "step",
-            "attempt",
-            "turn_index",
-            "retry"
-          ]
+          "columns": ["flight_id", "step", "attempt", "turn_index", "retry"]
         }
       },
       "policies": {},
@@ -449,9 +431,7 @@
         "pilots_address_unique": {
           "name": "pilots_address_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "address"
-          ]
+          "columns": ["address"]
         }
       },
       "policies": {},
@@ -487,12 +467,8 @@
           "name": "sign_in_identities_pilot_id_pilots_pilot_id_fk",
           "tableFrom": "sign_in_identities",
           "tableTo": "pilots",
-          "columnsFrom": [
-            "pilot_id"
-          ],
-          "columnsTo": [
-            "pilot_id"
-          ],
+          "columnsFrom": ["pilot_id"],
+          "columnsTo": ["pilot_id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -500,10 +476,7 @@
       "compositePrimaryKeys": {
         "sign_in_identities_provider_account_id_pk": {
           "name": "sign_in_identities_provider_account_id_pk",
-          "columns": [
-            "provider",
-            "account_id"
-          ]
+          "columns": ["provider", "account_id"]
         }
       },
       "uniqueConstraints": {},

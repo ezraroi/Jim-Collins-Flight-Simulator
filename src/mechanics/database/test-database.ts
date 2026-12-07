@@ -10,6 +10,7 @@ const IMAGE = "postgres:18";
 export interface TestDatabase {
   application: NodePgDatabase;
   applicationPool: Pool;
+  applicationUrl: string;
 }
 
 export function migratedTestDatabase(): () => TestDatabase {
@@ -28,10 +29,10 @@ export function migratedTestDatabase(): () => TestDatabase {
     const applicationUrl = new URL(container.getConnectionUri());
     applicationUrl.username = "application_login";
     applicationUrl.password = "throwaway-application-password";
-    await migrateDatabase(drizzle(ownerPool), applicationUrl.href);
+    await migrateDatabase(ownerPool, applicationUrl.href);
     const applicationPool = new Pool({ connectionString: applicationUrl.href });
     cleanups.push(() => applicationPool.end());
-    database = { application: drizzle(applicationPool), applicationPool };
+    database = { application: drizzle(applicationPool), applicationPool, applicationUrl: applicationUrl.href };
   }, 120_000);
 
   afterAll(async () => {

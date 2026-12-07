@@ -46,7 +46,13 @@ function grouped(events: readonly FlightEvent[]): FlightRecord[] {
 
 export function flightRecordStore(database: Database): FlightRecordStore {
   const flightEventsOf = async (executor: Database, flightId: string) =>
-    (await executor.select().from(flightEvents).where(eq(flightEvents.flightId, flightId)).orderBy(asc(flightEvents.sequence))).map(eventOf);
+    (
+      await executor
+        .select()
+        .from(flightEvents)
+        .where(eq(flightEvents.flightId, flightId))
+        .orderBy(asc(flightEvents.sequence))
+    ).map(eventOf);
 
   const append = (event: FlightEvent): Promise<Result<FlightEvent>> =>
     database.transaction(async (tx) => {

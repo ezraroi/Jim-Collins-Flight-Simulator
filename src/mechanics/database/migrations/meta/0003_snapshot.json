@@ -94,13 +94,9 @@
         "better_auth_account_user_id_better_auth_user_id_fk": {
           "name": "better_auth_account_user_id_better_auth_user_id_fk",
           "tableFrom": "better_auth_account",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "better_auth_user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -171,13 +167,9 @@
         "better_auth_session_user_id_better_auth_user_id_fk": {
           "name": "better_auth_session_user_id_better_auth_user_id_fk",
           "tableFrom": "better_auth_session",
-          "columnsFrom": [
-            "user_id"
-          ],
+          "columnsFrom": ["user_id"],
           "tableTo": "better_auth_user",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -186,9 +178,7 @@
       "uniqueConstraints": {
         "better_auth_session_token_unique": {
           "name": "better_auth_session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "nullsNotDistinct": false
         }
       },
@@ -252,9 +242,7 @@
       "uniqueConstraints": {
         "better_auth_user_email_unique": {
           "name": "better_auth_user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "nullsNotDistinct": false
         }
       },
@@ -411,13 +399,7 @@
       "uniqueConstraints": {
         "flight_events_key": {
           "name": "flight_events_key",
-          "columns": [
-            "flight_id",
-            "step",
-            "attempt",
-            "turn_index",
-            "retry"
-          ],
+          "columns": ["flight_id", "step", "attempt", "turn_index", "retry"],
           "nullsNotDistinct": false
         }
       },
@@ -448,9 +430,7 @@
       "uniqueConstraints": {
         "pilots_address_unique": {
           "name": "pilots_address_unique",
-          "columns": [
-            "address"
-          ],
+          "columns": ["address"],
           "nullsNotDistinct": false
         }
       },
@@ -486,13 +466,9 @@
         "sign_in_identities_pilot_id_pilots_pilot_id_fk": {
           "name": "sign_in_identities_pilot_id_pilots_pilot_id_fk",
           "tableFrom": "sign_in_identities",
-          "columnsFrom": [
-            "pilot_id"
-          ],
+          "columnsFrom": ["pilot_id"],
           "tableTo": "pilots",
-          "columnsTo": [
-            "pilot_id"
-          ],
+          "columnsTo": ["pilot_id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -500,10 +476,7 @@
       "compositePrimaryKeys": {
         "sign_in_identities_provider_account_id_pk": {
           "name": "sign_in_identities_provider_account_id_pk",
-          "columns": [
-            "provider",
-            "account_id"
-          ]
+          "columns": ["provider", "account_id"]
         }
       },
       "uniqueConstraints": {},
