@@ -16,7 +16,7 @@ When your output names a domain concept (in an issue title, a refactor proposal,
 
 If the concept you need isn't defined yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 
-A definition the glossary quotes is changed only in the document that states it, under that document's own rules, and the quote follows. A change to what one of the glossary's own terms means, where a governing document or an authored artifact uses that term, takes a DecisionRecord decided with Roi; adding a term, or rewording one of its own without changing its meaning, a skill may do in session. (`docs/adr/README.md`)
+A definition the glossary quotes is changed only in the document that states it, under that document's own rules, and the quote follows. A change to what one of the glossary's own terms means, where a governing document, the MVP Definition or an authored artifact uses that term, takes a DecisionRecord decided with Roi; adding a term, or rewording one of its own without changing its meaning, a skill may do in session. (`docs/adr/README.md`)
 
 ## Flag conflicts
 
