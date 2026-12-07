@@ -9,7 +9,6 @@
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import { renderAtlas } from "./collins-atlas";
 import {
@@ -183,14 +182,15 @@ if (errors.length) {
   process.exit(1);
 }
 
-const out = fileURLToPath(new URL("./collins/", import.meta.url));
+// Paths are found from the folder the script runs in, the repository root (MVP §11).
+const out = join(process.cwd(), "src/authored/collins");
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 rmSync(join(out, "nodes"), { recursive: true, force: true });
 mkdirSync(join(out, "nodes"), { recursive: true });
 for (const n of nodes) writeFileSync(join(out, "nodes", `${n.id}.json`), json(n));
 writeFileSync(join(out, "links.json"), json(links));
 writeFileSync(join(out, "manifest.json"), json(manifest));
-writeFileSync(fileURLToPath(new URL("../docs/tooling/jim-collins-atlas.md", import.meta.url)), renderAtlas(manifest, nodes, links));
+writeFileSync(join(process.cwd(), "docs/tooling/jim-collins-atlas.md"), renderAtlas(manifest, nodes, links));
 
 console.log(`Copy version ${manifest.version} (export of ${exportDate}): ${nodes.length} nodes, ${links.length} links.`);
 for (const n of nodes) {

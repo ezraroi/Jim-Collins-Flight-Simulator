@@ -4,12 +4,12 @@
  * VP-02 and CG-20. The package's references need no check: code fills them when
  * it builds the package (flight-package.schema.ts). gate-verdict.ts refuses a report that lacks any.
  */
-import { DesignerOutput } from "authored/designer-output.schema";
-import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
-import type { PracticeBrief } from "authored/practice-brief.schema";
+import { DesignerOutput } from "@/authored/designer-output.schema";
+import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
+import type { PracticeBrief } from "@/authored/practice-brief.schema";
 import { checkPackageAgainstBrief } from "./check-package-against-brief";
 import { checkPackageAgainstBundle } from "./check-package-against-bundle";
-import type { CodeCheck } from "authored/quality-gate-report.schema";
+import type { CodeCheck } from "@/authored/quality-gate-report.schema";
 
 export const CODE_CHECKS = ["schema", "VP-02", "CG-20"] as const;
 

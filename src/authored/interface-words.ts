@@ -1,10 +1,10 @@
 /**
- * The interface specification's words, version 0.2: every word the pilot sees,
+ * The interface specification's words, version 0.3: every word the pilot sees,
  * each once, under a stable ID.
  *
  * Part of the interface specification (interface-specification.md), which
  * states the rules (`IF-nn`) and cites these words by ID without repeating
- * them. The application's shell imports them. The words carry the
+ * them. The web service in `src/app/` imports them. The words carry the
  * specification's version; a change to any of them is a new version of the
  * specification (decided in #56, Q25).
  *
@@ -15,7 +15,7 @@
 
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.2";
+export const INTERFACE_SPECIFICATION_VERSION = "0.3";
 
 /** The words of every screen, by stable ID. */
 export const WORDS = {

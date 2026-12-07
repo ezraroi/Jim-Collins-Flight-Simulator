@@ -4,7 +4,7 @@
 **Date:** 10 October 2026
 **Decided by:** Roi (Architect-Director), jointly in session
 **Ticket:** [#33](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/33) · **Map:** [#31](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/31)
-**Changes:** `authored/collins-grounding-policy.md` · `authored/collins/` · `authored/collins.schema.ts` · `authored/collins-evidence-bundle.schema.ts` · `authored/scenario-grammar.md` · `authored/flight-package.schema.ts` · `docs/governance/system-constitution.md` §6.8, §8.7 · `docs/mvp.md`
+**Changes:** `src/authored/collins-grounding-policy.md` · `src/authored/collins/` · `src/authored/collins.schema.ts` · `src/authored/collins-evidence-bundle.schema.ts` · `src/authored/scenario-grammar.md` · `src/authored/flight-package.schema.ts` · `docs/governance/system-constitution.md` §6.8, §8.7 · `docs/mvp.md`
 
 ---
 

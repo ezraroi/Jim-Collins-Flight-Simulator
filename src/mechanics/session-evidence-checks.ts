@@ -20,22 +20,22 @@
  *
  * None of these reaches the pilot.
  */
-import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
-import type { EvaluationReport, Evidence } from "authored/evaluation-report.schema";
+import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
+import type { EvaluationReport, Evidence } from "@/authored/evaluation-report.schema";
 import { allStrings, norm } from "./evaluation-report-checks";
-import type { FlightPackage } from "authored/flight-package.schema";
+import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { MoveView } from "./post-flight-views";
-import type { RuntimeTurn } from "authored/runtime-move.schema";
-import type { Stamp } from "authored/stamp.schema";
-import { RUNTIME_MOVE_SCHEMA_VERSION } from "authored/runtime-move.schema";
-import { SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION, SessionAnalyzerOutput } from "authored/session-analyzer-output.schema";
+import type { RuntimeTurn } from "@/authored/runtime-move.schema";
+import type { Stamp } from "@/authored/stamp.schema";
+import { RUNTIME_MOVE_SCHEMA_VERSION } from "@/authored/runtime-move.schema";
+import { SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION, SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import {
   SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION,
   SessionEvidencePackage,
   type AssistanceProfileEntry,
   type DroppedDeclaration,
   type UndeclaredHelpComparison,
-} from "authored/session-evidence-package.schema";
+} from "@/authored/session-evidence-package.schema";
 
 /** What a Session Analyzer Output is checked against: what the Session Analyzer was given. */
 export interface AnalyzerSources {

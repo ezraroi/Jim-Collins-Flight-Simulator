@@ -8,8 +8,8 @@
  * decided here: CG-12, CG-13 and the rules after them are the Gate's LLM's,
  * judged as the Package Quality Rubric says.
  */
-import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
-import type { FlightPackageContent } from "authored/flight-package.schema";
+import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
+import type { FlightPackageContent } from "@/authored/flight-package.schema";
 
 /** One violation per string, each naming the rule it breaks. Empty means the package passes. */
 export function checkPackageAgainstBundle(pkg: FlightPackageContent, bundle: CollinsEvidenceBundle): string[] {

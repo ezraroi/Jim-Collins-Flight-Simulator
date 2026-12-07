@@ -1,8 +1,24 @@
 {
   "name": "collins-strategic-flight-simulator",
   "private": true,
-  "workspaces": [
-    "authored",
-    "mechanics"
-  ]
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "refresh-collins": "tsx src/authored/refresh-collins.ts",
+    "validate-layout": "tsx src/mechanics/validate-layout.ts",
+    "validate-fixtures": "tsx src/mechanics/validate-fixtures.ts",
+    "validate-collins": "tsx src/mechanics/validate-collins.ts",
+    "validate-bundles": "tsx src/mechanics/validate-bundles.ts",
+    "validate-selection": "tsx src/mechanics/validate-selection.ts",
+    "validate-contracts": "tsx src/mechanics/validate-contracts.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
 }

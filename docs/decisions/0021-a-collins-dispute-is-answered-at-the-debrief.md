@@ -5,7 +5,7 @@
 **Decided by:** Roi (Architect-Director), jointly in session
 **Ticket:** [#37](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/37) · **Map:** [#31](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/31)
 **Amends:** [DR-0020](0020-the-bundle-is-the-whole-of-the-collins-world.md), its fourth decision
-**Changes:** `authored/collins-grounding-policy.md` · `authored/evaluator-role-contract.md` · `authored/evaluator-input-contract.ts` · `authored/feedback-record.schema.ts` · `authored/role-input-contract.schema.ts` · `docs/mvp.md`
+**Changes:** `src/authored/collins-grounding-policy.md` · `src/authored/evaluator-role-contract.md` · `src/authored/evaluator-input-contract.ts` · `src/authored/feedback-record.schema.ts` · `src/authored/role-input-contract.schema.ts` · `docs/mvp.md`
 
 ---
 

@@ -8,9 +8,9 @@
  * pilot reads — the debrief, each claim and rationale, the attractive-failure
  * statements — is checked by no code; it is read (EV-08, EV-09).
  */
-import type { FlightPackage } from "authored/flight-package.schema";
-import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
-import { EvaluationReport, type Evidence } from "authored/evaluation-report.schema";
+import type { FlightPackage } from "@/authored/flight-package.schema";
+import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
+import { EvaluationReport, type Evidence } from "@/authored/evaluation-report.schema";
 import type { DeclaredRoute } from "./post-flight-views";
 
 /** What a report is checked against. */

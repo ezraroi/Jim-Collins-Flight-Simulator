@@ -12,18 +12,18 @@
  * a refused turn whose words streamed to the pilot, as `flightTranscript` and
  * `feedbackRecord` give its words.
  */
-import type { CollinsEvidenceBundle } from "authored/collins-evidence-bundle.schema";
-import { CollinsResponse } from "authored/collins-response.schema";
-import { DesignerOutput } from "authored/designer-output.schema";
-import { EvaluationReport, EvaluatorOutput } from "authored/evaluation-report.schema";
-import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "authored/feedback-record.schema";
-import { FlightPackage } from "authored/flight-package.schema";
-import { keyOf, MODEL_CALL_STEPS, type FlightEvent, type FlightRecord, type Step } from "authored/flight-record.schema";
-import type { PracticeBrief } from "authored/practice-brief.schema";
-import { GateFindings, QualityGateReport } from "authored/quality-gate-report.schema";
-import { RuntimeTurn } from "authored/runtime-move.schema";
-import { SessionAnalyzerOutput } from "authored/session-analyzer-output.schema";
-import { SessionEvidencePackage, UndeclaredHelpComparison } from "authored/session-evidence-package.schema";
+import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
+import { CollinsResponse } from "@/authored/collins-response.schema";
+import { DesignerOutput } from "@/authored/designer-output.schema";
+import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
+import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "@/authored/feedback-record.schema";
+import { FlightPackage } from "@/authored/flight-package.schema";
+import { keyOf, MODEL_CALL_STEPS, type FlightEvent, type FlightRecord, type Step } from "@/authored/flight-record.schema";
+import type { PracticeBrief } from "@/authored/practice-brief.schema";
+import { GateFindings, QualityGateReport } from "@/authored/quality-gate-report.schema";
+import { RuntimeTurn } from "@/authored/runtime-move.schema";
+import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
+import { SessionEvidencePackage, UndeclaredHelpComparison } from "@/authored/session-evidence-package.schema";
 import { movesView, type MoveView } from "./post-flight-views";
 import { assembleSessionEvidencePackage } from "./session-evidence-checks";
 import type { FlightHistoryEntry } from "./select-practice";

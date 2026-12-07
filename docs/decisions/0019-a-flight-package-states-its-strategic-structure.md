@@ -4,7 +4,7 @@
 **Date:** 10 October 2026
 **Decided by:** Roi (Architect-Director), jointly in session
 **Ticket:** [#39](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/39) · **Map:** [#31](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/31)
-**Changes:** `docs/governance/system-constitution.md` §8.2, §8.3, §15.3, §19.2 · `docs/validation/validation-register.md` · `authored/scenario-grammar.md`
+**Changes:** `docs/governance/system-constitution.md` §8.2, §8.3, §15.3, §19.2 · `docs/validation/validation-register.md` · `src/authored/scenario-grammar.md`
 
 ---
 
