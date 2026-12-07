@@ -5,6 +5,7 @@
  * a concept applies (PC §8.1). Called by code, never by an LLM (MVP §6).
  */
 import { readdirSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import {
   CollinsLink,
   CollinsManifest,
@@ -13,10 +14,13 @@ import {
   type NodeType,
   type Section,
   type SectionKind,
-} from "authored/collins.schema";
+} from "@/authored/collins.schema";
 
-/** The copy lives in the `authored/` folder, an authored artifact (MVP §6). */
-const DEFAULT_DIR = new URL("../authored/collins/", import.meta.url);
+/**
+ * The copy lives in `src/authored/collins/`, an authored artifact (MVP §6), and is
+ * found from the folder the application runs in, the repository root (MVP §11).
+ */
+const DEFAULT_DIR = new URL("src/authored/collins/", pathToFileURL(`${process.cwd()}/`));
 
 export function loadCollins(dir: URL = DEFAULT_DIR) {
   const read = (path: string) => JSON.parse(readFileSync(new URL(path, dir), "utf8"));

@@ -33,11 +33,11 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { loadCollins } from "./collins";
 import { drawableConcepts } from "./compose-bundle";
-import { FlightPackage } from "authored/flight-package.schema";
-import { PracticeBrief, Aim } from "authored/practice-brief.schema";
+import { FlightPackage } from "@/authored/flight-package.schema";
+import { PracticeBrief, Aim } from "@/authored/practice-brief.schema";
 import { selectPractice, PATTERN_WINDOW, type FlightHistoryEntry, type AimValue } from "./select-practice";
 import { checkPackageAgainstBrief } from "./check-package-against-brief";
-import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "authored/variation-policy";
+import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "@/authored/variation-policy";
 
 const collins = loadCollins();
 const results: [string, boolean, string][] = [];

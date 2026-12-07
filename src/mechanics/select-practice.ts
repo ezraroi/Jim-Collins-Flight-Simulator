@@ -11,7 +11,7 @@
 import { createHash } from "node:crypto";
 import type { Collins } from "./collins";
 import { drawableConcepts } from "./compose-bundle";
-import { PracticeBrief, Aim, PRACTICE_BRIEF_SCHEMA_VERSION } from "authored/practice-brief.schema";
+import { PracticeBrief, Aim, PRACTICE_BRIEF_SCHEMA_VERSION } from "@/authored/practice-brief.schema";
 import {
   INDUSTRIES,
   MINIMUM_STRUCTURAL_DIFFERENCES,
@@ -19,7 +19,7 @@ import {
   VARIATION_POLICY_VERSION,
   type Industry,
   type OrganizationalForm,
-} from "authored/variation-policy";
+} from "@/authored/variation-policy";
 
 export const PRACTICE_SELECTION_STRATEGY_VERSION = "0.4";
 
