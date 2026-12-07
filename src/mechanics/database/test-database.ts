@@ -1,0 +1,45 @@
+// MVP §11, *The guardrails*: a database test runs against a throwaway, migrated PostgreSQL, and fails without Docker
+import { PostgreSqlContainer } from "@testcontainers/postgresql";
+import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import { afterAll, beforeAll } from "vitest";
+import { migrateDatabase } from "./migrate";
+
+const IMAGE = "postgres:18";
+
+export interface TestDatabase {
+  application: NodePgDatabase;
+  applicationPool: Pool;
+}
+
+export function migratedTestDatabase(): () => TestDatabase {
+  let database: TestDatabase | undefined;
+  const cleanups: (() => Promise<unknown>)[] = [];
+
+  beforeAll(async () => {
+    const container = await new PostgreSqlContainer(IMAGE)
+      .withUsername("owner")
+      .withPassword("throwaway-owner-password")
+      .withDatabase("flight")
+      .start();
+    cleanups.push(() => container.stop());
+    const ownerPool = new Pool({ connectionString: container.getConnectionUri() });
+    cleanups.push(() => ownerPool.end());
+    const applicationUrl = new URL(container.getConnectionUri());
+    applicationUrl.username = "application_login";
+    applicationUrl.password = "throwaway-application-password";
+    await migrateDatabase(drizzle(ownerPool), applicationUrl.href);
+    const applicationPool = new Pool({ connectionString: applicationUrl.href });
+    cleanups.push(() => applicationPool.end());
+    database = { application: drizzle(applicationPool), applicationPool };
+  }, 120_000);
+
+  afterAll(async () => {
+    for (const cleanup of cleanups.reverse()) await cleanup();
+  });
+
+  return () => {
+    if (database === undefined) throw new Error("the test database is not started");
+    return database;
+  };
+}

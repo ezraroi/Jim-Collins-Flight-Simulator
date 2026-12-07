@@ -1,22 +1,74 @@
 // MVP §11, L6, L7; .env.example
 import { z } from "zod/v4";
 
+// MVP §11, *The flight record*, *The local stack*
+const databaseUrl = z
+  .url({ protocol: /^postgres(ql)?$/ })
+  .refine((url) => URL.canParse(url) && new URL(url).password !== "", { error: "holds no password" });
+
+// MVP §11, *How a pilot identifies themself*
+const addresses = z
+  .string()
+  .transform((list) => list.split(",").map((address) => address.trim().toLowerCase()))
+  .pipe(z.array(z.email()).min(1));
+
 const Environment = z.object({
-  // MVP §11, *The flight record*
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  APPLICATION_DATABASE_URL: databaseUrl,
+  // MVP §11, *How a pilot identifies themself*
+  SIGN_IN_SECRET: z.string().min(32),
+  LOCAL_SIGN_IN: z.enum(["on", "off"]),
+  PILOT_ADDRESSES: addresses,
 });
 
-export const SETTINGS = Object.keys(Environment.shape);
+// MVP §11, *The flight record*
+const OwnerEnvironment = z.object({
+  OWNER_DATABASE_URL: databaseUrl,
+  APPLICATION_DATABASE_URL: databaseUrl,
+});
+
+export const SETTINGS = [...new Set([...Object.keys(Environment.shape), ...Object.keys(OwnerEnvironment.shape)])];
 
 export interface Config {
-  databaseUrl: string;
+  applicationDatabaseUrl: string;
+  signIn: SignInSettings;
+}
+
+export interface SignInSettings {
+  secret: string;
+  local: boolean;
+  pilotAddresses: string[];
+}
+
+export interface OwnerConfig {
+  ownerDatabaseUrl: string;
+  applicationDatabaseUrl: string;
+}
+
+function parsed<T>(schema: z.ZodType<T>, environment: Record<string, string | undefined>): T {
+  const result = schema.safeParse(environment);
+  if (!result.success)
+    throw new Error(
+      `the environment's settings fail their check: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`,
+    );
+  return result.data;
 }
 
 export function loadConfig(environment: Record<string, string | undefined> = process.env): Config {
-  const parsed = Environment.safeParse(environment);
-  if (!parsed.success)
-    throw new Error(
-      `the environment's settings fail their check: ${parsed.error.issues.map((i) => i.path.join(".")).join(", ")}`,
-    );
-  return { databaseUrl: parsed.data.DATABASE_URL };
+  const settings = parsed(Environment, environment);
+  return {
+    applicationDatabaseUrl: settings.APPLICATION_DATABASE_URL,
+    signIn: {
+      secret: settings.SIGN_IN_SECRET,
+      local: settings.LOCAL_SIGN_IN === "on",
+      pilotAddresses: settings.PILOT_ADDRESSES,
+    },
+  };
+}
+
+export function loadOwnerConfig(environment: Record<string, string | undefined> = process.env): OwnerConfig {
+  const settings = parsed(OwnerEnvironment, environment);
+  return {
+    ownerDatabaseUrl: settings.OWNER_DATABASE_URL,
+    applicationDatabaseUrl: settings.APPLICATION_DATABASE_URL,
+  };
 }

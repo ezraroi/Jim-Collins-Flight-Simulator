@@ -1,6 +1,7 @@
 // MVP §11, *The guardrails*
 import nextVitals from "eslint-config-next/core-web-vitals";
 import playwright from "eslint-plugin-playwright";
+import type { Linter } from "eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
@@ -51,6 +52,27 @@ const CONFIG = "src/mechanics/config.ts";
 const envProperty = [
   { object: "process", property: "env", message: `process.env is read only in ${CONFIG} (MVP §11, L6, L7).` },
 ];
+
+// MVP §11, *The guardrails*: each database table has one module that writes it
+const TABLE_WRITERS = [
+  { module: "src/mechanics/pilot-directory.ts", tables: ["pilots", "signInIdentities"] },
+  {
+    module: "src/mechanics/sign-in/better-auth-sign-in.ts",
+    tables: ["betterAuthUser", "betterAuthSession", "betterAuthAccount", "betterAuthVerification"],
+  },
+];
+const tableImports = (except?: string): Linter.RulesRecord => ({
+  "no-restricted-imports": [
+    "error",
+    {
+      patterns: TABLE_WRITERS.filter(({ module }) => module !== except).map(({ module, tables }) => ({
+        group: ["**/database/schema"],
+        importNames: tables,
+        message: `This table is written only by ${module} (MVP §11).`,
+      })),
+    },
+  ],
+});
 
 // MVP §11, *The guardrails*; interface-words.ts
 const WORD_ATTRIBUTE =
@@ -111,6 +133,15 @@ export default defineConfig(
     files: ["src/**/*.{ts,tsx}"],
     rules: { "no-restricted-syntax": ["error", ...mockSyntax] },
   },
+  {
+    files: ["**/*.{ts,tsx}"],
+    ignores: TABLE_WRITERS.map(({ module }) => module),
+    rules: tableImports(),
+  },
+  ...TABLE_WRITERS.map(({ module }) => ({
+    files: [module],
+    rules: tableImports(module),
+  })),
   {
     files: ["src/mechanics/**/*.ts"],
     rules: { "no-restricted-syntax": ["error", ...clockAndIdSyntax, ...mockSyntax] },

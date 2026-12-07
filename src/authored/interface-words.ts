@@ -10,6 +10,11 @@ export const WORDS = {
   // IF-30
   "sign-in": "Sign in with Google",
   "sign-in.refused": "This account can't sign in here.",
+  "sign-in.address": "Email address",
+  "sign-in.password": "Password",
+  "sign-in.local": "Sign in",
+  "sign-in.set-password": "Set your password and sign in",
+  "sign-in.not-matched": "That address and password don't match.",
 
   // IF-01 to IF-04
   "entry.start": "Start a flight",

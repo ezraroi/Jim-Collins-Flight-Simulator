@@ -1,12 +1,19 @@
-# MVP §11, *How the application runs*; #79
+# MVP §11, *How the application runs*, *The local stack*, *How a pilot identifies themself*; #79; #87
+x-passwords:
+  owner: &owner-url postgres://owner:${OWNER_DATABASE_PASSWORD:-throwaway-owner-password}@postgres:5432/flight
+  application: &application-url postgres://application_login:${APPLICATION_DATABASE_PASSWORD:-throwaway-application-password}@postgres:5432/flight
+
 x-application: &application
   build: .
   image: ${COMPOSE_PROJECT_NAME}-application
   environment:
-    DATABASE_URL: postgres://postgres@postgres:5432/postgres
+    APPLICATION_DATABASE_URL: *application-url
+    SIGN_IN_SECRET: ${SIGN_IN_SECRET:-throwaway-sign-in-secret-for-the-local-stack}
+    LOCAL_SIGN_IN: ${LOCAL_SIGN_IN:-on}
+    PILOT_ADDRESSES: ${PILOT_ADDRESSES:-pilot-one@example.test,pilot-two@example.test}
   depends_on:
-    postgres:
-      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
 
 services:
   web:
@@ -19,7 +26,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+          "fetch('http://127.0.0.1:3000/sign-in').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
         ]
       interval: 2s
       retries: 30
@@ -28,13 +35,26 @@ services:
     <<: *application
     command: ["node_modules/.bin/tsx", "src/worker/main.ts"]
 
+  migrate:
+    build: .
+    image: ${COMPOSE_PROJECT_NAME}-application
+    environment:
+      OWNER_DATABASE_URL: *owner-url
+      APPLICATION_DATABASE_URL: *application-url
+    command: ["node_modules/.bin/tsx", "migrate.ts"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: postgres:18
     environment:
-      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_USER: owner
+      POSTGRES_PASSWORD: ${OWNER_DATABASE_PASSWORD:-throwaway-owner-password}
+      POSTGRES_DB: flight
     ports:
       - "127.0.0.1::5432"
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
+      test: ["CMD", "pg_isready", "-U", "owner", "-d", "flight"]
       interval: 2s
       retries: 30
