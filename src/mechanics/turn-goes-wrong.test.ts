@@ -111,7 +111,7 @@ const runtimeRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.r
 const outcomes = async (pilotId: string, flightId: string) =>
   runtimeCalls(await store().flight(pilotId, flightId)).map((c) => [c.turnIndex, c.retry, c.data.outcome]);
 
-// a moment long after every event: a turn with no reply is lost
+// IF-29
 const LATER = { now: "2026-12-08T00:00:00.000Z", replyTimeoutMilliseconds: 5000 };
 
 describe("a turn refused on its Move shows nothing and is kept, and the Runtime is asked again at most twice (MVP §11, *The Run Harness*; IF-11, IF-12)", () => {
