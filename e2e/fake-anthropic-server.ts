@@ -1,4 +1,4 @@
-// #79, *The browser seam*; MVP §11, *The model*, *How the application runs*; designer-output.schema.ts; quality-gate-report.schema.ts; runtime-move.schema.ts; session-analyzer-output.schema.ts; fixtures/flight-01.json; fixtures/flight-01-turns.json
+// #79, *The browser seam*; MVP §11, *The model*, *How the application runs*; VP-02; designer-output.schema.ts; quality-gate-report.schema.ts; runtime-move.schema.ts; session-analyzer-output.schema.ts; fixtures/flight-01.json; fixtures/flight-01-turns.json
 import { readFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { setTimeout } from "node:timers/promises";
@@ -24,7 +24,6 @@ const content =
   typeof fixture === "object" && fixture !== null
     ? Object.fromEntries(Object.entries(fixture).filter(([key]) => key !== "id" && key !== "references"))
     : {};
-const designerOutput = JSON.stringify({ package: content, collinsResponses: [] });
 const turnsFile: unknown = JSON.parse(readFileSync(process.argv[3] ?? "flight-01-turns.json", "utf8"));
 
 const get = (value: unknown, key: string): unknown =>
@@ -43,6 +42,23 @@ function partsOf(body: unknown): Map<string, unknown> {
     if (typeof artifact === "string") parts.set(artifact, get(part, "content"));
   }
   return parts;
+}
+
+// VP-01, VP-02: the fixture's package, its industry and organizational form the first of the policy's lists the Brief does not ask to avoid
+function designerOutput(parts: Map<string, unknown>): string {
+  const lists = parts.get("variation-policy");
+  const avoid = get(parts.get("practice-brief"), "patternsToAvoid");
+  const first = (list: unknown, avoided: unknown): unknown => {
+    const skipped = [avoided].flat();
+    return [list].flat().find((item) => !skipped.includes(item));
+  };
+  const industry = first(get(lists, "industries"), get(avoid, "industries"));
+  const organizationalForm = first(get(lists, "organizationalForms"), get(avoid, "organizationalForms"));
+  const organization =
+    industry === undefined || organizationalForm === undefined
+      ? get(content, "organization")
+      : { industry, organizationalForm };
+  return JSON.stringify({ package: { ...content, organization }, collinsResponses: [] });
 }
 
 // RC-01; runtime-turn-checks.ts, `RunState`: flight 01's turn at the run state's turn, its Move carrying a marker
@@ -239,7 +255,7 @@ createServer((request, response) => {
           ? sessionAnalyzerOutput(parts)
           : parts.has("gate-findings-schema")
             ? passingFindings(parts)
-            : designerOutput;
+            : designerOutput(parts);
     void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(

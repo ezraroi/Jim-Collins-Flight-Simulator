@@ -2,11 +2,17 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { AIM_WORDS, PILOT_OPTION_WORDS, WORDS } from "../src/authored/interface-words";
-import { AFTER_END, DECIDING, PREPARATION, currentFlight, returnWritesNothing, scan } from "./flight-record";
+import {
+  AFTER_END,
+  DECIDING,
+  PREPARATION,
+  currentFlight,
+  flownPackage,
+  returnWritesNothing,
+  scan,
+} from "./flight-record";
 import { SECOND_PILOT, setPassword, signIn } from "./sign-in";
 
-// fixtures/flight-01.json, the package the fake Anthropic server writes
-const FIXTURE: unknown = JSON.parse(readFileSync("src/mechanics/fixtures/flight-01.json", "utf8"));
 const at = (value: unknown, ...path: string[]): string => {
   const found = path.reduce<unknown>(
     (v, key) => (typeof v === "object" && v !== null ? Reflect.get(v, key) : undefined),
@@ -31,7 +37,6 @@ const firstLine = (k: number) => messageOf(k).split("\n")[0] ?? "";
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
 // the fake's delay, and its words paced as they are written
 const TURN_WITHIN = 20_000;
-const CLIENT = at(FIXTURE, "scenarioWorld", "simulatedClient", "name");
 // e2e/fake-anthropic-server.ts: the report the fake Evaluator writes, and a marker in each field the pilot view leaves out
 const DEBRIEF_FIRST_LAYER = "You asked before you advised.";
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
@@ -86,22 +91,24 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
 
     const card = page.getByRole("article");
     await expect(card.getByText(WORDS["card.simulated"])).toBeVisible({ timeout: PREPARED_WITHIN });
-    await expect(card.getByText(at(FIXTURE, "initialScene"))).toBeVisible();
+    const flown = flownPackage(SECOND_PILOT);
+    await expect(card.getByText(at(flown, "initialScene"))).toBeVisible();
     await expect(card.getByRole("term")).toHaveText([
       WORDS["card.your-role"],
       WORDS["card.client"],
       WORDS["card.requested"],
     ]);
     await expect(card.getByRole("definition")).toHaveText([
-      at(FIXTURE, "pilotRole"),
-      at(FIXTURE, "scenarioWorld", "simulatedClient", "name") + at(FIXTURE, "scenarioWorld", "simulatedClient", "role"),
-      at(FIXTURE, "requestedResponse", "request"),
+      at(flown, "pilotRole"),
+      at(flown, "scenarioWorld", "simulatedClient", "name") + at(flown, "scenarioWorld", "simulatedClient", "role"),
+      at(flown, "requestedResponse", "request"),
     ]);
     await expect(card.getByText(WORDS["card.step-in"])).toBeVisible();
     for (const barred of [
-      at(FIXTURE, "scenarioWorld", "simulatedClient", "permissibleBehavior"),
-      at(FIXTURE, "strategicStructure", "intended"),
-      at(FIXTURE, "consequentialTension"),
+      at(flown, "scenarioWorld", "simulatedClient", "permissibleBehavior"),
+      at(flown, "strategicStructure", "intended"),
+      at(flown, "consequentialTension"),
+      at(flown, "organization", "industry"),
     ])
       await expect(page.getByText(barred, { exact: false })).toHaveCount(0);
     await scan(page);
@@ -111,7 +118,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(1);
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
-      await expect(card.getByText(at(FIXTURE, "initialScene"))).toBeVisible();
+      await expect(card.getByText(at(flown, "initialScene"))).toBeVisible();
       await expect(firstTurn).toHaveCount(1);
     });
     await returnWritesNothing(SECOND_PILOT, async () => {
@@ -135,7 +142,9 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await page.goto("/flight");
     const log = page.getByRole("log");
     await expect(log.getByText(firstLine(1).slice(0, 40))).toBeVisible({ timeout: TURN_WITHIN });
-    await expect(log.getByRole("heading", { name: CLIENT })).toBeVisible();
+    await expect(
+      log.getByRole("heading", { name: at(flownPackage(SECOND_PILOT), "scenarioWorld", "simulatedClient", "name") }),
+    ).toBeVisible();
     const send = page.getByRole("button", { name: WORDS["chat.send"] });
     const box = page.getByRole("textbox", { name: WORDS["chat.message"] });
     await expect(send).toBeDisabled();

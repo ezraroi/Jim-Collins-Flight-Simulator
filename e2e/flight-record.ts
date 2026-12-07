@@ -23,8 +23,20 @@ FROM flight_events e JOIN pilots p ON p.pilot_id::text = e.pilot_id
 WHERE p.address = :'address';
 `;
 
+const FLOWN = `
+SELECT coalesce((
+  SELECT d.data->'output'->'package'
+  FROM flight_events d
+  JOIN flight_events f ON f.flight_id = d.flight_id AND f.step = 'package flown' AND d.attempt = f.data->>'packageAttempt'
+  JOIN pilots p ON p.pilot_id::text = d.pilot_id
+  WHERE p.address = :'address' AND d.step = 'package designer' AND d.data->>'outcome' = 'accepted'
+  ORDER BY f.sequence DESC
+  LIMIT 1
+), 'null')
+`;
+
 // compose.yaml, `postgres`; a read-only transaction
-function pilotEvents(address: string): Event[] {
+function query(address: string, sql: string): unknown {
   const output = execFileSync(
     "docker",
     [
@@ -44,10 +56,15 @@ function pilotEvents(address: string): Event[] {
       `--set=address=${address}`,
       "--file=-",
     ],
-    { encoding: "utf8", input: READ },
+    { encoding: "utf8", input: sql },
   );
-  return z.array(Event).parse(JSON.parse(output));
+  return JSON.parse(output);
 }
+
+const pilotEvents = (address: string): Event[] => z.array(Event).parse(query(address, READ));
+
+// IF-07: the Flight Package the pilot's latest flight flies, as the Package Designer wrote it
+export const flownPackage = (address: string): unknown => query(address, FLOWN);
 
 const keyOf = (e: Event) => [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
