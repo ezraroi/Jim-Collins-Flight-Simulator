@@ -1969,7 +1969,7 @@
     "at": "2026-12-04T10:06:20Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.2",
+        "sessionEvidencePackageSchema": "0.3",
         "sessionAnalyzerOutputSchema": "0.2",
         "runtimeMoveSchema": "0.4"
       }
@@ -1985,8 +1985,8 @@
     "at": "2026-12-04T10:06:30Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.2",
-        "evaluationReportSchema": "0.3"
+        "sessionEvidencePackageSchema": "0.3",
+        "evaluationReportSchema": "0.4"
       },
       "both": [],
       "evaluatorOnly": [],
@@ -2003,7 +2003,7 @@
     "at": "2026-12-04T10:06:40Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.2",
+        "sessionEvidencePackageSchema": "0.3",
         "runtimeMoveSchema": "0.4"
       },
       "dropped": []

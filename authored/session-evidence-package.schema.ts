@@ -1,5 +1,5 @@
 /**
- * Session Evidence Package schema, version 0.2.
+ * Session Evidence Package schema, version 0.3.
  *
  * Shape only. The Session Evidence Package is the structured post-flight
  * evidence an independent Session Analyzer context produces (SC §8.10), with the
@@ -25,7 +25,7 @@
  * reads from the keys.
  *
  * Nothing reads the package in the MVP but the design team: there is no Pilot
- * Model and no Evidence Portfolio (MVP §3), and selection never reads it (MVP §7).
+ * Model LLM and no Evidence Portfolio (MVP §3), and selection never reads it (MVP §7).
  */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
@@ -41,7 +41,7 @@ import {
   TransferTest,
 } from "./session-analyzer-output.schema";
 
-export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.2";
+export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

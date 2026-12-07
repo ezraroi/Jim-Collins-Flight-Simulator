@@ -1,6 +1,6 @@
 # Session Analyzer Role Contract
 
-**Version:** 0.2 **Date:** 5 December 2026 **Owner:** Roi
+**Version:** 0.3 **Date:** 7 December 2026 **Owner:** Roi
 **Model:** `claude-opus-5-5` **Effort:** `medium`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Session Evidence Package records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model* and *Effort* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Session Analyzer LLM's stable prompt; Parts 1 and 3 are for people.
@@ -22,7 +22,7 @@
 
 ## Part 1. Purpose, inputs, outputs, authority
 
-**Purpose.** Convert one completed flight into structured evidence, from a fresh context independent of the Runtime's and the Evaluator's conclusions (SC §12.4). Its audience is the longitudinal system, not the pilot (SC §16.1). In the MVP there is no Pilot Model and no Evidence Portfolio (MVP §3), and selection never reads performance (MVP §7), so the design team is its only reader: through the design-team read (MVP §1), and through change criteria written against it (Runtime Role Contract and Evaluator Role Contract, Part 3).
+**Purpose.** Convert one completed flight into structured evidence, from a fresh context independent of the Runtime's and the Evaluator's conclusions (SC §12.4). Its audience is the longitudinal system, not the pilot (SC §16.1). In the MVP there is no Pilot Model LLM and no Evidence Portfolio (MVP §3), and selection never reads performance (MVP §7), so the design team is its only reader: through the design-team read (MVP §1), and through change criteria written against it (Runtime Role Contract and Evaluator Role Contract, Part 3).
 
 **The governing constraint** (#37, carried over in #48). The Session Analyzer judges from the flight record and the standards it inherits. No other component's conclusion reaches it, except one it was given in order to answer (PC P22; SC §11.3, §12.4). It sees what each Runtime Move declared happened and not why: a scaffold's reason and an end proposal's ground are dropped. It never sees the Quality Gate Report, the Evaluation Report, a Feedback Record or a refused Runtime turn.
 
@@ -104,7 +104,7 @@
 **What this version does not hold.**
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
-- **Candidate longitudinal implications** (SC §12.4, `SHOULD`). One flight cannot support one (PC P17); it would be a pilot-model hypothesis the pilot could not inspect or correct (PC §4.12, P20; MVP §8); and nothing reads one, since the MVP has no Pilot Model (#48, Q5). They return with a Pilot Model.
+- **Candidate longitudinal implications** (SC §12.4, `SHOULD`). One flight cannot support one (PC P17); it would be a pilot-model hypothesis the pilot could not inspect or correct (PC §4.12, P20; MVP §8); and nothing reads one, since the MVP has no Pilot Model LLM (#48, Q5). They return with a Pilot Model LLM.
 - **An audit of the Runtime's other rules.** RC-04, RC-05, RC-08, RC-09, RC-12, RC-15, RC-19 and RC-20 are read only by the design-team read, which happens when a flight visibly goes wrong (MVP §1, §9; #48, Q1).
 - **Whether the Session Analyzer recovers help nobody declared.** Flight 02's transcript-only reader did not; the Session Analyzer has the package that reader lacked. That is a hypothesis with no flight behind it (MVP §4, §9; `SC-OQ-15`).
 - **Collins claims beyond their citation.** Code checks the entry and section; whether a claim goes no further than its text (CG-13), applies a concept because a name matches (CG-17) or collapses a case into a slogan (CG-18) is read by the design team (#48, Q7).

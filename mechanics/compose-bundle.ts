@@ -15,7 +15,7 @@ import {
   type BundleEntry,
 } from "authored/collins-evidence-bundle.schema";
 
-export const COLLINS_GROUNDING_POLICY_VERSION = "0.4";
+export const COLLINS_GROUNDING_POLICY_VERSION = "0.6";
 
 /** CG-06: how many cases the draw takes. */
 const DRAWN_CASES = 2;

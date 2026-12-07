@@ -1403,7 +1403,7 @@
     "at": "2026-12-04T09:03:40Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.2",
+        "sessionEvidencePackageSchema": "0.3",
         "sessionAnalyzerOutputSchema": "0.2",
         "runtimeMoveSchema": "0.4"
       }
@@ -1419,8 +1419,8 @@
     "at": "2026-12-04T09:03:50Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.2",
-        "evaluationReportSchema": "0.3"
+        "sessionEvidencePackageSchema": "0.3",
+        "evaluationReportSchema": "0.4"
       },
       "both": [
         4
@@ -1439,7 +1439,7 @@
     "at": "2026-12-04T09:04:00Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.2",
+        "sessionEvidencePackageSchema": "0.3",
         "runtimeMoveSchema": "0.4"
       },
       "dropped": []

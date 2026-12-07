@@ -1,5 +1,5 @@
 /**
- * The Runtime's Role Input Contract, version 0.5: what the Context Assembler
+ * The Runtime's Role Input Contract, version 0.6: what the Context Assembler
  * loads into the Runtime's context on every Runtime turn and what it leaves out
  * (SC §6.9, §11.4). The Runtime's Role Contract (runtime-role-contract.md)
  * states the duties these inputs serve; every input below names the duty or
@@ -14,7 +14,7 @@
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const RUNTIME_INPUT_CONTRACT_VERSION = "0.5";
+export const RUNTIME_INPUT_CONTRACT_VERSION = "0.6";
 
 /** When a text input is loaded "as recorded" (MVP §11). */
 const KEPT = "the flight's first Runtime call reads the current version, and each later call reads it from the record and runs on the model and effort the first call's stamp names, so an open flight keeps the texts and the contract–model pair it started on (MVP §11)";
@@ -132,7 +132,7 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
     },
     {
       artifact: "pilot-model-hypothesis",
-      reason: "MVP §3: the MVP has no Pilot Model, and no permitted overlay field exists (SC §12.2)",
+      reason: "MVP §3: the MVP has no Pilot Model LLM, and no permitted overlay field exists (SC §12.2)",
     },
   ],
   overlayFields: [],

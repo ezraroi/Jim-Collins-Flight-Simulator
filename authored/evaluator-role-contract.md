@@ -1,6 +1,6 @@
 # Evaluator Role Contract
 
-**Version:** 0.5 **Date:** 6 December 2026 **Owner:** Roi
+**Version:** 0.6 **Date:** 7 December 2026 **Owner:** Roi
 **Model:** `claude-opus-5-5` **Effort:** `medium`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Evaluation Report, and each part an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model* and *Effort* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Evaluator LLM's stable prompt; Parts 1 and 3 are for people.
@@ -41,7 +41,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 **Outputs.** The Evaluation Report; the Evaluator's parts of the Feedback Record: each dispute-talk turn and each decision. The pilot sees the report only as code's pilot view of it (MVP §8).
 
-**Authority limits.** The Evaluator judges one flight. It does not change the package, its Evaluation Contract, the bundle or any rule, and it acts on nothing beyond the flight: selection never reads its report (MVP §7), and the MVP has no Pilot Model (MVP §3).
+**Authority limits.** The Evaluator judges one flight. It does not change the package, its Evaluation Contract, the bundle or any rule, and it acts on nothing beyond the flight: selection never reads its report (MVP §7), and the MVP has no Pilot Model LLM (MVP §3).
 
 ---
 
@@ -130,7 +130,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
 - **How much the criteria reveal, tuned to real debriefs.** EV-09 is a first version, revised with real debriefs in hand (MVP §9).
-- **A retest.** A contested judgment records what a retest would test; nothing acts on it in the MVP, since selection never reads performance (PS-02) and there is no Pilot Model (#37, Q9).
+- **A retest.** A contested judgment records what a retest would test; nothing acts on it in the MVP, since selection never reads performance (PS-02) and there is no Pilot Model LLM (#37, Q9).
 - **Disagreement with the Session Analyzer shown to anyone but the design team.** Code compares the two roles' undeclared help by turn once both exist, changes neither, and a disagreement calls for the design-team read; the pilot never sees it ("The Session Analyzer", #48; SC §16.1's `OQ-08`, answered for the MVP only).
 - **The transcript's shape.** The events the Run Harness writes are MVP §11's, and the flight record's shape is the flight-record schema's (`flight-record.schema.ts`). This contract needs from them only the transcript, each Runtime Move, and the *End flight* event with whether an end proposal was open. Every flight ends on the pilot's *End flight* (MVP §8), so the label *pilot-ended session* is never read from that event alone (EV-07).
 - **A dispute after the pilot leaves the debrief.** The MVP has no view of past flights (MVP §8, §9).

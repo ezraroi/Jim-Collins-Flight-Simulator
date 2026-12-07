@@ -246,6 +246,14 @@
  *      dispute decision's texts are current. Amended after the review of the
  *      sweep (#57): each Role Contract input also says a later call runs on
  *      the model and effort the first call's stamp names.
+ *
+ * Added on 7 December 2026 for "The glossary" (#70), written before its first
+ * run:
+ *  K41 Every definition GLOSSARY.md quotes is word for word in the section it
+ *      names — PC, SC or MVP by section number, principle or heading, or an
+ *      authored artifact by its Part — once emphasis, code marks and line
+ *      breaks are set aside; every source it names resolves; and a planted
+ *      misquote and a planted section are caught.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -1428,6 +1436,53 @@ const eventAt = (r: FlightRecord, step: string, turnIndex = 0) => r.find((e) => 
   current(decision, "dispute decision", [...texts, "evaluation-authority-text", "evaluation-report-schema"]);
   if (talk.assembly !== "dispute talk") problems.push("the second Evaluator assembly is not the dispute talk");
   check("K40 an open conversation keeps its texts", problems.length === 0, problems.join(" | ") || "Runtime and dispute talk kept; debrief and decision current");
+}
+
+// K41
+{
+  const root = (name: string) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+  const SOURCES: Record<string, string> = {
+    PC: "docs/governance/product-constitution.md",
+    SC: "docs/governance/system-constitution.md",
+    MVP: "docs/mvp.md",
+    "Collins grounding policy": "authored/collins-grounding-policy.md",
+  };
+  const flat = (t: string) => t.replace(/[*`]/g, "").replace(/\\\./g, ".").replace(/\s+/g, " ").trim();
+  /** The text of one section: from its heading to the next heading of the same or a higher level. */
+  const section = (doc: string, where: string): string | undefined => {
+    const lines = doc.split("\n");
+    const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const head = where.startsWith("§")
+      ? new RegExp(`^(#+) ${esc(where.slice(1)).replace(/\\\./g, "\\\\?\\.")}(\\\\?\\.)?( |$)`)
+      : /^P\d+$/.test(where)
+        ? new RegExp(`^(#+) ${where}\\. `)
+        : new RegExp(`^(#+) ${esc(where)}(\\.| |$)`);
+    const start = lines.findIndex((l) => head.test(l));
+    if (start < 0) return undefined;
+    const level = (head.exec(lines[start]!)![1] ?? "#").length;
+    const end = lines.findIndex((l, i) => i > start && /^(#+) /.test(l) && /^(#+) /.exec(l)![1]!.length <= level);
+    return lines.slice(start, end < 0 ? undefined : end).join("\n");
+  };
+  const verify = (quote: string, source: string): string | undefined => {
+    const m = /^(PC|SC|MVP|Collins grounding policy)(?:,)? (.+)$/.exec(source);
+    if (!m) return `unknown source "${source}"`;
+    const text = section(root(SOURCES[m[1]!]!), m[2]!);
+    if (text === undefined) return `no section ${m[2]} in ${m[1]}`;
+    return flat(text).includes(flat(quote)) ? undefined : `"${quote.slice(0, 50)}…" is not in ${source}`;
+  };
+  const problems: string[] = [];
+  let n = 0;
+  for (const line of root("GLOSSARY.md").split("\n")) {
+    const q = /^"(.+)" — (.+)$/.exec(line);
+    if (!q) continue;
+    n++;
+    const p = verify(q[1]!, q[2]!);
+    if (p) problems.push(p);
+  }
+  if (n === 0) problems.push("GLOSSARY.md quotes nothing");
+  if (!verify("The person who flies, mostly.", "PC §4.1")) problems.push("a planted misquote is not caught");
+  if (!verify("The person who flies.", "PC §4.99")) problems.push("a planted section is not caught");
+  check("K41 glossary quotes match their sources", problems.length === 0, problems.join(" | ") || `${n} quotes; a planted misquote and section are caught`);
 }
 
 function selectForCheck(collins: ReturnType<typeof loadCollins>) {

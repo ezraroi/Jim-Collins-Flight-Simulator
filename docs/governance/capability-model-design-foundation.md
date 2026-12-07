@@ -1,11 +1,11 @@
 # Collins Strategic Flight Simulator
 
-## Capability Model Design Foundation v0.3
+## Capability Model Design Foundation v0.4
 
 **Status:** Design foundation — authorizes the first capability probe; not a capability catalogue  
-**Date:** 6 August 2026  
+**Date:** 7 December 2026  
 **Product owner:** Roi  
-**Supersedes:** Capability Model Design Foundation v0.2  
+**Supersedes:** Capability Model Design Foundation v0.3  
 **Purpose:** Establish the minimum coherent theory, authority boundaries, authoring method, and probe process required to develop the first provisional Capability Definition.
 
 ---
@@ -132,9 +132,9 @@ Part of this is checkable by inspection — a Capability Definition either state
 
 Its meaning is inherited by:
 
-> Capability Definition → Practice Family → Flight Package → Evaluation Contract → Session Evidence Package → Pilot Model
+> Capability Definition → Practice Family → Flight Package → Evaluation Contract → Session Evidence Package → Pilot Model LLM
 
-What a downstream artifact may and may not do to an inherited standard is System Constitution §7.1's Invariant, not this document's, and §7.2's for inherited attractive failures. **Both reach only as far as the Evaluation Contract.** Nothing above states what a Session Evidence Package or a Pilot Model may do to an inherited standard — the last two links of the chain above inherit meaning with no rule governing the inheritance, which is a gap in the set rather than a rule this document withholds.
+What a downstream artifact may and may not do to an inherited standard is System Constitution §7.1's Invariant, not this document's, and §7.2's for inherited attractive failures. **Both reach only as far as the Evaluation Contract.** Nothing above states what a Session Evidence Package or a Pilot Model LLM may do to an inherited standard — the last two links of the chain above inherit meaning with no rule governing the inheritance, which is a gap in the set rather than a rule this document withholds.
 
 ---
 
@@ -178,7 +178,7 @@ The simulator may observe what the pilot:
 - revises after contradiction or resistance;  
 - produces independently or after assistance.
 
-The Pilot Model MAY later maintain a contextual, provisional capability hypothesis. It MUST NOT convert the capability into a precise internal score. Whether a stored value exists is checkable by inspection; whether it is *precise* in the sense this forbids — as against a coarse, contestable band — is a judgment about the value's claimed resolution.
+The Pilot Model LLM MAY later maintain a contextual, provisional capability hypothesis. It MUST NOT convert the capability into a precise internal score. Whether a stored value exists is checkable by inspection; whether it is *precise* in the sense this forbids — as against a coarse, contestable band — is a judgment about the value's claimed resolution.
 
 ## 5.2 Provisional admission criteria
 
@@ -425,7 +425,7 @@ Records support supplied during the run. The Capability Definition states how re
 
 Records observed performance, route, assistance, ambiguity, and what the session cannot establish.
 
-## Pilot Model
+## Pilot Model LLM
 
 Synthesizes repeated Session Evidence into contextual, provisional hypotheses while preserving contradictions, variation, assistance conditions, missing evidence, and transfer limits.
 

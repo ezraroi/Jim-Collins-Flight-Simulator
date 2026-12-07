@@ -1,9 +1,9 @@
 # Collins Strategic Flight Simulator
 
-## System Constitution v1.2
+## System Constitution v1.3
 
 **Status:** High-level system-design constitution for Capability Model discovery  
-**Date:** 10 October 2026  
+**Date:** 7 December 2026  
 **Owner:** Roi  
 **Technical status:** Architecture-guiding and technology-neutral. It defines responsibilities, domain objects, authority boundaries, information flows, and constitutional design principles. It does not select a programming language, model provider, agent framework, database, interface, or deployment topology.
 
@@ -133,7 +133,7 @@ The six do not share one warrant, and no single artifact holds them. *Authority 
 
 **Invariant.** Raw performance and route evidence MUST exist before longitudinal pilot conclusions are synthesized.
 
-Whether the evidence existed before the synthesis is read from the artifacts and their versions rather than judged: §5.4 requires a generated artifact to carry references to what produced it, and §16.2 lists what is preserved before the Pilot Model may synthesize. What this clause does not fix is how much evidence is enough — that is §16.4's question and the Capability Model's, and OQ-04 leaves it open.
+Whether the evidence existed before the synthesis is read from the artifacts and their versions rather than judged: §5.4 requires a generated artifact to carry references to what produced it, and §16.2 lists what is preserved before the Pilot Model LLM may synthesize. What this clause does not fix is how much evidence is enough — that is §16.4's question and the Capability Model's, and OQ-04 leaves it open.
 
 ## 4.5 Runtime language may vary; material reality may not
 
@@ -145,7 +145,7 @@ The prohibition is inspectable against the Flight Package, which §8.2 produces 
 
 **Invariant.** The system MUST seek evidence that may weaken its pilot-model hypotheses, not only evidence that confirms them.
 
-Whether disconfirming evidence was sought is read from what the system in fact did with a hypothesis — which flights followed it, and whether any could have contradicted it. That is recoverable only across repeated use, not from one flight. Two clauses carry part of this duty and both are narrower than it: §9.5 binds adaptive selection to preserve contradictory testing and occasional retesting of apparent strengths, and §17.2 binds the Pilot Model to preserve and actively consider contradictory evidence and to stop generating flights that merely confirm its own interpretation. Neither reaches the system-wide duty to seek evidence that would weaken a hypothesis.
+Whether disconfirming evidence was sought is read from what the system in fact did with a hypothesis — which flights followed it, and whether any could have contradicted it. That is recoverable only across repeated use, not from one flight. Two clauses carry part of this duty and both are narrower than it: §9.5 binds adaptive selection to preserve contradictory testing and occasional retesting of apparent strengths, and §17.2 binds the Pilot Model LLM to preserve and actively consider contradictory evidence and to stop generating flights that merely confirm its own interpretation. Neither reaches the system-wide duty to seek evidence that would weaken a hypothesis.
 
 ## 4.7 Assurance classification
 
@@ -252,10 +252,10 @@ A completed session SHOULD remain traceable to:
 - Variation Policy version;  
 - Flight Package version;  
 - Package Quality Rubric and prompt version;  
-- Runtime Contract and prompt version;  
-- Evaluator Contract and prompt version;  
-- Session Analyzer Contract and prompt version;  
-- Pilot Model Contract and prompt version;  
+- Runtime Role Contract and prompt version;  
+- Evaluator Role Contract and prompt version;  
+- Session Analyzer Role Contract and prompt version;  
+- Pilot Model LLM Role Contract and prompt version;  
 - Pilot Adaptation Overlay version;  
 - underlying Collins evidence identifiers;  
 - the final assembled role context where operationally feasible.
@@ -362,7 +362,7 @@ Example:
 
 **Invariant.** A Flight Package does not need a Practice Family parent during the exploratory product stage. §6.2's targeting requirement applies regardless.
 
-Whether a package has a Practice Family parent is inspectable on the package — §8.2 lists the reference as *when applicable*. What the clause withholds is the inference that an unparented package is unaimed; the targeting requirement it points at is §6.2's, at `MUST`. *Exploratory product stage* is used here and nowhere else in this document, and no clause states when it ends.
+Whether a package has a Practice Family parent is inspectable on the package — §8.2 lists the reference as *when applicable*. What the clause withholds is the inference that an unparented package is unaimed; the targeting requirement it points at is §6.2's, at `MUST`. *Exploratory product stage* appears elsewhere in this document only where a clause cites this one, and no clause states when it ends.
 
 **Decision.** Repeatedly useful flight mechanisms MAY be proposed and manually promoted into versioned Practice Families.
 
@@ -386,11 +386,11 @@ Stable prompts and behavioral contracts for:
 - Runtime;  
 - Evaluator;  
 - Session Analyzer;  
-- Pilot Model.
+- Pilot Model LLM.
 
 Role Contracts contain product laws and authority boundaries.
 
-They MUST NOT be rewritten automatically by the Pilot Model or overridden by free-text personalization.
+They MUST NOT be rewritten automatically by the Pilot Model LLM or overridden by free-text personalization.
 
 Whether a Role Contract changed is read from version control, which §5.4 requires; *who* changed it is not something any clause requires to be recorded, so the first half rests on the change being visible rather than on its author being identifiable. The second half is the firmer of the two — §17.4 requires the Pilot Adaptation Overlay to use a closed, schema-validated field set and bars it from carrying an instruction to modify a Role Contract, so free text cannot reach one by construction rather than by promise. AT-11 converts the first half into a test and AT-22 the second. §4.7's first Invariant names Role Contracts: every requirement one states must carry its own warrant, which binds whoever authors the Contract rather than this clause.
 
@@ -425,7 +425,7 @@ Defines the semantic standards a generated Flight Package must meet before use.
 
 Defines what constitutes a substantive Collins claim and how every generative role must ground such claims.
 
-**Invariant.** Any substantive Collins claim produced by the Package Designer, Runtime, Evaluator, Session Analyzer, or Pilot Model MUST resolve to retrieved Collins evidence with provenance.
+**Invariant.** Any substantive Collins claim produced by the Package Designer, Runtime, Evaluator, Session Analyzer, or Pilot Model LLM MUST resolve to retrieved Collins evidence with provenance.
 
 When sufficient support is unavailable, the component MUST qualify, defer, or withhold the claim rather than assert it confidently.
 
@@ -727,7 +727,7 @@ It records:
 
 ## 8.9 Evaluation Report
 
-The immediate user-facing assessment produced by an independent Evaluator context.
+The record of the immediate assessment an independent Evaluator context produces after the Flight Run. The debrief is what the pilot is shown of it.
 
 ## 8.10 Session Evidence Package
 
@@ -865,7 +865,7 @@ The ordering is read from the report itself — whether coverage was described b
 
 ## 9.5 Later adaptation
 
-The Pilot Model MAY later recommend that the selection policy:
+The Pilot Model LLM MAY later recommend that the selection policy:
 
 - emphasize a capability with insufficient independent evidence;  
 - retest a scaffold-dependent capability;  
@@ -878,7 +878,7 @@ The Pilot Model MAY later recommend that the selection policy:
 
 **Invariant.** Adaptive selection MUST preserve broad exploration, contradictory testing, and occasional retesting of apparent strengths.
 
-Compliance is read across a run of flights rather than from any one, since a single selection can look narrow while the run is broad; *occasional* fixes no frequency and no clause states one. The list above is a permission and forbids nothing, so what constrains the Pilot Model here is this Invariant together with §17.2's `MUST NOT` on repeatedly generating flights that merely confirm its own previous interpretation. §4.6's warrant names this clause as carrying part of the system-wide duty to seek disconfirming evidence while being narrower than it, so it is load-bearing outside its own section.
+Compliance is read across a run of flights rather than from any one, since a single selection can look narrow while the run is broad; *occasional* fixes no frequency and no clause states one. The list above is a permission and forbids nothing, so what constrains the Pilot Model LLM here is this Invariant together with §17.2's `MUST NOT` on repeatedly generating flights that merely confirm its own previous interpretation. §4.6's warrant names this clause as carrying part of the system-wide duty to seek disconfirming evidence while being narrower than it, so it is load-bearing outside its own section.
 
 ---
 
@@ -967,7 +967,7 @@ That the same base model performs several responsibilities is inspectable in the
 
 > Any component whose purpose is to inspect, evaluate, extract evidence from, validate, or synthesize the work of another component MUST run in a fresh context with a dedicated role prompt and controlled inputs.
 
-A standalone `MUST` in no wrapper, and the operative form of §11.1's Invariant: it names the property — a purpose of inspecting, evaluating, extracting from, validating or synthesizing another component's work — that decides which responsibilities §11.1 reaches. Compliance is read from the assembled context and its prompt. AT-02 converts the Evaluator's case into a test and AT-03 the Session Analyzer's; no clause converts the Package Quality Gate's, though §15.4 states it in the indicative.
+A standalone `MUST` in no wrapper, and the operative form of §11.1's Invariant: it names the property — a purpose of inspecting, evaluating, extracting from, validating or synthesizing another component's work — that decides which responsibilities §11.1 reaches. Compliance is read from the assembled context and its prompt. AT-02 converts the Evaluator's case into a test and AT-03 the Session Analyzer's; no clause converts the Package Quality Gate's, and §15.4 calls the Gate's reviewer *fresh* without stating its independence.
 
 ## 11.3 Selective blindness
 
@@ -978,10 +978,10 @@ Independent components SHOULD initially receive only the information required fo
 Examples:
 
 - The Package Quality Gate inspects the generated package, not the Package Designer’s hidden reasoning.  
-- The Package Designer receives structural test conditions, not the Pilot Model’s predicted failure.  
+- The Package Designer receives structural test conditions, not the Pilot Model LLM’s predicted failure.  
 - The Evaluator inspects the Capability Definition, Flight Package, and Flight Run, not the Runtime LLM’s private developmental hypothesis.  
 - The Session Analyzer inspects the package, transcript, and deterministic event log without being anchored by the Evaluator’s conclusion.  
-- The Pilot Model may synthesize independent reports only after those reports have been produced separately.
+- The Pilot Model LLM may synthesize independent reports only after those reports have been produced separately.
 
 Whether a role received only what its role required is read from the assembled context, and the five examples are what make that reading possible: they fix what *required for their role* means per role, which no definition in either document draws. **The force here is lower than the mechanism that enforces it** — §6.9 bars non-architectural blindness at `MUST NOT` and §11.4 requires the result be testable at `MUST`, while the rule saying what blindness *is* sits at `SHOULD`. So a role receiving more than it needs breaches nothing, and what is mandatory is that whatever restriction exists be architectural and inspectable. *Initially* is undefined and carries the whole scope of when the restriction lifts.
 
@@ -1006,7 +1006,7 @@ A `ContextAssembler` enforces each Role Input Contract. It is responsible for:
 
 ## 11.5 Prior Pilot Model Snapshots
 
-The Pilot Model MAY receive prior Pilot Model Snapshots, but they MUST be labeled as provisional claims with:
+The Pilot Model LLM MAY receive prior Pilot Model Snapshots, but they MUST be labeled as provisional claims with:
 
 - confidence;  
 - supporting evidence;  
@@ -1016,7 +1016,7 @@ The Pilot Model MAY receive prior Pilot Model Snapshots, but they MUST be labele
 
 Prior snapshots MUST NOT be presented as established facts.
 
-Whether a snapshot carries the five labels is inspectable on the snapshot. **The `MUST` binds what the Pilot Model may be given, not what any role produces**, and that distinction is load-bearing outside this document: **no clause in either document requires the Pilot Model to *produce* a confidence field at any force.** The supporting-evidence half is carried — Product Constitution §18.2 requires every conclusion to retain provenance to the exact session evidence at `MUST`, and its worked example is a pilot-model hypothesis. This one states them at `MUST` of snapshots **received** — §12.4's output list carries neither field, and the production side is stated only at §12.5, which carries none. §12.3's `SHOULD produce: confidence and uncertainty` binds the Evaluator, a different role. `contradictory evidence` is the one member with an outside parent at `MUST`: Product Constitution §18.3 requires it be preserved. Whether the five are recoverable from a record at all is §16.5's `Hypothesis` and `OQ-15`.
+Whether a snapshot carries the five labels is inspectable on the snapshot. **The `MUST` binds what the Pilot Model LLM may be given, not what any role produces**, and that distinction is load-bearing outside this document: **no clause in either document requires the Pilot Model LLM to *produce* a confidence field at any force.** The supporting-evidence half is carried — Product Constitution §18.2 requires every conclusion to retain provenance to the exact session evidence at `MUST`, and its worked example is a pilot-model hypothesis. This one states them at `MUST` of snapshots **received** — §12.4's output list carries neither field, and the production side is stated only at §12.5, whose output list names confidence and both kinds of evidence but, by that subsection's own verdict, states no rule. §12.3's `SHOULD produce: confidence and uncertainty` binds the Evaluator, a different role. `contradictory evidence` is the one member with an outside parent at `MUST`: Product Constitution §18.3 requires it be preserved. Whether the five can be recovered from a record is asked by no clause and no open question; §16.5's `Hypothesis` and `OQ-15` ask it of assistance kinds, not of these labels.
 
 ## 11.6 Independence does not mean different vendors
 
@@ -1086,7 +1086,7 @@ The Runtime LLM is stateful within the current Flight Run only.
 
 It receives:
 
-- Runtime Contract;  
+- Runtime Role Contract;  
 - Flight Package;  
 - Collins Evidence Bundle required for runtime use;  
 - current deterministic run state;  
@@ -1196,7 +1196,7 @@ It MUST NOT:
 
 **The psychology prohibition carries no hiddenness condition, and its parent carries none either.** Product Constitution P23 bars attributing psychological traits, motives or **emotional causes** to the pilot, with the line fixed at §4.12's — a demonstrated performance pattern is permitted, its psychological cause is not. A qualifier here would let a non-hidden emotional cause pass while breaching P23. *Pathology* has no counterpart in P23 and is this document's own.
 
-**One duty carries a Product Constitution parent at `MUST` and the other four do not**, which is why the output list splits one against four rather than evenly. The Assistance Profile is required by P16 — which names *longitudinal learning* by name — with §14.3's traceability `MUST` and §18.4's *which scaffold unlocked progress* behind it. *Direct observations* and *contestable interpretations* look like P10's split and are not governed by it: P10 binds *every evaluation*, and §16.1 gives this role structured evidence extraction against the Evaluator's immediate judgment, so the resemblance is topical. **This is the role with the least externally required output in the document**, while its work feeds the Evidence Portfolio and the Pilot Model — recorded rather than repaired, since raising the other four would invent obligations neither document states.
+**One duty carries a Product Constitution parent at `MUST` and the other four do not**, which is why the output list splits one against four rather than evenly. The Assistance Profile is required by P16 — which names *longitudinal learning* by name — with §14.3's traceability `MUST` and §18.4's *which scaffold unlocked progress* behind it. *Direct observations* and *contestable interpretations* look like P10's split and are not governed by it: P10 binds *every evaluation*, and §16.1 gives this role structured evidence extraction against the Evaluator's immediate judgment, so the resemblance is topical. **This is the role with the least externally required output in the document**, while its work feeds the Evidence Portfolio and the Pilot Model LLM — recorded rather than repaired, since raising the other four would invent obligations neither document states.
 
 The prohibitions are read from what the role produced: *treat one session as a durable pilot trait* against Product Constitution P17 at `MUST`, with §16.4's Invariant stating the same rule in this document; *inherit evaluator conclusions* against the assembled context, with AT-03 as the test.
 
@@ -1231,9 +1231,9 @@ Initially, its output is advisory and inspectable.
 
 It does not autonomously rewrite system prompts or Role Contracts.
 
-**This subsection is the one role contract here that states no rule, and that is its verdict rather than an omission.** It carries no statement type and no normative term, so under §2 it is orientation, and both its closing sentences have carriers at greater force: §6.5 bars Role Contracts from being rewritten automatically by the Pilot Model at `MUST NOT`, and §17.5's `Decision` holds the initial output advisory. Registering them here would raise what §17 deliberately keeps provisional. **Two things follow and are stated rather than left to be found.** ***System prompts* has no carrier, and the gap is real rather than terminological.** §6.5 bars the Pilot Model from rewriting **Role Contracts**, and §17.3, §17.4, §17.6 and AT-11 all name Role Contracts too — while §5.4 lists *prompts* as a kind beside *Role Contracts* and pairs each Contract with a separate *prompt version*, and §19.1 files *role prompt templates* separately from the six Contracts. So a prompt that is not the Contract itself is barred to the Pilot Model by nothing, and this sentence is the document's only statement otherwise. And the output list is §17.5's list without the wrapper: the two enumerate one object, four items appear only here and five only there, and neither points at the other.
+**This subsection is the one role contract here that states no rule, and that is its verdict rather than an omission.** It carries no statement type and no normative term, so under §2 it is orientation, and both its closing sentences have carriers at greater force: §6.5 bars Role Contracts from being rewritten automatically by the Pilot Model LLM at `MUST NOT`, and §17.5's `Decision` holds the initial output advisory. Registering them here would raise what §17 deliberately keeps provisional. **Two things follow and are stated rather than left to be found.** ***System prompts* has no carrier, and the gap is real rather than terminological.** §6.5 bars the Pilot Model LLM from rewriting **Role Contracts**, and §17.3, §17.4, §17.6 and AT-11 all name Role Contracts too — while §5.4 lists *prompts* as a kind beside *Role Contracts* and pairs each Contract with a separate *prompt version*, and §19.1 files *role prompt templates* separately from the six Contracts. So a prompt that is not the Contract itself is barred to the Pilot Model LLM by nothing, and this sentence is the document's only statement otherwise. And the output list is §17.5's list without the wrapper: the two enumerate one object, four items appear only here and five only there, and neither points at the other.
 
-The Pilot Model's prohibitions are stated outside this section — §6.5 and §17.4's closed overlay — so it is the only one of the five roles §12 constrains from elsewhere.
+The Pilot Model LLM's prohibitions are stated outside this section — §6.5 and §17.4's closed overlay — so it is the only one of the five roles §12 constrains from elsewhere.
 
 ---
 
@@ -1352,7 +1352,7 @@ The Run Harness is responsible for:
 
 **Invariant.** The Run Harness MUST enforce an immutable Scenario World.
 
-**This is the mechanism §4.5's Invariant depends on, and nothing else states it at any force.** §4.5 bars the Runtime from improvising material scenario reality; nothing else requires anything to *enforce* the Scenario World it is read against. The duty also appears as an entry in the responsibilities list above and as a bullet in §19.4's code list, both of which carry no statement type and no normative term and therefore place nothing — so a design that logged every event and enforced nothing would satisfy both while defeating §4.5. Compliance is read from the implementation and from the run record: whether an asserted fact is in the package (§8.2, §8.3) is a comparison, and where the package holds a bounded range the comparison is itself a judgment. **No clause in the Product Constitution states this rule** — that document carries no occurrence of `Scenario World` — so this originates rather than specializes. **No acceptance test reaches it:** AT-05 tests the *Runtime* not inventing a fact outside the Scenario World, which is §4.5's subject, not this duty to enforce the world that test is read against. The remaining eleven responsibilities stay an inventory: they are read as orientation, and none of them is a mechanism another clause's warrant leans on.
+**This is the mechanism §4.5's Invariant depends on, and nothing else states it at any force.** §4.5 bars the Runtime from improvising material scenario reality; nothing else requires anything to *enforce* the Scenario World it is read against. The duty also appears as a bullet in §19.4's code list, *enforces world immutability*, which carries no statement type and no normative term and therefore places nothing — so a design that logged every event and enforced nothing would satisfy it while defeating §4.5. Compliance is read from the implementation and from the run record: whether an asserted fact is in the package (§8.2, §8.3) is a comparison, and where the package holds a bounded range the comparison is itself a judgment. **No clause in the Product Constitution states this rule** — that document carries no occurrence of `Scenario World` — so this originates rather than specializes. **No acceptance test reaches it:** AT-05 tests the *Runtime* not inventing a fact outside the Scenario World, which is §4.5's subject, not this duty to enforce the world that test is read against. The eleven responsibilities listed above stay an inventory: they are read as orientation, and none of them is a mechanism another clause's warrant leans on.
 
 The Run Harness MAY enforce whether a move is allowed.
 
@@ -1418,7 +1418,7 @@ A human MUST NOT approve a Flight Package instance before it is flown.
 
 No human approves a package instance before it is flown. A package the gate rejects is regenerated rather than hand-edited, and the human read of package quality happens after the flight, on the package and its outcome together (§15.5).
 
-**No human approves an instance, and what forbids it is §15.1's `MUST NOT`.** That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own. The omission is deliberate: the composition is marked for relocation, and registering a clause on its way out would assert as a system rule the very thing that verdict calls a design choice. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 reads for both, neither stating a sequence.
+**No human approves an instance, and what forbids it is §15.1's `MUST NOT`.** That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own. The omission is deliberate: the composition is a design choice that belongs in a lower document, and registering a clause over it would assert that choice as a system rule. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 reads for both, neither stating a sequence.
 
 ## 15.3 Deterministic validation
 
@@ -1466,7 +1466,7 @@ It produces a structured `QualityGateReport`:
 - blocking reasons;  
 - recommended changes.
 
-The sixteen review items are the semantic half of the gate, and **seven clauses place a judgment with this list by name** — §6.6's and §10.1's variation checks, §7.1's inherited evaluation fidelity, §7.2's attractive-failure coverage, §10.5's check on who decides what variation means, §11.2's Gate independence, and §12.1's duties, which the list examines most of by name. CMDF cites it for capability alignment. **This list is therefore what makes those placements true.** What no clause fixes is the standard each item is judged against: the Package Quality Rubric §6.7 defers to does not exist, and `OQ-13` holds open how the gate's own false approvals and missed failure modes should change it. The list and the five report values carry no statement type and no normative term; what requires the review to happen is §15.1's `MUST NOT`. **The Gate's own independence is not stated here and is not owed here** — §11.2 requires a fresh context for any component whose purpose is to inspect another's work, at `MUST`, and §11.3's first example is where this document says what the Gate must not receive, at `SHOULD`.
+The sixteen review items are the semantic half of the gate, and **six clauses place a judgment with this list by name** — §6.6's and §10.1's variation checks, §7.1's inherited evaluation fidelity, §7.2's attractive-failure coverage, §10.5's check on who decides what variation means, and §12.1's duties, which the list examines most of by name. CMDF cites it for capability alignment. **This list is therefore what makes those placements true.** What no clause fixes is the standard each item is judged against: the Package Quality Rubric §6.7 defers to does not exist, and `OQ-13` holds open how the gate's own false approvals and missed failure modes should change it. The list and the five report values carry no statement type and no normative term; what requires the review to happen is §15.1's `MUST NOT`. **The Gate's own independence is not stated here and is not owed here** — §11.2 requires a fresh context for any component whose purpose is to inspect another's work, at `MUST`, and §11.3's first example is where this document says what the Gate must not receive, at `SHOULD`.
 
 ## 15.5 Quality Gate calibration
 
@@ -1532,7 +1532,7 @@ The system preserves:
 - Feedback Record;  
 - disagreements among interpretations.
 
-Only after these artifacts exist MAY the Pilot Model synthesize durable hypotheses.
+Only after these artifacts exist MAY the Pilot Model LLM synthesize durable hypotheses.
 
 **The `MAY` states a wider precondition set than §4.4's Invariant reaches.** §4.4's Invariant is the carrier at greater force — raw performance and route evidence MUST exist before longitudinal conclusions are synthesized — but it is **narrower**: four of the artifacts above are post-flight interpretive output rather than performance or route evidence, so this clause is what keeps them in the set. Compliance is read from the artifacts and their versions, which §5.4 makes traceable; no clause places the reading with an actor. **Three of a Flight Run's own contents are not restated in the list** — independent attempt, scaffolds, revised attempts — because §8.8 records them inside a Flight Run and they are reachable through the container.
 
@@ -1669,7 +1669,7 @@ The system SHOULD log, without immediately interpreting as a pilot trait:
 
 The purpose is to detect possible product drift toward evaluator distrust or evaluator deference over time.
 
-**Decision.** No dedicated drift-detection agent is required initially. These signals are retained for later product-health review and Pilot Model synthesis where appropriate.
+**Decision.** No dedicated drift-detection agent is required initially. These signals are retained for later product-health review and Pilot Model LLM synthesis where appropriate.
 
 Whether the five signals were logged is inspectable in what the system stored; the five are what *these signals* names, so the `SHOULD` is readable against them rather than against an undefined term. **The qualifier carries the rest and is not checkable from one record** — whether a logged dispute was *immediately interpreted as a pilot trait* is read from what was then claimed about the pilot, and drift toward distrust or deference is a pattern across a run of flights that no single record shows. `OQ-17` holds open what pattern would justify intervention, so the purpose sentence names a thing to watch for without stating when it has been seen. The `Decision` denies a mechanism and places no duty; it is §4.1's earned-complexity Invariant applied.
 
@@ -1698,11 +1698,11 @@ Compliance is read from what a record was treated as: whether field evidence was
 
 ---
 
-# 17\. Pilot Model and bounded adaptation
+# 17\. Pilot Model LLM and bounded adaptation
 
 ## 17.1 Purpose
 
-The Pilot Model is a long-term, self-correcting adaptation layer.
+The Pilot Model LLM is a long-term, self-correcting adaptation layer.
 
 It should gradually improve:
 
@@ -1715,11 +1715,11 @@ It should gradually improve:
 - hypotheses chosen for retest;  
 - interaction form where preferences do not weaken standards.
 
-**The lowercase modal is deliberately left unregistered, and the reason is that the list is marked for a lower document.** These eight are the third enumeration of one adaptation surface — §9.5's eight recommendations and §6.6's twelve variation dimensions are the others, both already marked for relocation — and registering a keyword over a list on its way out would assert as a system rule the thing the placement verdict calls an artifact's content. What binds is stated elsewhere: Product Constitution §19.3 requires adaptation to be gradual at `MUST`, and §17.2's Invariant below is what stops improvement becoming self-confirmation. The opening sentence states what the layer is; §12.5's `Purpose` states it a second time.
+**The lowercase modal is deliberately left unregistered, and the reason is that the list is an artifact's content, which belongs in a lower document.** These eight are the third enumeration of one adaptation surface — §9.5's eight recommendations and §6.6's twelve variation dimensions are the others — and registering a keyword over the list would assert an artifact's content as a system rule. What binds is stated elsewhere: Product Constitution §19.3 requires adaptation to be gradual at `MUST`, and §17.2's Invariant below is what stops improvement becoming self-confirmation. The opening sentence states what the layer is; §12.5's `Purpose` states it a second time.
 
 ## 17.2 Self-correcting, not self-reinforcing
 
-**Invariant.** The Pilot Model MUST preserve and actively consider:
+**Invariant.** The Pilot Model LLM MUST preserve and actively consider:
 
 - contradictory evidence;  
 - contexts where a pattern does not appear;  
@@ -1746,11 +1746,11 @@ The system has three prompt-context layers:
 3. **Pilot Adaptation Overlay**  
    Evidence-bound, inspectable personalization fields.
 
-The Pilot Model may influence the third layer.
+The Pilot Model LLM may influence the third layer.
 
 It may not rewrite or functionally override the first layer.
 
-**Both modals are left unregistered, and the reason is a term this document uses in two senses.** §6.5 defines a Role Contract as *"Stable prompts and behavioral contracts"*, making a prompt **the** Contract; §5.4 lists `prompts` as a kind **beside** Role Contracts and pairs each Contract with a separate prompt version, §19.1 files `role prompt templates` separately from the six Contracts, and §17.4's own closing sentence names *"Role Contracts and prompt assembly logic"* as two things. **Which sense layer 1 carries is therefore not settled here, and registering a modal would settle it inside a prohibition.** The consequence is stated rather than left to be found: under the second sense, a prompt that is not the Contract itself is barred to the Pilot Model by nothing — §6.5, §17.4, §17.6 and AT-11 all reach Role Contracts, and §12.5's orientation sentence is the only place this document says otherwise. §6.5's `MUST NOT` is the nearest carrier and is narrower than the sentence above it, barring automatic rewriting and free-text override rather than functional override at large.
+**Both modals are left unregistered, and the reason is a term this document uses in two senses.** §6.5 defines a Role Contract as *"Stable prompts and behavioral contracts"*, making a prompt **the** Contract; §5.4 lists `prompts` as a kind **beside** Role Contracts and pairs each Contract with a separate prompt version, §19.1 files `role prompt templates` separately from the six Contracts, and §17.4's own closing sentence names *"Role Contracts and prompt assembly logic"* as two things. **Which sense layer 1 carries is therefore not settled here, and registering a modal would settle it inside a prohibition.** The consequence is stated rather than left to be found: under the second sense, a prompt that is not the Contract itself is barred to the Pilot Model LLM by nothing — §6.5, §17.4, §17.6 and AT-11 all reach Role Contracts, and §12.5's orientation sentence is the only place this document says otherwise. §6.5's `MUST NOT` is the nearest carrier and is narrower than the sentence above it, barring automatic rewriting and free-text override rather than functional override at large.
 
 ## 17.4 Closed Pilot Adaptation Overlay
 
@@ -1784,7 +1784,7 @@ Role Contracts and prompt assembly logic MUST define which overlay fields each r
 
 ## 17.5 Initial authority
 
-**Decision.** The initial Pilot Model implementation examines accumulated objects and reports what it would adapt.
+**Decision.** The initial Pilot Model LLM implementation examines accumulated objects and reports what it would adapt.
 
 It does not automatically apply all recommendations.
 
@@ -1800,7 +1800,7 @@ Its output may include:
 - recommended scaffold policy;  
 - changes it would not make yet.
 
-Whether the initial implementation reports rather than applies is inspectable in the implementation; no clause places the reading with an actor, and `OQ-10` is what *initially* defers. **The output list is §12.5's list under a wrapper**, and the two do not match: four items appear only in §12.5 — *gaps in evidence coverage*, *hypotheses requiring retest or retirement*, *recommended Pilot Adaptation Overlay*, *supporting evidence* — and five only here, with neither pointing at the other. **It is a permission and routes nothing**: it says what this role's output may contain, not that feedback of a given kind arrives at any of these, which is what a reader coming from the Product Constitution's shed feedback table would expect it to say.
+Whether the initial implementation reports rather than applies is inspectable in the implementation; no clause places the reading with an actor, and `OQ-10` is what *initially* defers. **The output list is §12.5's list under a wrapper**, and the two do not match: four items appear only in §12.5 — *gaps in evidence coverage*, *hypotheses requiring retest or retirement*, *recommended Pilot Adaptation Overlay*, *supporting evidence* — and five only here, with neither pointing at the other. **It is a permission and routes nothing**: it says what this role's output may contain, not that feedback of a given kind arrives at any of these.
 
 ## 17.6 Later authority
 
@@ -1829,12 +1829,12 @@ Governance applies across the entire system. It is not a separate conversational
 
 Source-controlled text or structured-text artifacts:
 
-- Package Designer Contract;  
-- Package Quality Gate Contract;  
-- Runtime Contract;  
-- Evaluator Contract;  
-- Session Analyzer Contract;  
-- Pilot Model Contract;  
+- Package Designer Role Contract;  
+- Package Quality Gate Role Contract;  
+- Runtime Role Contract;  
+- Evaluator Role Contract;  
+- Session Analyzer Role Contract;  
+- Pilot Model LLM Role Contract;  
 - role prompt templates;  
 - Role Input Contracts.
 
@@ -1847,7 +1847,7 @@ Source-controlled, human-readable and LLM-readable artifacts:
 - Flight Formats;  
 - scenario grammar;  
 - Variation Policy;  
-- Collins Grounding Policy;  
+- Collins grounding policy;  
 - evaluation rubrics;  
 - quality criteria;  
 - assurance classifications.
@@ -1926,7 +1926,7 @@ Source-controlled but not always-loaded supporting artifacts:
 
 - `ValidationRegister` — open hypotheses, experiments, test cases, results, failures, confidence, and next action;  
 - `DecisionRecord` — concise rationale and consequences for a change to governance or domain definitions;  
-- calibration datasets for Runtime, Quality Gate, Evaluator, Analyzer, and Pilot Model prompts.
+- calibration datasets for Runtime, Quality Gate, Evaluator, Analyzer, and Pilot Model LLM prompts.
 
 These records preserve history without turning governing Constitutions and Contracts into project diaries.
 
@@ -2004,7 +2004,7 @@ These records preserve history without turning governing Constitutions and Contr
 
 ## AT-11 No autonomous role-Contract drift
 
-**Given** the Pilot Model recommends adaptation  
+**Given** the Pilot Model LLM recommends adaptation  
 **Then** it may produce a closed, inspectable overlay  
 **But** may not rewrite or functionally override core Role Contracts or authority boundaries.
 
@@ -2043,7 +2043,7 @@ These records preserve history without turning governing Constitutions and Contr
 
 ## AT-18 Hypothesis-blind package design
 
-**Given** the Pilot Model recommends testing a provisional pattern  
+**Given** the Pilot Model LLM recommends testing a provisional pattern  
 **When** the Package Designer receives the Practice Brief  
 **Then** it receives structural test conditions  
 **And** must not receive the predicted pilot failure as a fact to confirm.
@@ -2057,7 +2057,7 @@ These records preserve history without turning governing Constitutions and Contr
 ## AT-20 Productive stopping integrity
 
 **Given** repeated interaction no longer creates useful struggle  
-**Then** the Runtime may propose stopping and the Controller may end the run  
+**Then** the Runtime may propose stopping and the Run Harness may end the run  
 **But** the independent Evaluator must classify the final outcome  
 **And** productive stopping must not erase non-arrival or unresolved evidence.
 
@@ -2069,7 +2069,7 @@ These records preserve history without turning governing Constitutions and Contr
 
 ## AT-22 Closed adaptation overlay
 
-**Given** the Pilot Model produces personalization recommendations  
+**Given** the Pilot Model LLM produces personalization recommendations  
 **Then** only schema-permitted fields may enter Package Designer or Runtime context  
 **And** free-text instructions may not override Role Contracts.
 
@@ -2167,7 +2167,7 @@ How much manual review or repair will generated packages require?
 
 How should the system present and use disagreement between independent post-flight judgments?
 
-## OQ-09 Pilot Model update cadence
+## OQ-09 Pilot Model LLM update cadence
 
 When is enough related evidence available to justify a new Pilot Model Snapshot?
 
@@ -2195,9 +2195,9 @@ Which technical tools best support the defined responsibilities without adding u
 
 Can independent Evaluator and Session Analyzer contexts reliably distinguish procedural, attention-directing, discriminative, conceptual, and solution-bearing support from the complete event record?
 
-## OQ-16 Runtime Contract reliability
+## OQ-16 Runtime Role Contract reliability
 
-Can one Runtime Contract reliably preserve productive friction, avoid overhelping, ground Collins claims, and stop honestly across varied packages and pilot responses?
+Can one Runtime Role Contract reliably preserve productive friction, avoid overhelping, ground Collins claims, and stop honestly across varied packages and pilot responses?
 
 ## OQ-17 Evaluator relationship drift
 

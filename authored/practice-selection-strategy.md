@@ -1,6 +1,6 @@
 # Practice Selection Strategy
 
-**Version:** 0.3 **Date:** 5 December 2026 **Owner:** Roi
+**Version:** 0.4 **Date:** 7 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Practice Brief records the version it was written under.
 **Kind:** An authored artifact (MVP §12). It is the strategy behind SC §9.1's replaceable `PracticeSelectionPolicy` boundary — SC §9.1's *replaceable strategy*, §9.2's *initial strategy* — implemented as code (MVP §7). The **Practice Selection Policy** is the component behind that boundary (MVP §3); this file states the rules of the strategy it runs, and `select-practice.ts` is the strategy's code.
 
@@ -59,6 +59,6 @@ All three are first guesses, with no flight behind them.
 - **Recognition (PC §9.1) as an aim.** PC §11.2 does not list it for a conversational simulation, and no flight has shown that a conversation can exercise it. Recognition evidence is absent from the MVP's flights until a second format or a changed list exists. **Transfer (PC §9.7)** is never aimed, as in MVP §9.
 - **Micro-flights.** MVP §7 no longer draws a format. PC §11 keeps them as a flight family.
 - **Pilot identity.** The caller supplies each pilot's history. How a pilot identifies themself is held (MVP §11).
-- **Selection informed by a Pilot Model.** The MVP has none (MVP §3).
+- **Selection informed by a Pilot Model LLM.** The MVP has none (MVP §3).
 - **A choice of the drawn aim's weight by performance.** PS-02 forbids it.
 - **How long a flight runs.** It is not selection's: a flight ends only when the pilot ends it, and there is no turn cap (MVP §11).
