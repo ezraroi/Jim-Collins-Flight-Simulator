@@ -633,4 +633,20 @@ describe("only the pilot ends a flight, with End flight, and nothing runs after 
     const late = FlightEvent.parse({ ...delivered, turnIndex: 2, at: now() });
     expect((await store().append(late)).ok).toBe(false);
   });
+
+  test("the record refuses a pilot message written after end flight", async () => {
+    const { pilotId, flightId } = await throughTurnOne();
+    await endFlight(services(), pilotId);
+    const late = FlightEvent.parse({
+      flightId,
+      step: "pilot message",
+      attempt: "",
+      turnIndex: 1,
+      retry: 0,
+      pilotId,
+      at: now(),
+      data: { text: "After the end." },
+    });
+    expect((await store().append(late)).ok).toBe(false);
+  });
 });
