@@ -66,6 +66,7 @@ import {
   checkSessionAnalyzerOutput,
   compareUndeclaredHelp,
   findDroppedDeclarations,
+  ownWordFieldsOf,
   type AnalyzerSources,
 } from "./session-evidence-checks";
 
@@ -192,6 +193,7 @@ const analyzerSources = (pkg: FlightPackage, r: ReturnType<typeof turnsOf>): Ana
   moves: movesView(r.turns.map((t) => t.move)),
   runtimeMessages: r.turns.map((t) => t.message),
   pilotMessages: r.pilotMessages,
+  ownWordFields: ownWordFieldsOf(AUTHORED_TEXTS),
 });
 const as01 = analyzerSources(flight01, rec01);
 const as02 = analyzerSources(flight02, rec02);
@@ -2275,5 +2277,45 @@ describe("K41 Every definition GLOSSARY.md quotes is word for word in the sectio
 
   test("K41 fails on a planted section", () => {
     expect(verify("The person who flies.", "PC §4.99")).toBe("no section §4.99 in PC");
+  });
+});
+
+describe("K42 SA-09's own words are the output fields the Session Analyzer Role Contract names in its SA-09 row: the list is read from there, every field it names is a string field of the Session Analyzer Output, and a contract that does not name them once fails.", () => {
+  const CONTRACT = "session-analyzer-role-contract.md";
+  const contract = defined(AUTHORED_TEXTS.get(CONTRACT));
+
+  test("K42 the list is read from SA-09", () => {
+    expect([...ownWordFieldsOf(AUTHORED_TEXTS)].sort()).toEqual(
+      ["claim", "rationale", "rungMismatch", "statement", "supplied", "test", "unknowable"].sort(),
+    );
+  });
+
+  test("K42 every field named is a string field of the Session Analyzer Output", () => {
+    const stringFields = new Set<string>();
+    const walk = (schema: unknown): void => {
+      if (schema === null || typeof schema !== "object") return;
+      const node = z
+        .object({ properties: z.record(z.string(), z.unknown()) })
+        .loose()
+        .safeParse(schema);
+      for (const [name, property] of Object.entries(node.success ? node.data.properties : {})) {
+        const p = z.object({ type: z.unknown(), items: z.unknown().optional() }).loose().safeParse(property);
+        const items = z
+          .object({ type: z.unknown() })
+          .loose()
+          .safeParse(p.success ? p.data.items : undefined);
+        const type = p.success ? p.data.type : undefined;
+        if (type === "string" || (type === "array" && items.success && items.data.type === "string"))
+          stringFields.add(name);
+      }
+      Object.values(schema).forEach(walk);
+    };
+    walk(z.toJSONSchema(SessionAnalyzerOutput));
+    expect(ownWordFieldsOf(AUTHORED_TEXTS).filter((f) => !stringFields.has(f))).toEqual([]);
+  });
+
+  test("K42 fails on a planted contract with no list", () => {
+    const planted = new Map(AUTHORED_TEXTS).set(CONTRACT, contract.replace(/\| SA-09 \|.*\n/, ""));
+    expect(() => ownWordFieldsOf(planted)).toThrow();
   });
 });

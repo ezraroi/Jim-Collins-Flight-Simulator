@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import type { EvaluationReport, Evidence } from "@/authored/evaluation-report.schema";
+import { ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
 import { allStrings, norm } from "./evaluation-report-checks";
 import { field } from "./field";
 import { checked, notOk, notOkWith, ok, type Result } from "./result";
@@ -28,6 +29,7 @@ export interface AnalyzerSources {
   moves: MoveView[];
   runtimeMessages: string[];
   pilotMessages: string[];
+  ownWordFields: readonly string[];
 }
 
 function sourceText(from: Evidence["from"], s: AnalyzerSources): string {
@@ -37,15 +39,26 @@ function sourceText(from: Evidence["from"], s: AnalyzerSources): string {
   return norm(allStrings(s.bundle.entries).join("\n"));
 }
 
-const ownWordFields = ["supplied", "rungMismatch", "statement", "rationale", "test", "claim", "unknowable"];
-function ownWords(v: unknown, out: string[] = []): string[] {
-  if (Array.isArray(v)) v.forEach((x) => ownWords(x, out));
+// SA-09
+const SA_09 = /^\| SA-09 \|.*own words: ([^|]*)\|$/gm;
+
+export function ownWordFieldsOf(texts: AuthoredTexts): string[] {
+  const file = ROLE_CONTRACT_FILES["Session Analyzer"];
+  const found = [...(texts.get(file) ?? "").matchAll(SA_09)];
+  const fields = [...(found[0]?.[1] ?? "").matchAll(/`([^`]+)`/g)].map(([, name]) => name ?? "");
+  if (found.length !== 1 || fields.length === 0)
+    throw new Error(`${file} does not name the Session Analyzer's own words once in SA-09`);
+  return fields;
+}
+
+function ownWords(v: unknown, fields: readonly string[], out: string[] = []): string[] {
+  if (Array.isArray(v)) v.forEach((x) => ownWords(x, fields, out));
   else if (v && typeof v === "object") {
     for (const [k, x] of Object.entries(v)) {
-      if (ownWordFields.includes(k) && typeof x === "string") out.push(x);
-      else if (ownWordFields.includes(k) && Array.isArray(x))
+      if (fields.includes(k) && typeof x === "string") out.push(x);
+      else if (fields.includes(k) && Array.isArray(x))
         x.filter((y) => typeof y === "string").forEach((y) => out.push(y));
-      else ownWords(x, out);
+      else ownWords(x, fields, out);
     }
   }
   return out;
@@ -132,7 +145,7 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
         `SA-15: Collins claim ${String(i)}: the bundle's entry for "${entry.nodeName}" holds no section "${c.section}" (CG-12)`,
       );
   });
-  for (const w of ownWords(o)) {
+  for (const w of ownWords(o, s.ownWordFields)) {
     if (/\d\s?%/.test(w)) v.push(`SA-09: a percentage in the Session Analyzer's own words: "${w.slice(0, 60)}"`);
   }
   return checked(o, v);

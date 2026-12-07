@@ -36,6 +36,7 @@ import {
   checkSessionAnalyzerOutput,
   compareUndeclaredHelp,
   findDroppedDeclarations,
+  ownWordFieldsOf,
   type AnalyzerSources,
 } from "./session-evidence-checks";
 
@@ -100,7 +101,7 @@ function analyzerContext(texts: AuthoredTexts, record: FlightRecord): Context {
 }
 
 // SA-03 to SA-09, SA-15
-function checkSources(record: FlightRecord): AnalyzerSources {
+function checkSources(texts: AuthoredTexts, record: FlightRecord): AnalyzerSources {
   const { pkg, bundle } = flownParts(record);
   return {
     pkg,
@@ -108,6 +109,7 @@ function checkSources(record: FlightRecord): AnalyzerSources {
     moves: runtimeMovesView(record),
     runtimeMessages: deliveredTurns(record).map((t) => t.turn.message),
     pilotMessages: pilotMessages(record),
+    ownWordFields: ownWordFieldsOf(texts),
   };
 }
 
@@ -192,7 +194,7 @@ export async function analyzeSession(services: SessionAnalyzerServices, data: un
   const { pilotId, record } = await jobFlight(services.store, flightId, "Session Analyzer");
   await recordDroppedDeclarations(services, pilotId, record);
   const context = analyzerContext(services.texts, record);
-  const sources = checkSources(record);
+  const sources = checkSources(services.texts, record);
   const last = await retried((retry) =>
     generate(services, {
       pilotId,
