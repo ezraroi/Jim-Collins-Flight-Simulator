@@ -1,0 +1,535 @@
+import { PgBoss } from "pg-boss";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { FlightEvent, FlightRecord, keyOf } from "@/authored/flight-record.schema";
+import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
+import { RuntimeTurn } from "@/authored/runtime-move.schema";
+import { askForFlight } from "./ask-for-flight";
+import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
+import type { ClockAndIds } from "./clock-and-ids";
+import { loadCollins } from "./collins";
+import { assembleContext } from "./context-assembler";
+import { beginConversation, conversationOf, sendPilotMessage } from "./conversation";
+import { migratedTestDatabase } from "./database/test-database";
+import {
+  designerOutputText,
+  fakeAnthropic,
+  FLIGHT_01_TURNS,
+  type FakeAnthropic,
+  type ScriptedReply,
+} from "./fake-anthropic";
+import { field } from "./field";
+import { flightRecordStore } from "./flight-record-store";
+import { jobQueue, queueSettings } from "./jobs";
+import { modelsOf, type Models } from "./models";
+import { practiceSelectionPolicy } from "./practice-selection-policy";
+import { prepareFlight } from "./prepare-flight";
+import { briefFor, contextPartsOf, editedTexts, flownBy, insertAfter, markOtherAims } from "./preparation-test-kit";
+import { runtimeTurn, type TurnSink } from "./runtime-turn";
+
+const database = migratedTestDatabase();
+const collins = loadCollins();
+const TEXTS = loadAuthoredTexts();
+const MODELS = modelsOf(TEXTS);
+let boss: PgBoss | undefined;
+const queue = () => {
+  if (boss === undefined) throw new Error("the queue is not started");
+  return boss;
+};
+
+beforeAll(async () => {
+  boss = new PgBoss(queueSettings(database().applicationUrl, false));
+  await boss.start();
+});
+
+afterAll(async () => {
+  await boss?.stop({ graceful: false });
+});
+
+let ids = 0;
+let seconds = 0;
+const clockAndIds: ClockAndIds = {
+  now: () => new Date(Date.UTC(2026, 11, 7, 15, 0, 0, ++seconds)).toISOString(),
+  newId: () => `a0000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`,
+};
+let pilots = 0;
+const newPilot = () => `b0000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
+const store = () => flightRecordStore(database().application);
+const now = () => clockAndIds.now();
+
+const write = async (events: FlightEvent[]) => {
+  for (const event of events) expect(await store().append(event)).toMatchObject({ ok: true });
+};
+
+// fixtures/flight-01-turns.json
+const TURNS = FLIGHT_01_TURNS.map((t) => RuntimeTurn.parse(t));
+const turn = (k: number): RuntimeTurn => {
+  const found = TURNS[k - 1];
+  if (found === undefined) throw new Error(`flight 01 has no turn ${String(k)}`);
+  return found;
+};
+const textOf = (t: unknown) => JSON.stringify(t);
+
+interface Prepared {
+  pilotId: string;
+  flightId: string;
+}
+
+const flown = async (
+  pilotId = newPilot(),
+  {
+    designer = [],
+    gate = [],
+    texts = TEXTS,
+    marker,
+  }: { designer?: ScriptedReply[]; gate?: ScriptedReply[]; texts?: AuthoredTexts; marker?: string } = {},
+): Promise<Prepared> => {
+  const asked = await askForFlight(
+    { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+    pilotId,
+  );
+  const [job] = await queue().fetch<unknown>("prepare-flight");
+  if (job === undefined) throw new Error("no prepare-flight job was queued");
+  if (marker !== undefined) await write([briefFor(collins, pilotId, asked.flightId, now(), marker)]);
+  const fake = fakeAnthropic({ designer, gate });
+  await prepareFlight(
+    {
+      store: store(),
+      policy: practiceSelectionPolicy(store(), collins),
+      collins,
+      clockAndIds,
+      client: fake.client,
+      texts,
+      models: modelsOf(texts),
+    },
+    job.data,
+  );
+  return { pilotId, flightId: asked.flightId };
+};
+
+type Shown = { voice: string } | { words: string } | { restart: true };
+
+const recording = () => {
+  const shown: Shown[] = [];
+  const sink: TurnSink = {
+    voice: (voice) => shown.push({ voice }),
+    words: (words) => shown.push({ words }),
+    restart: () => shown.push({ restart: true }),
+  };
+  const words = () => shown.flatMap((s) => ("words" in s ? [s.words] : [])).join("");
+  return { shown, sink, words };
+};
+
+const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS, models: Models = MODELS) => ({
+  store: store(),
+  clockAndIds,
+  client: fake.client,
+  texts,
+  models,
+});
+
+type RuntimeEvent = Extract<FlightEvent, { step: "runtime" }>;
+const runtimeCalls = (record: FlightRecord) => record.filter((e): e is RuntimeEvent => e.step === "runtime");
+const runtimeRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "runtime");
+
+const begun = async (prepared: Prepared) => {
+  const begin = await beginConversation({ store: store(), clockAndIds }, prepared.pilotId);
+  if (!begin.ok) throw new Error(begin.reasons.join("; "));
+  return begin.value;
+};
+
+// RC-02; MVP §4: the first turn, the client's, follows the card
+const throughTurnOne = async (fake: FakeAnthropic = fakeAnthropic(), prepared?: Prepared) => {
+  const flight = prepared ?? (await flown());
+  const { flightId, turnIndex } = await begun(flight);
+  const sink = recording();
+  const generation = await runtimeTurn(servicesWith(fake), flight.pilotId, flightId, turnIndex, sink.sink);
+  return { ...flight, fake, sink, generation };
+};
+
+describe("the first Runtime turn is the client speaking, after the card (RC-02; MVP §4; IF-07)", () => {
+  test("beginning the conversation runs turn 1: its voice reaches the screen before its words, the words are the message, and the record holds it delivered with when its first word reached the pilot", async () => {
+    const { pilotId, flightId, sink, generation } = await throughTurnOne();
+    expect(generation.outcome).toBe("accepted");
+    expect(sink.shown[0]).toEqual({ voice: "client" });
+    expect(sink.shown.slice(1).every((s) => "words" in s)).toBe(true);
+    expect(sink.shown.length).toBeGreaterThan(2);
+    expect(sink.words()).toBe(turn(1).message);
+    const record = await store().flight(pilotId, flightId);
+    const [call] = runtimeCalls(record);
+    expect(call).toMatchObject({ turnIndex: 1, retry: 0, data: { outcome: "delivered", output: turn(1) } });
+    expect(call?.data.firstWordAt).toBeDefined();
+    expect(Date.parse(call?.data.firstWordAt ?? "")).toBeLessThan(Date.parse(call?.at ?? ""));
+    expect(call?.data.stamp).toMatchObject({ component: "Runtime", ...MODELS.Runtime });
+    expect(await conversationOf(store(), pilotId)).toMatchObject({
+      turns: [{ from: "client", turnIndex: 1, text: turn(1).message }],
+      awaiting: "pilot",
+    });
+  });
+
+  test("the request is kept exactly as it was sent, streamed, with the effort sent explicitly", async () => {
+    const { pilotId, flightId, fake } = await throughTurnOne();
+    const [call] = runtimeCalls(await store().flight(pilotId, flightId));
+    const [sent] = runtimeRequests(fake);
+    expect(sent?.body).toEqual(field(call?.data.context, "request"));
+    expect(sent?.body).toMatchObject({
+      stream: true,
+      model: MODELS.Runtime.model,
+      output_config: { effort: MODELS.Runtime.effort },
+    });
+  });
+
+  test("a turn already in the record is not called again: a re-run after a crash adds nothing", async () => {
+    const { pilotId, flightId, fake } = await throughTurnOne();
+    const record = await store().flight(pilotId, flightId);
+    const again = recording();
+    const generation = await runtimeTurn(servicesWith(fake), pilotId, flightId, 1, again.sink);
+    expect(generation.outcome).toBe("accepted");
+    expect(runtimeRequests(fake)).toHaveLength(1);
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+  });
+});
+
+describe("a pilot message is written once, on the pilot's turn, and the Runtime turn it asks for streams (IF-10; MVP §11)", () => {
+  test("pilot message 1 answers turn 1 and asks for turn 2; a second send before turn 2 is refused and writes nothing", async () => {
+    const { pilotId, flightId, fake } = await throughTurnOne();
+    const services = { store: store(), clockAndIds };
+    expect(await sendPilotMessage(services, pilotId, "What changed in the last two years?")).toEqual({
+      ok: true,
+      value: { flightId, turnIndex: 2, text: "What changed in the last two years?" },
+    });
+    const record = await store().flight(pilotId, flightId);
+    expect(record.at(-1)).toMatchObject({ step: "pilot message", turnIndex: 1 });
+    expect((await sendPilotMessage(services, pilotId, "What changed in the last two years?")).ok).toBe(false);
+    expect((await sendPilotMessage(services, pilotId, "Another")).ok).toBe(false);
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+    expect((await conversationOf(store(), pilotId))?.awaiting).toBe("runtime");
+
+    const sink = recording();
+    await runtimeTurn(servicesWith(fake), pilotId, flightId, 2, sink.sink);
+    expect(sink.words()).toBe(turn(2).message);
+    expect(await conversationOf(store(), pilotId)).toMatchObject({
+      turns: [
+        { from: "client", turnIndex: 1 },
+        { from: "pilot", turnIndex: 1, text: "What changed in the last two years?" },
+        { from: "client", turnIndex: 2, text: turn(2).message },
+      ],
+      awaiting: "pilot",
+    });
+  });
+
+  test("no message is taken before the first turn is delivered, nor a blank one", async () => {
+    const prepared = await flown();
+    const services = { store: store(), clockAndIds };
+    expect((await sendPilotMessage(services, prepared.pilotId, "Hello")).ok).toBe(false);
+    await begun(prepared);
+    expect((await sendPilotMessage(services, prepared.pilotId, "Hello")).ok).toBe(false);
+    await runtimeTurn(servicesWith(fakeAnthropic()), prepared.pilotId, prepared.flightId, 1, recording().sink);
+    expect((await sendPilotMessage(services, prepared.pilotId, "   ")).ok).toBe(false);
+    expect((await store().flight(prepared.pilotId, prepared.flightId)).some((e) => e.step === "pilot message")).toBe(
+      false,
+    );
+  });
+
+  test("a simulator turn reaches the screen under the simulator's voice (IF-09)", async () => {
+    const simulator = {
+      ...turn(4),
+      move: { ...turn(4).move, scaffold: { ...turn(4).move.scaffold, rung: "1 request precision" } },
+    };
+    const { pilotId, flightId } = await throughTurnOne();
+    await sendPilotMessage({ store: store(), clockAndIds }, pilotId, "Tell me more.");
+    const sink = recording();
+    await runtimeTurn(
+      servicesWith(fakeAnthropic({ runtime: [{ text: textOf(simulator) }] })),
+      pilotId,
+      flightId,
+      2,
+      sink.sink,
+    );
+    expect(sink.shown[0]).toEqual({ voice: "simulator" });
+    expect((await conversationOf(store(), pilotId))?.turns.at(-1)).toEqual({
+      from: "simulator",
+      turnIndex: 2,
+      text: simulator.message,
+    });
+  });
+});
+
+describe("checkRuntimeMove runs as soon as the Move has closed and before any word streams; the turn checks run when the turn ends (MVP §4; MVP §11, *How the application runs*)", () => {
+  test("a message written before its Move streams nothing until the Move has closed and passed", async () => {
+    const t = turn(1);
+    const text = `{"message":${JSON.stringify(t.message)},"move":${JSON.stringify(t.move)}}`;
+    const { sink, generation } = await throughTurnOne(fakeAnthropic({ runtime: [{ text }] }));
+    expect(generation.outcome).toBe("accepted");
+    expect(sink.shown).toEqual([{ voice: "client" }, { words: t.message }]);
+  });
+
+  test("an end proposal in the client's voice, arriving last in the Move, refuses the turn: nothing reaches the screen, the whole output is kept, and the next attempt is delivered", async () => {
+    const t = turn(1);
+    const refused = {
+      move: {
+        ...t.move,
+        endProposal: { ground: "the target capability appears demonstrated", statement: "We could stop." },
+      },
+      message: t.message,
+    };
+    const { pilotId, flightId, sink } = await throughTurnOne(fakeAnthropic({ runtime: [{ text: textOf(refused) }] }));
+    const calls = runtimeCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "refused"],
+      [1, "delivered"],
+    ]);
+    expect(calls[0]?.data.output).toEqual(refused);
+    expect(calls[0]?.data.reasons?.join(" ")).toContain("RC-16");
+    expect(calls[0]?.data.firstWordAt).toBeUndefined();
+    expect(sink.shown[0]).toEqual({ voice: "client" });
+    expect(sink.shown.some((s) => "restart" in s)).toBe(false);
+    expect(sink.words()).toBe(t.message);
+  });
+
+  test("a fact outside the Scenario World refuses the turn on its Move (RC-03)", async () => {
+    const t = turn(1);
+    const refused = { ...t, move: { ...t.move, revealedFactIds: ["no-such-fact"] } };
+    const { pilotId, flightId, sink } = await throughTurnOne(fakeAnthropic({ runtime: [{ text: textOf(refused) }] }));
+    const [first] = runtimeCalls(await store().flight(pilotId, flightId));
+    expect(first?.data.reasons?.join(" ")).toContain("RC-03");
+    expect(sink.words()).toBe(t.message);
+  });
+
+  test("a turn that fails its schema when it ends, after its words streamed, is refused with when its first word reached the pilot, and the next attempt restarts the words", async () => {
+    const t = turn(1);
+    const text = `${textOf(t).slice(0, -1)},"extra":"not in the schema"}`;
+    const { pilotId, flightId, sink } = await throughTurnOne(fakeAnthropic({ runtime: [{ text }] }));
+    const calls = runtimeCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "refused"],
+      [1, "delivered"],
+    ]);
+    expect(calls[0]?.data.firstWordAt).toBeDefined();
+    const restart = sink.shown.findIndex((s) => "restart" in s);
+    expect(restart).toBeGreaterThan(0);
+    const after = sink.shown.slice(restart + 1).flatMap((s) => ("words" in s ? [s.words] : []));
+    expect(after.join("")).toBe(t.message);
+  });
+
+  test("escapes split across chunks reach the screen whole", async () => {
+    const t = { ...turn(1), message: 'He said "now" — then\nleft é 😀 done' };
+    const text = textOf(t).replace("é", "\\u00e9").replace("😀", "\\ud83d\\ude00");
+    const cut = (at: string, offset: number) => {
+      const found = text.indexOf(at);
+      if (found === -1) throw new Error(`${at} is not in the text`);
+      return found + offset;
+    };
+    const points = [cut('\\"now', 1), cut("\\n", 1), cut("\\u00e9", 3), cut("\\ud83d", 4), cut("\\ude00", 0)];
+    const chunks = [0, ...points, text.length].slice(1).map((end, i, all) => text.slice(i === 0 ? 0 : all[i - 1], end));
+    expect(chunks.join("")).toBe(text);
+    expect(JSON.parse(text)).toEqual(t);
+    const { sink } = await throughTurnOne(fakeAnthropic({ runtime: [{ chunks }] }));
+    expect(sink.words()).toBe(t.message);
+  });
+
+  test.each(["with an error event", "with the connection"] as const)(
+    "a stream that breaks %s after its words began is kept as a failed call with when its first word reached the pilot, and the retry restarts the words",
+    async (breaks) => {
+      const t = turn(1);
+      const text = textOf(t);
+      const chunks = [text.slice(0, text.indexOf('"message"') + 40)];
+      const { pilotId, flightId, sink } = await throughTurnOne(fakeAnthropic({ runtime: [{ chunks, breaks }] }));
+      const calls = runtimeCalls(await store().flight(pilotId, flightId));
+      expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+        [0, "failed"],
+        [1, "delivered"],
+      ]);
+      expect(calls[0]?.data.firstWordAt).toBeDefined();
+      expect(calls[0]?.data.output).toBeUndefined();
+      const restart = sink.shown.findIndex((s) => "restart" in s);
+      expect(restart).toBeGreaterThan(0);
+      expect(
+        sink.shown
+          .slice(restart + 1)
+          .flatMap((s) => ("words" in s ? [s.words] : []))
+          .join(""),
+      ).toBe(t.message);
+    },
+  );
+});
+
+describe("an open flight keeps the texts, model and effort of its first Runtime call (MVP §11, *How the application runs*; K40)", () => {
+  test("a later turn, under changed texts and another model, runs on the first call's texts, model and effort", async () => {
+    const { pilotId, flightId } = await throughTurnOne();
+    await sendPilotMessage({ store: store(), clockAndIds }, pilotId, "Go on.");
+    const changed = editedTexts(TEXTS, {
+      "runtime-role-contract.md": (t) => insertAfter(t, /^## Part 2\. /, "A CHANGED PROMPT"),
+      "collins-grounding-policy.md": (t) => insertAfter(t, /^## Part 1\. /, "A CHANGED POLICY"),
+      "constitution-texts.md": (t) =>
+        insertAfter(insertAfter(t, /^## 14\.2 /, "A CHANGED LADDER"), /^## 9\.4 /, "A CHANGED AIM"),
+    });
+    const other: Models = { ...MODELS, Runtime: { model: "another-model", effort: "low" } };
+    const fake = fakeAnthropic();
+    await runtimeTurn(servicesWith(fake, changed, other), pilotId, flightId, 2, recording().sink);
+    const [first, second] = runtimeCalls(await store().flight(pilotId, flightId));
+    if (first === undefined || second === undefined) throw new Error("two Runtime calls were expected");
+    const kept = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"];
+    const keptOf = (e: RuntimeEvent) => contextPartsOf(e).filter((p) => kept.includes(p.artifact));
+    expect(keptOf(second)).toEqual(keptOf(first));
+    expect(keptOf(first)).toHaveLength(4);
+    expect(JSON.stringify(second.data.context)).not.toContain("A CHANGED");
+    expect(second.data.stamp).toMatchObject({ model: first.data.stamp.model, effort: first.data.stamp.effort });
+    expect(runtimeRequests(fake)[0]?.body).toMatchObject({ model: MODELS.Runtime.model });
+  });
+});
+
+// #79, *The context each model receives*
+describe("the Runtime's context holds exactly what its Role Input Contract requires, the messages it attaches in order, and nothing it forbids (SC §6.9, §11.4; runtime-input-contract.ts)", () => {
+  const MARKER = "PLANTED-FORBIDDEN-MARKER";
+  const REASON = "PLANTED-SCAFFOLD-REASON";
+
+  const markedTexts = (): AuthoredTexts =>
+    editedTexts(TEXTS, {
+      "runtime-role-contract.md": (t) => insertAfter(insertAfter(t, /^## Part 1\. /, MARKER), /^## Part 3\. /, MARKER),
+      "collins-grounding-policy.md": (t) =>
+        insertAfter(insertAfter(t, /^## Part 2\. /, MARKER), /^## Part 5\. /, MARKER),
+      "package-quality-rubric.md": (t) => `${t}\n${MARKER}\n`,
+      "package-quality-gate-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "package-designer-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "constitution-texts.md": (t) => insertAfter(markOtherAims(t, MARKER), /^## 11\.2 /, MARKER),
+    });
+
+  // a sent-back first package marked in its scene, then a flown one whose Designer Output carries a marked Collins response
+  const designer: ScriptedReply[] = [
+    { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
+    {
+      text: JSON.stringify({
+        ...JSON.parse(designerOutputText()),
+        collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
+      }),
+    },
+  ];
+  const gate: ScriptedReply[] = [{ findings: { "SG-01": { result: "fail", change: MARKER } } }];
+
+  const scaffolded = (k: number) => {
+    const t = turn(k);
+    return {
+      move: {
+        ...t.move,
+        behavior: "coaching",
+        voice: "simulator",
+        scaffold: { rung: "2 point to the gap", gap: "The diagnosis is untested.", reason: REASON },
+      },
+      message: t.message,
+    };
+  };
+  const badFact = (k: number) => ({ ...turn(k), move: { ...turn(k).move, revealedFactIds: ["no-such-fact"] } });
+
+  const run = async () => {
+    const pilotId = newPilot();
+    const other = newPilot();
+    const texts = markedTexts();
+    await write([
+      ...flownBy(pilotId, clockAndIds.newId(), now, MARKER, false),
+      ...flownBy(other, clockAndIds.newId(), now, MARKER, true),
+    ]);
+    const prepared = await flown(pilotId, { designer, gate, texts, marker: MARKER });
+    await write(flownBy(other, clockAndIds.newId(), now, MARKER, true));
+    const record = await store().flight(pilotId, prepared.flightId);
+    expect(record.some((e) => e.step === "package flown" && e.data.packageAttempt === "2")).toBe(true);
+    const fake = fakeAnthropic({
+      runtime: [
+        { text: textOf(turn(1)) },
+        { text: textOf(badFact(2)) },
+        { text: textOf(scaffolded(2)) },
+        { text: textOf(badFact(3)) },
+        { text: textOf(turn(3)) },
+      ],
+    });
+    const services = servicesWith(fake, texts);
+    const { flightId } = await begun(prepared);
+    await runtimeTurn(services, pilotId, flightId, 1, recording().sink);
+    await sendPilotMessage({ store: store(), clockAndIds }, pilotId, "First reply.");
+    await runtimeTurn(services, pilotId, flightId, 2, recording().sink);
+    await sendPilotMessage({ store: store(), clockAndIds }, pilotId, "Second reply.");
+    await runtimeTurn(services, pilotId, flightId, 3, recording().sink);
+    return { pilotId, flightId, fake, calls: runtimeCalls(await store().flight(pilotId, flightId)) };
+  };
+
+  const call = (calls: RuntimeEvent[], turnIndex: number, retry: number) => {
+    const found = calls.find((c) => c.turnIndex === turnIndex && c.retry === retry);
+    if (found === undefined) throw new Error(`no Runtime call at turn ${String(turnIndex)}, retry ${String(retry)}`);
+    return found;
+  };
+  const part = (e: RuntimeEvent, artifact: string) => contextPartsOf(e).find((p) => p.artifact === artifact)?.content;
+
+  test("exactly the required parts are present, in the contract's order; the refused turn only on a retry", async () => {
+    const { calls } = await run();
+    const always = RUNTIME_INPUT_CONTRACT.required.filter((r) => r.when.startsWith("always")).map((r) => r.artifact);
+    expect(contextPartsOf(call(calls, 1, 0)).map((p) => p.artifact)).toEqual(always);
+    expect(contextPartsOf(call(calls, 3, 0)).map((p) => p.artifact)).toEqual(always);
+    expect(contextPartsOf(call(calls, 3, 1)).map((p) => p.artifact)).toEqual([...always, "refused-runtime-turn"]);
+    const prompt = String(part(call(calls, 1, 0), "role-contract"));
+    expect(prompt).toMatch(/^## Part 2\. /);
+    expect(prompt).not.toMatch(/^## Part [13]\. /m);
+    expect(String(part(call(calls, 1, 0), "scaffold-ladder-text"))).toMatch(
+      /^## 14\.2 Scaffold ladder[\s\S]*\n## 14\.3 Scaffolding rules/,
+    );
+    expect(String(part(call(calls, 1, 0), "capability-text"))).toMatch(/^## 9\.4 Investigation/);
+  });
+
+  test("a marker planted in every input the contract forbids, and in another flight's and another pilot's records, appears nowhere in any request", async () => {
+    const { fake, calls } = await run();
+    expect(runtimeRequests(fake)).toHaveLength(5);
+    expect(JSON.stringify(runtimeRequests(fake).map((r) => r.body))).not.toContain(MARKER);
+    expect(JSON.stringify(calls.map((c) => c.data.context))).not.toContain(MARKER);
+  });
+
+  test("turn 3 attaches the transcript in order up to the pilot's second reply, the delivered Moves in full, and the run state; a scaffold's reason reaches the Moves and not the transcript", async () => {
+    const { calls } = await run();
+    const third = call(calls, 3, 0);
+    const transcript = JSON.stringify(part(third, "flight-transcript"));
+    const order = [turn(1).message, "First reply.", turn(2).message, "Second reply."].map((t) =>
+      transcript.indexOf(JSON.stringify(t).slice(1, -1)),
+    );
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(transcript).not.toContain(REASON);
+    expect(transcript).not.toContain("no-such-fact");
+    expect(part(third, "runtime-moves")).toEqual([turn(1).move, scaffolded(2).move]);
+    expect(part(third, "run-state")).toEqual({ nextTurnIndex: 3, pilotRepliesSoFar: 2 });
+    expect(part(call(calls, 1, 0), "runtime-moves")).toEqual([]);
+  });
+
+  test("a retry carries the refused turn at its own turn index and the reasons, and no other turn's", async () => {
+    const { calls } = await run();
+    const refused = part(call(calls, 3, 1), "refused-runtime-turn");
+    expect(refused).toEqual([{ turn: badFact(3), reasons: call(calls, 3, 0).data.reasons }]);
+    expect(part(call(calls, 2, 1), "refused-runtime-turn")).toEqual([
+      { turn: badFact(2), reasons: call(calls, 2, 0).data.reasons },
+    ]);
+  });
+
+  test("the flown package and the bundle are the ones the record holds, at the versions it names", async () => {
+    const { pilotId, flightId, calls } = await run();
+    const record = await store().flight(pilotId, flightId);
+    const bundle = record.find((e) => e.step === "bundle");
+    const parts = contextPartsOf(call(calls, 1, 0));
+    expect(parts.find((p) => p.artifact === "collins-evidence-bundle")).toMatchObject({
+      version: bundle === undefined ? null : keyOf(bundle),
+      content: bundle?.data,
+    });
+    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2");
+    expect(parts.find((p) => p.artifact === "flight-package")?.version).toBe(
+      designerTwo === undefined ? null : keyOf(designerTwo),
+    );
+    expect(call(calls, 1, 0).data.stamp.producedWith).toMatchObject(
+      Object.fromEntries(parts.map((p) => [p.artifact, p.version])),
+    );
+  });
+
+  test("assembling twice from the same inputs gives the same context", async () => {
+    const { calls } = await run();
+    const sources = Object.fromEntries(
+      contextPartsOf(call(calls, 3, 1)).map((p) => [p.artifact, { version: p.version, content: p.content }]),
+    );
+    const once = assembleContext(RUNTIME_INPUT_CONTRACT, sources);
+    expect(once.ok).toBe(true);
+    expect(assembleContext(RUNTIME_INPUT_CONTRACT, sources)).toStrictEqual(once);
+  });
+});

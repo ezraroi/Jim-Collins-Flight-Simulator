@@ -91,7 +91,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "flight-transcript":
     "a flight's delivered messages, the pilot's and the Runtime's, the message of a Runtime turn refused after it streamed to the pilot, marked as replaced, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves, runtime-moves-view or refused-runtime-turn",
   "flight-package": "the FlightPackage this flight flies, the one the Package Quality Gate approved",
-  "scaffold-ladder-text": "PC §14.2 and §14.3, in product-constitution.md",
+  "scaffold-ladder-text": "PC §14.2 and §14.3, in constitution-texts.md",
   "runtime-move-schema": "runtime-move.schema.ts, and collins-response.schema.ts",
   "run-state": "the Run Harness's current run state (RunState in runtime-turn-checks.ts)",
   "runtime-context":

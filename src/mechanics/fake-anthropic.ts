@@ -17,10 +17,14 @@ interface FindingOverride {
   from?: "package" | "collins-responses" | "last-flown-package" | "bundle" | "brief";
 }
 
-export type ScriptedReply = { text: string } | { status: number } | { findings: Record<string, FindingOverride> };
+export type ScriptedReply =
+  | { text: string }
+  | { status: number }
+  | { findings: Record<string, FindingOverride> }
+  | { chunks: string[]; breaks?: "with an error event" | "with the connection" };
 
-// package-designer-input-contract.ts; package-quality-gate-input-contract.ts
-type Role = "designer" | "gate";
+// package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts
+type Role = "designer" | "gate" | "runtime";
 
 export type Script = Partial<Record<Role, ScriptedReply[]>>;
 
@@ -37,6 +41,11 @@ export const FAKE_SETTINGS: ModelSettings = {
 };
 
 const FIXTURE: unknown = JSON.parse(readFileSync(new URL("./fixtures/flight-01.json", import.meta.url), "utf8"));
+
+// fixtures/flight-01-turns.json; runtime-move.schema.ts, `RuntimeTurn`
+export const FLIGHT_01_TURNS = z
+  .object({ turns: z.array(z.unknown()).min(1) })
+  .parse(JSON.parse(readFileSync(new URL("./fixtures/flight-01-turns.json", import.meta.url), "utf8"))).turns;
 
 // designer-output.schema.ts; fixtures/flight-01.json
 export function designerOutputText(
@@ -59,7 +68,76 @@ export function partsOf(body: unknown): z.infer<typeof Part>[] {
 const contentOf = (body: unknown, artifact: string): unknown =>
   partsOf(body).find((p) => p.artifact === artifact)?.content;
 
-const roleOf = (body: unknown): Role => (contentOf(body, "gate-findings-schema") === undefined ? "designer" : "gate");
+const roleOf = (body: unknown): Role =>
+  contentOf(body, "runtime-move-schema") !== undefined
+    ? "runtime"
+    : contentOf(body, "gate-findings-schema") === undefined
+      ? "designer"
+      : "gate";
+
+// runtime-turn-checks.ts, `RunState`; fixtures/flight-01-turns.json
+function runtimeTurnText(body: unknown): string {
+  const next = z
+    .number()
+    .int()
+    .min(1)
+    .parse(field(contentOf(body, "run-state"), "nextTurnIndex"));
+  return JSON.stringify(FLIGHT_01_TURNS[Math.min(next, FLIGHT_01_TURNS.length) - 1]);
+}
+
+// MVP §11, *How the application runs*: a conversation turn streams
+const CHUNK = 7;
+const chunked = (text: string) =>
+  Array.from({ length: Math.ceil(text.length / CHUNK) }, (_, i) => text.slice(i * CHUNK, (i + 1) * CHUNK));
+
+// Anthropic's Messages API, streaming: its server-sent events
+function streamed(
+  chunks: readonly string[],
+  model: unknown,
+  breaks?: "with an error event" | "with the connection",
+): Response {
+  const event = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+  const body = [
+    event("message_start", {
+      message: {
+        id: "msg_fake",
+        type: "message",
+        role: "assistant",
+        model,
+        content: [],
+        stop_reason: null,
+        stop_sequence: null,
+        usage: { input_tokens: 1, output_tokens: 1 },
+      },
+    }),
+    event("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
+    ...chunks.map((text) => event("content_block_delta", { index: 0, delta: { type: "text_delta", text } })),
+  ].join("");
+  if (breaks === "with the connection") {
+    const encoded = new TextEncoder().encode(body);
+    let sent = false;
+    return new Response(
+      new ReadableStream<Uint8Array>({
+        pull(controller) {
+          if (sent) controller.error(new TypeError("terminated"));
+          else controller.enqueue(encoded);
+          sent = true;
+        },
+      }),
+      { headers: { "content-type": "text/event-stream" } },
+    );
+  }
+  if (breaks === "with an error event")
+    return new Response(body + event("error", { error: { type: "overloaded_error", message: "scripted" } }), {
+      headers: { "content-type": "text/event-stream" },
+    });
+  const end = [
+    event("content_block_stop", { index: 0 }),
+    event("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } }),
+    event("message_stop", {}),
+  ].join("");
+  return new Response(body + end, { headers: { "content-type": "text/event-stream" } });
+}
 
 // GC-01, GC-03; package-quality-rubric.md
 function gateFindingsText(body: unknown, overrides: Record<string, FindingOverride> = {}): string {
@@ -93,7 +171,16 @@ const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown): Respon
       },
       { status: scripted.status },
     );
-  const text = "text" in scripted ? scripted.text : gateFindingsText(body, scripted.findings);
+  if (field(body, "stream") === true)
+    return "chunks" in scripted
+      ? streamed(scripted.chunks, model, scripted.breaks)
+      : streamed(chunked("text" in scripted ? scripted.text : ""), model);
+  const text =
+    "text" in scripted
+      ? scripted.text
+      : "chunks" in scripted
+        ? scripted.chunks.join("")
+        : gateFindingsText(body, scripted.findings);
   return Response.json({
     id: "msg_fake",
     type: "message",
@@ -106,7 +193,12 @@ const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown): Respon
   });
 };
 
-const DEFAULTS: Record<Role, ScriptedReply> = { designer: { text: designerOutputText() }, gate: { findings: {} } };
+const defaultReply = (role: Role, body: unknown): ScriptedReply =>
+  role === "designer"
+    ? { text: designerOutputText() }
+    : role === "gate"
+      ? { findings: {} }
+      : { text: runtimeTurnText(body) };
 
 export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettings> = {}): FakeAnthropic {
   const requests: FakeAnthropic["requests"] = [];
@@ -118,7 +210,7 @@ export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettin
     requests.push({ url, body, role });
     const index = requests.filter((r) => r.role === role).length - 1;
     const model = field(body, "model");
-    return Promise.resolve(replyOf(script[role]?.[index] ?? DEFAULTS[role], body, model));
+    return Promise.resolve(replyOf(script[role]?.[index] ?? defaultReply(role, body), body, model));
   };
   return { client: modelClient({ ...FAKE_SETTINGS, ...settings }, fetch), requests };
 }

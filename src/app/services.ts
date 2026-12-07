@@ -2,11 +2,14 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { PgBoss } from "pg-boss";
+import { loadAuthoredTexts, type AuthoredTexts } from "@/mechanics/authored-texts";
 import { systemClockAndIds, type ClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadConfig } from "@/mechanics/config";
 import { flightRecordStore, type FlightRecordStore } from "@/mechanics/flight-record-store";
+import { modelClient, type ModelClient } from "@/mechanics/generate";
 import { jobQueue, queueSettings, type JobQueue } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
+import { modelsOf, type Models } from "@/mechanics/models";
 import { pilotDirectory } from "@/mechanics/pilot-directory";
 import { betterAuthSignIn } from "@/mechanics/sign-in/better-auth-sign-in";
 import type { SignIn } from "@/mechanics/sign-in/sign-in";
@@ -18,6 +21,9 @@ interface Services {
   store: FlightRecordStore;
   clockAndIds: ClockAndIds;
   queue: () => Promise<JobQueue>;
+  client: ModelClient;
+  texts: AuthoredTexts;
+  models: Models;
 }
 
 let built: Services | undefined;
@@ -29,7 +35,11 @@ export function services(): Services {
     const database = drizzle(pool);
     const directory = pilotDirectory(database, systemClockAndIds, config.signIn.pilotAddresses);
     let queue: Promise<JobQueue> | undefined;
+    const texts = loadAuthoredTexts();
     built = {
+      client: modelClient(config.model),
+      texts,
+      models: modelsOf(texts),
       signIn: betterAuthSignIn(database, config.signIn, directory),
       localSignIn: config.signIn.local,
       pool,

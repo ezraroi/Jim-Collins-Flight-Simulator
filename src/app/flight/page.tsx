@@ -1,27 +1,43 @@
-// IF-04, IF-05, IF-06, IF-07, IF-29, IF-32
+// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-29, IF-32
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
-import { showScene } from "@/mechanics/opening-card";
+import { conversationOf } from "@/mechanics/conversation";
 import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
 import { services } from "../services";
+import { LiveTurn } from "./live-turn";
 import { OpeningCardView } from "./opening-card-view";
+import { TurnView } from "./turn-view";
 import { WaitForChange } from "./wait-for-change";
 
 async function Flight() {
   const requestHeaders = await headers();
-  const { signIn, store, clockAndIds } = services();
+  const { signIn, store } = services();
   const pilotId = await signIn.pilotOf(requestHeaders);
   if (pilotId === undefined) redirect("/sign-in");
   const { current, noFlight } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
   if (current === null && noFlight) return <NoFlight />;
   if (current === null) redirect("/");
   if (current.stands !== "preparing") {
-    const card = await showScene({ store, clockAndIds }, pilotId);
-    if (card === undefined) redirect("/");
-    return <OpeningCardView card={card} />;
+    const conversation = await conversationOf(store, pilotId);
+    if (conversation === undefined) redirect("/");
+    const { card, turns, awaiting } = conversation;
+    return (
+      <div role="log" className="mx-auto flex w-full max-w-3xl flex-col gap-6 self-start pt-2 pb-40">
+        <OpeningCardView card={card} />
+        {turns.map((turn) => (
+          <TurnView
+            key={`${turn.from} ${String(turn.turnIndex)}`}
+            from={turn.from}
+            text={turn.text}
+            client={card.client}
+          />
+        ))}
+        <LiveTurn awaiting={awaiting} client={card.client} />
+      </div>
+    );
   }
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-6 rounded-3xl bg-card p-10 text-center shadow-lg">

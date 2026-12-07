@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { WORDS } from "@/authored/interface-words";
-import { routeHandler } from "./route-handler";
+import { routeHandler, streamedResponse } from "./route-handler";
 
 const SECRET = "sk-ant-planted-secret";
 const ADDRESS = "pilot@example.com";
@@ -55,5 +55,45 @@ describe("the route handler's wrapper catches an unexpected failure, logs it and
     const response = await handle(new Request("http://localhost/flights"));
     expect(response.status).toBe(204);
     expect(sink.lines).toEqual([]);
+  });
+});
+
+describe("a streamed turn: closing the page never cancels it, and an unexpected failure after the response began is logged and answered with the interface specification's words (MVP §11, *How the application runs*; IF-29, IF-31)", () => {
+  const request = new Request("http://localhost/flight/messages", { method: "POST" });
+
+  test("each line the run sends reaches the response, one JSON object a line", async () => {
+    const response = streamedResponse(request, (send) => {
+      send({ voice: "client" });
+      send({ words: "Hello" });
+      return Promise.resolve();
+    });
+    expect((await response.text()).split("\n")).toEqual(['{"voice":"client"}', '{"words":"Hello"}', ""]);
+  });
+
+  test("a reader that goes away mid-stream does not stop the run, which sends on into nothing and finishes", async () => {
+    const { promise: gone, resolve: goneNow } = Promise.withResolvers<undefined>();
+    const { promise: finished, resolve: finish } = Promise.withResolvers<string[]>();
+    const sent: string[] = [];
+    const response = streamedResponse(request, async (send) => {
+      send({ words: "first" });
+      await gone;
+      send({ words: "after the page closed" });
+      sent.push("after");
+      finish(sent);
+    });
+    const reader = response.body?.getReader();
+    await reader?.read();
+    await reader?.cancel();
+    goneNow(undefined);
+    expect(await finished).toEqual(["after"]);
+  });
+
+  test("a run that throws is logged once and its stream ends with failure.unexpected", async () => {
+    const sink = collect();
+    const response = streamedResponse(request, () => Promise.reject(new RangeError("boom")), sink.write);
+    expect((await response.text()).trim()).toBe('{"word":"failure.unexpected"}');
+    expect(sink.lines.map((l): unknown => JSON.parse(l))).toEqual([
+      { level: "error", event: "unexpected-failure", method: "POST", route: "/flight/messages", error: "RangeError" },
+    ]);
   });
 });

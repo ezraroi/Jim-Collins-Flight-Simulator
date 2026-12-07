@@ -5,7 +5,7 @@ import type { ClockAndIds } from "./clock-and-ids";
 import { migratedTestDatabase } from "./database/test-database";
 import { recordDesignTeamRead } from "./design-team-read";
 import { flightRecordStore } from "./flight-record-store";
-import { showScene } from "./opening-card";
+import { conversationOf } from "./conversation";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
 const database = migratedTestDatabase();
@@ -176,9 +176,10 @@ describe("nothing of a design-team read reaches any pilot's screen (MVP §1, §8
     const flightId = newFlight();
     for (const event of fixtureUntil(pilotId, flightId, "scene shown"))
       expect((await store().append(event)).ok).toBe(true);
-    const before = await showScene(services(), pilotId);
+    const before = await conversationOf(store(), pilotId);
+    expect(before?.card).toBeDefined();
     expect((await recordDesignTeamRead(services(), { ...read(flightId), findings: FINDINGS })).ok).toBe(true);
-    const after = await showScene(services(), pilotId);
+    const after = await conversationOf(store(), pilotId);
     expect(after).toEqual(before);
     expect(JSON.stringify(after)).not.toContain(FINDINGS);
   });
