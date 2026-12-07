@@ -33,7 +33,7 @@ import { evaluationReports, feedbackRecord } from "./flight-record-views";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import type { ModelChoice, Models } from "./models";
-import { ok, reasonsOf, refuse, refuseWith, type Result } from "./result";
+import { notOk, ok, reasonsOf, notOkWith, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 
 export interface DisputeServices extends GenerateServices {
@@ -271,16 +271,16 @@ export async function openDispute(
   opening: z.infer<typeof DisputeOpening>,
 ): Promise<Result<{ flightId: string; feedbackId: string }>> {
   const shown = await shownDebrief(store, pilotId);
-  if (shown === undefined) return refuse("no debrief stands shown");
+  if (shown === undefined) return notOk("no debrief stands shown");
   const { flightId, record } = shown;
-  if (threadsOf(record).some(isOpen)) return refuse("a conversation is already open");
+  if (threadsOf(record).some(isOpen)) return notOk("a conversation is already open");
   const report = currentReport(record);
   const { target, option, pilotText, collinsEntryNodeId } = opening;
   if (target.kind === "judgment" && !report.judgments.some((j) => j.id === target.judgmentId))
-    return refuse(`judgment "${target.judgmentId}" is not in the debrief`);
+    return notOk(`judgment "${target.judgmentId}" is not in the debrief`);
   // IF-22; CG-27: a pick names a node of the copy
   if (collinsEntryNodeId !== undefined && collins.node(collinsEntryNodeId) === undefined)
-    return refuse(`the picked entry "${collinsEntryNodeId}" is not in the copy`);
+    return notOk(`the picked entry "${collinsEntryNodeId}" is not in the copy`);
   const feedbackId = feedbackIdOf(flightId, target, option);
   const data = FeedbackOpened.parse({
     option,
@@ -294,9 +294,9 @@ export async function openDispute(
     [...feedbackRecord(record), { kind: "opened", feedbackId, flightId, pilotId, at, ...data }],
     reportsOf(evaluationReports(record)),
   );
-  if (!checked.ok) return refuseWith(checked.reasons);
+  if (!checked.ok) return notOkWith(checked.reasons);
   const event = FlightEvent.parse({ ...keyAt(flightId, "feedback opened", feedbackId), pilotId, at, data });
-  if (!(await written(store, event))) return refuse("the conversation is already open");
+  if (!(await written(store, event))) return notOk("the conversation is already open");
   return ok({ flightId, feedbackId });
 }
 
@@ -306,15 +306,15 @@ export async function sendDisputeTurn(
   pilotId: string,
   text: string,
 ): Promise<Result<{ flightId: string; feedbackId: string; turnIndex: number }>> {
-  if (text.trim() === "") return refuse("the turn is blank");
+  if (text.trim() === "") return notOk("the turn is blank");
   const shown = await shownDebrief(store, pilotId);
-  if (shown === undefined) return refuse("no debrief stands shown");
+  if (shown === undefined) return notOk("no debrief stands shown");
   const thread = threadsOf(shown.record).find((t) => t.stands === "pilot");
-  if (thread === undefined) return refuse("it is not the pilot's turn in a conversation");
+  if (thread === undefined) return notOk("it is not the pilot's turn in a conversation");
   const turnIndex = (thread.turns.at(-1)?.turnIndex ?? 0) + 1;
   const key = keyAt(shown.flightId, "pilot dispute turn", thread.feedbackId, turnIndex);
   const event = FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: { text } });
-  if (!(await written(store, event))) return refuse("the turn is already written");
+  if (!(await written(store, event))) return notOk("the turn is already written");
   return ok({ flightId: shown.flightId, feedbackId: thread.feedbackId, turnIndex: turnIndex + 1 });
 }
 
@@ -462,12 +462,12 @@ export async function tryAgainTalk(
   pilotId: string,
 ): Promise<Result<{ flightId: string; feedbackId: string; turnIndex: number; retry: number }>> {
   const shown = await shownDebrief(store, pilotId);
-  if (shown === undefined) return refuse("no debrief stands shown");
+  if (shown === undefined) return notOk("no debrief stands shown");
   const { flightId, record } = shown;
   const thread = threadsOf(record, { now: clockAndIds.now(), replyTimeoutMilliseconds }).find(
     (t) => t.stands === "talk failed",
   );
-  if (thread === undefined) return refuse("no talk turn waits for the pilot to try again");
+  if (thread === undefined) return notOk("no talk turn waits for the pilot to try again");
   const { feedbackId } = thread;
   const turnIndex = (thread.turns.at(-1)?.turnIndex ?? 0) + 1;
   const last = talkCalls(record, feedbackId)
@@ -488,9 +488,9 @@ export async function endTalk(
     .transaction(async (tx): Promise<Result<{ flightId: string; feedbackId: string }>> => {
       const store = flightRecordStore(tx);
       const shown = await shownDebrief(store, pilotId);
-      if (shown === undefined) return refuse("no debrief stands shown");
+      if (shown === undefined) return notOk("no debrief stands shown");
       const thread = threadsOf(shown.record).find(isTalking);
-      if (thread === undefined) return refuse("no conversation is being talked through");
+      if (thread === undefined) return notOk("no conversation is being talked through");
       const { flightId } = shown;
       const { feedbackId } = thread;
       const event = FlightEvent.parse({
@@ -623,9 +623,9 @@ export async function tryAgainDecision(
   pilotId: string,
 ): Promise<Result<{ flightId: string; feedbackId: string }>> {
   const shown = await shownDebrief(store, pilotId);
-  if (shown === undefined) return refuse("no debrief stands shown");
+  if (shown === undefined) return notOk("no debrief stands shown");
   const thread = threadsOf(shown.record).find((t) => t.stands === "decision failed");
-  if (thread === undefined) return refuse("no decision has failed");
+  if (thread === undefined) return notOk("no decision has failed");
   const last = decisionCalls(shown.record, thread.feedbackId).at(-1);
   const retry = last === undefined ? 0 : (Math.floor(last.retry / MODEL_CALL_ATTEMPTS) + 1) * MODEL_CALL_ATTEMPTS;
   await queue.send("dispute-decision", { flightId: shown.flightId, feedbackId: thread.feedbackId, retry });
@@ -638,10 +638,10 @@ export async function recordCorrectedDebriefShown(
   pilotId: string,
 ): Promise<Result<{ flightId: string }>> {
   const view = await disputesOf(store, pilotId);
-  if (view?.corrected === undefined) return refuse("no corrected debrief stands");
+  if (view?.corrected === undefined) return notOk("no corrected debrief stands");
   const key = keyAt(view.flightId, "debrief shown", view.corrected.feedbackId);
   const event = FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: {} });
   if ((await written(store, event)) || (await store.eventAt(pilotId, key)) !== undefined)
     return ok({ flightId: view.flightId });
-  return refuse("the corrected debrief's showing is not recorded");
+  return notOk("the corrected debrief's showing is not recorded");
 }

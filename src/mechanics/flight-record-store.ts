@@ -5,7 +5,7 @@ import type { PgDatabase } from "drizzle-orm/pg-core";
 import { FlightEvent, FlightRecord, type Step } from "@/authored/flight-record.schema";
 import { stampGaps } from "./context-assembler";
 import { flightEvents } from "./database/schema";
-import { ok, refuseWith, type Result } from "./result";
+import { ok, notOkWith, type Result } from "./result";
 
 export type Database = PgDatabase<NodePgQueryResultHKT>;
 
@@ -58,11 +58,11 @@ export function flightRecordStore(database: Database): FlightRecordStore {
     database.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${FLIGHT_LOCK}, hashtext(${event.flightId}))`);
       const parsed = FlightEvent.safeParse(event);
-      if (!parsed.success) return refuseWith(issuesOf(parsed.error));
+      if (!parsed.success) return notOkWith(issuesOf(parsed.error));
       const gaps = stampGaps(parsed.data);
-      if (gaps.length > 0) return refuseWith(gaps);
+      if (gaps.length > 0) return notOkWith(gaps);
       const whole = FlightRecord.safeParse([...(await flightEventsOf(tx, event.flightId)), parsed.data]);
-      if (!whole.success) return refuseWith(issuesOf(whole.error));
+      if (!whole.success) return notOkWith(issuesOf(whole.error));
       await tx.insert(flightEvents).values(parsed.data);
       return ok(parsed.data);
     });

@@ -6,7 +6,7 @@ import type { ClockAndIds } from "./clock-and-ids";
 import type { FlightRecordStore } from "./flight-record-store";
 import { flownPackage } from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
-import { refuse, ok, type Result } from "./result";
+import { notOk, ok, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
@@ -119,10 +119,10 @@ export async function beginConversation(
   pilotId: string,
 ): Promise<Result<{ flightId: string; turnIndex: number }>> {
   const view = await conversationOf(store, pilotId);
-  if (view?.awaiting !== "scene") return refuse("the scene is already shown, or no flight stands ready");
+  if (view?.awaiting !== "scene") return notOk("the scene is already shown, or no flight stands ready");
   const key = { flightId: view.flightId, step: "scene shown" as const, attempt: "", turnIndex: 0, retry: 0 };
   const event = FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: {} });
-  if (!(await written(store, event))) return refuse("the scene is already shown");
+  if (!(await written(store, event))) return notOk("the scene is already shown");
   return ok({ flightId: view.flightId, turnIndex: 1 });
 }
 
@@ -132,14 +132,14 @@ export async function sendPilotMessage(
   pilotId: string,
   text: string,
 ): Promise<Result<{ flightId: string; turnIndex: number; text: string }>> {
-  if (text.trim() === "") return refuse("the message is blank");
+  if (text.trim() === "") return notOk("the message is blank");
   const view = await conversationOf(store, pilotId);
-  if (view?.awaiting !== "pilot") return refuse("it is not the pilot's turn");
+  if (view?.awaiting !== "pilot") return notOk("it is not the pilot's turn");
   const record = await store.flight(pilotId, view.flightId);
   const turnIndex = latestDelivered(record);
   const key = { flightId: view.flightId, step: "pilot message" as const, attempt: "", turnIndex, retry: 0 };
   const event = FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: { text } });
-  if (!(await written(store, event))) return refuse("the message is already written");
+  if (!(await written(store, event))) return notOk("the message is already written");
   return ok({ flightId: view.flightId, turnIndex: turnIndex + 1, text });
 }
 
@@ -149,7 +149,7 @@ export async function tryAgain(
   pilotId: string,
 ): Promise<Result<{ flightId: string; turnIndex: number; retry: number }>> {
   const view = await conversationOf(store, pilotId, { now: clockAndIds.now(), replyTimeoutMilliseconds });
-  if (view?.awaiting !== "could-not-answer") return refuse("no turn waits for the pilot to try again");
+  if (view?.awaiting !== "could-not-answer") return notOk("no turn waits for the pilot to try again");
   const record = await store.flight(pilotId, view.flightId);
   const turnIndex = nextTurn(record);
   assert(turnIndex !== undefined, "a turn that could not answer is the next turn");

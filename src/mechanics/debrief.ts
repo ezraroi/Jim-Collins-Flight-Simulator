@@ -21,7 +21,7 @@ import { jobDataOf, type JobQueue } from "./jobs";
 import type { Models } from "./models";
 import { declaredRoute } from "./post-flight-views";
 import { file } from "./preparation-sources";
-import { ok, reasonsOf, refuse, refuseWith, type Result } from "./result";
+import { notOk, ok, reasonsOf, notOkWith, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 import { compareWhenBothExist } from "./session-analyzer";
@@ -231,7 +231,7 @@ export async function debriefOf(store: FlightRecordStore, pilotId: string): Prom
 async function written(store: FlightRecordStore, event: FlightEvent): Promise<Result<{ flightId: string }>> {
   const appended = await store.append(event);
   if (appended.ok || (await store.eventAt(event.pilotId, event)) !== undefined) return ok({ flightId: event.flightId });
-  return refuseWith(appended.reasons);
+  return notOkWith(appended.reasons);
 }
 
 // IF-18; MVP §11, *The Run Harness*: *debrief shown*, once the screen shows it; a second call at the same key adds nothing
@@ -240,7 +240,7 @@ export async function recordDebriefShown(
   pilotId: string,
 ): Promise<Result<{ flightId: string }>> {
   const debrief = await debriefOf(store, pilotId);
-  if (debrief?.stands !== "shown") return refuse("no debrief stands ready to show");
+  if (debrief?.stands !== "shown") return notOk("no debrief stands ready to show");
   return written(
     store,
     FlightEvent.parse({ ...keyAt(debrief.flightId, "debrief shown"), pilotId, at: clockAndIds.now(), data: {} }),
@@ -253,7 +253,7 @@ export async function closeDebrief(
   pilotId: string,
 ): Promise<Result<{ flightId: string }>> {
   const debrief = await debriefOf(store, pilotId);
-  if (debrief === undefined) return refuse("no debrief is open");
+  if (debrief === undefined) return notOk("no debrief is open");
   return written(
     store,
     FlightEvent.parse({ ...keyAt(debrief.flightId, "debrief closed"), pilotId, at: clockAndIds.now(), data: {} }),
@@ -267,8 +267,8 @@ export async function tryAgainDebrief(
 ): Promise<Result<{ flightId: string }>> {
   const record = await endedFlight(store, pilotId);
   const first = record?.[0];
-  if (record === undefined || first === undefined) return refuse("no debrief is open");
-  if (debriefStands(first.flightId, record).stands !== "failed") return refuse("the debrief has not failed");
+  if (record === undefined || first === undefined) return notOk("no debrief is open");
+  if (debriefStands(first.flightId, record).stands !== "failed") return notOk("the debrief has not failed");
   const last = evaluatorCalls(record).at(-1);
   const retry = last === undefined ? 0 : (Math.floor(last.retry / MODEL_CALL_ATTEMPTS) + 1) * MODEL_CALL_ATTEMPTS;
   await queue.send("debrief", { flightId: first.flightId, retry });

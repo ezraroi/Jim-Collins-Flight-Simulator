@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { LlmComponent } from "@/authored/stamp.schema";
-import { refuse, ok, type Result } from "./result";
+import { notOk, ok, type Result } from "./result";
 
 // MVP §11, *Where the application lives*
 const AUTHORED = join("src", "authored");
@@ -68,7 +68,7 @@ const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function sectionOf(text: string, heading: RegExp, missing: string): Result<string> {
   const lines = text.split("\n");
   const start = lines.findIndex((line) => heading.test(line));
-  if (start === -1) return refuse(missing);
+  if (start === -1) return notOk(missing);
   const level = /^#+/.exec(lines[start] ?? "")?.[0].length ?? 2;
   const rest = lines.slice(start + 1);
   const end = rest.findIndex((line) => {

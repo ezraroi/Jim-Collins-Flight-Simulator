@@ -4,7 +4,7 @@ import { MODEL_CALL_STEPS, type FlightEvent } from "@/authored/flight-record.sch
 import { InputArtifact, type RoleInputContract } from "@/authored/role-input-contract.schema";
 import { partOf } from "./authored-texts";
 import { field } from "./field";
-import { ok, refuse, refuseWith, type Result } from "./result";
+import { ok, notOk, notOkWith, type Result } from "./result";
 
 // #79, *Context Assembler*
 const ContextPart = z.object({
@@ -51,10 +51,10 @@ function permitted(content: unknown, fields: readonly string[] | undefined): Res
   if (typeof content === "string") {
     const parts = fields.map((f) => partOf(content, f));
     const missing = parts.flatMap((p) => (p.ok ? [] : p.reasons));
-    return missing.length > 0 ? refuseWith(missing) : ok(parts.map((p) => (p.ok ? p.value : "")).join("\n\n"));
+    return missing.length > 0 ? notOkWith(missing) : ok(parts.map((p) => (p.ok ? p.value : "")).join("\n\n"));
   }
   const missing = fields.filter((f) => field(content, f) === undefined);
-  if (missing.length > 0) return refuseWith(missing.map((f) => `the field ${f} is not in the artifact`));
+  if (missing.length > 0) return notOkWith(missing.map((f) => `the field ${f} is not in the artifact`));
   return ok(Object.fromEntries(fields.map((f) => [f, field(content, f)])));
 }
 
@@ -62,22 +62,22 @@ function permitted(content: unknown, fields: readonly string[] | undefined): Res
 export function assembleContext(contract: RoleInputContract, sources: Sources): Result<Context> {
   const required = new Set<string>(contract.required.map((r) => r.artifact));
   const unasked = Object.keys(sources).filter((artifact) => !required.has(artifact));
-  if (unasked.length > 0) return refuseWith(unasked.map((a) => `${a} is not an input of the ${contract.role}`));
+  if (unasked.length > 0) return notOkWith(unasked.map((a) => `${a} is not an input of the ${contract.role}`));
   const parts: ContextPart[] = [];
   for (const input of contract.required) {
     const source = sources[input.artifact];
     if (source === undefined) {
-      if (isAlways(input.when)) return refuse(`${input.artifact} is required and was not loaded`);
+      if (isAlways(input.when)) return notOk(`${input.artifact} is required and was not loaded`);
       continue;
     }
-    if (source.version === undefined || source.version === "") return refuse(`${input.artifact} states no version`);
+    if (source.version === undefined || source.version === "") return notOk(`${input.artifact} states no version`);
     const content = permitted(source.content, input.fields);
-    if (!content.ok) return refuseWith(content.reasons.map((r) => `${input.artifact}: ${r}`));
+    if (!content.ok) return notOkWith(content.reasons.map((r) => `${input.artifact}: ${r}`));
     parts.push({ artifact: input.artifact, version: source.version, content: content.value });
   }
   const [prompt, ...more] = parts.filter((p) => p.artifact === "role-contract");
   if (typeof prompt?.content !== "string" || more.length > 0)
-    return refuse("the context holds no one Part 2 of the Role Contract");
+    return notOk("the context holds no one Part 2 of the Role Contract");
   return ok({ parts, request: rendered(prompt.content, parts) });
 }
 

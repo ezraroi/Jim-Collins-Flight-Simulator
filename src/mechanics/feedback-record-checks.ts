@@ -1,6 +1,6 @@
 // feedback-record.schema.ts; MVP §5; EV-17
 import { DECISION_OUTCOMES, FeedbackRecord, PILOT_OPTIONS } from "@/authored/feedback-record.schema";
-import { checked, refuseWith, type Result } from "./result";
+import { checked, notOkWith, type Result } from "./result";
 
 export interface FeedbackSources {
   reports: Map<string, { judgmentIds: Set<string>; correctsFeedbackId?: string }>;
@@ -8,7 +8,7 @@ export interface FeedbackSources {
 
 export function checkFeedbackRecord(record: unknown, s: FeedbackSources): Result<FeedbackRecord> {
   const parsed = FeedbackRecord.safeParse(record);
-  if (!parsed.success) return refuseWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
+  if (!parsed.success) return notOkWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
   const v: string[] = [];
   const opened = new Map<string, Extract<(typeof parsed.data)[number], { kind: "opened" }>>();
   const decided = new Set<string>();

@@ -105,7 +105,7 @@ describe("the config module reads the environment, checks it with Zod and never 
     expect(() => loadConfig(bad)).not.toThrow(/planted-not-an-address/);
   });
 
-  test("a database URL with no password is refused at the start (MVP §11, *The local stack*)", () => {
+  test("a database URL with no password fails at the start (MVP §11, *The local stack*)", () => {
     expect(() =>
       loadConfig({ ...environment, APPLICATION_DATABASE_URL: "postgres://application_login@localhost:5432/flight" }),
     ).toThrow(/APPLICATION_DATABASE_URL/);

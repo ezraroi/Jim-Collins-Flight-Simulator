@@ -6,7 +6,7 @@ import type { ClockAndIds } from "./clock-and-ids";
 import { conversationOf } from "./conversation";
 import { flightRecordStore, type FlightRecordStore } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
-import { ok, refuse, refuseWith, type Result } from "./result";
+import { ok, notOk, notOkWith, type Result } from "./result";
 
 interface Services {
   pool: Pool;
@@ -33,14 +33,14 @@ export async function endFlight(
     .transaction(async (tx): Promise<Result<{ flightId: string }>> => {
       const store = flightRecordStore(tx);
       const view = await conversationOf(store, pilotId);
-      if (view === undefined || view.awaiting === "scene") return refuse("no flight is under way");
+      if (view === undefined || view.awaiting === "scene") return notOk("no flight is under way");
       if (view.awaiting === "ended") return ok({ flightId: view.flightId });
       const event = FlightEvent.parse({ ...endFlightKey(view.flightId), pilotId, at: clockAndIds.now(), data: {} });
       const written = await store.append(event);
       if (!written.ok)
         return (await hasEnded(store, pilotId, view.flightId))
           ? ok({ flightId: view.flightId })
-          : refuseWith(written.reasons);
+          : notOkWith(written.reasons);
       const inTransaction = { executeSql: (text: string, values?: unknown[]) => client.query(text, values) };
       await queue.send("debrief", { flightId: view.flightId, retry: 0 }, inTransaction);
       await queue.send("session-analyzer", { flightId: view.flightId }, inTransaction);

@@ -39,7 +39,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
     );
   });
 
-  test("an artifact that states no version is refused", () => {
+  test("an artifact that states no version is not ok", () => {
     const sources = { ...always(), "scenario-grammar": { version: undefined, content: "rules" } };
     expect(assembleContext(PACKAGE_DESIGNER_INPUT_CONTRACT, sources)).toEqual({
       ok: false,
@@ -47,19 +47,19 @@ describe("the Context Assembler builds each context under its Role Input Contrac
     });
   });
 
-  test("an input the contract does not require is refused, never passed and ignored", () => {
+  test("an input the contract does not require is not ok, never passed and ignored", () => {
     const sources = { ...always(), "package-quality-rubric": { version: "1", content: "how the Gate judges" } };
     expect(assembleContext(PACKAGE_DESIGNER_INPUT_CONTRACT, sources).ok).toBe(false);
   });
 
-  test("an input required always and not loaded is refused; a conditional one not loaded is left out", () => {
+  test("an input required always and not loaded is not ok; a conditional one not loaded is left out", () => {
     const { "practice-brief": _brief, ...rest } = always();
     expect(assembleContext(PACKAGE_DESIGNER_INPUT_CONTRACT, rest).ok).toBe(false);
     const context = assembleContext(PACKAGE_DESIGNER_INPUT_CONTRACT, always());
     expect(context.ok && context.value.parts.some((p) => p.artifact === "rejected-package")).toBe(false);
   });
 
-  test("a permitted field the artifact lacks is refused", () => {
+  test("a permitted field the artifact lacks is not ok", () => {
     const sources = { ...always(), "practice-brief": { version: "1", content: { aim: "x" } } };
     expect(assembleContext(PACKAGE_DESIGNER_INPUT_CONTRACT, sources).ok).toBe(false);
   });

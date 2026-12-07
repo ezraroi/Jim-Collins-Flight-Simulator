@@ -10,9 +10,9 @@ import type { PilotDirectory } from "../pilot-directory";
 import type { SignIn, SignInOutcome } from "./sign-in";
 
 const NOT_ALLOWED = "not_allowed";
-const SESSION_REFUSED_BY_HOOK = "FAILED_TO_CREATE_SESSION";
+const SESSION_TURNED_AWAY_BY_HOOK = "FAILED_TO_CREATE_SESSION";
 // #101
-const GOOGLE_SESSION_REFUSED_BY_HOOK = "unable_to_create_session";
+const GOOGLE_SESSION_TURNED_AWAY_BY_HOOK = "unable_to_create_session";
 const BASE_PATH = "/sign-in";
 
 const Failure = z.object({ code: z.string() });
@@ -88,7 +88,7 @@ export function betterAuthSignIn(
         : await library.api.signInEmail({ body: { email: address, password }, asResponse: true });
       if (response.ok) return { kind: "signed-in", headers: response.headers };
       const { code } = Failure.parse(await response.json());
-      return code === NOT_ALLOWED || code === SESSION_REFUSED_BY_HOOK || !directory.allows(address)
+      return code === NOT_ALLOWED || code === SESSION_TURNED_AWAY_BY_HOOK || !directory.allows(address)
         ? { kind: "not-allowed" }
         : { kind: "not-matched" };
     },
@@ -117,7 +117,7 @@ export function betterAuthSignIn(
       if (location === null) return { kind: "not-finished" };
       const error = new URL(location, settings.google.origin).searchParams.get("error");
       if (error === null) return { kind: "signed-in", headers: response.headers };
-      return error === NOT_ALLOWED || error === GOOGLE_SESSION_REFUSED_BY_HOOK
+      return error === NOT_ALLOWED || error === GOOGLE_SESSION_TURNED_AWAY_BY_HOOK
         ? { kind: "not-allowed" }
         : { kind: "not-finished" };
     },

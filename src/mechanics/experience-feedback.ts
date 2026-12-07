@@ -5,7 +5,7 @@ import { WORDS } from "@/authored/interface-words";
 import type { ClockAndIds } from "./clock-and-ids";
 import { debriefOf } from "./debrief";
 import type { FlightRecordStore } from "./flight-record-store";
-import { ok, refuse, refuseWith, type Result } from "./result";
+import { ok, notOk, notOkWith, type Result } from "./result";
 
 type PilotOption = keyof typeof PILOT_OPTIONS;
 export type ExperienceOption = PilotOption;
@@ -47,7 +47,7 @@ const keyAt = (flightId: string, step: "feedback opened" | "acknowledgment", fee
 async function written(store: FlightRecordStore, event: FlightEvent): Promise<Result<{ flightId: string }>> {
   const appended = await store.append(event);
   if (appended.ok || (await store.eventAt(event.pilotId, event)) !== undefined) return ok({ flightId: event.flightId });
-  return refuseWith(appended.reasons);
+  return notOkWith(appended.reasons);
 }
 
 // IF-27, IF-28; IF-23; MVP §11, *The Run Harness*, L2
@@ -57,10 +57,10 @@ export async function giveExperienceFeedback(
   tap: ExperienceTap,
 ): Promise<Result<{ flightId: string }>> {
   const debrief = await debriefOf(store, pilotId);
-  if (debrief?.stands !== "shown") return refuse("no debrief stands shown");
+  if (debrief?.stands !== "shown") return notOk("no debrief stands shown");
   const { option } = tap;
   if (!isPilotOption(option) || !EXPERIENCE_OPTIONS.includes(option))
-    return refuse(`"${option}" is not an experience option`);
+    return notOk(`"${option}" is not an experience option`);
   const { flightId } = debrief;
   const given = experienceOpened(await store.flight(pilotId, flightId)).find((e) => e.data.option === option);
   const feedbackId = given?.attempt ?? tap.feedbackId;

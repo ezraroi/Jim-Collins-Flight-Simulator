@@ -256,7 +256,7 @@ describe("a debrief that cannot be written leaves the pilot free to leave (IF-17
     expect(await debriefOf(store(), pilotId)).toMatchObject({ stands: "shown" });
   });
 
-  test("try again is refused while the debrief is being written, and once it is shown", async () => {
+  test("try again is not ok while the debrief is being written, and once it is shown", async () => {
     const { pilotId, job } = await flownAndEnded();
     expect((await tryAgainDebrief(pilotActs(), pilotId)).ok).toBe(false);
     await writeDebrief(servicesWith(fakeAnthropic()), job);

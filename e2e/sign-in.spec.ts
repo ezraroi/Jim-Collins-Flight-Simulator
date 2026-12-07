@@ -16,7 +16,7 @@ test.describe("signing in", () => {
     await expect(page.getByRole("button", { name: WORDS["sign-in.local"], exact: true })).toBeVisible();
   });
 
-  test("a third address is refused, and sees only the refusal words", async ({ page }) => {
+  test("a third address is turned away, and sees only the words `sign-in.refused`", async ({ page }) => {
     await fillSignIn(page, THIRD_ADDRESS);
     await page.getByRole("button", { name: WORDS["sign-in.set-password"] }).click();
     await expect(page.getByText(WORDS["sign-in.refused"])).toBeVisible();
@@ -25,7 +25,7 @@ test.describe("signing in", () => {
     await expect(page).toHaveURL("/sign-in");
   });
 
-  test("a third address signing in is refused too", async ({ page }) => {
+  test("a third address signing in is turned away too", async ({ page }) => {
     await fillSignIn(page, THIRD_ADDRESS);
     await page.getByRole("button", { name: WORDS["sign-in.local"], exact: true }).click();
     await expect(page.getByText(WORDS["sign-in.refused"])).toBeVisible();

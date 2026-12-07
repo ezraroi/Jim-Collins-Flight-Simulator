@@ -1,7 +1,7 @@
 // GC-01, GC-03, GC-05, GC-07; package-quality-gate-role-contract.md; package-quality-rubric.md
 import assert from "node:assert/strict";
 import { CODE_CHECKS } from "./gate-code-checks";
-import { ok, refuseWith, type Result } from "./result";
+import { ok, notOkWith, type Result } from "./result";
 import {
   CodeCheck,
   GateFindings,
@@ -117,7 +117,7 @@ export function findingsGaps(input: FindingsInput): string[] {
 
 export function assembleReport(input: ReportInput): Result<QualityGateReport> {
   const gaps = findingsGaps(input);
-  if (gaps.length > 0) return refuseWith(gaps);
+  if (gaps.length > 0) return notOkWith(gaps);
   const rubric = parseRubric(input.rubricMarkdown);
   const findings = GateFindings.parse(input.findings).findings;
   const failed = findings.filter((f) => f.result === "fail");

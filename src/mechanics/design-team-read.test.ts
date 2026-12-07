@@ -84,10 +84,10 @@ describe("a developer command writes a design-team read event with who read, why
     ]);
   });
 
-  test("a read of a flight the record does not hold is refused, and nothing is written", async () => {
+  test("a read of a flight the record does not hold is not ok, and nothing is written", async () => {
     const flightId = newFlight();
-    const refused = await recordDesignTeamRead(services(), read(flightId));
-    expect(refused.ok).toBe(false);
+    const notRecorded = await recordDesignTeamRead(services(), read(flightId));
+    expect(notRecorded.ok).toBe(false);
     expect(await store().requestOf(flightId)).toBeUndefined();
   });
 
@@ -96,11 +96,11 @@ describe("a developer command writes a design-team read event with who read, why
     ["a read number that is not a positive whole number", { read: "0" }],
     ["no reader", { readBy: "" }],
     ["no findings", { findings: "" }],
-  ])("a read with %s is refused, and its refusal does not repeat the findings", async (_, more) => {
+  ])("a read with %s is not ok, and its reasons do not repeat the findings", async (_, more) => {
     const flightId = await asked();
-    const refused = await recordDesignTeamRead(services(), read(flightId, more));
-    expect(refused.ok).toBe(false);
-    expect(JSON.stringify(refused)).not.toContain("The temptation never tempted.");
+    const notRecorded = await recordDesignTeamRead(services(), read(flightId, more));
+    expect(notRecorded.ok).toBe(false);
+    expect(JSON.stringify(notRecorded)).not.toContain("The temptation never tempted.");
     expect((await store().flight(PILOT, flightId)).map((e) => e.step)).toEqual(["request"]);
   });
 });

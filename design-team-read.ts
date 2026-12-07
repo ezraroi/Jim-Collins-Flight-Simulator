@@ -34,6 +34,6 @@ const written = await recordDesignTeamRead(
 await pool.end();
 if (written.ok) process.stdout.write(`written: ${keyOf(written.value)}\n`);
 else {
-  process.stderr.write(`refused:\n${written.reasons.map((reason) => `- ${reason}`).join("\n")}\n${USAGE}\n`);
+  process.stderr.write(`not recorded:\n${written.reasons.map((reason) => `- ${reason}`).join("\n")}\n${USAGE}\n`);
   process.exitCode = 1;
 }

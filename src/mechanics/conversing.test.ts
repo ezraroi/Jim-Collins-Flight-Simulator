@@ -199,7 +199,7 @@ describe("the first Runtime turn is the client speaking, after the card (RC-02; 
 });
 
 describe("a pilot message is written once, on the pilot's turn, and the Runtime turn it asks for streams (IF-10; MVP §11)", () => {
-  test("pilot message 1 answers turn 1 and asks for turn 2; a second send before turn 2 is refused and writes nothing", async () => {
+  test("pilot message 1 answers turn 1 and asks for turn 2; a second send before turn 2 is not ok and writes nothing", async () => {
     const { pilotId, flightId, fake } = await throughTurnOne();
     const services = { store: store(), clockAndIds };
     expect(await sendPilotMessage(services, pilotId, "What changed in the last two years?")).toEqual({

@@ -222,7 +222,7 @@ describe("try again continues the retry count at the same turn index, and the re
 });
 
 describe("a request the model cannot take is not retried, and the conversation cannot continue (IF-13; MVP §9, §11)", () => {
-  test("a context too long for the model is one failed call, not retried; the screen reads cannot-continue and try again is refused", async () => {
+  test("a context too long for the model is one failed call, not retried; the screen reads cannot-continue and try again is not ok", async () => {
     const { pilotId, flightId } = await flown();
     const fake = fakeAnthropic({ runtime: [{ status: 400 }, { text: textOf(turn(1)) }] });
     const sink = recording();
