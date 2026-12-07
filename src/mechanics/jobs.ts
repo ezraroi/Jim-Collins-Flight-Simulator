@@ -9,7 +9,8 @@ const id = z.string().min(1);
 
 // L4; flight-record.schema.ts, `KEY_PARTS`; IF-06
 const SCHEMAS = {
-  "preparation-failed": z.object({ flightId: id }).strict(),
+  // IF-06: a dead-lettered package-attempt job keeps its data
+  "preparation-failed": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS).optional() }).strict(),
   "prepare-flight": z.object({ flightId: id }).strict(),
   "package-attempt": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS) }).strict(),
 } as const;

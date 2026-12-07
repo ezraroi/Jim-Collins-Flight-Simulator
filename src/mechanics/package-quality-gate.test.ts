@@ -276,6 +276,19 @@ describe("the package loop: three Flight Packages at most for one request (MVP Â
     expect(await store().flight(pilotId, flightId)).toEqual(record);
   });
 
+  test("a package attempt the queue fails for good reaches *preparation-failed* with its key fields, which ends the request", async () => {
+    const pilotId = newPilot();
+    const { flightId } = await ask(pilotId);
+    await queue().send("package-attempt", { flightId, attempt: "2" }, { retryLimit: 0 });
+    const [attempt] = await queue().fetch("package-attempt");
+    if (attempt === undefined) throw new Error("no package-attempt job was queued");
+    await queue().fail("package-attempt", attempt.id);
+    const [failed] = await queue().fetch<unknown>("preparation-failed");
+    expect(failed?.data).toEqual({ flightId, attempt: "2" });
+    await preparationFailed(servicesWith(fakeAnthropic()), failed?.data);
+    expect((await store().flight(pilotId, flightId)).map((e) => e.step)).toEqual(["request", "preparation failed"]);
+  });
+
   test("asking again starts a new request with its own Practice Brief", async () => {
     const { pilotId, flightId, record } = await prepared({}, AVOID_THE_FIXTURE);
     const again = await ask(pilotId);

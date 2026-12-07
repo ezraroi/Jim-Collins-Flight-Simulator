@@ -274,7 +274,7 @@ const DATA = {
     "The Gate sent back the third Flight Package: a Run Harness event, not a verdict (MVP §11).",
   ),
   "preparation failed": nothing.describe(
-    "A preparation job's last attempt failed and the queue retries it no more: the request is over (MVP §11; interface specification, IF-04, IF-06).",
+    "The preparation's last attempt failed: a call's retries ran out, or the queue retries a job no more. The request is over (MVP §11; interface specification, IF-04, IF-06).",
   ),
   "package flown": z
     .object({
