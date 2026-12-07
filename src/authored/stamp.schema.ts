@@ -1,5 +1,5 @@
 /**
- * Stamp schema, version 0.3.
+ * Stamp schema, version 0.4.
  *
  * Shape only. A stamp says what produced one LLM output: which LLM component,
  * on which model and effort, and the versions of the artifacts its context was
@@ -7,7 +7,7 @@
  * (#46).
  *
  * **No model writes a stamp.** An LLM output's own schema holds content only,
- * and has no field for a stamp (`validate-contracts.ts` checks it). Code puts
+ * and has no field for a stamp (`contracts.test.ts` checks it, K23). Code puts
  * the stamp beside the output when it records it: the model and effort the call
  * ran on — from `MODELS`, the one place in code that holds each component's
  * configuration, or, for a later call in an open conversation, from that
@@ -32,7 +32,7 @@
  */
 import { z } from "zod/v4";
 
-export const STAMP_SCHEMA_VERSION = "0.3";
+export const STAMP_SCHEMA_VERSION = "0.4";
 
 const text = z.string().min(1);
 
