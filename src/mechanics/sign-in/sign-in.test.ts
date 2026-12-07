@@ -200,6 +200,14 @@ describe.each(adapters)(
     const address = (who: string) => `${who}.${tag}@example.test`;
     const build = makeBuilder(tag);
 
+    test("with Google sign-in on, a pilot still signs in locally", async () => {
+      const one = address("local-beside-google");
+      const signIn = build([one], { google: true });
+      cookieOf(await signIn.signInLocally({ address: one, password: PASSWORD, newAccount: true }));
+      const again = cookieOf(await signIn.signInLocally({ address: one, password: PASSWORD, newAccount: false }));
+      expect(await signIn.pilotOf(again)).toMatch(/^[0-9a-f-]{36}$/);
+    });
+
     test("with Google sign-in off by its setting, no Google sign-in starts", async () => {
       expect(await build([address("google-off")]).startGoogleSignIn()).toEqual({ kind: "not-allowed" });
     });
