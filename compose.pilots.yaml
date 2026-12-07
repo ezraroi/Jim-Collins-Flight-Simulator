@@ -2,7 +2,6 @@
 x-pilots: &pilots
   WEB_ORIGIN: http://localhost:3000
   LOCAL_SIGN_IN: "on"
-  PILOT_ADDRESSES: ${PILOT_ADDRESSES:-pilot-one@example.test,pilot-two@example.test},claude@flight-simulator.local
 
 services:
   web:
