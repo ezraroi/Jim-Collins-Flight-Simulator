@@ -1,6 +1,13 @@
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { EvaluationReport } from "@/authored/evaluation-report.schema";
+import { z } from "zod/v4";
+import { DesignerOutput } from "@/authored/designer-output.schema";
+import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
+import {
+  EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT,
+  EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT,
+} from "@/authored/evaluator-input-contract";
+import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { askForFlight } from "./ask-for-flight";
 import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
@@ -24,13 +31,30 @@ import {
   type TalkSink,
 } from "./dispute";
 import { endFlight } from "./end-flight";
-import { fakeAnthropic, partsOf, TALK_TEXT, type FakeAnthropic, type ScriptedReply } from "./fake-anthropic";
+import { assembleContext } from "./context-assembler";
+import {
+  designerOutputText,
+  fakeAnthropic,
+  FLIGHT_01_TURNS,
+  partsOf,
+  TALK_TEXT,
+  type FakeAnthropic,
+  type Script,
+} from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
 import { evaluationReports } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData } from "./jobs";
 import { modelsOf, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
-import { briefFor, runPreparation } from "./preparation-test-kit";
+import {
+  briefFor,
+  contextPartsOf,
+  editedTexts,
+  flownBy,
+  insertAfter,
+  markOtherAims,
+  runPreparation,
+} from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
 
 const database = migratedTestDatabase();
@@ -62,6 +86,10 @@ let pilots = 0;
 const newPilot = () => `f0000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
 const store = () => flightRecordStore(database().application);
 const now = () => clockAndIds.now();
+
+const write = async (events: FlightEvent[]) => {
+  for (const event of events) expect(await store().append(event)).toMatchObject({ ok: true });
+};
 
 const silent: TurnSink = { voice: () => undefined, words: () => undefined, restart: () => undefined };
 
@@ -113,7 +141,7 @@ interface Debriefed {
 // IF-01 to IF-18: a pilot flies a flight, ends it, and is shown the debrief
 async function debriefed(
   pilotId = newPilot(),
-  { texts = TEXTS, evaluator = [] }: { texts?: AuthoredTexts; evaluator?: ScriptedReply[] } = {},
+  { texts = TEXTS, marker = "BRIEF", script = {} }: { texts?: AuthoredTexts; marker?: string; script?: Script } = {},
 ): Promise<Debriefed> {
   const asked = await askForFlight(
     { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
@@ -121,8 +149,8 @@ async function debriefed(
   );
   const [prepare] = await queue().fetch<unknown>("prepare-flight");
   if (prepare === undefined) throw new Error("no prepare-flight job was queued");
-  await store().append(briefFor(collins, pilotId, asked.flightId, now(), "BRIEF"));
-  const fake = fakeAnthropic({ evaluator });
+  await store().append(briefFor(collins, pilotId, asked.flightId, now(), marker));
+  const fake = fakeAnthropic(script);
   const services = servicesWith(fake, texts);
   await runPreparation(
     { ...services, policy: practiceSelectionPolicy(store(), collins), collins, models: modelsOf(texts) },
@@ -503,5 +531,240 @@ describe("at most one conversation of each type about one target, one at a time,
     await decideDispute(servicesWith(fakeAnthropic()), job);
     const record = await store().flight(flight.pilotId, flight.flightId);
     expect(record.at(-1)).toMatchObject({ step: "dispute decision", data: { outcome: "accepted" } });
+  });
+});
+
+// #79, *The context each model receives*
+describe("the dispute talk's and the dispute decision's contexts hold exactly what their Role Input Contracts require, the dispute's parts in order, and nothing they forbid (SC §6.9, §11.4, §12.3, §16.6; evaluator-input-contract.ts)", () => {
+  const MARKER = "PLANTED-FORBIDDEN-MARKER";
+  const REASON = "PLANTED-SCAFFOLD-REASON";
+  const STATEMENT = "PLANTED-END-STATEMENT";
+  const REFUSED = "PLANTED-REFUSED-TURN";
+  const KEPT_CHANGE = "PLANTED-CHANGE-AFTER-THE-TALK-BEGAN";
+  const REPLACED = "Words of a talk turn refused after they streamed.";
+
+  const markedTexts = (): AuthoredTexts =>
+    editedTexts(TEXTS, {
+      "evaluator-role-contract.md": (t) =>
+        insertAfter(insertAfter(t, /^## Part 1\. /, MARKER), /^## Part 3\. /, MARKER),
+      "collins-grounding-policy.md": (t) => insertAfter(t, /^## Part 2\. /, MARKER),
+      "runtime-role-contract.md": (t) => insertAfter(t, /^## Part 2\. /, MARKER),
+      "package-designer-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "package-quality-gate-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "session-analyzer-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "package-quality-rubric.md": (t) => `${t}\n${MARKER}\n`,
+      "scenario-grammar.md": (t) => `${t}\n${MARKER}\n`,
+      "variation-policy.md": (t) => `${t}\n${MARKER}\n`,
+      "practice-selection-strategy.md": (t) => `${t}\n${MARKER}\n`,
+      "constitution-texts.md": (t) => insertAfter(markOtherAims(t, MARKER), /^## 11\.2 /, MARKER),
+    });
+  // the texts changed while the talk is open: a new Part 2 of the Evaluator's Role Contract
+  const changedTexts = (texts: AuthoredTexts): AuthoredTexts =>
+    editedTexts(texts, { "evaluator-role-contract.md": (t) => insertAfter(t, /^## Part 2\. /, KEPT_CHANGE) });
+  const CHANGED_MODELS: Models = { ...MODELS, Evaluator: { model: "claude-planted-model", effort: "high" } };
+
+  const TURNS = FLIGHT_01_TURNS.map((t) => RuntimeTurn.parse(t));
+  const turn = (k: number): RuntimeTurn => {
+    const found = TURNS[k - 1];
+    if (found === undefined) throw new Error(`flight 01 has no turn ${String(k)}`);
+    return found;
+  };
+  const scaffolded = {
+    move: {
+      ...turn(2).move,
+      behavior: "coaching",
+      voice: "simulator",
+      scaffold: { rung: "2 point to the gap", gap: "The diagnosis is untested.", reason: REASON },
+      endProposal: { ground: "the remaining gap is better tested later", statement: STATEMENT },
+    },
+    message: turn(2).message,
+  };
+  const script: Script = {
+    designer: [
+      { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
+      {
+        text: JSON.stringify({
+          ...JSON.parse(designerOutputText()),
+          collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
+        }),
+      },
+    ],
+    gate: [{ findings: { "SG-01": { result: "fail", change: MARKER } } }],
+    runtime: [
+      { text: JSON.stringify(turn(1)) },
+      { text: JSON.stringify({ move: { ...turn(2).move, revealedFactIds: ["no-such-fact"] }, message: REFUSED }) },
+      { text: JSON.stringify(scaffolded) },
+      { text: JSON.stringify(turn(3)) },
+    ],
+    // the original debrief, marked: the dispute under test answers the corrected one
+    evaluator: [{ report: (o) => ({ ...o, debrief: { firstLayer: "First.", detail: `Detail. ${MARKER}` } }) }],
+  };
+
+  const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
+    events.map((e) => {
+      if (e.step !== "package designer") return e;
+      const { package: pkg, ...rest } = DesignerOutput.parse(e.data.output);
+      return FlightEvent.parse({
+        ...e,
+        data: { ...e.data, output: { ...rest, package: { ...pkg, initialScene: `${pkg.initialScene} ${MARKER}` } } },
+      });
+    });
+
+  // another dispute of this flight, decided with a corrected report: every part of it marked but the report it added
+  const otherDispute = async (flight: Debriefed) => {
+    const talk = { text: JSON.stringify({ text: `The other talk. ${MARKER}` }) };
+    await opened(flight, fakeAnthropic({ talk: [talk] }), {
+      target: { kind: "judgment", judgmentId: "j2" },
+      option: "factual",
+      pilotText: `The other opening. ${MARKER}`,
+    });
+    const sent = await sendDisputeTurn(pilotActs(), flight.pilotId, `The other pilot turn. ${MARKER}`);
+    if (!sent.ok) throw new Error(sent.reasons.join("; "));
+    await endTalk(pilotActs(), flight.pilotId);
+    const [job] = await queuedDecisions(flight.flightId);
+    if (job === undefined) throw new Error("a decision job was expected");
+    const corrected = {
+      decision: (body: unknown) => {
+        const {
+          id: _id,
+          flightId: _flightId,
+          ...content
+        } = EvaluationReport.parse(partsOf(body).find((p) => p.artifact === "evaluation-report")?.content);
+        return {
+          outcome: "corrected report",
+          reason: `The other decision. ${MARKER}`,
+          correctedReport: { ...content, debrief: { firstLayer: "Corrected.", detail: "Corrected detail." } },
+        };
+      },
+    };
+    await decideDispute(servicesWith(fakeAnthropic({ decision: [corrected] })), job);
+  };
+
+  const run = async () => {
+    const pilotId = newPilot();
+    const other = newPilot();
+    const texts = markedTexts();
+    await write([
+      ...lastFlownMarked(flownBy(pilotId, clockAndIds.newId(), now, MARKER, false)),
+      ...flownBy(other, clockAndIds.newId(), now, MARKER, true),
+    ]);
+    const flight = await debriefed(pilotId, { texts, marker: MARKER, script });
+    await write([
+      ...flownBy(pilotId, flight.flightId, now, MARKER, true).filter((e) => e.step === "session analyzer"),
+      ...flownBy(other, clockAndIds.newId(), now, MARKER, true),
+    ]);
+    await otherDispute(flight);
+    const fake = fakeAnthropic({
+      talk: [{ text: JSON.stringify({ text: REPLACED, verdict: "not in the schema" }) }],
+      decision: [{ status: 500 }],
+    });
+    const { flightId, feedbackId } = await opened(
+      flight,
+      fake,
+      { target: J1, option: "judgment", pilotText: "The opening." },
+      heard(),
+      texts,
+    );
+    const sent = await sendDisputeTurn(pilotActs(), pilotId, "The pilot's turn.");
+    if (!sent.ok) throw new Error(sent.reasons.join("; "));
+    const later = changedTexts(texts);
+    await talkTurn(servicesWith(fake, later, CHANGED_MODELS), pilotId, flightId, feedbackId, 3, heard());
+    await endTalk(pilotActs(), pilotId);
+    const [job] = await queuedDecisions(flightId);
+    if (job === undefined) throw new Error("a decision job was expected");
+    await decideDispute(servicesWith(fake, later, CHANGED_MODELS), job);
+    const record = await store().flight(pilotId, flightId);
+    const mine = record.filter((e) => e.attempt === feedbackId);
+    const talks = mine.filter((e) => e.step === "dispute talk");
+    const decisions = mine.filter((e) => e.step === "dispute decision");
+    return { fake, record, talks, decisions, feedbackId };
+  };
+
+  const at = (events: FlightEvent[], turnIndex: number, retry: number) => {
+    const found = events.find((e) => e.turnIndex === turnIndex && e.retry === retry);
+    if (found === undefined) throw new Error(`no call at turn ${String(turnIndex)}, retry ${String(retry)}`);
+    return found;
+  };
+  const part = (e: FlightEvent, artifact: string) => contextPartsOf(e).find((p) => p.artifact === artifact);
+  const contextOf = (e: FlightEvent): unknown => ("context" in e.data ? e.data.context : null);
+  const stampOf = (e: FlightEvent): unknown => ("stamp" in e.data ? e.data.stamp : null);
+  const required = (contract: typeof EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT) =>
+    contract.required.map((r) => r.artifact).filter((a) => a !== "collins-entry-for-dispute");
+
+  test("exactly the required parts are present, in each contract's order, each its permitted fields only; the conditional Collins entry is absent with no pick", async () => {
+    const { talks, decisions } = await run();
+    for (const call of talks)
+      expect(contextPartsOf(call).map((p) => p.artifact)).toEqual(required(EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT));
+    for (const call of decisions)
+      expect(contextPartsOf(call).map((p) => p.artifact)).toEqual(required(EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT));
+    const first = at(talks, 1, 0);
+    const prompt = String(part(first, "role-contract")?.content);
+    expect(prompt).toMatch(/^## Part 2\. /);
+    expect(prompt).not.toMatch(/^## Part [13]\. /m);
+    const policy = String(part(first, "collins-grounding-policy")?.content);
+    expect(policy).toMatch(/^## Part 1\. [\s\S]*\n## Part 3\. [\s\S]*\n## Part 4\. [\s\S]*\n## Part 5\. /);
+    expect(policy).not.toMatch(/^## Part 2\. /m);
+    expect(String(part(first, "capability-text")?.content)).toMatch(/^## 9\.4 Investigation/);
+    expect(part(at(decisions, 0, 0), "evaluation-report-schema")?.content).toEqual(z.toJSONSchema(EvaluatorOutput));
+  });
+
+  test("a marker planted in every input the contracts forbid — the Runtime's private reasons and refused turn, the rejected package, the Gate's report, the Designer's responses, the Brief, this flight's Session Analyzer output, the last flown package, the original report the dispute does not answer, every part of another dispute of this flight, and another pilot's records — appears nowhere in any request", async () => {
+    const { fake, talks, decisions } = await run();
+    const requests = fake.requests.filter((r) => r.role === "talk" || r.role === "decision");
+    expect(requests).toHaveLength(talks.length + decisions.length);
+    const sent = JSON.stringify([...requests.map((r) => r.body), ...[...talks, ...decisions].map(contextOf)]);
+    for (const planted of [MARKER, REASON, STATEMENT, REFUSED]) expect(sent).not.toContain(planted);
+  });
+
+  test("the dispute's parts attach in the order written — the opening, the turn refused after it streamed marked as replaced, the Evaluator's turns and the pilot's, then the talk's end — and the report answered is the corrected one", async () => {
+    const { decisions, record, feedbackId } = await run();
+    const conversation = z
+      .array(z.object({ kind: z.string(), feedbackId: z.string() }).loose())
+      .parse(part(at(decisions, 0, 0), "dispute-conversation")?.content);
+    expect(conversation.map((p) => [p.kind, p.feedbackId === feedbackId, p.speaker, p.replaced, p.text])).toEqual([
+      ["opened", true, undefined, undefined, undefined],
+      ["turn", true, "evaluator", true, REPLACED],
+      ["turn", true, "evaluator", undefined, TALK_TEXT],
+      ["turn", true, "pilot", undefined, "The pilot's turn."],
+      ["turn", true, "evaluator", undefined, TALK_TEXT],
+      ["talk ended", true, undefined, undefined, undefined],
+    ]);
+    const [, corrected] = evaluationReports(record);
+    expect(part(at(decisions, 0, 0), "evaluation-report")).toEqual({
+      artifact: "evaluation-report",
+      version: corrected?.id,
+      content: corrected,
+    });
+  });
+
+  test("an open talk keeps the texts and the model and effort of its first call; the decision loads every text current and runs on the current model", async () => {
+    const { talks, decisions } = await run();
+    const first = at(talks, 1, 0);
+    const third = at(talks, 3, 0);
+    for (const artifact of [
+      "role-contract",
+      "capability-text",
+      "scaffold-ladder-text",
+      "evaluation-authority-text",
+      "collins-grounding-policy",
+    ])
+      expect(part(third, artifact)).toEqual(part(first, artifact));
+    expect(JSON.stringify(contextOf(third))).not.toContain(KEPT_CHANGE);
+    expect(stampOf(third)).toMatchObject(MODELS.Evaluator);
+    const decision = at(decisions, 0, 0);
+    expect(String(part(decision, "role-contract")?.content)).toContain(KEPT_CHANGE);
+    expect(stampOf(decision)).toMatchObject(CHANGED_MODELS.Evaluator);
+  });
+
+  test("each retry of the decision is sent the same context, and assembling twice from the same inputs gives the same context", async () => {
+    const { decisions } = await run();
+    const failed = at(decisions, 0, 0);
+    expect(contextOf(at(decisions, 0, 1))).toEqual(contextOf(failed));
+    const sources = Object.fromEntries(
+      contextPartsOf(failed).map((p) => [p.artifact, { version: p.version, content: p.content }]),
+    );
+    const once = assembleContext(EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT, sources);
+    expect(once.ok).toBe(true);
+    expect(assembleContext(EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT, sources)).toStrictEqual(once);
   });
 });
