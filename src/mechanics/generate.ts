@@ -135,12 +135,12 @@ interface Shown {
   stopped?: true;
 }
 
-// MVP §11, *How the application runs*; #91
+// MVP §11, *How the application runs*; #92
 const TIMED_OUT = "the streamed call ran past the model call's timeout";
 
 const firstWord = (shown: Shown) => (shown.firstWordAt === undefined ? {} : { firstWordAt: shown.firstWordAt });
 
-// MVP §11, *How the application runs*; #91
+// MVP §11, *How the application runs*; #92
 async function streamedText(
   client: ModelClient,
   request: Anthropic.MessageCreateParamsNonStreaming,
