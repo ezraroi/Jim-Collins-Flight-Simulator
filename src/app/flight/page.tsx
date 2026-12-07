@@ -1,4 +1,4 @@
-// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-29, IF-32
+// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-14, IF-15, IF-29, IF-32
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -35,7 +35,7 @@ async function Flight() {
             client={card.client}
           />
         ))}
-        <LiveTurn awaiting={awaiting} client={card.client} />
+        {awaiting === "ended" ? <Ended /> : <LiveTurn awaiting={awaiting} client={card.client} />}
       </div>
     );
   }
@@ -45,6 +45,17 @@ async function Flight() {
         {WORDS["wait.preparing"]}
       </p>
       <WaitForChange stands={current.stands} />
+    </div>
+  );
+}
+
+// IF-15: the message box is removed, the divider marks the end, and nothing launches
+function Ended() {
+  return (
+    <div role="separator" aria-label={WORDS["end.divider"]} className="flex items-center gap-4 text-muted-foreground">
+      <span aria-hidden className="h-px flex-1 bg-border" />
+      <span className="text-sm font-semibold">{WORDS["end.divider"]}</span>
+      <span aria-hidden className="h-px flex-1 bg-border" />
     </div>
   );
 }

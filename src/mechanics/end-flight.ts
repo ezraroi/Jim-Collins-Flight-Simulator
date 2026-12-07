@@ -11,7 +11,7 @@ interface Services {
 }
 
 // flight-record.schema.ts, `KEY_PARTS`
-export const endFlightKey = (flightId: string) => ({
+const endFlightKey = (flightId: string) => ({
   flightId,
   step: "end flight" as const,
   attempt: "",

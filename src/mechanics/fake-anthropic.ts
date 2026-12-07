@@ -24,7 +24,7 @@ export type ScriptedReply =
   | { chunks: string[]; breaks?: "with an error event" | "with the connection"; pauses?: Pause };
 
 // IF-14: a stream held before one chunk until the test lets it go on
-export interface Pause {
+interface Pause {
   before: number;
   until: Promise<void>;
 }
