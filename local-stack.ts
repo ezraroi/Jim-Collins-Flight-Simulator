@@ -1,4 +1,3 @@
-// MVP §11, *The local stack*
 import { spawnSync, type StdioOptions } from "node:child_process";
 import { parseArgs } from "node:util";
 import { z } from "zod/v4";
@@ -47,7 +46,6 @@ export function stackFor(named: "real" | "fake" | undefined, running: Record<"re
   return running.fake && !running.real ? "fake" : "real";
 }
 
-// MVP §11, *The local stack*
 export function refusalToStart(porcelain: string, force: boolean): string | undefined {
   const changed = porcelain.split("\n").filter((line) => line.trim() !== "");
   if (force || changed.length === 0) return undefined;

@@ -1,4 +1,3 @@
-// #82; CODING_STANDARDS.md; MVP §11, *The guardrails*
 export { COLLINS_RESPONSE_SCHEMA_VERSION } from "./src/authored/collins-response.schema";
 export { DESIGNER_OUTPUT_SCHEMA_VERSION } from "./src/authored/designer-output.schema";
 export { EVALUATION_REPORT_SCHEMA_VERSION } from "./src/authored/evaluation-report.schema";

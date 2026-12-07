@@ -1,4 +1,3 @@
-// MVP §11, *How the application runs*; #79, *The one real call*; #91
 import { readFileSync } from "node:fs";
 import { FlightRecord } from "./src/authored/flight-record.schema";
 import { RuntimeMove, RuntimeTurn } from "./src/authored/runtime-move.schema";
@@ -9,7 +8,6 @@ import { modelsOf } from "./src/mechanics/models";
 import { runtimeContext } from "./src/mechanics/runtime-turn";
 import { streamedFields } from "./src/mechanics/streamed-fields";
 
-// fixtures/flight-01-record.json; runtime-input-contract.ts; RC-02
 const events = FlightRecord.parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-record.json", "utf8")));
 const record = events.slice(0, events.findIndex((e) => e.step === "scene shown") + 1);
 const texts = loadAuthoredTexts();

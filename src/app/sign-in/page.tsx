@@ -1,4 +1,3 @@
-// IF-30, IF-32; MVP §11, *How a pilot identifies themself*
 import { Suspense } from "react";
 import { WORDS, type WordId } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";

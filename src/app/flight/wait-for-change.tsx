@@ -1,5 +1,4 @@
 "use client";
-// IF-05, IF-10, IF-16, IF-25, IF-29; MVP §11, *How the application runs*
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { z } from "zod/v4";

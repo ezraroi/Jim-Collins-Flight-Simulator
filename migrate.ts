@@ -1,4 +1,3 @@
-// MVP §11, *The flight record*, *The local stack*
 import { Pool } from "pg";
 import { PgBoss } from "pg-boss";
 import { loadOwnerConfig } from "./src/mechanics/config";

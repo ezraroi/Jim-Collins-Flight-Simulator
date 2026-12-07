@@ -1,4 +1,3 @@
-// #85, look E; IF-32
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
 import { WORDS } from "@/authored/interface-words";

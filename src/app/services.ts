@@ -1,4 +1,3 @@
-// CODING_STANDARDS.md, *Outside services, settings and logs*; MVP §11, L6
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { PgBoss } from "pg-boss";

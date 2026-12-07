@@ -1,4 +1,3 @@
-// IF-25; MVP §11, *How the application runs*, L3
 import { tryAgainDecision } from "@/mechanics/dispute";
 import { routeHandler } from "../../../route-handler";
 import { services } from "../../../services";

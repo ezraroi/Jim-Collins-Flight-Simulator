@@ -1,4 +1,3 @@
-// IF-25; EV-15; MVP §11, L3
 import { endTalk } from "@/mechanics/dispute";
 import { routeHandler } from "../../../route-handler";
 import { services } from "../../../services";

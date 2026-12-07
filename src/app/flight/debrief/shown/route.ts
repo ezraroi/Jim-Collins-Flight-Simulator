@@ -1,4 +1,3 @@
-// IF-18; MVP §11, *How the application runs*; #91
 import { recordDebriefShown } from "@/mechanics/debrief";
 import { routeHandler } from "../../../route-handler";
 import { services } from "../../../services";

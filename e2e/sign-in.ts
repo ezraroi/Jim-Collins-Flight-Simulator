@@ -1,4 +1,3 @@
-// IF-30; compose.yaml
 import type { APIRequestContext, Page } from "@playwright/test";
 import { WORDS } from "../src/authored/interface-words";
 

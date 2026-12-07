@@ -1,4 +1,3 @@
-// IF-09; #85, look E
 import { WORDS } from "@/authored/interface-words";
 import type { ShownTurn } from "@/mechanics/conversation";
 
@@ -19,7 +18,6 @@ function Paragraphs({ text }: { text: string }) {
   );
 }
 
-// IF-09
 export function TurnView({ from, text, client }: { from: ShownTurn["from"]; text: string; client: Client }) {
   if (from === "simulator")
     return (

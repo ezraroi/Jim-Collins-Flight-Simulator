@@ -1,4 +1,3 @@
-# MVP §11, *The local stack*, *The model*; #89; local-stack.ts
 x-fake-model: &fake-model
   environment:
     MODEL_API_KEY: throwaway-key-for-the-fake-model

@@ -1,4 +1,3 @@
-// IF-27, IF-28, IF-23; MVP §11, *How the application runs*
 import { z } from "zod/v4";
 import { giveExperienceFeedback } from "@/mechanics/experience-feedback";
 import { routeHandler } from "../../../route-handler";

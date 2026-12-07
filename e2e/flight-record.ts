@@ -1,4 +1,3 @@
-// IF-29; #100; MVP §11, *The flight record*; flight-record.schema.ts, `keyOf`
 import { execFileSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
@@ -36,7 +35,6 @@ SELECT coalesce((
 ), 'null')
 `;
 
-// compose.yaml, `postgres`; check-stack.ts
 function query(address: string, sql: string): unknown {
   const output = execFileSync(
     "docker",
@@ -64,19 +62,16 @@ function query(address: string, sql: string): unknown {
 
 const pilotEvents = (address: string): Event[] => z.array(Event).parse(query(address, READ));
 
-// IF-07
 export const flownPackage = (address: string): unknown => query(address, FLOWN);
 
 const keyOf = (e: Event) => [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
-// IF-04
 export function currentFlight(address: string): Event[] {
   const events = pilotEvents(address);
   const flightId = events.findLast((e) => e.step === "request")?.flightId;
   return events.filter((e) => e.flightId === flightId);
 }
 
-// IF-29
 export async function returnWritesNothing(
   address: string,
   leaveAndReturn: () => Promise<void>,
@@ -91,7 +86,6 @@ export async function returnWritesNothing(
   expect(written.filter((e) => !jobSteps.includes(e.step)).map(keyOf)).toEqual([]);
 }
 
-// IF-32
 export async function scan(page: Page): Promise<void> {
   await page.waitForFunction(() =>
     document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
@@ -100,7 +94,6 @@ export async function scan(page: Page): Promise<void> {
   expect(violations).toEqual([]);
 }
 
-// IF-05, IF-16, IF-25
 export const PREPARATION = [
   "practice brief",
   "bundle",

@@ -1,4 +1,3 @@
-// IF-30; MVP §11, *How a pilot identifies themself*; #79
 import { z } from "zod/v4";
 import { routeHandler } from "../../route-handler";
 import { services } from "../../services";

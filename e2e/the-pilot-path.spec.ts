@@ -1,4 +1,3 @@
-// IF-01, IF-04, IF-05, IF-07, IF-08, IF-09, IF-10, IF-11, IF-14 to IF-29, IF-32; MVP §11, *The guardrails*, *How the application runs*; #79, *The browser seam*; #100
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { AIM_WORDS, PILOT_OPTION_WORDS, WORDS } from "../src/authored/interface-words";
@@ -21,10 +20,8 @@ const at = (value: unknown, ...path: string[]): string => {
   return typeof found === "string" ? found : JSON.stringify(found);
 };
 
-// IF-05
 const PREPARED_WITHIN = 30_000;
 
-// fixtures/flight-01-turns.json
 const TURNS: unknown = JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-turns.json", "utf8"));
 const messageOf = (k: number) => {
   const turns: unknown = Reflect.get(Object(TURNS), "turns");
@@ -33,18 +30,14 @@ const messageOf = (k: number) => {
   return typeof message === "string" ? message : "";
 };
 const firstLine = (k: number) => messageOf(k).split("\n")[0] ?? "";
-// e2e/fake-anthropic-server.ts; IF-11
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
 const TURN_WITHIN = 20_000;
-// e2e/fake-anthropic-server.ts; IF-18
 const DEBRIEF_FIRST_LAYER = "You asked before you advised.";
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const DEBRIEF_WITHIN = 30_000;
-// e2e/fake-anthropic-server.ts; EV-15; IF-25
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
-// IF-21
 const DISPUTE_OPTION_WORDS = {
   factual: PILOT_OPTION_WORDS.factual,
   collins: PILOT_OPTION_WORDS.collins,
@@ -52,7 +45,6 @@ const DISPUTE_OPTION_WORDS = {
   criterion: PILOT_OPTION_WORDS.criterion,
 };
 
-// IF-29
 const written = (step: string, outcome?: string) =>
   currentFlight(SECOND_PILOT).filter((e) => e.step === step && (outcome === undefined || e.outcome === outcome)).length;
 

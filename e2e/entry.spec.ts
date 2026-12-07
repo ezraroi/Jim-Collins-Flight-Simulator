@@ -1,4 +1,3 @@
-// IF-01, IF-02, IF-32; MVP §11, *The guardrails*
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { WORDS } from "../src/authored/interface-words";

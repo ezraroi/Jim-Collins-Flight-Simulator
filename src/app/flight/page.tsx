@@ -1,4 +1,3 @@
-// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-12, IF-13, IF-14, IF-15, IF-16, IF-17, IF-18, IF-20 to IF-27, IF-29, IF-32
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -69,7 +68,6 @@ async function Flight() {
   );
 }
 
-// IF-15
 function Ended() {
   return (
     <div role="separator" aria-label={WORDS["end.divider"]} className="flex items-center gap-4 text-muted-foreground">
@@ -80,7 +78,6 @@ function Ended() {
   );
 }
 
-// IF-06
 function NoFlight() {
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-6 rounded-3xl bg-card p-10 text-center shadow-lg">

@@ -1,4 +1,3 @@
-// IF-24; MVP §11, *How the application runs*
 import { z } from "zod/v4";
 import { sendDisputeTurn, talkTurn } from "@/mechanics/dispute";
 import { routeHandler, streamedResponse } from "../../../route-handler";

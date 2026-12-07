@@ -1,4 +1,3 @@
-// MVP §11, *The guardrails*
 import nextVitals from "eslint-config-next/core-web-vitals";
 import playwright from "eslint-plugin-playwright";
 import type { Linter } from "eslint";

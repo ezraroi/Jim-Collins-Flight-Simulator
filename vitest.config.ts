@@ -9,7 +9,6 @@ export default defineConfig({
     include: ["src/**/*.test.ts", "*.test.ts"],
     sequence: { shuffle: true },
     typecheck: { enabled: true, include: ["src/**/*.test-d.ts"] },
-    // MVP §11, *The guardrails*
     globalSetup: ["src/mechanics/database/test-database-setup.ts"],
     testTimeout: 60_000,
     hookTimeout: 120_000,

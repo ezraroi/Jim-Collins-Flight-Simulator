@@ -1,4 +1,3 @@
-// MVP §11, *Errors, retries and logs*; IF-31
 import type { WordId } from "@/authored/interface-words";
 import { errorName, log, standardOutput, type WriteLine } from "@/mechanics/log";
 

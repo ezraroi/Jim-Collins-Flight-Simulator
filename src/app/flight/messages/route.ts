@@ -1,4 +1,3 @@
-// IF-10; MVP §11, *How the application runs*
 import { z } from "zod/v4";
 import { sendPilotMessage } from "@/mechanics/conversation";
 import { runtimeTurn } from "@/mechanics/runtime-turn";

@@ -1,21 +1,14 @@
-// #79, *The browser seam*; MVP §11, *The model*, *How the application runs*; VP-02; designer-output.schema.ts; quality-gate-report.schema.ts; runtime-move.schema.ts; session-analyzer-output.schema.ts; fixtures/flight-01.json; fixtures/flight-01-turns.json
 import { readFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { setTimeout } from "node:timers/promises";
 
 const PORT = 8080;
-// IF-05
 const REPLY_DELAY_MILLISECONDS = 1500;
-// IF-10
 const CHUNK = 8;
 const CHUNK_EVERY_MILLISECONDS = 25;
-// #91; IF-11
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
-// IF-18
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
-// IF-25
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
-// EV-15
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
 
@@ -29,7 +22,6 @@ const turnsFile: unknown = JSON.parse(readFileSync(process.argv[3] ?? "flight-01
 const get = (value: unknown, key: string): unknown =>
   typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
 
-// MVP §11, *The model*
 const TAG = /^<artifact name="([^"]+)" version="[^"]*">\n([\s\S]*)\n<\/artifact>$/;
 
 const contentIn = (text: string): unknown => {
@@ -40,7 +32,6 @@ const contentIn = (text: string): unknown => {
   }
 };
 
-// #79, *Context Assembler*; MVP §11, *The model*
 function partsOf(body: unknown): Map<string, unknown> {
   const parts = new Map<string, unknown>();
   for (const message of [get(body, "messages")].flat()) {
@@ -54,7 +45,6 @@ function partsOf(body: unknown): Map<string, unknown> {
   return parts;
 }
 
-// VP-01, VP-02
 function designerOutput(parts: Map<string, unknown>): string {
   const lists = parts.get("variation-policy");
   const avoid = get(parts.get("practice-brief"), "patternsToAvoid");
@@ -71,7 +61,6 @@ function designerOutput(parts: Map<string, unknown>): string {
   return JSON.stringify({ package: { ...content, organization }, collinsResponses: [] });
 }
 
-// RC-01; runtime-turn-checks.ts, `RunState`
 function runtimeTurn(parts: Map<string, unknown>): string {
   const turns = [get(turnsFile, "turns")].flat();
   const next = Number(get(parts.get("run-state"), "nextTurnIndex"));
@@ -84,7 +73,6 @@ function runtimeTurn(parts: Map<string, unknown>): string {
   return JSON.stringify({ move: marked, message: get(turn, "message") });
 }
 
-// evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09
 function evaluatorOutput(parts: Map<string, unknown>): string {
   const said = [parts.get("flight-transcript")].flat();
   const textFrom = (from: string) => {
@@ -124,7 +112,6 @@ function evaluatorOutput(parts: Map<string, unknown>): string {
   });
 }
 
-// feedback-record.schema.ts, `DisputeDecisionOutput`, `DECISION_OUTCOMES`
 function decisionOutput(parts: Map<string, unknown>): string {
   const conversation = [parts.get("dispute-conversation")].flat();
   const opened: unknown = conversation.find((p) => get(p, "kind") === "opened");
@@ -146,7 +133,6 @@ function decisionOutput(parts: Map<string, unknown>): string {
   return JSON.stringify(decision);
 }
 
-// session-analyzer-output.schema.ts, `SessionAnalyzerOutput`; SA-03 to SA-05
 function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
   const said = [parts.get("flight-transcript")].flat();
   const pilotAt = (k: number) => {
@@ -221,7 +207,6 @@ async function stream(response: ServerResponse, text: string, model: unknown): P
   response.end();
 }
 
-// GC-01, GC-03; package-quality-rubric.md, *Blocks*
 function passingFindings(parts: Map<string, unknown>): string {
   const rubric = String(parts.get("package-quality-rubric"));
   const ruleIds = rubric.split("\n").flatMap((line) => {

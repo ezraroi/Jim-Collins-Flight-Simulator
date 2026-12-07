@@ -1,4 +1,3 @@
-// IF-17; MVP §11, *How the application runs*, L3
 import { tryAgainDebrief } from "@/mechanics/debrief";
 import { routeHandler } from "../../../route-handler";
 import { services } from "../../../services";

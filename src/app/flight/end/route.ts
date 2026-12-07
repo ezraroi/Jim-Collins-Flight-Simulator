@@ -1,4 +1,3 @@
-// IF-14, IF-15, IF-16; MVP §8; MVP §11, *How the application runs*
 import { endFlight } from "@/mechanics/end-flight";
 import { routeHandler } from "../../route-handler";
 import { services } from "../../services";

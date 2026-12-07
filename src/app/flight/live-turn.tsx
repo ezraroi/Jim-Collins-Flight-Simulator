@@ -1,5 +1,4 @@
 "use client";
-// IF-09, IF-10, IF-11, IF-12, IF-13, IF-14, IF-29; MVP §11, *How the application runs*
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { z } from "zod/v4";
@@ -10,7 +9,6 @@ import type { Awaiting } from "@/mechanics/conversation";
 import { TurnView, type Client } from "./turn-view";
 import { WaitForChange } from "./wait-for-change";
 
-// turn-lines.ts
 const Line = z.union([
   z.object({ pilot: z.string() }),
   z.object({ voice: z.enum(["client", "simulator"]) }),
@@ -96,7 +94,6 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
     );
   };
 
-  // IF-14
   const end = () => {
     setConfirming(false);
     ending.current = true;

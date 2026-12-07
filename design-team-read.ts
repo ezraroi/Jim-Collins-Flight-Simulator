@@ -1,4 +1,3 @@
-// MVP §1, §5 row 10, §9; #99
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { drizzle } from "drizzle-orm/node-postgres";

@@ -1,4 +1,3 @@
-// MVP §11, *The local stack*, *The guardrails*; local-stack.ts
 import { mkdirSync, writeFileSync } from "node:fs";
 import { composeArgs, run, runs } from "../local-stack";
 

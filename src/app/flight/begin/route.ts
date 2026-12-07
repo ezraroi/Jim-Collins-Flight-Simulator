@@ -1,4 +1,3 @@
-// IF-07, IF-10; RC-02; MVP §11, *How the application runs*
 import { beginConversation } from "@/mechanics/conversation";
 import { runtimeTurn } from "@/mechanics/runtime-turn";
 import { routeHandler, streamedResponse } from "../../route-handler";

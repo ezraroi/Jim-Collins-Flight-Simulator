@@ -1,4 +1,3 @@
-// IF-20, IF-21, IF-23, IF-24; MVP §11, *How the application runs*
 import { DisputeOpening, openDispute, talkTurn } from "@/mechanics/dispute";
 import { routeHandler, streamedResponse } from "../../../route-handler";
 import { services } from "../../../services";

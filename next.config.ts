@@ -1,4 +1,3 @@
-// MVP §11, *How the application runs*
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {

@@ -1,4 +1,3 @@
-// IF-18; flight-record.schema.ts, `debrief shown`
 import { recordCorrectedDebriefShown } from "@/mechanics/dispute";
 import { routeHandler } from "../../../route-handler";
 import { services } from "../../../services";

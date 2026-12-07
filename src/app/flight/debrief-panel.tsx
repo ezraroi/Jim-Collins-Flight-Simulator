@@ -1,5 +1,4 @@
 "use client";
-// IF-15 to IF-28, IF-11, IF-32; MVP §8; #85, look E
 import { useEffect, useRef, useState } from "react";
 import { Capability } from "@/authored/flight-package.schema";
 import { AIM_WORDS, WORDS } from "@/authored/interface-words";
@@ -12,7 +11,6 @@ import { TalkAbout, TalkProvider, Threads } from "./dispute-thread";
 import { ExperienceFeedback, type ExperienceFeedbackView } from "./experience-feedback";
 import { WaitForChange } from "./wait-for-change";
 
-// IF-18; interface-specification.md, §1.1
 const aimOnScreen = (aim: string): string => WORDS[AIM_WORDS[Capability.parse(aim)]];
 
 function Quote({ text }: { text: string }) {
@@ -23,7 +21,6 @@ function Quote({ text }: { text: string }) {
   );
 }
 
-// IF-19
 function Done() {
   return (
     <form method="post" action="/flight/debrief/done" className="flex justify-end">
@@ -34,13 +31,11 @@ function Done() {
   );
 }
 
-// IF-20
 function Talk(props: Parameters<typeof TalkAbout>[0] & { talk: boolean }) {
   const { talk, ...rest } = props;
   return talk ? <TalkAbout {...rest} /> : null;
 }
 
-// IF-18; IF-20, IF-24
 function Report({ view, talk }: { view: PilotView; talk: boolean }) {
   const { criteria } = view;
   return (
@@ -118,7 +113,6 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
   );
 }
 
-// IF-18
 function Debrief({
   view,
   disputes,
@@ -170,7 +164,6 @@ function Debrief({
   );
 }
 
-// IF-17
 function Failed() {
   const [tried, setTried] = useState(false);
   if (tried)

@@ -1,4 +1,3 @@
-// IF-30, IF-32; MVP §11, *How a pilot identifies themself*, *The guardrails*
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { WORDS } from "../src/authored/interface-words";
