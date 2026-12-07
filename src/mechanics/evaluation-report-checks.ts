@@ -90,7 +90,7 @@ export interface PilotView {
   judgments: { id: string; kind: string; claim: string; rationale?: string; quotes: string[] }[];
 }
 
-// EV-09; EV-08
+// EV-08; EV-09; IF-18
 export function pilotView(r: EvaluationReport): PilotView {
   return {
     debrief: r.debrief,
