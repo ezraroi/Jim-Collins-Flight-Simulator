@@ -1,7 +1,7 @@
 "use client";
 // IF-20 to IF-26, IF-29, IF-31; MVP §11, *How the application runs*: a talk turn streams in the response to the request that asked for it; the screen keeps no copy of the conversation; #85, look E
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from "react";
 import { z } from "zod/v4";
 import { PILOT_OPTIONS } from "@/authored/feedback-record.schema";
 import { PILOT_OPTION_WORDS, WORDS, type WordId } from "@/authored/interface-words";
@@ -73,8 +73,10 @@ export function TalkProvider({ disputes, children }: { disputes: DisputesView; c
   const [choosing, choose] = useState<string | null>(null);
   const [live, setLive] = useState<Live | null>(null);
   const [, startTransition] = useTransition();
+  const running = useRef(0);
   const stream = (url: string, body: object, started: Omit<Live, "words">) => {
-    setLive({ ...started, words: "" });
+    if (running.current === 0) setLive({ ...started, words: "" });
+    running.current++;
     choose(null);
     void fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
       .then((answer) =>
@@ -88,6 +90,8 @@ export function TalkProvider({ disputes, children }: { disputes: DisputesView; c
         }),
       )
       .finally(() => {
+        running.current--;
+        if (running.current > 0) return;
         startTransition(() => {
           setLive(null);
           router.refresh();
@@ -103,7 +107,7 @@ export function TalkProvider({ disputes, children }: { disputes: DisputesView; c
 function EvaluatorTurn({ text }: { text: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <h4 className="text-xs font-semibold">{WORDS["voice.evaluator"]}</h4>
+      <h3 className="text-xs font-semibold">{WORDS["voice.evaluator"]}</h3>
       <div className="max-w-[90%] rounded-2xl rounded-tl-md bg-card px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line shadow-sm">
         {text}
       </div>
@@ -370,7 +374,7 @@ function ThreadView({ thread }: { thread: Thread }) {
         <DecisionFailed />
       ) : (
         <section aria-label={WORDS["dispute.decision"]} className="rounded-xl bg-card p-4 shadow-sm">
-          <h4 className="text-xs font-semibold text-muted-foreground">{WORDS["dispute.decision"]}</h4>
+          <h3 className="text-xs font-semibold text-muted-foreground">{WORDS["dispute.decision"]}</h3>
           <p className="mt-1 text-sm leading-relaxed whitespace-pre-line">{thread.decision}</p>
         </section>
       )}
