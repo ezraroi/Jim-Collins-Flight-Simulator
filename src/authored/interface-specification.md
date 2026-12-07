@@ -1,6 +1,6 @@
 # Interface specification
 
-**Version:** 0.3 **Date:** 7 December 2026 **Owner:** Roi
+**Version:** 0.4 **Date:** 7 December 2026 **Owner:** Roi
 **Status:** First version, written before any flight was flown through an interface. Revised from real flights; every revision is a new version.
 **Kind:** An authored artifact (MVP §12): the web service in `src/app/` is built to it. It carries what MVP §10 assigns it — the aim hidden, on-demand generation, what a pilot sees, the pilot choosing nothing (MVP §7, §8) — and how a pilot identifies themself (MVP §11). Decided jointly with Roi on 5 December 2026, in "The pilot's interface" ([#56](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/56)); IF-10 to IF-12, IF-14, IF-24, IF-29 and IF-30, and the restart in §1.1, follow the stack decided on 6 December 2026, in "The stack and the deployment" ([#57](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/57)).
 
@@ -8,7 +8,7 @@
 
 **Part of this specification:** [`interface-words.ts`](interface-words.ts), which holds the specification's version and every word the pilot sees, each once, under a stable ID. A rule here cites a word by its ID (`entry.start`) and never repeats it, so the words have one source. A change to any word is a new version of this specification. The words the components write — the scene, the client's and the simulator's turns, the debrief, the Evaluator's turns and decisions — are not there; they come from the flight record.
 
-**Who builds to it.** The web service, in `src/app/` (MVP §11), builds every screen to these rules and imports the words. Code checks that every word ID cited here exists, and that every option the pilot picks has its words (`validate-contracts.ts`, K37).
+**Who builds to it.** The web service, in `src/app/` (MVP §11), builds every screen to these rules and imports the words. Code checks that every word ID cited here exists, and that every option the pilot picks has its words (`contracts.test.ts`, K37).
 
 **What it leaves to other artifacts.**
 

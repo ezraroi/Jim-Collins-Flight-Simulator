@@ -13,8 +13,7 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "test": "vitest run",
-    "refresh-collins": "tsx src/authored/refresh-collins.ts",
-    "validate-contracts": "tsx src/mechanics/validate-contracts.ts"
+    "refresh-collins": "tsx src/authored/refresh-collins.ts"
   },
   "dependencies": {
     "yaml": "^2.9.1",
