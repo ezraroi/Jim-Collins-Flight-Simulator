@@ -131,13 +131,18 @@ describe("the owner's settings are read only by the migrations (MVP §11, *The f
   });
 });
 
-describe(".env.example lists every setting the config module reads, with no values (MVP §11, L6)", () => {
+describe(".env.example lists every setting the config module or Compose reads, with no values (MVP §11, L6, *The local stack*)", () => {
   const lines = readFileSync(join(process.cwd(), ".env.example"), "utf8")
     .split("\n")
     .filter((line) => line.trim() !== "" && !line.startsWith("#"));
+  // Compose's own variable, which Compose sets
+  const COMPOSE_OWN = ["COMPOSE_PROJECT_NAME"];
+  const composeReads = [
+    ...readFileSync(join(process.cwd(), "compose.yaml"), "utf8").matchAll(/\$\{([A-Z_]+)/g),
+  ].flatMap(([, name]) => (name === undefined || COMPOSE_OWN.includes(name) ? [] : [name]));
 
   test("every setting is listed, and nothing else", () => {
-    expect(lines.map((line) => line.split("=")[0]).sort()).toEqual([...SETTINGS].sort());
+    expect(lines.map((line) => line.split("=")[0]).sort()).toEqual([...new Set([...SETTINGS, ...composeReads])].sort());
   });
 
   test("no setting has a value", () => {
