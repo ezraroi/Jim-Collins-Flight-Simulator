@@ -9,7 +9,7 @@ RUN npm run build && npm prune --omit=dev
 FROM node:26-slim
 WORKDIR /app
 USER 1000:1000
-COPY --from=build --chown=1000:1000 /app/package.json /app/tsconfig.json /app/next.config.ts /app/migrate.ts ./
+COPY --from=build --chown=1000:1000 /app/package.json /app/tsconfig.json /app/next.config.ts /app/migrate.ts /app/design-team-read.ts ./
 COPY --from=build --chown=1000:1000 /app/node_modules ./node_modules
 COPY --from=build --chown=1000:1000 /app/.next ./.next
 COPY --from=build --chown=1000:1000 /app/src ./src
