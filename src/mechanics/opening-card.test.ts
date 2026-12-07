@@ -15,7 +15,7 @@ import { modelsOf } from "./models";
 import { beginConversation, conversationOf } from "./conversation";
 import { openingCard } from "./opening-card";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
-import { prepareFlight } from "./prepare-flight";
+import { runPreparation } from "./preparation-test-kit";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
 const database = migratedTestDatabase();
@@ -54,7 +54,7 @@ const flown = async (pilotId: string) => {
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");
   const fake = fakeAnthropic();
-  await prepareFlight(
+  await runPreparation(
     {
       store: store(),
       policy: practiceSelectionPolicy(store(), collins),

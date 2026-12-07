@@ -4,6 +4,9 @@ import type { Generation } from "./generate";
 // MVP §11, *The Run Harness*
 const MODEL_CALL_RETRIES = 2;
 
+// MVP §11, *The Run Harness*: a call and its two retries
+export const MODEL_CALL_ATTEMPTS = MODEL_CALL_RETRIES + 1;
+
 // MVP §11, *The Run Harness*: three Flight Packages for one request
 export const PACKAGE_ATTEMPTS = ["1", "2", "3"] as const;
 

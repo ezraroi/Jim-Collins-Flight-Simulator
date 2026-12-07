@@ -12,6 +12,7 @@ import { flightRecordStore } from "./flight-record-store";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
+import { heldJobs, runPreparation } from "./preparation-test-kit";
 import { prepareFlight } from "./prepare-flight";
 import { screenState } from "./screen-state";
 
@@ -57,6 +58,7 @@ const jobServices = () => ({
   client: fakeAnthropic().client,
   texts,
   models: modelsOf(texts),
+  queue: heldJobs(),
 });
 
 const asked = async (pilotId: string) => {
@@ -97,10 +99,11 @@ const writeFlown = async (events: FlightEvent[]) => {
   }
 };
 
-const runJob = async () => {
+// the prepare-flight job alone, or with the package-attempt jobs it queues (MVP §11, *The Run Harness*)
+const runJob = async (attempts = false) => {
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");
-  await prepareFlight(jobServices(), job.data);
+  await (attempts ? runPreparation(jobServices(), job.data) : prepareFlight(jobServices(), job.data));
   return job.data;
 };
 
@@ -128,7 +131,7 @@ describe("a pilot presses entry.start: the request is written and the pilot wait
   test("once the package is flown and the pilot has not opened it, the entry offers entry.ready (IF-04)", async () => {
     const pilotId = newPilot();
     const flightId = await asked(pilotId);
-    await runJob();
+    await runJob(true);
     expect(await screen(pilotId)).toEqual({
       current: { flightId, stands: "ready" },
       entry: "entry.ready",

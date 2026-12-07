@@ -6,6 +6,8 @@ import type { PracticeBrief } from "@/authored/practice-brief.schema";
 import type { AuthoredTexts } from "./authored-texts";
 import type { Collins } from "./collins";
 import { field } from "./field";
+import type { JobData, JobName, JobQueue } from "./jobs";
+import { packageAttempt, prepareFlight } from "./prepare-flight";
 import { selectPractice } from "./select-practice";
 
 const FIXTURE: unknown = JSON.parse(readFileSync(new URL("./fixtures/flight-01-record.json", import.meta.url), "utf8"));
@@ -108,3 +110,29 @@ const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), cont
 // #79, *Context Assembler*; MVP §5, row 5
 export const contextPartsOf = (event: FlightEvent) =>
   Parts.parse(field("context" in event.data ? event.data.context : undefined, "parts"));
+
+type PreparationServices = Omit<Parameters<typeof prepareFlight>[0], "queue">;
+
+// MVP §11, *The Run Harness*: the jobs a preparation queues, held in order and run here as the worker runs them
+export function heldJobs(): JobQueue & { sent: { name: JobName; data: JobData<JobName> }[] } {
+  const sent: { name: JobName; data: JobData<JobName> }[] = [];
+  return {
+    sent,
+    send(name, data) {
+      sent.push({ name, data });
+      return Promise.resolve();
+    },
+  };
+}
+
+// MVP §11, *The Run Harness*: the prepare-flight job, then each package-attempt job it and they queue
+export async function runPreparation(services: PreparationServices, data: unknown) {
+  const queue = heldJobs();
+  const withQueue = { ...services, queue };
+  await prepareFlight(withQueue, data);
+  for (let ran = 0; ran < queue.sent.length; ran++) {
+    const job = queue.sent[ran];
+    if (job?.name === "package-attempt") await packageAttempt(withQueue, job.data);
+  }
+  return queue.sent;
+}

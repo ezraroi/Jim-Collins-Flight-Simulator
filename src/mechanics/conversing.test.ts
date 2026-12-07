@@ -23,8 +23,15 @@ import { flightRecordStore } from "./flight-record-store";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
-import { prepareFlight } from "./prepare-flight";
-import { briefFor, contextPartsOf, editedTexts, flownBy, insertAfter, markOtherAims } from "./preparation-test-kit";
+import {
+  briefFor,
+  contextPartsOf,
+  editedTexts,
+  flownBy,
+  insertAfter,
+  markOtherAims,
+  runPreparation,
+} from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
 
 const database = migratedTestDatabase();
@@ -92,7 +99,7 @@ const flown = async (
   if (job === undefined) throw new Error("no prepare-flight job was queued");
   if (marker !== undefined) await write([briefFor(collins, pilotId, asked.flightId, now(), marker)]);
   const fake = fakeAnthropic({ designer, gate });
-  await prepareFlight(
+  await runPreparation(
     {
       store: store(),
       policy: practiceSelectionPolicy(store(), collins),
