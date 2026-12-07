@@ -5,6 +5,7 @@ import type { PgDatabase } from "drizzle-orm/pg-core";
 import { FlightEvent, FlightRecord, type Step } from "@/authored/flight-record.schema";
 import { stampGaps } from "./context-assembler";
 import { flightEvents } from "./database/schema";
+import type { Connection } from "./jobs";
 import { ok, notOkWith, type Result } from "./result";
 
 export type Database = PgDatabase<NodePgQueryResultHKT>;
@@ -24,8 +25,11 @@ const FLIGHT_LOCK = 1;
 // IF-04
 const PILOT_LOCK = 2;
 
+// MVP §11, *The Run Harness*: work queued in the transaction that writes an event
+export type AndThen = (connection: Connection) => Promise<void>;
+
 export interface FlightRecordStore {
-  append(event: FlightEvent): Promise<Result<FlightEvent>>;
+  append(event: FlightEvent, andThen?: AndThen): Promise<Result<FlightEvent>>;
   flight(pilotId: string, flightId: string): Promise<FlightRecord>;
   pilotFlights(pilotId: string, steps?: readonly Step[]): Promise<FlightRecord[]>;
   eventAt(pilotId: string, key: Key): Promise<FlightEvent | undefined>;
@@ -37,6 +41,18 @@ export interface FlightRecordStore {
 export async function lockPilot(database: Database, pilotId: string): Promise<void> {
   await database.execute(sql`SELECT pg_advisory_xact_lock(${PILOT_LOCK}, hashtext(${pilotId}))`);
 }
+
+// pg-boss, `db`: its statements run in the transaction that writes the event
+const connectionOf = (tx: Database): Connection => ({
+  async executeSql(text, values = []) {
+    const pieces = text.split(/\$(\d+)/);
+    const query = sql.join(
+      pieces.map((piece, i) => (i % 2 === 0 ? sql.raw(piece) : sql`${values[Number(piece) - 1]}`)),
+    );
+    const result = await tx.execute(query);
+    return { rows: result.rows };
+  },
+});
 
 const eventOf = (row: typeof flightEvents.$inferSelect): FlightEvent => {
   const { sequence, ...event } = row;
@@ -62,7 +78,7 @@ export function flightRecordStore(database: Database): FlightRecordStore {
         .orderBy(asc(flightEvents.sequence))
     ).map(eventOf);
 
-  const append = (event: FlightEvent): Promise<Result<FlightEvent>> =>
+  const append = (event: FlightEvent, andThen?: AndThen): Promise<Result<FlightEvent>> =>
     database.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${FLIGHT_LOCK}, hashtext(${event.flightId}))`);
       const parsed = FlightEvent.safeParse(event);
@@ -72,6 +88,7 @@ export function flightRecordStore(database: Database): FlightRecordStore {
       const whole = FlightRecord.safeParse([...(await flightEventsOf(tx, event.flightId)), parsed.data]);
       if (!whole.success) return notOkWith(issuesOf(whole.error));
       await tx.insert(flightEvents).values(parsed.data);
+      await andThen?.(connectionOf(tx));
       return ok(parsed.data);
     });
 
@@ -135,8 +152,12 @@ export interface Written {
 }
 
 // MVP §11, *The Run Harness*: the first write at a key stands
-export async function written(store: FlightRecordStore, event: FlightEvent): Promise<Result<Written>> {
-  const appended = await store.append(event);
+export async function written(
+  store: FlightRecordStore,
+  event: FlightEvent,
+  andThen?: AndThen,
+): Promise<Result<Written>> {
+  const appended = await store.append(event, andThen);
   if (appended.ok) return ok({ flightId: event.flightId, event: appended.value, added: true });
   const stands = await store.eventAt(event.pilotId, event);
   return stands === undefined

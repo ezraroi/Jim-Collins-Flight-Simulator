@@ -7,7 +7,7 @@ import { keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { flownPackage } from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
 import { notOk, ok, type Result } from "./result";
-import { MODEL_CALL_ATTEMPTS } from "./retry";
+import { MODEL_CALL_ATTEMPTS, nextRequest } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
 // IF-09: what the screen shows of each turn, and nothing of a Move but its voice
@@ -150,7 +150,5 @@ export async function tryAgain(
   const record = await store.flight(pilotId, view.flightId);
   const turnIndex = nextTurn(record);
   assert(turnIndex !== undefined, "a turn that could not answer is the next turn");
-  const last = attemptsAt(record, turnIndex).at(-1);
-  const retry = last === undefined ? 0 : (Math.floor(last.retry / MODEL_CALL_ATTEMPTS) + 1) * MODEL_CALL_ATTEMPTS;
-  return ok({ flightId: view.flightId, turnIndex, retry });
+  return ok({ flightId: view.flightId, turnIndex, retry: nextRequest(attemptsAt(record, turnIndex)) });
 }

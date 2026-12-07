@@ -4,6 +4,7 @@ import { debriefOf } from "@/mechanics/debrief";
 import { disputesOf } from "@/mechanics/dispute";
 import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
 import { routeHandler } from "../../route-handler";
+import { undecided } from "@/mechanics/thread-stands";
 import { services } from "../../services";
 
 export const GET = routeHandler(async (request) => {
@@ -17,14 +18,11 @@ export const GET = routeHandler(async (request) => {
       ? null
       : (await conversationOf(store, pilotId, moment))?.awaiting;
   const debrief = awaiting === "ended" ? (await debriefOf(store, pilotId))?.stands : undefined;
-  const open =
-    debrief === "shown"
-      ? (await disputesOf(store, pilotId, moment))?.threads.find((t) => t.stands !== "decided")
-      : undefined;
+  const threads = debrief === "shown" ? (await disputesOf(store, pilotId, moment))?.threads : undefined;
   return Response.json({
     stands: current?.stands ?? null,
     awaiting: awaiting ?? null,
     debrief: debrief ?? null,
-    dispute: open?.stands ?? null,
+    dispute: threads === undefined ? null : undecided(threads),
   });
 });

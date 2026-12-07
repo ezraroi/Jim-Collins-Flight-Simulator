@@ -22,7 +22,7 @@ import type { Models } from "./models";
 import { declaredRoute } from "./post-flight-views";
 import { file } from "./preparation-sources";
 import { notOk, ok, reasonsOf, type Result } from "./result";
-import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
+import { MODEL_CALL_ATTEMPTS, nextRequest, retried } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 import { compareWhenBothExist } from "./session-analyzer";
 
@@ -192,14 +192,6 @@ const jobFailedSinceLastCall = (record: FlightRecord) => {
   return failed !== -1 && !record.slice(failed).some((e) => e.step === "evaluator");
 };
 
-// IF-17; MVP §11, *The Run Harness*
-const nextRequest = (record: FlightRecord) => {
-  const requests = record.flatMap((e) =>
-    e.step === "evaluator" || e.step === "debrief failed" ? [Math.floor(e.retry / MODEL_CALL_ATTEMPTS) + 1] : [],
-  );
-  return Math.max(0, ...requests) * MODEL_CALL_ATTEMPTS;
-};
-
 // IF-16, IF-17, IF-18; MVP §11, *The Run Harness*: a request of three attempts ran out, or one cannot succeed, or the job failed for good
 function debriefStands(flightId: string, record: FlightRecord): DebriefView {
   const calls = evaluatorCalls(record);
@@ -269,6 +261,9 @@ export async function tryAgainDebrief(
   const first = record?.[0];
   if (record === undefined || first === undefined) return notOk("no debrief is open");
   if (debriefStands(first.flightId, record).stands !== "failed") return notOk("the debrief has not failed");
-  await queue.send("debrief", { flightId: first.flightId, retry: nextRequest(record) });
+  await queue.send("debrief", {
+    flightId: first.flightId,
+    retry: nextRequest(record.filter((e) => e.step === "evaluator" || e.step === "debrief failed")),
+  });
   return ok({ flightId: first.flightId });
 }

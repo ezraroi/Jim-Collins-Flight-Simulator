@@ -34,7 +34,8 @@ import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import type { ModelChoice, Models } from "./models";
 import { notOk, ok, reasonsOf, notOkWith, type Result } from "./result";
-import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
+import { MODEL_CALL_ATTEMPTS, nextRequest, retried } from "./retry";
+import { isTalking, type ThreadStands } from "./thread-stands";
 
 export interface DisputeServices extends GenerateServices {
   texts: AuthoredTexts;
@@ -79,9 +80,6 @@ export const DisputeOpening = z
     collinsEntryNodeId: z.string().min(1).optional(),
   })
   .strict();
-
-// IF-24: where a thread stands
-type ThreadStands = "evaluator" | "pilot" | "talk failed" | "deciding" | "decision failed" | "decided";
 
 // IF-24, IF-25: what the screen shows of one dispute, and nothing of its outcome
 export interface Thread {
@@ -147,6 +145,10 @@ const decisionCalls = (record: FlightRecord, feedbackId: string) =>
     .filter((e): e is DecisionEvent => e.step === "dispute decision" && e.attempt === feedbackId)
     .sort((a, b) => a.retry - b.retry);
 
+// IF-13; MVP §11, *The Run Harness*: a request the API refuses outright cannot succeed on a retry
+const cannotSucceed = (last: { data: { outcome: string; error?: { retryable: boolean } } } | undefined) =>
+  last?.data.outcome === "failed" && last.data.error?.retryable === false;
+
 // MVP §11, *The Run Harness*: a request of three attempts ran out, or one cannot succeed
 const ranOut = (last: { retry: number; data: { outcome: string; error?: { retryable: boolean } } } | undefined) =>
   last !== undefined &&
@@ -157,6 +159,15 @@ const ranOut = (last: { retry: number; data: { outcome: string; error?: { retrya
 const talkEnded = (record: FlightRecord, feedbackId: string) =>
   record.some((e) => e.step === "talk ended" && e.attempt === feedbackId) ||
   talkCalls(record, feedbackId).some((e) => isUsed(e) && DisputeTalkOutput.parse(e.data.output).endsTalk === true);
+
+const decisionsMade = (record: FlightRecord, feedbackId: string) =>
+  record.filter((e) => (e.step === "dispute decision" || e.step === "decision failed") && e.attempt === feedbackId);
+
+// IF-25; MVP §11, *The Run Harness*
+const decisionJobFailedSinceLastCall = (record: FlightRecord, feedbackId: string) => {
+  const made = decisionsMade(record, feedbackId);
+  return made.at(-1)?.step === "decision failed";
+};
 
 // IF-24, IF-25, IF-29; MVP §11, *The Run Harness*
 function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | undefined): Thread {
@@ -191,11 +202,16 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
   if (used !== undefined)
     return { ...thread, stands: "decided", decision: DisputeDecisionOutput.parse(used.data.output).reason };
   if (talkEnded(record, feedbackId))
-    return { ...thread, stands: ranOut(decided.at(-1)) ? "decision failed" : "deciding" };
+    return {
+      ...thread,
+      stands:
+        ranOut(decided.at(-1)) || decisionJobFailedSinceLastCall(record, feedbackId) ? "decision failed" : "deciding",
+    };
   const last = turns.at(-1);
   if (last?.speaker === "evaluator") return { ...thread, stands: "pilot" };
   const next = (last?.turnIndex ?? 0) + 1;
   const attempts = talk.filter((e) => e.turnIndex === next).sort((a, b) => a.retry - b.retry);
+  if (cannotSucceed(attempts.at(-1))) return { ...thread, stands: "talk cannot continue" };
   if (ranOut(attempts.at(-1))) return { ...thread, stands: "talk failed" };
   if (moment === undefined) return { ...thread, stands: "evaluator" };
   const asked = record.filter(
@@ -211,9 +227,6 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
 }
 
 const threadsOf = (record: FlightRecord, moment?: Moment) => openings(record).map((o) => threadOf(record, o, moment));
-
-const isOpen = (t: Thread) => t.stands !== "decided";
-const isTalking = (t: Thread) => t.stands === "evaluator" || t.stands === "pilot" || t.stands === "talk failed";
 
 // MVP §5: a corrected report is added beside the one it corrects; the latest stands in its place
 const currentReport = (record: FlightRecord): EvaluationReport => {
@@ -260,7 +273,7 @@ export async function openDispute(
   const shown = await shownDebrief(store, pilotId);
   if (shown === undefined) return notOk("no debrief stands shown");
   const { flightId, record } = shown;
-  if (threadsOf(record).some(isOpen)) return notOk("a conversation is already open");
+  if (threadsOf(record).some(isTalking)) return notOk("a conversation is already open");
   const report = currentReport(record);
   const { target, option, pilotText, collinsEntryNodeId } = opening;
   if (target.kind === "judgment" && !report.judgments.some((j) => j.id === target.judgmentId))
@@ -421,7 +434,7 @@ export async function talkTurn(
     talkCalls(await services.store.flight(pilotId, flightId), feedbackId).some(
       (e) => e.turnIndex === turnIndex && isUsed(e),
     );
-  const generation = await retried<DisputeTalkOutput>(async (retry, previous) => {
+  return retried<DisputeTalkOutput>(async (retry, previous) => {
     if (previous !== undefined && (await taken())) return previous;
     if (shown) sink.restart();
     shown = false;
@@ -435,6 +448,10 @@ export async function talkTurn(
       context,
       model,
       output: { name: "DisputeTalkOutput", version: FEEDBACK_RECORD_SCHEMA_VERSION, schema: DisputeTalkOutput },
+      whenUsed: async (output, connection) => {
+        if (output.endsTalk === true)
+          await services.queue.send("dispute-decision", { flightId, feedbackId, retry: 0 }, connection);
+      },
       streamed: {
         words: "text",
         sendWords: (words) => {
@@ -445,9 +462,6 @@ export async function talkTurn(
       },
     });
   }, first);
-  if (generation.outcome === "accepted" && generation.generated.output.endsTalk === true)
-    await services.queue.send("dispute-decision", { flightId, feedbackId, retry: 0 });
-  return generation;
 }
 
 // IF-12, IF-29: try again writes no event; the next talk attempt, at the same turn under a new key, is its trace
@@ -464,11 +478,7 @@ export async function tryAgainTalk(
   if (thread === undefined) return notOk("no talk turn waits for the pilot to try again");
   const { feedbackId } = thread;
   const turnIndex = (thread.turns.at(-1)?.turnIndex ?? 0) + 1;
-  const last = talkCalls(record, feedbackId)
-    .filter((e) => e.turnIndex === turnIndex)
-    .sort((a, b) => a.retry - b.retry)
-    .at(-1);
-  const retry = last === undefined ? 0 : (Math.floor(last.retry / MODEL_CALL_ATTEMPTS) + 1) * MODEL_CALL_ATTEMPTS;
+  const retry = nextRequest(talkCalls(record, feedbackId).filter((e) => e.turnIndex === turnIndex));
   return ok({ flightId, feedbackId, turnIndex, retry });
 }
 
@@ -611,6 +621,24 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
   );
 }
 
+// IF-25; MVP §11, *The Run Harness*: the decision job's dead letter writes *decision failed* once for each job, never after the decision was accepted
+export async function decisionFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
+  const { flightId, feedbackId, retry = 0 } = jobDataOf("decision-failed", data);
+  const request = await store.requestOf(flightId);
+  if (request === undefined) throw new Error("a failed dispute-decision job points at no request");
+  const { pilotId } = request;
+  const record = await store.flight(pilotId, flightId);
+  if (decisionCalls(record, feedbackId).some(isUsed)) return;
+  const event = FlightEvent.parse({
+    ...keyAt(flightId, "decision failed", { attempt: feedbackId, retry }),
+    pilotId,
+    at: clockAndIds.now(),
+    data: {},
+  });
+  const stands = await written(store, event);
+  if (!stands.ok) throw new Error(`*decision failed* was not written: ${stands.reasons.join("; ")}`);
+}
+
 // IF-25: `failure.try-again` writes no event; the job continues the retry count at the same step under a new key
 export async function tryAgainDecision(
   { store, queue }: { store: FlightRecordStore; queue: JobQueue },
@@ -620,8 +648,7 @@ export async function tryAgainDecision(
   if (shown === undefined) return notOk("no debrief stands shown");
   const thread = threadsOf(shown.record).find((t) => t.stands === "decision failed");
   if (thread === undefined) return notOk("no decision has failed");
-  const last = decisionCalls(shown.record, thread.feedbackId).at(-1);
-  const retry = last === undefined ? 0 : (Math.floor(last.retry / MODEL_CALL_ATTEMPTS) + 1) * MODEL_CALL_ATTEMPTS;
+  const retry = nextRequest(decisionsMade(shown.record, thread.feedbackId));
   await queue.send("dispute-decision", { flightId: shown.flightId, feedbackId: thread.feedbackId, retry });
   return ok({ flightId: shown.flightId, feedbackId: thread.feedbackId });
 }

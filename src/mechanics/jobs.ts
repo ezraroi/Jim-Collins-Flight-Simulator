@@ -19,6 +19,10 @@ const SCHEMAS = {
     .strict(),
   // IF-16, IF-17: `retry` is the key's retry part of the request's first attempt
   debrief: z.object({ flightId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS) }).strict(),
+  // IF-25: a dead-lettered dispute-decision job keeps its data
+  "decision-failed": z
+    .object({ flightId: id, feedbackId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS).optional() })
+    .strict(),
   // IF-25; EV-17: `retry` is the key's retry part of the request's first attempt
   "dispute-decision": z
     .object({ flightId: id, feedbackId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS) })
@@ -36,14 +40,15 @@ export const JOB_NAMES = Object.keys(JOBS).filter((name): name is JobName => nam
 // MVP §11, *The Run Harness*, L2
 const QUEUE_OPTIONS = { retryLimit: 2, retryDelay: 5, retryBackoff: true, expireInSeconds: 900 } as const;
 
-// MVP §11, *The Run Harness*, L2, L4; IF-06, IF-17
+// MVP §11, *The Run Harness*, L2, L4; IF-06, IF-17, IF-25
 export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobName }> = {
   "preparation-failed": QUEUE_OPTIONS,
   "prepare-flight": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   "package-attempt": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   "debrief-failed": QUEUE_OPTIONS,
   debrief: { ...QUEUE_OPTIONS, deadLetter: "debrief-failed" },
-  "dispute-decision": QUEUE_OPTIONS,
+  "decision-failed": QUEUE_OPTIONS,
+  "dispute-decision": { ...QUEUE_OPTIONS, deadLetter: "decision-failed" },
   "session-analyzer": QUEUE_OPTIONS,
 };
 
@@ -95,7 +100,7 @@ export const queueSettings = (connectionString: string, worker: boolean): Constr
   reindex: false,
 });
 
-interface Connection {
+export interface Connection {
   executeSql(text: string, values?: unknown[]): Promise<{ rows: unknown[] }>;
 }
 

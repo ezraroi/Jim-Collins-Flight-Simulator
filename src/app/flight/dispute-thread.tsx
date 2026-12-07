@@ -8,6 +8,7 @@ import { PILOT_OPTION_WORDS, WORDS, type WordId } from "@/authored/interface-wor
 import { Button } from "@/components/ui/button";
 import { namesMatching, type CollinsName } from "@/mechanics/collins-names";
 import type { DisputeTarget, DisputesView, Thread } from "@/mechanics/dispute";
+import { isTalking, undecided } from "@/mechanics/thread-stands";
 import { WaitForChange } from "./wait-for-change";
 
 type OptionId = keyof typeof PILOT_OPTIONS;
@@ -108,7 +109,7 @@ export function TalkProvider({
         });
       });
   };
-  const locked = live !== null || disputes.threads.some((t) => t.stands !== "decided");
+  const locked = live !== null || disputes.threads.some(isTalking);
   return (
     <TalkContext.Provider value={{ disputes, names, choosing, choose, live, stream, locked }}>
       {children}
@@ -382,6 +383,7 @@ function TalkFailed({ feedbackId }: { feedbackId: string }) {
 
 // IF-25: try again writes no event; the thread waits again until the record changes
 function DecisionFailed() {
+  const { disputes } = useTalk();
   const [tried, setTried] = useState(false);
   if (tried)
     return (
@@ -389,7 +391,7 @@ function DecisionFailed() {
         <p role="status" className="text-sm text-muted-foreground">
           {WORDS["dispute.deciding"]}
         </p>
-        <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute="decision failed" />
+        <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute={undecided(disputes.threads)} />
       </>
     );
   return (
@@ -411,7 +413,8 @@ function DecisionFailed() {
 
 // IF-24, IF-25: the thread as the record holds it; the pilot sees the decision's explanation, never its outcome
 function ThreadView({ thread }: { thread: Thread }) {
-  const { live } = useTalk();
+  const { live, disputes } = useTalk();
+  const waiting = undecided(disputes.threads);
   const streaming = live !== null && live.feedbackId === thread.feedbackId ? live : null;
   return (
     <div className="mt-2 flex flex-col gap-3 rounded-2xl bg-muted/60 p-4">
@@ -430,7 +433,7 @@ function ThreadView({ thread }: { thread: Thread }) {
       {streaming !== null ? null : thread.stands === "evaluator" ? (
         <>
           <InProgress />
-          <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute="evaluator" />
+          <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute={waiting} />
           <Composer feedbackId={thread.feedbackId} canSend={false} />
         </>
       ) : thread.stands === "pilot" ? (
@@ -440,12 +443,19 @@ function ThreadView({ thread }: { thread: Thread }) {
           <TalkFailed feedbackId={thread.feedbackId} />
           <Composer feedbackId={thread.feedbackId} canSend={false} />
         </>
+      ) : thread.stands === "talk cannot continue" ? (
+        <>
+          <p role="alert" className="text-sm text-muted-foreground">
+            {WORDS["dispute.cannot-continue"]}
+          </p>
+          <Composer feedbackId={thread.feedbackId} canSend={false} />
+        </>
       ) : thread.stands === "deciding" ? (
         <>
           <p role="status" className="text-sm text-muted-foreground">
             {WORDS["dispute.deciding"]}
           </p>
-          <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute="deciding" />
+          <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute={waiting} />
         </>
       ) : thread.stands === "decision failed" ? (
         <DecisionFailed />

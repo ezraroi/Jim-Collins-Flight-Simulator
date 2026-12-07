@@ -81,6 +81,7 @@ export const Step = z.enum([
   "dispute talk",
   "talk ended",
   "dispute decision",
+  "decision failed",
   "acknowledgment",
   "debrief closed",
   "session analyzer",
@@ -120,6 +121,7 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   "dispute talk": { attempt: "dispute", turnIndex: true, retry: true },
   "talk ended": { attempt: "dispute", turnIndex: false, retry: false },
   "dispute decision": { attempt: "dispute", turnIndex: false, retry: true },
+  "decision failed": { attempt: "dispute", turnIndex: false, retry: true },
   acknowledgment: { attempt: "dispute", turnIndex: false, retry: false },
   "debrief closed": { attempt: "none", turnIndex: false, retry: false },
   "session analyzer": { attempt: "none", turnIndex: false, retry: true },
@@ -303,6 +305,9 @@ const DATA = {
     "The pilot ended the dispute talk. The Evaluator ends it in its own output (`endsTalk`).",
   ),
   "dispute decision": modelCall("Evaluator"),
+  "decision failed": nothing.describe(
+    "A dispute-decision job failed for good: the queue retries it no more, or it expired, or its context could not be assembled. Written once for each job, its retry that of the job's first attempt, and never after the dispute's decision was accepted (MVP §11; interface specification, IF-25).",
+  ),
   acknowledgment: Acknowledgment,
   "debrief closed": nothing.describe(
     "The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only when no report was accepted and an Evaluator call failed or was refused, or the debrief's job failed for good (IF-17).",
@@ -371,6 +376,7 @@ const EVENT_SCHEMAS = {
   "dispute talk": eventFor("dispute talk"),
   "talk ended": eventFor("talk ended"),
   "dispute decision": eventFor("dispute decision"),
+  "decision failed": eventFor("decision failed"),
   acknowledgment: eventFor("acknowledgment"),
   "debrief closed": eventFor("debrief closed"),
   "session analyzer": eventFor("session analyzer"),
@@ -434,7 +440,8 @@ export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "tu
  * at one flight, step, attempt and turn index, one ending of the request
  * (`ENDINGS`), no pilot message and no delivered Runtime turn after *end flight*
  * (interface specification, IF-14), no *debrief failed* after a report was
- * accepted or the debrief shown, and *debrief closed* only after the debrief was
+ * accepted or the debrief shown, no *decision failed* after its dispute's decision
+ * was accepted, and *debrief closed* only after the debrief was
  * shown or, with no report accepted, after Evaluator calls gave no usable report or
  * the debrief's job failed for good (IF-17), with no act of the pilot's at the
  * debrief after it.
@@ -447,6 +454,7 @@ export const FlightRecord = z.array(FlightEvent).check(
     let evaluatorUnused = false;
     let evaluatorUsed = false;
     let debriefFailed = false;
+    const decided = new Set<string>();
     let closed = false;
     let ended = false;
     let flightEnded = false;
@@ -484,6 +492,13 @@ export const FlightRecord = z.array(FlightEvent).check(
           });
         debriefFailed = true;
       }
+      if (e.step === "dispute decision" && e.data.outcome === "accepted") decided.add(e.attempt);
+      if (e.step === "decision failed" && decided.has(e.attempt))
+        ctx.addIssue({
+          code: "custom",
+          path: [i],
+          message: "the decision failed after the dispute's decision was accepted (IF-25)",
+        });
       if (e.step === "evaluator") {
         if (e.data.outcome === "accepted") evaluatorUsed = true;
         else evaluatorUnused = true;

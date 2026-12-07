@@ -68,3 +68,17 @@ describe("the migration sets the debrief's dead letter on a database whose queue
     expect(await started().getQueue("debrief")).toMatchObject({ deadLetter: "debrief-failed" });
   });
 });
+
+// MVP §11, *The Run Harness*: a dispute-decision job that fails for good, decided jointly with Roi on 7 December 2026
+describe("the migration sets the dispute decision's dead letter on a database whose queue already exists (IF-25; MVP §11, *The Run Harness*)", () => {
+  test("a dispute-decision queue with no dead letter passes to *decision-failed* once the migration runs again", async () => {
+    const { ownerPool, applicationUrl } = database();
+    const owner = new PgBoss(queueOwnerSettings(ownerPool));
+    await owner.start();
+    await owner.updateQueue("dispute-decision", { deadLetter: null });
+    expect(await owner.getQueue("dispute-decision")).not.toMatchObject({ deadLetter: "decision-failed" });
+    await owner.stop({ graceful: false });
+    await migrateDatabase(ownerPool, applicationUrl, new PgBoss(queueOwnerSettings(ownerPool)));
+    expect(await started().getQueue("dispute-decision")).toMatchObject({ deadLetter: "decision-failed" });
+  });
+});

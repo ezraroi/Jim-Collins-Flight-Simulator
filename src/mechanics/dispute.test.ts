@@ -24,6 +24,7 @@ import { migratedTestDatabase } from "./database/test-database";
 import { debriefOf, recordDebriefShown, writeDebrief } from "./debrief";
 import {
   decideDispute,
+  decisionFailed,
   DisputeOpening,
   disputesOf,
   doneAtTheDebrief,
@@ -51,7 +52,7 @@ import {
 } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
 import { evaluationReports } from "./flight-record-views";
-import { jobDataOf, jobQueue, queueSettings, type JobData } from "./jobs";
+import { jobDataOf, jobQueue, queueSettings, type JobData, type JobQueue } from "./jobs";
 import { modelsOf, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import {
@@ -356,6 +357,43 @@ describe("the talk goes on until the pilot or the Evaluator ends it, and then a 
     expect((await threadOf(flight.pilotId)).stands).toBe("deciding");
   });
 
+  test("the Evaluator ending the talk queues the decision in the transaction that writes its turn: when the queue takes no job, the turn is not written; a re-run that finds the turn queues nothing more (MVP §11, *The Run Harness*, L2)", async () => {
+    const flight = await debriefed();
+    const ends = { text: JSON.stringify({ text: "A decision follows.", endsTalk: true }) };
+    const open = await openDispute(pilotActs(), flight.pilotId, { target: J1, option: "judgment" });
+    if (!open.ok) throw new Error(open.reasons.join("; "));
+    const { flightId, feedbackId } = open.value;
+    const down: JobQueue = { send: () => Promise.reject(new Error("the queue takes no job")) };
+    await expect(
+      talkTurn(
+        { ...servicesWith(fakeAnthropic({ talk: [ends] })), queue: down },
+        flight.pilotId,
+        flightId,
+        feedbackId,
+        1,
+        heard(),
+      ),
+    ).rejects.toThrow();
+    const unwritten = await store().flight(flight.pilotId, flightId);
+    expect(disputeEvents(unwritten, feedbackId).map((e) => e.step)).toEqual(["feedback opened"]);
+    expect(await queuedDecisions(flightId)).toEqual([]);
+    await talkTurn(servicesWith(fakeAnthropic({ talk: [ends] })), flight.pilotId, flightId, feedbackId, 1, heard());
+    await talkTurn(servicesWith(fakeAnthropic({ talk: [ends] })), flight.pilotId, flightId, feedbackId, 1, heard());
+    expect(await queuedDecisions(flightId)).toEqual([{ flightId, feedbackId, retry: 0 }]);
+  });
+
+  test("a talk turn the API refuses outright cannot succeed on a retry: the thread stands talk cannot continue, try again is not ok, and I'm done still ends the talk (IF-13, IF-25)", async () => {
+    const flight = await debriefed();
+    const fake = fakeAnthropic({ talk: [{ status: 400 }] });
+    const { flightId } = await opened(flight, fake);
+    expect(talkRequests(fake)).toHaveLength(1);
+    expect((await threadOf(flight.pilotId)).stands).toBe("talk cannot continue");
+    const waiting = { ...pilotActs(), replyTimeoutMilliseconds: 60_000 };
+    expect((await tryAgainTalk(waiting, flight.pilotId)).ok).toBe(false);
+    expect((await endTalk(pilotActs(), flight.pilotId)).ok).toBe(true);
+    expect(await queuedDecisions(flightId)).toHaveLength(1);
+  });
+
   test("a talk turn that fails its schema after its words streamed restarts on screen, is kept as refused, and the next attempt is the turn the pilot sees (IF-11, IF-24; MVP §11)", async () => {
     const flight = await debriefed();
     const sink = heard();
@@ -554,6 +592,91 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
     expect(await doneAtTheDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId, left: true } });
   });
 
+  // the decision job the queue gives up on, passed to its dead-letter queue as the worker would see it
+  async function decisionFailedForGood(flightId: string, feedbackId: string, retry = 0): Promise<unknown> {
+    await queue().send("dispute-decision", { flightId, feedbackId, retry }, { retryLimit: 0 });
+    const jobs = await queue().fetch<unknown>("dispute-decision", { batchSize: 50 });
+    const mine = jobs.find((j) => jobDataOf("dispute-decision", j.data).feedbackId === feedbackId);
+    if (mine === undefined) throw new Error("no decision job was queued");
+    await queue().fail("dispute-decision", mine.id);
+    const dead = await queue().fetch<unknown>("decision-failed", { batchSize: 50 });
+    const found = dead.find((j) => jobDataOf("decision-failed", j.data).feedbackId === feedbackId);
+    if (found === undefined) throw new Error("the failed decision job reached no dead-letter queue");
+    return found.data;
+  }
+  const failedRetries = async (pilotId: string, flightId: string, feedbackId: string) =>
+    disputeEvents(await store().flight(pilotId, flightId), feedbackId)
+      .filter((e) => e.step === "decision failed")
+      .map((e) => e.retry);
+
+  test("the queue passes a dispute decision that fails for good to *decision-failed*", async () => {
+    expect(await queue().getQueue("dispute-decision")).toMatchObject({ deadLetter: "decision-failed" });
+  });
+
+  test("a decision job the queue fails for good writes *decision failed* once, at its dispute and its job's retry; the thread stands decision failed, try again queues the next request, and a job that dies again is recorded at its own retry (IF-25; MVP §11, *The Run Harness*)", async () => {
+    const { pilotId, flightId, feedbackId } = await talkedAndEnded();
+    const data = await decisionFailedForGood(flightId, feedbackId);
+    expect(data).toEqual({ flightId, feedbackId, retry: 0 });
+    await decisionFailed(pilotActs(), data);
+    await decisionFailed(pilotActs(), data);
+    const record = await store().flight(pilotId, flightId);
+    expect(record.filter((e) => e.step === "decision failed")).toEqual([
+      expect.objectContaining({ attempt: feedbackId, turnIndex: 0, retry: 0, data: {} }),
+    ]);
+    expect((await threadOf(pilotId)).stands).toBe("decision failed");
+    const before = await store().flight(pilotId, flightId);
+    expect((await tryAgainDecision(pilotActs(), pilotId)).ok).toBe(true);
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
+    const [again] = await queuedDecisions(flightId);
+    expect(again).toEqual({ flightId, feedbackId, retry: 3 });
+    expect((await threadOf(pilotId)).stands).toBe("decision failed");
+    await decisionFailed(pilotActs(), await decisionFailedForGood(flightId, feedbackId, 3));
+    expect(await failedRetries(pilotId, flightId, feedbackId)).toEqual([0, 3]);
+    expect((await tryAgainDecision(pilotActs(), pilotId)).ok).toBe(true);
+    const [third] = await queuedDecisions(flightId);
+    expect(third).toEqual({ flightId, feedbackId, retry: 6 });
+    if (third === undefined) throw new Error("try again queues the job");
+    await decideDispute(servicesWith(fakeAnthropic()), third);
+    expect((await threadOf(pilotId)).stands).toBe("decided");
+    expect(await doneAtTheDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId, left: true } });
+  });
+
+  test("a decision job that dies after its call at retry 3 is written stands decision failed, not deciding", async () => {
+    const { pilotId, flightId, feedbackId, job } = await talkedAndEnded();
+    const failing = { status: 500 };
+    await decideDispute(servicesWith(fakeAnthropic({ decision: [failing, failing, failing] })), job);
+    expect((await tryAgainDecision(pilotActs(), pilotId)).ok).toBe(true);
+    expect(await queuedDecisions(flightId)).toEqual([{ flightId, feedbackId, retry: 3 }]);
+    const [first] = disputeEvents(await store().flight(pilotId, flightId), feedbackId).filter(
+      (e) => e.step === "dispute decision",
+    );
+    if (first === undefined) throw new Error("the first call was written");
+    await write([{ ...first, retry: 3, at: now() }]);
+    expect((await threadOf(pilotId)).stands).toBe("deciding");
+    await decisionFailed(pilotActs(), await decisionFailedForGood(flightId, feedbackId, 3));
+    expect((await threadOf(pilotId)).stands).toBe("decision failed");
+  });
+
+  test("*decision failed* is never written once the decision is accepted, and the record refuses it there", async () => {
+    const { pilotId, flightId, feedbackId, job } = await talkedAndEnded();
+    await decideDispute(servicesWith(fakeAnthropic()), job);
+    const before = await store().flight(pilotId, flightId);
+    await decisionFailed(pilotActs(), { flightId, feedbackId, retry: 0 });
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
+    const event = FlightEvent.parse({
+      flightId,
+      step: "decision failed",
+      attempt: feedbackId,
+      turnIndex: 0,
+      retry: 0,
+      pilotId,
+      at: now(),
+      data: {},
+    });
+    expect((await store().append(event)).ok).toBe(false);
+    expect((await threadOf(pilotId)).stands).toBe("decided");
+  });
+
   test("a decision the API refuses outright is not retried, and stands failed", async () => {
     const { pilotId, job } = await talkedAndEnded();
     const fake = fakeAnthropic({ decision: [{ status: 400 }] });
@@ -603,6 +726,56 @@ describe("at most one conversation of each type about one target, one at a time,
       { kind: "debrief", about: "standard", evaluationReportId: report },
       { kind: "debrief", about: "omission", evaluationReportId: report },
     ]);
+  });
+
+  test("a thread being decided, or whose decision failed, does not block another conversation; a talk still under way does (IF-24, IF-26)", async () => {
+    const flight = await debriefed();
+    await opened(flight, fakeAnthropic(), { target: J1, option: "judgment" });
+    expect((await openDispute(pilotActs(), flight.pilotId, { target: ROUTE, option: "criterion" })).ok).toBe(false);
+    expect((await endTalk(pilotActs(), flight.pilotId)).ok).toBe(true);
+    const [first] = await queuedDecisions(flight.flightId);
+    if (first === undefined) throw new Error("a decision job was expected");
+    const failing = { status: 500 };
+    await decideDispute(servicesWith(fakeAnthropic({ decision: [failing, failing, failing] })), first);
+    expect((await disputesOf(store(), flight.pilotId))?.threads.map((t) => t.stands)).toEqual(["decision failed"]);
+    await opened(flight, fakeAnthropic(), { target: ROUTE, option: "criterion" });
+    expect((await openDispute(pilotActs(), flight.pilotId, { target: STANDARD, option: "criterion" })).ok).toBe(false);
+    expect((await endTalk(pilotActs(), flight.pilotId)).ok).toBe(true);
+    expect((await disputesOf(store(), flight.pilotId))?.threads.map((t) => t.stands)).toEqual([
+      "decision failed",
+      "deciding",
+    ]);
+    await opened(flight, fakeAnthropic(), { target: STANDARD, option: "criterion" });
+    expect((await disputesOf(store(), flight.pilotId))?.threads.map((t) => t.stands)).toEqual([
+      "decision failed",
+      "deciding",
+      "pilot",
+    ]);
+  });
+
+  test("a conversation opened while another is being decided is decided against the report it answers, after the first decision adds a corrected report (IF-26; EV-17; MVP §5)", async () => {
+    const flight = await debriefed();
+    const { feedbackId: factual } = await opened(flight, fakeAnthropic(), { target: J1, option: "factual" });
+    expect((await endTalk(pilotActs(), flight.pilotId)).ok).toBe(true);
+    const { feedbackId: judgment } = await opened(flight, fakeAnthropic(), { target: J1, option: "judgment" });
+    expect((await endTalk(pilotActs(), flight.pilotId)).ok).toBe(true);
+    const jobs = await queuedDecisions(flight.flightId);
+    const jobOf = (feedbackId: string) => {
+      const found = jobs.find((j) => j.feedbackId === feedbackId);
+      if (found === undefined) throw new Error("a decision job was expected");
+      return found;
+    };
+    await decideDispute(
+      servicesWith(fakeAnthropic({ decision: [{ decision: correctedOf("Corrected first layer.") }] })),
+      jobOf(factual),
+    );
+    expect(evaluationReports(await store().flight(flight.pilotId, flight.flightId))).toHaveLength(2);
+    await decideDispute(servicesWith(fakeAnthropic()), jobOf(judgment));
+    const decisions = (await store().flight(flight.pilotId, flight.flightId)).filter(
+      (e) => e.step === "dispute decision" && e.attempt === judgment,
+    );
+    expect(decisions.map((e) => ("outcome" in e.data ? e.data.outcome : null))).toEqual(["accepted"]);
+    expect((await disputesOf(store(), flight.pilotId))?.threads.map((t) => t.stands)).toEqual(["decided", "decided"]);
   });
 
   test("done with a talk open first ends it, queuing its decision; a second done leaves, and nothing opens after it (IF-19)", async () => {

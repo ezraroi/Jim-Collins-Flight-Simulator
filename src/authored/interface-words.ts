@@ -81,6 +81,7 @@ export const WORDS = {
   "dispute.collins-pick": "Which Collins idea do you mean? (optional)",
   "voice.evaluator": "Evaluator",
   "dispute.im-done": "I'm done",
+  "dispute.cannot-continue": "This conversation can't continue from here.",
   "dispute.deciding": "Deciding…",
   "dispute.decision": "Decision",
   "dispute.decision-failed": "The decision couldn't be made just now.",

@@ -102,4 +102,4 @@ export const AFTER_END = [
   "undeclared-help comparison",
   "dropped declarations",
 ];
-export const DECIDING = ["dispute decision"];
+export const DECIDING = ["dispute decision", "decision failed"];

@@ -7,7 +7,7 @@ import { systemClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadCollins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
 import { debriefFailed, writeDebrief } from "@/mechanics/debrief";
-import { decideDispute } from "@/mechanics/dispute";
+import { decideDispute, decisionFailed } from "@/mechanics/dispute";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient } from "@/mechanics/generate";
 import {
@@ -74,6 +74,10 @@ await boss.work(
 await boss.work(
   "dispute-decision",
   jobHandler("dispute-decision", (data) => decideDispute(services, data)),
+);
+await boss.work(
+  "decision-failed",
+  jobHandler("decision-failed", (data) => decisionFailed(services, data)),
 );
 await boss.work(
   "session-analyzer",

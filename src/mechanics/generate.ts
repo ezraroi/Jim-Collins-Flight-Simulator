@@ -7,7 +7,8 @@ import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
 import type { ClockAndIds } from "./clock-and-ids";
 import type { ModelSettings } from "./config";
 import { producedWithOf, type Context } from "./context-assembler";
-import { written, type FlightRecordStore, type Key } from "./flight-record-store";
+import { written, type AndThen, type FlightRecordStore, type Key } from "./flight-record-store";
+import type { Connection } from "./jobs";
 import type { ModelChoice } from "./models";
 import { streamedFields } from "./streamed-fields";
 
@@ -67,6 +68,8 @@ export interface ModelCall<T> {
   model: ModelChoice;
   output: { name: string; version: string; schema: z.ZodType<T>; check?: (output: T) => readonly string[] };
   streamed?: Streamed;
+  // MVP §11, *The Run Harness*: run in the transaction that writes a used output, and never on a re-run
+  whenUsed?: (output: T, connection: Connection) => Promise<void>;
 }
 
 export interface GenerateServices {
@@ -306,7 +309,14 @@ async function writtenCall<T>(
   event: FlightEvent,
   call: ModelCall<T>,
 ): Promise<Generation<T>> {
-  const stands = await written(store, event);
+  const { whenUsed } = call;
+  const used = "outcome" in event.data && (event.data.outcome === "accepted" || event.data.outcome === "delivered");
+  const andThen: AndThen | undefined =
+    used && whenUsed !== undefined
+      ? (connection) =>
+          whenUsed(call.output.schema.parse("output" in event.data ? event.data.output : undefined), connection)
+      : undefined;
+  const stands = await written(store, event, andThen);
   if (stands.ok) return generationOf(stands.value.event, call.output.schema);
   if (call.streamed !== undefined && "outcome" in event.data && ["delivered", "accepted"].includes(event.data.outcome))
     for (const kept of [call.streamed.ended, call.streamed.taken])
