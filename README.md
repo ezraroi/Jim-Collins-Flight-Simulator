@@ -6,7 +6,7 @@ It is deliberately not a Collins chatbot, course, quiz, or summarizer. Those del
 
 ## Status
 
-**Design phase. No application yet.** The artifacts here are documents, the first authored artifacts in [`authored/`](authored/), and the code that runs and checks them in [`mechanics/`](mechanics/). The governing documents are implementation-neutral by design; the MVP's technology choices are recorded in [`docs/mvp.md`](docs/mvp.md) §11, and none should be made as a side effect of other work.
+**Design phase. No application yet.** The artifacts here are documents, the first authored artifacts in [`src/authored/`](src/authored/), and the code that runs and checks them in [`src/mechanics/`](src/mechanics/). The governing documents are implementation-neutral by design; the MVP's technology choices are recorded in [`docs/mvp.md`](docs/mvp.md) §11, and none should be made as a side effect of other work.
 
 ## The documents
 
