@@ -1,11 +1,13 @@
 "use client";
-// IF-15 to IF-19, IF-27, IF-28, IF-11, IF-32; MVP §8; #85, look E: the debrief as a panel on its own surface over the blurred, read-only conversation
+// IF-15 to IF-28, IF-11, IF-32; MVP §8; #85, look E: the debrief as a panel on its own surface over the blurred, read-only conversation
 import { useEffect, useRef, useState } from "react";
 import { Capability } from "@/authored/flight-package.schema";
 import { AIM_WORDS, WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import type { DebriefView } from "@/mechanics/debrief";
+import type { DisputesView } from "@/mechanics/dispute";
 import type { PilotView } from "@/mechanics/evaluation-report-checks";
+import { TalkAbout, TalkProvider, Threads } from "./dispute-thread";
 import { ExperienceFeedback, type ExperienceFeedbackView } from "./experience-feedback";
 import { WaitForChange } from "./wait-for-change";
 
@@ -31,17 +33,17 @@ function Done() {
   );
 }
 
-// IF-18: what `pilotView` returns, in its order, and nothing else of the report
-function Debrief({ view, feedback }: { view: PilotView; feedback: ExperienceFeedbackView }) {
-  const recorded = useRef(false);
-  useEffect(() => {
-    if (recorded.current) return;
-    recorded.current = true;
-    void fetch("/flight/debrief/shown", { method: "POST" });
-  });
+// IF-20: a conversation's control, only on the report that stands
+function Talk(props: Parameters<typeof TalkAbout>[0] & { talk: boolean }) {
+  const { talk, ...rest } = props;
+  return talk ? <TalkAbout {...rest} /> : null;
+}
+
+// IF-18: what `pilotView` returns, in its order, and nothing else of the report; IF-20, IF-24: each conversation under what it is about
+function Report({ view, talk }: { view: PilotView; talk: boolean }) {
   const { criteria } = view;
   return (
-    <div className="flex flex-col gap-5">
+    <>
       <div className="rounded-3xl bg-card p-7 shadow-lg">
         <p className="text-xl leading-snug font-semibold">{view.debrief.firstLayer}</p>
       </div>
@@ -59,10 +61,15 @@ function Debrief({ view, feedback }: { view: PilotView; feedback: ExperienceFeed
           {j.quotes.map((quote, i) => (
             <Quote key={i} text={quote} />
           ))}
+          <Talk talk={talk} place={`judgment ${j.id}`} target={{ kind: "judgment", judgmentId: j.id }} />
+          {talk ? <Threads about={{ kind: "judgment", judgmentId: j.id }} /> : null}
         </div>
       ))}
+      <Talk talk={talk} place="missed" target={{ kind: "debrief" }} word="dispute.talk-about-missed" />
+      {talk ? <Threads about={{ kind: "debrief" }} /> : null}
       <div className="rounded-2xl bg-card p-6 shadow-sm">
         <p className="leading-relaxed">{view.route}</p>
+        <Talk talk={talk} place="route" target={{ kind: "debrief" }} />
       </div>
       <section aria-labelledby="judged-against" className="rounded-2xl bg-card p-6 shadow-sm">
         <h3 id="judged-against" className="text-sm font-semibold">
@@ -93,11 +100,60 @@ function Debrief({ view, feedback }: { view: PilotView; feedback: ExperienceFeed
             </div>
           )}
         </dl>
+        <Talk talk={talk} place="judged-against" target={{ kind: "debrief" }} />
       </section>
       <details className="rounded-2xl bg-card p-6 shadow-sm">
         <summary className="cursor-pointer text-sm font-semibold text-primary">{WORDS["debrief.more-detail"]}</summary>
         <p className="mt-3 text-sm leading-relaxed whitespace-pre-line">{view.debrief.detail}</p>
       </details>
+    </>
+  );
+}
+
+// IF-18: the corrected report stands in the original's place, which stays a tap away; each showing is recorded once shown
+function Debrief({
+  view,
+  disputes,
+  feedback,
+}: {
+  view: PilotView;
+  disputes: DisputesView | undefined;
+  feedback: ExperienceFeedbackView;
+}) {
+  const corrected = disputes?.corrected;
+  const recorded = useRef<string | null>(null);
+  useEffect(() => {
+    const shown = corrected?.feedbackId ?? "";
+    if (recorded.current === shown) return;
+    recorded.current = shown;
+    void fetch(corrected === undefined ? "/flight/debrief/shown" : "/flight/dispute/corrected-shown", {
+      method: "POST",
+    });
+  });
+  return (
+    <div className="flex flex-col gap-5">
+      {corrected === undefined ? null : (
+        <p role="note" className="text-sm font-semibold text-primary">
+          {WORDS["debrief.corrected"]}
+        </p>
+      )}
+      {disputes === undefined ? (
+        <Report view={view} talk={false} />
+      ) : (
+        <TalkProvider disputes={disputes}>
+          <Report view={corrected?.view ?? view} talk />
+        </TalkProvider>
+      )}
+      {corrected === undefined ? null : (
+        <details className="rounded-2xl bg-card p-6 shadow-sm">
+          <summary className="cursor-pointer text-sm font-semibold text-primary">
+            {WORDS["debrief.see-original"]}
+          </summary>
+          <div className="mt-4 flex flex-col gap-5">
+            <Report view={view} talk={false} />
+          </div>
+        </details>
+      )}
       <ExperienceFeedback {...feedback} />
       <Done />
     </div>
@@ -139,7 +195,15 @@ function Failed() {
   );
 }
 
-function Content({ debrief, feedback }: { debrief: DebriefView; feedback: ExperienceFeedbackView }) {
+function Content({
+  debrief,
+  disputes,
+  feedback,
+}: {
+  debrief: DebriefView;
+  disputes: DisputesView | undefined;
+  feedback: ExperienceFeedbackView;
+}) {
   switch (debrief.stands) {
     case "writing":
       return (
@@ -162,11 +226,19 @@ function Content({ debrief, feedback }: { debrief: DebriefView; feedback: Experi
         </div>
       );
     case "shown":
-      return <Debrief view={debrief.view} feedback={feedback} />;
+      return <Debrief view={debrief.view} disputes={disputes} feedback={feedback} />;
   }
 }
 
-export function DebriefPanel({ debrief, feedback }: { debrief: DebriefView; feedback: ExperienceFeedbackView }) {
+export function DebriefPanel({
+  debrief,
+  disputes,
+  feedback,
+}: {
+  debrief: DebriefView;
+  disputes?: DisputesView;
+  feedback: ExperienceFeedbackView;
+}) {
   return (
     <div className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-foreground/20 px-4 py-[5vh] backdrop-blur-md">
       <section
@@ -176,7 +248,7 @@ export function DebriefPanel({ debrief, feedback }: { debrief: DebriefView; feed
         <h2 id="debrief-heading" className="mb-6 text-xs font-semibold text-muted-foreground">
           {WORDS["end.divider"]}
         </h2>
-        <Content debrief={debrief} feedback={feedback} />
+        <Content debrief={debrief} disputes={disputes} feedback={feedback} />
       </section>
     </div>
   );

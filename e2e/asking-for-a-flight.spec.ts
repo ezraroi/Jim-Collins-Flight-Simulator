@@ -1,4 +1,4 @@
-// IF-01, IF-04, IF-05, IF-07, IF-08, IF-09, IF-10, IF-11, IF-14 to IF-19, IF-27, IF-28, IF-29, IF-32; MVP §11, *The guardrails*, *How the application runs*
+// IF-01, IF-04, IF-05, IF-07, IF-08, IF-09, IF-10, IF-11, IF-14 to IF-29, IF-32; MVP §11, *The guardrails*, *How the application runs*
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -37,6 +37,17 @@ const DEBRIEF_FIRST_LAYER = "You asked before you advised.";
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 // the worker's job, the fake's delay, and the panel's checks of the screen state
 const DEBRIEF_WITHIN = 30_000;
+// e2e/fake-anthropic-server.ts: the Evaluator's talk turn, the decision's explanation, and a marker in the decision's fields the pilot never sees
+const TALK_TEXT = "Tell me which part of the judgment you read differently.";
+const DECISION_REASON = "Your reading and mine are both kept.";
+const DECISION_MARKER = "PLANTED-DECISION-MARKER";
+// IF-21: the four options that open a conversation
+const DISPUTE_OPTION_WORDS = {
+  factual: PILOT_OPTION_WORDS.factual,
+  collins: PILOT_OPTION_WORDS.collins,
+  judgment: PILOT_OPTION_WORDS.judgment,
+  criterion: PILOT_OPTION_WORDS.criterion,
+};
 
 test.describe("asking for a flight, then conversing", () => {
   test.describe.configure({ mode: "serial" });
@@ -207,6 +218,53 @@ test.describe("asking for a flight, then conversing", () => {
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     const ended = await new AxeBuilder({ page }).analyze();
     expect(ended.violations).toEqual([]);
+  });
+
+  test("talking about a judgment: the four options, none picked; a double click on start opens one conversation, the Evaluator's turn streaming under its label; I'm done brings the decision's explanation and nothing else of it; the option used about that judgment is then disabled (IF-20, IF-21, IF-23 to IF-26)", async ({
+    page,
+  }) => {
+    await signIn(page, SECOND_PILOT);
+    await page.goto("/flight");
+    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    expect((await panel.innerText()).toLowerCase()).not.toContain("dispute");
+    const talks = panel.getByRole("button", { name: WORDS["dispute.talk-about-this"] });
+    await expect(talks).toHaveCount(3);
+    await expect(panel.getByRole("button", { name: WORDS["dispute.talk-about-missed"] })).toBeEnabled();
+
+    await talks.first().click();
+    const options = Object.values(DISPUTE_OPTION_WORDS).map((words) => panel.getByRole("button", { name: words }));
+    for (const option of options) await expect(option).toHaveAttribute("aria-pressed", "false");
+    const start = panel.getByRole("button", { name: WORDS["dispute.start"] });
+    await expect(start).toBeDisabled();
+    await panel.getByRole("button", { name: PILOT_OPTION_WORDS.judgment }).click();
+    await panel.getByLabel(WORDS["optional-sentence"]).first().fill("It went to the mechanism.");
+    await start.dblclick();
+
+    await expect(panel.getByText(TALK_TEXT)).toBeVisible({ timeout: TURN_WITHIN });
+    await expect(panel.getByRole("heading", { name: WORDS["voice.evaluator"] })).toBeVisible();
+    for (const talk of await talks.all()) await expect(talk).toBeDisabled();
+    await page.reload();
+    await expect(panel.getByText(TALK_TEXT)).toHaveCount(1);
+    await expect(panel.getByText("It went to the mechanism.")).toHaveCount(1);
+    const talking = await new AxeBuilder({ page }).analyze();
+    expect(talking.violations).toEqual([]);
+
+    await panel.getByRole("button", { name: WORDS["dispute.im-done"] }).click();
+    await expect(panel.getByText(DECISION_REASON)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await expect(panel.getByRole("region", { name: WORDS["dispute.decision"] })).toBeVisible();
+    const text = await panel.innerText();
+    expect(text.toLowerCase()).not.toContain("dispute");
+    expect(text).not.toContain("contested");
+    expect(text).not.toContain("§");
+    expect(text).not.toMatch(/\.(md|ts|json)\b/);
+    expect(await page.content()).not.toContain(DECISION_MARKER);
+    const decided = await new AxeBuilder({ page }).analyze();
+    expect(decided.violations).toEqual([]);
+
+    await talks.first().click();
+    await expect(panel.getByRole("button", { name: PILOT_OPTION_WORDS.judgment })).toBeDisabled();
+    await expect(panel.getByRole("button", { name: PILOT_OPTION_WORDS.criterion })).toBeEnabled();
   });
 
   test("the debrief opens over the read-only conversation and shows only the pilot view, in IF-18's order, the aim in its own word and nothing of the system's own material; an experience tap with its sentence is acknowledged by code and not asked again; done records leaving and returns the pilot to the entry (IF-15 to IF-19; IF-11; §1.1)", async ({

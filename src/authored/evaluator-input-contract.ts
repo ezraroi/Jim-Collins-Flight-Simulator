@@ -212,7 +212,7 @@ const DISPUTE_FORBIDDEN: ForbiddenInput[] = [
 ];
 
 /** MVP §11 */
-const TALK_TEXTS: RequiredInput["artifact"][] = [
+export const TALK_TEXTS: RequiredInput["artifact"][] = [
   "role-contract",
   "capability-text",
   "scaffold-ladder-text",

@@ -13,6 +13,11 @@ const CHUNK_EVERY_MILLISECONDS = 25;
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
 // IF-18: an Evaluation Report field the pilot view leaves out
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
+// IF-25: a decision's fields the pilot never sees
+const DECISION_MARKER = "PLANTED-DECISION-MARKER";
+// EV-15: the Evaluator's talk turn, and the decision's explanation
+const TALK_TEXT = "Tell me which part of the judgment you read differently.";
+const DECISION_REASON = "Your reading and mine are both kept.";
 
 const fixture: unknown = JSON.parse(readFileSync(process.argv[2] ?? "flight-01.json", "utf8"));
 const content =
@@ -91,6 +96,28 @@ function evaluatorOutput(parts: Map<string, unknown>): string {
     packageProblems: [{ what: REPORT_MARKER, evidence: [{ from: "pilot", quote: textFrom("pilot") }] }],
     collinsResponses: [{ conceptNamed: REPORT_MARKER, response: "withhold", where: REPORT_MARKER }],
   });
+}
+
+// feedback-record.schema.ts, `DisputeDecisionOutput`, `DECISION_OUTCOMES`: an outcome the dispute's type allows, its unseen fields marked
+function decisionOutput(parts: Map<string, unknown>): string {
+  const conversation = [parts.get("dispute-conversation")].flat();
+  const opened: unknown = conversation.find((p) => get(p, "kind") === "opened");
+  const type = get(opened, "disputeType");
+  const reason = DECISION_REASON;
+  const decision =
+    type === "professional-judgment dispute"
+      ? {
+          outcome: "contested",
+          reason,
+          rationales: { evaluator: DECISION_MARKER, pilot: DECISION_MARKER },
+          retestWouldTest: DECISION_MARKER,
+        }
+      : type === "criterion or product-design dispute"
+        ? { outcome: "routed to the design-team read", reason }
+        : type === "Collins/content correction"
+          ? { outcome: "to the design team by hand", reason }
+          : { outcome: "not upheld", reason };
+  return JSON.stringify(decision);
 }
 
 // session-analyzer-output.schema.ts, `SessionAnalyzerOutput`; SA-03 to SA-05: an output quoting the request's own transcript, weighing each declared scaffold once
@@ -194,17 +221,25 @@ createServer((request, response) => {
   request.on("end", () => {
     const body: unknown = chunks.length > 0 ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;
     const parts = partsOf(body);
+    if (parts.has("dispute-conversation") && get(body, "stream") === true) {
+      void setTimeout(REPLY_DELAY_MILLISECONDS).then(() =>
+        stream(response, JSON.stringify({ text: TALK_TEXT }), get(body, "model")),
+      );
+      return;
+    }
     if (parts.has("runtime-move-schema")) {
       void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => stream(response, runtimeTurn(parts), get(body, "model")));
       return;
     }
-    const text = parts.has("evaluation-report-schema")
-      ? evaluatorOutput(parts)
-      : parts.has("session-analyzer-output-schema")
-        ? sessionAnalyzerOutput(parts)
-        : parts.has("gate-findings-schema")
-          ? passingFindings(parts)
-          : designerOutput;
+    const text = parts.has("dispute-conversation")
+      ? decisionOutput(parts)
+      : parts.has("evaluation-report-schema")
+        ? evaluatorOutput(parts)
+        : parts.has("session-analyzer-output-schema")
+          ? sessionAnalyzerOutput(parts)
+          : parts.has("gate-findings-schema")
+            ? passingFindings(parts)
+            : designerOutput;
     void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(

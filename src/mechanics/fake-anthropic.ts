@@ -1,6 +1,7 @@
 // #79, *Testing Decisions*; MVP §11, *The model*
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
+import { DisputeType } from "@/authored/feedback-record.schema";
 import { FlightPackage } from "@/authored/flight-package.schema";
 import type { ModelSettings } from "./config";
 import { field } from "./field";
@@ -22,6 +23,7 @@ export type ScriptedReply =
   | { status: number }
   | { findings: Record<string, FindingOverride> }
   | { report: (output: Record<string, unknown>) => object }
+  | { decision: (body: unknown) => object }
   | { chunks: string[]; breaks?: Break; pauses?: Pause };
 
 // #91: a stream that breaks, or that stalls after its words began until the request is aborted
@@ -34,7 +36,7 @@ interface Pause {
 }
 
 // package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts; evaluator-input-contract.ts; session-analyzer-input-contract.ts
-type Role = "designer" | "gate" | "runtime" | "evaluator" | "session analyzer";
+type Role = "designer" | "gate" | "runtime" | "evaluator" | "session analyzer" | "talk" | "decision";
 
 export type Script = Partial<Record<Role, ScriptedReply[]>>;
 
@@ -78,8 +80,17 @@ export function partsOf(body: unknown): z.infer<typeof Part>[] {
 const contentOf = (body: unknown, artifact: string): unknown =>
   partsOf(body).find((p) => p.artifact === artifact)?.content;
 
+// evaluator-input-contract.ts: the dispute talk and the dispute decision hold the dispute's conversation, and only the decision the report's schema
+const disputeRoleOf = (body: unknown): Role | undefined =>
+  contentOf(body, "dispute-conversation") === undefined
+    ? undefined
+    : contentOf(body, "evaluation-report-schema") === undefined
+      ? "talk"
+      : "decision";
+
 const roleOf = (body: unknown): Role =>
-  contentOf(body, "runtime-move-schema") !== undefined
+  disputeRoleOf(body) ??
+  (contentOf(body, "runtime-move-schema") !== undefined
     ? "runtime"
     : contentOf(body, "evaluation-report-schema") !== undefined
       ? "evaluator"
@@ -87,7 +98,7 @@ const roleOf = (body: unknown): Role =>
         ? "session analyzer"
         : contentOf(body, "gate-findings-schema") === undefined
           ? "designer"
-          : "gate";
+          : "gate");
 
 const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), turnIndex: z.number(), text: z.string() });
 
@@ -346,7 +357,9 @@ const replyOf = (
           ? role === "session analyzer"
             ? sessionAnalyzerOutputOf(body, scripted.report)
             : evaluatorOutputOf(body, scripted.report)
-          : gateFindingsText(body, scripted.findings);
+          : "decision" in scripted
+            ? JSON.stringify(scripted.decision(body))
+            : gateFindingsText(body, scripted.findings);
   return Response.json({
     id: "msg_fake",
     type: "message",
@@ -359,16 +372,49 @@ const replyOf = (
   });
 };
 
+// feedback-record.schema.ts, `DisputeTalkOutput`
+export const TALK_TEXT = "Tell me which part of the judgment you read differently.";
+
+// feedback-record.schema.ts, `DisputeDecisionOutput`, `DECISION_OUTCOMES`: an outcome the dispute's type allows, needing no corrected report
+function decisionOf(body: unknown): object {
+  const opened = z
+    .array(z.object({ kind: z.string(), disputeType: DisputeType.optional() }).loose())
+    .parse(contentOf(body, "dispute-conversation"))
+    .find((p) => p.kind === "opened");
+  const reason = "The record bears out the judgment as written.";
+  switch (opened?.disputeType) {
+    case "professional-judgment dispute":
+      return {
+        outcome: "contested",
+        reason,
+        rationales: { evaluator: "As judged.", pilot: "As the pilot read it." },
+        retestWouldTest: "Whether the move holds in another scene.",
+      };
+    case "criterion or product-design dispute":
+      return { outcome: "routed to the design-team read", reason };
+    case "Collins/content correction":
+      return { outcome: "to the design team by hand", reason };
+    case "factual or transcript correction":
+    case "experience authority":
+    case undefined:
+      return { outcome: "not upheld", reason };
+  }
+}
+
 const defaultReply = (role: Role, body: unknown): ScriptedReply =>
-  role === "designer"
-    ? { text: designerOutputText() }
-    : role === "gate"
-      ? { findings: {} }
-      : role === "evaluator"
-        ? { text: evaluatorOutputOf(body) }
-        : role === "session analyzer"
-          ? { text: sessionAnalyzerOutputOf(body) }
-          : { text: runtimeTurnText(body) };
+  role === "talk"
+    ? { text: JSON.stringify({ text: TALK_TEXT }) }
+    : role === "decision"
+      ? { text: JSON.stringify(decisionOf(body)) }
+      : role === "designer"
+        ? { text: designerOutputText() }
+        : role === "gate"
+          ? { findings: {} }
+          : role === "evaluator"
+            ? { text: evaluatorOutputOf(body) }
+            : role === "session analyzer"
+              ? { text: sessionAnalyzerOutputOf(body) }
+              : { text: runtimeTurnText(body) };
 
 export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettings> = {}): FakeAnthropic {
   const requests: FakeAnthropic["requests"] = [];

@@ -1,4 +1,4 @@
-// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-12, IF-13, IF-14, IF-15, IF-16, IF-17, IF-18, IF-27, IF-29, IF-32
+// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-12, IF-13, IF-14, IF-15, IF-16, IF-17, IF-18, IF-20 to IF-27, IF-29, IF-32
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -6,6 +6,7 @@ import { WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import { conversationOf } from "@/mechanics/conversation";
 import { debriefOf } from "@/mechanics/debrief";
+import { disputesOf } from "@/mechanics/dispute";
 import { EXPERIENCE_OPTIONS, experienceFeedbackOf } from "@/mechanics/experience-feedback";
 import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
 import { services } from "../services";
@@ -28,6 +29,8 @@ async function Flight() {
     if (conversation === undefined) redirect("/");
     const { card, turns, awaiting } = conversation;
     const debrief = awaiting === "ended" ? await debriefOf(store, pilotId) : undefined;
+    const moment = { now: clockAndIds.now(), replyTimeoutMilliseconds };
+    const disputes = debrief?.stands === "shown" ? await disputesOf(store, pilotId, moment) : undefined;
     const given = debrief?.stands === "shown" ? await experienceFeedbackOf(store, pilotId) : [];
     const feedback = { options: EXPERIENCE_OPTIONS, given };
     return (
@@ -44,7 +47,9 @@ async function Flight() {
           ))}
           {awaiting === "ended" ? <Ended /> : <LiveTurn awaiting={awaiting} client={card.client} />}
         </div>
-        {debrief === undefined ? null : <DebriefPanel debrief={debrief} feedback={feedback} />}
+        {debrief === undefined ? null : (
+          <DebriefPanel debrief={debrief} feedback={feedback} {...(disputes === undefined ? {} : { disputes })} />
+        )}
       </>
     );
   }
