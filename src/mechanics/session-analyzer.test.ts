@@ -16,7 +16,13 @@ import { beginConversation, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
 import { debriefOf, writeDebrief } from "./debrief";
 import { endFlight } from "./end-flight";
-import { fakeAnthropic, FLIGHT_01_TURNS, type FakeAnthropic, type ScriptedReply } from "./fake-anthropic";
+import {
+  designerOutputText,
+  fakeAnthropic,
+  FLIGHT_01_TURNS,
+  type FakeAnthropic,
+  type ScriptedReply,
+} from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
 import { evaluationReports, sessionEvidencePackage, undeclaredHelpComparison } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData } from "./jobs";
@@ -115,7 +121,16 @@ async function flownAndEnded(
     messages = ["What changed in the last two years?"],
     marker = "PLANTED-BRIEF-MARKER",
     texts = TEXTS,
-  }: { runtime?: ScriptedReply[]; messages?: string[]; marker?: string; texts?: AuthoredTexts } = {},
+    designer = [],
+    gate = [],
+  }: {
+    runtime?: ScriptedReply[];
+    messages?: string[];
+    marker?: string;
+    texts?: AuthoredTexts;
+    designer?: ScriptedReply[];
+    gate?: ScriptedReply[];
+  } = {},
 ): Promise<Flown> {
   const asked = await askForFlight(
     { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
@@ -124,7 +139,7 @@ async function flownAndEnded(
   const [prepare] = await queue().fetch<unknown>("prepare-flight");
   if (prepare === undefined) throw new Error("no prepare-flight job was queued");
   await write([briefFor(collins, pilotId, asked.flightId, now(), marker)]);
-  const fake = fakeAnthropic({ runtime });
+  const fake = fakeAnthropic({ designer, gate, runtime });
   await runPreparation(
     {
       store: store(),
@@ -409,6 +424,18 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
     { text: JSON.stringify(turn(3)) },
   ];
 
+  // a sent-back first package marked in its scene and its Gate finding, then a flown one whose Designer Output carries a marked Collins response
+  const designer: ScriptedReply[] = [
+    { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
+    {
+      text: JSON.stringify({
+        ...JSON.parse(designerOutputText()),
+        collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
+      }),
+    },
+  ];
+  const gate: ScriptedReply[] = [{ findings: { "SG-01": { result: "fail", change: MARKER } } }];
+
   // fixtures/flight-01-record.json: this flight's own Feedback Record parts, the pilot's and code's, marked
   const feedbackOf = (pilotId: string, flightId: string): FlightEvent[] =>
     flownBy(pilotId, flightId, now, MARKER, true).filter((e) =>
@@ -439,6 +466,8 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
       messages: ["First reply.", "Second reply."],
       marker: MARKER,
       texts,
+      designer,
+      gate,
     });
     const reported: ScriptedReply = {
       report: (o) => ({
@@ -448,10 +477,14 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
       }),
     };
     await writeDebrief(servicesWith(fakeAnthropic({ evaluator: [reported] }), texts), flight.debrief);
-    await write(feedbackOf(pilotId, flight.flightId));
+    const feedback = feedbackOf(pilotId, flight.flightId);
+    expect(feedback.map((e) => e.step)).toContain("feedback opened");
+    await write(feedback);
     await write(flownBy(other, clockAndIds.newId(), now, MARKER, true));
     const record = await store().flight(pilotId, flight.flightId);
+    expect(record.some((e) => e.step === "package flown" && e.data.packageAttempt === "2")).toBe(true);
     expect(record.some((e) => e.step === "runtime" && e.data.outcome === "refused")).toBe(true);
+    expect(JSON.stringify(feedback)).toContain(MARKER);
     expect(JSON.stringify(evaluationReports(record))).toContain(REPORT);
     const fake = fakeAnthropic({ "session analyzer": analyzer });
     await analyzeSession(servicesWith(fake, texts), flight.analysis);
@@ -485,7 +518,7 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
     expect(part(first, "session-analyzer-output-schema")).toEqual(z.toJSONSchema(SessionAnalyzerOutput));
   });
 
-  test("a marker planted in every input the contract forbids — the scaffold's reason and the end proposal's ground, a turn refused on its Move, the Evaluation Report, the Feedback Record, the Brief, the Runtime's and other roles' texts, and another flight's and another pilot's records — appears nowhere in any request", async () => {
+  test("a marker planted in every input the contract forbids — the scaffold's reason and the end proposal's ground, a turn refused on its Move, the Evaluation Report, the Feedback Record, the Brief, a rejected package, the Quality Gate Report, the Designer Output, the Runtime's and other roles' texts, and another flight's and another pilot's records — appears nowhere in any request", async () => {
     const { fake, calls } = await run();
     expect(analyzerRequests(fake)).toHaveLength(2);
     const sent = JSON.stringify([...analyzerRequests(fake).map((r) => r.body), ...calls.map((c) => c.data.context)]);
@@ -522,9 +555,9 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
       version: bundle === undefined ? null : keyOf(bundle),
       content: bundle?.data,
     });
-    const designer = record.find((e) => e.step === "package designer" && e.attempt === "1");
+    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2");
     expect(parts.find((p) => p.artifact === "flight-package")?.version).toBe(
-      designer === undefined ? null : keyOf(designer),
+      designerTwo === undefined ? null : keyOf(designerTwo),
     );
     expect(first.data.stamp.producedWith).toMatchObject(Object.fromEntries(parts.map((p) => [p.artifact, p.version])));
   });
