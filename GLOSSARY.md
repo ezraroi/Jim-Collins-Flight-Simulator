@@ -353,6 +353,18 @@ _See_: MVP §11, *How the application runs*
 "a release is a build together with its configuration" — MVP §11
 _See_: MVP §11, *How the application runs*
 
+**Real stack**:
+"`up` builds and starts the real stack, on Anthropic's API, with the settings in the checkout's `.env`" — MVP §11
+_See_: MVP §11, *The local stack*
+
+**Fake stack**:
+"`up --fake` starts the fake stack: the same stack on a fake of Anthropic's API, so that it calls no real model" — MVP §11
+_See_: MVP §11, *The local stack*
+
+**Check stack**:
+The throwaway stack, on the fake model, that `npm run check` starts for its end-to-end tests and deletes after them.
+_See_: MVP §11, *The local stack*
+
 ### Governance
 
 **Governing document**:
