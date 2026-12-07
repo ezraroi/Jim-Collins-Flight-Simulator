@@ -1,5 +1,5 @@
 /**
- * Feedback Record schema, version 0.6.
+ * Feedback Record schema, version 0.5.
  *
  * Shape only. A Feedback Record is the structured record of what a pilot says
  * back about a flight: disputes, corrections and experience feedback (SC §8.11,
@@ -30,7 +30,7 @@ import { z } from "zod/v4";
 import { EvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.6";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.5";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

@@ -1,5 +1,5 @@
 /**
- * Quality Gate Report schema, version 0.4.
+ * Quality Gate Report schema, version 0.3.
  *
  * Shape only. Three shapes: `GateFindings` is what the Package Quality Gate's LLM
  * produces, one finding for each rule it judges (package-quality-rubric.md,
@@ -27,7 +27,7 @@
 import { z } from "zod/v4";
 import { Stamp } from "./stamp.schema";
 
-export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.4";
+export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.3";
 
 const text = z.string().min(1);
 const ruleId = z.string().regex(/^[A-Z]{2}-\d\d$/, "a rule ID such as SG-01");

@@ -1,5 +1,5 @@
 /**
- * Session Evidence Package schema, version 0.4.
+ * Session Evidence Package schema, version 0.3.
  *
  * Shape only. The Session Evidence Package is the structured post-flight
  * evidence an independent Session Analyzer context produces (SC §8.10), with the
@@ -41,7 +41,7 @@ import {
   TransferTest,
 } from "./session-analyzer-output.schema";
 
-export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.4";
+export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

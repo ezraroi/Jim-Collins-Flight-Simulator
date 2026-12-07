@@ -1,5 +1,5 @@
 /**
- * Flight Package schema, version 0.8.
+ * Flight Package schema, version 0.7.
  *
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
@@ -21,7 +21,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.8";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.7";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

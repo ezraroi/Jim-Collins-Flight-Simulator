@@ -1,5 +1,5 @@
 /**
- * Collins Evidence Bundle schema, version 0.2.
+ * Collins Evidence Bundle schema, version 0.1.
  *
  * Shape only. A bundle is the part of the product's copy of the Collins graph
  * that one flight loads (SC §8.7, MVP §6). Which nodes and sections it holds is
@@ -14,7 +14,7 @@
 import { z } from "zod/v4";
 import { LinkRole, NodeType, Section } from "./collins.schema";
 
-export const COLLINS_EVIDENCE_BUNDLE_SCHEMA_VERSION = "0.2";
+export const COLLINS_EVIDENCE_BUNDLE_SCHEMA_VERSION = "0.1";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

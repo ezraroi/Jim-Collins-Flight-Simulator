@@ -1,5 +1,5 @@
 /**
- * Stamp schema, version 0.4.
+ * Stamp schema, version 0.3.
  *
  * Shape only. A stamp says what produced one LLM output: which LLM component,
  * on which model and effort, and the versions of the artifacts its context was
@@ -32,7 +32,7 @@
  */
 import { z } from "zod/v4";
 
-export const STAMP_SCHEMA_VERSION = "0.4";
+export const STAMP_SCHEMA_VERSION = "0.3";
 
 const text = z.string().min(1);
 

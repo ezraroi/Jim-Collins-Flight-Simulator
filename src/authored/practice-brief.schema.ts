@@ -1,5 +1,5 @@
 /**
- * Practice Brief schema, version 0.3.
+ * Practice Brief schema, version 0.2.
  *
  * Shape only. A Practice Brief is the output of the Practice Selection Policy
  * (SC §8.1) and what the Package Designer reads. Which values the policy puts in
@@ -13,7 +13,7 @@ import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 import { Capability, FlightFormat } from "./flight-package.schema";
 
-export const PRACTICE_BRIEF_SCHEMA_VERSION = "0.3";
+export const PRACTICE_BRIEF_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

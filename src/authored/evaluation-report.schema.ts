@@ -1,5 +1,5 @@
 /**
- * Evaluation Report schema, version 0.5.
+ * Evaluation Report schema, version 0.4.
  *
  * Shape only. The Evaluation Report is the record of the immediate assessment an
  * independent Evaluator context produces after the Flight Run; the debrief is
@@ -32,7 +32,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
 
-export const EVALUATION_REPORT_SCHEMA_VERSION = "0.5";
+export const EVALUATION_REPORT_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

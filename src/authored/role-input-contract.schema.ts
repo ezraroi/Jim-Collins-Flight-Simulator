@@ -1,5 +1,5 @@
 /**
- * Role Input Contract schema, version 0.8.
+ * Role Input Contract schema, version 0.7.
  *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
@@ -21,7 +21,7 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.8";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.7";
 
 const text = z.string().min(1);
 

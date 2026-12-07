@@ -1,5 +1,5 @@
 /**
- * Session Analyzer Output schema, version 0.3.
+ * Session Analyzer Output schema, version 0.2.
  *
  * Shape only. The Session Analyzer Output is what the Session Analyzer LLM
  * writes about one completed flight: its judgments, and nothing code already
@@ -24,7 +24,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Evidence } from "./evaluation-report.schema";
 
-export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.3";
+export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

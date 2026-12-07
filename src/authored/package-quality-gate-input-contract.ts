@@ -1,5 +1,5 @@
 /**
- * The Package Quality Gate's Role Input Contract, version 0.3: what the Context
+ * The Package Quality Gate's Role Input Contract, version 0.2: what the Context
  * Assembler loads into the Gate LLM's context and what it leaves out (SC §6.9,
  * §11.4). The Gate's Role Contract (package-quality-gate-role-contract.md)
  * states the duties these inputs serve; every input below names the duty or
@@ -7,7 +7,7 @@
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT_VERSION = "0.3";
+export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT_VERSION = "0.2";
 
 export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Package Quality Gate",

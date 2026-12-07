@@ -1,5 +1,5 @@
 /**
- * Runtime Move schema, version 0.5.
+ * Runtime Move schema, version 0.4.
  *
  * Shape only. One Runtime turn is one Runtime output between two pilot messages:
  * the Runtime Move that declares what the turn did, and the message the pilot
@@ -22,7 +22,7 @@
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 
-export const RUNTIME_MOVE_SCHEMA_VERSION = "0.5";
+export const RUNTIME_MOVE_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

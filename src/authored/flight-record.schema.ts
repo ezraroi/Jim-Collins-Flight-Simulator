@@ -1,5 +1,5 @@
 /**
- * Flight-record schema, version 0.4.
+ * Flight-record schema, version 0.3.
  *
  * Shape only. The flight record is what the MVP is built to keep (MVP §2): one
  * flight's events, from the pilot's request to the end of the Session Analyzer's
@@ -54,7 +54,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.4";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
