@@ -410,7 +410,7 @@ function decisionContext(
   return context.value;
 }
 
-// EV-15, EV-16; IF-24; MVP §11, *How the application runs*: a talk turn streams in the request that asked for it, and a turn that ends the talk queues the decision
+// EV-15, EV-16; IF-12, IF-24; MVP §11, *How the application runs*: a talk turn streams in the request that asked for it, and a turn that ends the talk queues the decision; try again starts at a later retry
 export async function talkTurn(
   services: DisputeServices & { queue: JobQueue },
   pilotId: string,
@@ -418,6 +418,7 @@ export async function talkTurn(
   feedbackId: string,
   turnIndex: number,
   sink: TalkSink,
+  first = 0,
 ): Promise<Generation<DisputeTalkOutput>> {
   let shown = false;
   const taken = async () =>
@@ -447,10 +448,32 @@ export async function talkTurn(
         taken: { check: taken, reason: SECOND_USED_OUTPUT },
       },
     });
-  });
+  }, first);
   if (generation.outcome === "accepted" && generation.generated.output.endsTalk === true)
     await services.queue.send("dispute-decision", { flightId, feedbackId, retry: 0 });
   return generation;
+}
+
+// IF-12, IF-29: try again writes no event; the next talk attempt, at the same turn under a new key, is its trace
+export async function tryAgainTalk(
+  { store, clockAndIds, replyTimeoutMilliseconds }: PilotActServices & { replyTimeoutMilliseconds: number },
+  pilotId: string,
+): Promise<Result<{ flightId: string; feedbackId: string; turnIndex: number; retry: number }>> {
+  const shown = await shownDebrief(store, pilotId);
+  if (shown === undefined) return refuse("no debrief stands shown");
+  const { flightId, record } = shown;
+  const thread = threadsOf(record, { now: clockAndIds.now(), replyTimeoutMilliseconds }).find(
+    (t) => t.stands === "talk failed",
+  );
+  if (thread === undefined) return refuse("no talk turn waits for the pilot to try again");
+  const { feedbackId } = thread;
+  const turnIndex = (thread.turns.at(-1)?.turnIndex ?? 0) + 1;
+  const last = talkCalls(record, feedbackId)
+    .filter((e) => e.turnIndex === turnIndex)
+    .sort((a, b) => a.retry - b.retry)
+    .at(-1);
+  const retry = last === undefined ? 0 : (Math.floor(last.retry / MODEL_CALL_ATTEMPTS) + 1) * MODEL_CALL_ATTEMPTS;
+  return ok({ flightId, feedbackId, turnIndex, retry });
 }
 
 // IF-25; EV-15: `dispute.im-done` records *talk ended*, and the decision's job is queued in the same transaction

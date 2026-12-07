@@ -33,6 +33,7 @@ import {
   sendDisputeTurn,
   talkTurn,
   tryAgainDecision,
+  tryAgainTalk,
   type DisputeTarget,
   type TalkSink,
 } from "./dispute";
@@ -385,6 +386,60 @@ describe("the talk goes on until the pilot or the Evaluator ends it, and then a 
     const later = { now: new Date(Date.UTC(2026, 11, 8)).toISOString(), replyTimeoutMilliseconds: 1000 };
     expect((await disputesOf(store(), flight.pilotId, later))?.threads[0]?.stands).toBe("talk failed");
     expect((await disputesOf(store(), flight.pilotId))?.threads[0]?.stands).toBe("evaluator");
+  });
+
+  test("after a talk turn's retries run out, try again writes no event and runs the turn again at the same index, continuing the retry count; it is refused while no turn has failed (IF-12, IF-25; MVP §11, *The Run Harness*)", async () => {
+    const flight = await debriefed();
+    const failing = { status: 500 };
+    const fake = fakeAnthropic({ talk: [failing, failing, failing] });
+    const { flightId, feedbackId } = await opened(flight, fake);
+    const waiting = { ...pilotActs(), replyTimeoutMilliseconds: 60_000 };
+    const before = await store().flight(flight.pilotId, flightId);
+    const again = await tryAgainTalk(waiting, flight.pilotId);
+    expect(again).toEqual({ ok: true, value: { flightId, feedbackId, turnIndex: 1, retry: 3 } });
+    expect(await store().flight(flight.pilotId, flightId)).toEqual(before);
+    const sink = heard();
+    await talkTurn(servicesWith(fake), flight.pilotId, flightId, feedbackId, 1, sink, 3);
+    expect(sink.said.join("")).toBe(TALK_TEXT);
+    const calls = disputeEvents(await store().flight(flight.pilotId, flightId), feedbackId).filter(
+      (e) => e.step === "dispute talk",
+    );
+    expect(calls.map((c) => [c.turnIndex, c.retry, "outcome" in c.data ? c.data.outcome : null])).toEqual([
+      [1, 0, "failed"],
+      [1, 1, "failed"],
+      [1, 2, "failed"],
+      [1, 3, "accepted"],
+    ]);
+    expect((await threadOf(flight.pilotId)).stands).toBe("pilot");
+    expect((await tryAgainTalk(waiting, flight.pilotId)).ok).toBe(false);
+  });
+
+  test("a talk reply lost with nothing written for longer than the model call's timeout, counted from the talk's last event, is offered again by try again and never restarted by code; I'm done stays available (IF-29, IF-25)", async () => {
+    const flight = await debriefed();
+    const { flightId, feedbackId } = await opened(flight);
+    const sent = await sendDisputeTurn(pilotActs(), flight.pilotId, "A turn whose reply is lost.");
+    if (!sent.ok) throw new Error(sent.reasons.join("; "));
+    const soon = { ...pilotActs(), replyTimeoutMilliseconds: 60_000 };
+    expect((await tryAgainTalk(soon, flight.pilotId)).ok).toBe(false);
+    const late = {
+      ...pilotActs(),
+      clockAndIds: { ...clockAndIds, now: () => new Date(Date.UTC(2026, 11, 8)).toISOString() },
+      replyTimeoutMilliseconds: 60_000,
+    };
+    expect(await tryAgainTalk(late, flight.pilotId)).toEqual({
+      ok: true,
+      value: { flightId, feedbackId, turnIndex: 3, retry: 0 },
+    });
+    expect(disputeEvents(await store().flight(flight.pilotId, flightId), feedbackId).at(-1)?.step).toBe(
+      "pilot dispute turn",
+    );
+    await talkTurn(servicesWith(fakeAnthropic()), flight.pilotId, flightId, feedbackId, 3, heard(), 0);
+    expect((await threadOf(flight.pilotId)).turns.map((t) => [t.speaker, t.turnIndex])).toEqual([
+      ["evaluator", 1],
+      ["pilot", 2],
+      ["evaluator", 3],
+    ]);
+    expect((await endTalk(pilotActs(), flight.pilotId)).ok).toBe(true);
   });
 });
 

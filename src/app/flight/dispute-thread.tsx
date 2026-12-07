@@ -359,6 +359,25 @@ function Composer({ feedbackId, canSend }: { feedbackId: string; canSend: boolea
   );
 }
 
+// IF-12, IF-29: a talk turn that could not answer; try again writes no event, and the turn streams in its response
+function TalkFailed({ feedbackId }: { feedbackId: string }) {
+  const { stream } = useTalk();
+  return (
+    <div role="alert" className="flex flex-col items-start gap-2 text-sm text-muted-foreground">
+      <p>{WORDS["failure.could-not-answer"]}</p>
+      <Button
+        variant="outline"
+        className="rounded-lg"
+        onClick={() => {
+          stream("/flight/dispute/talk-try-again", {}, { feedbackId });
+        }}
+      >
+        {WORDS["failure.try-again"]}
+      </Button>
+    </div>
+  );
+}
+
 // IF-25: try again writes no event; the thread waits again until the record changes
 function DecisionFailed() {
   const [tried, setTried] = useState(false);
@@ -410,14 +429,13 @@ function ThreadView({ thread }: { thread: Thread }) {
         <>
           <InProgress />
           <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute="evaluator" />
+          <Composer feedbackId={thread.feedbackId} canSend={false} />
         </>
       ) : thread.stands === "pilot" ? (
         <Composer feedbackId={thread.feedbackId} canSend />
       ) : thread.stands === "talk failed" ? (
         <>
-          <p role="alert" className="text-sm text-muted-foreground">
-            {WORDS["failure.unexpected"]}
-          </p>
+          <TalkFailed feedbackId={thread.feedbackId} />
           <Composer feedbackId={thread.feedbackId} canSend={false} />
         </>
       ) : thread.stands === "deciding" ? (
