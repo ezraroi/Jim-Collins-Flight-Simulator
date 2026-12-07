@@ -5,18 +5,26 @@ import { z } from "zod/v4";
 
 const id = z.string().min(1);
 
-// L4; flight-record.schema.ts, `KEY_PARTS`
-const JOBS = {
+// L4; flight-record.schema.ts, `KEY_PARTS`; IF-06
+const SCHEMAS = {
+  "preparation-failed": z.object({ flightId: id }).strict(),
   "prepare-flight": z.object({ flightId: id }).strict(),
 } as const;
 
-export type JobName = keyof typeof JOBS;
-export type JobData<N extends JobName> = z.infer<(typeof JOBS)[N]>;
+export type JobName = keyof typeof SCHEMAS;
+export type JobData<N extends JobName> = z.infer<(typeof SCHEMAS)[N]>;
+const JOBS: { [N in JobName]: z.ZodType<JobData<N>> } = SCHEMAS;
 
 export const JOB_NAMES = Object.keys(JOBS).filter((name): name is JobName => name in JOBS);
 
 // MVP §11, *The Run Harness*, L2
-export const QUEUE_OPTIONS = { retryLimit: 2, retryDelay: 5, retryBackoff: true, expireInSeconds: 900 } as const;
+const QUEUE_OPTIONS = { retryLimit: 2, retryDelay: 5, retryBackoff: true, expireInSeconds: 900 } as const;
+
+// MVP §11, *The Run Harness*, L2, L4; IF-06
+export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobName }> = {
+  "preparation-failed": QUEUE_OPTIONS,
+  "prepare-flight": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
+};
 
 // MVP §11, *How the application runs*
 export const QUEUE_SCHEMA = "pgboss";

@@ -169,6 +169,7 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
       case "package quality gate":
       case "quality gate report":
       case "package loop exhausted":
+      case "preparation failed":
       case "package flown":
       case "scene shown":
       case "runtime":
@@ -335,6 +336,7 @@ export function waits(record: FlightRecord): { from: string; to: string; seconds
   const at = (e: FlightEvent | undefined) => e?.at;
   pair(at(of(record, "request")[0]), at(of(record, "scene shown")[0]), "request", "scene shown");
   pair(at(of(record, "request")[0]), at(of(record, "package loop exhausted")[0]), "request", "package loop exhausted");
+  pair(at(of(record, "request")[0]), at(of(record, "preparation failed")[0]), "request", "preparation failed");
   pair(at(of(record, "scene shown")[0]), firstWord(1), "scene shown", "runtime turn 1");
   for (const m of of(record, "pilot message")) {
     pair(

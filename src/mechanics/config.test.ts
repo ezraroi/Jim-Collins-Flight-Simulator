@@ -12,6 +12,10 @@ const environment = {
   SIGN_IN_SECRET: SECRET,
   LOCAL_SIGN_IN: "on",
   PILOT_ADDRESSES: "Pilot-One@Example.test, pilot-two@example.test",
+  ANTHROPIC_API_KEY: "planted-api-key",
+  ANTHROPIC_BASE_URL: "http://127.0.0.1:8080",
+  MODEL_CALL_TIMEOUT_SECONDS: "300",
+  MODEL_TRANSPORT_RETRIES: "2",
 };
 
 const expected = {
@@ -20,6 +24,12 @@ const expected = {
     secret: SECRET,
     local: true,
     pilotAddresses: ["pilot-one@example.test", "pilot-two@example.test"],
+  },
+  model: {
+    apiKey: "planted-api-key",
+    baseUrl: "http://127.0.0.1:8080",
+    timeoutMilliseconds: 300_000,
+    transportRetries: 2,
   },
 };
 
@@ -34,6 +44,12 @@ describe("the config module reads the environment, checks it with Zod and never 
 
   test("local sign-in is off by its setting", () => {
     expect(loadConfig({ ...environment, LOCAL_SIGN_IN: "off" }).signIn.local).toBe(false);
+  });
+
+  test("the model call's timeout and the SDK's transport retry count are settings (MVP §11, *The model*)", () => {
+    const tuned = loadConfig({ ...environment, MODEL_CALL_TIMEOUT_SECONDS: "5", MODEL_TRANSPORT_RETRIES: "0" });
+    expect(tuned.model).toMatchObject({ timeoutMilliseconds: 5000, transportRetries: 0 });
+    expect(() => loadConfig({ ...environment, MODEL_TRANSPORT_RETRIES: "-1" })).toThrow(/MODEL_TRANSPORT_RETRIES/);
   });
 
   test("a missing setting stops the start and is named", () => {

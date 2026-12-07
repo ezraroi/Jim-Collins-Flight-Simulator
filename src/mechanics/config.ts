@@ -18,6 +18,11 @@ const Environment = z.object({
   SIGN_IN_SECRET: z.string().min(32),
   LOCAL_SIGN_IN: z.enum(["on", "off"]),
   PILOT_ADDRESSES: addresses,
+  // MVP §11, *The model*
+  ANTHROPIC_API_KEY: z.string().min(1),
+  ANTHROPIC_BASE_URL: z.url({ protocol: /^https?$/ }),
+  MODEL_CALL_TIMEOUT_SECONDS: z.coerce.number().int().positive(),
+  MODEL_TRANSPORT_RETRIES: z.coerce.number().int().min(0),
 });
 
 // MVP §11, *The flight record*
@@ -31,6 +36,15 @@ export const SETTINGS = [...new Set([...Object.keys(Environment.shape), ...Objec
 export interface Config {
   applicationDatabaseUrl: string;
   signIn: SignInSettings;
+  model: ModelSettings;
+}
+
+// MVP §11, *The model*, rule 1; #79, *Config module*
+export interface ModelSettings {
+  apiKey: string;
+  baseUrl: string;
+  timeoutMilliseconds: number;
+  transportRetries: number;
 }
 
 export interface SignInSettings {
@@ -61,6 +75,12 @@ export function loadConfig(environment: Record<string, string | undefined> = pro
       secret: settings.SIGN_IN_SECRET,
       local: settings.LOCAL_SIGN_IN === "on",
       pilotAddresses: settings.PILOT_ADDRESSES,
+    },
+    model: {
+      apiKey: settings.ANTHROPIC_API_KEY,
+      baseUrl: settings.ANTHROPIC_BASE_URL,
+      timeoutMilliseconds: settings.MODEL_CALL_TIMEOUT_SECONDS * 1000,
+      transportRetries: settings.MODEL_TRANSPORT_RETRIES,
     },
   };
 }

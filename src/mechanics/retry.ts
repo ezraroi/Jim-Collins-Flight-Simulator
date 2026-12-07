@@ -1,0 +1,17 @@
+// MVP §11, *The Run Harness*, *Errors, retries and logs*; RC-01; #79, *The retry function*
+import type { Generation } from "./generate";
+
+// MVP §11, *The Run Harness*
+const MODEL_CALL_RETRIES = 2;
+
+// MVP §11, *Errors, retries and logs*
+export async function retried<T>(
+  attempt: (retry: number, previous: Generation<T> | undefined) => Promise<Generation<T>>,
+): Promise<Generation<T>> {
+  let last = await attempt(0, undefined);
+  for (let retry = 1; retry <= MODEL_CALL_RETRIES; retry++) {
+    if (last.outcome === "accepted" || (last.outcome === "failed" && !last.error.retryable)) return last;
+    last = await attempt(retry, last);
+  }
+  return last;
+}

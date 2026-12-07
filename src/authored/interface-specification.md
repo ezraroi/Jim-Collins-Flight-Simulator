@@ -43,14 +43,14 @@ A pilot signs in (IF-30), starts a flight (IF-01), waits while it is prepared (I
 | IF-01 | The pilot starts each flight, when they choose, with `entry.start`. The entry offers no choice about the flight: no aim, concept, format or content. | own, MUST NOT (MVP §7: the aim hidden before the debrief, and the pilot chooses nothing; PC P19 permits preferences to shape form and does not require offering a choice) | inspected |
 | IF-02 | Above `entry.start`, the entry states the flight's format and approximate burden in `entry.about`. | own, MUST (PC §21.1: a typical entry may state its burden and format; MVP §8). The figure is PC §11.2's hypothesis, stated as approximate (PC P15) | inspected; the figure is read against recorded flight lengths |
 | IF-03 | No screen shows a streak, a count of flights, a history, the time since a flight, a reminder or a missed-session prompt, and the MVP has no view of past flights. | MUST NOT for streaks and missed-session pressure (PC P9); own, MUST NOT for the rest (MVP §8; #56, Q11) | inspected |
-| IF-04 | A pilot has at most one current flight: from its request until *debrief closed*, or until the package loop runs out. While it lasts, the entry offers only that flight — `entry.continue`, or `entry.ready` when the pilot left while it was prepared — and never a new one. | own, MUST (#56, Q11, Q13, Q23) | the record: the current flight is worked out from the events |
+| IF-04 | A pilot has at most one current flight: from its request until *debrief closed*, or until no flight could be prepared — the package loop ran out, or the preparation failed. While it lasts, the entry offers only that flight — `entry.continue`, or `entry.ready` when the pilot left while it was prepared — and never a new one. | own, MUST (#56, Q11, Q13, Q23; a failure never locks the pilot out, #79) | the record: the current flight is worked out from the events, *package loop exhausted* and *preparation failed* among them |
 
 ### Preparing a flight
 
 | ID | Rule | Force | Known by |
 |---|---|---|---|
 | IF-05 | While a Flight Package is prepared, the screen shows `wait.preparing`: no progress bar, since the length cannot be known, no cancel, and no delay added. The pilot may leave (IF-29). | own, MUST (#56, Q13) | inspected; the wait is read from the events' times (MVP §8) |
-| IF-06 | When the package loop runs out, the screen shows `wait.no-flight` with `entry.start`, and gives no reason. The request is over. | own, MUST (MVP §11: the pilot is told no flight could be prepared and may ask again); own, MUST NOT give a reason (§1.1; #56, Q14) | inspected; the record (*package loop exhausted*) |
+| IF-06 | When the package loop runs out, or the preparation fails after its last attempt, the screen shows `wait.no-flight` with `entry.start`, and gives no reason. The request is over. | own, MUST (MVP §11: the pilot is told no flight could be prepared and may ask again; a failure never locks the pilot out, #79); own, MUST NOT give a reason (§1.1; #56, Q14) | inspected; the record (*package loop exhausted*, *preparation failed*) |
 
 ### The opening card
 

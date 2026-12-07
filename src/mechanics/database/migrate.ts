@@ -6,7 +6,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import type { PgBoss } from "pg-boss";
 import type { Pool } from "pg";
 import { z } from "zod/v4";
-import { JOB_NAMES, QUEUE_OPTIONS, QUEUE_SCHEMA } from "../jobs";
+import { JOB_NAMES, QUEUES, QUEUE_SCHEMA } from "../jobs";
 
 const MIGRATIONS = join(process.cwd(), "src", "mechanics", "database", "migrations");
 
@@ -41,8 +41,8 @@ export async function migrateDatabase(
 async function installQueue(boss: PgBoss, owner: NodePgDatabase): Promise<void> {
   await boss.start();
   for (const name of JOB_NAMES)
-    if ((await boss.getQueue(name)) === null) await boss.createQueue(name, QUEUE_OPTIONS);
-    else await boss.updateQueue(name, QUEUE_OPTIONS);
+    if ((await boss.getQueue(name)) === null) await boss.createQueue(name, QUEUES[name]);
+    else await boss.updateQueue(name, QUEUES[name]);
   await boss.stop({ graceful: false });
   for (const statement of [
     `GRANT USAGE ON SCHEMA ${QUEUE_SCHEMA} TO application`,

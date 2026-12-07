@@ -38,7 +38,7 @@ const PARTS = {
   parts: [
     { artifact: "role-contract", version: "0.9", content: "Part 2" },
     { artifact: "evaluation-report-schema", version: "0.7", content: "schema" },
-    { artifact: "flight-transcript", content: [] },
+    { artifact: "flight-transcript", version: "flight | session analyzer |  | 0 | 0", content: [] },
   ],
   request: {},
 };
@@ -109,19 +109,37 @@ describe("the record writer adds an event only where the whole flight still pass
   test("a model call whose stamp names every versioned part of its context is written", async () => {
     const flightId = newFlight();
     await store().append(request(flightId));
-    const call = evaluatorCall(flightId, { "role-contract": "0.9", "evaluation-report-schema": "0.7" });
+    const call = evaluatorCall(flightId, {
+      "role-contract": "0.9",
+      "evaluation-report-schema": "0.7",
+      "flight-transcript": "flight | session analyzer |  | 0 | 0",
+    });
     expect((await store().append(call)).ok).toBe(true);
   });
 
   test.each([
-    ["a part's version is missing", { "role-contract": "0.9" }],
-    ["a part's version differs", { "role-contract": "0.9", "evaluation-report-schema": "0.6" }],
+    ["a part's version is missing", { "role-contract": "0.9", "evaluation-report-schema": "0.7" }],
+    [
+      "a part's version differs",
+      {
+        "role-contract": "0.9",
+        "evaluation-report-schema": "0.6",
+        "flight-transcript": "flight | session analyzer |  | 0 | 0",
+      },
+    ],
   ])("an event whose stamp is incomplete is refused: %s", async (_, producedWith) => {
     const flightId = newFlight();
     await store().append(request(flightId));
     const refused = await store().append(evaluatorCall(flightId, producedWith));
     expect(refused.ok).toBe(false);
     expect(await store().flight(PILOT, flightId)).toHaveLength(1);
+  });
+
+  test("a model call whose context holds a part with no version is refused (MVP §11, *The Run Harness*)", async () => {
+    const flightId = newFlight();
+    await store().append(request(flightId));
+    const unversioned = { parts: [{ artifact: "role-contract", content: "Part 2" }], request: {} };
+    expect((await store().append(evaluatorCall(flightId, { "role-contract": "0.9" }, unversioned))).ok).toBe(false);
   });
 
   test("a model call whose context is not built as named parts is refused", async () => {

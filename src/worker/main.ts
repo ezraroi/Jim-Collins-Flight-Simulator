@@ -2,25 +2,32 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { PgBoss } from "pg-boss";
+import { loadAuthoredTexts } from "@/mechanics/authored-texts";
 import { systemClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadCollins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
+import { modelClient } from "@/mechanics/generate";
 import { queueSettings } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
+import { modelsOf } from "@/mechanics/models";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
-import { prepareFlight } from "@/mechanics/prepare-flight";
+import { preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
 import { jobHandler } from "./job-handler";
 
 const config = loadConfig();
 const pool = new Pool({ connectionString: config.applicationDatabaseUrl });
 const store = flightRecordStore(drizzle(pool));
 const collins = loadCollins();
+const texts = loadAuthoredTexts();
 const services = {
   store,
   policy: practiceSelectionPolicy(store, collins),
   collins,
   clockAndIds: systemClockAndIds,
+  client: modelClient(config.model),
+  texts,
+  models: modelsOf(texts),
 };
 
 const boss = new PgBoss(queueSettings(config.applicationDatabaseUrl, true));
@@ -31,6 +38,10 @@ await boss.start();
 await boss.work(
   "prepare-flight",
   jobHandler("prepare-flight", (data) => prepareFlight(services, data)),
+);
+await boss.work(
+  "preparation-failed",
+  jobHandler("preparation-failed", (data) => preparationFailed(services, data)),
 );
 log({ level: "info", event: "worker-started" });
 

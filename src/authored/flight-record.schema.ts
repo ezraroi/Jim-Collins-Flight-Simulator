@@ -38,8 +38,8 @@
  * **Worked out, not stored:** how long the pilot waited (the gap between two
  * events' times, or to a streamed turn's `firstWordAt`), whether a flight is still open (*package flown* with no *end
  * flight*), the pilot's current flight (from *request* to *debrief closed*, or to
- * *package loop exhausted* when no flight could be prepared; interface
- * specification, IF-04), whether an end proposal was open at *End flight* (the last Runtime
+ * *package loop exhausted* or *preparation failed* when no flight could be
+ * prepared; interface specification, IF-04), whether an end proposal was open at *End flight* (the last Runtime
  * Move before it), each end proposal (read from its Move), and MVP §5's row 8 (the `collinsResponses` of the outputs that
  * carry them; the event's key says where in the flight).
  */
@@ -67,6 +67,7 @@ export const Step = z.enum([
   "package quality gate",
   "quality gate report",
   "package loop exhausted",
+  "preparation failed",
   "package flown",
   "scene shown",
   "pilot message",
@@ -104,6 +105,7 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   "package quality gate": { attempt: "package", turnIndex: false, retry: true },
   "quality gate report": { attempt: "package", turnIndex: false, retry: false },
   "package loop exhausted": { attempt: "none", turnIndex: false, retry: false },
+  "preparation failed": { attempt: "none", turnIndex: false, retry: false },
   "package flown": { attempt: "none", turnIndex: false, retry: false },
   "scene shown": { attempt: "none", turnIndex: false, retry: false },
   "pilot message": { attempt: "none", turnIndex: true, retry: false },
@@ -271,6 +273,9 @@ const DATA = {
   "package loop exhausted": nothing.describe(
     "The Gate sent back the third Flight Package: a Run Harness event, not a verdict (MVP §11).",
   ),
+  "preparation failed": nothing.describe(
+    "The preparation job's last attempt failed and the queue retries it no more: the request is over (MVP §11; interface specification, IF-04, IF-06).",
+  ),
   "package flown": z
     .object({
       packageAttempt: z.enum(["1", "2", "3"]).describe("Which package of the loop the pilot flies. MVP §5, row 3."),
@@ -345,6 +350,7 @@ const EVENT_SCHEMAS = {
   "package quality gate": eventFor("package quality gate"),
   "quality gate report": eventFor("quality gate report"),
   "package loop exhausted": eventFor("package loop exhausted"),
+  "preparation failed": eventFor("preparation failed"),
   "package flown": eventFor("package flown"),
   "scene shown": eventFor("scene shown"),
   "pilot message": eventFor("pilot message"),

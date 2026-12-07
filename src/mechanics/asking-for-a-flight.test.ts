@@ -3,11 +3,14 @@ import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { FlightEvent, FlightRecord, MODEL_CALL_STEPS } from "@/authored/flight-record.schema";
 import { askForFlight } from "./ask-for-flight";
+import { loadAuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
 import { loadCollins } from "./collins";
 import { migratedTestDatabase } from "./database/test-database";
+import { fakeAnthropic } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
 import { jobQueue, queueSettings } from "./jobs";
+import { modelsOf } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { prepareFlight } from "./prepare-flight";
 import { screenState } from "./screen-state";
@@ -45,7 +48,16 @@ const services = () => ({
   queue: jobQueue(queue()),
   clockAndIds: fakeClockAndIds,
 });
-const jobServices = () => ({ store: store(), policy: policy(), collins, clockAndIds: fakeClockAndIds });
+const texts = loadAuthoredTexts();
+const jobServices = () => ({
+  store: store(),
+  policy: policy(),
+  collins,
+  clockAndIds: fakeClockAndIds,
+  client: fakeAnthropic().client,
+  texts,
+  models: modelsOf(texts),
+});
 
 const asked = async (pilotId: string) => {
   const outcome = await askForFlight(services(), pilotId);
@@ -106,11 +118,15 @@ describe("a pilot presses entry.start: the request is written and the pilot wait
     const pilotId = newPilot();
     const flightId = await asked(pilotId);
     await runJob();
-    expect(await screen(pilotId)).toEqual({ current: { flightId, stands: "preparing" }, entry: "entry.continue" });
+    expect(await screen(pilotId)).toEqual({
+      current: { flightId, stands: "preparing" },
+      entry: "entry.continue",
+      noFlight: false,
+    });
   });
 
   test("a pilot with no current flight is offered entry.start", async () => {
-    expect(await screen(newPilot())).toEqual({ current: null, entry: "entry.start" });
+    expect(await screen(newPilot())).toEqual({ current: null, entry: "entry.start", noFlight: false });
   });
 
   test("a double submit of entry.start writes one request: a pilot holds at most one current flight", async () => {
@@ -128,7 +144,7 @@ describe("the job writes the Practice Brief and the Collins Evidence Bundle (MVP
     const flightId = await asked(pilotId);
     await runJob();
     const record = await store().flight(pilotId, flightId);
-    expect(record.map((e) => e.step)).toEqual(["request", "practice brief", "bundle"]);
+    expect(record.map((e) => e.step).slice(0, 3)).toEqual(["request", "practice brief", "bundle"]);
     const [, brief, bundle] = record;
     expect(brief?.step === "practice brief" && brief.data.collinsRetrievalDirection.seed).toBe(flightId);
     expect(brief?.step === "practice brief" && bundle?.step === "bundle" && bundle.data.drawnConceptId).toBe(
@@ -201,7 +217,11 @@ describe("the screen state is built from the record (IF-04, IF-29)", () => {
     const flightId = await asked(pilotId);
     await runJob();
     await store().append(event(pilotId, flightId, "package flown", { packageAttempt: "1" }));
-    expect(await screen(pilotId)).toEqual({ current: { flightId, stands: "ready" }, entry: "entry.ready" });
+    expect(await screen(pilotId)).toEqual({
+      current: { flightId, stands: "ready" },
+      entry: "entry.ready",
+      noFlight: false,
+    });
   });
 
   test("a flight under way is offered with entry.continue, until debrief closed ends it", async () => {
@@ -210,11 +230,15 @@ describe("the screen state is built from the record (IF-04, IF-29)", () => {
     await runJob();
     await store().append(event(pilotId, flightId, "package flown", { packageAttempt: "1" }));
     await store().append(event(pilotId, flightId, "scene shown"));
-    expect(await screen(pilotId)).toEqual({ current: { flightId, stands: "begun" }, entry: "entry.continue" });
+    expect(await screen(pilotId)).toEqual({
+      current: { flightId, stands: "begun" },
+      entry: "entry.continue",
+      noFlight: false,
+    });
     await store().append(event(pilotId, flightId, "end flight"));
     await store().append(event(pilotId, flightId, "debrief shown"));
     await store().append(event(pilotId, flightId, "debrief closed"));
-    expect(await screen(pilotId)).toEqual({ current: null, entry: "entry.start" });
+    expect(await screen(pilotId)).toEqual({ current: null, entry: "entry.start", noFlight: false });
   });
 
   test("the package loop running out ends the current flight", async () => {
@@ -222,6 +246,6 @@ describe("the screen state is built from the record (IF-04, IF-29)", () => {
     const flightId = await asked(pilotId);
     await runJob();
     await store().append(event(pilotId, flightId, "package loop exhausted"));
-    expect(await screen(pilotId)).toEqual({ current: null, entry: "entry.start" });
+    expect(await screen(pilotId)).toEqual({ current: null, entry: "entry.start", noFlight: true });
   });
 });

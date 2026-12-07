@@ -3,7 +3,7 @@ import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 import { FlightEvent, FlightRecord, type Step } from "@/authored/flight-record.schema";
-import { stampGaps } from "./assembled-context";
+import { stampGaps } from "./context-assembler";
 import { flightEvents } from "./database/schema";
 import { ok, refuseWith, type Result } from "./result";
 

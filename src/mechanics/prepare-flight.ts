@@ -1,17 +1,14 @@
-// MVP §5, rows 1 and 4; MVP §11, *The Run Harness*, *How the application runs*, L2, L4; CG-01, CG-11
+// MVP §5, rows 1, 2 and 4; MVP §11, *The Run Harness*, *How the application runs*, L2, L4; CG-01, CG-11; IF-06
 import type { FlightEvent } from "@/authored/flight-record.schema";
-import type { ClockAndIds } from "./clock-and-ids";
 import type { Collins } from "./collins";
 import { composeBundle } from "./compose-bundle";
-import type { FlightRecordStore } from "./flight-record-store";
+import { designPackage, type DesignServices } from "./design-package";
 import { jobDataOf } from "./jobs";
 import type { PracticeSelectionPolicy } from "./practice-selection-policy";
 
-interface Services {
-  store: FlightRecordStore;
+interface Services extends DesignServices {
   policy: PracticeSelectionPolicy;
   collins: Collins;
-  clockAndIds: ClockAndIds;
 }
 
 type Key = Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">;
@@ -33,7 +30,7 @@ async function once(
   return raced;
 }
 
-const keyOf = (request: FlightEvent, step: "practice brief" | "bundle") => ({
+const keyOf = (request: FlightEvent, step: "practice brief" | "bundle" | "preparation failed") => ({
   flightId: request.flightId,
   step,
   attempt: "",
@@ -56,7 +53,7 @@ export async function prepareFlight(services: Services, data: unknown): Promise<
   }));
   if (brief.step !== "practice brief") throw new Error("the record holds no Practice Brief at its key");
   const { conceptId, seed } = brief.data.collinsRetrievalDirection;
-  await once(services, request, keyOf(request, "bundle"), () =>
+  const bundle = await once(services, request, keyOf(request, "bundle"), () =>
     Promise.resolve({
       ...keyOf(request, "bundle"),
       step: "bundle",
@@ -65,4 +62,28 @@ export async function prepareFlight(services: Services, data: unknown): Promise<
       data: composeBundle(services.collins, conceptId, seed),
     }),
   );
+  if (bundle.step !== "bundle") throw new Error("the record holds no bundle at its key");
+  const designed = await designPackage(services, brief, bundle);
+  if (designed.outcome !== "accepted") await writePreparationFailed(services, request);
+}
+
+// IF-04, IF-06; MVP §11, *The Run Harness*
+async function writePreparationFailed(services: Services, request: FlightEvent): Promise<void> {
+  await once(services, request, keyOf(request, "preparation failed"), () =>
+    Promise.resolve({
+      ...keyOf(request, "preparation failed"),
+      step: "preparation failed",
+      pilotId: request.pilotId,
+      at: services.clockAndIds.now(),
+      data: {},
+    }),
+  );
+}
+
+// IF-04, IF-06; MVP §11, *The Run Harness*
+export async function preparationFailed(services: Services, data: unknown): Promise<void> {
+  const { flightId } = jobDataOf("preparation-failed", data);
+  const request = await services.store.requestOf(flightId);
+  if (request === undefined) throw new Error("a preparation-failed job points at no request");
+  await writePreparationFailed(services, request);
 }
