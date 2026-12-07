@@ -4,13 +4,13 @@
 **Date:** 7 December 2026
 **Decided by:** Roi (Architect-Director), jointly in session
 **Ticket:** [#70](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/70) · **Map:** [#31](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/31)
-**Changes:** `GLOSSARY.md` (new) · `docs/governance/system-constitution.md` (v1.3) · `docs/governance/capability-model-design-foundation.md` (v0.4) · `docs/mvp.md` (v0.18) · `CLAUDE.md` · `docs/README.md` · `docs/adr/README.md` · `docs/tooling/domain.md` · `docs/validation/validation-register.md` · the authored artifacts that named the Pilot Model as a component, and the Evaluation Report schema · `mechanics/validate-contracts.ts` (K41)
+**Changes:** `GLOSSARY.md` (new) · `docs/governance/system-constitution.md` (v1.3) · `docs/governance/capability-model-design-foundation.md` (v0.4) · `docs/mvp.md` (v0.18) · `CLAUDE.md` · `docs/README.md` · `docs/adr/README.md` · `docs/tooling/domain.md` · `docs/validation/validation-register.md` · the authored artifacts that named the Pilot Model as a component, and the Evaluation Report and Session Evidence Package schemas · `mechanics/validate-contracts.ts` (K41)
 
 ---
 
 ## Decision
 
-**`GLOSSARY.md`, at the repository root, holds each term the governing documents, the authored artifacts and the code use, once.** Where a document defines a term, the entry quotes that definition word for word and names its source, and the source governs. Where no document defines a term, the entry gives the glossary's own definition. A check, K41 in `npm run validate-contracts`, fails if a quote is not word for word in the section it names.
+**`GLOSSARY.md`, at the repository root, holds each term the governing documents, the authored artifacts and the code use, once.** Where a document defines a term, the entry quotes that definition word for word and names its source, and the source governs. Where no document defines a term, the entry gives the glossary's own definition; where that definition disagrees with how a Constitution uses the term, the Constitution governs and the entry is corrected. A check, K41 in `npm run validate-contracts`, fails if a quote is not word for word in the section it names.
 
 **The definitions stay where they are stated.** The Product Constitution is unchanged: §4 keeps its definitions, and with them the content its rules rely on. The System Constitution keeps the definitions in §6 and §8.
 
@@ -38,7 +38,9 @@
 
 ## Consequences
 
-**Versions.** The System Constitution is v1.3, the Capability Model Design Foundation v0.4, the MVP Definition v0.18. Each authored artifact whose text changed has a new version: the Collins grounding policy 0.6, the Practice Selection Strategy 0.4, the Evaluator Role Contract 0.6, the Session Analyzer Role Contract 0.3, the Role Input Contracts of the Runtime 0.6, the Evaluator 0.4 and the Session Analyzer 0.4, and the Evaluation Report schema 0.4, which the two hand-run flight records now state. `COLLINS_GROUNDING_POLICY_VERSION` in `mechanics/compose-bundle.ts` had stayed at 0.4 while the policy was at 0.5; it now names 0.6.
+**Versions.** The System Constitution is v1.3, the Capability Model Design Foundation v0.4, the MVP Definition v0.18. Each authored artifact whose text changed has a new version: the Collins grounding policy 0.6, the Practice Selection Strategy 0.4, the Evaluator Role Contract 0.6, the Session Analyzer Role Contract 0.3, the Role Input Contracts of the Runtime 0.6, the Evaluator 0.4 and the Session Analyzer 0.4, the Evaluation Report schema 0.4 and the Session Evidence Package schema 0.3, which the two hand-run flight records now state. `COLLINS_GROUNDING_POLICY_VERSION` in `mechanics/compose-bundle.ts` had stayed at 0.4 while the policy was at 0.5; it now names 0.6.
+
+**The System Constitution's citations that pointed at text it does not hold are repaired in v1.3.** A third cold read found seven, all present before this ticket: §14's responsibilities list and its *remaining eleven*, §11.2's and §15.4's account of the Gate's independence, §11.5's pointers for the snapshot labels, §17.5's reference to a feedback table the Product Constitution no longer has, §15.2's and §17.1's appeal to a relocation verdict stated outside the document, AT-20's *Controller* where §14.1 gives the act to the Run Harness, and §6.3's *nowhere else*. Each is restated so that it is true of the document as it stands; no rule changed.
 
 **The ticket's amendment of the Product Constitution did not happen.** Issue #70 planned to move PC §4's definitions out; the retired arrangement shows why they stay.
 

@@ -1,6 +1,6 @@
 # Collins Strategic Flight Simulator
 
-A deliberate-practice system that develops Collins-informed strategic advisory readiness through simulated flights. This file holds each term its governing documents, authored artifacts and code use, once. Where a document defines a term, the entry quotes that definition word for word, in quotation marks, and names its source; the source governs, and `npm run validate-contracts` fails if the quote and the source differ. Where no document defines a term, the entry gives the glossary's own definition, without quotation marks. A *See* line names where a term's rules are stated: `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition.
+A deliberate-practice system that develops Collins-informed strategic advisory readiness through simulated flights. This file holds each term its governing documents, authored artifacts and code use, once. Where a document defines a term, the entry quotes that definition word for word, in quotation marks, and names its source; the source governs, and `npm run validate-contracts` fails if the quote and the source differ. Where no document defines a term, the entry gives the glossary's own definition, without quotation marks. Where one of those definitions disagrees with how a Constitution uses the term, the Constitution governs and the entry is corrected. A *See* line names where a term's rules are stated: `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition.
 
 ## Language
 
@@ -8,7 +8,7 @@ A deliberate-practice system that develops Collins-informed strategic advisory r
 
 **Pilot**:
 "The person who flies." — PC §4.1
-_Avoid_: learner, user
+_Avoid_: learner
 _See_: PC §4.1, §3.1, P1
 
 **Advisor**:
@@ -43,19 +43,19 @@ _See_: MVP §4
 _See_: PC §13
 
 **Arrival classification**:
-The classification of a completed flight's route: independent arrival, scaffolded arrival, or not yet arrived.
-_See_: PC §13.3
+The assistance-aware classification of a completed flight's route: independent arrival, scaffolded arrival, or not yet arrived. SC §12.3 asks the Evaluator for it beside a separate final outcome classification.
+_See_: PC §13.3, SC §12.3
 
 **Productive stopping**:
 "An honest end to a flight before arrival because further interaction is no longer producing useful struggle, the session burden has become excessive, direct teaching would dominate, or the pilot chooses to stop." — PC §4.7
 _See_: PC §12.7, SC §14.1
 
 **Debrief**:
-What the pilot reads about a completed flight.
+"The debrief is what the pilot is shown of it." — SC §8.9
 _See_: PC §12.8, SC §8.9
 
 **Dispute**:
-A pilot's challenge to a judgment of the debrief.
+A pilot's challenge to something the system recorded, claimed or judged about a flight.
 _See_: SC §16.6, MVP §5
 
 **Advisory move**:
@@ -79,11 +79,11 @@ _See_: PC §4.14
 _See_: SC §6.4, PC §11
 
 **Strategic micro-flight**:
-The Flight Format that develops fast, disciplined movement from a situation to a strategic interpretation and one usable advisory move.
+The Flight Format in which the pilot answers a short situation with a strategic interpretation and one advisory move.
 _See_: PC §11.1
 
 **Conversational simulation**:
-The Flight Format that trains live advisory sequencing in a conversation with a simulated client.
+The Flight Format in which the pilot holds a live conversation with a simulated client.
 _See_: PC §11.2
 
 **Sparring**:
@@ -91,15 +91,15 @@ The Runtime's behavioral pattern that exposes independent capability and maintai
 _See_: SC §13.1, §13.2
 
 **Coaching**:
-The Runtime's behavioral pattern that restores productive struggle after a specific limitation has been exposed.
-_See_: SC §13.1, §13.3
+Explanation the simulator gives during a flight to restore the pilot's struggle after a limitation has been exposed. In the System Constitution, the Runtime's behavioral pattern for this.
+_See_: PC P4, SC §13.1, §13.3
 
-**Voice**:
-Who speaks in a Runtime turn: the simulated client, or the simulator.
+**Conversational voice**:
+Who speaks in a Runtime turn: the simulated client or participant, or the simulator or facilitator. Here *simulator* names a voice, not the whole product that PC §4.14 calls the simulator.
 _See_: SC §13.4
 
 **Step-out**:
-A Runtime turn in the simulator's voice.
+A Runtime turn in the simulator's conversational voice.
 _See_: MVP §4
 
 **Aim**:
@@ -168,7 +168,7 @@ _See_: MVP §6
 "A concrete, versioned exercise definition produced before the flight begins." — SC §8.2
 
 **Designer Output**:
-What one run of the Package Designer produces.
+What one run of the Package Designer produces: a Flight Package, and the list of Collins claims the Package Designer withheld or qualified.
 _See_: SC §12.1
 
 **Scenario World**:
@@ -196,7 +196,7 @@ The declaration of what one Runtime turn did.
 _See_: MVP §4, SC §13.4
 
 **Flight record**:
-The record of one flight, from the pilot's request to the end of the Session Analyzer's work.
+The record of one flight.
 _See_: MVP §5
 
 **Evaluation Report**:
@@ -204,7 +204,7 @@ _See_: MVP §5
 _See_: SC §8.9, §12.3
 
 **Session Analyzer Output**:
-What the Session Analyzer writes about one completed flight.
+What the Session Analyzer writes about one completed flight: judgments only. Code joins it with the flight record into the Session Evidence Package.
 _See_: SC §12.4
 
 **Session Evidence Package**:
@@ -265,7 +265,7 @@ _Avoid_: Scenario Designer
 _See_: SC §12.1
 
 **Package Quality Gate**:
-The component that reviews a generated Flight Package before it reaches the Runtime.
+The component that reviews each generated Flight Package.
 _See_: SC §15
 
 **Runtime**:
@@ -313,8 +313,8 @@ _See_: SC §19.6
 
 **Role Contract**:
 "Stable prompts and behavioral contracts" — SC §6.5
-"Role Contracts contain product laws and authority boundaries." — SC §6.5
 _Avoid_: Runtime Contract, Evaluator Contract, and the other per-role names
+_See_: SC §6.5, §17.3
 
 **Role Input Contract**:
 "A RoleInputContract is a source-controlled, human-readable and machine-enforceable allowlist and denylist." — SC §6.9

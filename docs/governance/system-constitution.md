@@ -362,7 +362,7 @@ Example:
 
 **Invariant.** A Flight Package does not need a Practice Family parent during the exploratory product stage. §6.2's targeting requirement applies regardless.
 
-Whether a package has a Practice Family parent is inspectable on the package — §8.2 lists the reference as *when applicable*. What the clause withholds is the inference that an unparented package is unaimed; the targeting requirement it points at is §6.2's, at `MUST`. *Exploratory product stage* is used here and nowhere else in this document, and no clause states when it ends.
+Whether a package has a Practice Family parent is inspectable on the package — §8.2 lists the reference as *when applicable*. What the clause withholds is the inference that an unparented package is unaimed; the targeting requirement it points at is §6.2's, at `MUST`. *Exploratory product stage* appears elsewhere in this document only where a clause cites this one, and no clause states when it ends.
 
 **Decision.** Repeatedly useful flight mechanisms MAY be proposed and manually promoted into versioned Practice Families.
 
@@ -967,7 +967,7 @@ That the same base model performs several responsibilities is inspectable in the
 
 > Any component whose purpose is to inspect, evaluate, extract evidence from, validate, or synthesize the work of another component MUST run in a fresh context with a dedicated role prompt and controlled inputs.
 
-A standalone `MUST` in no wrapper, and the operative form of §11.1's Invariant: it names the property — a purpose of inspecting, evaluating, extracting from, validating or synthesizing another component's work — that decides which responsibilities §11.1 reaches. Compliance is read from the assembled context and its prompt. AT-02 converts the Evaluator's case into a test and AT-03 the Session Analyzer's; no clause converts the Package Quality Gate's, though §15.4 states it in the indicative.
+A standalone `MUST` in no wrapper, and the operative form of §11.1's Invariant: it names the property — a purpose of inspecting, evaluating, extracting from, validating or synthesizing another component's work — that decides which responsibilities §11.1 reaches. Compliance is read from the assembled context and its prompt. AT-02 converts the Evaluator's case into a test and AT-03 the Session Analyzer's; no clause converts the Package Quality Gate's, and §15.4 calls the Gate's reviewer *fresh* without stating its independence.
 
 ## 11.3 Selective blindness
 
@@ -1016,7 +1016,7 @@ The Pilot Model LLM MAY receive prior Pilot Model Snapshots, but they MUST be la
 
 Prior snapshots MUST NOT be presented as established facts.
 
-Whether a snapshot carries the five labels is inspectable on the snapshot. **The `MUST` binds what the Pilot Model LLM may be given, not what any role produces**, and that distinction is load-bearing outside this document: **no clause in either document requires the Pilot Model LLM to *produce* a confidence field at any force.** The supporting-evidence half is carried — Product Constitution §18.2 requires every conclusion to retain provenance to the exact session evidence at `MUST`, and its worked example is a pilot-model hypothesis. This one states them at `MUST` of snapshots **received** — §12.4's output list carries neither field, and the production side is stated only at §12.5, which carries none. §12.3's `SHOULD produce: confidence and uncertainty` binds the Evaluator, a different role. `contradictory evidence` is the one member with an outside parent at `MUST`: Product Constitution §18.3 requires it be preserved. Whether the five are recoverable from a record at all is §16.5's `Hypothesis` and `OQ-15`.
+Whether a snapshot carries the five labels is inspectable on the snapshot. **The `MUST` binds what the Pilot Model LLM may be given, not what any role produces**, and that distinction is load-bearing outside this document: **no clause in either document requires the Pilot Model LLM to *produce* a confidence field at any force.** The supporting-evidence half is carried — Product Constitution §18.2 requires every conclusion to retain provenance to the exact session evidence at `MUST`, and its worked example is a pilot-model hypothesis. This one states them at `MUST` of snapshots **received** — §12.4's output list carries neither field, and the production side is stated only at §12.5, whose output list names confidence and both kinds of evidence but, by that subsection's own verdict, states no rule. §12.3's `SHOULD produce: confidence and uncertainty` binds the Evaluator, a different role. `contradictory evidence` is the one member with an outside parent at `MUST`: Product Constitution §18.3 requires it be preserved. Whether the five can be recovered from a record is asked by no clause and no open question; §16.5's `Hypothesis` and `OQ-15` ask it of assistance kinds, not of these labels.
 
 ## 11.6 Independence does not mean different vendors
 
@@ -1352,7 +1352,7 @@ The Run Harness is responsible for:
 
 **Invariant.** The Run Harness MUST enforce an immutable Scenario World.
 
-**This is the mechanism §4.5's Invariant depends on, and nothing else states it at any force.** §4.5 bars the Runtime from improvising material scenario reality; nothing else requires anything to *enforce* the Scenario World it is read against. The duty also appears as an entry in the responsibilities list above and as a bullet in §19.4's code list, both of which carry no statement type and no normative term and therefore place nothing — so a design that logged every event and enforced nothing would satisfy both while defeating §4.5. Compliance is read from the implementation and from the run record: whether an asserted fact is in the package (§8.2, §8.3) is a comparison, and where the package holds a bounded range the comparison is itself a judgment. **No clause in the Product Constitution states this rule** — that document carries no occurrence of `Scenario World` — so this originates rather than specializes. **No acceptance test reaches it:** AT-05 tests the *Runtime* not inventing a fact outside the Scenario World, which is §4.5's subject, not this duty to enforce the world that test is read against. The remaining eleven responsibilities stay an inventory: they are read as orientation, and none of them is a mechanism another clause's warrant leans on.
+**This is the mechanism §4.5's Invariant depends on, and nothing else states it at any force.** §4.5 bars the Runtime from improvising material scenario reality; nothing else requires anything to *enforce* the Scenario World it is read against. The duty also appears as a bullet in §19.4's code list, *enforces world immutability*, which carries no statement type and no normative term and therefore places nothing — so a design that logged every event and enforced nothing would satisfy it while defeating §4.5. Compliance is read from the implementation and from the run record: whether an asserted fact is in the package (§8.2, §8.3) is a comparison, and where the package holds a bounded range the comparison is itself a judgment. **No clause in the Product Constitution states this rule** — that document carries no occurrence of `Scenario World` — so this originates rather than specializes. **No acceptance test reaches it:** AT-05 tests the *Runtime* not inventing a fact outside the Scenario World, which is §4.5's subject, not this duty to enforce the world that test is read against. The eleven responsibilities listed above stay an inventory: they are read as orientation, and none of them is a mechanism another clause's warrant leans on.
 
 The Run Harness MAY enforce whether a move is allowed.
 
@@ -1418,7 +1418,7 @@ A human MUST NOT approve a Flight Package instance before it is flown.
 
 No human approves a package instance before it is flown. A package the gate rejects is regenerated rather than hand-edited, and the human read of package quality happens after the flight, on the package and its outcome together (§15.5).
 
-**No human approves an instance, and what forbids it is §15.1's `MUST NOT`.** That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own. The omission is deliberate: the composition is marked for relocation, and registering a clause on its way out would assert as a system rule the very thing that verdict calls a design choice. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 reads for both, neither stating a sequence.
+**No human approves an instance, and what forbids it is §15.1's `MUST NOT`.** That prohibition is what binds; this `Decision` states the composition consistent with it and adds no force of its own. The omission is deliberate: the composition is a design choice that belongs in a lower document, and registering a clause over it would assert that choice as a system rule. **Whether the two steps run in this order is fixed nowhere, and nothing depends on it** — AT-06 splits the two authorities and AT-13 reads for both, neither stating a sequence.
 
 ## 15.3 Deterministic validation
 
@@ -1466,7 +1466,7 @@ It produces a structured `QualityGateReport`:
 - blocking reasons;  
 - recommended changes.
 
-The sixteen review items are the semantic half of the gate, and **seven clauses place a judgment with this list by name** — §6.6's and §10.1's variation checks, §7.1's inherited evaluation fidelity, §7.2's attractive-failure coverage, §10.5's check on who decides what variation means, §11.2's Gate independence, and §12.1's duties, which the list examines most of by name. CMDF cites it for capability alignment. **This list is therefore what makes those placements true.** What no clause fixes is the standard each item is judged against: the Package Quality Rubric §6.7 defers to does not exist, and `OQ-13` holds open how the gate's own false approvals and missed failure modes should change it. The list and the five report values carry no statement type and no normative term; what requires the review to happen is §15.1's `MUST NOT`. **The Gate's own independence is not stated here and is not owed here** — §11.2 requires a fresh context for any component whose purpose is to inspect another's work, at `MUST`, and §11.3's first example is where this document says what the Gate must not receive, at `SHOULD`.
+The sixteen review items are the semantic half of the gate, and **six clauses place a judgment with this list by name** — §6.6's and §10.1's variation checks, §7.1's inherited evaluation fidelity, §7.2's attractive-failure coverage, §10.5's check on who decides what variation means, and §12.1's duties, which the list examines most of by name. CMDF cites it for capability alignment. **This list is therefore what makes those placements true.** What no clause fixes is the standard each item is judged against: the Package Quality Rubric §6.7 defers to does not exist, and `OQ-13` holds open how the gate's own false approvals and missed failure modes should change it. The list and the five report values carry no statement type and no normative term; what requires the review to happen is §15.1's `MUST NOT`. **The Gate's own independence is not stated here and is not owed here** — §11.2 requires a fresh context for any component whose purpose is to inspect another's work, at `MUST`, and §11.3's first example is where this document says what the Gate must not receive, at `SHOULD`.
 
 ## 15.5 Quality Gate calibration
 
@@ -1715,7 +1715,7 @@ It should gradually improve:
 - hypotheses chosen for retest;  
 - interaction form where preferences do not weaken standards.
 
-**The lowercase modal is deliberately left unregistered, and the reason is that the list is marked for a lower document.** These eight are the third enumeration of one adaptation surface — §9.5's eight recommendations and §6.6's twelve variation dimensions are the others, both already marked for relocation — and registering a keyword over a list on its way out would assert as a system rule the thing the placement verdict calls an artifact's content. What binds is stated elsewhere: Product Constitution §19.3 requires adaptation to be gradual at `MUST`, and §17.2's Invariant below is what stops improvement becoming self-confirmation. The opening sentence states what the layer is; §12.5's `Purpose` states it a second time.
+**The lowercase modal is deliberately left unregistered, and the reason is that the list is an artifact's content, which belongs in a lower document.** These eight are the third enumeration of one adaptation surface — §9.5's eight recommendations and §6.6's twelve variation dimensions are the others — and registering a keyword over the list would assert an artifact's content as a system rule. What binds is stated elsewhere: Product Constitution §19.3 requires adaptation to be gradual at `MUST`, and §17.2's Invariant below is what stops improvement becoming self-confirmation. The opening sentence states what the layer is; §12.5's `Purpose` states it a second time.
 
 ## 17.2 Self-correcting, not self-reinforcing
 
@@ -1800,7 +1800,7 @@ Its output may include:
 - recommended scaffold policy;  
 - changes it would not make yet.
 
-Whether the initial implementation reports rather than applies is inspectable in the implementation; no clause places the reading with an actor, and `OQ-10` is what *initially* defers. **The output list is §12.5's list under a wrapper**, and the two do not match: four items appear only in §12.5 — *gaps in evidence coverage*, *hypotheses requiring retest or retirement*, *recommended Pilot Adaptation Overlay*, *supporting evidence* — and five only here, with neither pointing at the other. **It is a permission and routes nothing**: it says what this role's output may contain, not that feedback of a given kind arrives at any of these, which is what a reader coming from the Product Constitution's shed feedback table would expect it to say.
+Whether the initial implementation reports rather than applies is inspectable in the implementation; no clause places the reading with an actor, and `OQ-10` is what *initially* defers. **The output list is §12.5's list under a wrapper**, and the two do not match: four items appear only in §12.5 — *gaps in evidence coverage*, *hypotheses requiring retest or retirement*, *recommended Pilot Adaptation Overlay*, *supporting evidence* — and five only here, with neither pointing at the other. **It is a permission and routes nothing**: it says what this role's output may contain, not that feedback of a given kind arrives at any of these.
 
 ## 17.6 Later authority
 
@@ -2057,7 +2057,7 @@ These records preserve history without turning governing Constitutions and Contr
 ## AT-20 Productive stopping integrity
 
 **Given** repeated interaction no longer creates useful struggle  
-**Then** the Runtime may propose stopping and the Controller may end the run  
+**Then** the Runtime may propose stopping and the Run Harness may end the run  
 **But** the independent Evaluator must classify the final outcome  
 **And** productive stopping must not erase non-arrival or unresolved evidence.
 
