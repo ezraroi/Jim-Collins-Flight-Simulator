@@ -78,7 +78,7 @@ const ended = (record: FlightRecord) => record.find((e) => e.step === "end fligh
 const pilotReplyCount = (record: FlightRecord) => record.filter((e) => e.step === "pilot message").length;
 
 // evaluator-input-contract.ts, `EVALUATOR_DEBRIEF_INPUT_CONTRACT`; INPUT_ARTIFACT_SOURCES
-function debriefSources(texts: AuthoredTexts, record: FlightRecord): Sources {
+export function debriefSources(texts: AuthoredTexts, record: FlightRecord): Sources {
   const pkg = flownPackage(record);
   const bundle = record.find((e) => e.step === "bundle");
   const end = ended(record);
@@ -115,7 +115,7 @@ function debriefContext(texts: AuthoredTexts, record: FlightRecord): Context {
 }
 
 // EV-03, EV-05, EV-07, EV-09: the report's quotations are read against what the Evaluator was given
-function reportSources(record: FlightRecord): ReportSources {
+export function reportSources(record: FlightRecord): ReportSources {
   const pkg = flownPackage(record);
   const bundle = record.find((e) => e.step === "bundle");
   if (pkg === null || bundle?.step !== "bundle") throw new Error("the debrief finds no flown package or bundle");
@@ -188,7 +188,7 @@ function debriefStands(flightId: string, record: FlightRecord): DebriefView {
 }
 
 // IF-04, IF-29: the pilot's current flight, once it has ended
-async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<FlightRecord | undefined> {
+export async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<FlightRecord | undefined> {
   const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
   if (current === null) return undefined;
   const record = await store.flight(pilotId, current.flightId);

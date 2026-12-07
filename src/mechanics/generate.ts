@@ -48,10 +48,8 @@ export type Generation<T> =
 
 // MVP §11, *How the application runs*: conversation turns stream, the Move first
 interface Streamed {
-  // the field checked, once it has closed, before any word reaches the pilot
-  checkedFirst: string;
-  check: (value: unknown) => readonly string[];
-  passed: (value: unknown) => void;
+  // the field checked, once it has closed, before any word reaches the pilot; a dispute-talk turn has none
+  checkedFirst?: { field: string; check: (value: unknown) => readonly string[]; passed: (value: unknown) => void };
   // the field whose words stream to the pilot once the check has passed
   words: string;
   sendWords: (words: string) => void;
@@ -178,19 +176,19 @@ async function streamedWithin(
 ): Promise<string> {
   const fields = streamedFields();
   let raw = "";
-  let passed = false;
+  let passed = streamed.checkedFirst === undefined;
   let sent = 0;
   const stream = await client.messages.create({ ...request, stream: true }, { signal });
   for await (const event of stream) {
     if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
     raw += event.delta.text;
     const { closed, text } = fields.push(event.delta.text);
-    if (!passed && shown.refused === undefined) {
-      const first = closed.get(streamed.checkedFirst);
+    if (!passed && shown.refused === undefined && streamed.checkedFirst !== undefined) {
+      const { field, check } = streamed.checkedFirst;
+      const first = closed.get(field);
       if (first === undefined) continue;
       const json = jsonOf(first);
-      const [reason, ...more] =
-        json === undefined ? [`${streamed.checkedFirst} is not JSON`] : streamed.check(json.value);
+      const [reason, ...more] = json === undefined ? [`${field} is not JSON`] : check(json.value);
       if (reason !== undefined) {
         shown.refused = [reason, ...more];
         continue;
@@ -200,7 +198,7 @@ async function streamedWithin(
         continue;
       }
       passed = true;
-      streamed.passed(json?.value);
+      streamed.checkedFirst.passed(json?.value);
     }
     if (!passed) continue;
     const words = text.get(streamed.words) ?? "";
@@ -279,7 +277,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
         : shown.refused === undefined
           ? read(json.output, call.output.schema, call.output.check)
           : { output: json.output, outcome: "refused" as const, reasons: shown.refused };
-    const used = outcome === "accepted" && call.streamed !== undefined ? "delivered" : outcome;
+    const used = outcome === "accepted" && call.key.step === "runtime" ? "delivered" : outcome;
     data = {
       ...base,
       outcome: used,
@@ -303,13 +301,13 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   return written(store, event, call);
 }
 
-// MVP §11, *The Run Harness*: the first write at a key stands, and a delivered turn the record refuses is kept as refused when the flight ended meanwhile (IF-14) or another used output already stands at its turn
+// MVP §11, *The Run Harness*: the first write at a key stands, and a used streamed turn the record refuses is kept as refused when the flight ended meanwhile (IF-14) or another used output already stands at its turn
 async function written<T>(store: FlightRecordStore, event: FlightEvent, call: ModelCall<T>): Promise<Generation<T>> {
   const appended = await store.append(event);
   if (appended.ok) return generationOf(appended.value, call.output.schema);
   const raced = await store.eventAt(call.pilotId, call.key);
   if (raced !== undefined) return generationOf(raced, call.output.schema);
-  if (event.step === "runtime" && event.data.outcome === "delivered")
+  if (call.streamed !== undefined && "outcome" in event.data && ["delivered", "accepted"].includes(event.data.outcome))
     for (const kept of [call.streamed?.ended, call.streamed?.taken])
       if (kept !== undefined && (await kept.check()))
         return written(

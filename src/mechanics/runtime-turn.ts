@@ -178,13 +178,15 @@ export async function runtimeTurn(
         check: (turn) => reasonsOf(checkRuntimeTurn(turn, pkg, state)),
       },
       streamed: {
-        checkedFirst: "move",
-        check: (move) => reasonsOf(checkRuntimeMove(move, pkg, state)),
-        passed: (move) => {
-          const parsed = RuntimeMove.safeParse(move);
-          if (!parsed.success) return;
-          shown = true;
-          sink.voice(parsed.data.voice);
+        checkedFirst: {
+          field: "move",
+          check: (move) => reasonsOf(checkRuntimeMove(move, pkg, state)),
+          passed: (move) => {
+            const parsed = RuntimeMove.safeParse(move);
+            if (!parsed.success) return;
+            shown = true;
+            sink.voice(parsed.data.voice);
+          },
         },
         words: "message",
         sendWords: (words) => {
