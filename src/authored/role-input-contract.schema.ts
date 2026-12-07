@@ -72,7 +72,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "feedback-record": "a Feedback Record",
   "pilot-model-hypothesis": "a pilot-model hypothesis (the MVP has none)",
   "flight-transcript":
-    "a flight's delivered messages, the pilot's and the Runtime's, the message of a Runtime turn refused after it streamed to the pilot, marked as replaced, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves, runtime-moves-view or refused-runtime-turn",
+    "a flight's delivered messages, the pilot's and the Runtime's, the message of a Runtime turn refused after it streamed to the pilot, marked as replaced, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves-view or refused-runtime-turn, or reach the Runtime as its own past turns",
   "flight-package": "the FlightPackage this flight flies, the one the Package Quality Gate approved",
   "scaffold-ladder-text": "PC §14.2 and §14.3, in constitution-texts.md",
   "runtime-move-schema": "runtime-move.schema.ts, and collins-response.schema.ts",
@@ -93,7 +93,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "refused-runtime-turn":
     "each Runtime turn the Run Harness refused at this turn index since the first attempt or the pilot's last try again, at most two, with the reasons its checks gave (runtime-turn-checks.ts)",
   "runtime-moves":
-    "each delivered Runtime turn's Move in this flight so far, in full, a scaffold's reason and an end proposal's ground included: the Runtime's own record of what it declared",
+    "each delivered Runtime turn's Move in this flight so far, in full, a scaffold's reason and an end proposal's ground included: the Runtime's own record of what it declared, as a Runtime call recorded under the Runtime's Role Input Contract 0.6 received it; no contract requires it now",
   "session-analyzer-output-schema":
     "session-analyzer-output.schema.ts, the Evidence shape it reuses from evaluation-report.schema.ts and no other part of that file, and collins-response.schema.ts",
 };

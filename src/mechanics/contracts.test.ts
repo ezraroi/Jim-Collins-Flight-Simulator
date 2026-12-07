@@ -665,7 +665,7 @@ describe("K14 The three code checks run, are named in order and pass on a fixtur
   });
 });
 
-describe("K15 The Runtime's Role Input Contract requires the flown package, the bundle, the ladder text, the Move schema, the run state and the transcript, and forbids the Practice Brief, the Designer Output, the Gate Report, the Rubric, other flights' packages and every artifact that holds a pilot's performance. K1, K3, K4 and K7 cover it; K2 applies to a contract that receives Brief fields, and the Runtime receives none. The Runtime Role Contract defines RC-01 to RC-21, each once.", () => {
+describe("K15 The Runtime's Role Input Contract requires the flown package, the bundle, the ladder text, the Move schema and the run state, and forbids the Practice Brief, the Designer Output, the Gate Report, the Rubric, other flights' packages and every artifact that holds a pilot's performance. K1, K3, K4 and K7 cover it; K2 applies to a contract that receives Brief fields, and the Runtime receives none. The Runtime Role Contract defines RC-01 to RC-21, each once.", () => {
   const c = RUNTIME_INPUT_CONTRACT;
 
   test("K15 Runtime allowlist and denylist", () => {
@@ -676,7 +676,6 @@ describe("K15 The Runtime's Role Input Contract requires the flown package, the 
       "scaffold-ladder-text",
       "runtime-move-schema",
       "run-state",
-      "flight-transcript",
     ];
     const forbidden = [
       "practice-brief",

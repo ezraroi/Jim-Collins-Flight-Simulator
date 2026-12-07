@@ -69,12 +69,37 @@ export function designerOutputText(
 
 const Part = z.object({ artifact: z.string(), version: z.string(), content: z.unknown() });
 
-// #79, *Context Assembler*
+// MVP §11, *The model*
+const TAG = /^<artifact name="([^"]+)" version="([^"]*)">\n([\s\S]*)\n<\/artifact>$/;
+
+const contentIn = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+};
+
+// #79, *Context Assembler*; MVP §11, *The model*
 export function partsOf(body: unknown): z.infer<typeof Part>[] {
-  const [message] = z
-    .array(z.object({ content: z.array(z.object({ text: z.string() })) }))
+  const messages = z
+    .array(z.object({ role: z.string(), content: z.array(z.object({ text: z.string() })) }))
     .parse(field(body, "messages"));
-  return (message?.content ?? []).map((block) => Part.parse(JSON.parse(block.text)));
+  return messages
+    .filter((m) => m.role === "user")
+    .flatMap((m) => m.content)
+    .flatMap((block) => {
+      const tag = TAG.exec(block.text);
+      if (tag === null) return [];
+      const [, artifact = "", version = "", content = ""] = tag;
+      return [
+        Part.parse({
+          artifact,
+          version: version.replaceAll("&quot;", '"').replaceAll("&amp;", "&"),
+          content: contentIn(content),
+        }),
+      ];
+    });
 }
 
 const contentOf = (body: unknown, artifact: string): unknown =>
@@ -82,7 +107,7 @@ const contentOf = (body: unknown, artifact: string): unknown =>
 
 // evaluator-input-contract.ts
 const disputeRoleOf = (body: unknown): Role | undefined =>
-  contentOf(body, "dispute-conversation") === undefined
+  contentOf(body, "evaluation-report") === undefined
     ? undefined
     : contentOf(body, "evaluation-report-schema") === undefined
       ? "talk"

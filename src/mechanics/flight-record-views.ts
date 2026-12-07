@@ -18,6 +18,7 @@ import { GateFindings, QualityGateReport } from "@/authored/quality-gate-report.
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import { SessionEvidencePackage, UndeclaredHelpComparison } from "@/authored/session-evidence-package.schema";
+import type { Turn } from "./context-assembler";
 import { field } from "./field";
 import { movesView, type MoveView } from "./post-flight-views";
 import { reasonsOf } from "./result";
@@ -238,6 +239,52 @@ export function flightTranscript(record: FlightRecord) {
         return { from: "pilot" as const, turnIndex: e.turnIndex, at: e.at, text: e.data.text };
       return { event: e.step, at: e.at };
     });
+}
+
+const turnOf = (role: Turn["role"], texts: string[]): Turn => ({ role, texts });
+
+// MVP §11, *The model*; runtime-role-contract.md, Part 1
+export function runtimeConversation(record: FlightRecord, turnIndex: number): { turns: Turn[]; replaced: string[] } {
+  const transcript = flightTranscript(record);
+  const replacedAt = (k: number) =>
+    transcript.flatMap((e) => ("replaced" in e && e.turnIndex === k ? [JSON.stringify(e)] : []));
+  const said = new Map(of(record, "pilot message").map((e) => [e.turnIndex, e.data.text]));
+  const turns = of(record, "runtime")
+    .filter((e) => e.data.outcome === "delivered" && e.turnIndex < turnIndex)
+    .sort((a, b) => a.turnIndex - b.turnIndex)
+    .flatMap((e) => {
+      const reply = said.get(e.turnIndex);
+      return [
+        turnOf("assistant", [...replacedAt(e.turnIndex), JSON.stringify(e.data.output)]),
+        ...(reply === undefined ? [] : [turnOf("user", [reply])]),
+      ];
+    });
+  return { turns, replaced: replacedAt(turnIndex) };
+}
+
+// MVP §11, *The model*; evaluator-role-contract.md, Part 1
+export function talkConversation(
+  record: FlightRecord,
+  feedbackId: string,
+  turnIndex: number,
+): { turns: Turn[]; replaced: string[] } {
+  const parts = feedbackRecord(record).filter((p) => p.feedbackId === feedbackId);
+  const replacedAt = (k: number) =>
+    parts.flatMap((p) =>
+      p.kind === "turn" && p.speaker === "evaluator" && p.replaced === true && p.index === k ? [JSON.stringify(p)] : [],
+    );
+  const opening = parts.filter((p) => p.kind === "opened").map((p) => turnOf("user", [JSON.stringify(p)]));
+  const talk = of(record, "dispute talk")
+    .filter((e) => e.attempt === feedbackId && isUsed(e) && e.turnIndex < turnIndex)
+    .map((e) => ({
+      turnIndex: e.turnIndex,
+      turn: turnOf("assistant", [...replacedAt(e.turnIndex), JSON.stringify(e.data.output)]),
+    }));
+  const pilot = of(record, "pilot dispute turn")
+    .filter((e) => e.attempt === feedbackId && e.turnIndex < turnIndex)
+    .map((e) => ({ turnIndex: e.turnIndex, turn: turnOf("user", [e.data.text]) }));
+  const turns = [...talk, ...pilot].sort((a, b) => a.turnIndex - b.turnIndex).map((t) => t.turn);
+  return { turns: [...opening, ...turns], replaced: replacedAt(turnIndex) };
 }
 
 export const runtimeMoves = (record: FlightRecord) => deliveredTurns(record).map((t) => t.turn.move);

@@ -26,6 +26,9 @@ import { practiceSelectionPolicy } from "./practice-selection-policy";
 import {
   briefFor,
   contextPartsOf,
+  contextRequestOf,
+  RenderedRequest,
+  turnsIn,
   editedTexts,
   flownBy,
   insertAfter,
@@ -325,6 +328,23 @@ describe("checkRuntimeMove runs as soon as the Move has closed and before any wo
     expect(after.join("")).toBe(t.message);
   });
 
+  test("what streamed of a turn refused after its words began reaches the Runtime as today's transcript entry, marked as replaced: in the final user turn on its retry, and before the delivered turn in that turn afterwards", async () => {
+    const t = turn(1);
+    const text = `${textOf(t).slice(0, -1)},"extra":"not in the schema"}`;
+    const { pilotId, flightId, fake } = await throughTurnOne(fakeAnthropic({ runtime: [{ text }] }));
+    await sendPilotMessage({ store: store(), clockAndIds }, pilotId, "Go on.");
+    await runtimeTurn(servicesWith(fake), pilotId, flightId, 2, recording().sink);
+    const [refused, retried, second] = runtimeCalls(await store().flight(pilotId, flightId));
+    const entry = JSON.stringify({ from: "runtime", turnIndex: 1, at: refused?.at, text: t.message, replaced: true });
+    const messagesOf = (e: RuntimeEvent | undefined) => (e === undefined ? [] : turnsIn(contextRequestOf(e)));
+    expect(messagesOf(retried)).toEqual([["user", [entry]]]);
+    expect(messagesOf(second)).toEqual([
+      ["user", []],
+      ["assistant", [entry, textOf(t)]],
+      ["user", ["Go on."]],
+    ]);
+  });
+
   test("escapes split across chunks reach the screen whole", async () => {
     const t = { ...turn(1), message: 'He said "now" — then\nleft é 😀 done' };
     const text = textOf(t).replace("é", "\\u00e9").replace("😀", "\\ud83d\\ude00");
@@ -496,20 +516,66 @@ describe("the Runtime's context holds exactly what its Role Input Contract requi
     expect(JSON.stringify(calls.map((c) => c.data.context))).not.toContain(MARKER);
   });
 
-  test("turn 3 attaches the transcript in order up to the pilot's second reply, the delivered Moves in full, and the run state; a scaffold's reason reaches the Moves and not the transcript", async () => {
+  const requestOf = contextRequestOf;
+  const turnsOf = (e: RuntimeEvent) => turnsIn(requestOf(e)).slice(1);
+
+  test("turn 3 holds the conversation as real turns: each delivered turn whole, Move and message, as the Runtime's own turn, and each pilot message as the pilot's, in order, then the run state; a scaffold's reason reaches the Runtime's own turn, and a refused turn reaches no turn", async () => {
     const { calls } = await run();
     const third = call(calls, 3, 0);
-    const transcript = JSON.stringify(part(third, "flight-transcript"));
-    const order = [turn(1).message, "First reply.", turn(2).message, "Second reply."].map((t) =>
-      transcript.indexOf(JSON.stringify(t).slice(1, -1)),
-    );
-    expect(order.every((at) => at >= 0)).toBe(true);
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(transcript).not.toContain(REASON);
-    expect(transcript).not.toContain("no-such-fact");
-    expect(part(third, "runtime-moves")).toEqual([turn(1).move, scaffolded(2).move]);
+    expect(turnsOf(third)).toEqual([
+      ["assistant", [textOf(turn(1))]],
+      ["user", ["First reply."]],
+      ["assistant", [textOf(scaffolded(2))]],
+      ["user", ["Second reply."]],
+    ]);
+    expect(JSON.stringify(turnsOf(third))).toContain(REASON);
+    expect(JSON.stringify(requestOf(third))).not.toContain("no-such-fact");
     expect(part(third, "run-state")).toEqual({ nextTurnIndex: 3, pilotRepliesSoFar: 2 });
-    expect(part(call(calls, 1, 0), "runtime-moves")).toEqual([]);
+    expect(requestOf(third).messages.at(-1)?.content.at(-1)?.text).toMatch(/^<artifact name="run-state" /);
+    expect(requestOf(call(calls, 1, 0)).messages).toHaveLength(1);
+  });
+
+  test("every request has at most four cache breakpoints, each block nothing but its text and its breakpoint, alternates user and Runtime turns from a user turn to a user turn, and holds no empty block", async () => {
+    const { fake } = await run();
+    for (const sent of runtimeRequests(fake)) {
+      const request = RenderedRequest.parse(sent.body);
+      const blocks = [...request.system, ...request.messages.flatMap((m) => m.content)];
+      expect(blocks.filter((b) => b.cache_control !== undefined).length).toBeLessThanOrEqual(4);
+      expect(blocks.every((b) => b.text !== "")).toBe(true);
+      const roles = request.messages.map((m) => m.role);
+      expect(roles.every((r, i) => r === (i % 2 === 0 ? "user" : "assistant"))).toBe(true);
+      expect(roles.at(-1)).toBe("user");
+    }
+  });
+
+  test("the next turn's request repeats this turn's, block for block, up to this turn's last breakpoint, so each turn reads the conversation so far from the cache", async () => {
+    const { calls } = await run();
+    const upToLastBreakpoint = (e: RuntimeEvent) => {
+      const { system, messages } = requestOf(e);
+      const blocks = [...system, ...messages.flatMap((m) => m.content.map((b) => ({ ...b, role: m.role })))];
+      const last = blocks.findLastIndex((b) => b.cache_control !== undefined);
+      return blocks.slice(0, last + 1).map(({ cache_control: _cached, ...b }) => b);
+    };
+    const prefixOf = (e: RuntimeEvent, length: number) =>
+      [...requestOf(e).system, ...requestOf(e).messages.flatMap((m) => m.content.map((b) => ({ ...b, role: m.role })))]
+        .slice(0, length)
+        .map(({ cache_control: _cached, ...b }) => b);
+    for (const [earlier, later] of [
+      [call(calls, 1, 0), call(calls, 2, 0)],
+      [call(calls, 2, 1), call(calls, 3, 0)],
+      [call(calls, 3, 0), call(calls, 3, 1)],
+    ] as const) {
+      const cached = upToLastBreakpoint(earlier);
+      expect(cached.length).toBeGreaterThan(1);
+      expect(prefixOf(later, cached.length)).toEqual(cached);
+    }
+    const [, second, third] = requestOf(call(calls, 3, 0)).messages;
+    expect(second?.content.at(-1)?.cache_control).toBeUndefined();
+    expect(third?.content.at(-1)?.cache_control).toBeUndefined();
+    expect(requestOf(call(calls, 3, 0)).messages[4]?.content[0]).toMatchObject({
+      text: "Second reply.",
+      cache_control: { type: "ephemeral" },
+    });
   });
 
   test("a retry carries the refused turn at its own turn index and the reasons, and no other turn's", async () => {

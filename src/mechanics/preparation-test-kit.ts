@@ -112,6 +112,33 @@ const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), cont
 export const contextPartsOf = (event: FlightEvent) =>
   Parts.parse(field("context" in event.data ? event.data.context : undefined, "parts"));
 
+// MVP §11, *The model*
+const Block = z
+  .object({
+    type: z.literal("text"),
+    text: z.string(),
+    cache_control: z
+      .object({ type: z.literal("ephemeral") })
+      .strict()
+      .optional(),
+  })
+  .strict();
+export const RenderedRequest = z.object({
+  system: z.array(Block),
+  messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.array(Block) }).strict()),
+});
+
+// MVP §5, row 5; MVP §11, *The model*
+export const contextRequestOf = (event: FlightEvent) =>
+  RenderedRequest.parse(field("context" in event.data ? event.data.context : undefined, "request"));
+
+// MVP §11, *The model*
+export const turnsIn = (request: z.infer<typeof RenderedRequest>) =>
+  request.messages.map((m): [string, string[]] => [
+    m.role,
+    m.content.map((b) => b.text).filter((t) => !t.startsWith("<artifact ")),
+  ]);
+
 type PreparationServices = Omit<Parameters<typeof prepareFlight>[0], "queue">;
 
 // MVP §11, *The Run Harness*

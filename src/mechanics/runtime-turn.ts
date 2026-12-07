@@ -15,7 +15,7 @@ import {
 } from "./authored-texts";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { generate, type GenerateServices, type Generation } from "./generate";
-import { flightTranscript, flownPackage, runtimeMoves } from "./flight-record-views";
+import { flownPackage, runtimeConversation } from "./flight-record-views";
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
 import { file } from "./preparation-sources";
 import { reasonsOf } from "./result";
@@ -37,6 +37,9 @@ export interface TurnSink {
 
 // runtime-input-contract.ts, "as recorded"; MVP §11
 const KEPT_TEXTS = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"] as const;
+
+// MVP §11, *The model*
+const EACH_TURN = ["run-state", "refused-runtime-turn"] as const;
 
 // IF-14
 const AFTER_THE_FLIGHT_ENDED = "the turn arrived after the flight ended (IF-14)";
@@ -125,8 +128,6 @@ function runtimeSources(
       content: z.toJSONSchema(RuntimeTurn),
     },
     "run-state": { version: read, content: state },
-    "flight-transcript": { version: read, content: flightTranscript(record) },
-    "runtime-moves": { version: read, content: runtimeMoves(record) },
     "refused-runtime-turn": refusedTurns(record, turnIndex, retry),
   });
   return { sources, model: first?.model ?? models.Runtime, state };
@@ -143,7 +144,10 @@ export function runtimeContext(
   const pkg = flownPackage(record);
   if (pkg === null) throw new Error("the flight holds no flown package");
   const { sources, model, state } = runtimeSources(texts, models, record, turnIndex, retry);
-  const context = assembleContext(RUNTIME_INPUT_CONTRACT, sources);
+  const context = assembleContext(RUNTIME_INPUT_CONTRACT, sources, {
+    ...runtimeConversation(record, turnIndex),
+    eachTurn: EACH_TURN,
+  });
   if (!context.ok) throw new Error(`the Runtime's context cannot be assembled: ${context.reasons.join("; ")}`);
   return { context: context.value, model, state, pkg };
 }

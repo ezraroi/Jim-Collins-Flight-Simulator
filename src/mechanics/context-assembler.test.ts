@@ -3,7 +3,8 @@ import { Aim } from "@/authored/practice-brief.schema";
 import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
 import { LlmComponent } from "@/authored/stamp.schema";
 import { constitutionText, loadAuthoredTexts } from "./authored-texts";
-import { assembleContext, type Sources } from "./context-assembler";
+import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
+import { assembleContext, type Conversation, type Sources } from "./context-assembler";
 import { modelsOf } from "./models";
 
 const TEXTS = loadAuthoredTexts();
@@ -29,14 +30,123 @@ const always = (): Sources =>
   );
 
 describe("the Context Assembler builds each context under its Role Input Contract (SC §6.9, §11.4; MVP §11, *The Run Harness*)", () => {
-  test("the context is named parts, and the request is rendered from them: Part 2 of the Role Contract as the system prompt, each other part as one block", () => {
-    const context = assembleContext(PACKAGE_DESIGNER_INPUT_CONTRACT, always());
+  test("the context is named parts, and the request is rendered from them: Part 2 of the Role Contract as the system prompt, cached, and each other part as one tagged block of one user message, in the contract's order", () => {
+    const context = assembleContext(PACKAGE_DESIGNER_INPUT_CONTRACT, {
+      ...always(),
+      "scenario-grammar": { version: "0.5", content: 'A "quoted" rule\nwith <b>markup</b> & more' },
+    });
     expect(context.ok).toBe(true);
     if (!context.ok) return;
-    expect(context.value.request.system).toBe("## Part 2. Two\n\nsent");
-    expect(context.value.request.messages[0].content.map((b): unknown => JSON.parse(b.text))).toEqual(
-      context.value.parts.filter((p) => p.artifact !== "role-contract"),
+    expect(context.value.request.system).toEqual([
+      { type: "text", text: "## Part 2. Two\n\nsent", cache_control: { type: "ephemeral" } },
+    ]);
+    const [message, ...more] = context.value.request.messages;
+    expect(more).toEqual([]);
+    expect(message?.role).toBe("user");
+    const texts = message?.content.map((b) => b.text) ?? [];
+    expect(texts.map((t) => /^<artifact name="([^"]+)"/.exec(t)?.[1])).toEqual([
+      "scenario-grammar",
+      "variation-policy",
+      "collins-grounding-policy",
+      "designer-output-schema",
+      "flight-package-schema",
+      "capability-text",
+      "flight-format-text",
+      "practice-brief",
+      "collins-evidence-bundle",
+    ]);
+    expect(texts[0]).toBe(
+      '<artifact name="scenario-grammar" version="0.5">\nA "quoted" rule\nwith <b>markup</b> & more\n</artifact>',
     );
+    expect(texts[2]).toBe(
+      '<artifact name="collins-grounding-policy" version="1">\n## Part 1. a\n\n## Part 3. c\n\n## Part 4. d\n</artifact>',
+    );
+    expect(texts[7]).toMatch(/^<artifact name="practice-brief" version="1">\n\{\n {2}"id": "id",\n {2}"aim": "aim",\n/);
+    expect(texts[7]).toMatch(/\n\}\n<\/artifact>$/);
+    expect(message?.content.some((b) => b.cache_control !== undefined)).toBe(false);
+  });
+
+  describe("a conversation's request (MVP §11, *The model*)", () => {
+    const runtimeSources: Sources = {
+      "role-contract": { version: "0.7", content: "## Part 2. The contract\n\nYou are the Runtime." },
+      "flight-package": { version: "pkg", content: { id: "pkg" } },
+      "capability-text": { version: "0.1", content: "## 9.4 Investigation" },
+      "scaffold-ladder-text": { version: "0.1", content: "## 14.2 Scaffold ladder" },
+      "collins-grounding-policy": {
+        version: "0.6",
+        content: "## Part 1. a\n\n## Part 2. b\n\n## Part 3. c\n\n## Part 4. d\n\n## Part 5. e",
+      },
+      "collins-evidence-bundle": { version: "bundle", content: { entries: [] } },
+      "runtime-move-schema": { version: "schema", content: { type: "object" } },
+      "run-state": { version: "read", content: { nextTurnIndex: 3, pilotRepliesSoFar: 2 } },
+      "refused-runtime-turn": { version: "refused", content: [{ turn: {}, reasons: ["RC-03"] }] },
+    };
+    const conversation: Conversation = {
+      turns: [
+        { role: "assistant", texts: ['{"move":{"voice":"client"},"message":"One."}'] },
+        { role: "user", texts: ["First reply."] },
+        { role: "assistant", texts: ['{"replaced":true}', '{"move":{"voice":"simulator"},"message":"Two."}'] },
+        { role: "user", texts: ["Second reply."] },
+      ],
+      replaced: ['{"text":"Thr","replaced":true}'],
+      eachTurn: ["run-state", "refused-runtime-turn"],
+    };
+    const tagNames = (texts: string[]) => texts.map((t) => /^<artifact name="([^"]+)"/.exec(t)?.[1] ?? t);
+
+    test("the material parts open the first user message; the turns follow, alternating; the final user turn holds the pilot's latest message, what streamed of a replaced attempt, then the parts that change each turn; breakpoints sit on the system prompt, the last material part and the pilot's latest message", () => {
+      const context = assembleContext(RUNTIME_INPUT_CONTRACT, runtimeSources, conversation);
+      if (!context.ok) throw new Error(context.reasons.join("; "));
+      const { system, messages } = context.value.request;
+      expect(system).toEqual([
+        { type: "text", text: "## Part 2. The contract\n\nYou are the Runtime.", cache_control: { type: "ephemeral" } },
+      ]);
+      expect(messages.map((m) => [m.role, tagNames(m.content.map((b) => b.text))])).toEqual([
+        [
+          "user",
+          [
+            "flight-package",
+            "capability-text",
+            "scaffold-ladder-text",
+            "collins-grounding-policy",
+            "collins-evidence-bundle",
+            "runtime-move-schema",
+          ],
+        ],
+        ["assistant", ['{"move":{"voice":"client"},"message":"One."}']],
+        ["user", ["First reply."]],
+        ["assistant", ['{"replaced":true}', '{"move":{"voice":"simulator"},"message":"Two."}']],
+        ["user", ["Second reply.", '{"text":"Thr","replaced":true}', "run-state", "refused-runtime-turn"]],
+      ]);
+      const cached = messages.flatMap((m) => m.content.filter((b) => b.cache_control !== undefined).map((b) => b.text));
+      expect(tagNames(cached)).toEqual(["runtime-move-schema", "Second reply."]);
+    });
+
+    test("with no turn yet, the first user message is also the final one, and carries the parts that change each turn after the cached material", () => {
+      const context = assembleContext(RUNTIME_INPUT_CONTRACT, runtimeSources, {
+        turns: [],
+        replaced: [],
+        eachTurn: ["run-state", "refused-runtime-turn"],
+      });
+      if (!context.ok) throw new Error(context.reasons.join("; "));
+      const [message, ...more] = context.value.request.messages;
+      expect(more).toEqual([]);
+      expect(tagNames(message?.content.map((b) => b.text) ?? []).slice(-3)).toEqual([
+        "runtime-move-schema",
+        "run-state",
+        "refused-runtime-turn",
+      ]);
+      expect(message?.content.filter((b) => b.cache_control !== undefined).map((b) => b.text)).toHaveLength(1);
+      expect(message?.content[5]?.cache_control).toEqual({ type: "ephemeral" });
+    });
+
+    test("a conversation that ends on the role's own turn is not ok: the model is never handed its own last word", () => {
+      const context = assembleContext(RUNTIME_INPUT_CONTRACT, runtimeSources, {
+        turns: [{ role: "assistant", texts: ["One."] }],
+        replaced: [],
+        eachTurn: [],
+      });
+      expect(context.ok).toBe(false);
+    });
   });
 
   test("an artifact that states no version is not ok", () => {

@@ -13,6 +13,7 @@ import {
   EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT,
 } from "@/authored/evaluator-input-contract";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
+import { DisputeTalkOutput } from "@/authored/feedback-record.schema";
 import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { askForFlight } from "./ask-for-flight";
 import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
@@ -58,17 +59,32 @@ import { practiceSelectionPolicy } from "./practice-selection-policy";
 import {
   briefFor,
   contextPartsOf,
+  contextRequestOf,
   editedTexts,
   flownBy,
   insertAfter,
   markOtherAims,
   runPreparation,
+  turnsIn,
 } from "./preparation-test-kit";
 import { reasonsOf } from "./result";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
 import { analyzeSession } from "./session-analyzer";
 
 const database = migratedTestDatabase();
+
+// feedback-record.schema.ts, `FeedbackOpened`
+const openingOf = (parts: unknown) =>
+  z
+    .array(z.object({ kind: z.string() }).loose())
+    .parse(parts)
+    .find((p) => p.kind === "opened");
+
+// MVP §11, *The model*
+const openingInTalk = (talk: FlightEvent) => {
+  const [first] = turnsIn(contextRequestOf(talk));
+  return openingOf((first?.[1] ?? []).map((t): unknown => JSON.parse(t)));
+};
 const collins = loadCollins();
 const TEXTS = loadAuthoredTexts();
 const MODELS = modelsOf(TEXTS);
@@ -993,20 +1009,37 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
     for (const planted of [MARKER, REASON, STATEMENT, REFUSED]) expect(sent).not.toContain(planted);
   });
 
-  test("the dispute's parts attach in the order written — the opening, the turn refused after it streamed marked as replaced, the Evaluator's turns and the pilot's, then the talk's end — and the report answered is the corrected one", async () => {
+  test("the talk holds the dispute as real turns, in the order written — the opening as the pilot's, then the Evaluator's own talk outputs whole, what streamed of a refused one marked as replaced before them, and the pilot's turns — and the decision holds the dispute's parts, with the talk's end; the report answered is the corrected one", async () => {
     const { talks, decisions, record, feedbackId } = await run();
+    const Opened = z.object({ kind: z.literal("opened"), feedbackId: z.literal(feedbackId) }).loose();
+    const Replaced = z
+      .object({
+        kind: z.literal("turn"),
+        speaker: z.literal("evaluator"),
+        replaced: z.literal(true),
+        text: z.literal(REPLACED),
+      })
+      .loose();
+    const shape = (text: string) => {
+      if (text === "The pilot's turn.") return "pilot";
+      const json: unknown = JSON.parse(text);
+      if (Opened.safeParse(json).success) return "opening";
+      if (Replaced.safeParse(json).success) return "replaced";
+      if (DisputeTalkOutput.safeParse(json).success) return `talk: ${DisputeTalkOutput.parse(json).text}`;
+      return text;
+    };
+    const turnsAt = (e: FlightEvent) => turnsIn(contextRequestOf(e)).map(([role, texts]) => [role, texts.map(shape)]);
+    expect(turnsAt(at(talks, 1, 0))).toEqual([["user", ["opening"]]]);
+    expect(turnsAt(at(talks, 1, 1))).toEqual([["user", ["opening", "replaced"]]]);
+    expect(turnsAt(at(talks, 3, 0))).toEqual([
+      ["user", ["opening"]],
+      ["assistant", ["replaced", `talk: ${TALK_TEXT}`]],
+      ["user", ["pilot"]],
+    ]);
     const partsAt = (e: FlightEvent) =>
       z
         .array(z.object({ kind: z.string(), feedbackId: z.string() }).loose())
         .parse(part(e, "dispute-conversation")?.content);
-    const shape = (p: ReturnType<typeof partsAt>[number]) => [p.kind, p.feedbackId === feedbackId, p.speaker, p.text];
-    expect(partsAt(at(talks, 1, 0)).map(shape)).toEqual([["opened", true, undefined, undefined]]);
-    expect(partsAt(at(talks, 3, 0)).map(shape)).toEqual([
-      ["opened", true, undefined, undefined],
-      ["turn", true, "evaluator", REPLACED],
-      ["turn", true, "evaluator", TALK_TEXT],
-      ["turn", true, "pilot", "The pilot's turn."],
-    ]);
     const conversation = partsAt(at(decisions, 0, 0));
     expect(conversation.map((p) => [p.kind, p.feedbackId === feedbackId, p.speaker, p.replaced, p.text])).toEqual([
       ["opened", true, undefined, undefined, undefined],
@@ -1058,14 +1091,10 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
     const mine = (await store().flight(flight.pilotId, flightId)).filter((e) => e.attempt === feedbackId);
     const calls = mine.filter((e) => e.step === "dispute talk" || e.step === "dispute decision");
     expect(calls.map((e) => e.step)).toEqual(["dispute talk", "dispute decision"]);
-    for (const call of calls) {
-      const conversation = z
-        .array(z.object({ kind: z.string() }).loose())
-        .parse(part(call, "dispute-conversation")?.content);
-      expect(conversation.find((p) => p.kind === "opened")).toMatchObject({
-        target: { kind: "debrief", about: "standard" },
-      });
-    }
+    const [talk, decision] = calls;
+    if (talk === undefined || decision === undefined) throw new Error("a talk call and a decision call were expected");
+    for (const opening of [openingInTalk(talk), openingOf(part(decision, "dispute-conversation")?.content)])
+      expect(opening).toMatchObject({ target: { kind: "debrief", about: "standard" } });
   });
 
   test("each retry of the decision is sent the same context, and assembling twice from the same inputs gives the same context", async () => {
@@ -1181,13 +1210,12 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     expect(opened?.data).toMatchObject({ option: "collins", collinsEntryNodeId: held });
     expect(talks.map((t) => t.turnIndex)).toEqual([1, 3]);
     expect(decisions).toHaveLength(1);
-    for (const call of [...talks, ...decisions]) {
-      expect(entryPart(call)).toBeUndefined();
-      const conversation = z
-        .array(z.object({ kind: z.string() }).loose())
-        .parse(contextPartsOf(call).find((p) => p.artifact === "dispute-conversation")?.content);
-      expect(conversation.find((p) => p.kind === "opened")).toMatchObject({ collinsEntryNodeId: held });
-    }
+    for (const call of [...talks, ...decisions]) expect(entryPart(call)).toBeUndefined();
+    for (const opening of [
+      ...talks.map(openingInTalk),
+      ...decisions.map((d) => openingOf(contextPartsOf(d).find((p) => p.artifact === "dispute-conversation")?.content)),
+    ])
+      expect(opening).toMatchObject({ collinsEntryNodeId: held });
   });
 
   test("a pick the bundle lacks is loaded whole, named by the copy's version and the node, into every talk call and every decision attempt", async () => {

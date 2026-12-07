@@ -37,7 +37,7 @@
 
 Experience feedback — burden, relevance, usefulness — reaches no mode: code acknowledges it, and the pilot is the final authority on it (PC §20.2; SC §16.6).
 
-**Inputs.** Exactly the ones the Role Input Contract lists for the mode.
+**Inputs.** Exactly the ones the Role Input Contract lists for the mode. In the dispute talk, the conversation so far comes after them as turns: the dispute's opening and each pilot message, and each of the Evaluator's own talk outputs whole (MVP §11, *The model*).
 
 **Outputs.** The Evaluation Report; the Evaluator's parts of the Feedback Record: each dispute-talk turn and each decision. The pilot sees the report only as code's pilot view of it (MVP §8).
 

@@ -211,7 +211,7 @@ export const EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Evaluator",
   assembly: "dispute talk",
   version: EVALUATOR_INPUT_CONTRACT_VERSION,
-  required: keptByTheTalk([...FLIGHT_AND_STANDARDS, ...DISPUTE]),
+  required: keptByTheTalk([...FLIGHT_AND_STANDARDS, ...DISPUTE.filter((i) => i.artifact !== "dispute-conversation")]),
   forbidden: DISPUTE_FORBIDDEN,
   overlayFields: [],
   retention: "full assembled context",

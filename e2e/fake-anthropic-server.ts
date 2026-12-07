@@ -29,17 +29,27 @@ const turnsFile: unknown = JSON.parse(readFileSync(process.argv[3] ?? "flight-01
 const get = (value: unknown, key: string): unknown =>
   typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
 
-// #79, *Context Assembler*
+// MVP §11, *The model*
+const TAG = /^<artifact name="([^"]+)" version="[^"]*">\n([\s\S]*)\n<\/artifact>$/;
+
+const contentIn = (text: string): unknown => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+};
+
+// #79, *Context Assembler*; MVP §11, *The model*
 function partsOf(body: unknown): Map<string, unknown> {
   const parts = new Map<string, unknown>();
-  const [message] = [get(body, "messages")].flat();
-  const blocks = get(message, "content");
-  for (const block of Array.isArray(blocks) ? blocks : []) {
-    const text = get(block, "text");
-    if (typeof text !== "string") continue;
-    const part: unknown = JSON.parse(text);
-    const artifact = get(part, "artifact");
-    if (typeof artifact === "string") parts.set(artifact, get(part, "content"));
+  for (const message of [get(body, "messages")].flat()) {
+    const blocks = get(message, "content");
+    if (get(message, "role") !== "user" || !Array.isArray(blocks)) continue;
+    for (const block of blocks) {
+      const tag = TAG.exec(String(get(block, "text")));
+      if (tag?.[1] !== undefined) parts.set(tag[1], contentIn(tag[2] ?? ""));
+    }
   }
   return parts;
 }
@@ -236,7 +246,7 @@ createServer((request, response) => {
   request.on("end", () => {
     const body: unknown = chunks.length > 0 ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;
     const parts = partsOf(body);
-    if (parts.has("dispute-conversation") && get(body, "stream") === true) {
+    if (parts.has("evaluation-report") && !parts.has("evaluation-report-schema")) {
       void setTimeout(REPLY_DELAY_MILLISECONDS).then(() =>
         stream(response, JSON.stringify({ text: TALK_TEXT }), get(body, "model")),
       );

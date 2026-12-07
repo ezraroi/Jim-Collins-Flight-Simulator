@@ -30,7 +30,7 @@ import { closeDebrief, debriefOf, debriefSources, reportSources } from "./debrie
 import { checkEvaluationReport, pilotView, type PilotView } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { flightOf, flightRecordStore, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
-import { evaluationReports, feedbackRecord } from "./flight-record-views";
+import { evaluationReports, feedbackRecord, talkConversation } from "./flight-record-views";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
@@ -393,15 +393,16 @@ function talkContext(
   { texts, models, collins }: Pick<DisputeServices, "texts" | "models" | "collins">,
   record: FlightRecord,
   feedbackId: string,
+  turnIndex: number,
 ): { context: Context; model: ModelChoice } {
   const { "evaluation-report-schema": _schema, ...flight } = debriefSources(texts, record);
   const first = firstTalkCall(record, feedbackId);
-  const context = assembleContext(EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT, {
-    ...flight,
-    ...first?.kept,
-    ...disputeSources(record, feedbackId),
-    ...pickedEntry(record, feedbackId, collins),
-  });
+  const { "dispute-conversation": _conversation, ...dispute } = disputeSources(record, feedbackId);
+  const context = assembleContext(
+    EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT,
+    { ...flight, ...first?.kept, ...dispute, ...pickedEntry(record, feedbackId, collins) },
+    { ...talkConversation(record, feedbackId, turnIndex), eachTurn: [] },
+  );
   if (!context.ok) throw new Error(`the dispute talk's context cannot be assembled: ${context.reasons.join("; ")}`);
   return { context: context.value, model: first?.model ?? models.Evaluator };
 }
@@ -441,7 +442,7 @@ export async function talkTurn(
     if (shown) sink.restart();
     shown = false;
     const record = await services.store.flight(pilotId, flightId);
-    const { context, model } = talkContext(services, record, feedbackId);
+    const { context, model } = talkContext(services, record, feedbackId, turnIndex);
     return generate(services, {
       pilotId,
       key: keyAt(flightId, "dispute talk", { attempt: feedbackId, turnIndex, retry }),
