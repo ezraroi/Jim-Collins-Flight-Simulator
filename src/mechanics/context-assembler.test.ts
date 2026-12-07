@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { Aim } from "@/authored/practice-brief.schema";
 import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
 import { LlmComponent } from "@/authored/stamp.schema";
-import { authoredText, constitutionSection, loadAuthoredTexts } from "./authored-texts";
+import { constitutionText, loadAuthoredTexts } from "./authored-texts";
 import { assembleContext, type Sources } from "./context-assembler";
 import { modelsOf } from "./models";
 
@@ -65,12 +65,11 @@ describe("the Context Assembler builds each context under its Role Input Contrac
   });
 });
 
-describe("the authored texts the build carries (MVP §11, *How the application runs*, L5)", () => {
+describe("the texts the Context Assembler loads (INPUT_ARTIFACT_SOURCES; MVP §11, *The model*)", () => {
   test.each(Aim.options)("the Product Constitution's section for the aim %s is found, under its version", (aim) => {
-    const pc = authoredText(TEXTS, "product-constitution.md");
-    expect(pc?.version).toMatch(/^\d+\.\d+$/);
-    const section = constitutionSection(pc?.text ?? "", /§(\d+\.\d+)/.exec(aim)?.[1] ?? "");
-    expect(section.ok && section.value.split("\n")[0]).toBe(`## ${aim.replace("PC §", "")}`);
+    const found = constitutionText(TEXTS, aim);
+    expect(found?.version).toMatch(/^\d+\.\d+$/);
+    expect(found?.text.split("\n")[0]).toBe(`## ${aim.replace("PC §", "")}`);
   });
 
   test("MODELS names a model and an effort for each LLM component, read from its Role Contract's header (MVP §11, *The model*)", () => {

@@ -20,6 +20,7 @@ export function modelClient(settings: ModelSettings, fetch?: typeof globalThis.f
     timeout: settings.timeoutMilliseconds,
     maxRetries: settings.transportRetries,
     logLevel: "off",
+    webhookKey: null,
     ...(fetch === undefined ? {} : { fetch }),
   });
 }
@@ -79,13 +80,10 @@ const statusOf = (error: Error): number | undefined => {
 type Read<T> = { output: unknown; outcome: "accepted" | "refused"; reasons?: [string, ...string[]]; value?: T };
 
 // MVP §11, *The model*, rule 1
-function read<T>(raw: string, schema: z.ZodType<T>): Read<T> {
-  let output: unknown;
-  try {
-    output = JSON.parse(raw);
-  } catch {
-    return { output: raw, outcome: "refused", reasons: ["the output is not JSON"] };
-  }
+const notJson = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused", reasons: ["the output is not JSON"] });
+
+// MVP §11, *The model*, rule 1
+function read<T>(output: unknown, schema: z.ZodType<T>): Read<T> {
   const parsed = schema.safeParse(output);
   if (parsed.success) return { output, outcome: "accepted", value: parsed.data };
   const [first, ...rest] = parsed.error.issues.map((i) => `${i.path.map(String).join(".")}: ${i.message}`);
@@ -132,7 +130,13 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   try {
     const reply = await client.messages.create(request);
     const raw = reply.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-    const { output, outcome, reasons } = read(raw, call.output.schema);
+    let json: { output: unknown } | undefined;
+    try {
+      json = { output: JSON.parse(raw) };
+    } catch {
+      json = undefined;
+    }
+    const { output, outcome, reasons } = json === undefined ? notJson(raw) : read(json.output, call.output.schema);
     data = { ...base, outcome, output, ...(reasons === undefined ? {} : { reasons }) };
   } catch (error) {
     if (!(error instanceof Anthropic.APIError)) throw error;

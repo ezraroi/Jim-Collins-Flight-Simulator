@@ -20,6 +20,7 @@ import {
 } from "./fake-anthropic";
 import { field } from "./field";
 import { flightRecordStore } from "./flight-record-store";
+import { modelClient } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
@@ -136,6 +137,27 @@ describe("the preparation job calls the Package Designer through generate(), and
     ]);
     expect(calls[0]?.data).toMatchObject({ output: "```json\n{}\n```", reasons: ["the output is not JSON"] });
     expect(calls[1]?.data.output).toEqual({ package: {} });
+    expect(calls[1]?.data.context).toEqual(calls[0]?.data.context);
+    expect(calls[2]?.data.context).toEqual(calls[0]?.data.context);
+  });
+
+  test("the model call's timeout is a setting: a reply slower than it is one failed call, which the retry function may retry", async () => {
+    const pilotId = newPilot();
+    const { flightId, data } = await ask(pilotId);
+    const slow = modelClient({ ...FAKE_SETTINGS, timeoutMilliseconds: 50 }, (_input, init) => {
+      const { promise, reject } = Promise.withResolvers<Response>();
+      init?.signal?.addEventListener("abort", () => {
+        reject(new Error("aborted"));
+      });
+      return promise;
+    });
+    await prepareFlight({ ...servicesWith(fakeAnthropic()), client: slow }, data);
+    const calls = designerCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.data.outcome, c.data.error?.retryable])).toEqual([
+      ["failed", true],
+      ["failed", true],
+      ["failed", true],
+    ]);
   });
 
   test("a job run twice adds nothing and calls no model again", async () => {
@@ -225,8 +247,10 @@ describe("the Package Designer's context holds exactly what its Role Input Contr
   const flownBy = (pilotId: string, flightId: string, markPackage: boolean): FlightEvent[] =>
     FlightRecord.parse(FIXTURE).map((event) => {
       const moved = { ...event, pilotId, flightId, at: clockAndIds.now() };
-      if (moved.step === "pilot message")
-        return FlightEvent.parse({ ...moved, data: { text: marked(moved.data.text) } });
+      if (moved.step === "pilot message" || moved.step === "pilot dispute turn" || moved.step === "acknowledgment")
+        return FlightEvent.parse({ ...moved, data: { ...moved.data, text: marked(moved.data.text) } });
+      if (moved.step === "feedback opened" && moved.data.pilotText !== undefined)
+        return FlightEvent.parse({ ...moved, data: { ...moved.data, pilotText: marked(moved.data.pilotText) } });
       if (!(moved.step in MODEL_CALL_STEPS) || !("stamp" in moved.data)) return FlightEvent.parse(moved);
       const output: unknown =
         moved.step === "package designer" && !markPackage
@@ -274,8 +298,8 @@ describe("the Package Designer's context holds exactly what its Role Input Contr
     edit("collins-grounding-policy.md", (t) => insertAfter(insertAfter(t, /^## Part 2\. /), /^## Part 5\. /));
     edit("package-quality-rubric.md", (t) => `${t}\n${MARKER}\n`);
     edit("package-quality-gate-role-contract.md", (t) => `${t}\n${MARKER}\n`);
-    edit("product-constitution.md", (t) =>
-      insertAfter(insertAfter(insertAfter(t, /^## 9\.1 /), /^## 9\.3 /), /^## 11\.1 /),
+    edit("constitution-texts.md", (t) =>
+      insertAfter(insertAfter(insertAfter(insertAfter(t, /^## 9\.2 /), /^## 9\.3 /), /^## 9\.5 /), /^## 9\.6 /),
     );
     return texts;
   };

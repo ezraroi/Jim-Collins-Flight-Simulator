@@ -1,4 +1,4 @@
-// MVP §11, *How the application runs* ("The build carries the current authored artifacts"), *The model*, L5; SC §5.4, §11.4
+// MVP §11, *How the application runs*, *The model*, L5; SC §5.4, §11.4
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { LlmComponent } from "@/authored/stamp.schema";
@@ -7,7 +7,7 @@ import { refuse, ok, type Result } from "./result";
 // MVP §11, *Where the application lives*
 const AUTHORED = join("src", "authored");
 // INPUT_ARTIFACT_SOURCES, `capability-text`, `flight-format-text`
-const PRODUCT_CONSTITUTION = join("docs", "governance", "product-constitution.md");
+const CONSTITUTION_TEXTS = "constitution-texts.md";
 
 export type AuthoredTexts = ReadonlyMap<string, string>;
 
@@ -15,7 +15,6 @@ export function loadAuthoredTexts(root: string = process.cwd()): AuthoredTexts {
   const texts = new Map<string, string>();
   for (const name of readdirSync(join(root, AUTHORED)).filter((n) => n.endsWith(".md")))
     texts.set(name, readFileSync(join(root, AUTHORED, name), "utf8"));
-  texts.set("product-constitution.md", readFileSync(join(root, PRODUCT_CONSTITUTION), "utf8"));
   return texts;
 }
 
@@ -37,10 +36,7 @@ export interface AuthoredText {
 export function authoredText(texts: AuthoredTexts, name: string): AuthoredText | undefined {
   const text = texts.get(name);
   if (text === undefined) return undefined;
-  const version =
-    /^\*\*Version:\*\*\s*([0-9][0-9.]*)/m.exec(text)?.[1] ??
-    /^## Product Constitution v([0-9][0-9.]*)$/m.exec(text)?.[1];
-  return { text, version };
+  return { text, version: /^\*\*Version:\*\*\s*([0-9][0-9.]*)/m.exec(text)?.[1] };
 }
 
 // role-input-contract.schema.ts, `fields`
@@ -48,9 +44,15 @@ export function partOf(text: string, part: string): Result<string> {
   return sectionOf(text, new RegExp(`^## ${escaped(part)}\\.`), `${part} is not in the text`);
 }
 
-// INPUT_ARTIFACT_SOURCES, `capability-text`, `flight-format-text`
-export function constitutionSection(text: string, section: string): Result<string> {
-  return sectionOf(text, new RegExp(`^##? ${escaped(section)}\\\\?\\.? `), `§${section} is not in the text`);
+// INPUT_ARTIFACT_SOURCES, `capability-text`, `flight-format-text`; #89
+export function constitutionText(texts: AuthoredTexts, reference: string): AuthoredText | undefined {
+  const copy = authoredText(texts, CONSTITUTION_TEXTS);
+  const section = /§(\d+\.\d+)/.exec(reference)?.[1];
+  if (copy === undefined || section === undefined) return undefined;
+  const { text, version } = copy;
+  const found = sectionOf(text, new RegExp(`^##? ${escaped(section)}\\\\?\\.? `), `§${section} is not in the text`);
+  if (!found.ok) return undefined;
+  return { text: found.value, version };
 }
 
 const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

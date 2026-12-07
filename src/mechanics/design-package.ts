@@ -6,7 +6,7 @@ import { FLIGHT_PACKAGE_SCHEMA_VERSION, FlightPackage } from "@/authored/flight-
 import { keyOf, type FlightEvent, type Step } from "@/authored/flight-record.schema";
 import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS, VARIATION_POLICY_VERSION } from "@/authored/variation-policy";
-import { authoredText, constitutionSection, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
+import { authoredText, constitutionText, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
 import { assembleContext, type Source, type Sources } from "./context-assembler";
 import { lastFlownPackageOnAim } from "./flight-record-views";
 import { generate, type GenerateServices, type Generation } from "./generate";
@@ -29,15 +29,10 @@ const LAST_FLOWN_STEPS = [
   "package flown",
 ] as const satisfies readonly Step[];
 
-const sectionIn = (reference: string) => /§(\d+\.\d+)/.exec(reference)?.[1];
-
 // INPUT_ARTIFACT_SOURCES, `capability-text`, `flight-format-text`
 function constitution(texts: AuthoredTexts, reference: string): Source | undefined {
-  const pc = authoredText(texts, "product-constitution.md");
-  const section = sectionIn(reference);
-  if (pc === undefined || section === undefined) return undefined;
-  const text = constitutionSection(pc.text, section);
-  return text.ok ? { version: pc.version, content: text.value } : undefined;
+  const found = constitutionText(texts, reference);
+  return found === undefined ? undefined : { version: found.version, content: found.text };
 }
 
 const file = (texts: AuthoredTexts, name: string): Source | undefined => {
@@ -91,10 +86,11 @@ export async function designPackage(
   brief: BriefEvent,
   bundle: BundleEvent,
 ): Promise<Generation<DesignerOutput>> {
-  const context = assembleContext(PACKAGE_DESIGNER_INPUT_CONTRACT, await sourcesFor(services, brief, bundle));
-  if (!context.ok) throw new Error(`the Package Designer's context cannot be assembled: ${context.reasons.join("; ")}`);
-  return retried((retry) =>
-    generate(services, {
+  return retried(async (retry) => {
+    const context = assembleContext(PACKAGE_DESIGNER_INPUT_CONTRACT, await sourcesFor(services, brief, bundle));
+    if (!context.ok)
+      throw new Error(`the Package Designer's context cannot be assembled: ${context.reasons.join("; ")}`);
+    return generate(services, {
       pilotId: brief.pilotId,
       key: { flightId: brief.flightId, step: "package designer", attempt: "1", turnIndex: 0, retry },
       component: "Package Designer",
@@ -102,6 +98,6 @@ export async function designPackage(
       context: context.value,
       model: services.models["Package Designer"],
       output: { name: "DesignerOutput", version: DESIGNER_OUTPUT_SCHEMA_VERSION, schema: DesignerOutput },
-    }),
-  );
+    });
+  });
 }
