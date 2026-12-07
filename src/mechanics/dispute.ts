@@ -8,6 +8,7 @@ import { EVALUATION_REPORT_SCHEMA_VERSION, type EvaluationReport } from "@/autho
 import {
   EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT,
   EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT,
+  TALK_TEXTS,
 } from "@/authored/evaluator-input-contract";
 import {
   DECISION_OUTCOMES,
@@ -110,15 +111,6 @@ type DecisionEvent = Extract<FlightEvent, { step: "dispute decision" }>;
 
 // MVP §11, *The Run Harness*
 const SECOND_USED_OUTPUT = "a second used output at this turn";
-
-// evaluator-input-contract.ts, `TALK_TEXTS`: loaded "as recorded" from the talk's first call; MVP §11
-const KEPT_TEXTS = [
-  "role-contract",
-  "capability-text",
-  "scaffold-ladder-text",
-  "evaluation-authority-text",
-  "collins-grounding-policy",
-] as const;
 
 // IF-23, IF-26: one feedback ID for one option about one target, so that a second open builds the same key
 function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId): string {
@@ -315,7 +307,7 @@ export async function sendDisputeTurn(
 
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
 
-// MVP §11, *How the application runs*: an open talk keeps its texts, and the model and effort of its first call
+// MVP §11, *How the application runs*: an open talk keeps its texts (evaluator-input-contract.ts, `TALK_TEXTS`), and the model and effort of its first call
 function firstTalkCall(record: FlightRecord, feedbackId: string): { kept: Sources; model: ModelChoice } | undefined {
   const [first] = talkCalls(record, feedbackId);
   if (first === undefined) return undefined;
@@ -323,7 +315,7 @@ function firstTalkCall(record: FlightRecord, feedbackId: string): { kept: Source
   if (!parsed.success) throw new Error("the talk's first call keeps no context parts");
   const kept: Sources = {};
   for (const part of parsed.data) {
-    const artifact = KEPT_TEXTS.find((a) => a === part.artifact);
+    const artifact = TALK_TEXTS.find((a) => a === part.artifact);
     if (artifact !== undefined) kept[artifact] = { version: part.version, content: part.content };
   }
   return { kept, model: { model: first.data.stamp.model, effort: first.data.stamp.effort } };

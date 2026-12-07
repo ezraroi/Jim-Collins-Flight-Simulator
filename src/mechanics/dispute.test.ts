@@ -31,6 +31,7 @@ import {
   type TalkSink,
 } from "./dispute";
 import { endFlight } from "./end-flight";
+import { giveExperienceFeedback } from "./experience-feedback";
 import { assembleContext } from "./context-assembler";
 import {
   designerOutputText,
@@ -253,6 +254,15 @@ describe("the pilot opens a conversation about a judgment, and the Evaluator's f
     expect(
       (await openDispute(pilotActs(), flight.pilotId, { target: { kind: "debrief" }, option: "criterion" })).ok,
     ).toBe(false);
+    const record = await store().flight(flight.pilotId, flight.flightId);
+    expect(record.filter((e) => e.step === "feedback opened")).toHaveLength(1);
+  });
+
+  test("two openings of one option about one target racing each other build one key: one is written, the other refused (IF-23, IF-26)", async () => {
+    const flight = await debriefed();
+    const opening = { target: J1, option: "factual" as const };
+    const raced = await Promise.all(Array.from({ length: 6 }, () => openDispute(pilotActs(), flight.pilotId, opening)));
+    expect(raced.filter((r) => r.ok)).toHaveLength(1);
     const record = await store().flight(flight.pilotId, flight.flightId);
     expect(record.filter((e) => e.step === "feedback opened")).toHaveLength(1);
   });
@@ -650,6 +660,12 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
       ...flownBy(other, clockAndIds.newId(), now, MARKER, true),
     ]);
     await otherDispute(flight);
+    const tapped = await giveExperienceFeedback(pilotActs(), pilotId, {
+      feedbackId: clockAndIds.newId(),
+      option: "too-heavy",
+      pilotText: `An experience tap. ${MARKER}`,
+    });
+    expect(tapped.ok).toBe(true);
     const fake = fakeAnthropic({
       talk: [{ text: JSON.stringify({ text: REPLACED, verdict: "not in the schema" }) }],
       decision: [{ status: 500 }],
@@ -713,10 +729,20 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
   });
 
   test("the dispute's parts attach in the order written — the opening, the turn refused after it streamed marked as replaced, the Evaluator's turns and the pilot's, then the talk's end — and the report answered is the corrected one", async () => {
-    const { decisions, record, feedbackId } = await run();
-    const conversation = z
-      .array(z.object({ kind: z.string(), feedbackId: z.string() }).loose())
-      .parse(part(at(decisions, 0, 0), "dispute-conversation")?.content);
+    const { talks, decisions, record, feedbackId } = await run();
+    const partsAt = (e: FlightEvent) =>
+      z
+        .array(z.object({ kind: z.string(), feedbackId: z.string() }).loose())
+        .parse(part(e, "dispute-conversation")?.content);
+    const shape = (p: ReturnType<typeof partsAt>[number]) => [p.kind, p.feedbackId === feedbackId, p.speaker, p.text];
+    expect(partsAt(at(talks, 1, 0)).map(shape)).toEqual([["opened", true, undefined, undefined]]);
+    expect(partsAt(at(talks, 3, 0)).map(shape)).toEqual([
+      ["opened", true, undefined, undefined],
+      ["turn", true, "evaluator", REPLACED],
+      ["turn", true, "evaluator", TALK_TEXT],
+      ["turn", true, "pilot", "The pilot's turn."],
+    ]);
+    const conversation = partsAt(at(decisions, 0, 0));
     expect(conversation.map((p) => [p.kind, p.feedbackId === feedbackId, p.speaker, p.replaced, p.text])).toEqual([
       ["opened", true, undefined, undefined, undefined],
       ["turn", true, "evaluator", true, REPLACED],
