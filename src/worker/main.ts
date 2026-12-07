@@ -8,11 +8,11 @@ import { loadCollins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient } from "@/mechanics/generate";
-import { queueSettings } from "@/mechanics/jobs";
+import { jobQueue, packageAttemptExpiry, queueSettings } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
 import { modelsOf } from "@/mechanics/models";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
-import { preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
+import { packageAttempt, preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
 import { jobHandler } from "./job-handler";
 
 const config = loadConfig();
@@ -20,6 +20,7 @@ const pool = new Pool({ connectionString: config.applicationDatabaseUrl });
 const store = flightRecordStore(drizzle(pool));
 const collins = loadCollins();
 const texts = loadAuthoredTexts();
+const boss = new PgBoss(queueSettings(config.applicationDatabaseUrl, true));
 const services = {
   store,
   policy: practiceSelectionPolicy(store, collins),
@@ -28,9 +29,9 @@ const services = {
   client: modelClient(config.model),
   texts,
   models: modelsOf(texts),
+  queue: jobQueue(boss, { "package-attempt": packageAttemptExpiry(config.model) }),
 };
 
-const boss = new PgBoss(queueSettings(config.applicationDatabaseUrl, true));
 boss.on("error", () => {
   log({ level: "error", event: "queue-error" });
 });
@@ -38,6 +39,10 @@ await boss.start();
 await boss.work(
   "prepare-flight",
   jobHandler("prepare-flight", (data) => prepareFlight(services, data)),
+);
+await boss.work(
+  "package-attempt",
+  jobHandler("package-attempt", (data) => packageAttempt(services, data)),
 );
 await boss.work(
   "preparation-failed",

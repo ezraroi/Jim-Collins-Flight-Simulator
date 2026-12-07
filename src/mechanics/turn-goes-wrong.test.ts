@@ -13,8 +13,7 @@ import { flightRecordStore } from "./flight-record-store";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
-import { prepareFlight } from "./prepare-flight";
-import { contextPartsOf } from "./preparation-test-kit";
+import { contextPartsOf, runPreparation } from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
 
 const database = migratedTestDatabase();
@@ -68,7 +67,7 @@ const flown = async () => {
   );
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");
-  await prepareFlight(
+  await runPreparation(
     {
       store: store(),
       policy: practiceSelectionPolicy(store(), collins),

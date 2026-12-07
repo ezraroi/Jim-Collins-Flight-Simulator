@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { FlightEvent } from "@/authored/flight-record.schema";
+import type { ENDINGS, FlightEvent } from "@/authored/flight-record.schema";
 import { migratedTestDatabase } from "./database/test-database";
 import { flightRecordStore } from "./flight-record-store";
 
@@ -90,6 +90,26 @@ describe("the record writer adds an event only where the whole flight still pass
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     expect((await store().flight(PILOT, flightId)).filter((e) => e.step === "pilot message")).toHaveLength(1);
   });
+
+  test.each([
+    ["package flown", "preparation failed"],
+    ["package loop exhausted", "preparation failed"],
+    ["preparation failed", "package flown"],
+    ["preparation failed", "package loop exhausted"],
+  ] as const)(
+    "a second ending of one request is refused, and the first stands: %s, then %s (MVP §11, *The Run Harness*)",
+    async (first, second) => {
+      const flightId = newFlight();
+      const ending = (step: (typeof ENDINGS)[number]): FlightEvent =>
+        step === "package flown"
+          ? { ...request(flightId), step, data: { packageAttempt: "1" } }
+          : { ...request(flightId), step, data: {} };
+      await store().append(request(flightId));
+      expect((await store().append(ending(first))).ok).toBe(true);
+      expect((await store().append(ending(second))).ok).toBe(false);
+      expect((await store().flight(PILOT, flightId)).map((e) => e.step)).toEqual(["request", first]);
+    },
+  );
 
   test("an event of a second pilot in one flight is refused (SC §16.8)", async () => {
     const flightId = newFlight();

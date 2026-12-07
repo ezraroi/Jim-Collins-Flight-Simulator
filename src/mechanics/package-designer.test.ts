@@ -23,9 +23,18 @@ import { modelClient } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
-import { preparationFailed, prepareFlight } from "./prepare-flight";
+import { preparationFailed } from "./prepare-flight";
 import { screenState } from "./screen-state";
-import { briefFor, contextPartsOf, editedTexts, flownBy, insertAfter, markOtherAims } from "./preparation-test-kit";
+import {
+  briefFor,
+  contextPartsOf,
+  editedTexts,
+  flownBy,
+  heldJobs,
+  insertAfter,
+  markOtherAims,
+  runPreparation,
+} from "./preparation-test-kit";
 
 const database = migratedTestDatabase();
 const collins = loadCollins();
@@ -63,6 +72,7 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS) => ({
   client: fake.client,
   texts,
   models: modelsOf(texts),
+  queue: heldJobs(),
 });
 
 const ask = async (pilotId: string) => {
@@ -78,7 +88,7 @@ const ask = async (pilotId: string) => {
 const prepared = async (script: ScriptedReply[] = [], pilotId = newPilot()) => {
   const fake = fakeAnthropic({ designer: script });
   const { flightId, data } = await ask(pilotId);
-  await prepareFlight(servicesWith(fake), data);
+  await runPreparation(servicesWith(fake), data);
   return { pilotId, flightId, data, fake, record: await store().flight(pilotId, flightId) };
 };
 
@@ -122,7 +132,7 @@ describe("the preparation job calls the Package Designer through generate(), and
     const fake = fakeAnthropic({ designer: [{ status: 500 }] }, { transportRetries: 1 });
     const pilotId = newPilot();
     const { flightId, data } = await ask(pilotId);
-    await prepareFlight(servicesWith(fake), data);
+    await runPreparation(servicesWith(fake), data);
     expect(designerRequests(fake)).toHaveLength(2);
     const calls = designerCalls(await store().flight(pilotId, flightId));
     expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([[0, "accepted"]]);
@@ -152,7 +162,7 @@ describe("the preparation job calls the Package Designer through generate(), and
       });
       return promise;
     });
-    await prepareFlight({ ...servicesWith(fakeAnthropic()), client: slow }, data);
+    await runPreparation({ ...servicesWith(fakeAnthropic()), client: slow }, data);
     const calls = designerCalls(await store().flight(pilotId, flightId));
     expect(calls.map((c) => [c.data.outcome, c.data.error?.retryable])).toEqual([
       ["failed", true],
@@ -163,7 +173,7 @@ describe("the preparation job calls the Package Designer through generate(), and
 
   test("a job run twice adds nothing and calls no model again", async () => {
     const { pilotId, flightId, data, fake, record } = await prepared([{ text: "not json" }]);
-    await prepareFlight(servicesWith(fake), data);
+    await runPreparation(servicesWith(fake), data);
     expect(designerRequests(fake)).toHaveLength(2);
     expect(await store().flight(pilotId, flightId)).toEqual(record);
   });
@@ -261,7 +271,7 @@ describe("the Package Designer's context holds exactly what its Role Input Contr
     const brief = briefFor(collins, pilotId, flightId, now(), MARKER);
     await write([brief]);
     const fake = fakeAnthropic();
-    await prepareFlight(servicesWith(fake, markedTexts()), data);
+    await runPreparation(servicesWith(fake, markedTexts()), data);
     const [call] = designerCalls(await store().flight(pilotId, flightId));
     if (call === undefined) throw new Error("no Package Designer call was written");
     return { call, fake, brief, record: await store().flight(pilotId, flightId) };

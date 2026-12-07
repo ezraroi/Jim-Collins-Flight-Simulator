@@ -12,7 +12,7 @@ import { flightTranscript, flownPackage, runtimeMoves } from "./flight-record-vi
 import type { ModelChoice, Models } from "./models";
 import { file } from "./preparation-sources";
 import { reasonsOf } from "./result";
-import { ATTEMPTS_PER_REQUEST, retried } from "./retry";
+import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 import { checkRuntimeMove, checkRuntimeTurn, type RunState } from "./runtime-turn-checks";
 
 export interface RuntimeServices extends GenerateServices {
@@ -66,7 +66,7 @@ function capabilityText(texts: AuthoredTexts, aim: string): Source | undefined {
 
 // INPUT_ARTIFACT_SOURCES, `refused-runtime-turn`: at most two, those of this request
 function refusedTurns(record: FlightRecord, turnIndex: number, retry: number): Source | undefined {
-  const from = retry - (retry % ATTEMPTS_PER_REQUEST);
+  const from = retry - (retry % MODEL_CALL_ATTEMPTS);
   const refused = record
     .filter(isRuntime)
     .filter((e) => e.turnIndex === turnIndex && e.retry >= from && e.retry < retry && e.data.outcome === "refused")

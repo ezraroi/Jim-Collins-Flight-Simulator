@@ -7,7 +7,7 @@ import type { FlightRecordStore } from "./flight-record-store";
 import { flownPackage } from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
 import { refuse, ok, type Result } from "./result";
-import { ATTEMPTS_PER_REQUEST } from "./retry";
+import { MODEL_CALL_ATTEMPTS } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
 // IF-09: what the screen shows of each turn, and nothing of a Move but its voice
@@ -72,7 +72,7 @@ function unanswered(record: FlightRecord, turnIndex: number, moment: Moment | un
   const attempts = attemptsAt(record, turnIndex);
   const last = attempts.at(-1);
   if (last?.data.outcome === "failed" && last.data.error?.retryable === false) return "cannot-continue";
-  if (last !== undefined && (last.retry + 1) % ATTEMPTS_PER_REQUEST === 0) return "could-not-answer";
+  if (last !== undefined && (last.retry + 1) % MODEL_CALL_ATTEMPTS === 0) return "could-not-answer";
   if (moment === undefined) return "runtime";
   const asked = record.filter(
     (e) =>
@@ -154,6 +154,6 @@ export async function tryAgain(
   const turnIndex = nextTurn(record);
   assert(turnIndex !== undefined, "a turn that could not answer is the next turn");
   const last = attemptsAt(record, turnIndex).at(-1);
-  const retry = last === undefined ? 0 : (Math.floor(last.retry / ATTEMPTS_PER_REQUEST) + 1) * ATTEMPTS_PER_REQUEST;
+  const retry = last === undefined ? 0 : (Math.floor(last.retry / MODEL_CALL_ATTEMPTS) + 1) * MODEL_CALL_ATTEMPTS;
   return ok({ flightId: view.flightId, turnIndex, retry });
 }

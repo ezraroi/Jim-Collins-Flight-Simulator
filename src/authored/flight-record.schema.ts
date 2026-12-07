@@ -274,7 +274,7 @@ const DATA = {
     "The Gate sent back the third Flight Package: a Run Harness event, not a verdict (MVP §11).",
   ),
   "preparation failed": nothing.describe(
-    "The preparation job's last attempt failed and the queue retries it no more: the request is over (MVP §11; interface specification, IF-04, IF-06).",
+    "The preparation's last attempt failed: a call's retries ran out, or the queue retries a job no more. The request is over (MVP §11; interface specification, IF-04, IF-06).",
   ),
   "package flown": z
     .object({
@@ -409,6 +409,13 @@ export const FlightEvent = z.discriminatedUnion("step", [firstEventSchema, ...ot
   }),
 );
 
+/** The endings of one request: at most one is written (MVP §11, *The Run Harness*). */
+export const ENDINGS = [
+  "package flown",
+  "package loop exhausted",
+  "preparation failed",
+] as const satisfies readonly Step[];
+
 /** The key that says what an event is. Unique within the flight record. */
 export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">) =>
   [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
@@ -416,7 +423,8 @@ export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "tu
 /**
  * One flight's record: its events, in the order code wrote them, every key once,
  * one flight and one pilot, at most one used output (accepted or delivered)
- * at one flight, step, attempt and turn index, and *debrief closed* only after
+ * at one flight, step, attempt and turn index, one ending of the request
+ * (`ENDINGS`), and *debrief closed* only after
  * the debrief was shown or an Evaluator call failed, with no act of the pilot's
  * at the debrief after it.
  */
@@ -427,6 +435,7 @@ export const FlightRecord = z.array(FlightEvent).check(
     let shown = false;
     let evaluatorFailed = false;
     let closed = false;
+    let ended = false;
     const [first] = events;
     if (first === undefined) return;
     events.forEach((e, i) => {
@@ -443,6 +452,11 @@ export const FlightRecord = z.array(FlightEvent).check(
         ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
       if (e.pilotId !== first.pilotId)
         ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
+      if (ENDINGS.some((step) => step === e.step)) {
+        if (ended)
+          ctx.addIssue({ code: "custom", path: [i], message: `"${e.step}" is a second ending of one request` });
+        ended = true;
+      }
       if (e.step === "debrief shown") shown = true;
       if (e.step === "evaluator" && e.data.outcome === "failed") evaluatorFailed = true;
       if (e.step === "debrief closed") {
