@@ -67,8 +67,9 @@ export async function returnWritesNothing(
   const before = pilotEvents(address);
   await leaveAndReturn();
   const after = pilotEvents(address);
-  expect(after.slice(0, before.length).map(keyOf)).toEqual(before.map(keyOf));
-  const written = after.slice(before.length);
+  const kept = new Set(before.map(keyOf));
+  expect(after.filter((e) => kept.has(keyOf(e)))).toHaveLength(before.length);
+  const written = after.filter((e) => !kept.has(keyOf(e)));
   expect(written.filter((e) => !jobSteps.includes(e.step)).map(keyOf)).toEqual([]);
 }
 

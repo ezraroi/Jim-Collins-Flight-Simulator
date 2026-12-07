@@ -360,6 +360,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       },
       DECIDING,
     );
+    await scan(page);
     await expect(panel.getByText(DECISION_REASON)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await expect.poll(() => written("dispute decision", "accepted"), { timeout: DEBRIEF_WITHIN }).toBe(1);
     await returnWritesNothing(SECOND_PILOT, async () => {
