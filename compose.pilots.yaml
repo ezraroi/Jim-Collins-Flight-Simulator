@@ -1,0 +1,13 @@
+# MVP §11, *The local stack*, *How a pilot identifies themself*; local-stack.ts
+x-pilots: &pilots
+  WEB_ORIGIN: http://localhost:3000
+  LOCAL_SIGN_IN: "on"
+
+services:
+  web:
+    environment: *pilots
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  worker:
+    environment: *pilots

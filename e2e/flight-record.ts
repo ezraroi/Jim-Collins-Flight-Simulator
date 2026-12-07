@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { z } from "zod/v4";
+import { CHECK_STACK } from "./check-stack";
 
 const Event = z.object({
   flightId: z.string(),
@@ -35,12 +36,12 @@ SELECT coalesce((
 ), 'null')
 `;
 
-// compose.yaml, `postgres`
+// compose.yaml, `postgres`; check-stack.ts
 function query(address: string, sql: string): unknown {
   const output = execFileSync(
     "docker",
     [
-      "compose",
+      ...CHECK_STACK,
       "exec",
       "-T",
       "--env",

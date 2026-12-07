@@ -1,0 +1,5 @@
+# MVP §11, *The local stack*, *The guardrails*; local-stack.ts
+services:
+  web:
+    ports:
+      - "127.0.0.1::3000"

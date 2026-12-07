@@ -3,7 +3,7 @@ import type { FlightRecord, Step } from "@/authored/flight-record.schema";
 import type { WordId } from "@/authored/interface-words";
 
 // IF-04, IF-06
-const NO_FLIGHT_STEPS = ["package loop exhausted", "preparation failed"] as const satisfies readonly Step[];
+export const NO_FLIGHT_STEPS = ["package loop exhausted", "preparation failed"] as const satisfies readonly Step[];
 
 // IF-04
 export const SCREEN_STEPS = [

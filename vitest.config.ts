@@ -6,7 +6,7 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "*.test.ts"],
     sequence: { shuffle: true },
     typecheck: { enabled: true, include: ["src/**/*.test-d.ts"] },
     // MVP §11, *The guardrails*
