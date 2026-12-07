@@ -17,6 +17,7 @@ import {
   type FakeAnthropic,
   type ScriptedReply,
 } from "./fake-anthropic";
+import { endFlight } from "./end-flight";
 import { field } from "./field";
 import { flightRecordStore } from "./flight-record-store";
 import { jobQueue, queueSettings } from "./jobs";
@@ -538,5 +539,114 @@ describe("the Runtime's context holds exactly what its Role Input Contract requi
     const once = assembleContext(RUNTIME_INPUT_CONTRACT, sources);
     expect(once.ok).toBe(true);
     expect(assembleContext(RUNTIME_INPUT_CONTRACT, sources)).toStrictEqual(once);
+  });
+});
+
+describe("only the pilot ends a flight, with End flight, and nothing runs after it (IF-14, IF-15; MVP §8; MVP §11, *The Run Harness*)", () => {
+  const services = () => ({ store: store(), clockAndIds });
+
+  // fake-anthropic.ts, `Pause`: a turn's stream held before one chunk
+  const held = (text: string, before: number) => {
+    let release = () => {};
+    const until = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const chunks = Array.from({ length: Math.ceil(text.length / 7) }, (_, i) => text.slice(i * 7, (i + 1) * 7));
+    return { reply: { chunks, pauses: { before, until } }, release };
+  };
+  const wordsBegun = (text: string) => Math.floor((text.indexOf('"message"') + 40) / 7);
+
+  test("End flight after a delivered turn records end flight once; the conversation stays as it was, awaiting nothing; a message, a beginning or a second end writes nothing", async () => {
+    const { pilotId, flightId } = await throughTurnOne();
+    expect(await endFlight(services(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    const record = await store().flight(pilotId, flightId);
+    expect(record.filter((e) => e.step === "end flight")).toHaveLength(1);
+    expect(record.at(-1)).toMatchObject({ step: "end flight", turnIndex: 0, retry: 0, attempt: "" });
+    expect(await conversationOf(store(), pilotId)).toMatchObject({
+      turns: [{ from: "client", turnIndex: 1, text: turn(1).message }],
+      awaiting: "ended",
+    });
+    expect((await endFlight(services(), pilotId)).ok).toBe(true);
+    expect((await sendPilotMessage(services(), pilotId, "One more thing.")).ok).toBe(false);
+    expect((await beginConversation(services(), pilotId)).ok).toBe(false);
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+  });
+
+  test("a flight whose scene is not yet shown is not ended", async () => {
+    const prepared = await flown();
+    expect((await endFlight(services(), prepared.pilotId)).ok).toBe(false);
+    expect((await store().flight(prepared.pilotId, prepared.flightId)).some((e) => e.step === "end flight")).toBe(
+      false,
+    );
+  });
+
+  test("End flight while a turn streams stops it: the call is kept as stopped, with when its first word reached the pilot and no output; no more words reach the screen, and no retry runs", async () => {
+    const prepared = await flown();
+    const text = textOf(turn(1));
+    const { reply, release } = held(text, wordsBegun(text));
+    const fake = fakeAnthropic({ runtime: [reply] });
+    const { flightId, turnIndex } = await begun(prepared);
+    const sink = recording();
+    const running = runtimeTurn(servicesWith(fake), prepared.pilotId, flightId, turnIndex, sink.sink);
+    await expect.poll(() => sink.words().length).toBeGreaterThan(0);
+    const before = sink.shown.length;
+    expect((await endFlight(services(), prepared.pilotId)).ok).toBe(true);
+    release();
+    await running;
+    expect(sink.shown.slice(before)).toEqual([]);
+    const calls = runtimeCalls(await store().flight(prepared.pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([[0, "stopped"]]);
+    expect(calls[0]?.data.firstWordAt).toBeDefined();
+    expect(calls[0]?.data.output).toBeUndefined();
+    expect(runtimeRequests(fake)).toHaveLength(1);
+    expect(await conversationOf(store(), prepared.pilotId)).toMatchObject({ turns: [], awaiting: "ended" });
+  });
+
+  test("a turn whose Move was still being written when the flight ended is kept as refused, since it arrived after the flight ended; nothing of it reaches the screen, and no retry runs", async () => {
+    const prepared = await flown();
+    const text = textOf(turn(1));
+    const { reply, release } = held(text, 2);
+    const fake = fakeAnthropic({ runtime: [reply] });
+    const { flightId, turnIndex } = await begun(prepared);
+    const sink = recording();
+    const running = runtimeTurn(servicesWith(fake), prepared.pilotId, flightId, turnIndex, sink.sink);
+    await expect.poll(() => runtimeRequests(fake).length).toBe(1);
+    expect((await endFlight(services(), prepared.pilotId)).ok).toBe(true);
+    release();
+    await running;
+    expect(sink.shown).toEqual([]);
+    const calls = runtimeCalls(await store().flight(prepared.pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([[0, "refused"]]);
+    expect(calls[0]?.data.output).toEqual(turn(1));
+    expect(calls[0]?.data.reasons).toEqual(["the turn arrived after the flight ended (IF-14)"]);
+    expect(calls[0]?.data.firstWordAt).toBeUndefined();
+    expect(runtimeRequests(fake)).toHaveLength(1);
+    expect((await conversationOf(store(), prepared.pilotId))?.turns).toEqual([]);
+  });
+
+  test("the record refuses a delivered Runtime turn written after end flight", async () => {
+    const { pilotId, flightId } = await throughTurnOne();
+    await sendPilotMessage(services(), pilotId, "Go on.");
+    const [delivered] = runtimeCalls(await store().flight(pilotId, flightId));
+    if (delivered === undefined) throw new Error("turn 1 was expected");
+    await endFlight(services(), pilotId);
+    const late = FlightEvent.parse({ ...delivered, turnIndex: 2, at: now() });
+    expect((await store().append(late)).ok).toBe(false);
+  });
+
+  test("the record refuses a pilot message written after end flight", async () => {
+    const { pilotId, flightId } = await throughTurnOne();
+    await endFlight(services(), pilotId);
+    const late = FlightEvent.parse({
+      flightId,
+      step: "pilot message",
+      attempt: "",
+      turnIndex: 1,
+      retry: 0,
+      pilotId,
+      at: now(),
+      data: { text: "After the end." },
+    });
+    expect((await store().append(late)).ok).toBe(false);
   });
 });

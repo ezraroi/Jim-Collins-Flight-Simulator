@@ -36,6 +36,7 @@ export const WORDS = {
 
   // IF-09 to IF-13
   "voice.simulator": "Simulator",
+  "chat.message": "Your message",
   "chat.send": "Send",
   "chat.in-progress": "…",
   "chat.end-flight": "End flight",

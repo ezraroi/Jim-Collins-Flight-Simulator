@@ -5,6 +5,7 @@ import type { FlightPackage } from "@/authored/flight-package.schema";
 import { keyOf, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
 import { RUNTIME_MOVE_SCHEMA_VERSION, RuntimeMove, RuntimeTurn } from "@/authored/runtime-move.schema";
+import { hasEnded } from "./end-flight";
 import { constitutionText, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { generate, type GenerateServices, type Generation } from "./generate";
@@ -29,6 +30,9 @@ export interface TurnSink {
 
 // runtime-input-contract.ts, the inputs loaded "as recorded" from the flight's first Runtime call; MVP §11
 const KEPT_TEXTS = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"] as const;
+
+// IF-14
+const AFTER_THE_FLIGHT_ENDED = "the turn arrived after the flight ended (IF-14)";
 
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
 
@@ -146,7 +150,9 @@ export async function runtimeTurn(
   firstRetry = 0,
 ): Promise<Generation<RuntimeTurn>> {
   let shown = false;
-  return retried(async (retry) => {
+  const ended = () => hasEnded(services.store, pilotId, flightId);
+  return retried(async (retry, previous) => {
+    if (previous !== undefined && (await ended())) return previous;
     if (shown) sink.restart();
     shown = false;
     const record = await services.store.flight(pilotId, flightId);
@@ -178,6 +184,7 @@ export async function runtimeTurn(
           shown = true;
           sink.words(words);
         },
+        ended: { check: ended, reason: AFTER_THE_FLIGHT_ENDED },
       },
     });
   }, firstRetry);

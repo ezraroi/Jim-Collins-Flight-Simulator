@@ -21,10 +21,16 @@ export type ScriptedReply =
   | { text: string }
   | { status: number }
   | { findings: Record<string, FindingOverride> }
-  | { chunks: string[]; breaks?: Break };
+  | { chunks: string[]; breaks?: Break; pauses?: Pause };
 
 // #91: a stream that breaks, or that stalls after its words began until the request is aborted
 type Break = "with an error event" | "with the connection" | "by stalling";
+
+// IF-14: a stream held before one chunk until the test lets it go on
+interface Pause {
+  before: number;
+  until: Promise<void>;
+}
 
 // package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts
 type Role = "designer" | "gate" | "runtime";
@@ -94,7 +100,13 @@ const chunked = (text: string) =>
   Array.from({ length: Math.ceil(text.length / CHUNK) }, (_, i) => text.slice(i * CHUNK, (i + 1) * CHUNK));
 
 // Anthropic's Messages API, streaming: its server-sent events
-function streamed(chunks: readonly string[], model: unknown, breaks?: Break, signal?: AbortSignal | null): Response {
+function streamed(
+  chunks: readonly string[],
+  model: unknown,
+  breaks?: Break,
+  signal?: AbortSignal | null,
+  pauses?: Pause,
+): Response {
   const event = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
   const body = [
     event("message_start", {
@@ -149,6 +161,26 @@ function streamed(chunks: readonly string[], model: unknown, breaks?: Break, sig
     event("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } }),
     event("message_stop", {}),
   ].join("");
+  if (pauses !== undefined) {
+    const encoder = new TextEncoder();
+    const parts = [
+      body.slice(0, body.indexOf("event: content_block_delta")),
+      ...chunks.map((text) => event("content_block_delta", { index: 0, delta: { type: "text_delta", text } })),
+      end,
+    ];
+    let next = 0;
+    return new Response(
+      new ReadableStream<Uint8Array>({
+        async pull(controller) {
+          if (next === pauses.before + 1) await pauses.until;
+          const part = parts[next++];
+          if (part === undefined) controller.close();
+          else controller.enqueue(encoder.encode(part));
+        },
+      }),
+      { headers: { "content-type": "text/event-stream" } },
+    );
+  }
   return new Response(body + end, { headers: { "content-type": "text/event-stream" } });
 }
 
@@ -186,7 +218,7 @@ const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown, signal?
     );
   if (field(body, "stream") === true)
     return "chunks" in scripted
-      ? streamed(scripted.chunks, model, scripted.breaks, signal)
+      ? streamed(scripted.chunks, model, scripted.breaks, signal, scripted.pauses)
       : streamed(chunked("text" in scripted ? scripted.text : ""), model);
   const text =
     "text" in scripted

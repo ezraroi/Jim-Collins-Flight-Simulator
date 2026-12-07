@@ -1,10 +1,11 @@
 "use client";
-// IF-09, IF-10, IF-11, IF-12, IF-13, IF-29; MVP §11, *How the application runs*: a turn streams in the response to the request that asked for it; the screen keeps no copy of the conversation
+// IF-09, IF-10, IF-11, IF-12, IF-13, IF-14, IF-29; MVP §11, *How the application runs*: a turn streams in the response to the request that asked for it; the screen keeps no copy of the conversation
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { z } from "zod/v4";
 import { WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import type { Awaiting } from "@/mechanics/conversation";
 import { TurnView, type Client } from "./turn-view";
 import { WaitForChange } from "./wait-for-change";
@@ -48,6 +49,8 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
   const [failure, setFailure] = useState<"failure.unexpected" | null>(null);
   const [, startTransition] = useTransition();
   const begun = useRef(false);
+  const ending = useRef(false);
+  const [confirming, setConfirming] = useState(false);
 
   const run = (response: Promise<Response>) => {
     setStreaming({ words: "" });
@@ -55,6 +58,7 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
     void response
       .then((answer) =>
         read(answer, (line) => {
+          if (ending.current) return;
           if ("word" in line) setFailure(line.word);
           setStreaming((s) => {
             const current = s ?? { words: "" };
@@ -90,6 +94,19 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
         body: JSON.stringify({ text }),
       }),
     );
+  };
+
+  // IF-14: only the confirmation ends the flight; the words of a stopped turn are not kept
+  const end = () => {
+    setConfirming(false);
+    ending.current = true;
+    setStreaming(null);
+    void fetch("/flight/end", { method: "POST" }).then((answer) => {
+      if (answer.status >= 500) setFailure("failure.unexpected");
+      startTransition(() => {
+        router.refresh();
+      });
+    });
   };
 
   const pilotsTurn = awaiting === "pilot" && streaming === null;
@@ -139,8 +156,18 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
         }}
       >
         <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl bg-card p-2 shadow-lg">
+          <Button
+            type="button"
+            variant="outline"
+            className="h-12 shrink-0 rounded-xl"
+            onClick={() => {
+              setConfirming(true);
+            }}
+          >
+            {WORDS["chat.end-flight"]}
+          </Button>
           <textarea
-            aria-label={WORDS["chat.send"]}
+            aria-label={WORDS["chat.message"]}
             value={draft}
             onChange={(event) => {
               setDraft(event.target.value);
@@ -148,11 +175,31 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
             rows={2}
             className="min-h-12 flex-1 resize-none bg-transparent px-3 py-2 outline-none"
           />
-          <Button type="submit" className="h-12 rounded-xl" disabled={!pilotsTurn || draft.trim() === ""}>
+          <Button
+            type="submit"
+            className="h-12 rounded-xl transition-none disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+            disabled={!pilotsTurn || draft.trim() === ""}
+          >
             {WORDS["chat.send"]}
           </Button>
         </div>
       </form>
+      <Dialog open={confirming} onOpenChange={setConfirming}>
+        <DialogContent>
+          <DialogTitle>{WORDS["end.confirm"]}</DialogTitle>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setConfirming(false);
+              }}
+            >
+              {WORDS["end.keep-going"]}
+            </Button>
+            <Button onClick={end}>{WORDS["chat.end-flight"]}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

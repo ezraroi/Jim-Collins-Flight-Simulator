@@ -43,7 +43,8 @@ type Generated<T> = GeneratedOutput<T>;
 export type Generation<T> =
   | { outcome: "accepted"; generated: Generated<T> }
   | { outcome: "refused"; reasons: [string, ...string[]] }
-  | { outcome: "failed"; error: { message: string; retryable: boolean } };
+  | { outcome: "failed"; error: { message: string; retryable: boolean } }
+  | { outcome: "stopped" };
 
 // MVP §11, *How the application runs*: conversation turns stream, the Move first
 interface Streamed {
@@ -54,6 +55,8 @@ interface Streamed {
   // the field whose words stream to the pilot once the check has passed
   words: string;
   sendWords: (words: string) => void;
+  // IF-14: whether the conversation has ended, read from the record, and the reason a turn arriving after it is refused
+  ended?: { check: () => Promise<boolean>; reason: string };
 }
 
 export interface ModelCall<T> {
@@ -111,6 +114,7 @@ function generationOf<T>(event: FlightEvent, schema: z.ZodType<T>): Generation<T
   if (!("outcome" in event.data) || !("stamp" in event.data)) throw new Error(`"${event.step}" is no model call`);
   const { outcome, output, reasons, error, stamp } = event.data;
   if (outcome === "failed" && error !== undefined) return { outcome, error };
+  if (outcome === "stopped") return { outcome };
   if (outcome === "refused" && reasons !== undefined) {
     const [first, ...rest] = reasons;
     if (first !== undefined) return { outcome, reasons: [first, ...rest] };
@@ -128,6 +132,8 @@ interface Shown {
   firstWordAt?: string;
   refused?: [string, ...string[]];
   timedOut?: boolean;
+  // IF-14
+  stopped?: true;
 }
 
 // MVP §11, *How the application runs*: a streamed call is bounded, whole, by the model call's timeout; #91
@@ -187,12 +193,20 @@ async function streamedWithin(
         shown.refused = [reason, ...more];
         continue;
       }
+      if (streamed.ended !== undefined && (await streamed.ended.check())) {
+        shown.refused = [streamed.ended.reason];
+        continue;
+      }
       passed = true;
       streamed.passed(json?.value);
     }
     if (!passed) continue;
     const words = text.get(streamed.words) ?? "";
     if (words.length <= sent) continue;
+    if (shown.firstWordAt !== undefined && streamed.ended !== undefined && (await streamed.ended.check())) {
+      shown.stopped = true;
+      break;
+    }
     shown.firstWordAt ??= clockAndIds.now();
     streamed.sendWords(words.slice(sent));
     sent = words.length;
@@ -244,6 +258,17 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
       call.streamed === undefined
         ? textOf(await client.messages.create(request))
         : await streamedText(client, request, call.streamed, clockAndIds, shown, jsonOf);
+    if (shown.stopped === true && shown.firstWordAt !== undefined) {
+      const event = FlightEvent.parse({
+        ...call.key,
+        pilotId: call.pilotId,
+        at: clockAndIds.now(),
+        data: { ...base, outcome: "stopped", firstWordAt: shown.firstWordAt },
+      });
+      return await written(store, event, call);
+    }
+    if (shown.refused === undefined && call.streamed?.ended !== undefined && (await call.streamed.ended.check()))
+      shown.refused = [call.streamed.ended.reason];
     const parsed = jsonOf(raw);
     const json = parsed === undefined ? undefined : { output: parsed.value };
     const { output, outcome, reasons } =
@@ -273,9 +298,21 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
     };
   }
   const event = FlightEvent.parse({ ...call.key, pilotId: call.pilotId, at: clockAndIds.now(), data });
-  const written = await store.append(event);
-  if (written.ok) return generationOf(written.value, call.output.schema);
+  return written(store, event, call);
+}
+
+// MVP §11, *The Run Harness*: the first write at a key stands; IF-14: a turn the record refuses because the flight ended meanwhile is kept as refused
+async function written<T>(store: FlightRecordStore, event: FlightEvent, call: ModelCall<T>): Promise<Generation<T>> {
+  const appended = await store.append(event);
+  if (appended.ok) return generationOf(appended.value, call.output.schema);
   const raced = await store.eventAt(call.pilotId, call.key);
-  if (raced === undefined) throw new Error(`the record refused "${call.key.step}": ${written.reasons.join("; ")}`);
-  return generationOf(raced, call.output.schema);
+  if (raced !== undefined) return generationOf(raced, call.output.schema);
+  const ended = call.streamed?.ended;
+  if (event.step === "runtime" && event.data.outcome === "delivered" && ended !== undefined && (await ended.check()))
+    return written(
+      store,
+      FlightEvent.parse({ ...event, data: { ...event.data, outcome: "refused", reasons: [ended.reason] } }),
+      call,
+    );
+  throw new Error(`the record refused "${call.key.step}": ${appended.reasons.join("; ")}`);
 }
