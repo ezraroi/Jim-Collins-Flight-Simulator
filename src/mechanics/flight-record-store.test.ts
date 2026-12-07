@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { FlightEvent } from "@/authored/flight-record.schema";
+import type { ENDINGS, FlightEvent } from "@/authored/flight-record.schema";
 import { migratedTestDatabase } from "./database/test-database";
 import { flightRecordStore } from "./flight-record-store";
 
@@ -100,7 +100,7 @@ describe("the record writer adds an event only where the whole flight still pass
     "a second ending of one request is refused, and the first stands: %s, then %s (MVP §11, *The Run Harness*)",
     async (first, second) => {
       const flightId = newFlight();
-      const ending = (step: typeof first | typeof second): FlightEvent =>
+      const ending = (step: (typeof ENDINGS)[number]): FlightEvent =>
         step === "package flown"
           ? { ...request(flightId), step, data: { packageAttempt: "1" } }
           : { ...request(flightId), step, data: {} };

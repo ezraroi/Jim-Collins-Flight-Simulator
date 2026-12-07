@@ -19,8 +19,17 @@ import { builtPackage, qualityGateReport } from "./flight-record-views";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
-import { preparationFailed, prepareFlight } from "./prepare-flight";
-import { briefFor, contextPartsOf, editedTexts, flownBy, insertAfter, markOtherAims } from "./preparation-test-kit";
+import { packageAttempt, preparationFailed } from "./prepare-flight";
+import {
+  briefFor,
+  contextPartsOf,
+  editedTexts,
+  flownBy,
+  heldJobs,
+  insertAfter,
+  markOtherAims,
+  runPreparation,
+} from "./preparation-test-kit";
 import { screenState } from "./screen-state";
 
 const database = migratedTestDatabase();
@@ -60,6 +69,7 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS, models:
   client: fake.client,
   texts,
   models,
+  queue: heldJobs(),
 });
 
 const ask = async (pilotId: string) => {
@@ -86,8 +96,8 @@ const prepared = async (script: Script = {}, brief?: Partial<PracticeBrief>) => 
   const fake = fakeAnthropic(script);
   const { flightId, data } = await ask(pilotId);
   if (brief !== undefined) await write([briefFor(collins, pilotId, flightId, now(), "rationale", brief)]);
-  await prepareFlight(servicesWith(fake), data);
-  return { pilotId, flightId, data, fake, record: await store().flight(pilotId, flightId) };
+  const sent = await runPreparation(servicesWith(fake), data);
+  return { pilotId, flightId, data, fake, sent, record: await store().flight(pilotId, flightId) };
 };
 
 const stepsOf = (record: FlightRecord) => record.map((e) => [e.step, e.attempt, e.retry].join(" "));
@@ -225,7 +235,7 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
   test("a job run twice adds nothing and calls no model again", async () => {
     const { pilotId, flightId, data, fake, record } = await prepared({ gate: [failSg01] });
     const calls = fake.requests.length;
-    await prepareFlight(servicesWith(fake), data);
+    await runPreparation(servicesWith(fake), data);
     expect(fake.requests).toHaveLength(calls);
     expect(await store().flight(pilotId, flightId)).toEqual(record);
   });
@@ -252,11 +262,25 @@ describe("the package loop: three Flight Packages at most for one request (MVP Â
     });
   });
 
+  test("each package is a job of its own: preparing queues package 1, and each package the Gate sends back queues the next, by its key fields alone", async () => {
+    const { flightId, sent } = await prepared({}, AVOID_THE_FIXTURE);
+    expect(sent).toEqual(["1", "2", "3"].map((attempt) => ({ name: "package-attempt", data: { flightId, attempt } })));
+  });
+
+  test("a package attempt run after the request ended adds nothing and calls no model", async () => {
+    const { pilotId, flightId, fake, record } = await prepared({ gate: [failSg01] });
+    const calls = fake.requests.length;
+    await packageAttempt(servicesWith(fake), { flightId, attempt: "1" });
+    await packageAttempt(servicesWith(fake), { flightId, attempt: "3" });
+    expect(fake.requests).toHaveLength(calls);
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+  });
+
   test("asking again starts a new request with its own Practice Brief", async () => {
     const { pilotId, flightId, record } = await prepared({}, AVOID_THE_FIXTURE);
     const again = await ask(pilotId);
     expect(again.flightId).not.toBe(flightId);
-    await prepareFlight(servicesWith(fakeAnthropic()), again.data);
+    await runPreparation(servicesWith(fakeAnthropic()), again.data);
     const next = await store().flight(pilotId, again.flightId);
     const [first] = record.filter((e) => e.step === "practice brief");
     const [second] = next.filter((e) => e.step === "practice brief");
@@ -348,7 +372,7 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
     const texts = markedTexts();
     const models = modelsOf(texts);
     const gateModels = { ...models, "Package Quality Gate": { ...models["Package Quality Gate"], model: GATE_MODEL } };
-    await prepareFlight(servicesWith(fake, texts, gateModels), data);
+    await runPreparation(servicesWith(fake, texts, gateModels), data);
     const record = await store().flight(pilotId, flightId);
     const used = (step: string, attempt: string) => {
       const found = record.find(
