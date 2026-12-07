@@ -200,10 +200,15 @@ describe("End flight queues the Session Analyzer's job, whose output passes its 
     const [call, ...more] = analyzerCalls(record);
     expect(more).toEqual([]);
     expect(call).toMatchObject({ retry: 0, data: { outcome: "accepted" } });
-    expect(call?.data.stamp).toMatchObject({ component: "Session Analyzer", ...MODELS["Session Analyzer"] });
+    expect(call?.data.stamp).toMatchObject({
+      component: "Session Analyzer",
+      model: MODELS["Session Analyzer"].model,
+      effort: MODELS["Session Analyzer"].effort,
+    });
     expect(analyzerRequests(fake)[0]?.body).toMatchObject({
       model: MODELS["Session Analyzer"].model,
       output_config: { effort: MODELS["Session Analyzer"].effort },
+      max_tokens: MODELS["Session Analyzer"].maxOutputTokens,
     });
     expect(steps(record, "session evidence package")).toHaveLength(1);
     const joined = sessionEvidencePackage(record);

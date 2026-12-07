@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import type { Pool } from "pg";
 import { z } from "zod/v4";
 import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
+import { CollinsNode } from "@/authored/collins.schema";
 import { EVALUATION_REPORT_SCHEMA_VERSION, type EvaluationReport } from "@/authored/evaluation-report.schema";
 import {
   EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT,
@@ -32,9 +33,10 @@ import { flightOf, flightRecordStore, jobFlight, keyAt, written, type FlightReco
 import { evaluationReports, feedbackRecord } from "./flight-record-views";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
-import type { ModelChoice, Models } from "./models";
+import { firstCallChoice, type ModelChoice, type Models } from "./models";
 import { notOk, ok, reasonsOf, notOkWith, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, nextRequest, retried } from "./retry";
+import { holdsSection } from "./session-evidence-checks";
 import { isTalking, type ThreadStands } from "./thread-stands";
 
 export interface DisputeServices extends GenerateServices {
@@ -341,7 +343,7 @@ function firstTalkCall(record: FlightRecord, feedbackId: string): { kept: Source
     const artifact = [...TALK_TEXTS, ENTRY].find((a) => a === part.artifact);
     if (artifact !== undefined) kept[artifact] = { version: part.version, content: part.content };
   }
-  return { kept, model: { model: first.data.stamp.model, effort: first.data.stamp.effort } };
+  return { kept, model: firstCallChoice(first.data) };
 }
 
 const CONVERSATION_STEPS = ["feedback opened", "pilot dispute turn", "dispute talk", "talk ended"];
@@ -549,6 +551,7 @@ function decisionReasons(
   record: FlightRecord,
   feedbackId: string,
   at: { key: string; now: string; stamp: Stamp },
+  cited: readonly { nodeId: string; sections: readonly { heading: string | null }[] }[],
 ): string[] {
   const opened = openings(record).find((o) => o.attempt === feedbackId);
   if (opened === undefined) throw new Error("no dispute is opened at this feedback ID");
@@ -556,6 +559,16 @@ function decisionReasons(
   const reports = evaluationReports(record);
   const flightId = opened.flightId;
   const reasons: string[] = [];
+  const { citation } = decided;
+  if (citation !== undefined) {
+    const entry = cited.find((e) => e.nodeId === citation.nodeId);
+    if (entry === undefined)
+      reasons.push(
+        `EV-18: the citation's entry "${citation.nodeId}" is neither in the bundle nor the entry loaded (CG-12, CG-27)`,
+      );
+    else if (!holdsSection(entry.sections, citation.section))
+      reasons.push(`EV-18: the cited entry holds no section "${citation.section}" (CG-12, CG-19)`);
+  }
   if (correctedReport !== undefined) {
     const report = {
       id: at.key,
@@ -586,6 +599,13 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
   if (decisionCalls(record, feedbackId).some(isUsed)) return;
   if (!talkEnded(record, feedbackId)) throw new Error("a dispute-decision job points at a talk that has not ended");
   const context = decisionContext(services, record, feedbackId);
+  const bundle = record.find((e) => e.step === "bundle");
+  if (bundle?.step !== "bundle") throw new Error("the dispute finds no bundle in the record");
+  const loaded = CollinsNode.safeParse(pickedEntry(record, feedbackId, services.collins)[ENTRY]?.content);
+  const cited = [
+    ...bundle.data.entries,
+    ...(loaded.success ? [{ nodeId: loaded.data.id, sections: loaded.data.sections }] : []),
+  ];
   const model = services.models.Evaluator;
   const stamp: Stamp = {
     component: "Evaluator",
@@ -607,11 +627,17 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
           version: FEEDBACK_RECORD_SCHEMA_VERSION,
           schema: DisputeDecisionOutput,
           check: (decision) =>
-            decisionReasons(decision, record, feedbackId, {
-              key: keyOf(keyAt(flightId, "dispute decision", { attempt: feedbackId, retry })),
-              now: services.clockAndIds.now(),
-              stamp,
-            }),
+            decisionReasons(
+              decision,
+              record,
+              feedbackId,
+              {
+                key: keyOf(keyAt(flightId, "dispute decision", { attempt: feedbackId, retry })),
+                now: services.clockAndIds.now(),
+                stamp,
+              },
+              cited,
+            ),
         },
       }),
     first,

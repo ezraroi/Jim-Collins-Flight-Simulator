@@ -127,13 +127,7 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
       v.push(`SA-15: Collins claim ${String(i)}: node "${c.nodeId}" is not in the bundle (CG-12)`);
       return;
     }
-    const pos = /^position (\d+)$/.exec(c.section);
-    const found = pos
-      ? Number(pos[1]) >= 1 &&
-        Number(pos[1]) <= entry.sections.length &&
-        entry.sections[Number(pos[1]) - 1]?.heading === null
-      : entry.sections.some((sec) => sec.heading === c.section);
-    if (!found)
+    if (!holdsSection(entry.sections, c.section))
       v.push(
         `SA-15: Collins claim ${String(i)}: the bundle's entry for "${entry.nodeName}" holds no section "${c.section}" (CG-12)`,
       );
@@ -216,6 +210,14 @@ export function assembleSessionEvidencePackage(
       collinsResponses: output.collinsResponses,
     }),
   );
+}
+
+// CG-12: a section named by its heading, or by its position where it has none
+export function holdsSection(sections: readonly { heading: string | null }[], section: string): boolean {
+  const pos = /^position (\d+)$/.exec(section);
+  return pos
+    ? Number(pos[1]) >= 1 && Number(pos[1]) <= sections.length && sections[Number(pos[1]) - 1]?.heading === null
+    : sections.some((sec) => sec.heading === section);
 }
 
 // SC §16.1; OQ-08

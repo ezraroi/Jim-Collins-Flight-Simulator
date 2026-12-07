@@ -16,7 +16,7 @@ import {
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { flightTranscript, flownPackage, runtimeMoves } from "./flight-record-views";
-import type { ModelChoice, Models } from "./models";
+import { firstCallChoice, type ModelChoice, type Models } from "./models";
 import { file } from "./preparation-sources";
 import { reasonsOf } from "./result";
 import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
@@ -61,7 +61,7 @@ function firstCall(record: FlightRecord): { kept: Sources; model: ModelChoice } 
     const artifact = KEPT_TEXTS.find((a) => a === part.artifact);
     if (artifact !== undefined) kept[artifact] = { version: part.version, content: part.content };
   }
-  return { kept, model: { model: first.data.stamp.model, effort: first.data.stamp.effort } };
+  return { kept, model: firstCallChoice(first.data) };
 }
 
 // INPUT_ARTIFACT_SOURCES, `scaffold-ladder-text`

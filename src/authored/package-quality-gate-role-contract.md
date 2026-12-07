@@ -1,9 +1,9 @@
 # Package Quality Gate Role Contract
 
-**Version:** 0.3 **Date:** 5 December 2026 **Owner:** Roi
-**Model:** `claude-opus-5-5` **Effort:** `medium`
+**Version:** 0.4 **Date:** 7 December 2026 **Owner:** Roi
+**Model:** `claude-opus-5-5` **Effort:** `medium` **Maximum output tokens:** `10000`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Quality Gate Report and each flight-record event the Gate produces records the version it ran under (SC §5.4).
-**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model* and *Effort* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Gate LLM's stable prompt; Parts 1 and 3 are for people. SC §12 has no subsection for this role, so this contract supplies the purpose, inputs, outputs and authority limits SC §4.3 requires.
+**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Gate LLM's stable prompt; Parts 1 and 3 are for people. SC §12 has no subsection for this role, so this contract supplies the purpose, inputs, outputs and authority limits SC §4.3 requires.
 
 **What this file is.** What the Package Quality Gate is for, what its LLM half does, and what it may not do. The Gate has two halves (SC §15.2): code checks the schema and the rules code can decide, and a fresh LLM judges the rest; the package's references are filled by code, so none needs checking. This contract binds the LLM half. It restates none of the rules it points to.
 
@@ -61,7 +61,7 @@
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for the model and effort its header states, the model's default effort set explicitly in the call: a judgment against the Package Quality Rubric, once for each package. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
+**The model** (MVP §11). This contract is written for the model, effort and maximum output length its header states, the model's default effort set explicitly in the call: a judgment against the Package Quality Rubric, once for each package. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
 
 **What a reader of the flight record does with it.** The Gate and the Package Designer start on the same model (MVP §11) and may share blind spots. Roi's hypothesis is that blind spots come from the prompt, the role and the context and not from the model, and the MVP tests it: a false accept (a package the Gate approved that the design-team read finds in breach) traced to a flaw in the Package Designer's output counts against the hypothesis (MVP §9). Because every finding quotes the package and cites a rule, a false accept points to one of three causes: the Gate missed a rule that was written, a rule is badly written, or a rule is missing.
 

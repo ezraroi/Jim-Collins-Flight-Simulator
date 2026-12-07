@@ -168,7 +168,11 @@ describe("the first Runtime turn is the client speaking, after the card (RC-02; 
     expect(call).toMatchObject({ turnIndex: 1, retry: 0, data: { outcome: "delivered", output: turn(1) } });
     expect(call?.data.firstWordAt).toBeDefined();
     expect(Date.parse(call?.data.firstWordAt ?? "")).toBeLessThan(Date.parse(call?.at ?? ""));
-    expect(call?.data.stamp).toMatchObject({ component: "Runtime", ...MODELS.Runtime });
+    expect(call?.data.stamp).toMatchObject({
+      component: "Runtime",
+      model: MODELS.Runtime.model,
+      effort: MODELS.Runtime.effort,
+    });
     expect(await conversationOf(store(), pilotId)).toMatchObject({
       turns: [{ from: "client", turnIndex: 1, text: turn(1).message }],
       awaiting: "pilot",
@@ -184,6 +188,7 @@ describe("the first Runtime turn is the client speaking, after the card (RC-02; 
       stream: true,
       model: MODELS.Runtime.model,
       output_config: { effort: MODELS.Runtime.effort },
+      max_tokens: MODELS.Runtime.maxOutputTokens,
     });
   });
 
@@ -362,8 +367,8 @@ describe("checkRuntimeMove runs as soon as the Move has closed and before any wo
   );
 });
 
-describe("an open flight keeps the texts, model and effort of its first Runtime call (MVP §11, *How the application runs*; K40)", () => {
-  test("a later turn, under changed texts and another model, runs on the first call's texts, model and effort", async () => {
+describe("an open flight keeps the texts, model, effort and maximum output length of its first Runtime call (MVP §11, *How the application runs*; K40)", () => {
+  test("a later turn, under changed texts and another model, runs on the first call's texts, model, effort and maximum output length", async () => {
     const { pilotId, flightId } = await throughTurnOne();
     await sendPilotMessage({ store: store(), clockAndIds }, pilotId, "Go on.");
     const changed = editedTexts(TEXTS, {
@@ -372,7 +377,7 @@ describe("an open flight keeps the texts, model and effort of its first Runtime 
       "constitution-texts.md": (t) =>
         insertAfter(insertAfter(t, /^## 14\.2 /, "A CHANGED LADDER"), /^## 9\.4 /, "A CHANGED AIM"),
     });
-    const other: Models = { ...MODELS, Runtime: { model: "another-model", effort: "low" } };
+    const other: Models = { ...MODELS, Runtime: { model: "another-model", effort: "low", maxOutputTokens: 77 } };
     const fake = fakeAnthropic();
     await runtimeTurn(servicesWith(fake, changed, other), pilotId, flightId, 2, recording().sink);
     const [first, second] = runtimeCalls(await store().flight(pilotId, flightId));
@@ -383,7 +388,10 @@ describe("an open flight keeps the texts, model and effort of its first Runtime 
     expect(keptOf(first)).toHaveLength(4);
     expect(JSON.stringify(second.data.context)).not.toContain("A CHANGED");
     expect(second.data.stamp).toMatchObject({ model: first.data.stamp.model, effort: first.data.stamp.effort });
-    expect(runtimeRequests(fake)[0]?.body).toMatchObject({ model: MODELS.Runtime.model });
+    expect(runtimeRequests(fake)[0]?.body).toMatchObject({
+      model: MODELS.Runtime.model,
+      max_tokens: MODELS.Runtime.maxOutputTokens,
+    });
   });
 });
 

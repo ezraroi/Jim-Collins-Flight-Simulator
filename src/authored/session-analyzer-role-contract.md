@@ -1,9 +1,9 @@
 # Session Analyzer Role Contract
 
 **Version:** 0.4 **Date:** 7 December 2026 **Owner:** Roi
-**Model:** `claude-opus-5-5` **Effort:** `medium`
+**Model:** `claude-opus-5-5` **Effort:** `medium` **Maximum output tokens:** `3500`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Session Evidence Package records the versions it was written under (SC §5.4).
-**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model* and *Effort* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Session Analyzer LLM's stable prompt; Parts 1 and 3 are for people.
+**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Session Analyzer LLM's stable prompt; Parts 1 and 3 are for people.
 
 **What this file is.** What the Session Analyzer is for, what it does, and what it may not do (SC §4.3). It states the product laws and authority boundaries that bind this one role (SC §6.5). It restates none of the rules it points to: the scaffold ladder, the Collins grounding policy and the Session Analyzer Output schema hold those, and the Context Assembler loads them beside this file.
 
@@ -88,7 +88,7 @@
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for the model and effort its header states, the model's default effort set explicitly in the call: finding help nobody declared is judgment, and the pilot is not waiting. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
+**The model** (MVP §11). This contract is written for the model, effort and maximum output length its header states, the model's default effort set explicitly in the call: finding help nobody declared is judgment, and the pilot is not waiting. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2).
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them, judged over the first 5 flights. The contract text is revised before the model or its effort.
 

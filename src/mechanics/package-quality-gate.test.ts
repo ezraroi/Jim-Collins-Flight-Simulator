@@ -107,7 +107,7 @@ const gateCalls = (record: FlightRecord) => record.filter((e): e is GateEvent =>
 const designerCalls = (record: FlightRecord) => record.filter((e) => e.step === "package designer");
 
 // package-quality-gate-role-contract.md; MVP §11, *The model*
-const GATE_HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)`$/m.exec(
+const GATE_HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)` \*\*Maximum output tokens:\*\* `(\d+)`$/m.exec(
   readFileSync(new URL("../authored/package-quality-gate-role-contract.md", import.meta.url), "utf8"),
 );
 

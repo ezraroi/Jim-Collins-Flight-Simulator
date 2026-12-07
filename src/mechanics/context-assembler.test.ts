@@ -72,10 +72,22 @@ describe("the texts the Context Assembler loads (INPUT_ARTIFACT_SOURCES; MVP §1
     expect(found?.text.split("\n")[0]).toBe(`## ${aim.replace("PC §", "")}`);
   });
 
-  test("MODELS names a model and an effort for each LLM component, read from its Role Contract's header (MVP §11, *The model*)", () => {
+  test("MODELS names a model, an effort and a maximum output length for each LLM component, read from its Role Contract's header (MVP §11, *The model*)", () => {
     const models = modelsOf(TEXTS);
     expect(Object.keys(models).sort()).toEqual([...LlmComponent.options].sort());
-    for (const choice of Object.values(models)) expect(choice.model).toMatch(/^claude-/);
+    for (const choice of Object.values(models)) {
+      expect(choice.model).toMatch(/^claude-/);
+      expect(Number.isInteger(choice.maxOutputTokens) && choice.maxOutputTokens > 0).toBe(true);
+    }
+    const texts = new Map(TEXTS);
+    texts.set(
+      "runtime-role-contract.md",
+      (texts.get("runtime-role-contract.md") ?? "").replace(
+        /\*\*Maximum output tokens:\*\* `\d+`/,
+        "**Maximum output tokens:** `123`",
+      ),
+    );
+    expect(modelsOf(texts).Runtime.maxOutputTokens).toBe(123);
   });
 
   test("a Role Contract with no Model and Effort line stops the start", () => {

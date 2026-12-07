@@ -247,12 +247,16 @@ describe("the pilot opens a conversation about a judgment, and the Evaluator's f
       pilotText: "I read it otherwise.",
     });
     expect(events[1]).toMatchObject({
-      data: { outcome: "accepted", stamp: { component: "Evaluator", ...MODELS.Evaluator } },
+      data: {
+        outcome: "accepted",
+        stamp: { component: "Evaluator", model: MODELS.Evaluator.model, effort: MODELS.Evaluator.effort },
+      },
     });
     expect(events[1]?.data).toHaveProperty("firstWordAt");
     expect(talkRequests(fake)[0]?.body).toMatchObject({
       model: MODELS.Evaluator.model,
       output_config: { effort: MODELS.Evaluator.effort },
+      max_tokens: MODELS.Evaluator.maxOutputTokens,
       stream: true,
     });
     expect(await threadOf(flight.pilotId)).toEqual({
@@ -504,7 +508,9 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
     const record = await store().flight(pilotId, flightId);
     const calls = disputeEvents(record, feedbackId).filter((e) => e.step === "dispute decision");
     expect(calls.map((c) => [c.retry, "outcome" in c.data ? c.data.outcome : null])).toEqual([[0, "accepted"]]);
-    expect(calls[0]?.data).toMatchObject({ stamp: { component: "Evaluator", ...MODELS.Evaluator } });
+    expect(calls[0]?.data).toMatchObject({
+      stamp: { component: "Evaluator", model: MODELS.Evaluator.model, effort: MODELS.Evaluator.effort },
+    });
     const thread = await threadOf(pilotId);
     expect(thread).toMatchObject({ stands: "decided", decision: "The record bears out the judgment as written." });
     expect(JSON.stringify(await disputesOf(store(), pilotId))).not.toMatch(/contested|retest|rationales|As judged/);
@@ -827,7 +833,10 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
   // the texts changed while the talk is open: a new Part 2 of the Evaluator's Role Contract
   const changedTexts = (texts: AuthoredTexts): AuthoredTexts =>
     editedTexts(texts, { "evaluator-role-contract.md": (t) => insertAfter(t, /^## Part 2\. /, KEPT_CHANGE) });
-  const CHANGED_MODELS: Models = { ...MODELS, Evaluator: { model: "claude-planted-model", effort: "high" } };
+  const CHANGED_MODELS: Models = {
+    ...MODELS,
+    Evaluator: { model: "claude-planted-model", effort: "low", maxOutputTokens: 77 },
+  };
 
   const TURNS = FLIGHT_01_TURNS.map((t) => RuntimeTurn.parse(t));
   const turn = (k: number): RuntimeTurn => {
@@ -1019,7 +1028,7 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
     });
   });
 
-  test("an open talk keeps the texts and the model and effort of its first call; the decision loads every text current and runs on the current model", async () => {
+  test("an open talk keeps the texts and the model, effort and maximum output length of its first call; the decision loads every text current and runs on the current model", async () => {
     const { talks, decisions } = await run();
     const first = at(talks, 1, 0);
     const third = at(talks, 3, 0);
@@ -1032,10 +1041,15 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
     ])
       expect(part(third, artifact)).toEqual(part(first, artifact));
     expect(JSON.stringify(contextOf(third))).not.toContain(KEPT_CHANGE);
-    expect(stampOf(third)).toMatchObject(MODELS.Evaluator);
+    expect(stampOf(third)).toMatchObject({ model: MODELS.Evaluator.model, effort: MODELS.Evaluator.effort });
+    expect(contextOf(third)).toMatchObject({ request: { max_tokens: MODELS.Evaluator.maxOutputTokens } });
     const decision = at(decisions, 0, 0);
     expect(String(part(decision, "role-contract")?.content)).toContain(KEPT_CHANGE);
-    expect(stampOf(decision)).toMatchObject(CHANGED_MODELS.Evaluator);
+    expect(stampOf(decision)).toMatchObject({
+      model: CHANGED_MODELS.Evaluator.model,
+      effort: CHANGED_MODELS.Evaluator.effort,
+    });
+    expect(contextOf(decision)).toMatchObject({ request: { max_tokens: 77 } });
   });
 
   test("what a talk about the debrief as a whole is about reaches that dispute's talk and decision, in its opening (IF-20; EV-15, EV-17)", async () => {
@@ -1233,6 +1247,59 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
       [1, "accepted"],
     ]);
     expect((await threadOf(picked.pilotId)).decision).not.toBe(judged);
+  });
+
+  test("a Collins dispute not upheld cites an entry and section of the bundle or of the entry loaded for it; a citation of anything else is refused and retried (CG-12, CG-19, CG-27; EV-18)", async () => {
+    const Cited = z.object({ nodeId: z.string(), sections: z.array(z.object({ heading: z.string().nullable() })) });
+    const citing =
+      (artifact: string, pick: (content: unknown) => z.infer<typeof Cited>) =>
+      (body: unknown): object => {
+        const entry = pick(partsOf(body).find((p) => p.artifact === artifact)?.content);
+        const heading = entry.sections.find((s) => s.heading !== null)?.heading;
+        return {
+          outcome: "not upheld",
+          reason: "The entry says otherwise.",
+          citation: { nodeId: entry.nodeId, section: heading ?? "position 1" },
+        };
+      };
+    const inBundle = citing("collins-evidence-bundle", (c) =>
+      Cited.parse(z.object({ entries: z.array(z.unknown()) }).parse(c).entries[0]),
+    );
+    const outside = {
+      decision: () => ({
+        outcome: "not upheld",
+        reason: "The entry says otherwise.",
+        citation: { nodeId: article().id, section: "Essence" },
+      }),
+    };
+    const unpicked = await debriefed();
+    const { decisions } = await talkedThrough(
+      unpicked,
+      { target: J1, option: "collins" },
+      { fake: fakeAnthropic({ decision: [outside, { decision: inBundle }] }) },
+    );
+    expect(decisions.map((c) => [c.retry, "outcome" in c.data ? c.data.outcome : null])).toEqual([
+      [0, "refused"],
+      [1, "accepted"],
+    ]);
+    const [refused] = decisions;
+    expect(refused !== undefined && "reasons" in refused.data ? refused.data.reasons?.join(" ") : "").toContain(
+      "CG-12",
+    );
+
+    const picked = await debriefed();
+    const fromEntry = citing(ENTRY, (c) => {
+      const node = CollinsNode.parse(c);
+      return { nodeId: node.id, sections: node.sections };
+    });
+    const loaded = await talkedThrough(
+      picked,
+      { target: J1, option: "collins", collinsEntryNodeId: article().id },
+      { fake: fakeAnthropic({ decision: [{ decision: fromEntry }] }) },
+    );
+    expect(loaded.decisions.map((c) => [c.retry, "outcome" in c.data ? c.data.outcome : null])).toEqual([
+      [0, "accepted"],
+    ]);
   });
 
   test("the picked entry appears only in that dispute's two contexts: never in another dispute of the flight, the debrief, the Session Analyzer, another flight of the pilot's, or another pilot's (CG-09, CG-27; SC §6.9, §11.4, §16.8)", async () => {

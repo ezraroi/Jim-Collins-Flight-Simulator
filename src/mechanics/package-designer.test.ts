@@ -98,7 +98,7 @@ type DesignerEvent = Extract<FlightEvent, { step: "package designer" }>;
 const designerCalls = (record: FlightRecord) => record.filter((e): e is DesignerEvent => e.step === "package designer");
 
 // package-designer-role-contract.md; MVP §11, *The model*
-const HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)`$/m.exec(
+const HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)` \*\*Maximum output tokens:\*\* `(\d+)`$/m.exec(
   readFileSync(new URL("../authored/package-designer-role-contract.md", import.meta.url), "utf8"),
 );
 
@@ -124,7 +124,11 @@ describe("the preparation job calls the Package Designer through generate(), and
     expect(designerRequests(fake)).toHaveLength(1);
     expect(sent?.url).toBe(`${FAKE_SETTINGS.baseUrl}/v1/messages`);
     expect(sent?.body).toEqual(field(call?.data.context, "request"));
-    expect(sent?.body).toMatchObject({ model: HEADER?.[1], output_config: { effort: HEADER?.[2] } });
+    expect(sent?.body).toMatchObject({
+      model: HEADER?.[1],
+      output_config: { effort: HEADER?.[2] },
+      max_tokens: Number(HEADER?.[3]),
+    });
     expect(JSON.stringify(sent?.body)).not.toContain("fallback");
   });
 

@@ -1852,10 +1852,14 @@ describe("K33 Built from constructed events: a Quality Gate Report equals the on
   });
 });
 
-describe("K34 Each Role Contract states its Model and Effort once, in its header.", () => {
+describe("K34 Each Role Contract states its Model, Effort and Maximum output tokens once, in its header.", () => {
   const efforts = ["low", "medium", "high", "xhigh", "max"];
   test.each(ROLE_CONTRACTS)("K34 %s states its model", (file) => {
-    const found = [...read(file).matchAll(/^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)`$/gm)];
+    const found = [
+      ...read(file).matchAll(
+        /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)` \*\*Maximum output tokens:\*\* `([1-9]\d*)`$/gm,
+      ),
+    ];
     expect(found.length).toBe(1);
     expect(defined(defined(found[0])[1]).startsWith("claude-")).toBe(true);
     expect(efforts).toContain(defined(found[0])[2]);

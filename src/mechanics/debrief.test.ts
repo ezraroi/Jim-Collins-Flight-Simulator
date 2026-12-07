@@ -181,10 +181,15 @@ describe("End flight queues the debrief, and the job writes an Evaluation Report
     const [call, ...more] = evaluatorCalls(record);
     expect(more).toEqual([]);
     expect(call).toMatchObject({ retry: 0, data: { outcome: "accepted" } });
-    expect(call?.data.stamp).toMatchObject({ component: "Evaluator", ...MODELS.Evaluator });
+    expect(call?.data.stamp).toMatchObject({
+      component: "Evaluator",
+      model: MODELS.Evaluator.model,
+      effort: MODELS.Evaluator.effort,
+    });
     expect(evaluatorRequests(fake)[0]?.body).toMatchObject({
       model: MODELS.Evaluator.model,
       output_config: { effort: MODELS.Evaluator.effort },
+      max_tokens: MODELS.Evaluator.maxOutputTokens,
     });
     const [report] = evaluationReports(record);
     if (report === undefined) throw new Error("a report was expected");

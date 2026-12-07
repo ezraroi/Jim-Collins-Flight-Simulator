@@ -13,7 +13,7 @@ The rules a reviewer applies to a diff of this repository's code. `/code-review`
 - **No prompt text in code.** A model's instructions are Part 2 of its Role Contract and nothing else; code builds no prompt from strings, and no configuration language, YAML rule system or rule language replaces ordinary code. (SC §5.3; MVP §11, *The model*)
 - **Every model input is built by the Context Assembler**, under its step's Role Input Contract. No role is made blind to something by telling the model to ignore it. (SC §6.9, §11.4)
 - **A diff that adds an LLM component MVP §3 does not name, or a model call in a step MVP §3 gives to code, is a finding** until it shows why an existing role, deterministic code, a declarative definition or a manual process cannot carry the responsibility. (SC §4.1; MVP §3)
-- **Product code never types a model ID or an effort value.** `MODELS` reads them from the Role Contracts' headers, the one source of the values. (MVP §11, *The model*)
+- **Product code never types a model ID, an effort value or a maximum output length.** `MODELS` reads them from the Role Contracts' headers, the one source of the values. (MVP §11, *The model*)
 
 ## The flight record and the pipeline
 

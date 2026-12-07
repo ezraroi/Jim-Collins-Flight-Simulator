@@ -79,7 +79,6 @@ export interface GenerateServices {
 }
 
 // MVP §11, *The model*
-const MAX_OUTPUT_TOKENS = 32_000;
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const satisfies readonly NonNullable<
   Anthropic.OutputConfig["effort"]
 >[];
@@ -223,7 +222,7 @@ export function modelRequest(context: Context, model: ModelChoice, component: Ll
   return {
     ...context.request,
     model: model.model,
-    max_tokens: MAX_OUTPUT_TOKENS,
+    max_tokens: model.maxOutputTokens,
     output_config: { effort },
   };
 }
