@@ -17,7 +17,13 @@ const GOOGLE = {
   origin: "http://localhost:3000",
 };
 
-const PREFIXES: Record<string, string> = { fake: "001", real: "003", "google-fake": "006", "google-real": "007" };
+const PREFIXES: Record<string, string> = {
+  fake: "001",
+  real: "003",
+  "google-fake": "006",
+  "google-real": "007",
+  "google-answered": "008",
+};
 
 const counter = (prefix: string): ClockAndIds => {
   let n = 0;
@@ -228,7 +234,7 @@ describe.each(adapters)(
 
 describe("a pilot signs in with Google, and only an allowed address gets in, through the sign-in adapter's fake (MVP §11, *How a pilot identifies themself*; IF-30; #101)", () => {
   const google: FakeGoogle = { answer: undefined };
-  const build = fakeAdapter("google-fake", google);
+  const build = fakeAdapter("google-answered", google);
   const withGoogle = (allowed: string[]) => build(allowed, { google: true });
   const address = (who: string) => `${who}.fake-google@example.test`;
 
