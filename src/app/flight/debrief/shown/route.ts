@@ -1,4 +1,4 @@
-// IF-18; MVP §11, *How the application runs*: the debrief's panel records *debrief shown* through a route handler once it shows the debrief, as the opening card records *scene shown* (#91)
+// IF-18; MVP §11, *How the application runs*; #91
 import { recordDebriefShown } from "@/mechanics/debrief";
 import { routeHandler } from "../../../route-handler";
 import { services } from "../../../services";

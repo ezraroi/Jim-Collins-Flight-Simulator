@@ -1,4 +1,4 @@
-// IF-18; flight-record.schema.ts, `debrief shown`: the panel records the corrected debrief's showing once it shows it
+// IF-18; flight-record.schema.ts, `debrief shown`
 import { recordCorrectedDebriefShown } from "@/mechanics/dispute";
 import { routeHandler } from "../../../route-handler";
 import { services } from "../../../services";

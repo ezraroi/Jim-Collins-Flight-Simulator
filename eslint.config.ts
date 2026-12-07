@@ -53,7 +53,7 @@ const envProperty = [
   { object: "process", property: "env", message: `process.env is read only in ${CONFIG} (MVP §11, L6, L7).` },
 ];
 
-// MVP §11, *The guardrails*: each database table has one module that writes it
+// MVP §11, *The guardrails*
 const TABLE_WRITERS = [
   { module: "src/mechanics/pilot-directory.ts", tables: ["pilots", "signInIdentities"] },
   { module: "src/mechanics/flight-record-store.ts", tables: ["flightEvents"] },

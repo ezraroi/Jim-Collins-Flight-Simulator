@@ -1,5 +1,5 @@
 "use client";
-// IF-20 to IF-26, IF-29, IF-31; MVP §11, *How the application runs*: a talk turn streams in the response to the request that asked for it; the screen keeps no copy of the conversation; #85, look E
+// IF-20 to IF-26, IF-29, IF-31; MVP §11, *How the application runs*; #85, look E
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from "react";
 import { z } from "zod/v4";
@@ -14,7 +14,7 @@ import { WaitForChange } from "./wait-for-change";
 type OptionId = keyof typeof PILOT_OPTIONS;
 const isOption = (option: string): option is OptionId => option in PILOT_OPTIONS;
 
-// IF-21; feedback-record.schema.ts, `PILOT_OPTIONS`: the four options that open a conversation
+// IF-21; feedback-record.schema.ts, `PILOT_OPTIONS`
 const OPTIONS = Object.keys(PILOT_OPTIONS)
   .filter(isOption)
   .filter((o) => PILOT_OPTIONS[o].disputeType !== "experience authority");
@@ -70,7 +70,7 @@ async function read(response: Response, onLine: (line: z.infer<typeof Line>) => 
   }
 }
 
-// IF-24: one thread open at a time
+// IF-24
 export function TalkProvider({
   disputes,
   names,
@@ -149,7 +149,7 @@ function InProgress() {
   );
 }
 
-// IF-24, IF-31: what streams now, under the Evaluator's label
+// IF-24, IF-31
 function Streaming({ live }: { live: Live }) {
   return (
     <>
@@ -177,7 +177,7 @@ const sameTarget = (a: DisputeTarget, b: DisputeTarget) =>
     ? b.kind === "judgment" && a.judgmentId === b.judgmentId
     : b.kind === "debrief" && a.about === b.about;
 
-// IF-22; CG-27: an optional type-ahead over every node's name, which matches names only and judges nothing
+// IF-22; CG-27
 function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry: CollinsName | null) => void }) {
   const { names } = useTalk();
   const [typed, setTyped] = useState("");
@@ -219,7 +219,7 @@ function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry:
   );
 }
 
-// IF-21, IF-22, IF-26: the four options, none preselected, an option already used about this target disabled
+// IF-21, IF-22, IF-26
 function Options({ place, target }: { place: string; target: DisputeTarget }) {
   const { disputes, stream } = useTalk();
   const [picked, setPicked] = useState<OptionId | null>(null);
@@ -279,7 +279,7 @@ function Options({ place, target }: { place: string; target: DisputeTarget }) {
   );
 }
 
-// IF-20: a control that opens a conversation about its target, and the options where it was pressed
+// IF-20
 export function TalkAbout({
   place,
   target,
@@ -315,7 +315,7 @@ export function TalkAbout({
   );
 }
 
-// IF-24: the pilot's turn in an open talk, and the talk's end
+// IF-24
 function Composer({ feedbackId, canSend }: { feedbackId: string; canSend: boolean }) {
   const { stream } = useTalk();
   const router = useRouter();
@@ -362,7 +362,7 @@ function Composer({ feedbackId, canSend }: { feedbackId: string; canSend: boolea
   );
 }
 
-// IF-12, IF-29: a talk turn that could not answer; try again writes no event, and the turn streams in its response
+// IF-12, IF-29
 function TalkFailed({ feedbackId }: { feedbackId: string }) {
   const { stream } = useTalk();
   return (
@@ -381,7 +381,7 @@ function TalkFailed({ feedbackId }: { feedbackId: string }) {
   );
 }
 
-// IF-25: try again writes no event; the thread waits again until the record changes
+// IF-25
 function DecisionFailed() {
   const { disputes } = useTalk();
   const [tried, setTried] = useState(false);
@@ -411,7 +411,7 @@ function DecisionFailed() {
   );
 }
 
-// IF-24, IF-25: the thread as the record holds it; the pilot sees the decision's explanation, never its outcome
+// IF-24, IF-25
 function ThreadView({ thread }: { thread: Thread }) {
   const { live, disputes } = useTalk();
   const waiting = undecided(disputes.threads);
@@ -469,7 +469,7 @@ function ThreadView({ thread }: { thread: Thread }) {
   );
 }
 
-// IF-24: the threads about one target, under it
+// IF-24
 export function Threads({ about }: { about: DisputeTarget }) {
   const { disputes } = useTalk();
   return (

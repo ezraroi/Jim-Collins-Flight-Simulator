@@ -1,4 +1,4 @@
-// IF-12, IF-29; MVP §11, *How the application runs*, *The Run Harness*: try again writes no event, and the turn streams in its response
+// IF-12, IF-29; MVP §11, *How the application runs*, *The Run Harness*
 import { tryAgain } from "@/mechanics/conversation";
 import { runtimeTurn } from "@/mechanics/runtime-turn";
 import { routeHandler, streamedResponse } from "../../route-handler";

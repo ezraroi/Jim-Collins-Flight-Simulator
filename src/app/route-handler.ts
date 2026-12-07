@@ -28,7 +28,7 @@ export function routeHandler<Context extends unknown[]>(
   };
 }
 
-// MVP §11, *How the application runs*: a conversation turn streams in the response to the request that asked for it, and closing the page never cancels it; IF-29
+// MVP §11, *How the application runs*; IF-29
 export function streamedResponse(
   request: Request,
   run: (send: (line: object) => void) => Promise<unknown>,

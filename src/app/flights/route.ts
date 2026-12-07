@@ -1,4 +1,4 @@
-// IF-01, IF-04, IF-05; MVP §11, *How the application runs*: every act of the pilot goes through a route handler
+// IF-01, IF-04, IF-05; MVP §11, *How the application runs*
 import { askForFlight } from "@/mechanics/ask-for-flight";
 import { routeHandler } from "../route-handler";
 import { services } from "../services";

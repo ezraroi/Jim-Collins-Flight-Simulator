@@ -19,7 +19,7 @@ function Paragraphs({ text }: { text: string }) {
   );
 }
 
-// IF-09: form and label carry the difference between the voices
+// IF-09
 export function TurnView({ from, text, client }: { from: ShownTurn["from"]; text: string; client: Client }) {
   if (from === "simulator")
     return (

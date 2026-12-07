@@ -1,5 +1,5 @@
 "use client";
-// IF-15 to IF-28, IF-11, IF-32; MVP §8; #85, look E: the debrief as a panel on its own surface over the blurred, read-only conversation
+// IF-15 to IF-28, IF-11, IF-32; MVP §8; #85, look E
 import { useEffect, useRef, useState } from "react";
 import { Capability } from "@/authored/flight-package.schema";
 import { AIM_WORDS, WORDS } from "@/authored/interface-words";
@@ -12,7 +12,7 @@ import { TalkAbout, TalkProvider, Threads } from "./dispute-thread";
 import { ExperienceFeedback, type ExperienceFeedbackView } from "./experience-feedback";
 import { WaitForChange } from "./wait-for-change";
 
-// IF-18; §1.1: the aim in its own word, never the value the report stores
+// IF-18; interface-specification.md, §1.1
 const aimOnScreen = (aim: string): string => WORDS[AIM_WORDS[Capability.parse(aim)]];
 
 function Quote({ text }: { text: string }) {
@@ -34,13 +34,13 @@ function Done() {
   );
 }
 
-// IF-20: a conversation's control, only on the report that stands
+// IF-20
 function Talk(props: Parameters<typeof TalkAbout>[0] & { talk: boolean }) {
   const { talk, ...rest } = props;
   return talk ? <TalkAbout {...rest} /> : null;
 }
 
-// IF-18: what `pilotView` returns, in its order, and nothing else of the report; IF-20, IF-24: each conversation under what it is about
+// IF-18; IF-20, IF-24
 function Report({ view, talk }: { view: PilotView; talk: boolean }) {
   const { criteria } = view;
   return (
@@ -118,7 +118,7 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
   );
 }
 
-// IF-18: the corrected report stands in the original's place, which stays a tap away; each showing is recorded once shown
+// IF-18
 function Debrief({
   view,
   disputes,
@@ -170,7 +170,7 @@ function Debrief({
   );
 }
 
-// IF-17: try again writes no event; the panel waits again until the record changes
+// IF-17
 function Failed() {
   const [tried, setTried] = useState(false);
   if (tried)

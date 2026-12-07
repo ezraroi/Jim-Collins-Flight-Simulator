@@ -1,4 +1,4 @@
-// MVP §11, *How the application runs*: the call made while the application is built; #79, *The one real call*; #91
+// MVP §11, *How the application runs*; #79, *The one real call*; #91
 import { readFileSync } from "node:fs";
 import { FlightRecord } from "./src/authored/flight-record.schema";
 import { RuntimeMove, RuntimeTurn } from "./src/authored/runtime-move.schema";

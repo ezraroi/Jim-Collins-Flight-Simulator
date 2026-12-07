@@ -1,4 +1,4 @@
-// IF-24; MVP §11, *How the application runs*: the pilot's turn goes through a route handler, and the Evaluator's answer streams in its response
+// IF-24; MVP §11, *How the application runs*
 import { z } from "zod/v4";
 import { sendDisputeTurn, talkTurn } from "@/mechanics/dispute";
 import { routeHandler, streamedResponse } from "../../../route-handler";

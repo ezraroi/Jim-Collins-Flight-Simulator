@@ -1,4 +1,4 @@
-// IF-05, IF-10, IF-12, IF-13, IF-16, IF-17, IF-24, IF-25, IF-29; MVP §11, *How the application runs*: a waiting screen checks the screen state every few seconds
+// IF-05, IF-10, IF-12, IF-13, IF-16, IF-17, IF-24, IF-25, IF-29; MVP §11, *How the application runs*
 import { conversationOf } from "@/mechanics/conversation";
 import { debriefOf } from "@/mechanics/debrief";
 import { disputesOf } from "@/mechanics/dispute";

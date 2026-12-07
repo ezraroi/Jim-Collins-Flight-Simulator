@@ -1,4 +1,4 @@
-// IF-19: `debrief.done` records *debrief closed* and returns the pilot to the entry screen; with a talk open, it first ends the talk and stays
+// IF-19
 import { doneAtTheDebrief } from "@/mechanics/dispute";
 import { routeHandler } from "../../../route-handler";
 import { services } from "../../../services";

@@ -1,4 +1,4 @@
-// IF-10; MVP §11, *How the application runs*: a pilot message goes through a route handler, and the Runtime turn streams in its response
+// IF-10; MVP §11, *How the application runs*
 import { z } from "zod/v4";
 import { sendPilotMessage } from "@/mechanics/conversation";
 import { runtimeTurn } from "@/mechanics/runtime-turn";

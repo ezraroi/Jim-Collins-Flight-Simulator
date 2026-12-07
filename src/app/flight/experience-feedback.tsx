@@ -1,5 +1,5 @@
 "use client";
-// IF-27, IF-28, IF-23, IF-29; MVP §8: about one tap and an optional sentence
+// IF-27, IF-28, IF-23, IF-29; MVP §8
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PILOT_OPTION_WORDS, WORDS } from "@/authored/interface-words";

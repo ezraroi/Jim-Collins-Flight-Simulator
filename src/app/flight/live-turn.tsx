@@ -1,5 +1,5 @@
 "use client";
-// IF-09, IF-10, IF-11, IF-12, IF-13, IF-14, IF-29; MVP §11, *How the application runs*: a turn streams in the response to the request that asked for it; the screen keeps no copy of the conversation
+// IF-09, IF-10, IF-11, IF-12, IF-13, IF-14, IF-29; MVP §11, *How the application runs*
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { z } from "zod/v4";
@@ -96,7 +96,7 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
     );
   };
 
-  // IF-14: only the confirmation ends the flight; the words of a stopped turn are not kept
+  // IF-14
   const end = () => {
     setConfirming(false);
     ending.current = true;

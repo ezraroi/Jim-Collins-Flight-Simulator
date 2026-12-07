@@ -1,4 +1,4 @@
-// IF-07, IF-08, IF-32; #85, look E: the opening card as a hero card at the top of the conversation
+// IF-07, IF-08, IF-32; #85, look E
 import { WORDS } from "@/authored/interface-words";
 import type { OpeningCard } from "@/mechanics/opening-card";
 

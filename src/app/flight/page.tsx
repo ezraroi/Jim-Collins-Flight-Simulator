@@ -69,7 +69,7 @@ async function Flight() {
   );
 }
 
-// IF-15: the message box is removed, the divider marks the end, and nothing launches
+// IF-15
 function Ended() {
   return (
     <div role="separator" aria-label={WORDS["end.divider"]} className="flex items-center gap-4 text-muted-foreground">
