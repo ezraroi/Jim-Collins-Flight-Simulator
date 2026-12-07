@@ -24,7 +24,7 @@ The rules a reviewer applies to a diff of this repository's code. `/code-review`
 - **Only the pilot ends a flight.** No code path writes the *End flight* event but the pilot's own act, and no timeout, cap or retry limit ends a flight. (MVP §8; MVP §11, *The Run Harness*)
 - **Our Zod schemas are the only authority on outputs and event contents.** A JSON Schema sent to the model API is derived from a Zod schema, never written by hand; Drizzle declares the tables' columns, never the contents of an event. (MVP §11, *The model*, rule 2; *The flight record*)
 - **A change still reads what an older release wrote.** A schema or code change still parses every event already in the flight record and every job already queued; a field is removed only in a release after the one that stops using it. (MVP §5; MVP §11, L8)
-- **A diff that changes an authored artifact changes its version** — the `**Version:**` line of a Markdown artifact, the exported `*_VERSION` constant of a TypeScript one, the manifest of the Collins copy — a typo fix included. (SC §5.4)
+- **A diff that changes what an authored artifact says or does changes its version** — the `**Version:**` line of a Markdown artifact, the exported `*_VERSION` constant of a TypeScript one, the manifest of the Collins copy — a typo fix in its text included. A diff that leaves both as they were — formatting, an `export` keyword, an import — keeps the version. (SC §5.4)
 - **A migration only goes forward.** An applied migration is never edited, renamed or deleted, and nothing relies on undoing one. (#76)
 
 ## Errors and retries
