@@ -1,4 +1,3 @@
-// SA-03 to SA-09, SA-15; CG-12; SC §8.10, §8.15, §16.1, §16.5; OQ-08; #48
 import assert from "node:assert/strict";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import type { EvaluationReport, Evidence } from "@/authored/evaluation-report.schema";
@@ -39,7 +38,6 @@ function sourceText(from: Evidence["from"], s: AnalyzerSources): string {
   return norm(allStrings(s.bundle.entries).join("\n"));
 }
 
-// SA-09
 const SA_09 = /^\| SA-09 \|.*own words: ([^|]*)\|$/gm;
 
 export function ownWordFieldsOf(texts: AuthoredTexts): string[] {
@@ -158,7 +156,6 @@ export interface FlightRecordForJoin {
   deliveredAt?: (string | null)[];
 }
 
-// SC §8.10, §8.15
 export function assembleSessionEvidencePackage(
   output: SessionAnalyzerOutput,
   record: FlightRecordForJoin,
@@ -225,7 +222,6 @@ export function assembleSessionEvidencePackage(
   );
 }
 
-// CG-12
 export function holdsSection(sections: readonly { heading: string | null }[], section: string): boolean {
   const pos = /^position (\d+)$/.exec(section);
   return pos
@@ -233,7 +229,6 @@ export function holdsSection(sections: readonly { heading: string | null }[], se
     : sections.some((sec) => sec.heading === section);
 }
 
-// SC §16.1; OQ-08
 export function compareUndeclaredHelp(report: EvaluationReport, pkg: SessionEvidencePackage): UndeclaredHelpComparison {
   const ev = new Set(report.undeclaredHelp.map((h) => h.turnIndex));
   const sa = new Set(
@@ -259,7 +254,7 @@ function declaredRung(attempt: unknown): string | null {
   return typeof rung === "string" ? rung : null;
 }
 
-// MVP §11
+// MVP §4
 export function findDroppedDeclarations(
   attempts: { turnIndex: number; refused: unknown[]; delivered: RuntimeTurn }[],
 ): DroppedDeclaration[] {

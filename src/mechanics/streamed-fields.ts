@@ -1,5 +1,3 @@
-// MVP §11, *How the application runs*; runtime-move.schema.ts, `RuntimeTurn`
-
 export interface StreamedFields {
   closed: ReadonlyMap<string, string>;
   text: ReadonlyMap<string, string>;

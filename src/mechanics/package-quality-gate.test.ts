@@ -86,7 +86,6 @@ const write = async (events: FlightEvent[]) => {
   for (const event of events) expect(await store().append(event)).toMatchObject({ ok: true });
 };
 
-// VP-02
 const AVOID_THE_FIXTURE: Partial<PracticeBrief> = {
   patternsToAvoid: { industries: ["food and beverage manufacturing"], organizationalForms: [] },
 };
@@ -106,7 +105,6 @@ type GateEvent = Extract<FlightEvent, { step: "package quality gate" }>;
 const gateCalls = (record: FlightRecord) => record.filter((e): e is GateEvent => e.step === "package quality gate");
 const designerCalls = (record: FlightRecord) => record.filter((e) => e.step === "package designer");
 
-// package-quality-gate-role-contract.md; MVP §11, *The model*
 const GATE_HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)` \*\*Maximum output tokens:\*\* `(\d+)`$/m.exec(
   readFileSync(new URL("../authored/package-quality-gate-role-contract.md", import.meta.url), "utf8"),
 );
@@ -304,7 +302,6 @@ describe("the package loop: three Flight Packages at most for one request (MVP �
   });
 });
 
-// #79, *The context each model receives*
 describe("the Package Quality Gate's context, and the Package Designer's later attempts, hold exactly what their Role Input Contracts require and nothing they forbid (SC §6.9, §11.2, §11.3, §11.4)", () => {
   const TO_BOTH = "PLANTED-FORBIDDEN-TO-BOTH";
   const TO_GATE = "PLANTED-FORBIDDEN-TO-GATE";
@@ -318,10 +315,8 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
   const GATE_MODEL = "planted-gate-model-in-the-stamp";
   const GATE_PROMPT = "PLANTED-IN-THE-GATE-PART-2";
   const DESIGNER_PROMPT = "PLANTED-IN-THE-DESIGNER-PART-2";
-  // check-package-against-brief.ts; VP-02
   const VP02_DETAIL = "is among the Brief's patterns to avoid";
 
-  // package-quality-gate-input-contract.ts; package-designer-input-contract.ts; MVP §11, *The model*
   const markedTexts = (): AuthoredTexts =>
     editedTexts(TEXTS, {
       "package-quality-gate-role-contract.md": (t) =>
@@ -345,7 +340,6 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
   const withScene = (marker: string) =>
     designerOutputText((pkg) => ({ ...pkg, initialScene: `${String(pkg.initialScene)} ${marker}` }));
 
-  // SC §15.2; DC-17
   const sentBack = (change: string) => ({
     findings: {
       "SG-01": { result: "fail" as const, change },

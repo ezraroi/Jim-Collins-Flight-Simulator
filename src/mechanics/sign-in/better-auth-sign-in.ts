@@ -1,4 +1,3 @@
-// MVP §11, *How a pilot identifies themself*; IF-30; #79
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -11,7 +10,6 @@ import type { SignIn, SignInOutcome } from "./sign-in";
 
 const NOT_ALLOWED = "not_allowed";
 const SESSION_TURNED_AWAY_BY_HOOK = "FAILED_TO_CREATE_SESSION";
-// #101
 const GOOGLE_SESSION_TURNED_AWAY_BY_HOOK = "unable_to_create_session";
 const BASE_PATH = "/sign-in";
 
@@ -21,7 +19,6 @@ const GoogleStart = z.object({ url: z.url() });
 function signInLibrary(database: NodePgDatabase, settings: SignInSettings, directory: PilotDirectory) {
   return betterAuth({
     secret: settings.secret,
-    // #101
     baseURL: settings.google?.origin,
     basePath: BASE_PATH,
     socialProviders:
@@ -93,7 +90,6 @@ export function betterAuthSignIn(
         : { kind: "not-matched" };
     },
 
-    // #101
     async startGoogleSignIn() {
       if (settings.google === undefined) return { kind: "not-allowed" };
       const response = await library.api.signInSocial({
@@ -104,7 +100,6 @@ export function betterAuthSignIn(
       return { kind: "go-to-google", location: url, headers: response.headers };
     },
 
-    // #101
     async finishGoogleSignIn(callback) {
       if (settings.google === undefined) return { kind: "not-allowed" };
       const response = await library.api.callbackOAuth({

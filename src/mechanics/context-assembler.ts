@@ -1,4 +1,3 @@
-// SC §6.9, §11.4; MVP §5, row 5; MVP §11, *The model*, *The Run Harness* ("Versions exist"); #79, *Context Assembler*
 import { z } from "zod/v4";
 import { MODEL_CALL_STEPS, type FlightEvent } from "@/authored/flight-record.schema";
 import { InputArtifact, type RoleInputContract } from "@/authored/role-input-contract.schema";
@@ -6,7 +5,6 @@ import { partOf } from "./authored-texts";
 import { field } from "./field";
 import { ok, notOk, notOkWith, type Result } from "./result";
 
-// #79, *Context Assembler*
 const ContextPart = z.object({
   artifact: InputArtifact,
   version: z.string().min(1),
@@ -14,7 +12,6 @@ const ContextPart = z.object({
 });
 export type ContextPart = z.infer<typeof ContextPart>;
 
-// #79, *Context Assembler*; MVP §5, row 5
 const AssembledContext = z.looseObject({
   parts: z.array(ContextPart).min(1),
 });
@@ -32,19 +29,16 @@ interface Message {
   content: TextBlock[];
 }
 
-// MVP §11, *The model*
 interface RenderedRequest {
   system: TextBlock[];
   messages: Message[];
 }
 
-// MVP §11, *The model*; role-input-contract.schema.ts, `runtime-conversation-turns`, `talk-conversation-turns`
 const Turn = z.object({ role: z.enum(["user", "assistant"]), texts: z.array(z.string()) });
 export type Turn = z.infer<typeof Turn>;
 const Conversation = z.object({ turns: z.array(Turn), replaced: z.array(z.string()) });
 export type Conversation = z.infer<typeof Conversation>;
 
-// role-input-contract.schema.ts, `runtime-conversation-turns`, `talk-conversation-turns`
 const CONVERSATION_TURNS: readonly string[] = ["runtime-conversation-turns", "talk-conversation-turns"];
 
 type Artifact = z.infer<typeof InputArtifact>;
@@ -61,10 +55,8 @@ export interface Source {
 
 export type Sources = Partial<Record<z.infer<typeof InputArtifact>, Source>>;
 
-// role-input-contract.schema.ts, `when`
 const isAlways = (when: string) => when.startsWith("always");
 
-// role-input-contract.schema.ts, `fields`
 function permitted(content: unknown, fields: readonly string[] | undefined): Result<unknown> {
   if (fields === undefined) return ok(content);
   if (typeof content === "string") {
@@ -77,7 +69,6 @@ function permitted(content: unknown, fields: readonly string[] | undefined): Res
   return ok(Object.fromEntries(fields.map((f) => [f, field(content, f)])));
 }
 
-// SC §6.9, §11.4; MVP §11, *The Run Harness* ("Versions exist")
 export function assembleContext(
   contract: RoleInputContract,
   sources: Sources,
@@ -113,14 +104,12 @@ export function assembleContext(
   return ok({ parts, request });
 }
 
-// MVP §11, *The model*
 const CACHED = { type: "ephemeral", ttl: "1h" } as const;
 
 const block = (text: string): TextBlock => ({ type: "text", text });
 
 const attribute = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 
-// MVP §11, *The model*
 const tagged = ({ artifact, version, content }: ContextPart): TextBlock =>
   block(
     `<artifact name="${artifact}" version="${attribute(version)}">\n${
@@ -128,7 +117,6 @@ const tagged = ({ artifact, version, content }: ContextPart): TextBlock =>
     }\n</artifact>`,
   );
 
-// MVP §11, *The model*
 function cachedAtEnd(messages: Message[]): void {
   const last = messages.at(-1)?.content.at(-1);
   if (last !== undefined) last.cache_control = CACHED;
@@ -141,7 +129,6 @@ function appended(messages: Message[], role: Role, blocks: TextBlock[]): void {
   else messages.push({ role, content: blocks });
 }
 
-// MVP §11, *The model*
 function rendered(
   system: string,
   parts: readonly ContextPart[],
@@ -165,7 +152,6 @@ function rendered(
   return { system: prompt, messages };
 }
 
-// MVP §11, *The Run Harness* ("Versions exist")
 export function stampGaps(event: FlightEvent): string[] {
   if (!(event.step in MODEL_CALL_STEPS) || !("stamp" in event.data)) return [];
   const context = AssembledContext.safeParse(event.data.context);
@@ -176,7 +162,6 @@ export function stampGaps(event: FlightEvent): string[] {
   );
 }
 
-// SC §5.4; MVP §11, *The model*, rule 1
 export const producedWithOf = (contract: RoleInputContract, parts: readonly ContextPart[]): Record<string, string> => ({
   "role-input-contract": contract.version,
   ...Object.fromEntries(parts.map((p) => [p.artifact, p.version])),

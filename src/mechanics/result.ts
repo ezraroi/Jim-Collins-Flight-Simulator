@@ -1,4 +1,3 @@
-// MVP §11, *Errors, retries and logs*; flight-record.schema.ts, `reasons`
 import assert from "node:assert/strict";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; reasons: [string, ...string[]] };

@@ -1,4 +1,3 @@
-// MVP §11, *The guardrails*
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { Pool } from "pg";
 import { PgBoss } from "pg-boss";

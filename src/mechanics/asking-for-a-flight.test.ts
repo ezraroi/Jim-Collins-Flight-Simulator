@@ -69,7 +69,6 @@ const screen = async (pilotId: string) => screenState(await store().pilotFlights
 
 const FIXTURE: unknown = JSON.parse(readFileSync(new URL("./fixtures/flight-01-record.json", import.meta.url), "utf8"));
 
-// flight-01-record.json; #79, *Context Assembler*
 const flownFlight = (pilotId: string, flightId: string, arrival?: string): FlightEvent[] =>
   FlightRecord.parse(FIXTURE).map((event) => {
     const moved = { ...event, pilotId, flightId };
@@ -99,7 +98,6 @@ const writeFlown = async (events: FlightEvent[]) => {
   }
 };
 
-// MVP §11, *The Run Harness*
 const runJob = async (attempts = false) => {
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");

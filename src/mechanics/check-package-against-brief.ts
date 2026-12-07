@@ -1,4 +1,3 @@
-// VP-02; SC §15.3
 import type { FlightPackageContent } from "@/authored/flight-package.schema";
 import type { PracticeBrief } from "@/authored/practice-brief.schema";
 import { checked, type Result } from "./result";

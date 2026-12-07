@@ -1,4 +1,3 @@
-// IF-27, IF-28; PC §20.2; SC §16.6; MVP §5; feedback-record.schema.ts
 import { PILOT_OPTIONS } from "@/authored/feedback-record.schema";
 import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { WORDS } from "@/authored/interface-words";
@@ -12,13 +11,11 @@ export type ExperienceOption = PilotOption;
 
 const isPilotOption = (option: string): option is PilotOption => option in PILOT_OPTIONS;
 
-// feedback-record.schema.ts, `PILOT_OPTIONS`; IF-27
 export const EXPERIENCE_OPTIONS = Object.keys(PILOT_OPTIONS)
   .filter(isPilotOption)
   .filter((option) => PILOT_OPTIONS[option].disputeType === "experience authority");
 
 export interface ExperienceTap {
-  // IF-23
   feedbackId: string;
   option: string;
   pilotText?: string;
@@ -34,7 +31,6 @@ type OpenedEvent = Extract<FlightEvent, { step: "feedback opened" }>;
 const experienceOpened = (record: FlightRecord) =>
   record.filter((e): e is OpenedEvent => e.step === "feedback opened" && e.data.disputeType === "experience authority");
 
-// IF-27, IF-28; IF-23; MVP §11, *The Run Harness*, L2
 export async function giveExperienceFeedback(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,
@@ -81,7 +77,6 @@ export async function giveExperienceFeedback(
   );
 }
 
-// IF-27, IF-28, IF-29
 export async function experienceFeedbackOf(store: FlightRecordStore, pilotId: string): Promise<PilotOption[]> {
   const debrief = await debriefOf(store, pilotId);
   if (debrief === undefined) return [];

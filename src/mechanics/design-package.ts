@@ -1,4 +1,3 @@
-// SC §12.1, §15.2; MVP §5, rows 2 and 5; MVP §11, *The Run Harness*; package-designer-role-contract.md; package-designer-input-contract.ts
 import { z } from "zod/v4";
 import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import { DESIGNER_OUTPUT_SCHEMA_VERSION, DesignerOutput } from "@/authored/designer-output.schema";
@@ -18,14 +17,12 @@ export interface DesignServices extends GenerateServices {
   models: Models;
 }
 
-// DC-17; SC §15.2; package-designer-input-contract.ts, `rejected-package`, `quality-gate-report`
 export interface SentBack {
   designerKey: string;
   output: DesignerOutput;
   report: QualityGateReport;
 }
 
-// package-designer-input-contract.ts
 async function sourcesFor(
   services: DesignServices,
   brief: BriefEvent,
@@ -51,7 +48,6 @@ async function sourcesFor(
   };
 }
 
-// DC-01, DC-17; MVP §11, *The Run Harness*, *Errors, retries and logs*
 export async function designPackage(
   services: DesignServices,
   brief: BriefEvent,

@@ -1,15 +1,12 @@
-// MVP §11, *Where the application lives*; #54; #71. MVP §11, *The model*, rule 1; #55.
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
-// MVP §11
 export const ROOT = process.cwd();
 export const SRC = join(ROOT, "src");
 
 const FOLDERS = ["authored", "mechanics", "app", "worker", "components", "lib"] as const;
 export type Folder = (typeof FOLDERS)[number];
 
-// MVP §11
 const MAY_IMPORT: Record<Folder, Folder[]> = {
   authored: ["authored"],
   mechanics: ["authored", "mechanics"],
@@ -19,7 +16,6 @@ const MAY_IMPORT: Record<Folder, Folder[]> = {
   lib: ["lib"],
 };
 
-// MVP §11
 const AUTHORED_PACKAGES = ["zod", "zod/v4", "yaml"];
 
 const SDK = /^@anthropic-ai\//;

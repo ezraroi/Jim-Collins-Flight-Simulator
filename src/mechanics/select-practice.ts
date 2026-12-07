@@ -1,4 +1,3 @@
-// practice-selection-strategy.md, PS-01 to PS-12; MVP §7
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { authoredText, type AuthoredTexts } from "./authored-texts";
@@ -14,7 +13,6 @@ import {
   type OrganizationalForm,
 } from "@/authored/variation-policy";
 
-// practice-selection-strategy.md
 const STRATEGY = "practice-selection-strategy.md";
 
 export interface Strategy {
@@ -22,7 +20,6 @@ export interface Strategy {
   patternWindow: number;
 }
 
-// practice-selection-strategy.md, *Parameters*; PS-09
 export function strategyOf(texts: AuthoredTexts): Strategy {
   const found = authoredText(texts, STRATEGY);
   const window = found?.text.match(/^\|[^|]+\|\s*(\d+)\s*\|\s*PS-09\s*\|$/m)?.[1];
@@ -33,7 +30,6 @@ export function strategyOf(texts: AuthoredTexts): Strategy {
 
 export type AimValue = (typeof Aim)["options"][number];
 
-// PS-03; PS-02
 export type FlightHistoryEntry = {
   aim: AimValue;
   conceptId: string;
@@ -46,7 +42,6 @@ function unit(seed: string, stream: string): number {
   return digest.readUInt32BE(0) / 2 ** 32;
 }
 
-// PS-06
 function weightedDraw<T extends string>(candidates: readonly T[], timesMet: (c: T) => number, u: number): T {
   const weight = (c: T) => 1 / (1 + timesMet(c));
   const total = candidates.map(weight).reduce((a, b) => a + b, 0);
@@ -68,19 +63,15 @@ export function selectPractice(
   history: readonly FlightHistoryEntry[],
   seed: string,
 ): PracticeBrief {
-  // PS-05
   const aims = [...Aim.options].sort();
   const aim = weightedDraw(aims, (a) => count(history, (h) => h.aim === a), unit(seed, "aim"));
-  // PS-07, CG-02
   const concepts = drawableConcepts(collins)
     .map((c) => c.id)
     .sort();
   const conceptId = weightedDraw(concepts, (c) => count(history, (h) => h.conceptId === c), unit(seed, "concept"));
-  // PS-09
   const recent = history.slice(-strategy.patternWindow);
   const industries = INDUSTRIES.filter((i) => recent.some((h) => h.industry === i));
   const organizationalForms = ORGANIZATIONAL_FORMS.filter((f) => recent.some((h) => h.organizationalForm === f));
-  // PS-10
   const aimMet = count(history, (h) => h.aim === aim);
   const minimumStructuralDifferences = aimMet > 0 ? MINIMUM_STRUCTURAL_DIFFERENCES : 0;
 

@@ -1,4 +1,3 @@
-// PS-08; MVP §11, *The guardrails*
 import { describe, expect, test } from "vitest";
 import { z } from "zod/v4";
 import { systemClockAndIds } from "./clock-and-ids";

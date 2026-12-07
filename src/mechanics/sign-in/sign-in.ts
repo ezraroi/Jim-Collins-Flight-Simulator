@@ -1,4 +1,3 @@
-// MVP §11, *How a pilot identifies themself*; IF-30; #79
 interface LocalSignInAttempt {
   address: string;
   password: string;
@@ -11,7 +10,6 @@ export type SignInOutcome =
   | { kind: "not-matched" }
   | { kind: "not-finished" };
 
-// #101
 type GoogleSignInStart = { kind: "go-to-google"; location: string; headers: Headers } | { kind: "not-allowed" };
 
 export interface SignIn {

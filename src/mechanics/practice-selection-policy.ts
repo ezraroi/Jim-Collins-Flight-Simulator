@@ -1,4 +1,3 @@
-// PS-01, PS-02, PS-03; SC §9.1; MVP §3, §7; practice-selection-strategy.md
 import type { PracticeBrief } from "@/authored/practice-brief.schema";
 import type { Step } from "@/authored/flight-record.schema";
 import type { AuthoredTexts } from "./authored-texts";
@@ -11,7 +10,6 @@ export interface PracticeSelectionPolicy {
   briefFor(pilotId: string, flightId: string): Promise<PracticeBrief>;
 }
 
-// PS-02, PS-03
 const HISTORY_STEPS = [
   "practice brief",
   "bundle",
@@ -19,7 +17,6 @@ const HISTORY_STEPS = [
   "package flown",
 ] as const satisfies readonly Step[];
 
-// PS-08
 export function practiceSelectionPolicy(
   store: FlightRecordStore,
   collins: Collins,

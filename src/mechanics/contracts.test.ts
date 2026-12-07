@@ -1,4 +1,3 @@
-// role-input-contract.schema.ts; flight-record.schema.ts; interface-specification.md
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
@@ -72,7 +71,6 @@ import {
 
 const ROOT = new URL("../../", import.meta.url);
 const root = (name: string) => readFileSync(new URL(name, ROOT), "utf8");
-/** MVP §11, *Where the application lives* */
 const read = (name: string) => {
   const mechanics = new URL(`src/mechanics/${name}`, ROOT);
   return readFileSync(existsSync(mechanics) ? mechanics : new URL(`src/authored/${name}`, ROOT), "utf8");
@@ -152,7 +150,6 @@ const turnsOf = (file: string) => {
 const rec01 = turnsOf("fixtures/flight-01-turns.json");
 const rec02 = turnsOf("fixtures/flight-02-turns.json");
 
-// CG-27
 const reportBundle = (() => {
   const fireBulletsThenCannonballs = "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa";
   return defined(

@@ -105,7 +105,6 @@ describe("a developer command writes a design-team read event with who read, why
   });
 });
 
-// flight-01-record.json
 const FIXTURE = FlightRecord.parse(
   JSON.parse(readFileSync(new URL("./fixtures/flight-01-record.json", import.meta.url), "utf8")),
 );

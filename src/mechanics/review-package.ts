@@ -1,4 +1,3 @@
-// SC §15; MVP §5, rows 2 and 5; MVP §11, *The Run Harness*; package-quality-gate-role-contract.md; package-quality-gate-input-contract.ts
 import { z } from "zod/v4";
 import type { DesignerOutput } from "@/authored/designer-output.schema";
 import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "@/authored/package-quality-gate-input-contract";
@@ -17,7 +16,6 @@ import { briefSources, file, lastFlownSource, type BriefEvent, type BundleEvent 
 import { retried } from "./retry";
 import { keyAt } from "./flight-record-store";
 
-// package-quality-gate-input-contract.ts, `designer-output`; SC §8.17
 export interface UnderReview {
   attempt: string;
   designerKey: string;
@@ -26,7 +24,6 @@ export interface UnderReview {
   reportId: string;
 }
 
-// package-quality-gate-input-contract.ts
 async function sourcesFor(
   services: DesignServices,
   brief: BriefEvent,
@@ -50,7 +47,6 @@ async function sourcesFor(
 const contentOf = (context: Context, artifact: string): unknown =>
   context.parts.find((p) => p.artifact === artifact)?.content;
 
-// GC-01
 function evidenceTextsOf(context: Context): FindingsInput["evidenceTexts"] {
   const output = contentOf(context, "designer-output");
   const lastFlown = contentOf(context, "last-flown-package-on-aim");
@@ -63,7 +59,6 @@ function evidenceTextsOf(context: Context): FindingsInput["evidenceTexts"] {
   };
 }
 
-// GC-01 to GC-08; SC §15.2; MVP §11, *The Run Harness*, *Errors, retries and logs*
 export async function reviewPackage(
   services: DesignServices,
   brief: BriefEvent,

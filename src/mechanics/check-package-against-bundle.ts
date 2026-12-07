@@ -1,4 +1,3 @@
-// CG-20; SC §15.3
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import type { FlightPackageContent } from "@/authored/flight-package.schema";
 import { checked, type Result } from "./result";

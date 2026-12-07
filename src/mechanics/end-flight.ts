@@ -1,4 +1,3 @@
-// IF-14, IF-15, IF-16; MVP §8; MVP §11, *The Run Harness*, *The guardrails*, L2
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { Pool } from "pg";
 import { FlightEvent } from "@/authored/flight-record.schema";
@@ -14,7 +13,6 @@ interface Services {
   clockAndIds: ClockAndIds;
 }
 
-// IF-14, IF-16; L2; MVP §4; SC §12.4
 export async function endFlight(
   { pool, queue, clockAndIds }: Services,
   pilotId: string,
@@ -44,6 +42,5 @@ export async function endFlight(
     });
 }
 
-// IF-14; MVP §11, *How the application runs*
 export const hasEnded = async (store: FlightRecordStore, pilotId: string, flightId: string): Promise<boolean> =>
   (await store.eventAt(pilotId, keyAt(flightId, "end flight"))) !== undefined;

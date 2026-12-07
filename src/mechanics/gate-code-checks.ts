@@ -1,4 +1,3 @@
-// SC §15.3; VP-02; CG-20
 import { DesignerOutput } from "@/authored/designer-output.schema";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import type { PracticeBrief } from "@/authored/practice-brief.schema";

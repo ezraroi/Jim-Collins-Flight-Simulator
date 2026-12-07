@@ -1,4 +1,3 @@
-// MVP §5; MVP §11, *The flight record*, *The Run Harness*; flight-record.schema.ts
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
@@ -10,19 +9,16 @@ import { ok, notOkWith, type Result } from "./result";
 
 export type Database = PgDatabase<NodePgQueryResultHKT>;
 
-// flight-record.schema.ts, `KEY_PARTS`
 export type Key = Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">;
 
-// flight-record.schema.ts, `KEY_PARTS`
 export const keyAt = <S extends Step>(
   flightId: string,
   step: S,
   { attempt = "", turnIndex = 0, retry = 0 }: { attempt?: string; turnIndex?: number; retry?: number } = {},
 ) => ({ flightId, step, attempt, turnIndex, retry });
 
-// MVP §11, *The flight record*
+// MVP §11, *The Run Harness*
 const FLIGHT_LOCK = 1;
-// IF-04
 const PILOT_LOCK = 2;
 
 // MVP §11, *The Run Harness*
@@ -33,7 +29,7 @@ export interface FlightRecordStore {
   flight(pilotId: string, flightId: string): Promise<FlightRecord>;
   pilotFlights(pilotId: string, steps?: readonly Step[]): Promise<FlightRecord[]>;
   eventAt(pilotId: string, key: Key): Promise<FlightEvent | undefined>;
-  // L4; CODING_STANDARDS.md, *The flight record and the pipeline*
+  // SC §16.8
   requestOf(flightId: string): Promise<FlightEvent | undefined>;
 }
 
@@ -151,7 +147,6 @@ export interface Written {
   added: boolean;
 }
 
-// MVP §11, *The Run Harness*
 export async function written(
   store: FlightRecordStore,
   event: FlightEvent,
@@ -165,7 +160,7 @@ export async function written(
     : ok({ flightId: event.flightId, event: stands, added: false });
 }
 
-// CODING_STANDARDS.md, *The flight record and the pipeline*; L4; SC §16.8
+// L4; SC §16.8
 export async function jobFlight(
   store: FlightRecordStore,
   flightId: string,

@@ -1,4 +1,3 @@
-// MVP §6; collins.schema.ts
 import { describe, expect, test } from "vitest";
 import { NodeType } from "@/authored/collins.schema";
 import { loadCollins } from "./collins";

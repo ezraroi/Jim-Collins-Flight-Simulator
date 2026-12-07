@@ -1,4 +1,3 @@
-// IF-07, IF-09, IF-10, IF-29; RC-02; MVP §4; MVP §11, *How the application runs*, *The Run Harness*; SC §16.8
 import assert from "node:assert/strict";
 import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
@@ -10,17 +9,14 @@ import { notOk, ok, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, nextRequest } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
-// IF-09, IF-11
 export interface ShownTurn {
   from: "client" | "simulator" | "pilot";
   turnIndex: number;
   text: string;
 }
 
-// IF-10; IF-12, IF-13
 export type Awaiting = "scene" | "runtime" | "pilot" | "could-not-answer" | "cannot-continue" | "ended";
 
-// IF-12, IF-29; MVP §11, *How the application runs*
 export interface Moment {
   now: string;
   replyTimeoutMilliseconds: number;
@@ -38,7 +34,6 @@ interface Services {
   clockAndIds: ClockAndIds;
 }
 
-// IF-09; MVP §11
 function shownTurns(record: FlightRecord): ShownTurn[] {
   return record
     .flatMap((e): ShownTurn[] => {
@@ -60,14 +55,13 @@ const attemptsAt = (record: FlightRecord, turnIndex: number) =>
     .filter((e): e is RuntimeEvent => e.step === "runtime" && e.turnIndex === turnIndex)
     .sort((a, b) => a.retry - b.retry);
 
-// IF-10; flight-record.schema.ts, `pilot message`
+// MVP §11, *The flight record*
 function nextTurn(record: FlightRecord): number | undefined {
   const delivered = latestDelivered(record);
   if (delivered === 0) return 1;
   return record.some((e) => e.step === "pilot message" && e.turnIndex === delivered) ? delivered + 1 : undefined;
 }
 
-// IF-12, IF-13, IF-29; MVP §11, *The Run Harness*
 function unanswered(record: FlightRecord, turnIndex: number, moment: Moment | undefined): Awaiting {
   const attempts = attemptsAt(record, turnIndex);
   const last = attempts.at(-1);
@@ -89,7 +83,6 @@ function awaitingOf(record: FlightRecord, moment: Moment | undefined): Awaiting 
   return next === undefined ? "pilot" : unanswered(record, next, moment);
 }
 
-// IF-29
 export async function conversationOf(
   store: FlightRecordStore,
   pilotId: string,
@@ -108,7 +101,6 @@ export async function conversationOf(
   };
 }
 
-// IF-07, RC-02
 export async function beginConversation(
   { store, clockAndIds }: Services,
   pilotId: string,
@@ -122,7 +114,6 @@ export async function beginConversation(
   return ok({ flightId: view.flightId, turnIndex: 1 });
 }
 
-// IF-10; MVP §11, *The Run Harness*
 export async function sendPilotMessage(
   { store, clockAndIds }: Services,
   pilotId: string,
@@ -140,7 +131,6 @@ export async function sendPilotMessage(
   return ok({ flightId: view.flightId, turnIndex: turnIndex + 1, text });
 }
 
-// IF-12, IF-29
 export async function tryAgain(
   { store, clockAndIds, replyTimeoutMilliseconds }: Services & { replyTimeoutMilliseconds: number },
   pilotId: string,

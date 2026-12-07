@@ -1,4 +1,3 @@
-// MVP §11, *The guardrails*
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Client, Pool } from "pg";
 import { afterAll, beforeAll, inject } from "vitest";
@@ -11,7 +10,6 @@ export interface TestDatabase {
   ownerPool: Pool;
 }
 
-// test-database-setup.ts
 const COPYING = 7_919;
 const APPLICATION_PASSWORD = "throwaway-application-password";
 

@@ -1,4 +1,3 @@
-// practice-selection-strategy.md; variation-policy.md, VP-01, VP-02
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";

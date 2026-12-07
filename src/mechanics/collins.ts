@@ -1,4 +1,3 @@
-// PC §8.1; MVP §6
 import { readdirSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
@@ -11,7 +10,6 @@ import {
   type SectionKind,
 } from "@/authored/collins.schema";
 
-// MVP §6; MVP §11
 const DEFAULT_DIR = new URL("src/authored/collins/", pathToFileURL(`${process.cwd()}/`));
 
 export function loadCollins(dir: URL = DEFAULT_DIR) {

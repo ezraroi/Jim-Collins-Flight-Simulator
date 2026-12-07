@@ -1,13 +1,10 @@
-// MVP §11, *How the application runs*, *The model*, L5; SC §5.4, §11.4
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { INPUT_ARTIFACT_SOURCES } from "@/authored/role-input-contract.schema";
 import type { LlmComponent } from "@/authored/stamp.schema";
 import { notOk, ok, type Result } from "./result";
 
-// MVP §11, *Where the application lives*
 const AUTHORED = join("src", "authored");
-// INPUT_ARTIFACT_SOURCES, `capability-text`, `flight-format-text`
 const CONSTITUTION_TEXTS = "constitution-texts.md";
 
 export type AuthoredTexts = ReadonlyMap<string, string>;
@@ -19,7 +16,6 @@ export function loadAuthoredTexts(root: string = process.cwd()): AuthoredTexts {
   return texts;
 }
 
-// MVP §11, *The model*
 export const ROLE_CONTRACT_FILES = {
   "Package Designer": "package-designer-role-contract.md",
   "Package Quality Gate": "package-quality-gate-role-contract.md",
@@ -33,19 +29,16 @@ export interface AuthoredText {
   version: string | undefined;
 }
 
-// SC §5.4; MVP §11, *The Run Harness* ("Versions exist")
 export function authoredText(texts: AuthoredTexts, name: string): AuthoredText | undefined {
   const text = texts.get(name);
   if (text === undefined) return undefined;
   return { text, version: /^\*\*Version:\*\*\s*([0-9][0-9.]*)/m.exec(text)?.[1] };
 }
 
-// role-input-contract.schema.ts, `fields`
 export function partOf(text: string, part: string): Result<string> {
   return sectionOf(text, new RegExp(`^## ${escaped(part)}\\.`), `${part} is not in the text`);
 }
 
-// INPUT_ARTIFACT_SOURCES, `capability-text`, `flight-format-text`; #89
 export function constitutionText(texts: AuthoredTexts, reference: string): AuthoredText | undefined {
   const copy = authoredText(texts, CONSTITUTION_TEXTS);
   const section = /§(\d+\.\d+)/.exec(reference)?.[1];
@@ -56,7 +49,6 @@ export function constitutionText(texts: AuthoredTexts, reference: string): Autho
   return { text: found.value, version };
 }
 
-// INPUT_ARTIFACT_SOURCES, `scaffold-ladder-text`, `evaluation-authority-text`
 export function constitutionSections(texts: AuthoredTexts, references: readonly string[]): AuthoredText | undefined {
   const found = references.map((reference) => constitutionText(texts, reference));
   const [first] = found;
@@ -64,10 +56,8 @@ export function constitutionSections(texts: AuthoredTexts, references: readonly 
   return { version: first.version, text: found.map((f) => f?.text).join("\n\n") };
 }
 
-// role-input-contract.schema.ts, `INPUT_ARTIFACT_SOURCES`
 const referencesIn = (source: string) => [...source.matchAll(/§\d+(?:\.\d+)*/g)].map(([section]) => `PC ${section}`);
 
-// role-input-contract.schema.ts, `INPUT_ARTIFACT_SOURCES`, `scaffold-ladder-text`
 export const SCAFFOLD_LADDER = referencesIn(INPUT_ARTIFACT_SOURCES["scaffold-ladder-text"]);
 
 const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

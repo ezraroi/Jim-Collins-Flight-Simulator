@@ -72,7 +72,6 @@ const write = async (events: FlightEvent[]) => {
   for (const event of events) expect(await store().append(event)).toMatchObject({ ok: true });
 };
 
-// fixtures/flight-01-turns.json
 const TURNS = FLIGHT_01_TURNS.map((t) => RuntimeTurn.parse(t));
 const turn = (k: number): RuntimeTurn => {
   const found = TURNS[k - 1];
@@ -149,7 +148,6 @@ const begun = async (prepared: Prepared) => {
   return begin.value;
 };
 
-// RC-02; MVP §4
 const throughTurnOne = async (fake: FakeAnthropic = fakeAnthropic(), prepared?: Prepared) => {
   const flight = prepared ?? (await flown());
   const { flightId, turnIndex } = await begun(flight);
@@ -415,7 +413,6 @@ describe("an open flight keeps the texts, model, effort and maximum output lengt
   });
 });
 
-// #79, *The context each model receives*
 describe("the Runtime's context holds exactly what its Role Input Contract requires, the messages it attaches in order, and nothing it forbids (SC §6.9, §11.4; runtime-input-contract.ts)", () => {
   const MARKER = "PLANTED-FORBIDDEN-MARKER";
   const REASON = "PLANTED-SCAFFOLD-REASON";
@@ -624,7 +621,6 @@ describe("only the pilot ends a flight, with End flight, and nothing runs after 
     queue: jobQueue(queue()),
   });
 
-  // fake-anthropic.ts, `Pause`
   const held = (text: string, before: number) => {
     let release = () => {};
     const until = new Promise<void>((resolve) => {

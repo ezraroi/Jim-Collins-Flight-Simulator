@@ -136,7 +136,6 @@ describe(".env.example lists every setting the config module or Compose reads, a
     .split("\n")
     .filter((line) => line.trim() !== "" && !line.startsWith("#"));
   const COMPOSE_OWN = ["COMPOSE_PROJECT_NAME"];
-  // MVP §11, *How a pilot identifies themself*
   const READ_BY_THE_CODING_AGENT = ["CODING_AGENT_PASSWORD"];
   const composeReads = [
     ...readFileSync(join(process.cwd(), "compose.yaml"), "utf8").matchAll(/\$\{([A-Z_]+)/g),

@@ -1,4 +1,3 @@
-// SC §14; MVP §4; MVP §11
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import { RuntimeMove, RuntimeTurn, TEACHING_RUNGS } from "@/authored/runtime-move.schema";
 import { checked, notOkWith, type Result } from "./result";
@@ -16,6 +15,7 @@ export function checkRuntimeMove(move: unknown, pkg: FlightPackage, state: RunSt
   return checked(parsed.data, checkMove(parsed.data, pkg, state));
 }
 
+// runtime-role-contract.md, *How compliance can be known*
 export function checkRuntimeTurn(turn: unknown, pkg: FlightPackage, state: RunState): Result<RuntimeTurn> {
   const parsed = RuntimeTurn.safeParse(turn);
   if (!parsed.success) {
@@ -51,15 +51,11 @@ function introducedBy(move: RuntimeMove, pkg: FlightPackage, factId: string): bo
   return p?.kind === "fact" && p.introducesFactIds.includes(factId);
 }
 
-// SC §14; MVP §4
 export interface DerivedRun {
-  // PC §4.4
   pilotReplies: ("independent" | "scaffolded")[];
-  // SC §8.5, §14
   independentAttempts: number;
   perturbationKindsUsed: string[];
   coachingOccurred: boolean;
-  // RC-16
   endProposal?: RuntimeMove["endProposal"];
 }
 

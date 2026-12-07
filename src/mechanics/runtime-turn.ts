@@ -1,4 +1,3 @@
-// SC §12.2, §13.4, §14; MVP §4; MVP §5, rows 4 and 5; MVP §11, *How the application runs*, *The model*, *The Run Harness*; runtime-role-contract.md; runtime-input-contract.ts
 import { z } from "zod/v4";
 import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import type { FlightPackage } from "@/authored/flight-package.schema";
@@ -28,23 +27,20 @@ export interface RuntimeServices extends GenerateServices {
   models: Models;
 }
 
-// IF-09, IF-10, IF-11
 export interface TurnSink {
   voice(voice: RuntimeMove["voice"]): void;
   words(words: string): void;
   restart(): void;
 }
 
-// runtime-input-contract.ts, "as recorded"; MVP §11
+// MVP §11, *How the application runs*
 const KEPT_TEXTS = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"] as const;
 
 // MVP §11, *The model*
 const EACH_TURN = ["run-state", "refused-runtime-turn"] as const;
 
-// IF-14
 const AFTER_THE_FLIGHT_ENDED = "the turn arrived after the flight ended (IF-14)";
 
-// MVP §11, *The Run Harness*
 const SECOND_USED_OUTPUT = "a second used output at this turn";
 
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
@@ -67,19 +63,16 @@ function firstCall(record: FlightRecord): { kept: Sources; model: ModelChoice } 
   return { kept, model: firstCallChoice(first.data) };
 }
 
-// INPUT_ARTIFACT_SOURCES, `scaffold-ladder-text`
 function ladderText(texts: AuthoredTexts): Source | undefined {
   const found = constitutionSections(texts, SCAFFOLD_LADDER);
   return found === undefined ? undefined : { version: found.version, content: found.text };
 }
 
-// INPUT_ARTIFACT_SOURCES, `capability-text`
 function capabilityText(texts: AuthoredTexts, aim: string): Source | undefined {
   const found = constitutionText(texts, aim);
   return found === undefined ? undefined : { version: found.version, content: found.text };
 }
 
-// INPUT_ARTIFACT_SOURCES, `refused-runtime-turn`; runtime-input-contract.ts
 function refusedTurns(record: FlightRecord, turnIndex: number, retry: number): Source | undefined {
   const from = retry - (retry % MODEL_CALL_ATTEMPTS);
   const refused = record
@@ -98,7 +91,6 @@ const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): S
   return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
 };
 
-// runtime-input-contract.ts; INPUT_ARTIFACT_SOURCES
 function runtimeSources(
   texts: AuthoredTexts,
   models: Models,
@@ -134,7 +126,6 @@ function runtimeSources(
   return { sources, model: first?.model ?? models.Runtime, state };
 }
 
-// SC §6.9, §11.4
 export function runtimeContext(
   texts: AuthoredTexts,
   models: Models,
@@ -150,7 +141,6 @@ export function runtimeContext(
   return { context: context.value, model, state, pkg };
 }
 
-// RC-01, RC-02; MVP §4; MVP §11, *How the application runs*, *The Run Harness*, *Errors, retries and logs*
 export async function runtimeTurn(
   services: RuntimeServices,
   pilotId: string,

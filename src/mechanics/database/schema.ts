@@ -1,4 +1,3 @@
-// MVP §11, *How a pilot identifies themself*, *The flight record*; #87
 import {
   bigint,
   boolean,
@@ -13,13 +12,11 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-// MVP §11, *How a pilot identifies themself*
 export const pilots = pgTable("pilots", {
   pilotId: uuid("pilot_id").primaryKey(),
   address: text("address").notNull().unique(),
 });
 
-// MVP §11, *How a pilot identifies themself*
 export const signInIdentities = pgTable(
   "sign_in_identities",
   {
@@ -32,7 +29,7 @@ export const signInIdentities = pgTable(
   (table) => [primaryKey({ columns: [table.provider, table.accountId] })],
 );
 
-// MVP §11, *The flight record*; flight-record.schema.ts
+// MVP §11, *The flight record*
 export const flightEvents = pgTable(
   "flight_events",
   {
@@ -52,7 +49,6 @@ export const flightEvents = pgTable(
   ],
 );
 
-// MVP §11, *How a pilot identifies themself*; L1
 export const betterAuthUser = pgTable("better_auth_user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),

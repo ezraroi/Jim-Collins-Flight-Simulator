@@ -1,4 +1,3 @@
-// #79, *The context each model receives*; SC §6.9, §11.4, §16.8
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
 import { FlightEvent, FlightRecord, MODEL_CALL_STEPS } from "@/authored/flight-record.schema";
@@ -22,7 +21,6 @@ const marked = (value: unknown, marker: string): unknown =>
         ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, marked(v, marker)]))
         : value;
 
-// fixtures/flight-01-record.json; SC §16.8
 export function flownBy(
   pilotId: string,
   flightId: string,
@@ -73,11 +71,9 @@ export function editedTexts(texts: AuthoredTexts, edits: Record<string, (text: s
   return edited;
 }
 
-// PC §9, §9.4; constitution-texts.md
 export const markOtherAims = (text: string, marker: string): string =>
   [/^## 9\.2 /, /^## 9\.3 /, /^## 9\.5 /, /^## 9\.6 /].reduce((t, heading) => insertAfter(t, heading, marker), text);
 
-// SC §9.1; package-designer-input-contract.ts; package-quality-gate-input-contract.ts
 export function briefFor(
   collins: Collins,
   pilotId: string,
@@ -108,11 +104,9 @@ export function briefFor(
 
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
 
-// #79, *Context Assembler*; MVP §5, row 5
 export const contextPartsOf = (event: FlightEvent) =>
   Parts.parse(field("context" in event.data ? event.data.context : undefined, "parts"));
 
-// MVP §11, *The model*
 const Block = z
   .object({
     type: z.literal("text"),
@@ -128,11 +122,9 @@ export const RenderedRequest = z.object({
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.array(Block) }).strict()),
 });
 
-// MVP §5, row 5; MVP §11, *The model*
 export const contextRequestOf = (event: FlightEvent) =>
   RenderedRequest.parse(field("context" in event.data ? event.data.context : undefined, "request"));
 
-// MVP §11, *The model*
 export const turnsIn = (request: z.infer<typeof RenderedRequest>) =>
   request.messages.map((m): [string, string[]] => [
     m.role,
@@ -141,7 +133,6 @@ export const turnsIn = (request: z.infer<typeof RenderedRequest>) =>
 
 type PreparationServices = Omit<Parameters<typeof prepareFlight>[0], "queue">;
 
-// MVP §11, *The Run Harness*
 export function heldJobs(): JobQueue & { sent: { name: JobName; data: JobData<JobName> }[] } {
   const sent: { name: JobName; data: JobData<JobName> }[] = [];
   return {
@@ -153,7 +144,6 @@ export function heldJobs(): JobQueue & { sent: { name: JobName; data: JobData<Jo
   };
 }
 
-// MVP §11, *The Run Harness*
 export async function runPreparation(services: PreparationServices, data: unknown) {
   const queue = heldJobs();
   const withQueue = { ...services, queue };

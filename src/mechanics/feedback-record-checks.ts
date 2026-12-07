@@ -1,4 +1,3 @@
-// feedback-record.schema.ts; MVP §5; EV-17
 import { DECISION_OUTCOMES, FeedbackRecord, PILOT_OPTIONS } from "@/authored/feedback-record.schema";
 import { checked, notOkWith, type Result } from "./result";
 

@@ -1,4 +1,3 @@
-// MVP §5, rows 1, 2, 3 and 4; MVP §11, *The Run Harness*, *How the application runs*, L2, L4; SC §15; CG-01, CG-11; IF-06
 import { DesignerOutput } from "@/authored/designer-output.schema";
 import { ENDINGS, FlightEvent, keyOf } from "@/authored/flight-record.schema";
 import type { Collins } from "./collins";
@@ -22,7 +21,7 @@ interface Services extends DesignServices {
 type Attempt = (typeof PACKAGE_ATTEMPTS)[number];
 type Ending = (typeof ENDINGS)[number];
 
-// MVP §11, *The Run Harness*; CODING_STANDARDS.md, *The flight record and the pipeline*
+// MVP §11, *The Run Harness*
 async function once(
   { store }: Services,
   request: FlightEvent,
@@ -36,20 +35,18 @@ async function once(
   return stands.value.event;
 }
 
-// CODING_STANDARDS.md, *The flight record and the pipeline*
+// SC §16.8
 async function requestOf(services: Services, flightId: string, job: string): Promise<FlightEvent> {
   const request = await services.store.requestOf(flightId);
   if (request === undefined) throw new Error(`a ${job} job points at no request`);
   return request;
 }
 
-// IF-04, IF-06; MVP §11, *The Run Harness*
 async function hasEnded(services: Services, request: FlightEvent): Promise<boolean> {
   const record = await services.store.flight(request.pilotId, request.flightId);
   return record.some((e) => ENDINGS.some((step) => step === e.step));
 }
 
-// MVP §11, *The Run Harness*
 async function end(services: Services, request: FlightEvent, step: Ending, data: unknown): Promise<void> {
   if (await hasEnded(services, request)) return;
   const event = FlightEvent.parse({
@@ -89,7 +86,6 @@ export async function prepareFlight(services: Services, data: unknown): Promise<
   await services.queue.send("package-attempt", { flightId, attempt: "1" });
 }
 
-// DC-17; SC §15.2; MVP §11, *The Run Harness*
 async function sentBackBefore(
   services: Services,
   request: FlightEvent,
@@ -113,7 +109,6 @@ async function sentBackBefore(
   };
 }
 
-// SC §15.1, §15.2; DR-0005; MVP §11, *The Run Harness*
 export async function packageAttempt(services: Services, data: unknown): Promise<void> {
   const { flightId, attempt } = jobDataOf("package-attempt", data);
   const request = await requestOf(services, flightId, "package-attempt");
@@ -161,7 +156,6 @@ export async function packageAttempt(services: Services, data: unknown): Promise
   await services.queue.send("package-attempt", { flightId, attempt: next });
 }
 
-// IF-04, IF-06; MVP §11, *The Run Harness*
 export async function preparationFailed(services: Services, data: unknown): Promise<void> {
   const { flightId } = jobDataOf("preparation-failed", data);
   await end(services, await requestOf(services, flightId, "preparation-failed"), "preparation failed", {});

@@ -1,4 +1,3 @@
-// MVP §11, *The model*, rule 1 and 2; *The Run Harness*; *Errors, retries and logs*; #55; #79, *generate()*
 import Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod/v4";
 import { FlightEvent, keyOf, type MODEL_CALL_STEPS } from "@/authored/flight-record.schema";
@@ -14,7 +13,6 @@ import { streamedFields } from "./streamed-fields";
 
 export type ModelClient = Pick<Anthropic, "messages" | "timeout">;
 
-// MVP §11, *The model*, rule 1; #79, *Config module*
 export function modelClient(settings: ModelSettings, fetch?: typeof globalThis.fetch): ModelClient {
   return new Anthropic({
     apiKey: settings.apiKey,
@@ -29,7 +27,6 @@ export function modelClient(settings: ModelSettings, fetch?: typeof globalThis.f
 
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
 
-// MVP §11, *The model*, rule 1
 class GeneratedOutput<T> {
   readonly #brand = true;
   constructor(
@@ -46,7 +43,6 @@ export type Generation<T> =
   | { outcome: "failed"; error: { message: string; retryable: boolean } }
   | { outcome: "stopped" };
 
-// MVP §11, *How the application runs*
 interface Streamed {
   checkedFirst?: { field: string; check: (value: unknown) => readonly string[]; passed: (value: unknown) => void };
   words: string;
@@ -76,7 +72,6 @@ export interface GenerateServices {
   clockAndIds: ClockAndIds;
 }
 
-// MVP §11, *The model*
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const satisfies readonly NonNullable<
   Anthropic.OutputConfig["effort"]
 >[];
@@ -94,7 +89,6 @@ const statusOf = (error: Error): number | undefined => {
 
 type Read<T> = { output: unknown; outcome: "accepted" | "refused"; reasons?: [string, ...string[]]; value?: T };
 
-// MVP §11, *The model*, rule 1
 const notJson = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused", reasons: ["the output is not JSON"] });
 
 // MVP §11, *The model*, rule 1; flight-record.schema.ts, `refused`
@@ -126,16 +120,13 @@ function generationOf<T>(event: FlightEvent, schema: z.ZodType<T>): Generation<T
 const textOf = (reply: Anthropic.Message) =>
   reply.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
 
-// flight-record.schema.ts, `firstWordAt`
 interface Shown {
   firstWordAt?: string;
   refused?: [string, ...string[]];
   timedOut?: boolean;
-  // IF-14
   stopped?: true;
 }
 
-// MVP §11, *How the application runs*; #92
 const TIMED_OUT = "the streamed call ran past the model call's timeout";
 
 const firstWord = (shown: Shown) => (shown.firstWordAt === undefined ? {} : { firstWordAt: shown.firstWordAt });
@@ -163,7 +154,6 @@ async function streamedText(
   }
 }
 
-// MVP §11, *How the application runs*
 async function streamedWithin(
   client: ModelClient,
   request: Anthropic.MessageCreateParamsNonStreaming,
@@ -225,7 +215,6 @@ export function modelRequest(context: Context, model: ModelChoice, component: Ll
   };
 }
 
-// MVP §11, *The model*, rule 1
 export async function generate<T>(services: GenerateServices, call: ModelCall<T>): Promise<Generation<T>> {
   const { store, client, clockAndIds } = services;
   const stored = await store.eventAt(call.pilotId, call.key);
@@ -300,7 +289,6 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   return writtenCall(store, event, call);
 }
 
-// MVP §11, *The Run Harness*; IF-14
 async function writtenCall<T>(
   store: FlightRecordStore,
   event: FlightEvent,

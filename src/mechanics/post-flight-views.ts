@@ -1,4 +1,3 @@
-// SC §11.4; #37; PC P22; SC §11.3, §12.3
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { RuntimeMove } from "@/authored/runtime-move.schema";
 import { deriveRun } from "./runtime-turn-checks";
@@ -27,7 +26,6 @@ export function movesView(moves: RuntimeMove[]): MoveView[] {
   }));
 }
 
-// MVP §4; EV-05; SA-06
 export interface DeclaredRoute {
   pilotReplies: ("independent" | "scaffolded")[];
   independentAttempts: number;

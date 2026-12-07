@@ -1,4 +1,3 @@
-// SC §12.3, §16.6; MVP §5, *Disputes*; MVP §11, *How the application runs*, *The Run Harness*, L2, L3; EV-15 to EV-18; IF-19 to IF-21, IF-23 to IF-26; evaluator-input-contract.ts; feedback-record.schema.ts
 import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { Pool } from "pg";
@@ -60,20 +59,17 @@ type OptionId = keyof typeof PILOT_OPTIONS;
 
 const isOption = (option: unknown): option is OptionId => typeof option === "string" && option in PILOT_OPTIONS;
 
-// IF-21; feedback-record.schema.ts, `PILOT_OPTIONS`
 const DISPUTE_OPTIONS: OptionId[] = Object.keys(PILOT_OPTIONS)
   .filter(isOption)
   .filter((o) => PILOT_OPTIONS[o].disputeType !== "experience authority");
 const DisputeOption = z.custom<OptionId>((o) => isOption(o) && DISPUTE_OPTIONS.includes(o));
 
-// IF-20
 export const DisputeTarget = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("judgment"), judgmentId: z.string().min(1) }).strict(),
   z.object({ kind: z.literal("debrief"), about: DebriefAbout }).strict(),
 ]);
 export type DisputeTarget = z.infer<typeof DisputeTarget>;
 
-// IF-21, IF-22
 export const DisputeOpening = z
   .object({
     target: DisputeTarget,
@@ -83,7 +79,6 @@ export const DisputeOpening = z
   })
   .strict();
 
-// IF-24, IF-25
 export interface Thread {
   feedbackId: string;
   target: DisputeTarget;
@@ -94,20 +89,17 @@ export interface Thread {
   decision?: string;
 }
 
-// IF-18, IF-24 to IF-26
 export interface DisputesView {
   flightId: string;
   corrected?: { feedbackId: string; view: PilotView };
   threads: Thread[];
 }
 
-// IF-24
 export interface TalkSink {
   words(words: string): void;
   restart(): void;
 }
 
-// IF-29; MVP §11, *How the application runs*
 interface Moment {
   now: string;
   replyTimeoutMilliseconds: number;
@@ -117,10 +109,8 @@ type OpenedEvent = Extract<FlightEvent, { step: "feedback opened" }>;
 type TalkEvent = Extract<FlightEvent, { step: "dispute talk" }>;
 type DecisionEvent = Extract<FlightEvent, { step: "dispute decision" }>;
 
-// MVP §11, *The Run Harness*
 const SECOND_USED_OUTPUT = "a second used output at this turn";
 
-// IF-23, IF-26
 function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId): string {
   const about = target.kind === "judgment" ? ["judgment", target.judgmentId] : ["debrief", target.about];
   const hex = createHash("sha256")
@@ -129,7 +119,6 @@ function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId)
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join("-");
 }
 
-// feedback-record.schema.ts, `Target`
 function answeredBy(opened: OpenedEvent): string {
   const { target } = opened.data;
   if (target.kind === "flight") throw new Error("experience feedback answers no report");
@@ -147,17 +136,14 @@ const decisionCalls = (record: FlightRecord, feedbackId: string) =>
     .filter((e): e is DecisionEvent => e.step === "dispute decision" && e.attempt === feedbackId)
     .sort((a, b) => a.retry - b.retry);
 
-// IF-13; MVP §11, *The Run Harness*
 const cannotSucceed = (last: { data: { outcome: string; error?: { retryable: boolean } } } | undefined) =>
   last?.data.outcome === "failed" && last.data.error?.retryable === false;
 
-// MVP §11, *The Run Harness*
 const ranOut = (last: { retry: number; data: { outcome: string; error?: { retryable: boolean } } } | undefined) =>
   last !== undefined &&
   ((last.data.outcome === "failed" && last.data.error?.retryable === false) ||
     (last.data.outcome !== "accepted" && (last.retry + 1) % MODEL_CALL_ATTEMPTS === 0));
 
-// EV-15; IF-25
 const talkEnded = (record: FlightRecord, feedbackId: string) =>
   record.some((e) => e.step === "talk ended" && e.attempt === feedbackId) ||
   talkCalls(record, feedbackId).some((e) => isUsed(e) && DisputeTalkOutput.parse(e.data.output).endsTalk === true);
@@ -165,13 +151,11 @@ const talkEnded = (record: FlightRecord, feedbackId: string) =>
 const decisionsMade = (record: FlightRecord, feedbackId: string) =>
   record.filter((e) => (e.step === "dispute decision" || e.step === "decision failed") && e.attempt === feedbackId);
 
-// IF-25; MVP §11, *The Run Harness*
 const decisionJobFailedSinceLastCall = (record: FlightRecord, feedbackId: string) => {
   const made = decisionsMade(record, feedbackId);
   return made.at(-1)?.step === "decision failed";
 };
 
-// IF-24, IF-25, IF-29; MVP §11, *The Run Harness*
 function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | undefined): Thread {
   const feedbackId = opened.attempt;
   const { target, option, pilotText } = opened.data;
@@ -237,7 +221,6 @@ const currentReport = (record: FlightRecord): EvaluationReport => {
   return report;
 };
 
-// IF-18, IF-24 to IF-26
 async function shownDebrief(
   store: FlightRecordStore,
   pilotId: string,
@@ -247,7 +230,6 @@ async function shownDebrief(
   return { flightId: debrief.flightId, record: await store.flight(pilotId, debrief.flightId) };
 }
 
-// IF-18, IF-24 to IF-26, IF-29
 export async function disputesOf(
   store: FlightRecordStore,
   pilotId: string,
@@ -266,7 +248,6 @@ export async function disputesOf(
   };
 }
 
-// IF-20, IF-21, IF-23, IF-24, IF-26
 export async function openDispute(
   { store, clockAndIds, collins }: PilotActServices & { collins: Collins },
   pilotId: string,
@@ -280,7 +261,6 @@ export async function openDispute(
   const { target, option, pilotText, collinsEntryNodeId } = opening;
   if (target.kind === "judgment" && !report.judgments.some((j) => j.id === target.judgmentId))
     return notOk(`judgment "${target.judgmentId}" is not in the debrief`);
-  // IF-22; CG-27
   if (collinsEntryNodeId !== undefined && collins.node(collinsEntryNodeId) === undefined)
     return notOk(`the picked entry "${collinsEntryNodeId}" is not in the copy`);
   const feedbackId = feedbackIdOf(flightId, target, option);
@@ -308,7 +288,7 @@ export async function openDispute(
   return ok({ flightId, feedbackId });
 }
 
-// IF-24; flight-record.schema.ts
+// MVP §11, *The flight record*
 export async function sendDisputeTurn(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,
@@ -327,12 +307,10 @@ export async function sendDisputeTurn(
   return ok({ flightId: shown.flightId, feedbackId: thread.feedbackId, turnIndex: turnIndex + 1 });
 }
 
-// evaluator-input-contract.ts, `collins-entry-for-dispute`
 const ENTRY = "collins-entry-for-dispute" as const;
 
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
 
-// MVP §11, *How the application runs*; evaluator-input-contract.ts, `TALK_TEXTS`
 function firstTalkCall(record: FlightRecord, feedbackId: string): { kept: Sources; model: ModelChoice } | undefined {
   const [first] = talkCalls(record, feedbackId);
   if (first === undefined) return undefined;
@@ -348,7 +326,6 @@ function firstTalkCall(record: FlightRecord, feedbackId: string): { kept: Source
 
 const CONVERSATION_STEPS = ["feedback opened", "pilot dispute turn", "dispute talk", "talk ended"];
 
-// CG-27; collins-grounding-policy.md, Part 4
 function pickedEntry(record: FlightRecord, feedbackId: string, collins: Collins): Sources {
   const kept = firstTalkCall(record, feedbackId)?.kept[ENTRY];
   if (kept !== undefined) return { [ENTRY]: kept };
@@ -362,7 +339,6 @@ function pickedEntry(record: FlightRecord, feedbackId: string, collins: Collins)
   return { [ENTRY]: { version: `collins copy ${String(collins.manifest.version)}, node ${nodeId}`, content: node } };
 }
 
-// evaluator-input-contract.ts, `DISPUTE`; INPUT_ARTIFACT_SOURCES
 function disputeSources(record: FlightRecord, feedbackId: string): Sources {
   const opened = openings(record).find((o) => o.attempt === feedbackId);
   if (opened === undefined) throw new Error("no dispute is opened at this feedback ID");
@@ -388,7 +364,6 @@ function disputeSources(record: FlightRecord, feedbackId: string): Sources {
   };
 }
 
-// SC §6.9, §11.4
 function talkContext(
   { texts, models, collins }: Pick<DisputeServices, "texts" | "models" | "collins">,
   record: FlightRecord,
@@ -412,7 +387,6 @@ function talkContext(
   return { context: context.value, model: first?.model ?? models.Evaluator };
 }
 
-// SC §6.9, §11.4; evaluator-input-contract.ts
 function decisionContext(
   { texts, collins }: Pick<DisputeServices, "texts" | "collins">,
   record: FlightRecord,
@@ -427,7 +401,6 @@ function decisionContext(
   return context.value;
 }
 
-// EV-15, EV-16; IF-12, IF-24; MVP §11, *How the application runs*
 export async function talkTurn(
   services: DisputeServices & { queue: JobQueue },
   pilotId: string,
@@ -472,7 +445,6 @@ export async function talkTurn(
   }, first);
 }
 
-// IF-12, IF-29
 export async function tryAgainTalk(
   { store, clockAndIds, replyTimeoutMilliseconds }: PilotActServices & { replyTimeoutMilliseconds: number },
   pilotId: string,
@@ -490,7 +462,6 @@ export async function tryAgainTalk(
   return ok({ flightId, feedbackId, turnIndex, retry });
 }
 
-// IF-25; EV-15
 export async function endTalk(
   { pool, queue, clockAndIds }: QueuedActServices,
   pilotId: string,
@@ -524,7 +495,6 @@ export async function endTalk(
     });
 }
 
-// IF-19
 export async function doneAtTheDebrief(
   services: QueuedActServices & { store: FlightRecordStore },
   pilotId: string,
@@ -538,7 +508,6 @@ export async function doneAtTheDebrief(
   return closed.ok ? ok({ ...closed.value, left: true }) : closed;
 }
 
-// feedback-record-checks.ts, `FeedbackSources`
 const reportsOf = (reports: readonly EvaluationReport[]) => ({
   reports: new Map(
     reports.map((r) => [
@@ -551,7 +520,6 @@ const reportsOf = (reports: readonly EvaluationReport[]) => ({
   ),
 });
 
-// EV-17, EV-18; MVP §5
 function decisionReasons(
   decision: DisputeDecisionOutput,
   record: FlightRecord,
@@ -598,7 +566,6 @@ function decisionReasons(
   return reasons;
 }
 
-// EV-17; IF-25; MVP §11, *The Run Harness*, L2, L3
 export async function decideDispute(services: DisputeServices, data: unknown): Promise<void> {
   const { flightId, feedbackId, retry: first } = jobDataOf("dispute-decision", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "dispute-decision");
@@ -650,7 +617,6 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
   );
 }
 
-// IF-25; MVP §11, *The Run Harness*
 export async function decisionFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
   const { flightId, feedbackId, retry = 0 } = jobDataOf("decision-failed", data);
   const { pilotId, record } = await jobFlight(store, flightId, "failed dispute-decision");
@@ -665,7 +631,6 @@ export async function decisionFailed({ store, clockAndIds }: PilotActServices, d
   if (!stands.ok) throw new Error(`*decision failed* was not written: ${stands.reasons.join("; ")}`);
 }
 
-// IF-25
 export async function tryAgainDecision(
   { store, queue }: { store: FlightRecordStore; queue: JobQueue },
   pilotId: string,
@@ -679,7 +644,6 @@ export async function tryAgainDecision(
   return ok({ flightId: shown.flightId, feedbackId: thread.feedbackId });
 }
 
-// IF-18; flight-record.schema.ts, `debrief shown`
 export async function recordCorrectedDebriefShown(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,

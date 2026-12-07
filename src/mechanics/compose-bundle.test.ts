@@ -1,10 +1,8 @@
-// collins-grounding-policy.md, CG-01 to CG-08; SC §11.4
 import { describe, expect, test } from "vitest";
 import { loadCollins } from "./collins";
 import { loadAuthoredTexts } from "./authored-texts";
 import { composeBundle, drawableConcepts, groundingPolicyVersionOf } from "./compose-bundle";
 
-// CG-08
 const MAX_CHARACTERS = 120_000;
 
 const collins = loadCollins();

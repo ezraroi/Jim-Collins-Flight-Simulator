@@ -1,4 +1,3 @@
-// MVP §11, *Errors, retries and logs*, L2
 import type { Job } from "pg-boss";
 import { errorName, log, standardOutput, type WriteLine } from "@/mechanics/log";
 

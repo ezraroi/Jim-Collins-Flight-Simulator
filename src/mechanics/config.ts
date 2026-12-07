@@ -1,18 +1,14 @@
-// MVP §11, L6, L7; .env.example
 import { z } from "zod/v4";
 
-// MVP §11, *The flight record*, *The local stack*
 const databaseUrl = z
   .url({ protocol: /^postgres(ql)?$/ })
   .refine((url) => URL.canParse(url) && new URL(url).password !== "", { error: "holds no password" });
 
-// MVP §11, *How a pilot identifies themself*
 const addresses = z
   .string()
   .transform((list) => list.split(",").map((address) => address.trim().toLowerCase()))
   .pipe(z.array(z.email()).min(1));
 
-// MVP §11, *How a pilot identifies themself*, *The local stack*
 const origin = z
   .string()
   .refine((url) => URL.canParse(url) && /^https?:$/.test(new URL(url).protocol) && new URL(url).origin === url);
@@ -23,7 +19,6 @@ const googleSetting =
     settings.GOOGLE_SIGN_IN === "off" ||
     (name === "WEB_ORIGIN" ? origin.safeParse(settings[name]).success : (settings[name] ?? "") !== "");
 
-// MVP §11, *The model*
 const ModelEnvironment = z.object({
   MODEL_API_KEY: z.string().min(1),
   MODEL_API_URL: z.url({ protocol: /^https?$/ }),
@@ -34,7 +29,6 @@ const ModelEnvironment = z.object({
 const Environment = z
   .object({
     APPLICATION_DATABASE_URL: databaseUrl,
-    // MVP §11, *How a pilot identifies themself*
     SIGN_IN_SECRET: z.string().min(32),
     LOCAL_SIGN_IN: z.enum(["on", "off"]),
     GOOGLE_SIGN_IN: z.enum(["on", "off"]),
@@ -48,7 +42,6 @@ const Environment = z
   .refine(googleSetting("GOOGLE_CLIENT_SECRET"), { path: ["GOOGLE_CLIENT_SECRET"] })
   .refine(googleSetting("WEB_ORIGIN"), { path: ["WEB_ORIGIN"] });
 
-// MVP §11, *The flight record*
 const OwnerEnvironment = z.object({
   OWNER_DATABASE_URL: databaseUrl,
   APPLICATION_DATABASE_URL: databaseUrl,
@@ -62,7 +55,6 @@ export interface Config {
   model: ModelSettings;
 }
 
-// MVP §11, *The model*, rule 1; #79, *Config module*
 export interface ModelSettings {
   apiKey: string;
   baseUrl: string;
@@ -77,7 +69,6 @@ export interface SignInSettings {
   pilotAddresses: string[];
 }
 
-// MVP §11, *How a pilot identifies themself*, *The local stack*
 interface GoogleSignInSettings {
   clientId: string;
   clientSecret: string;
@@ -126,7 +117,6 @@ const modelSettingsOf = (settings: z.infer<typeof ModelEnvironment>): ModelSetti
   transportRetries: settings.MODEL_TRANSPORT_RETRIES,
 });
 
-// MVP §11, *How the application runs*; #91
 export function loadModelSettings(environment: Record<string, string | undefined> = process.env): ModelSettings {
   return modelSettingsOf(parsed(ModelEnvironment, environment));
 }

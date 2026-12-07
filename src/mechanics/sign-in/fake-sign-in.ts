@@ -1,4 +1,3 @@
-// MVP §11, *How a pilot identifies themself*; #79
 import type { ClockAndIds } from "../clock-and-ids";
 import type { PilotDirectory } from "../pilot-directory";
 import type { SignIn, SignInOutcome } from "./sign-in";
@@ -6,14 +5,12 @@ import type { SignIn, SignInOutcome } from "./sign-in";
 const COOKIE = "fake-sign-in";
 const STATE_COOKIE = "fake-google-state";
 
-// #101
 export interface GoogleIdentity {
   subject: string;
   address: string;
   verified: boolean;
 }
 
-// #101
 export interface FakeGoogle {
   answer: GoogleIdentity | undefined;
 }

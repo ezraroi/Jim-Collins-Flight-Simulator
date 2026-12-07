@@ -1,4 +1,3 @@
-// SC §8.10, §12.4, §16.1; MVP §4; MVP §5, rows 5 and 7; MVP §11, *How the application runs*, *The Run Harness*, L2, L3; IF-16; session-analyzer-role-contract.md; session-analyzer-input-contract.ts; session-evidence-checks.ts
 import { z } from "zod/v4";
 import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import { EVALUATION_REPORT_SCHEMA_VERSION } from "@/authored/evaluation-report.schema";
@@ -57,7 +56,7 @@ const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): S
   return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
 };
 
-// MVP §11; flight-record.schema.ts, `pilot message`
+// MVP §11, *The flight record*
 const pilotReplyCount = (record: FlightRecord) => record.filter((e) => e.step === "pilot message").length;
 
 function flownParts(record: FlightRecord) {
@@ -69,7 +68,6 @@ function flownParts(record: FlightRecord) {
   return { pkg, bundle, end };
 }
 
-// session-analyzer-input-contract.ts; INPUT_ARTIFACT_SOURCES
 function analyzerSources(texts: AuthoredTexts, record: FlightRecord): Sources {
   const { pkg, bundle, end } = flownParts(record);
   const asRecorded = keyOf(end);
@@ -93,14 +91,12 @@ function analyzerSources(texts: AuthoredTexts, record: FlightRecord): Sources {
   });
 }
 
-// SC §6.9, §11.4
 function analyzerContext(texts: AuthoredTexts, record: FlightRecord): Context {
   const context = assembleContext(SESSION_ANALYZER_INPUT_CONTRACT, analyzerSources(texts, record));
   if (!context.ok) throw new Error(`the Session Analyzer's context cannot be assembled: ${context.reasons.join("; ")}`);
   return context.value;
 }
 
-// SA-03 to SA-09, SA-15
 function checkSources(texts: AuthoredTexts, record: FlightRecord): AnalyzerSources {
   const { pkg, bundle } = flownParts(record);
   return {
@@ -113,7 +109,6 @@ function checkSources(texts: AuthoredTexts, record: FlightRecord): AnalyzerSourc
   };
 }
 
-// SC §8.10, §8.15; MVP §4
 function joined(
   record: FlightRecord,
   flightId: string,
@@ -134,14 +129,12 @@ function joined(
   );
 }
 
-// MVP §11, *The Run Harness*
 async function writtenOnce(store: FlightRecordStore, built: Record<string, unknown>): Promise<void> {
   const event = FlightEvent.parse(built);
   const stands = await written(store, event);
   if (!stands.ok) throw new Error(`the record refused "${event.step}": ${stands.reasons.join("; ")}`);
 }
 
-// MVP §4; MVP §5, row 7; #48
 async function recordDroppedDeclarations(services: SessionAnalyzerServices, pilotId: string, record: FlightRecord) {
   const [first] = record;
   if (first === undefined) return;
@@ -159,7 +152,6 @@ async function recordDroppedDeclarations(services: SessionAnalyzerServices, pilo
   });
 }
 
-// MVP §4; SC §16.1, OQ-08
 export async function compareWhenBothExist(
   { store, clockAndIds }: Pick<GenerateServices, "store" | "clockAndIds">,
   pilotId: string,
@@ -188,7 +180,6 @@ export async function compareWhenBothExist(
   });
 }
 
-// SC §12.4; MVP §4; MVP §11, *The Run Harness*, L2, L3
 export async function analyzeSession(services: SessionAnalyzerServices, data: unknown): Promise<void> {
   const { flightId } = jobDataOf("session-analyzer", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "Session Analyzer");

@@ -1,4 +1,3 @@
-// flight-package.schema.ts; flight-record.schema.ts
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { z } from "zod/v4";

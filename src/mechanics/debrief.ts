@@ -1,4 +1,3 @@
-// SC §12.3; MVP §5, rows 5 and 6; MVP §8; MVP §11, *How the application runs*, *The Run Harness*, L2, L3; IF-16 to IF-19; evaluator-role-contract.md; evaluator-input-contract.ts
 import { z } from "zod/v4";
 import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import { EVALUATION_REPORT_SCHEMA_VERSION, EvaluatorOutput } from "@/authored/evaluation-report.schema";
@@ -38,7 +37,6 @@ interface PilotActServices {
 
 type EvaluatorEvent = Extract<FlightEvent, { step: "evaluator" }>;
 
-// INPUT_ARTIFACT_SOURCES, `capability-text`, `scaffold-ladder-text`, `evaluation-authority-text`
 const CONSTITUTION_SECTIONS = {
   "evaluation-authority-text": [
     "PC §12.8",
@@ -65,10 +63,9 @@ const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): S
 
 const ended = (record: FlightRecord) => record.find((e) => e.step === "end flight");
 
-// MVP §11; flight-record.schema.ts, `pilot message`
+// MVP §11, *The flight record*
 const pilotReplyCount = (record: FlightRecord) => record.filter((e) => e.step === "pilot message").length;
 
-// evaluator-input-contract.ts, `EVALUATOR_DEBRIEF_INPUT_CONTRACT`; INPUT_ARTIFACT_SOURCES
 export function debriefSources(texts: AuthoredTexts, record: FlightRecord): Sources {
   const pkg = flownPackage(record);
   const bundle = record.find((e) => e.step === "bundle");
@@ -97,7 +94,6 @@ export function debriefSources(texts: AuthoredTexts, record: FlightRecord): Sour
   });
 }
 
-// SC §6.9, §11.4
 function debriefContext(texts: AuthoredTexts, record: FlightRecord): Context {
   const context = assembleContext(EVALUATOR_DEBRIEF_INPUT_CONTRACT, debriefSources(texts, record));
   if (!context.ok)
@@ -105,7 +101,6 @@ function debriefContext(texts: AuthoredTexts, record: FlightRecord): Context {
   return context.value;
 }
 
-// EV-03, EV-05, EV-07, EV-09
 export function reportSources(record: FlightRecord): ReportSources {
   const pkg = flownPackage(record);
   const bundle = record.find((e) => e.step === "bundle");
@@ -126,7 +121,6 @@ const isUsed = (e: EvaluatorEvent) => e.data.outcome === "accepted";
 const evaluatorCalls = (record: FlightRecord) =>
   record.filter((e): e is EvaluatorEvent => e.step === "evaluator").sort((a, b) => a.retry - b.retry);
 
-// IF-16, IF-17; MVP §11, *The Run Harness*, L2, L3; MVP §4
 export async function writeDebrief(services: DebriefServices, data: unknown): Promise<void> {
   const { flightId, retry: first } = jobDataOf("debrief", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "debrief");
@@ -160,7 +154,6 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
   await compareWhenBothExist(services, pilotId, flightId);
 }
 
-// IF-17; MVP §11, *The Run Harness*
 export async function debriefFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
   const { flightId, retry = 0 } = jobDataOf("debrief-failed", data);
   const { pilotId, record } = await jobFlight(store, flightId, "failed debrief");
@@ -175,18 +168,15 @@ export async function debriefFailed({ store, clockAndIds }: PilotActServices, da
   if (!stands.ok) throw new Error(`*debrief failed* was not written: ${stands.reasons.join("; ")}`);
 }
 
-// IF-16, IF-17, IF-18
 export type DebriefView =
   | { flightId: string; stands: "writing" | "failed" | "cannot" }
   | { flightId: string; stands: "shown"; view: PilotView };
 
-// IF-17; MVP §11, *The Run Harness*
 const jobFailedSinceLastCall = (record: FlightRecord) => {
   const failed = record.findLastIndex((e) => e.step === "debrief failed");
   return failed !== -1 && !record.slice(failed).some((e) => e.step === "evaluator");
 };
 
-// IF-16, IF-17, IF-18; MVP §11, *The Run Harness*
 function debriefStands(flightId: string, record: FlightRecord): DebriefView {
   const calls = evaluatorCalls(record);
   if (calls.some(isUsed)) {
@@ -201,7 +191,6 @@ function debriefStands(flightId: string, record: FlightRecord): DebriefView {
   return { flightId, stands: "writing" };
 }
 
-// IF-04, IF-29
 async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<FlightRecord | undefined> {
   const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
   if (current === null) return undefined;
@@ -209,14 +198,12 @@ async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<F
   return ended(record) === undefined ? undefined : record;
 }
 
-// IF-29
 export async function debriefOf(store: FlightRecordStore, pilotId: string): Promise<DebriefView | undefined> {
   const record = await endedFlight(store, pilotId);
   const first = record?.[0];
   return record === undefined || first === undefined ? undefined : debriefStands(first.flightId, record);
 }
 
-// IF-18; MVP §11, *The Run Harness*
 export async function recordDebriefShown(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,
@@ -231,7 +218,6 @@ export async function recordDebriefShown(
   );
 }
 
-// IF-19
 export async function closeDebrief(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,
@@ -246,7 +232,6 @@ export async function closeDebrief(
   );
 }
 
-// IF-17
 export async function tryAgainDebrief(
   { store, queue }: { store: FlightRecordStore; queue: JobQueue },
   pilotId: string,

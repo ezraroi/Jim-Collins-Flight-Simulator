@@ -3,7 +3,6 @@ import { join, relative } from "node:path";
 import { describe, expect, test } from "vitest";
 import { ROOT, SRC, filesUnderSrc } from "./layout";
 
-// end-flight.ts; src/app/flight/end/route.ts
 const WRITER = "src/mechanics/end-flight.ts";
 const PILOT_ACT = "src/app/flight/end/route.ts";
 const WRITING_NAMES = ["endFlight", "endFlightKey"];

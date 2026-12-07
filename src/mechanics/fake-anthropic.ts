@@ -1,4 +1,3 @@
-// #79, *Testing Decisions*; MVP §11, *The model*
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
 import { DisputeType } from "@/authored/feedback-record.schema";
@@ -10,7 +9,6 @@ import { modelClient, type ModelClient } from "./generate";
 
 type Result = "pass" | "fail" | "not applicable";
 
-// quality-gate-report.schema.ts, `GateFindings`
 interface FindingOverride {
   result: Result;
   change?: string;
@@ -26,16 +24,13 @@ export type ScriptedReply =
   | { decision: (body: unknown) => object }
   | { chunks: string[]; breaks?: Break; pauses?: Pause };
 
-// #91
 type Break = "with an error event" | "with the connection" | "by stalling";
 
-// IF-14
 interface Pause {
   before: number;
   until: Promise<void>;
 }
 
-// package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts; evaluator-input-contract.ts; session-analyzer-input-contract.ts
 type Role = "designer" | "gate" | "runtime" | "evaluator" | "session analyzer" | "talk" | "decision";
 
 export type Script = Partial<Record<Role, ScriptedReply[]>>;
@@ -54,12 +49,10 @@ export const FAKE_SETTINGS: ModelSettings = {
 
 const FIXTURE: unknown = JSON.parse(readFileSync(new URL("./fixtures/flight-01.json", import.meta.url), "utf8"));
 
-// fixtures/flight-01-turns.json; runtime-move.schema.ts, `RuntimeTurn`
 export const FLIGHT_01_TURNS = z
   .object({ turns: z.array(z.unknown()).min(1) })
   .parse(JSON.parse(readFileSync(new URL("./fixtures/flight-01-turns.json", import.meta.url), "utf8"))).turns;
 
-// designer-output.schema.ts; fixtures/flight-01.json
 export function designerOutputText(
   change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p,
 ): string {
@@ -69,7 +62,6 @@ export function designerOutputText(
 
 const Part = z.object({ artifact: z.string(), version: z.string(), content: z.unknown() });
 
-// MVP §11, *The model*
 const TAG = /^<artifact name="([^"]+)" version="([^"]*)">\n([\s\S]*)\n<\/artifact>$/;
 
 const contentIn = (text: string): unknown => {
@@ -80,7 +72,6 @@ const contentIn = (text: string): unknown => {
   }
 };
 
-// #79, *Context Assembler*; MVP §11, *The model*
 export function partsOf(body: unknown): z.infer<typeof Part>[] {
   const messages = z
     .array(z.object({ role: z.string(), content: z.array(z.object({ text: z.string() })) }))
@@ -105,7 +96,6 @@ export function partsOf(body: unknown): z.infer<typeof Part>[] {
 const contentOf = (body: unknown, artifact: string): unknown =>
   partsOf(body).find((p) => p.artifact === artifact)?.content;
 
-// evaluator-input-contract.ts
 const disputeRoleOf = (body: unknown): Role | undefined =>
   contentOf(body, "evaluation-report") === undefined
     ? undefined
@@ -127,7 +117,6 @@ const roleOf = (body: unknown): Role =>
 
 const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), turnIndex: z.number(), text: z.string() });
 
-// evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09
 function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknown>) => object = (o) => o): string {
   const said = z
     .array(z.unknown())
@@ -180,7 +169,6 @@ function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknow
 
 const MovesView = z.array(z.object({ turnIndex: z.number(), scaffold: z.unknown() }));
 
-// session-analyzer-output.schema.ts, `SessionAnalyzerOutput`; SA-03 to SA-05
 function sessionAnalyzerOutputOf(
   body: unknown,
   change: (output: Record<string, unknown>) => object = (o) => o,
@@ -231,7 +219,6 @@ function sessionAnalyzerOutputOf(
   );
 }
 
-// runtime-turn-checks.ts, `RunState`; fixtures/flight-01-turns.json
 function runtimeTurnText(body: unknown): string {
   const next = z
     .number()
@@ -241,7 +228,6 @@ function runtimeTurnText(body: unknown): string {
   return JSON.stringify(FLIGHT_01_TURNS[Math.min(next, FLIGHT_01_TURNS.length) - 1]);
 }
 
-// MVP §11, *How the application runs*
 const CHUNK = 7;
 const chunked = (text: string) =>
   Array.from({ length: Math.ceil(text.length / CHUNK) }, (_, i) => text.slice(i * CHUNK, (i + 1) * CHUNK));
@@ -330,7 +316,6 @@ function streamed(
   return new Response(body + end, { headers: { "content-type": "text/event-stream" } });
 }
 
-// GC-01, GC-03; package-quality-rubric.md
 function gateFindingsText(body: unknown, overrides: Record<string, FindingOverride> = {}): string {
   const rubric = z.string().parse(contentOf(body, "package-quality-rubric"));
   const scene = z.string().parse(field(field(contentOf(body, "designer-output"), "package"), "initialScene"));
@@ -396,10 +381,8 @@ const replyOf = (
   });
 };
 
-// feedback-record.schema.ts, `DisputeTalkOutput`
 export const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 
-// feedback-record.schema.ts, `DisputeDecisionOutput`, `DECISION_OUTCOMES`
 function decisionOf(body: unknown): object {
   const opened = z
     .array(z.object({ kind: z.string(), disputeType: DisputeType.optional() }).loose())

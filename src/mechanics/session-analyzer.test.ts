@@ -100,7 +100,6 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS) => ({
   models: modelsOf(texts),
 });
 
-// MVP §11, *The Run Harness*
 async function queued<N extends "debrief" | "session-analyzer">(name: N, flightId: string): Promise<JobData<N>[]> {
   const jobs = await queue().fetch<unknown>(name, { batchSize: 50 });
   return jobs.map((j) => jobDataOf(name, j.data)).filter((d) => d.flightId === flightId);
@@ -113,7 +112,6 @@ interface Flown {
   analysis: JobData<"session-analyzer">;
 }
 
-// IF-01 to IF-14
 async function flownAndEnded(
   pilotId = newPilot(),
   {
@@ -176,7 +174,6 @@ const analyzerCalls = (record: FlightRecord) =>
 const analyzerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "session analyzer");
 const steps = (record: FlightRecord, step: FlightEvent["step"]) => record.filter((e) => e.step === step);
 
-// RC-10
 const scaffolded = (reason = "The diagnosis is untested.", statement = "We could stop here.") => ({
   move: {
     ...turn(2).move,
@@ -381,7 +378,6 @@ describe("code compares the two post-flight roles' undeclared help, once both ou
   });
 });
 
-// #79, *The context each model receives*
 describe("the Session Analyzer's context holds exactly what its Role Input Contract requires, the messages it attaches in order, and nothing it forbids (SC §6.9, §11.4, §12.4; SC AT-03; session-analyzer-input-contract.ts)", () => {
   const MARKER = "PLANTED-FORBIDDEN-MARKER";
   const REASON = "PLANTED-SCAFFOLD-REASON";
@@ -439,7 +435,6 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
   ];
   const gate: ScriptedReply[] = [{ findings: { "SG-01": { result: "fail", change: MARKER } } }];
 
-  // fixtures/flight-01-record.json
   const feedbackOf = (pilotId: string, flightId: string): FlightEvent[] =>
     flownBy(pilotId, flightId, now, MARKER, true).filter((e) =>
       ["feedback opened", "pilot dispute turn", "talk ended", "acknowledgment"].includes(e.step),

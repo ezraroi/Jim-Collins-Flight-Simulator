@@ -1,4 +1,3 @@
-// collins-grounding-policy.md; CG-01 to CG-08; MVP §6; SC §11.4
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { authoredText, type AuthoredTexts } from "./authored-texts";
@@ -10,23 +9,18 @@ import {
   type BundleEntry,
 } from "@/authored/collins-evidence-bundle.schema";
 
-// collins-grounding-policy.md
 const POLICY = "collins-grounding-policy.md";
 
-// SC §5.4; collins-grounding-policy.md
 export function groundingPolicyVersionOf(texts: AuthoredTexts): string {
   const version = authoredText(texts, POLICY)?.version;
   if (version === undefined) throw new Error(`${POLICY} states no version`);
   return version;
 }
 
-// CG-06
 const DRAWN_CASES = 2;
 
-// CG-05
 const ADJACENT_SECTIONS = [/^(\d+\.\s*)?essence$/i, /^(\d+\.\s*)?what it is not$/i];
 
-// CG-02
 export function drawableConcepts(collins: Collins): CollinsNode[] {
   return collins.list({ type: "Concept" }).filter((c) => c.direction !== "Output");
 }
@@ -89,13 +83,9 @@ export function composeBundle(
     return [...new Set(ids)].sort().map((other) => nodeOf(other));
   };
 
-  // CG-03
   enter(concept, "drawn concept", undefined, concept.sections);
-  // CG-04
   for (const tool of linked(concept.id, "operationalizes")) enter(tool, "operationalizes", concept.id, tool.sections);
-  // CG-07
   for (const stage of linked(concept.id, "belongs to")) enter(stage, "belongs to", concept.id, stage.sections);
-  // CG-06
   const cases = linked(concept.id, "demonstrates");
   const order = drawOrder(
     cases.map((c) => c.id),
@@ -114,7 +104,6 @@ export function composeBundle(
       enter(pair, "matched pair", drawn.id, pair.sections);
     }
   }
-  // CG-05
   for (const adjacent of linked(concept.id, "adjacent concept")) {
     enter(
       adjacent,

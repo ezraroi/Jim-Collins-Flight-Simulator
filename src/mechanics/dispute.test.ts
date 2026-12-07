@@ -73,14 +73,12 @@ import { analyzeSession } from "./session-analyzer";
 
 const database = migratedTestDatabase();
 
-// feedback-record.schema.ts, `FeedbackOpened`
 const openingOf = (parts: unknown) =>
   z
     .array(z.object({ kind: z.string() }).loose())
     .parse(parts)
     .find((p) => p.kind === "opened");
 
-// MVP §11, *The model*
 const openingInTalk = (talk: FlightEvent) => {
   const [first] = turnsIn(contextRequestOf(talk));
   return openingOf((first?.[1] ?? []).map((t): unknown => JSON.parse(t)));
@@ -161,7 +159,6 @@ const heard = (): Heard => {
   return sink;
 };
 
-// MVP §11, *The Run Harness*
 async function queuedDecisions(flightId: string): Promise<JobData<"dispute-decision">[]> {
   const jobs = await queue().fetch<unknown>("dispute-decision", { batchSize: 50 });
   return jobs.map((j) => jobDataOf("dispute-decision", j.data)).filter((d) => d.flightId === flightId);
@@ -172,7 +169,6 @@ interface Debriefed {
   flightId: string;
 }
 
-// IF-01 to IF-18
 async function debriefed(
   pilotId = newPilot(),
   { texts = TEXTS, marker = "BRIEF", script = {} }: { texts?: AuthoredTexts; marker?: string; script?: Script } = {},
@@ -210,12 +206,10 @@ async function debriefed(
 }
 
 const J1: DisputeTarget = { kind: "judgment", judgmentId: "j1" };
-// IF-20
 const ROUTE: DisputeTarget = { kind: "debrief", about: "classification" };
 const STANDARD: DisputeTarget = { kind: "debrief", about: "standard" };
 const MISSED: DisputeTarget = { kind: "debrief", about: "omission" };
 
-// IF-21, IF-24; MVP §11, *How the application runs*
 async function opened(
   { pilotId }: Debriefed,
   fake: FakeAnthropic = fakeAnthropic(),
@@ -821,7 +815,6 @@ describe("at most one conversation of each type about one target, one at a time,
   });
 });
 
-// #79, *The context each model receives*
 describe("the dispute talk's and the dispute decision's contexts hold exactly what their Role Input Contracts require, the dispute's parts in order, and nothing they forbid (SC §6.9, §11.4, §12.3, §16.6; evaluator-input-contract.ts)", () => {
   const MARKER = "PLANTED-FORBIDDEN-MARKER";
   const REASON = "PLANTED-SCAFFOLD-REASON";
@@ -1110,7 +1103,6 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
   });
 });
 
-// CG-27, CG-28; IF-22; DR-0021
 function markedCopy(nodeId: string, marker: string): Collins {
   const dir = mkdtempSync(join(tmpdir(), "collins-copy-"));
   cpSync(join("src", "authored", "collins"), dir, { recursive: true });
@@ -1124,7 +1116,6 @@ function markedCopy(nodeId: string, marker: string): Collins {
 
 describe("a Collins dispute's entry: the pilot may pick the entry they mean from the copy's names, and code loads it whole into the dispute's two contexts when the bundle lacks it (CG-27; IF-22; DR-0021)", () => {
   const ENTRY = "collins-entry-for-dispute";
-  // CG-08
   const article = () => {
     const [found] = collins.list({ type: "Article" });
     if (found === undefined) throw new Error("the copy holds no article");
@@ -1137,7 +1128,6 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
   };
   const entryPart = (e: FlightEvent) => contextPartsOf(e).find((p) => p.artifact === ENTRY);
 
-  // IF-21, IF-24, IF-25
   const talkedThrough = async (
     { pilotId, flightId }: Debriefed,
     opening: Parameters<typeof openDispute>[2],

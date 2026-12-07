@@ -1,4 +1,3 @@
-// MVP §11, *The local stack*
 import type { Step } from "@/authored/flight-record.schema";
 import { NO_FLIGHT_STEPS } from "./screen-state";
 
@@ -15,7 +14,6 @@ export interface FlightCounts {
 
 type Stands = keyof FlightCounts;
 
-// IF-06
 const standsOf = (steps: ReadonlySet<Step>): Stands | undefined =>
   NO_FLIGHT_STEPS.some((step) => steps.has(step))
     ? undefined

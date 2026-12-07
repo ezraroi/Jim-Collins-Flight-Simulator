@@ -1,4 +1,3 @@
-// MVP §11, *Errors, retries and logs*
 type LogLine =
   | { level: "error"; event: "unexpected-failure"; method: string; route: string; error: string }
   | { level: "error" | "warn" | "info"; event: "sign-in-library" }

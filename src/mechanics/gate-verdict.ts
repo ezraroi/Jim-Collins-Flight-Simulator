@@ -1,4 +1,3 @@
-// GC-01, GC-03, GC-05, GC-07; package-quality-gate-role-contract.md; package-quality-rubric.md
 import assert from "node:assert/strict";
 import { CODE_CHECKS } from "./gate-code-checks";
 import { ok, notOkWith, type Result } from "./result";
@@ -11,14 +10,12 @@ import {
 } from "@/authored/quality-gate-report.schema";
 import type { Stamp } from "@/authored/stamp.schema";
 
-// SC §5.4
 export function versionOf(markdown: string): string {
   const version = /\*\*Version:\*\*\s*([0-9][0-9.]*)/.exec(markdown)?.[1];
   assert(version !== undefined, "the file states no version in its header");
   return version;
 }
 
-// package-quality-rubric.md, *Blocks*
 export function parseRubric(markdown: string): Map<string, boolean> {
   const blocks = new Map<string, boolean>();
   for (const line of markdown.split("\n")) {
@@ -56,27 +53,22 @@ const normalize = (t: string) => t.replace(/[‘’]/g, "'").replace(/[“”]/g
 export type ReportInput = {
   id: string;
   flightPackageId: string;
-  // GC-03
   minimumStructuralDifferences: number;
   codeChecks: CodeCheck[];
   findings: GateFindings;
-  // MVP §11, *The model*, rule 1
   findingsStamp: Stamp;
   rubricMarkdown: string;
   gateRoleContractMarkdown: string;
   evidenceTexts: EvidenceTexts;
 };
 
-// GC-06
 function changeOf(f: { ruleId: string; change?: string | undefined }): string {
   assert(f.change !== undefined, `${f.ruleId} fails with no change`);
   return f.change;
 }
 
-// GC-01, GC-03, GC-05
 export type FindingsInput = Omit<ReportInput, "id" | "flightPackageId" | "findingsStamp">;
 
-// GC-01, GC-03, GC-05; flight-record.schema.ts, `refused`
 export function findingsGaps(input: FindingsInput): string[] {
   const rubric = parseRubric(input.rubricMarkdown);
   const findings = GateFindings.parse(input.findings).findings;
@@ -147,7 +139,6 @@ export function assembleReport(input: ReportInput): Result<QualityGateReport> {
   );
 }
 
-// MVP §5
 export function gateVerdictOf(report: QualityGateReport): GateVerdict {
   const { producedWith, verdict, blockingReasons, recommendedChanges } = report;
   return GateVerdict.parse({ producedWith, verdict, blockingReasons, recommendedChanges });

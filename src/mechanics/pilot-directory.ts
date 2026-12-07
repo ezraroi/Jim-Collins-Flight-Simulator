@@ -1,4 +1,3 @@
-// MVP §11, *How a pilot identifies themself*; IF-30
 import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import type { ClockAndIds } from "./clock-and-ids";

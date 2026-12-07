@@ -1,4 +1,3 @@
-// PC §10.6; PC AT-10; MVP §5; EV-08; EV-09
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { EvaluationReport, type Evidence } from "@/authored/evaluation-report.schema";
@@ -80,10 +79,8 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
   return checked(r, v);
 }
 
-// MVP §8; EV-09
 export interface PilotView {
   debrief: EvaluationReport["debrief"];
-  // EV-07
   route: string;
   criteria: {
     aim: string;

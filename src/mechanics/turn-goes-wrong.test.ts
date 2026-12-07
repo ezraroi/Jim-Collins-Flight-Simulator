@@ -47,7 +47,6 @@ const store = () => flightRecordStore(database().application);
 const REPLY_TIMEOUT_MILLISECONDS = 5000;
 const conversing = () => ({ store: store(), clockAndIds, replyTimeoutMilliseconds: REPLY_TIMEOUT_MILLISECONDS });
 
-// fixtures/flight-01-turns.json
 const TURNS = FLIGHT_01_TURNS.map((t) => RuntimeTurn.parse(t));
 const turn = (k: number): RuntimeTurn => {
   const found = TURNS[k - 1];
@@ -55,7 +54,6 @@ const turn = (k: number): RuntimeTurn => {
   return found;
 };
 const textOf = (t: unknown) => JSON.stringify(t);
-// RC-03
 const badTurn = (k: number) => ({ ...turn(k), move: { ...turn(k).move, revealedFactIds: ["no-such-fact"] } });
 const badFact = (k: number): ScriptedReply => ({ text: textOf(badTurn(k)) });
 
@@ -111,7 +109,6 @@ const runtimeRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.r
 const outcomes = async (pilotId: string, flightId: string) =>
   runtimeCalls(await store().flight(pilotId, flightId)).map((c) => [c.turnIndex, c.retry, c.data.outcome]);
 
-// IF-29
 const LATER = { now: "2026-12-08T00:00:00.000Z", replyTimeoutMilliseconds: 5000 };
 
 describe("a turn refused on its Move shows nothing and is kept, and the Runtime is asked again at most twice (MVP §11, *The Run Harness*; IF-11, IF-12)", () => {

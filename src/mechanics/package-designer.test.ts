@@ -97,7 +97,6 @@ const designerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.
 type DesignerEvent = Extract<FlightEvent, { step: "package designer" }>;
 const designerCalls = (record: FlightRecord) => record.filter((e): e is DesignerEvent => e.step === "package designer");
 
-// package-designer-role-contract.md; MVP §11, *The model*
 const HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)` \*\*Maximum output tokens:\*\* `(\d+)`$/m.exec(
   readFileSync(new URL("../authored/package-designer-role-contract.md", import.meta.url), "utf8"),
 );
@@ -242,7 +241,6 @@ describe("*preparation failed*: a preparation whose last attempt failed ends the
   });
 });
 
-// #79, *The context each model receives*
 describe("the Package Designer's context holds exactly what its Role Input Contract requires, and nothing it forbids (SC §6.9, §11.4; MVP §11, *The guardrails*)", () => {
   const MARKER = "PLANTED-FORBIDDEN-MARKER";
   const now = () => clockAndIds.now();
@@ -251,7 +249,6 @@ describe("the Package Designer's context holds exactly what its Role Input Contr
     for (const event of events) expect(await store().append(event)).toMatchObject({ ok: true });
   };
 
-  // package-designer-input-contract.ts; MVP §11, *The model*
   const markedTexts = (): AuthoredTexts =>
     editedTexts(TEXTS, {
       "package-designer-role-contract.md": (t) =>

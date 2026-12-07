@@ -1,4 +1,3 @@
-// practice-selection-strategy.md
 import { describe, test } from "vitest";
 import type { FlightHistoryEntry } from "./select-practice";
 

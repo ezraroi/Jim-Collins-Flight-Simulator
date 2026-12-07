@@ -1,4 +1,3 @@
-// IF-27, IF-28; PC §20.2; MVP §5; feedback-record.schema.ts
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { FlightEvent } from "@/authored/flight-record.schema";
@@ -52,7 +51,6 @@ const store = () => flightRecordStore(database().application);
 const acts = () => ({ store: store(), clockAndIds, pool: database().applicationPool, queue: jobQueue(queue()) });
 const silent: TurnSink = { voice: () => undefined, words: () => undefined, restart: () => undefined };
 
-// IF-01 to IF-18
 async function flownTo(step: "end flight" | "debrief shown") {
   const pilotId = newPilot();
   const { flightId } = await askForFlight(acts(), pilotId);

@@ -1,4 +1,3 @@
-// MVP §5, §11; flight-record.schema.ts
 import assert from "node:assert/strict";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { CollinsResponse } from "@/authored/collins-response.schema";
@@ -51,7 +50,6 @@ function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = 
 const brief = (record: FlightRecord): PracticeBrief => one(record, "practice brief").data;
 const bundle = (record: FlightRecord): CollinsEvidenceBundle => one(record, "bundle").data;
 
-// SC §8.2
 export function builtPackage(record: FlightRecord, attempt: string): FlightPackage {
   const e = usedCall(record, "package designer", attempt);
   const b = brief(record);
@@ -67,7 +65,6 @@ export function builtPackage(record: FlightRecord, attempt: string): FlightPacka
   });
 }
 
-// MVP §5, row 3
 export function flownPackage(record: FlightRecord): FlightPackage | null {
   const flown = of(record, "package flown")[0];
   return flown ? builtPackage(record, flown.data.packageAttempt) : null;
@@ -89,7 +86,6 @@ export function qualityGateReport(record: FlightRecord, attempt: string): Qualit
   });
 }
 
-// MVP §5
 export function evaluationReports(record: FlightRecord): EvaluationReport[] {
   const flightId = flightIdOf(record);
   const debrief = usedCall(record, "evaluator");
@@ -192,7 +188,6 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
   return FeedbackRecord.parse(parts);
 }
 
-// MVP §11
 export function deliveredTurns(record: FlightRecord): { turnIndex: number; turn: RuntimeTurn; deliveredAt: string }[] {
   return of(record, "runtime")
     .filter((e) => e.data.outcome === "delivered")
@@ -205,7 +200,6 @@ export const pilotMessages = (record: FlightRecord): string[] =>
     .sort((a, b) => a.turnIndex - b.turnIndex)
     .map((e) => e.data.text);
 
-// MVP §11; MVP §9
 function shownOfRefused(
   e: { data: { outcome: string; firstWordAt?: string; output?: unknown } },
   part: "message" | "text",
@@ -215,7 +209,6 @@ function shownOfRefused(
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-// MVP §11
 export function flightTranscript(record: FlightRecord) {
   const inFlight: Step[] = ["scene shown", "pilot message", "runtime", "end flight"];
   const shown = (e: FlightEvent) =>
@@ -243,7 +236,6 @@ export function flightTranscript(record: FlightRecord) {
 
 const turnOf = (role: Turn["role"], texts: string[]): Turn => ({ role, texts });
 
-// MVP §11, *The model*; runtime-role-contract.md, Part 1
 export function runtimeConversation(record: FlightRecord, turnIndex: number): { turns: Turn[]; replaced: string[] } {
   const transcript = flightTranscript(record);
   const replacedAt = (k: number) =>
@@ -262,7 +254,6 @@ export function runtimeConversation(record: FlightRecord, turnIndex: number): { 
   return { turns, replaced: replacedAt(turnIndex) };
 }
 
-// MVP §11, *The model*; evaluator-role-contract.md, Part 1
 export function talkConversation(
   record: FlightRecord,
   feedbackId: string,
@@ -289,7 +280,6 @@ export function talkConversation(
 
 export const runtimeMoves = (record: FlightRecord) => deliveredTurns(record).map((t) => t.turn.move);
 
-// role-input-contract.schema.ts
 export const runtimeMovesView = (record: FlightRecord): MoveView[] => movesView(runtimeMoves(record));
 
 export const refusedRuntimeTurns = (record: FlightRecord, turnIndex: number) =>
@@ -340,7 +330,6 @@ export function undeclaredHelpComparison(record: FlightRecord): UndeclaredHelpCo
   });
 }
 
-// MVP §5
 export function collinsResponses(record: FlightRecord) {
   return record.flatMap((e) => {
     if (!isModelCall(e) || !isUsed(e)) return [];
@@ -356,11 +345,9 @@ export function collinsResponses(record: FlightRecord) {
   });
 }
 
-// PC §12.9
 export const isOpen = (record: FlightRecord) =>
   of(record, "package flown").length > 0 && of(record, "end flight").length === 0;
 
-// MVP §11
 export function endProposalOpenAtEnd(record: FlightRecord): boolean | null {
   const end = of(record, "end flight")[0];
   if (!end) return null;
@@ -372,7 +359,6 @@ export function endProposalOpenAtEnd(record: FlightRecord): boolean | null {
   return !before.slice(before.indexOf(lastTurn)).some((e) => e.step === "pilot message");
 }
 
-// MVP §11
 export function waits(record: FlightRecord): { from: string; to: string; seconds: number }[] {
   const out: { from: string; to: string; seconds: number }[] = [];
   const pair = (a: string | undefined, b: string | undefined, from: string, to: string) => {
@@ -404,7 +390,6 @@ export function waits(record: FlightRecord): { from: string; to: string; seconds
   return out;
 }
 
-// PS-02; PS-03
 export function flightHistory(records: readonly FlightRecord[], pilotId: string): FlightHistoryEntry[] {
   return records
     .filter((r) => r[0]?.pilotId === pilotId && of(r, "package flown").length > 0)
