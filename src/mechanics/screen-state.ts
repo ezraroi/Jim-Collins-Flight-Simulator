@@ -11,7 +11,7 @@ export const SCREEN_STEPS = [
   "debrief closed",
 ] as const satisfies readonly Step[];
 
-export type Stands = "preparing" | "ready" | "begun";
+type Stands = "preparing" | "ready" | "begun";
 
 export interface ScreenState {
   current: { flightId: string; stands: Stands } | null;

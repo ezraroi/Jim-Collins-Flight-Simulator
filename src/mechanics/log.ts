@@ -2,6 +2,8 @@
 type LogLine =
   | { level: "error"; event: "unexpected-failure"; method: string; route: string; error: string }
   | { level: "error" | "warn" | "info"; event: "sign-in-library" }
+  | { level: "error"; event: "job-failed"; job: string; jobId: string; error: string }
+  | { level: "error"; event: "queue-error" }
   | { level: "info"; event: "worker-started" }
   | { level: "info"; event: "worker-stopping"; signal: string };
 

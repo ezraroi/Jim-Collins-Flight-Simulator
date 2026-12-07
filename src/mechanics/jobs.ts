@@ -5,7 +5,7 @@ import { z } from "zod/v4";
 const id = z.string().min(1);
 
 // L4; flight-record.schema.ts, `KEY_PARTS`
-export const JOBS = {
+const JOBS = {
   "prepare-flight": z.object({ flightId: id }).strict(),
 } as const;
 
@@ -31,7 +31,7 @@ export const queueSettings = (connectionString: string, worker: boolean): Constr
   reindex: false,
 });
 
-export interface Connection {
+interface Connection {
   executeSql(text: string, values?: unknown[]): Promise<{ rows: unknown[] }>;
 }
 

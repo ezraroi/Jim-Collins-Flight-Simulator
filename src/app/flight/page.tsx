@@ -1,0 +1,36 @@
+// IF-04, IF-05, IF-29, IF-32
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { WORDS } from "@/authored/interface-words";
+import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
+import { services } from "../services";
+import { WaitForChange } from "./wait-for-change";
+
+async function Flight() {
+  const requestHeaders = await headers();
+  const { signIn, store } = services();
+  const pilotId = await signIn.pilotOf(requestHeaders);
+  if (pilotId === undefined) redirect("/sign-in");
+  const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
+  if (current?.stands !== "preparing") redirect("/");
+  return (
+    <div className="flex w-full max-w-md flex-col items-center gap-6 rounded-3xl bg-card p-10 text-center shadow-lg">
+      <p role="status" className="text-base leading-relaxed text-muted-foreground">
+        {WORDS["wait.preparing"]}
+      </p>
+      <WaitForChange stands={current.stands} />
+    </div>
+  );
+}
+
+export default function FlightScreen() {
+  return (
+    <main className="flex min-h-svh items-center justify-center p-6">
+      <h1 className="sr-only">{WORDS["app.title"]}</h1>
+      <Suspense>
+        <Flight />
+      </Suspense>
+    </main>
+  );
+}
