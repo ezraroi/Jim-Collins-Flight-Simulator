@@ -144,10 +144,12 @@ export const MODEL_CALL_STEPS = {
  *
  * - **accepted**: the output parsed and passed every check code runs before using it.
  * - **delivered**: the same, for a Runtime turn, whose message the server streamed to the pilot; the event is written when the turn ends, and its time is `deliveredAt`.
- * - **refused**: the output failed its schema or a check (the turn checks, a Gate
- *   report's quotations, the Session Analyzer join); `reasons` holds what failed,
- *   and a retry follows under MVP §11's limits. *Refuse* is the Run Harness's
- *   word; *reject* is only the Gate's verdict.
+ * - **refused**: code will not use the output: it failed its schema or a check (the
+ *   turn checks, a Gate report's quotations, the Session Analyzer join), or it is a
+ *   Runtime turn that arrived after *end flight* (IF-14) or a second used output at
+ *   one turn (MVP §11, *The Run Harness*); `reasons` holds why. A retry follows,
+ *   under MVP §11's limits, only an output that failed its schema or a check.
+ *   *Refuse* is the Run Harness's word; *reject* is only the Gate's verdict.
  * - **failed**: the call itself failed, a context-window overflow included (MVP §9); `error` holds it.
  * - **stopped**: the pilot ended the flight while this Runtime turn streamed, and
  *   code stopped the call (interface specification, IF-14).
