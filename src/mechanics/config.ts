@@ -12,6 +12,17 @@ const addresses = z
   .transform((list) => list.split(",").map((address) => address.trim().toLowerCase()))
   .pipe(z.array(z.email()).min(1));
 
+// MVP §11, *How a pilot identifies themself*, *The local stack*
+const origin = z
+  .string()
+  .refine((url) => URL.canParse(url) && /^https?:$/.test(new URL(url).protocol) && new URL(url).origin === url);
+
+const googleSetting =
+  (name: "GOOGLE_CLIENT_ID" | "GOOGLE_CLIENT_SECRET" | "WEB_ORIGIN") =>
+  (settings: { GOOGLE_SIGN_IN: "on" | "off" } & Partial<Record<typeof name, string>>) =>
+    settings.GOOGLE_SIGN_IN === "off" ||
+    (name === "WEB_ORIGIN" ? origin.safeParse(settings[name]).success : (settings[name] ?? "") !== "");
+
 // MVP §11, *The model*
 const ModelEnvironment = z.object({
   MODEL_API_KEY: z.string().min(1),
@@ -20,14 +31,22 @@ const ModelEnvironment = z.object({
   MODEL_TRANSPORT_RETRIES: z.coerce.number().int().min(0),
 });
 
-const Environment = z.object({
-  APPLICATION_DATABASE_URL: databaseUrl,
-  // MVP §11, *How a pilot identifies themself*
-  SIGN_IN_SECRET: z.string().min(32),
-  LOCAL_SIGN_IN: z.enum(["on", "off"]),
-  PILOT_ADDRESSES: addresses,
-  ...ModelEnvironment.shape,
-});
+const Environment = z
+  .object({
+    APPLICATION_DATABASE_URL: databaseUrl,
+    // MVP §11, *How a pilot identifies themself*
+    SIGN_IN_SECRET: z.string().min(32),
+    LOCAL_SIGN_IN: z.enum(["on", "off"]),
+    GOOGLE_SIGN_IN: z.enum(["on", "off"]),
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().optional(),
+    WEB_ORIGIN: z.string().optional(),
+    PILOT_ADDRESSES: addresses,
+    ...ModelEnvironment.shape,
+  })
+  .refine(googleSetting("GOOGLE_CLIENT_ID"), { path: ["GOOGLE_CLIENT_ID"] })
+  .refine(googleSetting("GOOGLE_CLIENT_SECRET"), { path: ["GOOGLE_CLIENT_SECRET"] })
+  .refine(googleSetting("WEB_ORIGIN"), { path: ["WEB_ORIGIN"] });
 
 // MVP §11, *The flight record*
 const OwnerEnvironment = z.object({
@@ -54,7 +73,15 @@ export interface ModelSettings {
 export interface SignInSettings {
   secret: string;
   local: boolean;
+  google: GoogleSignInSettings | undefined;
   pilotAddresses: string[];
+}
+
+// MVP §11, *How a pilot identifies themself*, *The local stack*
+interface GoogleSignInSettings {
+  clientId: string;
+  clientSecret: string;
+  origin: string;
 }
 
 export interface OwnerConfig {
@@ -78,6 +105,14 @@ export function loadConfig(environment: Record<string, string | undefined> = pro
     signIn: {
       secret: settings.SIGN_IN_SECRET,
       local: settings.LOCAL_SIGN_IN === "on",
+      google:
+        settings.GOOGLE_SIGN_IN === "on"
+          ? {
+              clientId: settings.GOOGLE_CLIENT_ID ?? "",
+              clientSecret: settings.GOOGLE_CLIENT_SECRET ?? "",
+              origin: settings.WEB_ORIGIN ?? "",
+            }
+          : undefined,
       pilotAddresses: settings.PILOT_ADDRESSES,
     },
     model: modelSettingsOf(settings),

@@ -11,12 +11,24 @@ import type { SignIn, SignInOutcome } from "./sign-in";
 
 const NOT_ALLOWED = "not_allowed";
 const SESSION_REFUSED_BY_HOOK = "FAILED_TO_CREATE_SESSION";
+// #101
+const GOOGLE_SESSION_REFUSED_BY_HOOK = "unable_to_create_session";
+const BASE_PATH = "/sign-in";
 
 const Failure = z.object({ code: z.string() });
+const GoogleStart = z.object({ url: z.url() });
 
 function signInLibrary(database: NodePgDatabase, settings: SignInSettings, directory: PilotDirectory) {
   return betterAuth({
     secret: settings.secret,
+    // #101
+    baseURL: settings.google?.origin,
+    basePath: BASE_PATH,
+    socialProviders:
+      settings.google === undefined
+        ? {}
+        : { google: { clientId: settings.google.clientId, clientSecret: settings.google.clientSecret } },
+    account: { accountLinking: { requireLocalEmailVerified: false } },
     database: drizzleAdapter(database, {
       provider: "pg",
       schema: {
@@ -34,8 +46,12 @@ function signInLibrary(database: NodePgDatabase, settings: SignInSettings, direc
       },
     },
     user: {
-      validateUserInfo: ({ user }) =>
-        typeof user.email === "string" && directory.allows(user.email) ? undefined : { error: NOT_ALLOWED },
+      validateUserInfo: ({ user, source }) =>
+        typeof user.email === "string" &&
+        directory.allows(user.email) &&
+        (source.method !== "oauth" || user.emailVerified === true)
+          ? undefined
+          : { error: NOT_ALLOWED },
     },
     databaseHooks: {
       session: {
@@ -75,6 +91,35 @@ export function betterAuthSignIn(
       return code === NOT_ALLOWED || code === SESSION_REFUSED_BY_HOOK || !directory.allows(address)
         ? { kind: "not-allowed" }
         : { kind: "not-matched" };
+    },
+
+    // #101
+    async startGoogleSignIn() {
+      if (settings.google === undefined) return { kind: "not-allowed" };
+      const response = await library.api.signInSocial({
+        body: { provider: "google", callbackURL: "/", errorCallbackURL: BASE_PATH },
+        asResponse: true,
+      });
+      const { url } = GoogleStart.parse(await response.json());
+      return { kind: "go-to-google", location: url, headers: response.headers };
+    },
+
+    // #101
+    async finishGoogleSignIn(callback) {
+      if (settings.google === undefined) return { kind: "not-allowed" };
+      const response = await library.api.callbackOAuth({
+        params: { id: "google" },
+        query: Object.fromEntries(new URL(callback.url).searchParams),
+        headers: callback.headers,
+        asResponse: true,
+      });
+      const location = response.headers.get("location");
+      if (location === null) return { kind: "not-finished" };
+      const error = new URL(location, settings.google.origin).searchParams.get("error");
+      if (error === null) return { kind: "signed-in", headers: response.headers };
+      return error === NOT_ALLOWED || error === GOOGLE_SESSION_REFUSED_BY_HOOK
+        ? { kind: "not-allowed" }
+        : { kind: "not-finished" };
     },
 
     async pilotOf(headers) {

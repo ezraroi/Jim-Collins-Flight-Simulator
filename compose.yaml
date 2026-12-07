@@ -1,4 +1,4 @@
-# MVP §11, *How the application runs*, *The local stack*, *How a pilot identifies themself*, *The model*; #79; #87; #89
+# MVP §11, *How the application runs*, *The local stack*, *How a pilot identifies themself*, *The model*; #79; #87; #89; #101
 x-passwords:
   owner: &owner-url postgres://owner:${OWNER_DATABASE_PASSWORD:-throwaway-owner-password}@postgres:5432/flight
   application: &application-url postgres://application_login:${APPLICATION_DATABASE_PASSWORD:-throwaway-application-password}@postgres:5432/flight
@@ -10,6 +10,10 @@ x-application: &application
     APPLICATION_DATABASE_URL: *application-url
     SIGN_IN_SECRET: ${SIGN_IN_SECRET:-throwaway-sign-in-secret-for-the-local-stack}
     LOCAL_SIGN_IN: ${LOCAL_SIGN_IN:-on}
+    GOOGLE_SIGN_IN: ${GOOGLE_SIGN_IN:-off}
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    WEB_ORIGIN: http://localhost:${WEB_PORT:-}
     PILOT_ADDRESSES: ${PILOT_ADDRESSES:-pilot-one@example.test,pilot-two@example.test}
     MODEL_API_KEY: ${MODEL_API_KEY:-throwaway-key-for-the-fake-model}
     MODEL_API_URL: ${MODEL_API_URL:-http://fake-anthropic:8080}
@@ -25,7 +29,7 @@ services:
   web:
     <<: *application
     ports:
-      - "127.0.0.1::3000"
+      - "127.0.0.1:${WEB_PORT:-}:3000"
     healthcheck:
       test:
         [

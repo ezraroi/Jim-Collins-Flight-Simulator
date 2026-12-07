@@ -4,13 +4,20 @@ import type { SignInSettings } from "../config";
 import { migratedTestDatabase } from "../database/test-database";
 import { pilotDirectory } from "../pilot-directory";
 import { betterAuthSignIn } from "./better-auth-sign-in";
-import { fakeSignIn } from "./fake-sign-in";
+import { fakeSignIn, type FakeGoogle, type GoogleIdentity } from "./fake-sign-in";
 import type { SignIn, SignInOutcome } from "./sign-in";
 
 const database = migratedTestDatabase();
 
 const PASSWORD = "a-throwaway-password-for-tests";
 const SECRET = "a-throwaway-sign-in-secret-of-thirty-two-characters";
+const GOOGLE = {
+  clientId: "a-throwaway-client-id.apps.googleusercontent.com",
+  clientSecret: "a-throwaway-client-secret",
+  origin: "http://localhost:3000",
+};
+
+const PREFIXES: Record<string, string> = { fake: "001", real: "003", "google-fake": "006", "google-real": "007" };
 
 const counter = (prefix: string): ClockAndIds => {
   let n = 0;
@@ -23,40 +30,67 @@ const counter = (prefix: string): ClockAndIds => {
   };
 };
 
-type Build = (allowed: string[], options?: { local?: boolean }) => SignIn;
+type Build = (allowed: string[], options?: { local?: boolean; google?: boolean }) => SignIn;
+
+const fakeAdapter = (label: string, google: FakeGoogle = { answer: undefined }): Build => {
+  const ids = counter(PREFIXES[label] ?? "000");
+  const accounts = new Map<string, SignIn>();
+  return (allowed, { local = true, google: googleOn = false } = {}) => {
+    const key = `${allowed.join(",")}|${String(local)}|${String(googleOn)}`;
+    const existing = accounts.get(key);
+    if (existing) return existing;
+    const built = fakeSignIn(pilotDirectory(database().application, ids, allowed), ids, {
+      local,
+      google: googleOn ? google : undefined,
+    });
+    accounts.set(key, built);
+    return built;
+  };
+};
 
 const adapters: [string, (label: string) => Build][] = [
-  [
-    "the fake",
-    (label) => {
-      const ids = counter(label === "fake" ? "001" : "002");
-      const accounts = new Map<string, SignIn>();
-      return (allowed, { local = true } = {}) => {
-        const key = `${allowed.join(",")}|${String(local)}`;
-        const existing = accounts.get(key);
-        if (existing) return existing;
-        const built = fakeSignIn(pilotDirectory(database().application, ids, allowed), ids, local);
-        accounts.set(key, built);
-        return built;
-      };
-    },
-  ],
+  ["the fake", (label) => fakeAdapter(label)],
   [
     "Better Auth",
-    () => {
-      const ids = counter("003");
-      return (allowed, { local = true } = {}) => {
-        const settings: SignInSettings = { secret: SECRET, local, pilotAddresses: allowed };
+    (label) => {
+      const ids = counter(PREFIXES[label] ?? "000");
+      return (allowed, { local = true, google = false } = {}) => {
+        const settings: SignInSettings = {
+          secret: SECRET,
+          local,
+          google: google ? GOOGLE : undefined,
+          pilotAddresses: allowed,
+        };
         return betterAuthSignIn(database().application, settings, pilotDirectory(database().application, ids, allowed));
       };
     },
   ],
 ];
 
+const cookiesOf = (headers: Headers): Headers =>
+  new Headers({
+    cookie: headers
+      .getSetCookie()
+      .map((cookie) => cookie.split(";")[0])
+      .join("; "),
+  });
+
 const cookieOf = (outcome: SignInOutcome): Headers => {
   if (outcome.kind !== "signed-in") throw new Error(`expected a sign-in, got ${outcome.kind}`);
-  const cookies = outcome.headers.getSetCookie().map((cookie) => cookie.split(";")[0]);
-  return new Headers({ cookie: cookies.join("; ") });
+  return cookiesOf(outcome.headers);
+};
+
+const googleCallback = (query: Record<string, string>, headers?: Headers) =>
+  new Request(`${GOOGLE.origin}/sign-in/callback/google?${new URLSearchParams(query).toString()}`, { headers });
+
+const googleSignIn = async (
+  signIn: SignIn,
+  answer: Record<string, string> = { code: "a-throwaway-code" },
+): Promise<SignInOutcome> => {
+  const start = await signIn.startGoogleSignIn();
+  if (start.kind !== "go-to-google") return start;
+  const state = new URL(start.location).searchParams.get("state") ?? "";
+  return signIn.finishGoogleSignIn(googleCallback({ ...answer, state }, cookiesOf(start.headers)));
 };
 
 describe.each(adapters)(
@@ -158,3 +192,108 @@ describe.each(adapters)(
     });
   },
 );
+
+describe.each(adapters)(
+  "a Google sign-in that Google does not answer signs nobody in (MVP §11, *How a pilot identifies themself*; IF-30; #101): %s",
+  (name, makeBuilder) => {
+    const tag = name === "the fake" ? "google-fake" : "google-real";
+    const address = (who: string) => `${who}.${tag}@example.test`;
+    const build = makeBuilder(tag);
+
+    test("with Google sign-in off by its setting, no Google sign-in starts", async () => {
+      expect(await build([address("google-off")]).startGoogleSignIn()).toEqual({ kind: "not-allowed" });
+    });
+
+    test("a Google sign-in the pilot cancelled is not finished", async () => {
+      const signIn = build([address("cancelled")], { google: true });
+      expect(await googleSignIn(signIn, { error: "access_denied" })).toEqual({ kind: "not-finished" });
+    });
+
+    test("a callback that no sign-in here started is not finished", async () => {
+      const signIn = build([address("forged")], { google: true });
+      expect(
+        await signIn.finishGoogleSignIn(googleCallback({ code: "a-throwaway-code", state: "a-state-nobody-issued" })),
+      ).toEqual({ kind: "not-finished" });
+    });
+  },
+);
+
+describe("a pilot signs in with Google, and only an allowed address gets in, through the sign-in adapter's fake (MVP §11, *How a pilot identifies themself*; IF-30; #101)", () => {
+  const google: FakeGoogle = { answer: undefined };
+  const build = fakeAdapter("google-fake", google);
+  const withGoogle = (allowed: string[]) => build(allowed, { google: true });
+  const address = (who: string) => `${who}.fake-google@example.test`;
+
+  const googleAnswers = (who: string, verified = true): GoogleIdentity => {
+    const identity = { subject: `google-subject-${who}`, address: address(who), verified };
+    google.answer = identity;
+    return identity;
+  };
+
+  test("an allowed pilot signs in with Google and has a pilotId", async () => {
+    const signIn = withGoogle([address("first")]);
+    googleAnswers("first");
+    expect(await signIn.pilotOf(cookieOf(await googleSignIn(signIn)))).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  test("a returning Google sign-in finds the same pilotId from the address", async () => {
+    const signIn = withGoogle([address("returning")]);
+    googleAnswers("returning");
+    const first = cookieOf(await googleSignIn(signIn));
+    const second = cookieOf(await googleSignIn(signIn));
+    expect(await signIn.pilotOf(second)).toBe(await signIn.pilotOf(first));
+  });
+
+  test("a pilot who signed in locally gets the same pilotId by Google", async () => {
+    const one = address("both-methods");
+    const signIn = withGoogle([one]);
+    const local = cookieOf(await signIn.signInLocally({ address: one, password: PASSWORD, newAccount: true }));
+    googleAnswers("both-methods");
+    expect(await signIn.pilotOf(cookieOf(await googleSignIn(signIn)))).toBe(await signIn.pilotOf(local));
+  });
+
+  test("a Google address is matched whatever its case", async () => {
+    const signIn = withGoogle([address("case")]);
+    google.answer = { ...googleAnswers("case"), address: address("case").toUpperCase() };
+    expect(await signIn.pilotOf(cookieOf(await googleSignIn(signIn)))).toBeDefined();
+  });
+
+  test("a third address is turned away by Google sign-in, and no pilot is made for it", async () => {
+    const third = address("third");
+    googleAnswers("third");
+    expect(await googleSignIn(withGoogle([address("allowed")]))).toEqual({ kind: "not-allowed" });
+    expect(await pilotDirectory(database().application, counter("004"), [third]).pilotOf(third)).toBeUndefined();
+  });
+
+  test("the allow-list is checked on every Google sign-in, a returning one included, and a session outlives no removal", async () => {
+    const one = address("removed");
+    googleAnswers("removed");
+    const before = cookieOf(await googleSignIn(withGoogle([one])));
+    const after = withGoogle([address("someone-else")]);
+    expect(await googleSignIn(after)).toEqual({ kind: "not-allowed" });
+    expect(await after.pilotOf(before)).toBeUndefined();
+  });
+
+  test("an address Google has not verified is turned away", async () => {
+    const signIn = withGoogle([address("unverified")]);
+    googleAnswers("unverified", false);
+    expect(await googleSignIn(signIn)).toEqual({ kind: "not-allowed" });
+  });
+});
+
+describe("Google sign-in sends Google the one redirect URI registered for the laptop (MVP §11, *The local stack*; #101)", () => {
+  test("the client ID, and the redirect URI built from the web service's origin", async () => {
+    const allowed = ["redirect@example.test"];
+    const signIn = betterAuthSignIn(
+      database().application,
+      { secret: SECRET, local: true, google: GOOGLE, pilotAddresses: allowed },
+      pilotDirectory(database().application, counter("005"), allowed),
+    );
+    const start = await signIn.startGoogleSignIn();
+    if (start.kind !== "go-to-google") throw new Error(`expected Google, got ${start.kind}`);
+    const location = new URL(start.location);
+    expect(location.origin).toBe("https://accounts.google.com");
+    expect(location.searchParams.get("client_id")).toBe(GOOGLE.clientId);
+    expect(location.searchParams.get("redirect_uri")).toBe("http://localhost:3000/sign-in/callback/google");
+  });
+});

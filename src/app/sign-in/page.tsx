@@ -19,7 +19,22 @@ async function SignInForm({ searchParams }: { searchParams: PageProps<"/sign-in"
         {WORDS[word]}
       </p>
     );
-  if (!services().localSignIn) return null;
+  const { localSignIn, googleSignIn } = services();
+  return (
+    <>
+      {googleSignIn ? (
+        <form method="post" action="/sign-in/google" className="w-full">
+          <Button type="submit" className="h-11 w-full rounded-xl" size="lg">
+            {WORDS["sign-in"]}
+          </Button>
+        </form>
+      ) : null}
+      {localSignIn ? <LocalSignIn word={word} /> : null}
+    </>
+  );
+}
+
+function LocalSignIn({ word }: { word: WordId | undefined }) {
   return (
     <form method="post" action="/sign-in/local" className="flex w-full flex-col gap-4 text-left">
       {word === undefined ? null : (

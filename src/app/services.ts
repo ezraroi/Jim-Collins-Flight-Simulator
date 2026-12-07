@@ -25,6 +25,7 @@ import type { SignIn } from "@/mechanics/sign-in/sign-in";
 interface Services {
   signIn: SignIn;
   localSignIn: boolean;
+  googleSignIn: boolean;
   pool: Pool;
   store: FlightRecordStore;
   clockAndIds: ClockAndIds;
@@ -54,6 +55,7 @@ export function services(): Services {
       replyTimeoutMilliseconds: config.model.timeoutMilliseconds,
       signIn: betterAuthSignIn(database, config.signIn, directory),
       localSignIn: config.signIn.local,
+      googleSignIn: config.signIn.google !== undefined,
       pool,
       store: flightRecordStore(database),
       clockAndIds: systemClockAndIds,

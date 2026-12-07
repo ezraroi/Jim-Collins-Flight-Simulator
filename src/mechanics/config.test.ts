@@ -11,6 +11,7 @@ const environment = {
   APPLICATION_DATABASE_URL: APPLICATION_URL,
   SIGN_IN_SECRET: SECRET,
   LOCAL_SIGN_IN: "on",
+  GOOGLE_SIGN_IN: "off",
   PILOT_ADDRESSES: "Pilot-One@Example.test, pilot-two@example.test",
   MODEL_API_KEY: "planted-api-key",
   MODEL_API_URL: "http://127.0.0.1:8080",
@@ -23,6 +24,7 @@ const expected = {
   signIn: {
     secret: SECRET,
     local: true,
+    google: undefined,
     pilotAddresses: ["pilot-one@example.test", "pilot-two@example.test"],
   },
   model: {
@@ -44,6 +46,41 @@ describe("the config module reads the environment, checks it with Zod and never 
 
   test("local sign-in is off by its setting", () => {
     expect(loadConfig({ ...environment, LOCAL_SIGN_IN: "off" }).signIn.local).toBe(false);
+  });
+
+  const google = {
+    ...environment,
+    GOOGLE_SIGN_IN: "on",
+    GOOGLE_CLIENT_ID: "planted-client-id",
+    GOOGLE_CLIENT_SECRET: "planted-client-secret",
+    WEB_ORIGIN: "http://localhost:3000",
+  };
+
+  test("Google sign-in is on by its setting, its client ID, its secret and the web service's origin read from the environment (MVP §11, *How a pilot identifies themself*)", () => {
+    expect(loadConfig(google).signIn.google).toEqual({
+      clientId: "planted-client-id",
+      clientSecret: "planted-client-secret",
+      origin: "http://localhost:3000",
+    });
+  });
+
+  test("with Google sign-in off, its empty settings are not read", () => {
+    const off = { ...environment, GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "", WEB_ORIGIN: "http://localhost:" };
+    expect(loadConfig(off).signIn.google).toBeUndefined();
+  });
+
+  test.each(["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "WEB_ORIGIN"])(
+    "Google sign-in on with %s empty stops the start and names it, and the secret is not repeated",
+    (name) => {
+      const missing = { ...google, [name]: "" };
+      expect(() => loadConfig(missing)).toThrow(new RegExp(name));
+      expect(() => loadConfig(missing)).not.toThrow(/planted-client-secret/);
+    },
+  );
+
+  test("a web origin with no port, as Compose builds it when WEB_PORT is unset, stops Google sign-in's start (MVP §11, *The local stack*)", () => {
+    expect(() => loadConfig({ ...google, WEB_ORIGIN: "http://localhost:" })).toThrow(/WEB_ORIGIN/);
+    expect(() => loadConfig({ ...google, WEB_ORIGIN: "http://localhost:3000/sign-in" })).toThrow(/WEB_ORIGIN/);
   });
 
   test("the model call's timeout and the SDK's transport retry count are settings (MVP §11, *The model*)", () => {
