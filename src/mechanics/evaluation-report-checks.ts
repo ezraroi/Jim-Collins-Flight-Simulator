@@ -1,25 +1,14 @@
-/**
- * The checks code runs on an Evaluation Report before the pilot sees it, and
- * the pilot's view of a report. Code decides only what code can decide: that
- * quotes occur where they claim to, that references resolve, that a
- * declared scaffold is never classified as independent arrival (PC §10.6, PC
- * AT-10), and that the route names its label. Whether a judgment is sound is
- * the Evaluator's, and contestable by the pilot (MVP §5). The free text the
- * pilot reads — the debrief, each claim and rationale, the attractive-failure
- * statements — is checked by no code; it is read (EV-08, EV-09).
- */
+// PC §10.6; PC AT-10; MVP §5; EV-08; EV-09
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { EvaluationReport, type Evidence } from "@/authored/evaluation-report.schema";
 import type { DeclaredRoute } from "./post-flight-views";
 import { checked, failWith, type Result } from "./result";
 
-/** What a report is checked against. */
 export interface ReportSources {
   pkg: FlightPackage;
-  /** The pilot's messages in the flight, as text. flight-record-views.ts reads them from the flight record. */
+  // flight-record-views.ts
   pilotText: string;
-  /** The Runtime's messages in the flight, as text. */
   runtimeText: string;
   bundle: CollinsEvidenceBundle;
   route: DeclaredRoute;
@@ -41,7 +30,6 @@ function sourceText(from: Evidence["from"], s: ReportSources): string {
   return norm(allStrings(s.bundle.entries).join("\n"));
 }
 
-/** One violation per string. Empty means the report may be shown. */
 export function checkEvaluationReport(report: unknown, s: ReportSources): Result<EvaluationReport> {
   const parsed = EvaluationReport.safeParse(report);
   if (!parsed.success) return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
@@ -93,10 +81,10 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
   return checked(r, v);
 }
 
-/** What the pilot sees of a report (MVP §8; EV-09). */
+// MVP §8; EV-09
 export interface PilotView {
   debrief: EvaluationReport["debrief"];
-  /** The route in plain words; the bare label is not shown (EV-07). */
+  // EV-07
   route: string;
   criteria: {
     aim: string;
@@ -106,13 +94,7 @@ export interface PilotView {
   judgments: { id: string; kind: string; claim: string; rationale?: string; quotes: string[] }[];
 }
 
-/**
- * Of the quotes, only transcript quotes reach the pilot, who saw every line;
- * package and bundle quotes, the undeclared help, the package problems, the
- * Collins responses and the bare label stay internal. Of the package's own
- * fields, only the criteria EV-09 states are shown. What the free text says is
- * not filtered by code (EV-08).
- */
+// EV-09; EV-08
 export function pilotView(r: EvaluationReport): PilotView {
   return {
     debrief: r.debrief,

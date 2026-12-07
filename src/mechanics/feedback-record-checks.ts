@@ -1,22 +1,11 @@
-/**
- * The checks code runs on a flight's Feedback Record, the view built from the
- * flight record's events (feedback-record.schema.ts), each time an event is
- * appended. Code decides what code can decide: that its parts link up, that the
- * pilot's option was mapped to its two axes, that a dispute is decided once and
- * only with an outcome its type allows (MVP §5), and that nothing follows a
- * decision. Whether a decision is right is the Evaluator's (EV-17), and the
- * record keeps both sides.
- */
+// feedback-record.schema.ts; MVP §5; EV-17
 import { DECISION_OUTCOMES, FeedbackRecord, PILOT_OPTIONS } from "@/authored/feedback-record.schema";
 import { checked, failWith, type Result } from "./result";
 
-/** What a Feedback Record is checked against: the flight's Evaluation Reports. */
 export interface FeedbackSources {
-  /** Each Evaluation Report of the flight, by ID: its judgment IDs, and for a corrected report the dispute it answers. */
   reports: Map<string, { judgmentIds: Set<string>; correctsFeedbackId?: string }>;
 }
 
-/** One violation per string. Empty means the record is well formed. */
 export function checkFeedbackRecord(record: unknown, s: FeedbackSources): Result<FeedbackRecord> {
   const parsed = FeedbackRecord.safeParse(record);
   if (!parsed.success) return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));

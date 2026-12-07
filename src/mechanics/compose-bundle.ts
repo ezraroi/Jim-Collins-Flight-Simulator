@@ -1,11 +1,4 @@
-/**
- * Composes one flight's Collins Evidence Bundle from the product's copy of the
- * Collins graph, by the composition rules of the Collins grounding policy
- * (collins-grounding-policy.md, CG-01 to CG-08).
- *
- * Code, never an LLM (MVP §6). The same concept, seed and copy give the same
- * bundle (SC §11.4).
- */
+// collins-grounding-policy.md; CG-01 to CG-08; MVP §6; SC §11.4
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import type { Collins } from "./collins";
@@ -18,18 +11,17 @@ import {
 
 const COLLINS_GROUNDING_POLICY_VERSION = "0.6";
 
-/** CG-06: how many cases the draw takes. */
+// CG-06
 const DRAWN_CASES = 2;
 
-/** CG-05: the two sections an adjacent concept brings, with or without the graph's number prefix. */
+// CG-05
 const ADJACENT_SECTIONS = [/^(\d+\.\s*)?essence$/i, /^(\d+\.\s*)?what it is not$/i];
 
-/** CG-02: the concepts the draw runs over. */
+// CG-02
 export function drawableConcepts(collins: Collins): CollinsNode[] {
   return collins.list({ type: "Concept" }).filter((c) => c.direction !== "Output");
 }
 
-/** A section with the deeper sections under it. */
 function withDescendants(sections: Section[], matches: (heading: string) => boolean): Section[] {
   const out: Section[] = [];
   let under: number | null = null;
@@ -47,7 +39,6 @@ function withDescendants(sections: Section[], matches: (heading: string) => bool
   return out;
 }
 
-/** Orders ids by a hash of the seed and the id: a draw that needs no state. */
 function drawOrder(ids: string[], seed: string): string[] {
   const key = (id: string) => createHash("sha256").update(`${seed}:${id}`).digest("hex");
   return [...ids].sort((a, b) => key(a).localeCompare(key(b)));

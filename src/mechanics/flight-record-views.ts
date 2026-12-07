@@ -50,7 +50,7 @@ function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = 
 const brief = (record: FlightRecord): PracticeBrief => one(record, "practice brief").data;
 const bundle = (record: FlightRecord): CollinsEvidenceBundle => one(record, "bundle").data;
 
-/** The Flight Package of one package attempt, as code builds it: the Designer's content, its ID from the key, its references from the Brief and the bundle (SC §8.2). */
+// SC §8.2
 export function builtPackage(record: FlightRecord, attempt: string): FlightPackage {
   const e = usedCall(record, "package designer", attempt);
   const b = brief(record);
@@ -66,13 +66,12 @@ export function builtPackage(record: FlightRecord, attempt: string): FlightPacka
   });
 }
 
-/** The package the pilot flew (MVP §5, row 3), or null before one is flown. */
+// MVP §5, row 3
 export function flownPackage(record: FlightRecord): FlightPackage | null {
   const flown = of(record, "package flown")[0];
   return flown ? builtPackage(record, flown.data.packageAttempt) : null;
 }
 
-/** One package attempt's Quality Gate Report: the Gate's findings and stamp, the code checks, and code's verdict. */
 export function qualityGateReport(record: FlightRecord, attempt: string): QualityGateReport {
   const gate = usedCall(record, "package quality gate", attempt);
   const verdict = one(record, "quality gate report", (e) => e.attempt === attempt);
@@ -89,7 +88,7 @@ export function qualityGateReport(record: FlightRecord, attempt: string): Qualit
   });
 }
 
-/** The flight's Evaluation Reports: the debrief, then each corrected report beside it, in order (MVP §5). */
+// MVP §5
 export function evaluationReports(record: FlightRecord): EvaluationReport[] {
   const flightId = flightIdOf(record);
   const debrief = usedCall(record, "evaluator");
@@ -113,7 +112,6 @@ export function evaluationReports(record: FlightRecord): EvaluationReport[] {
   return [first, ...corrected];
 }
 
-/** The flight's Feedback Record, built from its events in the order they were written. */
 export function feedbackRecord(record: FlightRecord): FeedbackRecord {
   const parts = record.flatMap((e): unknown[] => {
     const base = { feedbackId: e.attempt, at: e.at };
@@ -190,7 +188,7 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
   return FeedbackRecord.parse(parts);
 }
 
-/** Each delivered Runtime turn, in turn order, with when it was delivered: the time on its event (MVP §11). */
+// MVP §11
 export function deliveredTurns(record: FlightRecord): { turnIndex: number; turn: RuntimeTurn; deliveredAt: string }[] {
   return of(record, "runtime")
     .filter((e) => e.data.outcome === "delivered")
@@ -198,19 +196,12 @@ export function deliveredTurns(record: FlightRecord): { turnIndex: number; turn:
     .map((e) => ({ turnIndex: e.turnIndex, turn: RuntimeTurn.parse(e.data.output), deliveredAt: e.at }));
 }
 
-/** The pilot's messages, in turn order; message k answers Runtime turn k. */
 export const pilotMessages = (record: FlightRecord): string[] =>
   of(record, "pilot message")
     .sort((a, b) => a.turnIndex - b.turnIndex)
     .map((e) => e.data.text);
 
-/**
- * The words the pilot saw of a refused streamed turn: the field of its whole,
- * stored output that streams, read once from there (MVP §11). A refused turn
- * whose first word never reached the pilot, or whose output has no such field,
- * gives none. A failed or stopped call stores no output, so its words are not
- * kept (MVP §9).
- */
+// MVP §11; MVP §9
 function shownOfRefused(
   e: { data: { outcome: string; firstWordAt?: string; output?: unknown } },
   part: "message" | "text",
@@ -220,13 +211,7 @@ function shownOfRefused(
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-/**
- * `flight-transcript`: the delivered messages, the pilot's and the Runtime's, and
- * the flight's event log, with no Runtime Move and no refused turn the pilot did
- * not see (Role Input Contract schema). Where a Runtime turn was refused after
- * its message streamed to the pilot, that message is in it, marked `replaced`,
- * where the pilot saw it (MVP §11).
- */
+// MVP §11
 export function flightTranscript(record: FlightRecord) {
   const inFlight: Step[] = ["scene shown", "pilot message", "runtime", "end flight"];
   const shown = (e: FlightEvent) =>
@@ -252,13 +237,11 @@ export function flightTranscript(record: FlightRecord) {
     });
 }
 
-/** `runtime-moves`: each delivered turn's Move in full, the Runtime's own record of what it declared. */
 export const runtimeMoves = (record: FlightRecord) => deliveredTurns(record).map((t) => t.turn.move);
 
-/** `runtime-moves-view`: what a post-flight role sees of the Moves, with no reason and no ground (post-flight-views.ts). */
+// post-flight-views.ts
 export const runtimeMovesView = (record: FlightRecord): MoveView[] => movesView(runtimeMoves(record));
 
-/** `refused-runtime-turn`: each refused attempt at one turn index, as the Runtime produced it, with the reasons the checks gave. */
 export const refusedRuntimeTurns = (record: FlightRecord, turnIndex: number) =>
   of(record, "runtime")
     .filter((e) => e.turnIndex === turnIndex && e.data.outcome === "refused")
@@ -268,7 +251,6 @@ export const refusedRuntimeTurns = (record: FlightRecord, turnIndex: number) =>
       return { attempt: e.data.output, reasons: e.data.reasons };
     });
 
-/** The attempts at each turn index, refused and delivered, as `findDroppedDeclarations` reads them. */
 export const runtimeAttempts = (record: FlightRecord) =>
   deliveredTurns(record).map(({ turnIndex, turn }) => ({
     turnIndex,
@@ -276,7 +258,6 @@ export const runtimeAttempts = (record: FlightRecord) =>
     delivered: turn,
   }));
 
-/** The Session Evidence Package: the Session Analyzer's output joined with the record, under the versions the join event stores. */
 export function sessionEvidencePackage(record: FlightRecord): SessionEvidencePackage {
   const call = usedCall(record, "session analyzer");
   const join = one(record, "session evidence package");
@@ -296,7 +277,6 @@ export function sessionEvidencePackage(record: FlightRecord): SessionEvidencePac
   return SessionEvidencePackage.parse({ ...joined.value, producedWith: join.data.producedWith });
 }
 
-/** The comparison of the two post-flight roles' undeclared help, with the identifiers code reads from the keys. */
 export function undeclaredHelpComparison(record: FlightRecord): UndeclaredHelpComparison {
   const { both, evaluatorOnly, analyzerOnly } = one(record, "undeclared-help comparison").data;
   return UndeclaredHelpComparison.parse({
@@ -310,7 +290,7 @@ export function undeclaredHelpComparison(record: FlightRecord): UndeclaredHelpCo
   });
 }
 
-/** MVP §5's row 8: every Collins claim a component withheld, deferred or qualified, with the event that holds it. */
+// MVP §5
 export function collinsResponses(record: FlightRecord) {
   return record.flatMap((e) => {
     if (!isModelCall(e) || !isUsed(e)) return [];
@@ -326,11 +306,11 @@ export function collinsResponses(record: FlightRecord) {
   });
 }
 
-/** Whether the flight is still open: it was flown and the pilot has not ended it (PC §12.9). */
+// PC §12.9
 export const isOpen = (record: FlightRecord) =>
   of(record, "package flown").length > 0 && of(record, "end flight").length === 0;
 
-/** Whether an end proposal was open at End flight: one is open from the Runtime turn that makes it until the pilot's next message (MVP §11). */
+// MVP §11
 export function endProposalOpenAtEnd(record: FlightRecord): boolean | null {
   const end = of(record, "end flight")[0];
   if (!end) return null;
@@ -342,13 +322,7 @@ export function endProposalOpenAtEnd(record: FlightRecord): boolean | null {
   return !before.slice(before.indexOf(lastTurn)).some((e) => e.step === "pilot message");
 }
 
-/**
- * Each wait the pilot met, in seconds: from asking to the scene, or to being told
- * no flight could be prepared; from the scene to the first word of the client's
- * first turn; from each message to the first word of the next Runtime turn, the
- * earliest any attempt at it streamed (MVP §11); and from End flight to the
- * debrief.
- */
+// MVP §11
 export function waits(record: FlightRecord): { from: string; to: string; seconds: number }[] {
   const out: { from: string; to: string; seconds: number }[] = [];
   const pair = (a: string | undefined, b: string | undefined, from: string, to: string) => {
@@ -379,7 +353,7 @@ export function waits(record: FlightRecord): { from: string; to: string; seconds
   return out;
 }
 
-/** One pilot's flight history for selection: every flight of theirs that reached the Runtime, in the order flown (PS-02, PS-03). */
+// PS-02; PS-03
 export function flightHistory(records: readonly FlightRecord[], pilotId: string): FlightHistoryEntry[] {
   return records
     .filter((r) => r[0]?.pilotId === pilotId && of(r, "package flown").length > 0)
@@ -397,7 +371,6 @@ export function flightHistory(records: readonly FlightRecord[], pilotId: string)
     });
 }
 
-/** `last-flown-package-on-aim`: the package this pilot last flew for an aim, or null. */
 export function lastFlownPackageOnAim(
   records: readonly FlightRecord[],
   pilotId: string,

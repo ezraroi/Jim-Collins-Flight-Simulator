@@ -1,13 +1,4 @@
-/**
- * The Practice Selection Strategy's code (practice-selection-strategy.md, PS-01
- * to PS-12), which the Practice Selection Policy runs: from a pilot's flight
- * history and a seed, one Practice Brief.
- *
- * Code, never an LLM (MVP §7). The same history, seed and copy give the same
- * Brief (PS-08). It reads which aims, concepts, industries and organizational
- * forms a pilot has met and nothing else: `FlightHistoryEntry` has no field for
- * how the pilot performed, so the policy cannot read it (PS-02).
- */
+// practice-selection-strategy.md, PS-01 to PS-12; MVP §7
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import type { Collins } from "./collins";
@@ -24,15 +15,12 @@ import {
 
 const PRACTICE_SELECTION_STRATEGY_VERSION = "0.5";
 
-/** PS-09: how many of the pilot's most recent flights the patterns to avoid are read from. */
+// PS-09
 export const PATTERN_WINDOW = 5;
 
 export type AimValue = (typeof Aim)["options"][number];
 
-/**
- * One flight the pilot met, in order, oldest first (PS-03: a flight that
- * reached the Runtime). No field here describes how the pilot did (PS-02).
- */
+// PS-03; PS-02
 export type FlightHistoryEntry = {
   aim: AimValue;
   conceptId: string;
@@ -40,16 +28,12 @@ export type FlightHistoryEntry = {
   organizationalForm: OrganizationalForm;
 };
 
-/** A number in [0, 1) that depends only on the seed and the stream name. */
 function unit(seed: string, stream: string): number {
   const digest = createHash("sha256").update(`${seed}:${stream}`).digest();
   return digest.readUInt32BE(0) / 2 ** 32;
 }
 
-/**
- * PS-06: weight 1 / (1 + times met). Candidates are taken in a fixed order, so
- * the draw is a function of the history and the seed alone.
- */
+// PS-06
 function weightedDraw<T extends string>(candidates: readonly T[], timesMet: (c: T) => number, u: number): T {
   const weight = (c: T) => 1 / (1 + timesMet(c));
   const total = candidates.map(weight).reduce((a, b) => a + b, 0);

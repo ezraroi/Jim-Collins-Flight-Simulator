@@ -22,15 +22,13 @@ import {
   type UndeclaredHelpComparison,
 } from "@/authored/session-evidence-package.schema";
 
-/** What a Session Analyzer Output is checked against: what the Session Analyzer was given. */
 export interface AnalyzerSources {
   pkg: FlightPackage;
   bundle: CollinsEvidenceBundle;
-  /** The Moves as the Session Analyzer saw them (post-flight-views.ts). */
+  // post-flight-views.ts
   moves: MoveView[];
-  /** The Runtime's delivered messages; `runtimeMessages[k - 1]` is turn k. flight-record-views.ts reads them from the flight record. */
+  // flight-record-views.ts
   runtimeMessages: string[];
-  /** The pilot's messages; `pilotMessages[k - 1]` is the reply that followed turn k. */
   pilotMessages: string[];
 }
 
@@ -41,7 +39,6 @@ function sourceText(from: Evidence["from"], s: AnalyzerSources): string {
   return norm(allStrings(s.bundle.entries).join("\n"));
 }
 
-/** The Session Analyzer's own words, where a percentage of the pilot's contribution would be written. */
 const ownWordFields = ["supplied", "rungMismatch", "statement", "rationale", "test", "claim", "unknowable"];
 function ownWords(v: unknown, out: string[] = []): string[] {
   if (Array.isArray(v)) v.forEach((x) => ownWords(x, out));
@@ -56,7 +53,6 @@ function ownWords(v: unknown, out: string[] = []): string[] {
   return out;
 }
 
-/** One violation per string, each naming the rule it breaks. Empty means the output may be joined. */
 export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources): Result<SessionAnalyzerOutput> {
   const parsed = SessionAnalyzerOutput.safeParse(output);
   if (!parsed.success) return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
@@ -150,25 +146,15 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
   return checked(o, v);
 }
 
-/** What the join needs from the flight record, as `sessionEvidencePackage` in flight-record-views.ts reads it from the events. */
+// flight-record-views.ts
 export interface FlightRecordForJoin {
   flightId: string;
-  /** The delivered Runtime turns, with their full Moves; `turns[k - 1]` is turn k. */
   turns: RuntimeTurn[];
   pilotMessages: string[];
-  /** When the pilot saw each turn; absent where the record holds no time. */
   deliveredAt?: (string | null)[];
 }
 
-/**
- * Joins a checked Session Analyzer Output with the flight record into the
- * Session Evidence Package (SC §8.10, §8.15). Code fills each scaffold's exact
- * text and declaration, its reason included, its timing where the record holds
- * it, and the pilot's whole reply that followed; the judgments are the Session
- * Analyzer's, unchanged. It refuses an output whose weighed scaffolds are not
- * exactly the turns whose Moves declared one, so the profile covers every
- * declared scaffold even where the output's checks were not run first.
- */
+// SC §8.10, §8.15
 export function assembleSessionEvidencePackage(
   output: SessionAnalyzerOutput,
   record: FlightRecordForJoin,
@@ -233,7 +219,7 @@ export function assembleSessionEvidencePackage(
   );
 }
 
-/** The two roles' undeclared help, by turn. Changes neither (SC §16.1, `OQ-08`). */
+// SC §16.1; OQ-08
 export function compareUndeclaredHelp(report: EvaluationReport, pkg: SessionEvidencePackage): UndeclaredHelpComparison {
   const ev = new Set(report.undeclaredHelp.map((h) => h.turnIndex));
   const sa = new Set(
@@ -254,17 +240,12 @@ export function compareUndeclaredHelp(report: EvaluationReport, pkg: SessionEvid
   };
 }
 
-/** The scaffold a refused attempt declared, read even where the attempt failed its schema. */
 function declaredRung(attempt: unknown): string | null {
   const rung = field(field(field(attempt, "move"), "scaffold"), "rung");
   return typeof rung === "string" ? rung : null;
 }
 
-/**
- * The turns where a refused attempt declared a scaffold and the delivered turn
- * declares none (MVP §11: a refused turn is kept, with the reasons). For the
- * design team; never given to the Session Analyzer.
- */
+// MVP §11
 export function findDroppedDeclarations(
   attempts: { turnIndex: number; refused: unknown[]; delivered: RuntimeTurn }[],
 ): DroppedDeclaration[] {

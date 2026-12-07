@@ -1,9 +1,4 @@
-/**
- * Reader code for the product's copy of the Collins graph.
- *
- * Four read operations, and no text search: a keyword match is not proof that
- * a concept applies (PC §8.1). Called by code, never by an LLM (MVP §6).
- */
+// PC §8.1; MVP §6
 import { readdirSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import {
@@ -16,10 +11,7 @@ import {
   type SectionKind,
 } from "@/authored/collins.schema";
 
-/**
- * The copy lives in `src/authored/collins/`, an authored artifact (MVP §6), and is
- * found from the folder the application runs in, the repository root (MVP §11).
- */
+// MVP §6; MVP §11
 const DEFAULT_DIR = new URL("src/authored/collins/", pathToFileURL(`${process.cwd()}/`));
 
 export function loadCollins(dir: URL = DEFAULT_DIR) {
@@ -36,12 +28,10 @@ export function loadCollins(dir: URL = DEFAULT_DIR) {
   return {
     manifest,
 
-    /** One node by ID, or undefined. */
     node(id: string): CollinsNode | undefined {
       return nodes.get(id);
     },
 
-    /** The sections of a node, filtered by kind or by exact heading. */
     sections(id: string, filter: { kind?: SectionKind; heading?: string } = {}): Section[] {
       return (nodes.get(id)?.sections ?? []).filter(
         (s) =>
@@ -50,7 +40,6 @@ export function loadCollins(dir: URL = DEFAULT_DIR) {
       );
     },
 
-    /** The links from or to a node, filtered by role. The graph writes some links on one side only, so the default is both directions. */
     links(id: string, filter: { direction?: "from" | "to"; role?: LinkRole | null } = {}): CollinsLink[] {
       return links.filter(
         (l) =>
@@ -59,7 +48,6 @@ export function loadCollins(dir: URL = DEFAULT_DIR) {
       );
     },
 
-    /** Nodes by type, and cases by case type. */
     list(filter: { type?: NodeType; caseType?: string } = {}): CollinsNode[] {
       return [...nodes.values()].filter(
         (n) =>
