@@ -2,7 +2,9 @@
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll } from "vitest";
+import { queueOwnerSettings } from "../jobs";
 import { migrateDatabase } from "./migrate";
 
 const IMAGE = "postgres:18";
@@ -29,7 +31,7 @@ export function migratedTestDatabase(): () => TestDatabase {
     const applicationUrl = new URL(container.getConnectionUri());
     applicationUrl.username = "application_login";
     applicationUrl.password = "throwaway-application-password";
-    await migrateDatabase(ownerPool, applicationUrl.href);
+    await migrateDatabase(ownerPool, applicationUrl.href, new PgBoss(queueOwnerSettings(ownerPool)));
     const applicationPool = new Pool({ connectionString: applicationUrl.href });
     cleanups.push(() => applicationPool.end());
     database = { application: drizzle(applicationPool), applicationPool, applicationUrl: applicationUrl.href };

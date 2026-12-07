@@ -16,7 +16,7 @@ interface Services {
 
 type Key = Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">;
 
-// MVP §11, *The Run Harness*: a step re-run looks for its key and uses what is stored
+// MVP §11, *The Run Harness*; CODING_STANDARDS.md: every step and job is safe to run twice
 async function once(
   { store }: Services,
   request: FlightEvent,

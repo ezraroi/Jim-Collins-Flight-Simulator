@@ -14,7 +14,7 @@ interface Services {
 
 export type Asked = { kind: "asked"; flightId: string } | { kind: "current flight"; flightId: string };
 
-// IF-04: one transaction holds the pilot, so a double submit writes one request; the job is queued in it (L2)
+// IF-04; MVP §11, *The Run Harness*, L2
 export async function askForFlight({ pool, queue, clockAndIds }: Services, pilotId: string): Promise<Asked> {
   const client = await pool.connect();
   return drizzle(client)

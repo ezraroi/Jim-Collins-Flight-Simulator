@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { PgBoss } from "pg-boss";
+import type { PgBoss } from "pg-boss";
 import type { Pool } from "pg";
 import { z } from "zod/v4";
 import { JOB_NAMES, QUEUE_OPTIONS, QUEUE_SCHEMA } from "../jobs";
@@ -19,7 +19,11 @@ async function formatted(owner: NodePgDatabase, template: string, login: string,
   return Statement.parse(rows[0]).statement;
 }
 
-export async function migrateDatabase(ownerPool: Pool, applicationDatabaseUrl: string): Promise<void> {
+export async function migrateDatabase(
+  ownerPool: Pool,
+  applicationDatabaseUrl: string,
+  ownerQueue: PgBoss,
+): Promise<void> {
   const owner = drizzle(ownerPool);
   await migrate(owner, { migrationsFolder: MIGRATIONS });
   const url = new URL(applicationDatabaseUrl);
@@ -30,17 +34,11 @@ export async function migrateDatabase(ownerPool: Pool, applicationDatabaseUrl: s
     rows.length === 0 ? "CREATE ROLE %I LOGIN PASSWORD %L IN ROLE application" : "ALTER ROLE %I LOGIN PASSWORD %L";
   await owner.execute(sql.raw(await formatted(owner, template, login, password)));
   await owner.execute(sql.raw(await formatted(owner, "GRANT application TO %I", login, "")));
-  await installQueue(ownerPool, owner);
+  await installQueue(ownerQueue, owner);
 }
 
 // MVP §11, *How the application runs*: the queue's tables sit outside the record's guard
-async function installQueue(pool: Pool, owner: NodePgDatabase): Promise<void> {
-  const boss = new PgBoss({
-    db: { executeSql: (text, values) => pool.query(text, values) },
-    schema: QUEUE_SCHEMA,
-    supervise: false,
-    schedule: false,
-  });
+async function installQueue(boss: PgBoss, owner: NodePgDatabase): Promise<void> {
   await boss.start();
   for (const name of JOB_NAMES)
     if ((await boss.getQueue(name)) === null) await boss.createQueue(name, QUEUE_OPTIONS);

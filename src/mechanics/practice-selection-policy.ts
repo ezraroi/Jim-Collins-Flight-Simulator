@@ -18,7 +18,7 @@ const HISTORY_STEPS = [
   "package flown",
 ] as const satisfies readonly Step[];
 
-// PS-08: the flight is the seed
+// PS-08
 export function practiceSelectionPolicy(store: FlightRecordStore, collins: Collins): PracticeSelectionPolicy {
   return {
     async briefFor(pilotId, flightId) {

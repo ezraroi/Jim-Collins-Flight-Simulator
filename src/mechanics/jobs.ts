@@ -1,4 +1,5 @@
 // MVP §11, *How the application runs*, *The Run Harness*, L4; MVP §11, *The guardrails*: one Zod schema for each job's data, of key fields only
+import type { Pool } from "pg";
 import type { ConstructorOptions, PgBoss } from "pg-boss";
 import { z } from "zod/v4";
 
@@ -20,7 +21,15 @@ export const QUEUE_OPTIONS = { retryLimit: 2, retryDelay: 5, retryBackoff: true,
 // MVP §11, *How the application runs*
 export const QUEUE_SCHEMA = "pgboss";
 
-// MVP §11, *The flight record*: only the owner role installs and migrates the queue
+// MVP §11, *How the application runs*; #88
+export const queueOwnerSettings = (ownerPool: Pool): ConstructorOptions => ({
+  db: { executeSql: (text, values) => ownerPool.query(text, values) },
+  schema: QUEUE_SCHEMA,
+  supervise: false,
+  schedule: false,
+});
+
+// MVP §11, *How the application runs*; #88
 export const queueSettings = (connectionString: string, worker: boolean): ConstructorOptions => ({
   connectionString,
   schema: QUEUE_SCHEMA,

@@ -14,7 +14,7 @@ const AssembledContext = z.looseObject({
   parts: z.array(ContextPart).min(1),
 });
 
-// MVP §11, *The Run Harness*: a stamp is complete when its producedWith names every versioned artifact loaded
+// MVP §11, *The Run Harness* ("Versions exist")
 export function stampGaps(event: FlightEvent): string[] {
   if (!(event.step in MODEL_CALL_STEPS) || !("stamp" in event.data)) return [];
   const context = AssembledContext.safeParse(event.data.context);
