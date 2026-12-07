@@ -34,6 +34,9 @@ const KEPT_TEXTS = ["role-contract", "capability-text", "scaffold-ladder-text", 
 // IF-14
 const AFTER_THE_FLIGHT_ENDED = "the turn arrived after the flight ended (IF-14)";
 
+// MVP §11, *The Run Harness*: try again racing an attempt still running
+const SECOND_USED_OUTPUT = "a second used output at this turn";
+
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
 
 type RuntimeEvent = Extract<FlightEvent, { step: "runtime" }>;
@@ -151,8 +154,12 @@ export async function runtimeTurn(
 ): Promise<Generation<RuntimeTurn>> {
   let shown = false;
   const ended = () => hasEnded(services.store, pilotId, flightId);
+  const taken = async () =>
+    (await services.store.flight(pilotId, flightId)).some(
+      (e) => isRuntime(e) && e.turnIndex === turnIndex && e.data.outcome === "delivered",
+    );
   return retried(async (retry, previous) => {
-    if (previous !== undefined && (await ended())) return previous;
+    if (previous !== undefined && ((await ended()) || (await taken()))) return previous;
     if (shown) sink.restart();
     shown = false;
     const record = await services.store.flight(pilotId, flightId);
@@ -185,6 +192,7 @@ export async function runtimeTurn(
           sink.words(words);
         },
         ended: { check: ended, reason: AFTER_THE_FLIGHT_ENDED },
+        taken: { check: taken, reason: SECOND_USED_OUTPUT },
       },
     });
   }, firstRetry);

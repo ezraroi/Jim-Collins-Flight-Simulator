@@ -178,6 +178,47 @@ describe("try again continues the retry count at the same turn index, and the re
     expect(await store().append(second)).toMatchObject({ ok: false });
     expect(await outcomes(pilotId, flightId)).toEqual([[1, 0, "delivered"]]);
   });
+
+  test("try again racing an attempt still running: both deliver, the first written stands, the second is kept as refused with why, no retry follows, and the screen shows the first (MVP §11, *The Run Harness*)", async () => {
+    const { pilotId, flightId } = await flown();
+    const slow = textOf(turn(1));
+    let release = () => {};
+    const until = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const chunks = Array.from({ length: Math.ceil(slow.length / 7) }, (_, i) => slow.slice(i * 7, (i + 1) * 7));
+    const wordsBegun = Math.floor((slow.indexOf('"message"') + 40) / 7);
+    const other = { ...turn(1), message: "The words of the attempt that try again started." };
+    const fake = fakeAnthropic({
+      runtime: [badFact(1), { chunks, pauses: { before: wordsBegun, until } }, { text: textOf(other) }],
+    });
+    const first = recording();
+    const running = runtimeTurn(servicesWith(fake), pilotId, flightId, 1, first.sink);
+    await expect.poll(() => first.words().length).toBeGreaterThan(0);
+    const later = { ...conversing(), clockAndIds: { ...clockAndIds, now: () => LATER.now } };
+    const again = await tryAgain(later, pilotId);
+    expect(again).toEqual({ ok: true, value: { flightId, turnIndex: 1, retry: 3 } });
+    const second = recording();
+    const delivered = await runtimeTurn(servicesWith(fake), pilotId, flightId, 1, second.sink, 3);
+    expect(delivered.outcome).toBe("accepted");
+    expect(second.words()).toBe(other.message);
+    release();
+    expect(await running).toMatchObject({ outcome: "refused", reasons: ["a second used output at this turn"] });
+    expect(await outcomes(pilotId, flightId)).toEqual([
+      [1, 0, "refused"],
+      [1, 3, "delivered"],
+      [1, 1, "refused"],
+    ]);
+    const kept = runtimeCalls(await store().flight(pilotId, flightId)).find((c) => c.retry === 1);
+    expect(kept?.data.output).toEqual(turn(1));
+    expect(kept?.data.reasons).toEqual(["a second used output at this turn"]);
+    expect(kept?.data.firstWordAt).toBeDefined();
+    expect(runtimeRequests(fake)).toHaveLength(3);
+    expect(await conversationOf(store(), pilotId)).toMatchObject({
+      turns: [{ from: turn(1).move.voice, turnIndex: 1, text: other.message }],
+      awaiting: "pilot",
+    });
+  });
 });
 
 describe("a request the model cannot take is not retried, and the conversation cannot continue (IF-13; MVP §9, §11)", () => {
