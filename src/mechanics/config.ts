@@ -19,8 +19,8 @@ const Environment = z.object({
   LOCAL_SIGN_IN: z.enum(["on", "off"]),
   PILOT_ADDRESSES: addresses,
   // MVP §11, *The model*
-  ANTHROPIC_API_KEY: z.string().min(1),
-  ANTHROPIC_BASE_URL: z.url({ protocol: /^https?$/ }),
+  MODEL_API_KEY: z.string().min(1),
+  MODEL_API_URL: z.url({ protocol: /^https?$/ }),
   MODEL_CALL_TIMEOUT_SECONDS: z.coerce.number().int().positive(),
   MODEL_TRANSPORT_RETRIES: z.coerce.number().int().min(0),
 });
@@ -77,8 +77,8 @@ export function loadConfig(environment: Record<string, string | undefined> = pro
       pilotAddresses: settings.PILOT_ADDRESSES,
     },
     model: {
-      apiKey: settings.ANTHROPIC_API_KEY,
-      baseUrl: settings.ANTHROPIC_BASE_URL,
+      apiKey: settings.MODEL_API_KEY,
+      baseUrl: settings.MODEL_API_URL,
       timeoutMilliseconds: settings.MODEL_CALL_TIMEOUT_SECONDS * 1000,
       transportRetries: settings.MODEL_TRANSPORT_RETRIES,
     },

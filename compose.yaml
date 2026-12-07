@@ -11,8 +11,8 @@ x-application: &application
     SIGN_IN_SECRET: ${SIGN_IN_SECRET:-throwaway-sign-in-secret-for-the-local-stack}
     LOCAL_SIGN_IN: ${LOCAL_SIGN_IN:-on}
     PILOT_ADDRESSES: ${PILOT_ADDRESSES:-pilot-one@example.test,pilot-two@example.test}
-    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-throwaway-key-for-the-fake-model}
-    ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-http://fake-anthropic:8080}
+    MODEL_API_KEY: ${MODEL_API_KEY:-throwaway-key-for-the-fake-model}
+    MODEL_API_URL: ${MODEL_API_URL:-http://fake-anthropic:8080}
     MODEL_CALL_TIMEOUT_SECONDS: ${MODEL_CALL_TIMEOUT_SECONDS:-600}
     MODEL_TRANSPORT_RETRIES: ${MODEL_TRANSPORT_RETRIES:-2}
   depends_on:

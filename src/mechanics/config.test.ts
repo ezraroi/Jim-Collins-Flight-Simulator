@@ -12,8 +12,8 @@ const environment = {
   SIGN_IN_SECRET: SECRET,
   LOCAL_SIGN_IN: "on",
   PILOT_ADDRESSES: "Pilot-One@Example.test, pilot-two@example.test",
-  ANTHROPIC_API_KEY: "planted-api-key",
-  ANTHROPIC_BASE_URL: "http://127.0.0.1:8080",
+  MODEL_API_KEY: "planted-api-key",
+  MODEL_API_URL: "http://127.0.0.1:8080",
   MODEL_CALL_TIMEOUT_SECONDS: "300",
   MODEL_TRANSPORT_RETRIES: "2",
 };
