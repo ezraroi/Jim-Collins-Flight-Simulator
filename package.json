@@ -15,6 +15,7 @@
     "migrate": "tsx migrate.ts",
     "e2e": "playwright test",
     "stack-status": "tsx stack-status.ts",
+    "probe-streamed-order": "tsx probe-streamed-order.ts",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

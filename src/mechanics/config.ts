@@ -12,17 +12,21 @@ const addresses = z
   .transform((list) => list.split(",").map((address) => address.trim().toLowerCase()))
   .pipe(z.array(z.email()).min(1));
 
+// MVP §11, *The model*
+const ModelEnvironment = z.object({
+  MODEL_API_KEY: z.string().min(1),
+  MODEL_API_URL: z.url({ protocol: /^https?$/ }),
+  MODEL_CALL_TIMEOUT_SECONDS: z.coerce.number().int().positive(),
+  MODEL_TRANSPORT_RETRIES: z.coerce.number().int().min(0),
+});
+
 const Environment = z.object({
   APPLICATION_DATABASE_URL: databaseUrl,
   // MVP §11, *How a pilot identifies themself*
   SIGN_IN_SECRET: z.string().min(32),
   LOCAL_SIGN_IN: z.enum(["on", "off"]),
   PILOT_ADDRESSES: addresses,
-  // MVP §11, *The model*
-  MODEL_API_KEY: z.string().min(1),
-  MODEL_API_URL: z.url({ protocol: /^https?$/ }),
-  MODEL_CALL_TIMEOUT_SECONDS: z.coerce.number().int().positive(),
-  MODEL_TRANSPORT_RETRIES: z.coerce.number().int().min(0),
+  ...ModelEnvironment.shape,
 });
 
 // MVP §11, *The flight record*
@@ -76,13 +80,20 @@ export function loadConfig(environment: Record<string, string | undefined> = pro
       local: settings.LOCAL_SIGN_IN === "on",
       pilotAddresses: settings.PILOT_ADDRESSES,
     },
-    model: {
-      apiKey: settings.MODEL_API_KEY,
-      baseUrl: settings.MODEL_API_URL,
-      timeoutMilliseconds: settings.MODEL_CALL_TIMEOUT_SECONDS * 1000,
-      transportRetries: settings.MODEL_TRANSPORT_RETRIES,
-    },
+    model: modelSettingsOf(settings),
   };
+}
+
+const modelSettingsOf = (settings: z.infer<typeof ModelEnvironment>): ModelSettings => ({
+  apiKey: settings.MODEL_API_KEY,
+  baseUrl: settings.MODEL_API_URL,
+  timeoutMilliseconds: settings.MODEL_CALL_TIMEOUT_SECONDS * 1000,
+  transportRetries: settings.MODEL_TRANSPORT_RETRIES,
+});
+
+// #91: the probe of streamed property order reads the model's settings only
+export function loadModelSettings(environment: Record<string, string | undefined> = process.env): ModelSettings {
+  return modelSettingsOf(parsed(ModelEnvironment, environment));
 }
 
 export function loadOwnerConfig(environment: Record<string, string | undefined> = process.env): OwnerConfig {

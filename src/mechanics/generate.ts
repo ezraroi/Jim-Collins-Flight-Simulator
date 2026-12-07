@@ -46,7 +46,7 @@ export type Generation<T> =
   | { outcome: "failed"; error: { message: string; retryable: boolean } };
 
 // MVP §11, *How the application runs*: conversation turns stream, the Move first
-export interface Streamed {
+interface Streamed {
   // the field checked, once it has closed, before any word reaches the pilot
   checkedFirst: string;
   check: (value: unknown) => readonly string[];
@@ -172,18 +172,24 @@ async function streamedText(
   return raw;
 }
 
+// MVP §11, *The model*, rule 1: the model and effort sent explicitly, and no server-side fallback
+export function modelRequest(context: Context, model: ModelChoice, component: LlmComponent) {
+  const { effort } = model;
+  if (!isEffort(effort)) throw new Error(`the ${component}'s effort is not one the API takes`);
+  return {
+    ...context.request,
+    model: model.model,
+    max_tokens: MAX_OUTPUT_TOKENS,
+    output_config: { effort },
+  };
+}
+
 // MVP §11, *The model*, rule 1
 export async function generate<T>(services: GenerateServices, call: ModelCall<T>): Promise<Generation<T>> {
   const { store, client, clockAndIds } = services;
   const stored = await store.eventAt(call.pilotId, call.key);
   if (stored !== undefined) return generationOf(stored, call.output.schema);
-  if (!isEffort(call.model.effort)) throw new Error(`the ${call.component}'s effort is not one the API takes`);
-  const request = {
-    ...call.context.request,
-    model: call.model.model,
-    max_tokens: MAX_OUTPUT_TOKENS,
-    output_config: { effort: call.model.effort },
-  };
+  const request = modelRequest(call.context, call.model, call.component);
   const sent = call.streamed === undefined ? request : { ...request, stream: true };
   const stamp: Stamp = {
     component: call.component,

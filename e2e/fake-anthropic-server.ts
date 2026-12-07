@@ -1,11 +1,16 @@
-// #79, *The browser seam*; MVP §11, *The model*; designer-output.schema.ts; quality-gate-report.schema.ts; fixtures/flight-01.json
+// #79, *The browser seam*; MVP §11, *The model*, *How the application runs*; designer-output.schema.ts; quality-gate-report.schema.ts; runtime-move.schema.ts; fixtures/flight-01.json; fixtures/flight-01-turns.json
 import { readFileSync } from "node:fs";
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import { setTimeout } from "node:timers/promises";
 
 const PORT = 8080;
 // IF-05
 const REPLY_DELAY_MILLISECONDS = 1500;
+// IF-10: a turn's words arrive as they are written
+const CHUNK = 8;
+const CHUNK_EVERY_MILLISECONDS = 25;
+// #91: a Move field the pilot's screen must never show
+const MOVE_MARKER = "PLANTED-MOVE-MARKER";
 
 const fixture: unknown = JSON.parse(readFileSync(process.argv[2] ?? "flight-01.json", "utf8"));
 const content =
@@ -13,6 +18,7 @@ const content =
     ? Object.fromEntries(Object.entries(fixture).filter(([key]) => key !== "id" && key !== "references"))
     : {};
 const designerOutput = JSON.stringify({ package: content, collinsResponses: [] });
+const turnsFile: unknown = JSON.parse(readFileSync(process.argv[3] ?? "flight-01-turns.json", "utf8"));
 
 const get = (value: unknown, key: string): unknown =>
   typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
@@ -30,6 +36,48 @@ function partsOf(body: unknown): Map<string, unknown> {
     if (typeof artifact === "string") parts.set(artifact, get(part, "content"));
   }
   return parts;
+}
+
+// RC-01; runtime-turn-checks.ts, `RunState`: flight 01's turn at the run state's turn, its Move carrying a marker
+function runtimeTurn(parts: Map<string, unknown>): string {
+  const turns = [get(turnsFile, "turns")].flat();
+  const next = Number(get(parts.get("run-state"), "nextTurnIndex"));
+  const turn: unknown = turns[Math.min(Math.max(next, 1), turns.length) - 1];
+  const move = get(turn, "move");
+  const marked = {
+    ...(typeof move === "object" ? move : {}),
+    collinsResponses: [{ conceptNamed: MOVE_MARKER, response: "withhold", where: MOVE_MARKER }],
+  };
+  return JSON.stringify({ move: marked, message: get(turn, "message") });
+}
+
+// Anthropic's Messages API, streaming: its server-sent events
+async function stream(response: ServerResponse, text: string, model: unknown): Promise<void> {
+  const send = (type: string, data: object) => {
+    response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
+  };
+  response.writeHead(200, { "content-type": "text/event-stream" });
+  send("message_start", {
+    message: {
+      id: "msg_fake",
+      type: "message",
+      role: "assistant",
+      model,
+      content: [],
+      stop_reason: null,
+      stop_sequence: null,
+      usage: { input_tokens: 1, output_tokens: 1 },
+    },
+  });
+  send("content_block_start", { index: 0, content_block: { type: "text", text: "" } });
+  for (let at = 0; at < text.length; at += CHUNK) {
+    send("content_block_delta", { index: 0, delta: { type: "text_delta", text: text.slice(at, at + CHUNK) } });
+    await setTimeout(CHUNK_EVERY_MILLISECONDS);
+  }
+  send("content_block_stop", { index: 0 });
+  send("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } });
+  send("message_stop", {});
+  response.end();
 }
 
 // GC-01, GC-03; package-quality-rubric.md, *Blocks*
@@ -57,6 +105,10 @@ createServer((request, response) => {
   request.on("end", () => {
     const body: unknown = chunks.length > 0 ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;
     const parts = partsOf(body);
+    if (parts.has("runtime-move-schema")) {
+      void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => stream(response, runtimeTurn(parts), get(body, "model")));
+      return;
+    }
     const text = parts.has("gate-findings-schema") ? passingFindings(parts) : designerOutput;
     void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
       response.writeHead(200, { "content-type": "application/json" });

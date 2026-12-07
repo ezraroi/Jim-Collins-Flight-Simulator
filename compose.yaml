@@ -58,7 +58,8 @@ services:
     volumes:
       - ./e2e/fake-anthropic-server.ts:/fake/fake-anthropic-server.ts:ro
       - ./src/mechanics/fixtures/flight-01.json:/fake/flight-01.json:ro
-    command: ["node", "/fake/fake-anthropic-server.ts", "/fake/flight-01.json"]
+      - ./src/mechanics/fixtures/flight-01-turns.json:/fake/flight-01-turns.json:ro
+    command: ["node", "/fake/fake-anthropic-server.ts", "/fake/flight-01.json", "/fake/flight-01-turns.json"]
 
   postgres:
     image: postgres:18

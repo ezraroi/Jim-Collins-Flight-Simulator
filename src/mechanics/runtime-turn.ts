@@ -1,11 +1,12 @@
 // SC §12.2, §13.4, §14; MVP §4; MVP §5, rows 4 and 5; MVP §11, *How the application runs*, *The model*, *The Run Harness*; runtime-role-contract.md; runtime-input-contract.ts
 import { z } from "zod/v4";
 import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
+import type { FlightPackage } from "@/authored/flight-package.schema";
 import { keyOf, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
 import { RUNTIME_MOVE_SCHEMA_VERSION, RuntimeMove, RuntimeTurn } from "@/authored/runtime-move.schema";
 import { constitutionText, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
-import { assembleContext, type Source, type Sources } from "./context-assembler";
+import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { flightTranscript, flownPackage, runtimeMoves } from "./flight-record-views";
 import type { ModelChoice, Models } from "./models";
@@ -86,7 +87,7 @@ const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): S
 };
 
 // runtime-input-contract.ts; INPUT_ARTIFACT_SOURCES
-export function runtimeSources(
+function runtimeSources(
   texts: AuthoredTexts,
   models: Models,
   record: FlightRecord,
@@ -122,6 +123,22 @@ export function runtimeSources(
   return { sources, model: first?.model ?? models.Runtime, state };
 }
 
+// SC §6.9, §11.4: the Runtime's context for one attempt, built from the flight record and the authored texts
+export function runtimeContext(
+  texts: AuthoredTexts,
+  models: Models,
+  record: FlightRecord,
+  turnIndex: number,
+  retry: number,
+): { context: Context; model: ModelChoice; state: RunState; pkg: FlightPackage } {
+  const pkg = flownPackage(record);
+  if (pkg === null) throw new Error("the flight holds no flown package");
+  const { sources, model, state } = runtimeSources(texts, models, record, turnIndex, retry);
+  const context = assembleContext(RUNTIME_INPUT_CONTRACT, sources);
+  if (!context.ok) throw new Error(`the Runtime's context cannot be assembled: ${context.reasons.join("; ")}`);
+  return { context: context.value, model, state, pkg };
+}
+
 // RC-01, RC-02; MVP §4; MVP §11, *How the application runs*, *The Run Harness*, *Errors, retries and logs*
 export async function runtimeTurn(
   services: RuntimeServices,
@@ -135,17 +152,13 @@ export async function runtimeTurn(
     if (shown) sink.restart();
     shown = false;
     const record = await services.store.flight(pilotId, flightId);
-    const pkg = flownPackage(record);
-    if (pkg === null) throw new Error("the flight holds no flown package");
-    const { sources, model, state } = runtimeSources(services.texts, services.models, record, turnIndex, retry);
-    const context = assembleContext(RUNTIME_INPUT_CONTRACT, sources);
-    if (!context.ok) throw new Error(`the Runtime's context cannot be assembled: ${context.reasons.join("; ")}`);
+    const { context, model, state, pkg } = runtimeContext(services.texts, services.models, record, turnIndex, retry);
     return generate(services, {
       pilotId,
       key: { flightId, step: "runtime", attempt: "", turnIndex, retry },
       component: "Runtime",
       contract: RUNTIME_INPUT_CONTRACT,
-      context: context.value,
+      context,
       model,
       output: {
         name: "RuntimeTurn",
