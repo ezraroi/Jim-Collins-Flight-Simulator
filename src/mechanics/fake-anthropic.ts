@@ -90,10 +90,7 @@ const roleOf = (body: unknown): Role =>
 const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), text: z.string() });
 
 // evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09: a report that quotes the request's own transcript and package
-function evaluatorOutputOf(
-  body: unknown,
-  change: (output: Record<string, unknown>) => object = (o) => o,
-): string {
+function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknown>) => object = (o) => o): string {
   const said = z
     .array(z.unknown())
     .parse(contentOf(body, "flight-transcript"))

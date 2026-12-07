@@ -1,8 +1,8 @@
-// IF-01, IF-04, IF-05, IF-07, IF-08, IF-09, IF-10, IF-11, IF-14, IF-15, IF-29, IF-32; MVP §11, *The guardrails*, *How the application runs*
+// IF-01, IF-04, IF-05, IF-07, IF-08, IF-09, IF-10, IF-11, IF-14 to IF-19, IF-29, IF-32; MVP §11, *The guardrails*, *How the application runs*
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { WORDS } from "../src/authored/interface-words";
+import { AIM_WORDS, WORDS } from "../src/authored/interface-words";
 import { SECOND_PILOT, setPassword, signIn } from "./sign-in";
 
 // fixtures/flight-01.json, the package the fake Anthropic server writes
@@ -32,6 +32,11 @@ const MOVE_MARKER = "PLANTED-MOVE-MARKER";
 // the fake's delay, and its words paced as they are written
 const TURN_WITHIN = 20_000;
 const CLIENT = at(FIXTURE, "scenarioWorld", "simulatedClient", "name");
+// e2e/fake-anthropic-server.ts: the report the fake Evaluator writes, and a marker in each field the pilot view leaves out
+const DEBRIEF_FIRST_LAYER = "You asked before you advised.";
+const REPORT_MARKER = "PLANTED-REPORT-MARKER";
+// the worker's job, the fake's delay, and the panel's checks of the screen state
+const DEBRIEF_WITHIN = 30_000;
 
 test.describe("asking for a flight, then conversing", () => {
   test.describe.configure({ mode: "serial" });
@@ -182,20 +187,70 @@ test.describe("asking for a flight, then conversing", () => {
     await dialog.getByRole("button", { name: WORDS["chat.end-flight"] }).click();
 
     const divider = page.getByRole("separator", { name: WORDS["end.divider"] });
+    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
     await expect(divider).toBeVisible();
     await expect(box).toHaveCount(0);
     await expect(endFlight).toHaveCount(0);
     await expect(firstWords).toHaveCount(0);
     await expect(log.getByText("And then?")).toBeVisible();
+    await expect(panel.getByRole("status")).toHaveText(WORDS["debrief.writing"]);
+    const writing = await new AxeBuilder({ page }).analyze();
+    expect(writing.violations).toEqual([]);
     await page.reload();
-    await expect(divider).toBeVisible();
-    await expect(log.getByText(firstLine(4).slice(0, 40))).toBeVisible();
+    await expect(divider).toBeAttached();
+    await expect(log.getByText(firstLine(4).slice(0, 40))).toBeAttached();
     await expect(firstWords).toHaveCount(0);
     await expect(lastWords).toHaveCount(0);
     await expect(page.getByRole("textbox")).toHaveCount(0);
-    await expect(page.getByRole("button")).toHaveCount(0);
-    await expect(page.getByRole("status")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: WORDS["chat.end-flight"] })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: WORDS["chat.send"] })).toHaveCount(0);
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     const ended = await new AxeBuilder({ page }).analyze();
     expect(ended.violations).toEqual([]);
+  });
+
+  test("the debrief opens over the read-only conversation and shows only the pilot view, in IF-18's order, the aim in its own word and nothing of the system's own material; done records leaving and returns the pilot to the entry (IF-15 to IF-19; IF-11; §1.1)", async ({
+    page,
+  }) => {
+    await signIn(page, SECOND_PILOT);
+    await page.goto("/flight");
+    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    const text = await panel.innerText();
+    const at = (shown: string) => text.indexOf(shown);
+    const order = [
+      DEBRIEF_FIRST_LAYER,
+      WORDS["judgment.contestable"],
+      "Your first question went to what changed.",
+      "What changed in the last two",
+      "so this counts as not yet arrived",
+      WORDS["debrief.judged-against"],
+      WORDS["debrief.aim"],
+      WORDS["debrief.evidence-of-arrival"],
+      WORDS["debrief.more-detail"],
+      WORDS["debrief.done"],
+    ].map(at);
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    const aimWords = Object.values(AIM_WORDS).map((id) => WORDS[id]);
+    const aim = panel.getByRole("definition").first();
+    expect(aimWords).toContain(await aim.innerText());
+    expect(text).not.toContain("§");
+    expect(text).not.toMatch(/\b\d+\.\d+\b/);
+    expect(text).not.toMatch(/\.(md|ts|json)\b/);
+    expect(await page.content()).not.toContain(REPORT_MARKER);
+    expect(text).not.toContain(WORDS["debrief.attractive-failures"]);
+    await panel.getByText(WORDS["debrief.more-detail"]).click();
+    await expect(panel.getByText("What the flight showed, at more length.")).toBeVisible();
+    const shown = await new AxeBuilder({ page }).analyze();
+    expect(shown.violations).toEqual([]);
+
+    await page.reload();
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible();
+    await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("button")).toHaveText([WORDS["entry.start"]]);
+    await page.goto("/flight");
+    await expect(page).toHaveURL("/");
   });
 });

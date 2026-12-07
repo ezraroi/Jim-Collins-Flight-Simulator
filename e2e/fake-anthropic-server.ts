@@ -11,6 +11,8 @@ const CHUNK = 8;
 const CHUNK_EVERY_MILLISECONDS = 25;
 // #91: a Move field the pilot's screen must never show
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
+// IF-18: an Evaluation Report field the pilot view leaves out
+const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 
 const fixture: unknown = JSON.parse(readFileSync(process.argv[2] ?? "flight-01.json", "utf8"));
 const content =
@@ -49,6 +51,46 @@ function runtimeTurn(parts: Map<string, unknown>): string {
     collinsResponses: [{ conceptNamed: MOVE_MARKER, response: "withhold", where: MOVE_MARKER }],
   };
   return JSON.stringify({ move: marked, message: get(turn, "message") });
+}
+
+// evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09: a report quoting the request's own transcript, with a marker in each field pilotView leaves out
+function evaluatorOutput(parts: Map<string, unknown>): string {
+  const said = [parts.get("flight-transcript")].flat();
+  const textFrom = (from: string) => {
+    const entry: unknown = said.find((e) => get(e, "from") === from);
+    const text = get(entry, "text");
+    return typeof text === "string" ? text.slice(0, 30) : "";
+  };
+  const pkg = parts.get("flight-package");
+  const evidence = [get(get(pkg, "evaluationContract"), "observableEvidenceOfArrival")].flat().slice(0, 1);
+  return JSON.stringify({
+    debrief: { firstLayer: "You asked before you advised.", detail: "What the flight showed, at more length." },
+    classification: {
+      label: "not yet arrived",
+      route: "The flight ended before a defensible move, so this counts as not yet arrived.",
+      judgmentIds: ["j1"],
+    },
+    criteriaStated: {
+      aim: get(get(pkg, "references"), "capability"),
+      evidenceOfArrival: evidence,
+      attractiveFailuresFallenInto: [],
+    },
+    judgments: [
+      {
+        id: "j1",
+        kind: "contestable",
+        claim: "Your first question went to what changed.",
+        rationale: "Plausibly the decisive unknown, given the available evidence.",
+        evidence: [
+          { from: "pilot", quote: textFrom("pilot") },
+          { from: "runtime", quote: textFrom("runtime") },
+        ],
+      },
+    ],
+    undeclaredHelp: [{ turnIndex: 1, quote: textFrom("runtime"), what: REPORT_MARKER }],
+    packageProblems: [{ what: REPORT_MARKER, evidence: [{ from: "pilot", quote: textFrom("pilot") }] }],
+    collinsResponses: [{ conceptNamed: REPORT_MARKER, response: "withhold", where: REPORT_MARKER }],
+  });
 }
 
 // Anthropic's Messages API, streaming: its server-sent events
@@ -109,7 +151,11 @@ createServer((request, response) => {
       void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => stream(response, runtimeTurn(parts), get(body, "model")));
       return;
     }
-    const text = parts.has("gate-findings-schema") ? passingFindings(parts) : designerOutput;
+    const text = parts.has("evaluation-report-schema")
+      ? evaluatorOutput(parts)
+      : parts.has("gate-findings-schema")
+        ? passingFindings(parts)
+        : designerOutput;
     void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(
