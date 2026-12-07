@@ -41,7 +41,7 @@ export const WORDS = {
   "chat.send": "Send",
   "chat.in-progress": "…",
   "chat.end-flight": "End flight",
-  "failure.could-not-answer": "The Simulator couldn't answer just now.",
+  "failure.could-not-answer": "No answer came just now.",
   "failure.try-again": "Try again",
   "failure.cannot-continue": "This conversation can't continue from here. End the flight to go to the debrief.",
 
