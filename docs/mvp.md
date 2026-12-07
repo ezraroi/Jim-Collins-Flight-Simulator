@@ -1,10 +1,10 @@
 # Collins Strategic Flight Simulator — MVP Definition
 
-**Version:** 0.19 **Date:** 7 December 2026 **Owner:** Roi
+**Version:** 0.20 **Date:** 7 December 2026 **Owner:** Roi
 **Status:** Agreed design decisions for the MVP phase, before any build. Each decision was taken jointly with Roi, in sessions on 2 and 3 October 2026, and each section rests on the one before it.
 **Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF).
 **Kind:** **Not a governing document** (PC §6). It records the design team's decisions for one phase. Where a decision implies a rule the product must satisfy, the rule is stated by the artifact MVP §10 names for it, and binds from there; until then the decision is a design commitment, not a product rule. **One decision conflicts with CMDF** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
-**Technical status:** Selects the stack — Next.js started with `create-next-app`, Tailwind CSS with shadcn/ui, Anthropic's own TypeScript SDK, PostgreSQL through Drizzle, pg-boss with a separate worker, and Better Auth beside a pilot directory of our own, so the language is TypeScript — and the model: Anthropic's API, with a model for each component (MVP §11). The code is one npm package, in four folders under `src/` — `authored/`, `mechanics/`, `app/` and `worker/` (MVP §11). The flight record is stored in PostgreSQL through Drizzle, and a pilot signs in with a Google account, only the two pilots' addresses let in (MVP §11). The deployment is a laptop setup: one container image run as web and as worker, with PostgreSQL, under Docker Compose; the managed platform is its own later ticket (MVP §11).
+**Technical status:** Selects the stack — Next.js started with `create-next-app`, Tailwind CSS with shadcn/ui, Anthropic's own TypeScript SDK, PostgreSQL through Drizzle, pg-boss with a separate worker, and Better Auth beside a pilot directory of our own, so the language is TypeScript — and the model: Anthropic's API, with a model for each component (MVP §11). The code is one npm package, in four folders under `src/` — `authored/`, `mechanics/`, `app/` and `worker/` (MVP §11) — checked by CI on every push, with Vitest, Playwright, ESLint and Prettier on Node.js 26, and merged into `main` only when the check passes — decided, not yet built (MVP §11). The flight record is stored in PostgreSQL through Drizzle, and a pilot signs in with a Google account, only the two pilots' addresses let in (MVP §11). The deployment is a laptop setup: one container image run as web and as worker, with PostgreSQL, under Docker Compose; the managed platform is its own later ticket (MVP §11).
 
 **Citation convention.** Every cross-reference names its document — `PC §9`, `SC §15.1`, `PC AT-16`, `SC AT-15`, `MVP §4` — because the documents share section and test numbers.
 
@@ -262,6 +262,7 @@ This is SC §9.2's coverage-aware random exploration. **The weights are a parame
 - **Recognition is never aimed in the MVP** (MVP §7): PC §11.2 does not list it for the one format, so no flight gathers evidence of it until a second format or a changed list exists.
 - **The Package Designer and the Package Quality Gate start on the same model** (MVP §11), so they may share blind spots. Roi's hypothesis is that blind spots come from the prompt, the role and the context, not from the model, and the MVP tests it: a Quality Gate false accept traced to a flaw in the Package Designer's output would count against it. SC §11.6 permits it; the test belongs with the Quality Gate calibration (SC §15.5, `SC-OQ-13`).
 - **The cost of a flight is a rough estimate**, about $2.60 without prompt caching and about $1.70 with it, which is 40 to 60 flights a month inside $100. It assumes about 20 Runtime turns, which is probably high — the hand-run flights ran a few turns — until real flights give a count, a Collins Evidence Bundle of about 20,000 tokens in every call (the bundles run from 36,485 to 104,012 characters), and Anthropic's prices on 11 October 2026; it leaves out any extra output from thinking. Roi confirmed on 11 October 2026 that his credits cover our application's API calls.
+- **The repository is public** (Roi, 7 December 2026, "The engineering guardrails", [#72](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/72)), ahead of its planned release as open source. Anyone can read what the product's copy carries as source text — Collins article bodies, the diagnostic tools and book excerpts (MVP §6) — and how a flight is meant to tempt: the scenario grammar, the Package Quality Rubric, the Role Contracts and the two hand-run flights, which MVP §8 keeps from pilots by hiding Flight Packages. That Moshiko does not read them now rests on procedure alone (MVP §8, and Roi's contamination above). Stage A's seal holds nothing yet, but a seal stored here can no longer be kept from a reader, which is how `docs/validation/stage-a/record.md` says it is sealed.
 - **The governing-document consequences of one kind of pilot are not yet swept** — [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27).
 
 ---
@@ -376,6 +377,32 @@ All of it is TypeScript, so the MVP's language is TypeScript.
 **"The application" names the whole** — the routes, the worker, the mechanics and the authored artifacts together — never one folder. **The web service and the worker hold only their entry points** — routes and screens, and job handlers — **and the logic they share lives in `src/mechanics/`**, where the one path to a model is (*The model*, below). Dependencies run one way, so an authored artifact never rests on the code that runs the product, and neither `src/app/` nor `src/worker/` imports the other. **The import directions are rules, not packages:** `npm run validate-layout` resolves every import to the folder it lands in and fails if one breaks the table, which holds inside one package as it would across several; separate packages would buy separate dependency lists and versioning, and the MVP needs neither. **The table lists every folder under `src/`**: `npm run validate-layout` fails a file in any other, and a folder a tool needs — shadcn's components, the Drizzle schema, the sign-in configuration — joins the table with its import rule when the application is built. Code imports another folder through the `@/` alias, set in `tsconfig.json` as Next.js sets it for `src/`. Every script runs from the repository root. The files the application reads at run time — the Markdown contracts and the Collins copy — reach it in the build, which copies the `src/authored/` folder whole (*How the application runs*, above).
 
 **The Practice Selection Policy is the component** behind SC §9.1's replaceable boundary (MVP §3). The strategy it runs — SC §9.1's *replaceable strategy*, §9.2's *initial strategy* — is stated by the [Practice Selection Strategy](../src/authored/practice-selection-strategy.md) and run by its code in `src/mechanics/`.
+
+### The guardrails
+
+**Decided jointly with Roi on 7 December 2026** ("The engineering guardrails", [#72](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/72)). Like the rules above, this governs how the design team builds the MVP and is not a product rule.
+
+**Decided, not yet built**: none of what follows exists in the repository yet. The build spec — the spec Roi writes with `/to-spec` once "The coding standards" ([#76](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/76)) closes (map [#31](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/31)) — builds it in its first ticket.
+
+**CI is the guardrail, and it blocks a merge.** A GitHub Actions workflow runs on every push and every pull request: it installs from the lockfile with `npm ci` and runs `npm run check`, and nothing else, so CI and a developer run the same command. No git hook runs the checks. **A ruleset on `main` makes the CI check binding**: every change arrives through a pull request, which needs no approval; the CI check must pass, on a branch up to date with `main`; nobody may force-push to `main` or delete it; and nobody bypasses the ruleset, Roi included. The ruleset names the CI check, so it is created once the workflow exists.
+
+**A check fails or does not exist.** No check only warns. A check joins `npm run check` once the code passes it, or in the change that makes the code pass it.
+
+**`npm run check` runs every check**: the typecheck, ESLint, Prettier's check and the tests.
+
+| Tool | Carries |
+|---|---|
+| **Vitest** | the unit and integration tests, run by `npm test`. The `validate-*` scripts move into it: each numbered check becomes a test named by its ID, each planted case a test that the check fails on it, and each script's PASS conditions, where it states them, the header of its test file. A test file sits beside the code it tests, as `*.test.ts` in that code's folder |
+| **Playwright** | the end-to-end tests, the `async` Server Components Vitest cannot test among them, in an `e2e/` folder at the repository root; it joins `npm run check` with the first screen |
+| **ESLint** | linting, with typescript-eslint's type-checked rules and Next.js's own rules |
+| **Prettier** | the formatting of the code; ESLint leaves formatting to it, and the check fails on any code file Prettier would change. It leaves the Markdown files and the product's copy of the Collins graph as they are: a rewritten Role Contract would change an authored artifact without a new version, and the copy is a snapshot (MVP §6) |
+| **Node.js 26** | the runtime, pinned in `.nvmrc` and in `package.json`'s `engines`; CI reads `.nvmrc` |
+
+**Which rules the checks enforce is decided in "The coding standards"** ([#76](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/76)): a mechanical rule becomes a check, and a judgement rule goes in `CODING_STANDARDS.md`, which `/code-review` reads.
+
+**The build spec's first ticket builds the guardrails**, before the Next.js project is generated, so the generated code arrives under checks that already run. `create-next-app` refuses a folder that is not empty and writes its own ESLint configuration: the project is generated in an empty folder and moved in (*Where the application lives*, above), its ESLint configuration is dropped, and Next.js's rules join ours.
+
+**A session running `/implement` commits to its ticket's branch, never to `main`**, and pushes only when Roi asks; `CLAUDE.md` holds the rule.
 
 ### The model
 
