@@ -23,6 +23,7 @@ import {
   type ScriptedReply,
 } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
+import { DesignerOutput } from "@/authored/designer-output.schema";
 import { evaluationReports } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData } from "./jobs";
 import { modelsOf, type Models } from "./models";
@@ -350,12 +351,23 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
   const sessionAnalyzerOf = (pilotId: string, flightId: string): FlightEvent[] =>
     flownBy(pilotId, flightId, now, MARKER, true).filter((e) => e.step === "session analyzer");
 
+  // the same pilot's last flown package on this aim, marked in its scene and nowhere its enums are read
+  const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
+    events.map((e) => {
+      if (e.step !== "package designer") return e;
+      const { package: pkg, ...rest } = DesignerOutput.parse(e.data.output);
+      return FlightEvent.parse({
+        ...e,
+        data: { ...e.data, output: { ...rest, package: { ...pkg, initialScene: `${pkg.initialScene} ${MARKER}` } } },
+      });
+    });
+
   const run = async () => {
     const pilotId = newPilot();
     const other = newPilot();
     const texts = markedTexts();
     await write([
-      ...flownBy(pilotId, clockAndIds.newId(), now, MARKER, false),
+      ...lastFlownMarked(flownBy(pilotId, clockAndIds.newId(), now, MARKER, false)),
       ...flownBy(other, clockAndIds.newId(), now, MARKER, true),
     ]);
     const flight = await flownAndEnded(pilotId, {

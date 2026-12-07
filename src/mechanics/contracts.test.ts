@@ -844,6 +844,18 @@ describe("K20 The two hand-written Evaluation Reports pass every report check: f
     expect(pv).not.toMatch(/undeclaredHelp|packageProblems|"from"|"label"/);
   });
 
+  test("K20 no field of the pilot view but the aim, which the screen shows in its own word, holds a section sign, a version or a file name (IF-11, IF-18; §1.1)", () => {
+    const leaks = [report01, report02].flatMap((r) => {
+      const { criteria, ...rest } = pilotView(EvaluationReport.parse(r));
+      const { aim: _aim, ...otherCriteria } = criteria;
+      return [JSON.stringify(rest), JSON.stringify(otherCriteria)].filter((s) =>
+        /§|\b\d+\.\d+\b|\.(md|ts|json)\b/.test(s),
+      );
+    });
+    expect(leaks).toEqual([]);
+    expect(pilotView(EvaluationReport.parse(report01)).criteria.aim).toMatch(/§/);
+  });
+
   test("K20 the flight-01 Feedback Record passes", () => {
     expect(reasonsOf(checkFeedbackRecord(feedback01, fbSources))).toEqual([]);
   });
