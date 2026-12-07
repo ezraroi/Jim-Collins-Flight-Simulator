@@ -4,6 +4,9 @@ import type { Generation } from "./generate";
 // MVP §11, *The Run Harness*
 const MODEL_CALL_RETRIES = 2;
 
+// MVP §11, *The Run Harness*: three Flight Packages for one request
+export const PACKAGE_ATTEMPTS = ["1", "2", "3"] as const;
+
 // MVP §11, *Errors, retries and logs*
 export async function retried<T>(
   attempt: (retry: number, previous: Generation<T> | undefined) => Promise<Generation<T>>,

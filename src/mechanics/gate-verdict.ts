@@ -1,7 +1,7 @@
 // GC-01, GC-03, GC-05, GC-07; package-quality-gate-role-contract.md; package-quality-rubric.md
 import assert from "node:assert/strict";
 import { CODE_CHECKS } from "./gate-code-checks";
-import { refuse, ok, type Result } from "./result";
+import { ok, refuseWith, type Result } from "./result";
 import {
   CodeCheck,
   GateFindings,
@@ -73,25 +73,28 @@ function changeOf(f: { ruleId: string; change?: string | undefined }): string {
   return f.change;
 }
 
-export function assembleReport(input: ReportInput): Result<QualityGateReport> {
+// GC-01, GC-03, GC-05
+export type FindingsInput = Omit<ReportInput, "id" | "flightPackageId" | "findingsStamp">;
+
+// GC-01, GC-03, GC-05; flight-record.schema.ts, `refused`
+export function findingsGaps(input: FindingsInput): string[] {
   const rubric = parseRubric(input.rubricMarkdown);
   const findings = GateFindings.parse(input.findings).findings;
   const seen = new Set<string>();
   for (const f of findings) {
-    if (!rubric.has(f.ruleId)) return refuse(`${f.ruleId} is not a rule in the Rubric`);
-    if (seen.has(f.ruleId)) return refuse(`${f.ruleId} is judged twice`);
+    if (!rubric.has(f.ruleId)) return [`${f.ruleId} is not a rule in the Rubric`];
+    if (seen.has(f.ruleId)) return [`${f.ruleId} is judged twice`];
     seen.add(f.ruleId);
     const notJudged = (f.ruleId === "VP-03" || f.ruleId === "VP-04") && input.minimumStructuralDifferences === 0;
-    if (f.result === "not applicable" && !notJudged) return refuse(`${f.ruleId} cannot be not applicable here`);
-    if (f.result !== "not applicable" && notJudged)
-      return refuse(`${f.ruleId} is not judged where the Brief's minimum is 0`);
+    if (f.result === "not applicable" && !notJudged) return [`${f.ruleId} cannot be not applicable here`];
+    if (f.result !== "not applicable" && notJudged) return [`${f.ruleId} is not judged where the Brief's minimum is 0`];
     if (f.sameFlawAs && !findings.some((g) => g.ruleId === f.sameFlawAs)) {
-      return refuse(`${f.ruleId} names ${f.sameFlawAs} as the same flaw, which has no finding`);
+      return [`${f.ruleId} names ${f.sameFlawAs} as the same flaw, which has no finding`];
     }
   }
   for (const name of CODE_CHECKS) {
     if (input.codeChecks.filter((c) => c.check === name).length !== 1)
-      return refuse(`the code check "${name}" is not recorded exactly once`);
+      return [`the code check "${name}" is not recorded exactly once`];
   }
   const texts: Record<string, string | undefined> = {
     package: input.evidenceTexts.package,
@@ -103,14 +106,20 @@ export function assembleReport(input: ReportInput): Result<QualityGateReport> {
   for (const f of findings) {
     for (const e of f.evidence) {
       const source = texts[e.from];
-      if (source === undefined) return refuse(`${f.ruleId} quotes the ${e.from}, which the Gate was not given`);
+      if (source === undefined) return [`${f.ruleId} quotes the ${e.from}, which the Gate was not given`];
       if (!normalize(source).includes(normalize(e.quote)))
-        return refuse(`${f.ruleId} quotes words that are not in the ${e.from}: "${e.quote.slice(0, 60)}"`);
+        return [`${f.ruleId} quotes words that are not in the ${e.from}: "${e.quote.slice(0, 60)}"`];
     }
   }
   const unjudged = [...rubric.keys()].filter((id) => !seen.has(id));
-  if (unjudged.length > 0) return refuse(`the findings leave ${unjudged.join(", ")} unjudged`);
+  return unjudged.length > 0 ? [`the findings leave ${unjudged.join(", ")} unjudged`] : [];
+}
 
+export function assembleReport(input: ReportInput): Result<QualityGateReport> {
+  const gaps = findingsGaps(input);
+  if (gaps.length > 0) return refuseWith(gaps);
+  const rubric = parseRubric(input.rubricMarkdown);
+  const findings = GateFindings.parse(input.findings).findings;
   const failed = findings.filter((f) => f.result === "fail");
   const blocks = (ruleId: string) => rubric.get(ruleId) === true;
   const blockingFindings = failed.filter((f) => blocks(f.ruleId));

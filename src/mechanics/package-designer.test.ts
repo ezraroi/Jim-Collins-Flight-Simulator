@@ -2,9 +2,8 @@ import { readFileSync } from "node:fs";
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
-import { FlightEvent, FlightRecord, keyOf, MODEL_CALL_STEPS } from "@/authored/flight-record.schema";
+import { FlightEvent, FlightRecord, keyOf } from "@/authored/flight-record.schema";
 import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
-import type { PracticeBrief } from "@/authored/practice-brief.schema";
 import { askForFlight } from "./ask-for-flight";
 import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
@@ -26,7 +25,7 @@ import { modelsOf } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { preparationFailed, prepareFlight } from "./prepare-flight";
 import { screenState } from "./screen-state";
-import { selectPractice } from "./select-practice";
+import { briefFor, contextPartsOf, editedTexts, flownBy, insertAfter, markOtherAims } from "./preparation-test-kit";
 
 const database = migratedTestDatabase();
 const collins = loadCollins();
@@ -77,11 +76,13 @@ const ask = async (pilotId: string) => {
 };
 
 const prepared = async (script: ScriptedReply[] = [], pilotId = newPilot()) => {
-  const fake = fakeAnthropic(script);
+  const fake = fakeAnthropic({ designer: script });
   const { flightId, data } = await ask(pilotId);
   await prepareFlight(servicesWith(fake), data);
   return { pilotId, flightId, data, fake, record: await store().flight(pilotId, flightId) };
 };
+
+const designerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "designer");
 
 type DesignerEvent = Extract<FlightEvent, { step: "package designer" }>;
 const designerCalls = (record: FlightRecord) => record.filter((e): e is DesignerEvent => e.step === "package designer");
@@ -94,7 +95,7 @@ const HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)`$/m.exec(
 describe("the preparation job calls the Package Designer through generate(), and the record holds its context, its whole output and its stamp (MVP §5, rows 2 and 5; MVP §11, *The model*)", () => {
   test("an accepted Designer Output is written once, at package 1, retry 0, stamped with the model and effort its Role Contract's header states", async () => {
     const { record } = await prepared();
-    expect(record.map((e) => e.step)).toEqual(["request", "practice brief", "bundle", "package designer"]);
+    expect(record.map((e) => e.step).slice(0, 4)).toEqual(["request", "practice brief", "bundle", "package designer"]);
     const [call] = designerCalls(record);
     expect(call).toMatchObject({ attempt: "1", turnIndex: 0, retry: 0, data: { outcome: "accepted" } });
     expect(call?.data.stamp).toMatchObject({
@@ -109,8 +110,8 @@ describe("the preparation job calls the Package Designer through generate(), and
   test("the record keeps the request exactly as the client sent it: the effort sent explicitly, and no server-side fallback", async () => {
     const { record, fake } = await prepared();
     const [call] = designerCalls(record);
-    const [sent] = fake.requests;
-    expect(fake.requests).toHaveLength(1);
+    const [sent] = designerRequests(fake);
+    expect(designerRequests(fake)).toHaveLength(1);
     expect(sent?.url).toBe(`${FAKE_SETTINGS.baseUrl}/v1/messages`);
     expect(sent?.body).toEqual(field(call?.data.context, "request"));
     expect(sent?.body).toMatchObject({ model: HEADER?.[1], output_config: { effort: HEADER?.[2] } });
@@ -118,11 +119,11 @@ describe("the preparation job calls the Package Designer through generate(), and
   });
 
   test("the SDK's transport retries are the SDK's: a 500 retried by the client is one model call in the record", async () => {
-    const fake = fakeAnthropic([{ status: 500 }], { transportRetries: 1 });
+    const fake = fakeAnthropic({ designer: [{ status: 500 }] }, { transportRetries: 1 });
     const pilotId = newPilot();
     const { flightId, data } = await ask(pilotId);
     await prepareFlight(servicesWith(fake), data);
-    expect(fake.requests).toHaveLength(2);
+    expect(designerRequests(fake)).toHaveLength(2);
     const calls = designerCalls(await store().flight(pilotId, flightId));
     expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([[0, "accepted"]]);
   });
@@ -163,7 +164,7 @@ describe("the preparation job calls the Package Designer through generate(), and
   test("a job run twice adds nothing and calls no model again", async () => {
     const { pilotId, flightId, data, fake, record } = await prepared([{ text: "not json" }]);
     await prepareFlight(servicesWith(fake), data);
-    expect(fake.requests).toHaveLength(2);
+    expect(designerRequests(fake)).toHaveLength(2);
     expect(await store().flight(pilotId, flightId)).toEqual(record);
   });
 });
@@ -172,7 +173,7 @@ describe("the retry function: two retries for a call that fails or an output tha
   test("three refused outputs write *preparation failed*, and the pilot is free to ask again (IF-04, IF-06; #79, story 15)", async () => {
     const bad = { text: "not json" };
     const { pilotId, flightId, record, fake } = await prepared([bad, bad, bad]);
-    expect(fake.requests).toHaveLength(3);
+    expect(designerRequests(fake)).toHaveLength(3);
     expect(record.map((e) => e.step)).toEqual([
       "request",
       "practice brief",
@@ -203,7 +204,7 @@ describe("the retry function: two retries for a call that fails or an output tha
 
   test("a request the API refuses outright is not retried", async () => {
     const { record, fake } = await prepared([{ status: 400 }]);
-    expect(fake.requests).toHaveLength(1);
+    expect(designerRequests(fake)).toHaveLength(1);
     expect(designerCalls(record).map((c) => [c.data.outcome, c.data.error?.retryable])).toEqual([["failed", false]]);
     expect(record.at(-1)?.step).toBe("preparation failed");
   });
@@ -230,111 +231,34 @@ describe("*preparation failed*: a preparation whose last attempt failed ends the
 // #79, *The context each model receives*
 describe("the Package Designer's context holds exactly what its Role Input Contract requires, and nothing it forbids (SC §6.9, §11.4; MVP §11, *The guardrails*)", () => {
   const MARKER = "PLANTED-FORBIDDEN-MARKER";
-  const FIXTURE: unknown = JSON.parse(
-    readFileSync(new URL("./fixtures/flight-01-record.json", import.meta.url), "utf8"),
-  );
-
-  const marked = (value: unknown): unknown =>
-    typeof value === "string"
-      ? `${value} ${MARKER}`
-      : Array.isArray(value)
-        ? value.map(marked)
-        : typeof value === "object" && value !== null
-          ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, marked(v)]))
-          : value;
-
-  // package-designer-input-contract.ts; SC §16.8; fixtures/flight-01-record.json
-  const flownBy = (pilotId: string, flightId: string, markPackage: boolean): FlightEvent[] =>
-    FlightRecord.parse(FIXTURE).map((event) => {
-      const moved = { ...event, pilotId, flightId, at: clockAndIds.now() };
-      if (moved.step === "pilot message" || moved.step === "pilot dispute turn" || moved.step === "acknowledgment")
-        return FlightEvent.parse({ ...moved, data: { ...moved.data, text: marked(moved.data.text) } });
-      if (moved.step === "feedback opened" && moved.data.pilotText !== undefined)
-        return FlightEvent.parse({ ...moved, data: { ...moved.data, pilotText: marked(moved.data.pilotText) } });
-      if (!(moved.step in MODEL_CALL_STEPS) || !("stamp" in moved.data)) return FlightEvent.parse(moved);
-      const output: unknown =
-        moved.step === "package designer" && !markPackage
-          ? {
-              ...Object(moved.data.output),
-              collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
-            }
-          : marked(moved.data.output);
-      return FlightEvent.parse({
-        ...moved,
-        data: {
-          ...moved.data,
-          output,
-          context: { parts: [{ artifact: "role-contract", version: "fixture", content: MARKER }], request: {} },
-          stamp: { ...moved.data.stamp, producedWith: { "role-contract": "fixture" } },
-        },
-      });
-    });
-
-  const closed = (events: FlightEvent[]): FlightEvent[] => {
-    const [first] = events;
-    if (first === undefined) throw new Error("the fixture holds no events");
-    return [...events, FlightEvent.parse({ ...first, step: "debrief closed", at: clockAndIds.now(), data: {} })];
-  };
+  const now = () => clockAndIds.now();
 
   const write = async (events: FlightEvent[]) => {
     for (const event of events) expect(await store().append(event)).toMatchObject({ ok: true });
   };
 
-  const insertAfter = (text: string, heading: RegExp) => {
-    const lines = text.split("\n");
-    const at = lines.findIndex((l) => heading.test(l));
-    expect(at).toBeGreaterThan(-1);
-    lines.splice(at + 1, 0, "", MARKER);
-    return lines.join("\n");
-  };
-
   // package-designer-input-contract.ts; MVP §11, *The model*
-  const markedTexts = (): AuthoredTexts => {
-    const texts = new Map(TEXTS);
-    const edit = (name: string, change: (text: string) => string) => {
-      texts.set(name, change(texts.get(name) ?? ""));
-    };
-    edit("package-designer-role-contract.md", (t) => insertAfter(insertAfter(t, /^## Part 1\. /), /^## Part 3\. /));
-    edit("collins-grounding-policy.md", (t) => insertAfter(insertAfter(t, /^## Part 2\. /), /^## Part 5\. /));
-    edit("package-quality-rubric.md", (t) => `${t}\n${MARKER}\n`);
-    edit("package-quality-gate-role-contract.md", (t) => `${t}\n${MARKER}\n`);
-    edit("constitution-texts.md", (t) =>
-      insertAfter(insertAfter(insertAfter(insertAfter(t, /^## 9\.2 /), /^## 9\.3 /), /^## 9\.5 /), /^## 9\.6 /),
-    );
-    return texts;
-  };
-
-  // VP-03; SC §9.1; package-designer-input-contract.ts
-  const briefFor = (pilotId: string, flightId: string): FlightEvent => {
-    const drawn: PracticeBrief = selectPractice(collins, [], flightId);
-    return FlightEvent.parse({
-      flightId,
-      pilotId,
-      step: "practice brief",
-      attempt: "",
-      turnIndex: 0,
-      retry: 0,
-      at: clockAndIds.now(),
-      data: {
-        ...drawn,
-        aim: "PC §9.4 Investigation",
-        scenarioVariationConstraints: { minimumStructuralDifferences: 1 },
-        selectionRationale: MARKER,
-        producedWith: { ...drawn.producedWith, planted: MARKER },
-      },
+  const markedTexts = (): AuthoredTexts =>
+    editedTexts(TEXTS, {
+      "package-designer-role-contract.md": (t) =>
+        insertAfter(insertAfter(t, /^## Part 1\. /, MARKER), /^## Part 3\. /, MARKER),
+      "collins-grounding-policy.md": (t) =>
+        insertAfter(insertAfter(t, /^## Part 2\. /, MARKER), /^## Part 5\. /, MARKER),
+      "package-quality-rubric.md": (t) => `${t}\n${MARKER}\n`,
+      "package-quality-gate-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "constitution-texts.md": (t) => markOtherAims(t, MARKER),
     });
-  };
 
   const run = async () => {
     const pilotId = newPilot();
     const other = newPilot();
     await write([
-      ...closed(flownBy(pilotId, clockAndIds.newId(), false)),
-      ...closed(flownBy(other, clockAndIds.newId(), true)),
+      ...flownBy(pilotId, clockAndIds.newId(), now, MARKER, false),
+      ...flownBy(other, clockAndIds.newId(), now, MARKER, true),
     ]);
     const { flightId, data } = await ask(pilotId);
-    await write(closed(flownBy(other, clockAndIds.newId(), true)));
-    const brief = briefFor(pilotId, flightId);
+    await write(flownBy(other, clockAndIds.newId(), now, MARKER, true));
+    const brief = briefFor(collins, pilotId, flightId, now(), MARKER);
     await write([brief]);
     const fake = fakeAnthropic();
     await prepareFlight(servicesWith(fake, markedTexts()), data);
@@ -343,8 +267,7 @@ describe("the Package Designer's context holds exactly what its Role Input Contr
     return { call, fake, brief, record: await store().flight(pilotId, flightId) };
   };
 
-  const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
-  const partsOf = (call: DesignerEvent) => Parts.parse(field(call.data.context, "parts"));
+  const partsOf = (call: DesignerEvent) => contextPartsOf(call);
 
   test("exactly the required parts are present, in the contract's order, and nothing else", async () => {
     const { call } = await run();
@@ -378,7 +301,7 @@ describe("the Package Designer's context holds exactly what its Role Input Contr
 
   test("a marker planted in every input the contract forbids, and in another pilot's records, appears nowhere in the request", async () => {
     const { call, fake } = await run();
-    const sent = JSON.stringify(fake.requests.map((r) => r.body));
+    const sent = JSON.stringify(designerRequests(fake).map((r) => r.body));
     const stored = JSON.stringify(call.data.context);
     expect(sent).not.toContain(MARKER);
     expect(stored).not.toContain(MARKER);

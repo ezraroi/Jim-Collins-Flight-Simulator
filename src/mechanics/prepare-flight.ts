@@ -1,10 +1,15 @@
-// MVP §5, rows 1, 2 and 4; MVP §11, *The Run Harness*, *How the application runs*, L2, L4; CG-01, CG-11; IF-06
-import type { FlightEvent } from "@/authored/flight-record.schema";
+// MVP §5, rows 1, 2, 3 and 4; MVP §11, *The Run Harness*, *How the application runs*, L2, L4; SC §15; CG-01, CG-11; IF-06
+import { FlightEvent, keyOf as keyText, type Step } from "@/authored/flight-record.schema";
 import type { Collins } from "./collins";
 import { composeBundle } from "./compose-bundle";
-import { designPackage, type DesignServices } from "./design-package";
+import { designPackage, type DesignServices, type SentBack } from "./design-package";
+import { runCodeChecks } from "./gate-code-checks";
+import { gateVerdictOf } from "./gate-verdict";
 import { jobDataOf } from "./jobs";
 import type { PracticeSelectionPolicy } from "./practice-selection-policy";
+import type { BriefEvent, BundleEvent } from "./preparation-sources";
+import { PACKAGE_ATTEMPTS } from "./retry";
+import { reviewPackage } from "./review-package";
 
 interface Services extends DesignServices {
   policy: PracticeSelectionPolicy;
@@ -30,13 +35,28 @@ async function once(
   return raced;
 }
 
-const keyOf = (request: FlightEvent, step: "practice brief" | "bundle" | "preparation failed") => ({
+const keyOf = (request: FlightEvent, step: Step, attempt = "") => ({
   flightId: request.flightId,
   step,
-  attempt: "",
+  attempt,
   turnIndex: 0,
   retry: 0,
 });
+
+// IF-04, IF-06; MVP §11, *The Run Harness*
+const ENDS = ["package flown", "package loop exhausted", "preparation failed"] as const satisfies readonly Step[];
+
+async function hasEnded(services: Services, request: FlightEvent): Promise<boolean> {
+  const record = await services.store.flight(request.pilotId, request.flightId);
+  return record.some((e) => ENDS.some((step) => step === e.step));
+}
+
+// MVP §11, *The Run Harness*
+async function write(services: Services, request: FlightEvent, key: Key, data: unknown): Promise<void> {
+  await once(services, request, key, () =>
+    Promise.resolve(FlightEvent.parse({ ...key, pilotId: request.pilotId, at: services.clockAndIds.now(), data })),
+  );
+}
 
 export async function prepareFlight(services: Services, data: unknown): Promise<void> {
   const { flightId } = jobDataOf("prepare-flight", data);
@@ -63,21 +83,52 @@ export async function prepareFlight(services: Services, data: unknown): Promise<
     }),
   );
   if (bundle.step !== "bundle") throw new Error("the record holds no bundle at its key");
-  const designed = await designPackage(services, brief, bundle);
-  if (designed.outcome !== "accepted") await writePreparationFailed(services, request);
+  await packageLoop(services, request, brief, bundle);
+}
+
+// SC §15.1, §15.2; DR-0005; MVP §11, *The Run Harness*: three Flight Packages at most
+async function packageLoop(
+  services: Services,
+  request: FlightEvent,
+  brief: BriefEvent,
+  bundle: BundleEvent,
+): Promise<void> {
+  let sentBack: SentBack | undefined;
+  for (const attempt of PACKAGE_ATTEMPTS) {
+    const designed = await designPackage(services, brief, bundle, attempt, sentBack);
+    if (designed.outcome !== "accepted") return writePreparationFailed(services, request);
+    const { output, key: designerKey } = designed.generated;
+    const checks = await once(services, request, keyOf(request, "code checks", attempt), () =>
+      Promise.resolve({
+        ...keyOf(request, "code checks", attempt),
+        step: "code checks",
+        pilotId: request.pilotId,
+        at: services.clockAndIds.now(),
+        data: { checks: runCodeChecks(output, brief.data, bundle.data) },
+      }),
+    );
+    if (checks.step !== "code checks") throw new Error("the record holds no code checks at their key");
+    const verdictKey = keyOf(request, "quality gate report", attempt);
+    const report = await reviewPackage(services, brief, bundle, {
+      attempt,
+      designerKey,
+      output,
+      codeChecks: checks.data.checks,
+      reportId: keyText(verdictKey),
+    });
+    if (report === undefined) return writePreparationFailed(services, request);
+    await write(services, request, verdictKey, gateVerdictOf(report));
+    if (report.verdict === "approve")
+      return write(services, request, keyOf(request, "package flown"), { packageAttempt: attempt });
+    sentBack = { designerKey, output, report };
+  }
+  await write(services, request, keyOf(request, "package loop exhausted"), {});
 }
 
 // IF-04, IF-06; MVP §11, *The Run Harness*
 async function writePreparationFailed(services: Services, request: FlightEvent): Promise<void> {
-  await once(services, request, keyOf(request, "preparation failed"), () =>
-    Promise.resolve({
-      ...keyOf(request, "preparation failed"),
-      step: "preparation failed",
-      pilotId: request.pilotId,
-      at: services.clockAndIds.now(),
-      data: {},
-    }),
-  );
+  if (await hasEnded(services, request)) return;
+  await write(services, request, keyOf(request, "preparation failed"), {});
 }
 
 // IF-04, IF-06; MVP §11, *The Run Harness*

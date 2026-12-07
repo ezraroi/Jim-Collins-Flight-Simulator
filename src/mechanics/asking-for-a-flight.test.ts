@@ -117,10 +117,21 @@ describe("a pilot presses entry.start: the request is written and the pilot wait
   test("while the flight is prepared, the screen shows wait.preparing and the entry offers only entry.continue", async () => {
     const pilotId = newPilot();
     const flightId = await asked(pilotId);
-    await runJob();
     expect(await screen(pilotId)).toEqual({
       current: { flightId, stands: "preparing" },
       entry: "entry.continue",
+      noFlight: false,
+    });
+    await runJob();
+  });
+
+  test("once the package is flown and the pilot has not opened it, the entry offers entry.ready (IF-04)", async () => {
+    const pilotId = newPilot();
+    const flightId = await asked(pilotId);
+    await runJob();
+    expect(await screen(pilotId)).toEqual({
+      current: { flightId, stands: "ready" },
+      entry: "entry.ready",
       noFlight: false,
     });
   });

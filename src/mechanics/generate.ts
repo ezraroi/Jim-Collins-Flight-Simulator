@@ -51,7 +51,7 @@ export interface ModelCall<T> {
   contract: RoleInputContract;
   context: Context;
   model: ModelChoice;
-  output: { name: string; version: string; schema: z.ZodType<T> };
+  output: { name: string; version: string; schema: z.ZodType<T>; check?: (output: T) => readonly string[] };
 }
 
 export interface GenerateServices {
@@ -82,10 +82,14 @@ type Read<T> = { output: unknown; outcome: "accepted" | "refused"; reasons?: [st
 // MVP §11, *The model*, rule 1
 const notJson = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused", reasons: ["the output is not JSON"] });
 
-// MVP §11, *The model*, rule 1
-function read<T>(output: unknown, schema: z.ZodType<T>): Read<T> {
+// MVP §11, *The model*, rule 1; flight-record.schema.ts, `refused`
+function read<T>(output: unknown, schema: z.ZodType<T>, check: (output: T) => readonly string[] = () => []): Read<T> {
   const parsed = schema.safeParse(output);
-  if (parsed.success) return { output, outcome: "accepted", value: parsed.data };
+  if (parsed.success) {
+    const [failed, ...more] = check(parsed.data);
+    if (failed !== undefined) return { output, outcome: "refused", reasons: [failed, ...more] };
+    return { output, outcome: "accepted", value: parsed.data };
+  }
   const [first, ...rest] = parsed.error.issues.map((i) => `${i.path.map(String).join(".")}: ${i.message}`);
   return { output, outcome: "refused", reasons: [first ?? "the output fails its schema", ...rest] };
 }
@@ -136,7 +140,8 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
     } catch {
       json = undefined;
     }
-    const { output, outcome, reasons } = json === undefined ? notJson(raw) : read(json.output, call.output.schema);
+    const { output, outcome, reasons } =
+      json === undefined ? notJson(raw) : read(json.output, call.output.schema, call.output.check);
     data = { ...base, outcome, output, ...(reasons === undefined ? {} : { reasons }) };
   } catch (error) {
     if (!(error instanceof Anthropic.APIError)) throw error;
