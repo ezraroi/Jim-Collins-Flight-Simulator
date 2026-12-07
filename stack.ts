@@ -92,7 +92,7 @@ function up(stack: PilotStack, force: boolean): void {
     return;
   }
   const args = composeArgs(stack);
-  if (runs([...args, "up", "--detach", "--build", "--wait"]))
+  if (runs([...args, "up", "--detach", "--build", "--wait", "--remove-orphans"]))
     process.stdout.write(`the ${stack} stack is up, on the ${stack} model: ${webUrl(args) ?? "no URL"}\n`);
   else refuse(`the ${stack} stack did not become healthy: npm run stack -- logs${stack === "fake" ? " --fake" : ""}`);
 }
