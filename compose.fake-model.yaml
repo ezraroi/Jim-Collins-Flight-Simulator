@@ -1,0 +1,22 @@
+# MVP §11, *The local stack*, *The model*; #89; local-stack.ts
+x-fake-model: &fake-model
+  environment:
+    MODEL_API_KEY: throwaway-key-for-the-fake-model
+    MODEL_API_URL: http://fake-anthropic:8080
+  depends_on:
+    fake-anthropic:
+      condition: service_started
+
+services:
+  web: *fake-model
+
+  worker: *fake-model
+
+  fake-anthropic:
+    image: node:26-slim
+    user: "1000:1000"
+    volumes:
+      - ./e2e/fake-anthropic-server.ts:/fake/fake-anthropic-server.ts:ro
+      - ./src/mechanics/fixtures/flight-01.json:/fake/flight-01.json:ro
+      - ./src/mechanics/fixtures/flight-01-turns.json:/fake/flight-01-turns.json:ro
+    command: ["node", "/fake/fake-anthropic-server.ts", "/fake/flight-01.json", "/fake/flight-01-turns.json"]

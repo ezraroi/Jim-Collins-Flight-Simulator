@@ -78,7 +78,7 @@ describe("the config module reads the environment, checks it with Zod and never 
     },
   );
 
-  test("a web origin with no port, as Compose builds it when WEB_PORT is unset, stops Google sign-in's start (MVP §11, *The local stack*)", () => {
+  test("a web origin with no port, or with a path, stops Google sign-in's start (MVP §11, *The local stack*)", () => {
     expect(() => loadConfig({ ...google, WEB_ORIGIN: "http://localhost:" })).toThrow(/WEB_ORIGIN/);
     expect(() => loadConfig({ ...google, WEB_ORIGIN: "http://localhost:3000/sign-in" })).toThrow(/WEB_ORIGIN/);
   });

@@ -1,0 +1,64 @@
+import { describe, expect, test } from "vitest";
+import { commandOf, refusalToStart, stackFor } from "./local-stack";
+
+describe("npm run stack -- <command> reads its command (MVP §11, *The local stack*)", () => {
+  test("up starts the real stack, and up --fake the fake one", () => {
+    expect(commandOf(["up"])).toEqual({ command: "up", stack: "real", force: false });
+    expect(commandOf(["up", "--fake"])).toEqual({ command: "up", stack: "fake", force: false });
+  });
+
+  test("up --force starts with uncommitted changes, and no other command takes --force", () => {
+    expect(commandOf(["up", "--force"])).toEqual({ command: "up", stack: "real", force: true });
+    expect(commandOf(["down", "--force"])).toEqual({ command: "usage" });
+  });
+
+  test("status, down and wipe name no stack unless --fake is given", () => {
+    expect(commandOf(["status"])).toEqual({ command: "status", stack: undefined });
+    expect(commandOf(["down", "--fake"])).toEqual({ command: "down", stack: "fake" });
+    expect(commandOf(["wipe"])).toEqual({ command: "wipe", stack: undefined });
+  });
+
+  test("logs follows every service, or the one named", () => {
+    expect(commandOf(["logs"])).toEqual({ command: "logs", stack: undefined, service: undefined });
+    expect(commandOf(["logs", "worker"])).toEqual({ command: "logs", stack: undefined, service: "worker" });
+  });
+
+  test("anything else prints the usage", () => {
+    expect(commandOf([])).toEqual({ command: "usage" });
+    expect(commandOf(["start"])).toEqual({ command: "usage" });
+    expect(commandOf(["up", "--real"])).toEqual({ command: "usage" });
+    expect(commandOf(["down", "now"])).toEqual({ command: "usage" });
+  });
+});
+
+describe("a command acts on the stack it names, else the one running, else the real one", () => {
+  test("--fake names the fake stack whatever runs", () => {
+    expect(stackFor("fake", { real: true, fake: false })).toBe("fake");
+  });
+
+  test("with no stack named, the running fake stack is the one", () => {
+    expect(stackFor(undefined, { real: false, fake: true })).toBe("fake");
+  });
+
+  test("with no stack named and none running, or both, the real stack is the one", () => {
+    expect(stackFor(undefined, { real: false, fake: false })).toBe("real");
+    expect(stackFor(undefined, { real: true, fake: true })).toBe("real");
+  });
+});
+
+describe("up refuses to start when the working tree has uncommitted changes", () => {
+  test("a clean working tree starts", () => {
+    expect(refusalToStart("", false)).toBeUndefined();
+  });
+
+  test("a changed or untracked file refuses, naming each", () => {
+    const refusal = refusalToStart(" M compose.yaml\n?? notes.txt\n", false);
+    expect(refusal).toMatch(/2 uncommitted change/);
+    expect(refusal).toMatch(/--force/);
+    expect(refusal).toContain("?? notes.txt");
+  });
+
+  test("--force starts anyway", () => {
+    expect(refusalToStart(" M compose.yaml\n", true)).toBeUndefined();
+  });
+});
