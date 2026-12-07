@@ -1971,7 +1971,7 @@
       "producedWith": {
         "sessionEvidencePackageSchema": "0.2",
         "sessionAnalyzerOutputSchema": "0.2",
-        "runtimeMoveSchema": "0.4"
+        "runtimeMoveSchema": "0.5"
       }
     }
   },
@@ -2004,7 +2004,7 @@
     "data": {
       "producedWith": {
         "sessionEvidencePackageSchema": "0.2",
-        "runtimeMoveSchema": "0.4"
+        "runtimeMoveSchema": "0.5"
       },
       "dropped": []
     }

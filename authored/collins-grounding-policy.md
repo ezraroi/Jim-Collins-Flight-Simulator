@@ -1,6 +1,6 @@
 # Collins grounding policy
 
-**Version:** 0.5 **Date:** 5 December 2026 **Owner:** Roi
+**Version:** 0.6 **Date:** 7 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Collins Evidence Bundle records the version it was composed under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to.
 
@@ -64,7 +64,7 @@ The name in `code font` is a field of the Collins Evidence Bundle schema.
 
 ## Part 3. How a component grounds a claim
 
-These rules bind the Package Designer, the Package Quality Gate, the Runtime, the Evaluator and the Session Analyzer. SC §6.8 names four of them and the Pilot Model, which the MVP does not have (MVP §3). The Package Quality Gate is this policy's own addition: it judges a Flight Package's Collins grounding (SC §15.4), and it cannot do that without the bundle.
+These rules bind the Package Designer, the Package Quality Gate, the Runtime, the Evaluator and the Session Analyzer. SC §6.8 names four of them and the Pilot Model LLM, which the MVP does not have (MVP §3). The Package Quality Gate is this policy's own addition: it judges a Flight Package's Collins grounding (SC §15.4), and it cannot do that without the bundle.
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
@@ -131,4 +131,4 @@ SC §16.6: for a Collins/content correction the system *"SHOULD retrieve and re-
 - **Articles.** A component can attribute exact words to Collins only from a tool or from the book excerpts a concept node carries. Of the drawable concepts, Five Stages of Decline carries under 600 characters of excerpt; the others carry 2,800 or more.
 - **A *What It Is NOT* section for every concept.** Level 5 Leadership has none under that heading, so as an adjacent concept it brings its *Essence* only.
 - **Collins material after the flight beyond a dispute.** A dispute's contexts receive the one entry the pilot picked (CG-27); nothing else is added after the flight (DR-0021).
-- **The Pilot Model.** SC §6.8 names it; the MVP does not have one.
+- **The Pilot Model LLM.** SC §6.8 names it; the MVP does not have one.

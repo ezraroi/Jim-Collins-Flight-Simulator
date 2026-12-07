@@ -1,5 +1,5 @@
 /**
- * The Session Analyzer's Role Input Contract, version 0.3: what the Context
+ * The Session Analyzer's Role Input Contract, version 0.4: what the Context
  * Assembler loads into the Session Analyzer's context for one completed flight,
  * and what it leaves out (SC §6.9, §11.4). The Session Analyzer's Role Contract
  * (session-analyzer-role-contract.md) states the duties these inputs serve;
@@ -16,7 +16,7 @@
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.3";
+export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.4";
 
 export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Session Analyzer",
@@ -69,7 +69,7 @@ export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
     { artifact: "rejected-package", reason: "SC §11.3: no Session Analyzer duty needs a package that was not flown" },
     { artifact: "last-flown-package-on-aim", reason: "SC §12.4, §16.4; PC P17: another flight invites a comparison across flights this role does not make" },
     { artifact: "session-evidence-package", reason: "SC §16.4; PC P17: another flight's evidence invites a pattern across flights from one flight" },
-    { artifact: "pilot-model-hypothesis", reason: "MVP §3: the MVP has no Pilot Model; SC §12.4: no durable trait from one session" },
+    { artifact: "pilot-model-hypothesis", reason: "MVP §3: the MVP has no Pilot Model LLM; SC §12.4: no durable trait from one session" },
   ],
   overlayFields: [],
   retention: "full assembled context",

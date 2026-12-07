@@ -1,6 +1,6 @@
 # Evaluator Role Contract
 
-**Version:** 0.5 **Date:** 6 December 2026 **Owner:** Roi
+**Version:** 0.6 **Date:** 7 December 2026 **Owner:** Roi
 **Model:** `claude-opus-5-5` **Effort:** `medium`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Evaluation Report, and each part an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model* and *Effort* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Evaluator LLM's stable prompt; Parts 1 and 3 are for people.
@@ -41,7 +41,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 **Outputs.** The Evaluation Report; the Evaluator's parts of the Feedback Record: each dispute-talk turn and each decision. The pilot sees the report only as code's pilot view of it (MVP §8).
 
-**Authority limits.** The Evaluator judges one flight. It does not change the package, its Evaluation Contract, the bundle or any rule, and it acts on nothing beyond the flight: selection never reads its report (MVP §7), and the MVP has no Pilot Model (MVP §3).
+**Authority limits.** The Evaluator judges one flight. It does not change the package, its Evaluation Contract, the bundle or any rule, and it acts on nothing beyond the flight: selection never reads its report (MVP §7), and the MVP has no Pilot Model LLM (MVP §3).
 
 ---
 
@@ -78,7 +78,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | EV-10 | **About the scene and the world.** Judge only the reasoning and advisory behavior the pilot demonstrated under the information available. Do not assert as objective truth the organization's hidden real problem, the one correct strategic interpretation, that a recommendation will succeed, or that a simulated client would react a particular way in reality. Do not claim certainty about hidden organizational dynamics, which strategy will succeed, or whether one legitimate value should dominate another. Claim no knowledge of a real client's motives, emotions or likely reaction beyond the scenario's facts. | MUST (PC §15.1); MUST NOT (SC §7.3; PC §15.4, P11) | the report, against the transcript and the package |
-| EV-11 | **About the pilot.** Draw no stable trait from one flight, however qualified, and do not judge whether the pilot is a good advisor. Do not describe strong simulator performance as proven competence. Attribute no psychological trait, motive or emotional cause: a claim about what the pilot's responses did is permitted, a claim about why, as a person, is not. Where the evidence points two ways, do not present the more flattering half as the whole. Give no global score. | MUST NOT (SC §7.3; PC P17, §15.4, §1.5, P23, §18.3, §10.6); the line between a pattern and its cause is PC §4.12's definition | the report |
+| EV-11 | **About the pilot.** Draw no stable trait from one flight, however qualified, and do not judge whether the pilot is a good advisor. Do not describe strong simulator performance as proven competence. Attribute no psychological trait, motive or emotional cause: a claim about what the pilot's responses did is permitted, a claim about why, as a person, is not. Where the evidence points two ways, do not present the more flattering half as the whole. Give no global score. | MUST NOT (SC §7.3; PC P17, §15.4, §1.5, P23, §18.3, §10.6); the line between a pattern and its cause is the one PC P23 states | the report |
 | EV-12 | **Problems in the package.** Where the package itself stopped you judging — an arrival criterion the scene gave no way to show, an attractive failure the flight never set up, an arrival that depended on a fact no question could reveal — record it, with its evidence. Never count it against the pilot, and never tell the pilot how the package was built. | own, MUST (SC §15.5 asks whether flights exposed package defects; MVP §2; #37, Q8) | `packageProblems`, which the pilot never sees; a filled field calls for the design-team read (MVP §1) |
 
 ### Collins
@@ -130,7 +130,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
 - **How much the criteria reveal, tuned to real debriefs.** EV-09 is a first version, revised with real debriefs in hand (MVP §9).
-- **A retest.** A contested judgment records what a retest would test; nothing acts on it in the MVP, since selection never reads performance (PS-02) and there is no Pilot Model (#37, Q9).
+- **A retest.** A contested judgment records what a retest would test; nothing acts on it in the MVP, since selection never reads performance (PS-02) and there is no Pilot Model LLM (#37, Q9).
 - **Disagreement with the Session Analyzer shown to anyone but the design team.** Code compares the two roles' undeclared help by turn once both exist, changes neither, and a disagreement calls for the design-team read; the pilot never sees it ("The Session Analyzer", #48; SC §16.1's `OQ-08`, answered for the MVP only).
 - **The transcript's shape.** The events the Run Harness writes are MVP §11's, and the flight record's shape is the flight-record schema's (`flight-record.schema.ts`). This contract needs from them only the transcript, each Runtime Move, and the *End flight* event with whether an end proposal was open. Every flight ends on the pilot's *End flight* (MVP §8), so the label *pilot-ended session* is never read from that event alone (EV-07).
 - **A dispute after the pilot leaves the debrief.** The MVP has no view of past flights (MVP §8, §9).

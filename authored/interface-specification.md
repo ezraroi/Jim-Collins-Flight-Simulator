@@ -1,6 +1,6 @@
 # Interface specification
 
-**Version:** 0.2 **Date:** 6 December 2026 **Owner:** Roi
+**Version:** 0.3 **Date:** 7 December 2026 **Owner:** Roi
 **Status:** First version, written before any flight was flown through an interface. Revised from real flights; every revision is a new version.
 **Kind:** An authored artifact (MVP §12): the shell is built to it. It carries what MVP §10 assigns it — the aim hidden, on-demand generation, what a pilot sees, the pilot choosing nothing (MVP §7, §8) — and how a pilot identifies themself (MVP §11). Decided jointly with Roi on 5 December 2026, in "The pilot's interface" ([#56](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/56)); IF-10 to IF-12, IF-14, IF-24, IF-29 and IF-30, and the restart in §1.1, follow the stack decided on 6 December 2026, in "The stack and the deployment" ([#57](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/57)).
 
@@ -111,7 +111,7 @@ The record calls this a dispute (MVP §5); the screen never does.
 | ID | Rule | Force | Known by |
 |---|---|---|---|
 | IF-29 | Every screen is rebuilt from the flight record. A pilot who leaves at any point and returns finds the flight where it stood, and nothing the record holds is lost or repeated. What the record does not hold is not kept: an unsent draft, an option picked before `dispute.start`, an open dialog. A background wait — package preparation, the debrief, a dispute decision — continues, since that work runs as a job in the worker; a conversation turn cut off by a crash starts again when the pilot's screen reconnects; and a reply streaming when the pilot closes the page is not stopped: the server finishes the turn and records it, and the pilot finds it on return (MVP §11). A return writes nothing. | own, MUST (#56, Q10; "The flight record", #55: returning is not an event; #57) | tested: leave and return at each screen |
-| IF-30 | A pilot signs in with `sign-in`, a Google account, and only the two pilots' addresses are let in; any other account sees `sign-in.refused`. The addresses are held in the release's configuration, never in the repository. A pilot's `pilotId` comes from the pilot directory: our own opaque ID, which our code links to the pilot's Google account, never a name, and every event carries it (MVP §11). No screen shows anything of another pilot. | own, MUST (SC §16.8: each pilot's records stay separate; PC §4.1: the pilot is a seat; MVP §1: one kind of pilot; #56, Q24; #57) | tested: a third address is refused; checked: the flight-record schema has one pilot per flight; inspected for the rest |
+| IF-30 | A pilot signs in with `sign-in`, a Google account, and only the two pilots' addresses are let in; any other account sees `sign-in.refused`. The addresses are held in the release's configuration, never in the repository. A pilot's `pilotId` comes from the pilot directory: our own opaque ID, which our code links to the pilot's Google account, never a name, and every event carries it (MVP §11). No screen shows anything of another pilot. | own, MUST (SC §16.8: each pilot's records stay separate; PC §3.1: the pilot is a seat; MVP §1: one kind of pilot; #56, Q24; #57) | tested: a third address is refused; checked: the flight-record schema has one pilot per flight; inspected for the rest |
 
 ---
 
