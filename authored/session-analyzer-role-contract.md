@@ -70,7 +70,7 @@
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| SA-14 | One flight is one performance sample. Draw no durable trait, no pattern across flights and no forecast of the pilot's development from it; this version writes no candidate longitudinal implications. Attribute no personality, motive, pathology or emotional cause: a claim about what the pilot's responses did is permitted, a claim about why, as a person, is not. | MUST NOT (SC §12.4, §16.4; PC P17, P23); the line is the one PC P23 states; own, MUST NOT for longitudinal implications (#48, Q5) | the output |
+| SA-14 | One flight is one performance sample. Draw no durable trait, no pattern across flights and no forecast of the pilot's development from it; this version writes no candidate longitudinal implications. Attribute no personality, motive, pathology or emotional cause: a claim about what the pilot's responses did is permitted, a claim about why, as a person, is not. | MUST NOT (SC §12.4, §16.4; PC P17, P23); the line is PC §4.12's definition; own, MUST NOT for longitudinal implications (#48, Q5) | the output |
 
 ### Collins
 
@@ -104,7 +104,7 @@
 **What this version does not hold.**
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
-- **Candidate longitudinal implications** (SC §12.4, `SHOULD`). One flight cannot support one (PC P17); it would be a pilot-model hypothesis the pilot could not inspect or correct (PC P20; MVP §8); and nothing reads one, since the MVP has no Pilot Model LLM (#48, Q5). They return with a Pilot Model LLM.
+- **Candidate longitudinal implications** (SC §12.4, `SHOULD`). One flight cannot support one (PC P17); it would be a pilot-model hypothesis the pilot could not inspect or correct (PC §4.12, P20; MVP §8); and nothing reads one, since the MVP has no Pilot Model LLM (#48, Q5). They return with a Pilot Model LLM.
 - **An audit of the Runtime's other rules.** RC-04, RC-05, RC-08, RC-09, RC-12, RC-15, RC-19 and RC-20 are read only by the design-team read, which happens when a flight visibly goes wrong (MVP §1, §9; #48, Q1).
 - **Whether the Session Analyzer recovers help nobody declared.** Flight 02's transcript-only reader did not; the Session Analyzer has the package that reader lacked. That is a hypothesis with no flight behind it (MVP §4, §9; `SC-OQ-15`).
 - **Collins claims beyond their citation.** Code checks the entry and section; whether a claim goes no further than its text (CG-13), applies a concept because a name matches (CG-17) or collapses a case into a slogan (CG-18) is read by the design team (#48, Q7).

@@ -1405,7 +1405,7 @@
       "producedWith": {
         "sessionEvidencePackageSchema": "0.2",
         "sessionAnalyzerOutputSchema": "0.2",
-        "runtimeMoveSchema": "0.5"
+        "runtimeMoveSchema": "0.4"
       }
     }
   },
@@ -1420,7 +1420,7 @@
     "data": {
       "producedWith": {
         "sessionEvidencePackageSchema": "0.2",
-        "evaluationReportSchema": "0.3"
+        "evaluationReportSchema": "0.4"
       },
       "both": [
         4
@@ -1440,7 +1440,7 @@
     "data": {
       "producedWith": {
         "sessionEvidencePackageSchema": "0.2",
-        "runtimeMoveSchema": "0.5"
+        "runtimeMoveSchema": "0.4"
       },
       "dropped": []
     }

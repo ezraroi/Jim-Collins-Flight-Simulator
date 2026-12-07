@@ -71,7 +71,7 @@ function introducedBy(move: RuntimeMove, pkg: FlightPackage, factId: string): bo
 
 /** What the Run Harness works out from a flight's Moves (SC §14; MVP §4). */
 export interface DerivedRun {
-  /** For each pilot reply, in order: independent if no scaffold was declared before it. The first reply is the independent attempt (`GLOSSARY.md`). */
+  /** For each pilot reply, in order: independent if no scaffold was declared before it. The first reply is the independent attempt (PC §4.4). */
   pilotReplies: ("independent" | "scaffolded")[];
   /** Interaction Requirement tracking, for the items code can count (SC §8.5, §14). */
   independentAttempts: number;

@@ -18,10 +18,10 @@ This file names documents by role and never by path, and never states when to lo
 
 Naming is a first-order decision, evaluated by *"does this term encourage the behavior we want?"*
 
-- **Use the glossary's terms exactly** — Pilot, Flight, Flight Package, Scenario World, Practice Family, Practice Brief, arrival, productive stopping, scaffold, Assistance Profile. The glossary holds each term's one definition, or names the clause that holds it; the documents state the rules about it. If the concept you need isn't in the glossary, either you're inventing language the project doesn't use, or there's a real gap — say so; don't quietly coin.
-- **The person who flies is the `pilot`** (PC §3.1) — a seat, never a name. `learner` is retired; Roi is the *first pilot* (PC §3.1) and the Architect-Director, and those are different roles. Distinguish a **pilot hypothesis** (a claim the pilot makes about the scene, PC §8.4) from a **pilot-model hypothesis** (the system's claim about the pilot, PC P23) — one word once meant both.
+- **Use the documents' terms exactly** — Pilot, Flight, Flight Package, Scenario World, Practice Family, Practice Brief, arrival, productive stopping, scaffold, Assistance Profile. The glossary holds each term once: the exact definition, quoted from the document that defines it, or its own definition where no document defines the term. If the concept you need isn't in the glossary, either you're inventing language the project doesn't use, or there's a real gap — say so; don't quietly coin.
+- **The person who flies is the `pilot`** (PC §4.1) — a seat, never a name. `learner` is retired; Roi is the *first pilot* (PC §3.1) and the Architect-Director, and those are different roles. Distinguish a **pilot hypothesis** (a claim the pilot makes about the scene, PC §8.4) from a **pilot-model hypothesis** (the system's claim about the pilot, PC §4.12) — one word once meant both.
 - **When coining or renaming, mine the material's own words first.**
-- **Changing what a defined term means takes a DecisionRecord**, decided with Roi, when a governing document or an authored artifact uses the term. Adding a term, or rewording one without changing its meaning, does not.
+- **A quoted definition changes only in the document that states it; changing what one of the glossary's own terms means takes a DecisionRecord**, decided with Roi, when a governing document or an authored artifact uses the term.
 - **Never leave two names for one concept alive.** When a term changes, sweep it everywhere in one coordinated pass.
 - **A name may be deferred.** One member is not a kind; wait for the second.
 - **Adding vocabulary is not a cost to be minimised.** The test is whether the distinction is real and made visible, never whether a word was avoided.
@@ -48,7 +48,7 @@ Practice Selection Policy → Practice Brief → Package Designer → Flight Pac
   → Pilot Model LLM → Pilot Adaptation Overlay → back into selection
 ```
 
-Domain objects are defined in the glossary; SC §6 (stable, manually governed) and §8 (generated/runtime) state their rules. Acceptance tests: SC §20 (AT-01..31), PC §24 (AT-01..16). Open questions: SC §21, PC §30. Anti-product states: PC §23.
+Domain objects are enumerated in SC §6 (stable, manually governed) and §8 (generated/runtime). Acceptance tests: SC §20 (AT-01..31), PC §24 (AT-01..16). Open questions: SC §21, PC §30. Anti-product states: PC §23.
 
 ## Invariants that change what a session does
 
@@ -188,7 +188,7 @@ The five default triage roles, each label named for its role. See `docs/tooling/
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` at the repository root, the one definition of each term. See `docs/tooling/domain.md`.
+Single-context: one `GLOSSARY.md` at the repository root. See `docs/tooling/domain.md`.
 
 ### Bugs: classify before fixing
 

@@ -1,8 +1,9 @@
 /**
- * Evaluation Report schema, version 0.3.
+ * Evaluation Report schema, version 0.4.
  *
- * Shape only. The Evaluation Report is the immediate, pilot-facing assessment an
- * independent Evaluator context produces after the Flight Run (SC §8.9, §12.3).
+ * Shape only. The Evaluation Report is the record of the immediate assessment an
+ * independent Evaluator context produces after the Flight Run; the debrief is
+ * what the pilot is shown of it (SC §8.9, §12.3).
  * The rule IDs `EV-nn` are the Evaluator's Role Contract
  * (evaluator-role-contract.md).
  *
@@ -31,7 +32,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
 
-export const EVALUATION_REPORT_SCHEMA_VERSION = "0.3";
+export const EVALUATION_REPORT_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

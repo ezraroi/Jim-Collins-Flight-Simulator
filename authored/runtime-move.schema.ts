@@ -1,5 +1,5 @@
 /**
- * Runtime Move schema, version 0.5.
+ * Runtime Move schema, version 0.4.
  *
  * Shape only. One Runtime turn is one Runtime output between two pilot messages:
  * the Runtime Move that declares what the turn did, and the message the pilot
@@ -22,7 +22,7 @@
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 
-export const RUNTIME_MOVE_SCHEMA_VERSION = "0.5";
+export const RUNTIME_MOVE_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -68,7 +68,7 @@ export const Scaffold = z
 
 /**
  * The ground for proposing that the flight end (SC §14.1, step 1; PC §12.6).
- * Four are PC §12.7's conditions for productive stopping; the burden
+ * Four are PC §4.7's and §12.7's conditions for productive stopping; the burden
  * ground is used only after the pilot has said so (PC §12.7; RC-16). The first is
  * the Runtime's working view that it is time to stop, which PC §13.3 allows the
  * conducting side to form; it is never a classification (PC P22; RC-18). The

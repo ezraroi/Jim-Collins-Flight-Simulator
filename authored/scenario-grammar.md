@@ -1,6 +1,6 @@
 # Scenario grammar
 
-**Version:** 0.6 **Date:** 7 December 2026 **Owner:** Roi
+**Version:** 0.5 **Date:** 5 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the grammar PC §17.1 requires: stated in advance of the scenarios it governs, and separate from whatever generates within it.
 
@@ -24,7 +24,7 @@ A scenario is the whole of these elements; the scene is what the pilot is shown 
 
 ### 1.1 Initial scene — `initialScene`
 
-The concrete strategic situation as the pilot first meets it (`GLOSSARY.md`; SC §8.2).
+The concrete strategic situation as the pilot first meets it (PC §4.3; SC §8.2).
 
 ### 1.2 The pilot's role — `pilotRole`
 

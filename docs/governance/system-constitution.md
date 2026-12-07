@@ -5,7 +5,7 @@
 **Status:** High-level system-design constitution for Capability Model discovery  
 **Date:** 7 December 2026  
 **Owner:** Roi  
-**Technical status:** Architecture-guiding and technology-neutral. It states responsibilities, the domain objects and their rules, authority boundaries, information flows, and constitutional design principles; its terms are defined in `GLOSSARY.md`. It does not select a programming language, model provider, agent framework, database, interface, or deployment topology.
+**Technical status:** Architecture-guiding and technology-neutral. It defines responsibilities, domain objects, authority boundaries, information flows, and constitutional design principles. It does not select a programming language, model provider, agent framework, database, interface, or deployment topology.
 
 ---
 
@@ -289,9 +289,11 @@ Read alone this sounds like a drafting preference, and it is not one: it is a st
 
 # 6\. Stable authored foundations
 
-The following are manually governed and stable across flights. Each is defined in `GLOSSARY.md`, except where a definition below is one another clause relies on, which is stated here; this section states what each holds and the rules about it.
+The following are manually governed and stable across flights.
 
 ## 6.2 Capability Model
+
+Defines the portable human capabilities the product intends to develop.
 
 Each `CapabilityDefinition` will eventually include:
 
@@ -337,6 +339,8 @@ Compliance is read from the definition itself — each of the five is present or
 
 ## 6.3 Practice Family
 
+A reusable deliberate-practice mechanism targeting one primary capability, possibly with one supporting capability.
+
 A Practice Family defines:
 
 - the stable developmental mechanism;  
@@ -366,7 +370,12 @@ The permission is inspectable in whatever promotes a mechanism. It grants latitu
 
 ## 6.4 Flight Format
 
-A Flight Format does not own the developmental target or impose a universal time limit.
+Defines the interaction form, such as:
+
+- strategic micro-flight;  
+- conversational simulation.
+
+A Flight Format defines general interaction grammar and modality assumptions. It does not own the developmental target or impose a universal time limit.
 
 ## 6.5 Role Contracts
 
@@ -379,11 +388,15 @@ Stable prompts and behavioral contracts for:
 - Session Analyzer;  
 - Pilot Model LLM.
 
+Role Contracts contain product laws and authority boundaries.
+
 They MUST NOT be rewritten automatically by the Pilot Model LLM or overridden by free-text personalization.
 
 Whether a Role Contract changed is read from version control, which §5.4 requires; *who* changed it is not something any clause requires to be recorded, so the first half rests on the change being visible rather than on its author being identifiable. The second half is the firmer of the two — §17.4 requires the Pilot Adaptation Overlay to use a closed, schema-validated field set and bars it from carrying an instruction to modify a Role Contract, so free text cannot reach one by construction rather than by promise. AT-11 converts the first half into a test and AT-22 the second. §4.7's first Invariant names Role Contracts: every requirement one states must carry its own warrant, which binds whoever authors the Contract rather than this clause.
 
 ## 6.6 Variation Policy
+
+Defines dimensions through which practice instances may differ.
 
 Potential dimensions include:
 
@@ -402,7 +415,7 @@ Potential dimensions include:
 
 The Variation Policy defines meaningful variation, not merely cosmetic novelty.
 
-Neither the list nor the sentence below it carries a statement type or a normative term, so neither states a rule, and *potential dimensions include* describes an artifact whose correct content `OQ-06` leaves open. What binds is stated elsewhere: §12.1 requires the Package Designer to obey variation constraints at `MUST`, and §15.4's semantic review examines *structural rather than cosmetic variation* — while §15.3's ten deterministic checks reach no variation property at all. The closing sentence is the nearest this document comes to requiring that variation be more than cosmetic, and it carries no force; §10.1 states the same limit in the indicative and AT-08 in an unregistered modal.
+Neither sentence carries a statement type or a normative term, so neither states a rule, and *potential dimensions include* describes an artifact whose correct content `OQ-06` leaves open. What binds is stated elsewhere: §12.1 requires the Package Designer to obey variation constraints at `MUST`, and §15.4's semantic review examines *structural rather than cosmetic variation* — while §15.3's ten deterministic checks reach no variation property at all. The closing sentence is the nearest this document comes to requiring that variation be more than cosmetic, and it carries no force; §10.1 states the same limit in the indicative and AT-08 in an unregistered modal.
 
 ## 6.7 Package Quality Rubric
 
@@ -422,7 +435,9 @@ Accurate paraphrase is permitted. Verbatim quotation is not always required.
 
 ## 6.9 Role Input Contracts
 
-A `RoleInputContract` is a source-controlled, human-readable and machine-enforceable allowlist and denylist of the information one LLM role may receive.
+Defines the exact information each LLM role may receive and must not receive.
+
+A `RoleInputContract` is a source-controlled, human-readable and machine-enforceable allowlist and denylist.
 
 It may specify:
 
@@ -436,7 +451,7 @@ It may specify:
 
 **Invariant.** Selective blindness is an architectural property enforced by context assembly. It MUST NOT depend on an LLM being instructed to ignore information it has already received.
 
-Whether blindness was enforced by assembly rather than by instruction is read from the assembled context or its manifest, which §11.4 requires be retained and testable; AT-25 converts it into a test. Where this goes soft is content rather than mechanism: the seven items are what a contract *may* specify, no Role Input Contract exists yet, and no clause states what any role's permitted set is — §12.1–§12.5's input lists are the only per-role statement and they carry no force. This section reaches **LLM roles**, which is the scope §4.3's treatment reads from its opening sentence.
+Whether blindness was enforced by assembly rather than by instruction is read from the assembled context or its manifest, which §11.4 requires be retained and testable; AT-25 converts it into a test. The opening sentence states what a `RoleInputContract` defines rather than placing a duty, so its two lowercase modals describe the artifact rather than binding anyone. Where this goes soft is content rather than mechanism: the seven items are what a contract *may* specify, no Role Input Contract exists yet, and no clause states what any role's permitted set is — §12.1–§12.5's input lists are the only per-role statement and they carry no force. This section reaches **LLM roles**, which is the scope §4.3's treatment reads from its opening sentence.
 
 ---
 
@@ -544,9 +559,9 @@ Each item in the list is visible in what the Evaluator produced, and the prohibi
 
 # 8\. Generated and runtime domain objects
 
-Each object below is defined in `GLOSSARY.md`, except where a definition below is one another clause relies on, which is stated here; this section states what each holds and the rules about it.
-
 ## 8.1 Practice Brief
+
+The output of the Practice Selection Policy.
 
 A `PracticeBrief` may contain:
 
@@ -617,7 +632,9 @@ The strategic structure is what the scene's facts add up to, as the Package Desi
 
 ## 8.3 Scenario World
 
-A Scenario World distinguishes:
+The material reality of the simulation.
+
+It distinguishes:
 
 - initially visible facts;  
 - revealable fixed facts;  
@@ -635,11 +652,13 @@ The seven distinctions above are what §4.5's prohibition is read against: wheth
 
 ## 8.4 Perturbation Instance
 
-Defined in `GLOSSARY.md`.
+A concrete pressure, fact, resistance, or constraint introduced during the Flight Run.
 
 ## 8.5 Interaction Requirements
 
-Interaction Requirements may specify:
+Defines the minimum evidence opportunities the capability or Practice Family requires.
+
+It may specify:
 
 - required independent attempts;  
 - required perturbation types;  
@@ -657,7 +676,9 @@ Whether the design carries a fixed universal envelope is inspectable in the desi
 
 ## 8.6 Evaluation Contract
 
-An Evaluation Contract contains:
+The scene-specific instantiation of inherited capability and Practice Family standards.
+
+It contains:
 
 - observable evidence of arrival;  
 - legitimate variation;  
@@ -668,6 +689,8 @@ An Evaluation Contract contains:
 - package-specific evaluator limits.
 
 ## 8.7 Collins Evidence Bundle
+
+A versioned evidence package available to the roles that need to make Collins claims.
 
 Each entry SHOULD contain:
 
@@ -687,7 +710,9 @@ Both expectations are read from the bundle a role received. What they serve is �
 
 ## 8.8 Flight Run
 
-A Flight Run records:
+One actual interaction using one Flight Package version.
+
+It records:
 
 - package identity;  
 - complete transcript;  
@@ -702,11 +727,11 @@ A Flight Run records:
 
 ## 8.9 Evaluation Report
 
-Defined in `GLOSSARY.md`.
+The record of the immediate assessment an independent Evaluator context produces after the Flight Run. The debrief is what the pilot is shown of it.
 
 ## 8.10 Session Evidence Package
 
-Defined in `GLOSSARY.md`.
+The structured post-flight evidence produced by an independent Session Analyzer context.
 
 ## 8.11 Feedback Record
 
@@ -718,13 +743,15 @@ The deterministic longitudinal store of Session Evidence Packages and related ar
 
 ## 8.13 Pilot Model Snapshot
 
-Defined in `GLOSSARY.md`.
+A versioned, provisional synthesis over accumulated evidence.
 
 ## 8.14 Pilot Adaptation Overlay
 
-Defined in `GLOSSARY.md`.
+A bounded, inspectable, schema-validated object describing permitted personalization for future practice.
 
 ## 8.15 Assistance Profile
+
+A structured account of what support the system supplied before a revised performance.
 
 An `AssistanceProfile` records assistance by kind rather than pretending to calculate an exact percentage of pilot contribution.
 
@@ -744,7 +771,9 @@ The two sentences carry different warrants. The prohibition is read from what th
 
 ## 8.16 Field Evidence Record
 
-A Field Evidence Record may contain:
+A structured record of a real advisory episode or later real-world outcome.
+
+It may contain:
 
 - source and date;  
 - what happened;  
@@ -1165,7 +1194,7 @@ It MUST NOT:
 - infer personality, motives, pathology, or emotional causes;  
 - assert unsupported Collins claims.
 
-**The psychology prohibition carries no hiddenness condition, and its parent carries none either.** Product Constitution P23 bars attributing psychological traits, motives or **emotional causes** to the pilot, with the line its warrant draws — a demonstrated performance pattern is permitted, its psychological cause is not. A qualifier here would let a non-hidden emotional cause pass while breaching P23. *Pathology* has no counterpart in P23 and is this document's own.
+**The psychology prohibition carries no hiddenness condition, and its parent carries none either.** Product Constitution P23 bars attributing psychological traits, motives or **emotional causes** to the pilot, with the line fixed at §4.12's — a demonstrated performance pattern is permitted, its psychological cause is not. A qualifier here would let a non-hidden emotional cause pass while breaching P23. *Pathology* has no counterpart in P23 and is this document's own.
 
 **One duty carries a Product Constitution parent at `MUST` and the other four do not**, which is why the output list splits one against four rather than evenly. The Assistance Profile is required by P16 — which names *longitudinal learning* by name — with §14.3's traceability `MUST` and §18.4's *which scaffold unlocked progress* behind it. *Direct observations* and *contestable interpretations* look like P10's split and are not governed by it: P10 binds *every evaluation*, and §16.1 gives this role structured evidence extraction against the Evaluator's immediate judgment, so the resemblance is topical. **This is the role with the least externally required output in the document**, while its work feeds the Evidence Portfolio and the Pilot Model LLM — recorded rather than repaired, since raising the other four would invent obligations neither document states.
 
@@ -1257,11 +1286,11 @@ Coaching MUST NOT:
 - infer pilot psychology;  
 - make an unsupported Collins claim.
 
-Each prohibition is read from the transcript. *Finish the advisory move* is read against what the pilot was asked to produce, which Product Constitution P3 bars a scaffold from containing. *Infer pilot psychology* is Product Constitution P23 at role scope, and the line it draws is the one Product Constitution P23 states: a claim about a demonstrated performance pattern is permitted, a claim about its psychological cause is not. *Make an unsupported Collins claim* is read against the Collins Evidence Bundle the Runtime received (§6.8). *Reward incompleteness with praise* is Product Constitution **P24** at role scope: whether the turn following an incomplete response pressed the gap or approved the answer is read from the transcript, while whether the response was incomplete is a contestable judgment against the flight's target capability that no clause places with an actor. **Ending the flight is not a release of pressure** — §14.1's productive stopping ends it rather than approving the response. *Turn the flight into a lecture* fixes no threshold and is a judgment no clause places with an actor. **Become the default final activity is the one item no single flight establishes** — it is a pattern across flights, and it carries Product Constitution P4's second sentence at role scope.
+Each prohibition is read from the transcript. *Finish the advisory move* is read against what the pilot was asked to produce, which Product Constitution P3 bars a scaffold from containing. *Infer pilot psychology* is Product Constitution P23 at role scope, and the line it draws is Product Constitution §4.12's: a claim about a demonstrated performance pattern is permitted, a claim about its psychological cause is not. *Make an unsupported Collins claim* is read against the Collins Evidence Bundle the Runtime received (§6.8). *Reward incompleteness with praise* is Product Constitution **P24** at role scope: whether the turn following an incomplete response pressed the gap or approved the answer is read from the transcript, while whether the response was incomplete is a contestable judgment against the flight's target capability that no clause places with an actor. **Ending the flight is not a release of pressure** — §14.1's productive stopping ends it rather than approving the response. *Turn the flight into a lecture* fixes no threshold and is a judgment no clause places with an actor. **Become the default final activity is the one item no single flight establishes** — it is a pattern across flights, and it carries Product Constitution P4's second sentence at role scope.
 
 **Invariant.** Substantive coaching MUST be followed by another performance attempt, unless the flight is ending in arrival or productive stopping.
 
-That an attempt followed a given coaching turn is visible in the flight record, and what makes it visible is stated outside this section: Product Constitution §14.3 requires scaffolding to be traceable in the session evidence at `MUST`, and §12.4 requires an Assistance Profile grounded in the event log and exact scaffold content. Whether the flight was ending is read against §14.1 — arrival through its classification, productive stopping through its definition in `GLOSSARY.md` and the conditions Product Constitution §12.7 states. The exception is not a relaxation: Product Constitution P4 states this rule at `MUST` and names the same two endings, so a coaching turn followed by neither an attempt nor an ending breaches both documents. **What is unsettled is the population, not the force.** P4's subject is *a coaching explanation* and this clause's is *substantive coaching*; whether those pick out the same turns is stated in neither document, and if they do not, this clause is the narrower of the two.
+That an attempt followed a given coaching turn is visible in the flight record, and what makes it visible is stated outside this section: Product Constitution §14.3 requires scaffolding to be traceable in the session evidence at `MUST`, and §12.4 requires an Assistance Profile grounded in the event log and exact scaffold content. Whether the flight was ending is read against §14.1 — arrival through its classification, productive stopping through its definition. The exception is not a relaxation: Product Constitution P4 states this rule at `MUST` and names the same two endings, so a coaching turn followed by neither an attempt nor an ending breaches both documents. **What is unsettled is the population, not the force.** P4's subject is *a coaching explanation* and this clause's is *substantive coaching*; whether those pick out the same turns is stated in neither document, and if they do not, this clause is the narrower of the two.
 
 ## 13.4 Behavior mode versus conversational voice
 
@@ -1335,7 +1364,7 @@ The LLM decides what is conversationally and developmentally useful within the p
 
 ## 14.1 Productive stopping
 
-Productive stopping is defined in `GLOSSARY.md`, and its conditions are stated in Product Constitution §12.7, not here.
+Productive stopping is defined in Product Constitution §4.7, not here.
 
 The authority flow is:
 
@@ -1348,7 +1377,7 @@ The authority flow is:
    - productive stopping;  
    - pilot-ended session, when useful to distinguish.
 
-**Step 3's `MUST` takes its force from its parents.** Product Constitution §13.3 requires a completed flight to classify the route at `MUST`, and **P22** bars the judgment being made by whatever conducted the flight; a weaker statement here would leave the lower document carrying its parent weaker. It requires nothing the set does not already require. **Steps 1 and 2 are `MAY`, and the asymmetry is the design** — the conducting side may propose a stop and may end the interaction, and may not judge what the flight demonstrated. Compliance is read from which context produced the classification, which is inspectable in the assembled context (§11.4). **The five labels refine the three their parent names.** Product Constitution §13.3's *Not yet arrived* is defined to cover a flight that ended without forced arrival on any of §12.7's conditions, so *productive stopping* and *pilot-ended session* are sub-cases of it rather than peers, and a classification made here resolves to one of the parent's three.
+**Step 3's `MUST` takes its force from its parents.** Product Constitution §13.3 requires a completed flight to classify the route at `MUST`, and **P22** bars the judgment being made by whatever conducted the flight; a weaker statement here would leave the lower document carrying its parent weaker. It requires nothing the set does not already require. **Steps 1 and 2 are `MAY`, and the asymmetry is the design** — the conducting side may propose a stop and may end the interaction, and may not judge what the flight demonstrated. Compliance is read from which context produced the classification, which is inspectable in the assembled context (§11.4). **The five labels refine the three their parent names.** Product Constitution §13.3's *Not yet arrived* is defined to cover a flight that ended without forced arrival on any of §4.7's conditions, so *productive stopping* and *pilot-ended session* are sub-cases of it rather than peers, and a classification made here resolves to one of the parent's three.
 
 **Invariant.** Productive stopping MUST NOT:
 

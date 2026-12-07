@@ -51,7 +51,7 @@ At the repository root rather than under `docs/`, because the application reads 
 
 At the repository root, where the engineering skills look for it.
 
-- **[Glossary](../GLOSSARY.md)** — the one definition of each term the governing documents, the authored artifacts and the code use — or, where a clause relies on a definition's own words, the section that holds it — with where its rules are stated: open it when a term's meaning is in question. A definition there states what a term is and no rule; the rules stay in the documents that state them. A change to what a term means, where a governing document or an authored artifact uses it, takes a DecisionRecord decided with Roi; adding a term, or rewording one without changing its meaning, does not ([DR-0022](decisions/0022-the-glossary-is-the-source-of-the-terms.md)).
+- **[Glossary](../GLOSSARY.md)** — each term the governing documents, the authored artifacts and the code use, once: a document's own definition quoted word for word with its source, which governs and which `npm run validate-contracts` checks the quote against, or the glossary's own definition where no document defines the term; open it when a term's meaning is in question. A definition the glossary quotes is changed only in the document that states it, under that document's own rules, and the quote follows. A change to what one of the glossary's own terms means, where a governing document or an authored artifact uses that term, takes a DecisionRecord decided with Roi; adding a term, or rewording one of its own without changing its meaning, a skill may do in session. ([DR-0022](decisions/0022-the-glossary-quotes-the-definitions.md)).
 
 ## `mechanics/` — the code that runs the product
 
@@ -112,7 +112,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 
 - **[DR-0021 — A Collins dispute is answered at the debrief](decisions/0021-a-collins-dispute-is-answered-at-the-debrief.md)** — why the pilot picks the disputed Collins entry and the Evaluator answers on the spot, what stays read by hand, and how DR-0020's constraint survives it.
 
-- **[DR-0022 — The glossary is the source of the project's terms](decisions/0022-the-glossary-is-the-source-of-the-terms.md)** — why the Constitutions' definitions moved to `GLOSSARY.md` while their rules stayed in the clauses, when a glossary change takes a DecisionRecord, and the two names it settled: the Pilot Model LLM, and the debrief beside the Evaluation Report.
+- **[DR-0022 — The glossary holds the terms; each definition stays where it is stated](decisions/0022-the-glossary-quotes-the-definitions.md)** — why the definitions stayed in the Constitutions and the glossary quotes them, why the first arrangement was retired after two cold reads, when a glossary change takes a DecisionRecord, and the two names it settled: the Pilot Model LLM, and the Evaluation Report beside the debrief.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 

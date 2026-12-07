@@ -40,7 +40,7 @@ Section and subsection numbers are stable identifiers. Gaps in a sequence are de
 
 ## 2.1 Current governing scope
 
-The Product Constitution defines the product around **the pilot's** Collins-informed strategic advisory readiness. Pilot is a seat (PC §3.1); PC §3.1 names Roi as the first pilot, and holds what is true of that person rather than what is required of whoever flies. It fixes no number of pilots.
+The Product Constitution defines the product around **the pilot's** Collins-informed strategic advisory readiness. Pilot is a seat (PC §4.1); PC §3.1 names Roi as the first pilot, and holds what is true of that person rather than what is required of whoever flies. It fixes no number of pilots.
 
 That remains governing until formally amended.
 
@@ -576,7 +576,7 @@ The probe MUST be allowed to revise the capability, the admission logic, or this
 
 ## 14.1 Product target versus the first pilot
 
-The Product Constitution is not person-specific in product language: its rules attach to the **pilot** seat (PC §3.1), and PC §3.1 records Roi as the first pilot rather than as the definitional user. Capability design is person-independent (§2.2), so the two agree.
+The Product Constitution is not person-specific in product language: its rules attach to the **pilot** seat (PC §4.1), and PC §3.1 records Roi as the first pilot rather than as the definitional user. Capability design is person-independent (§2.2), so the two agree.
 
 What remains person-specific is deliberate: PC §3.1–§3.3 holds facts about the first pilot, and §2.1's premise that a rich Collins knowledge environment already exists is a fact about this deployment, not a product assumption.
 

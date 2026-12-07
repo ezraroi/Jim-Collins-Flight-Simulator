@@ -1,11 +1,11 @@
 # Collins Strategic Flight Simulator
 
-## Product Constitution v1.1
+## Product Constitution v1.0
 
 **Status:** Pre-implementation product constitution  
-**Date:** 7 December 2026  
+**Date:** 1 September 2026  
 **Primary user and product owner:** the pilot  
-**Document purpose:** Single source of truth for product intent, behavior, boundaries, learning model, and future implementation derivation. Its terms are defined in `GLOSSARY.md`.  
+**Document purpose:** Single, self-contained source of truth for product intent, behavior, boundaries, learning model, and future implementation derivation.  
 **Technical status:** Implementation-neutral. This document does not select tools, models, platforms, storage, agents, runtimes, or interfaces.
 
 ---
@@ -57,8 +57,6 @@ A normative term is registered only in **uppercase**. A lowercase *must*, *shoul
 Examples clarify the specification but are not the only valid product behavior.
 
 A **clause** is a rule together with any prose stating its warrant (§6). The warrant prose states no rule of its own.
-
-**Simulator is the whole, not a part.** A rule addressed to the simulator binds the product; it names no component and requires none. How the work is divided inside is decided below this document — except where a division is itself a product outcome, as in P22, which separates judging what a flight demonstrated from conducting it.
 
 Section, principle, and test numbers are stable identifiers. Gaps in a sequence are deliberate — a removed item's number is not reused, so a citation always resolves to the same rule. Where a number falls out of ascending order on the page, its position follows the topic it sits under.
 
@@ -176,7 +174,7 @@ The design choice is adopted and holds whatever becomes of the hypothesis above.
 
 Roi is the first pilot.
 
-**Pilot is a seat, not a person, and no rule in this document depends on who occupies it; this section records who first occupied it, not how many occupy it.** What follows is true of Roi, not required of whoever flies. No rule elsewhere in this document depends on it, and **this document fixes no number of pilots** — how many people hold the seat in a given phase is not a product rule and is not stated here.
+**Pilot is a seat (§4.1); this section records who first occupied it, not how many occupy it.** What follows is true of Roi, not required of whoever flies. No rule elsewhere in this document depends on it, and **this document fixes no number of pilots** — how many people hold the seat in a given phase is not a product rule and is not stated here.
 
 Relevant characteristics for product design:
 
@@ -190,8 +188,6 @@ Relevant characteristics for product design:
 
 These are product-relevant observations, not psychological diagnoses.
 
-Within a scene the pilot plays an **advisor**. These are different layers: the pilot operates the simulator, while the advisor is the role performed inside the simulated situation.
-
 ## 3.3 Consequence for scope
 
 **Decision.** The first product version develops simulated advisory readiness. It does not require a recurring stream of real client episodes.
@@ -204,7 +200,86 @@ A real-world debrief format is deferred until real advisory episodes accumulate 
 
 # 4\. Definitions and glossary
 
-The terms this document uses are defined in `GLOSSARY.md`. A definition there states what a term is; the rules about it are stated here.
+## 4.1 Pilot
+
+The person who flies. The pilot performs the substantive interpretation and advisory move personally; the simulator creates, shapes, and withholds, but never performs the work in the pilot's place.
+
+**Pilot is a seat, not a person.** No rule in this document depends on who occupies it. Roi is the first pilot (§3.1).
+
+Within a scene the pilot plays an **advisor** (§4.9). These are different layers: the pilot operates the simulator, while the advisor is the role performed inside the simulated situation.
+
+## 4.2 Flight
+
+A bounded deliberate-practice session in which the pilot performs a target strategic capability.
+
+## 4.3 Scene
+
+A concrete strategic situation presented to the pilot. A scene may be fully synthetic, Collins-derived, an unfamiliar transfer case, or later a user-supplied real situation.
+
+## 4.4 Cold or independent attempt
+
+The pilot's first meaningful response before substantive teaching or a solution-oriented scaffold is provided.
+
+## 4.5 Scaffold
+
+The smallest intervention that restores productive struggle. A scaffold may expose a gap, add a constraint, narrow the task, offer categories, present competing interpretations, or provide a compact conceptual distinction.
+
+## 4.6 Arrival
+
+The point at which the pilot demonstrates the intended capability sufficiently for the current flight under the available information.
+
+Arrival is not necessarily:
+
+- the only possible answer;  
+- the optimal business strategy;  
+- unassisted mastery;  
+- proof of organizational truth;  
+- proof of field competence.
+
+## 4.7 Productive stopping
+
+An honest end to a flight before arrival because further interaction is no longer producing useful struggle, the session burden has become excessive, direct teaching would dominate, or the pilot chooses to stop.
+
+## 4.8 Conversational grounding
+
+Establishing contact with the client's actual frame before redirecting, challenging, or reframing it. Grounding may reflect content, clarify a distinction, acknowledge a legitimate concern, use the client's language, or verify an interpretation.
+
+Grounding is not a mandatory ritual and SHOULD NOT become repetitive paraphrasing.
+
+Compliance is read from a scene or debrief transcript: whether grounding repeats the client's words without adding structure or accuracy. AT-15 tests the reflection case at `SHOULD`; no clause places any of the grounding forms this clause covers with an actor.
+
+## 4.9 Advisory move
+
+A concrete next intervention in the room, such as:
+
+- a reflection;  
+- a diagnostic question;  
+- a strategic reframe;  
+- a tentative hypothesis;  
+- a challenge;  
+- a recommendation;  
+- a comparison or story;  
+- a deliberate decision not to intervene yet.
+
+## 4.10 Transfer
+
+The ability to use the underlying capability when the organization, industry, vocabulary, personalities, or surface details change.
+
+## 4.12 Pilot-model hypothesis
+
+A provisional, inspectable claim about the pilot's demonstrated performance pattern, supported by specific session evidence and open to correction.
+
+Distinct from a **pilot hypothesis** (§8.4), which is a claim the pilot advances about the scene. One is the system's claim about the pilot; the other is the pilot's own claim about the case.
+
+## 4.13 Pilot model
+
+A provisional picture of the pilot's current capability, recurring gaps, and support needs. Its claims about the pilot are pilot-model hypotheses (§4.12), each supported by session evidence and open to correction.
+
+## 4.14 Simulator
+
+The product as the pilot meets it: everything that creates the scene, shapes the flight, withholds, conducts, and judges, taken as one.
+
+**Simulator is the whole, not a part.** A rule addressed to the simulator binds the product; it names no component and requires none. How the work is divided inside is decided below this document — except where a division is itself a product outcome, as in P22, which separates judging what a flight demonstrated from conducting it.
 
 ---
 
@@ -310,7 +385,7 @@ Whether one source both conducted a flight and judged it is a structural fact ab
 
 **Invariant.** The system MUST NOT attribute psychological traits, motives, or emotional causes to the pilot.
 
-Compliance is read from what the system produced — a debrief, an evaluation, a pilot-model claim, a coaching turn — against what the pilot actually did. The line this rule draws: a claim about a demonstrated performance pattern is permitted, a claim about its psychological cause is not, and §18.2's two examples are the worked pair. Where a claim sits near that line is a judgment; no clause places it with an actor, and the pilot's correction path (P20) is what surfaces it.
+Compliance is read from what the system produced — a debrief, an evaluation, a pilot-model claim, a coaching turn — against what the pilot actually did. The line this rule draws is §4.12's: a claim about a demonstrated performance pattern is permitted, a claim about its psychological cause is not, and §18.2's two examples are the worked pair. Where a claim sits near that line is a judgment; no clause places it with an actor, and the pilot's correction path (P20) is what surfaces it.
 
 ## 5.4 Development and adaptation
 
@@ -590,10 +665,6 @@ Strong grounding may:
 
 Weak grounding adds motives or emotions that were not stated, or becomes repetitive echoing.
 
-Grounding may reflect content, clarify a distinction, acknowledge a legitimate concern, use the client's language, or verify an interpretation. It is not a mandatory ritual and SHOULD NOT become repetitive paraphrasing.
-
-Compliance is read from a scene or debrief transcript: whether grounding repeats the client's words without adding structure or accuracy. AT-15 tests the reflection case at `SHOULD`; no clause places any of the grounding forms this clause covers with an actor.
-
 ### B. Translation
 
 Expressing Collins-informed insight in natural language appropriate to the moment.
@@ -689,7 +760,7 @@ Can perform naturally across unfamiliar contexts and update in real time.
 
 The product MUST NOT produce a false-precision global score such as "83% Collins fluent."
 
-The capability-specific bullet states what maturity is rather than placing a duty. **Whether a scaffold occurred is recoverable** — §14.3 requires scaffolding to be traceable in the session evidence — which is what makes the scaffolded-arrival prohibition checkable against a single record, and what separates it from how *much* support was given, which §13.3 records as unestablished. The transfer prohibition is a pattern claim: whether a context is *recurring* is a property across flights that no single record shows, and *broad* is an undefined qualifier over `Transfer` as `GLOSSARY.md` defines it, read from §9.7's strong-evidence bullets. The false-precision prohibition is inspectable on whatever the product shows the pilot, and it reaches further than its neighbours: §7.3's non-goal governs what the product is *designed primarily* to do, §23.7 names a failure state rather than prohibiting anything, and P15 bars an unvalidated reading presented as established fact — so a hedged score satisfies P15 and still fails here. **The inconsistency bullet carries a defined `SHOULD`**, no other clause here placing that duty; whether a weak or uneven flight was characterised as failure is read from the debrief or evaluation against the record. **One bullet remains deliberately untreated:** the regression bullet's *may* is indicative rather than the defined `MAY`. No clause places any of these with an actor.
+The capability-specific bullet states what maturity is rather than placing a duty. **Whether a scaffold occurred is recoverable** — §14.3 requires scaffolding to be traceable in the session evidence — which is what makes the scaffolded-arrival prohibition checkable against a single record, and what separates it from how *much* support was given, which §13.3 records as unestablished. The transfer prohibition is a pattern claim: whether a context is *recurring* is a property across flights that no single record shows, and *broad* is an undefined qualifier over §4.10's defined `Transfer`, read from §9.7's strong-evidence bullets. The false-precision prohibition is inspectable on whatever the product shows the pilot, and it reaches further than its neighbours: §7.3's non-goal governs what the product is *designed primarily* to do, §23.7 names a failure state rather than prohibiting anything, and P15 bars an unvalidated reading presented as established fact — so a hedged score satisfies P15 and still fails here. **The inconsistency bullet carries a defined `SHOULD`**, no other clause here placing that duty; whether a weak or uneven flight was characterised as failure is read from the debrief or evaluation against the record. **One bullet remains deliberately untreated:** the regression bullet's *may* is indicative rather than the defined `MAY`. No clause places any of these with an actor.
 
 ---
 
@@ -846,11 +917,11 @@ That these are the only two ways a flight ends is a rule about the product, chec
 
 ## 12.7 Productive stopping
 
-A flight SHOULD stop without forced arrival when further interaction is no longer producing useful struggle, the session burden has become excessive, direct teaching would dominate, or the pilot chooses to stop, and also when the remaining gap is better tested later.
+A flight SHOULD stop without forced arrival on any of the conditions §4.7 states, and also when the remaining gap is better tested later.
 
 Productive stopping is a valid learning result.
 
-Whether a stop was honest is read from the flight record against the condition claimed for it, where §12.6's SHOULD supplies one. Two of these conditions are contestable judgments — whether interaction is still producing useful struggle, and whether teaching would dominate — and how the first is distinguished from diminishing returns remains an open question (§30). An excessive session burden is the pilot's to declare, §20.2 making them the final authority on sustainability; the choice to stop is theirs by this clause's own terms, and no clause places it with anyone else.
+Whether a stop was honest is read from the flight record against the condition claimed for it, where §12.6's SHOULD supplies one. Two of §4.7's conditions are contestable judgments — whether interaction is still producing useful struggle, and whether teaching would dominate — and how the first is distinguished from diminishing returns remains an open question (§30). An excessive session burden is the pilot's to declare, §20.2 making them the final authority on sustainability; the choice to stop is theirs by §4.7's own terms, and no clause places it with anyone else.
 
 ## 12.8 Debrief
 
@@ -886,9 +957,7 @@ The simulator asks:
 
 > Has the pilot now demonstrated the target capability under the available information, in their own words, with a defensible advisory move?
 
-Arrival is demonstration sufficient for the current flight under the available information. It is not necessarily the only possible answer, the optimal business strategy, unassisted mastery, proof of organizational truth, or proof of field competence.
-
-Compliance is read by checking an arrival decision against the response it rests on; §13.4 lists the grounds that do not suffice on their own. Whether the capability was demonstrated *sufficiently* is a contestable judgment rather than a bright line, and the paragraph above fixes the standard at sufficiency for the current flight, not mastery.
+Compliance is read by checking an arrival decision against the response it rests on; §13.4 lists the grounds that do not suffice on their own. Whether the capability was demonstrated *sufficiently* is a contestable judgment rather than a bright line, and §4.6 fixes the standard at sufficiency for the current flight, not mastery.
 
 Whether an evolved target stayed *closely related* is the same kind of judgment, read against the original scene. Nothing in this document requires a flight to state that the target changed, so where it is not stated the evolution is not recoverable from the record.
 
@@ -898,11 +967,11 @@ A completed flight MUST classify the route as:
 
 - **Independent arrival** — target capability demonstrated without scaffolding.  
 - **Scaffolded arrival** — target capability demonstrated after one or more scaffolds, from small constraints and gap prompts to direct conceptual distinctions and narrowed alternatives.  
-- **Not yet arrived** — the target capability was not demonstrated and the flight ended without forced arrival, on any of §12.7's conditions, whether or not a useful gap was exposed.
+- **Not yet arrived** — the target capability was not demonstrated and the flight ended without forced arrival, on any of §4.7's conditions or because the remaining gap is better tested later (§12.7), whether or not a useful gap was exposed.
 
 These are evidence descriptions, not rewards or grades.
 
-**The classification has two halves and they sit at different levels of §15's authority.** Whether any scaffolding preceded the response is directly evaluable (§15.2): §14.3 requires scaffolding to be traceable in the session evidence, so the independent-against-scaffolded boundary is read from the record. **Whether the target capability was demonstrated sufficiently is a contestable professional judgment** (§15.3), and it is what all three labels turn on — §13.1 fixes the standard at sufficiency for the current flight rather than mastery, and §13.1 says in terms that sufficiency is not a bright line. So §15.3 reaches this classification: the judgment SHOULD use calibrated language, and **its rationale MUST be inspectable and contestable**.
+**The classification has two halves and they sit at different levels of §15's authority.** Whether any scaffolding preceded the response is directly evaluable (§15.2): §14.3 requires scaffolding to be traceable in the session evidence, so the independent-against-scaffolded boundary is read from the record. **Whether the target capability was demonstrated sufficiently is a contestable professional judgment** (§15.3), and it is what all three labels turn on — §4.6 fixes the standard at sufficiency for the current flight rather than mastery, and §13.1 says in terms that sufficiency is not a bright line. So §15.3 reaches this classification: the judgment SHOULD use calibrated language, and **its rationale MUST be inspectable and contestable**.
 
 The judgment is made from the flight's own record rather than by whatever conducted the flight (P22). The conducting side must form a working view in order to stop; what P22 governs is the recorded judgment, not that view.
 
@@ -1068,7 +1137,7 @@ Example of a prohibited inference:
 
 > the pilot dislikes ambiguity because they need control.
 
-Whether a conclusion carries a reference to the evidence behind it is inspectable on the conclusion; whether the reference is to the *exact* evidence is checkable only by following it back to the record. The two examples work P23's boundary into a pair a reader can apply: the first states a performance pattern and cites the flights it spans; the second states a trait and then a cause, and is barred on both counts, the dislike as much as the *because*. Which side a borderline claim falls on is a judgment, and no clause places it with an actor.
+Whether a conclusion carries a reference to the evidence behind it is inspectable on the conclusion; whether the reference is to the *exact* evidence is checkable only by following it back to the record. The two examples work P23's boundary — the line §4.12 draws — into a pair a reader can apply: the first states a performance pattern and cites the flights it spans; the second states a trait and then a cause, and is barred on both counts, the dislike as much as the *because*. Which side a borderline claim falls on is a judgment, and no clause places it with an actor.
 
 ## 18.3 Contradictory evidence
 
@@ -1132,7 +1201,7 @@ Seven of these are properties of the adaptation across many flights rather than 
 - The simulator MUST explain disagreement rather than automatically surrender or insist.  
 - Feedback SHOULD be incorporated without corrupting the core friction principle.
 
-The first two bullets allocate authority rather than place a duty: they state whose judgment is decisive. P7, §1.3 and §12.7 read the judge of a sustainable burden from the first bullet, and P9 reads the judge of what shames from the same bullet, by the route that a product depending on guilt is one the pilot will not sustain. The second bullet names nobody in the pilot's place, deliberately — P22 bars whatever conducted the flight from judging what it demonstrated, and **no clause here names a judge inside the simulator**: §15's permissions run to the simulator as a whole (Document conventions), which P22 then divides. Whether disagreement was explained is read from what the system said back; whether the explanation engaged the pilot's point rather than restating the original judgment is a reading, and no clause places it with an actor. Whether feedback was incorporated *without corrupting the core friction principle* is the judgment §19.3 also makes about comfort against standards, and it is a `SHOULD`.
+The first two bullets allocate authority rather than place a duty: they state whose judgment is decisive. P7, §1.3 and §12.7 read the judge of a sustainable burden from the first bullet, and P9 reads the judge of what shames from the same bullet, by the route that a product depending on guilt is one the pilot will not sustain. The second bullet names nobody in the pilot's place, deliberately — P22 bars whatever conducted the flight from judging what it demonstrated, and **no clause here names a judge inside the simulator**: §15's permissions run to the simulator as a whole (§4.14), which P22 then divides. Whether disagreement was explained is read from what the system said back; whether the explanation engaged the pilot's point rather than restating the original judgment is a reading, and no clause places it with an actor. Whether feedback was incorporated *without corrupting the core friction principle* is the judgment §19.3 also makes about comfort against standards, and it is a `SHOULD`.
 
 ---
 
@@ -1374,6 +1443,6 @@ These tests are normative examples for future product and technical validation.
 | OQ-10 | Open question | When should Flight 3 become active? | When real cases emerge naturally | Revisit after recurring advisory work begins |
 | OQ-11 | Open question | How frequently should uncued transfer assessments occur? | Periodically, not every session | Test learning and frustration trade-offs |
 | OQ-12 | Hypothesis | Scenario targets should be concept neighborhoods, not one hidden label | Supported by both mock flights | Validate across complex cases |
-| OQ-13 | Open question | Is the role the pilot plays within a scene a seat, as the pilot itself is (§3.1)? | Deferred. §3.1 states the in-scene role as `advisor`, and this document is written on that basis | Answered by defining a second in-scene role and testing whether §9.5's sub-capabilities still describe it. Reaches §1.2, §1.5, §3.1, §9.5 and §11.2; resolving it requires amending this document |
+| OQ-13 | Open question | Is the role the pilot plays within a scene a seat, as the pilot itself is (§4.1)? | Deferred. §4.1 states the in-scene role as `advisor`, and this document is written on that basis | Answered by defining a second in-scene role and testing whether §9.5's sub-capabilities still describe it. Reaches §1.2, §1.5, §4.8, §4.9, §9.5 and §11.2; resolving it requires amending this document |
 | OQ-14 | Open question | Does the product presuppose a pilot who arrives already knowing Collins? | §2.1 scopes its premise to the first pilot (§3.1); §1.2 begins from inconsistent recall, and §10.1 describes a maturity stage at which a capability cannot be performed without direct explanation. §10 states stages, not an admission condition, and this document states none | Answered by a second pilot, or by deciding an admission condition when one is defined |
 | H-01 | Hypothesis | Strategic fluency is built through repeated performance under controlled variation, not through content consumption alone (§2.3) | Held for use-based validation; the least established claim in this document | Needs a comparison this product does not contain — practice under controlled variation against another route to the same capability. Not establishable from the product's own output, which §1.5 limits to simulated advisory readiness |

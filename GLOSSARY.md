@@ -1,104 +1,105 @@
 # Collins Strategic Flight Simulator
 
-A deliberate-practice system that develops Collins-informed strategic advisory readiness through simulated flights. This file defines the terms its governing documents, authored artifacts and code use. A *See* line names where a term's rules are stated: `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition.
+A deliberate-practice system that develops Collins-informed strategic advisory readiness through simulated flights. This file holds each term its governing documents, authored artifacts and code use, once. Where a document defines a term, the entry quotes that definition word for word, in quotation marks, and names its source; the source governs, and `npm run validate-contracts` fails if the quote and the source differ. Where no document defines a term, the entry gives the glossary's own definition, without quotation marks. A *See* line names where a term's rules are stated: `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition.
 
 ## Language
 
 ### The pilot and the flight
 
 **Pilot**:
-The person who flies. A seat, not a person: whoever flies occupies it.
+"The person who flies." — PC §4.1
 _Avoid_: learner, user
-_See_: PC §3.1, P1
+_See_: PC §4.1, §3.1, P1
 
 **Advisor**:
-The role the pilot plays inside a scene. The pilot operates the simulator; the advisor acts within the simulated situation.
-_See_: PC §3.1, PC §30 OQ-13
+"the pilot operates the simulator, while the advisor is the role performed inside the simulated situation." — PC §4.1
+_See_: PC §30 OQ-13
 
 **Flight**:
-A bounded deliberate-practice session in which the pilot performs a target strategic capability.
+"A bounded deliberate-practice session in which the pilot performs a target strategic capability." — PC §4.2
 
 **Scene**:
-A concrete strategic situation presented to the pilot. It may be fully synthetic, Collins-derived, an unfamiliar transfer case, or later a real situation the pilot supplies.
+"A concrete strategic situation presented to the pilot." — PC §4.3
 _See_: PC §12.2
 
 **Independent attempt**:
-The pilot's first meaningful response before substantive teaching or a solution-oriented scaffold is provided.
-_Avoid_: cold attempt
+"The pilot's first meaningful response before substantive teaching or a solution-oriented scaffold is provided." — PC §4.4
 _See_: PC P2, §12.3
 
 **Scaffold**:
-An intervention that restores productive struggle. It may expose a gap, add a constraint, narrow the task, offer categories, present competing interpretations, or provide a compact conceptual distinction.
+"The smallest intervention that restores productive struggle." — PC §4.5
 _See_: PC §14, P3
 
 **Scaffold ladder**:
-The order of scaffolds from the least to the most substantive support. Each step on it is a **rung**.
+"Scaffolds are ordered from the least to the most substantive support." — PC §14.2
 _See_: PC §14.2
 
 **Ladder test**:
-The test for where the simulated client's sparring ends: a client line that would be a rung of the scaffold ladder if the simulator said it is a scaffold.
+The test, stated in MVP §4, for where the simulated client's sparring ends and a scaffold begins.
 _See_: MVP §4
 
 **Arrival**:
-The point at which the pilot demonstrates the intended capability sufficiently for the current flight under the available information.
+"The point at which the pilot demonstrates the intended capability sufficiently for the current flight under the available information." — PC §4.6
 _See_: PC §13
 
 **Arrival classification**:
-The record of the route a completed flight took: independent arrival, scaffolded arrival, or not yet arrived.
+The classification of a completed flight's route: independent arrival, scaffolded arrival, or not yet arrived.
 _See_: PC §13.3
 
 **Productive stopping**:
-An honest end to a flight before arrival, on one of the conditions PC §12.7 states.
-_See_: PC §12.7
+"An honest end to a flight before arrival because further interaction is no longer producing useful struggle, the session burden has become excessive, direct teaching would dominate, or the pilot chooses to stop." — PC §4.7
+_See_: PC §12.7, SC §14.1
 
 **Debrief**:
-What the pilot reads about a completed flight: what the pilot is shown of the Evaluation Report.
-_See_: PC §12.8, MVP §8
+What the pilot reads about a completed flight.
+_See_: PC §12.8, SC §8.9
+
+**Dispute**:
+A pilot's challenge to a judgment of the debrief.
+_See_: SC §16.6, MVP §5
 
 **Advisory move**:
-A concrete next intervention in the room: a reflection, a diagnostic question, a strategic reframe, a tentative hypothesis, a challenge, a recommendation, a comparison or story, or a deliberate decision not to intervene yet.
-_See_: PC P1, P3, §12.3, §9.5
+"A concrete next intervention in the room" — PC §4.9
+_See_: PC P1, P3, §12.3
 
 **Conversational grounding**:
-Establishing contact with the client's actual frame before redirecting, challenging, or reframing it.
+"Establishing contact with the client's actual frame before redirecting, challenging, or reframing it." — PC §4.8
 _See_: PC §9.5
 
 **Transfer**:
-The ability to use the underlying capability when the organization, industry, vocabulary, personalities, or surface details change. As one of PC §9's capabilities it is defined in PC §9.7.
+"The ability to use the underlying capability when the organization, industry, vocabulary, personalities, or surface details change." — PC §4.10
 _See_: PC §9.7, §10.6
 
 **Simulator**:
-The product as the pilot meets it: everything that creates the scene, shapes the flight, withholds, conducts, and judges, taken as one.
-_See_: PC Document conventions
+"The product as the pilot meets it: everything that creates the scene, shapes the flight, withholds, conducts, and judges, taken as one." — PC §4.14
+_See_: PC §4.14
 
 **Flight Format**:
-The interaction form of a flight: its general interaction grammar and modality assumptions. There are two, the strategic micro-flight and the conversational simulation.
+"A Flight Format defines general interaction grammar and modality assumptions." — SC §6.4
 _See_: SC §6.4, PC §11
 
 **Strategic micro-flight**:
-The Flight Format that moves from a short scene to a strategic interpretation and one usable advisory move.
+The Flight Format that develops fast, disciplined movement from a situation to a strategic interpretation and one usable advisory move.
 _See_: PC §11.1
 
 **Conversational simulation**:
-The Flight Format in which the pilot responds, as in the room, to a simulated client over several turns.
+The Flight Format that trains live advisory sequencing in a conversation with a simulated client.
 _See_: PC §11.2
 
 **Sparring**:
 The Runtime's behavioral pattern that exposes independent capability and maintains productive friction.
-_Avoid_: Sparring Partner (as an agent)
 _See_: SC §13.1, §13.2
 
 **Coaching**:
 The Runtime's behavioral pattern that restores productive struggle after a specific limitation has been exposed.
-_Avoid_: Coach (as an agent)
 _See_: SC §13.1, §13.3
 
 **Voice**:
-Who speaks in a Runtime turn: the simulated client, or the simulator. It is independent of the behavioral pattern.
+Who speaks in a Runtime turn: the simulated client, or the simulator.
 _See_: SC §13.4
 
 **Step-out**:
-A Runtime turn in the simulator's voice, stepping out of the client's role.
+A Runtime turn in the simulator's voice.
 _See_: MVP §4
 
 **Aim**:
@@ -107,172 +108,156 @@ _See_: MVP §7
 
 ### Capabilities
 
-**Capability**:
-A portable human capability the product intends to develop.
-_See_: PC §9
-
 **Capability Model**:
-The authored definition of the portable human capabilities the product intends to develop.
-_See_: SC §6.2
+"Defines the portable human capabilities the product intends to develop." — SC §6.2
+_See_: SC §6.2, PC §9
 
 **Capability Definition**:
-The definition of one capability within the Capability Model.
+The definition of one capability in the Capability Model.
 _See_: SC §6.2, §7.1
 
 **Practice Family**:
-A reusable deliberate-practice mechanism targeting one primary capability, possibly with one supporting capability.
-_See_: SC §6.3
+"A reusable deliberate-practice mechanism targeting one primary capability, possibly with one supporting capability." — SC §6.3
 
 **Attractive failure**:
-A failure pattern that tempts the pilot: canonical to a capability, manifested in a Practice Family's mechanism, or instantiated in one scene.
+A failure that tempts the pilot, stated at the level of a capability, a Practice Family or one scene.
 _See_: SC §7.2, §8.6
 
 ### Collins
 
 **Collins world**:
-Defined in PC §8.1, where the rules about it are stated.
+"The Collins world is the product's conceptual and evidentiary grammar: the concepts, cases, contrasts, diagnostic tools and sources the product draws on, together with the relationships among them." — PC §8.1
 
 **Substantive Collins claim**:
-A statement of what the Collins world holds: what a concept means, how it works or where it stops, what a case shows, or what a tool asks.
-_See_: SC §6.8, Collins grounding policy
+"A substantive Collins claim is a statement of what the Collins world (PC §8.1) holds: what a concept means, how it works or where it stops, what a case shows, or what a tool asks." — Collins grounding policy, Part 1
+_See_: SC §6.8
 
 **JIM COLLINS graph**:
 The Collins knowledge graph the design team curates, outside the product.
 _See_: MVP §6
 
 **Product's copy of the Collins graph**:
-The product's own versioned snapshot of the JIM COLLINS graph: its concepts, cases, tools and sources, the links among them, and provenance.
-_Avoid_: the corpus, the graph (for the copy)
+"The product owns a versioned copy of the JIM COLLINS graph" — MVP §6
+_Avoid_: the corpus
 _See_: MVP §6, PC §8.1
 
 **Source text**:
-A section of the product's copy of the Collins graph that holds Collins's published words.
-_See_: MVP §6
+"source text is Collins's published words" — MVP §6
 
 **Generated report**:
-A section of the product's copy of the Collins graph that a model wrote from the sources when the graph was made.
-_See_: MVP §6
+"generated report was written by a model from the sources when the graph was made" — MVP §6
 
 **Collins Evidence Bundle**:
-A versioned evidence package available to the roles that make Collins claims: the part of the product's copy of the Collins graph that one flight loads.
+"A versioned evidence package available to the roles that need to make Collins claims." — SC §8.7
 _See_: SC §8.7, Collins grounding policy
 
 **Collins grounding policy**:
-The authored artifact that states what a substantive Collins claim is and how every generative role must ground one.
+"Defines what constitutes a substantive Collins claim and how every generative role must ground such claims." — SC §6.8
 _Avoid_: Collins Grounding Policy
-_See_: SC §6.8
 
 **Atlas**:
-The generated map of the product's copy of the Collins graph. It is not the copy.
+The generated map of the product's copy of the Collins graph.
 _See_: MVP §6
 
 ### What a flight produces
 
 **Practice Brief**:
-The output of the Practice Selection Policy, which the Package Designer reads.
-_See_: SC §8.1
+"The output of the Practice Selection Policy." — SC §8.1
 
 **Flight Package**:
-Defined in SC §8.2, where the rules about it are stated.
+"A concrete, versioned exercise definition produced before the flight begins." — SC §8.2
 
 **Designer Output**:
-What one run of the Package Designer produces: a Flight Package's content, and a record of each Collins claim it withheld or qualified for lack of evidence.
+What one run of the Package Designer produces.
 _See_: SC §12.1
 
 **Scenario World**:
-The material reality of the simulation.
+"The material reality of the simulation." — SC §8.3
 _See_: SC §8.3, §4.5
 
 **Perturbation Instance**:
-A concrete pressure, fact, resistance, or constraint introduced during the Flight Run.
-_See_: SC §8.4
+"A concrete pressure, fact, resistance, or constraint introduced during the Flight Run." — SC §8.4
 
 **Interaction Requirements**:
-The minimum evidence opportunities the capability or Practice Family requires of a flight.
-_See_: SC §8.5
+"Defines the minimum evidence opportunities the capability or Practice Family requires." — SC §8.5
 
 **Evaluation Contract**:
-The scene-specific instantiation of inherited capability and Practice Family standards.
+"The scene-specific instantiation of inherited capability and Practice Family standards." — SC §8.6
 _See_: SC §8.6, §7.1
 
 **Quality Gate Report**:
-Defined in SC §8.17, where the rules about it are stated.
+"The structured output of the semantic quality review, produced for one Flight Package version." — SC §8.17
 
 **Flight Run**:
-One actual interaction using one Flight Package version: the part of the flight record from the scene shown to the end of the flight.
-_See_: SC §8.8
+"One actual interaction using one Flight Package version." — SC §8.8
 
 **Runtime Move**:
-The declaration of what one Runtime turn did, written beside the turn's message.
+The declaration of what one Runtime turn did.
 _See_: MVP §4, SC §13.4
 
 **Flight record**:
-Everything kept about one flight: its events, from the pilot's request to the end of the Session Analyzer's work.
+The record of one flight, from the pilot's request to the end of the Session Analyzer's work.
 _See_: MVP §5
 
 **Evaluation Report**:
-The record of the Evaluator's assessment of one completed Flight Run. The debrief is what the pilot is shown of it.
-_See_: SC §12.3, §7.3
+"The record of the immediate assessment an independent Evaluator context produces after the Flight Run." — SC §8.9
+_See_: SC §8.9, §12.3
 
 **Session Analyzer Output**:
-What the Session Analyzer writes about one completed flight: its judgments.
+What the Session Analyzer writes about one completed flight.
 _See_: SC §12.4
 
 **Session Evidence Package**:
-The structured post-flight evidence about one flight that the Session Analyzer's work produces.
-_See_: SC §12.4, §16.1
+"The structured post-flight evidence produced by an independent Session Analyzer context." — SC §8.10
 
 **Assistance Profile**:
-A structured account of what support the system supplied before a revised performance.
+"A structured account of what support the system supplied before a revised performance." — SC §8.15
 _See_: SC §8.15, §16.5
 
 **Feedback Record**:
-Defined in SC §8.11, where the rules about it are stated.
-
-**Dispute**:
-A pilot's challenge to a judgment of the debrief, held as a conversation of its own outside the flight.
-_See_: SC §16.6, MVP §5
+"A structured record of the pilot's factual corrections, disputes, experience feedback, developmental observations, and later real-world outcomes." — SC §8.11
+_See_: SC §8.11, §16.6
 
 **Stamp**:
-The record of what produced one LLM output: the component, the model it ran on, and the versions of the artifacts its context was built from.
+The record of what produced one LLM output.
 _See_: SC §5.4, MVP §11
 
 **Evidence Portfolio**:
-Defined in SC §8.12, where the rules about it are stated.
+"The deterministic longitudinal store of Session Evidence Packages and related artifacts." — SC §8.12
+_See_: SC §8.12, §16.3
 
 **Pilot model**:
-A provisional picture of the pilot's current capability, recurring gaps, and support needs. Its claims about the pilot are pilot-model hypotheses.
+"A provisional picture of the pilot's current capability, recurring gaps, and support needs." — PC §4.13
 _See_: PC P17, P20
 
 **Pilot Model Snapshot**:
-A versioned, provisional synthesis over accumulated evidence.
-_See_: SC §8.13, §11.5
+"A versioned, provisional synthesis over accumulated evidence." — SC §8.13
 
 **Pilot Adaptation Overlay**:
-The object describing permitted personalization for future practice.
+"A bounded, inspectable, schema-validated object describing permitted personalization for future practice." — SC §8.14
 _See_: SC §8.14, §17.4
 
 **Field Evidence Record**:
-A structured record of a real advisory episode or later real-world outcome.
+"A structured record of a real advisory episode or later real-world outcome." — SC §8.16
 _See_: SC §8.16, §16.8
 
 **Pilot-model hypothesis**:
-A provisional, inspectable claim about the pilot's demonstrated performance pattern, supported by specific session evidence and open to correction.
+"A provisional, inspectable claim about the pilot's demonstrated performance pattern, supported by specific session evidence and open to correction." — PC §4.12
 _See_: PC P23, §18.2
 
 **Pilot hypothesis**:
-A claim the pilot advances about the scene.
+"a claim the pilot advances about the scene" — PC §4.12
 _See_: PC §8.4, P13
 
 ### Components
 
 **Practice Selection Policy**:
-The component that decides which capability a flight targets next and produces the Practice Brief.
-_See_: SC §9.1, §19.3
+"The PracticeSelectionPolicy decides which capability a flight targets next and produces the Practice Brief" — SC §19.3
+_See_: SC §9.1
 
 **Practice Selection Strategy**:
-The rules the Practice Selection Policy runs to draw a flight's aim and Collins concept.
-_See_: SC §9.1, §9.2
+The rules the Practice Selection Policy runs.
+_See_: SC §9.1, §9.2, MVP §11
 
 **Package Designer**:
 The LLM component that creates a Flight Package.
@@ -280,108 +265,104 @@ _Avoid_: Scenario Designer
 _See_: SC §12.1
 
 **Package Quality Gate**:
-The component that reviews a generated Flight Package before it can be flown.
+The component that reviews a generated Flight Package before it reaches the Runtime.
 _See_: SC §15
 
 **Runtime**:
-The LLM component that conducts the interactive flight in one coherent conversation.
+The LLM component that conducts the flight.
 _See_: SC §12.2, §13
 
 **Evaluator**:
-The LLM component that produces immediate, evidence-bound judgment after the Flight Run.
+The LLM component that judges a completed flight.
 _See_: SC §12.3, §7.3
 
 **Session Analyzer**:
-The LLM component that converts the completed Flight Run into structured longitudinal evidence.
+The LLM component that turns a completed Flight Run into longitudinal evidence.
 _See_: SC §12.4
 
 **Pilot Model LLM**:
-The LLM component that periodically synthesizes accumulated evidence into provisional pilot-model hypotheses and adaptation recommendations.
+The LLM component that synthesizes accumulated evidence into the pilot model.
 _Avoid_: Pilot Model (for the component)
 _See_: SC §12.5, §17
 
 **Context Assembler**:
-The code that builds each LLM component's context under its Role Input Contract.
-_See_: SC §11.4
+"A ContextAssembler enforces each Role Input Contract." — SC §11.4
 
 **Run Harness**:
-The code that owns a flight's mechanical state, its architectural constraints, and its event record.
-_See_: SC §14
+"a thin deterministic Run Harness owns mechanical state, architectural constraints, and the immutable event record." — SC §14
 
 **Flight Controller**:
-The responsibility for conducting a flight. The Runtime holds its semantic part and the Run Harness its mechanics.
+The responsibility for conducting a flight.
 _See_: SC §14
 
 **Flight pipeline**:
-Every step from the pilot's request for a flight to the end of the Session Analyzer's work.
-_See_: MVP §11
+"The flight pipeline is every step from the pilot's request for a flight to the end of the Session Analyzer's work" — MVP §11
 
 **Selective blindness**:
-Keeping from an LLM component the information that would anchor its judgment.
-_See_: SC §6.9, §11.3, §11.4
+"Selective blindness is an architectural property enforced by context assembly." — SC §6.9
+_See_: SC §11.3, §11.4
 
 ### Authored artifacts
 
 **Authored artifact**:
-An artifact the design team writes or curates and the MVP runs on: a component reads it, enforces it, or is built to it.
-_See_: MVP §12
+"An authored artifact is one the design team writes or curates and the MVP runs on: a component reads it, enforces it, or is built to it." — MVP §12
 
 **Generated artifact**:
 An artifact the system writes, such as a Flight Package or an Evaluation Report.
 _See_: SC §19.6
 
 **Role Contract**:
-Defined in SC §6.5, where the rules about it are stated.
+"Stable prompts and behavioral contracts" — SC §6.5
+"Role Contracts contain product laws and authority boundaries." — SC §6.5
 _Avoid_: Runtime Contract, Evaluator Contract, and the other per-role names
 
 **Role Input Contract**:
-Defined in SC §6.9, where the rules about it are stated.
+"A RoleInputContract is a source-controlled, human-readable and machine-enforceable allowlist and denylist." — SC §6.9
 
 **Scenario grammar**:
-The stated rules for what counts as a valid scenario.
-_See_: PC §17.1
+"The scenario grammar is the grammar Product Constitution §17.1 requires to exist as a stated artifact, separate from whatever generates within it." — SC §19.2
 
 **Variation Policy**:
-The definition of the dimensions through which practice instances may differ.
+"Defines dimensions through which practice instances may differ." — SC §6.6
 _See_: SC §6.6, §10
 
 **Package Quality Rubric**:
-Defined in SC §6.7, where the rules about it are stated.
+"Defines the semantic standards a generated Flight Package must meet before use." — SC §6.7
+_See_: SC §6.7, §15.4
 
 **Interface specification**:
-The rules for what each screen shows the pilot and what each act of the pilot does.
+The authored artifact that states what the pilot sees and what each act of the pilot does.
 _See_: MVP §8
 
 ### Governance
 
 **Governing document**:
-Defined in PC §6, where the rules that turn on it are stated.
+"A governing document is a document that states rules the product must satisfy." — PC §6
 
 **Constitution**:
-Defined in PC §6, where the rules that turn on it are stated.
+"A Constitution is a governing document that decisions are tested against: it states what any decision within its scope must satisfy." — PC §6
 
 **Clause**:
-Each Constitution defines it for itself: the Product Constitution in its Document conventions, the System Constitution in SC §2.
+"A clause is a rule together with any prose stating its warrant (§6)." — PC Document conventions
+"A clause is a statement that binds, together with any prose stating how its compliance can be known." — SC §2
 
 **Warrant**:
-Defined in PC §6, where the rules that turn on it are stated.
+"A rule's warrant is how anyone could know whether it has been met." — PC §6
 
 **Assurance**:
-The register a rule's warrant is stated in: structurally enforced, mechanically auditable, semantically assessable, or empirically validated.
+The System Constitution's name for how a rule's compliance can be known, stated in one of four registers: structurally enforced, mechanically auditable, semantically assessable, or empirically validated.
 _See_: SC §4.7
 
 **DecisionRecord**:
-The concise rationale and consequences for a change to governance or to a domain definition.
+"concise rationale and consequences for a change to governance or domain definitions" — SC §19.7
 _Avoid_: Decision Record
-_See_: SC §19.7
+
+**Validation Register**:
+"open hypotheses, experiments, test cases, results, failures, confidence, and next action" — SC §19.7
 
 **ADR**:
 A record of an architecture decision about the code.
 _See_: docs/adr/README.md
-
-**Validation Register**:
-The record of what the governing documents left open: hypotheses, experiments, results, failures, confidence, and next action.
-_See_: SC §19.7
 
 **Design team**:
 The people who design the product and write its authored artifacts.
