@@ -313,16 +313,44 @@ describe("checkRuntimeMove runs as soon as the Move has closed and before any wo
 
   test("escapes split across chunks reach the screen whole", async () => {
     const t = { ...turn(1), message: 'He said "now" — then\nleft é 😀 done' };
-    const text = textOf(t);
-    const cut = (s: string, at: string, offset: number) => s.indexOf(at) + offset;
-    const points = [cut(text, '\\"now', 1), cut(text, "\\n", 1), cut(text, "\\u", 3), cut(text, "now", 2)].sort(
-      (a, b) => a - b,
-    );
+    const text = textOf(t).replace("é", "\\u00e9").replace("😀", "\\ud83d\\ude00");
+    const cut = (at: string, offset: number) => {
+      const found = text.indexOf(at);
+      if (found === -1) throw new Error(`${at} is not in the text`);
+      return found + offset;
+    };
+    const points = [cut('\\"now', 1), cut("\\n", 1), cut("\\u00e9", 3), cut("\\ud83d", 4), cut("\\ude00", 0)];
     const chunks = [0, ...points, text.length].slice(1).map((end, i, all) => text.slice(i === 0 ? 0 : all[i - 1], end));
     expect(chunks.join("")).toBe(text);
+    expect(JSON.parse(text)).toEqual(t);
     const { sink } = await throughTurnOne(fakeAnthropic({ runtime: [{ chunks }] }));
     expect(sink.words()).toBe(t.message);
   });
+
+  test.each(["with an error event", "with the connection"] as const)(
+    "a stream that breaks %s after its words began is kept as a failed call with when its first word reached the pilot, and the retry restarts the words",
+    async (breaks) => {
+      const t = turn(1);
+      const text = textOf(t);
+      const chunks = [text.slice(0, text.indexOf('"message"') + 40)];
+      const { pilotId, flightId, sink } = await throughTurnOne(fakeAnthropic({ runtime: [{ chunks, breaks }] }));
+      const calls = runtimeCalls(await store().flight(pilotId, flightId));
+      expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+        [0, "failed"],
+        [1, "delivered"],
+      ]);
+      expect(calls[0]?.data.firstWordAt).toBeDefined();
+      expect(calls[0]?.data.output).toBeUndefined();
+      const restart = sink.shown.findIndex((s) => "restart" in s);
+      expect(restart).toBeGreaterThan(0);
+      expect(
+        sink.shown
+          .slice(restart + 1)
+          .flatMap((s) => ("words" in s ? [s.words] : []))
+          .join(""),
+      ).toBe(t.message);
+    },
+  );
 });
 
 describe("an open flight keeps the texts, model and effort of its first Runtime call (MVP §11, *How the application runs*; K40)", () => {

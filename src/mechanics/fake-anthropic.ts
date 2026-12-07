@@ -18,7 +18,10 @@ interface FindingOverride {
 }
 
 export type ScriptedReply =
-  { text: string } | { status: number } | { findings: Record<string, FindingOverride> } | { chunks: string[] };
+  | { text: string }
+  | { status: number }
+  | { findings: Record<string, FindingOverride> }
+  | { chunks: string[]; breaks?: "with an error event" | "with the connection" };
 
 // package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts
 type Role = "designer" | "gate" | "runtime";
@@ -88,7 +91,11 @@ const chunked = (text: string) =>
   Array.from({ length: Math.ceil(text.length / CHUNK) }, (_, i) => text.slice(i * CHUNK, (i + 1) * CHUNK));
 
 // Anthropic's Messages API, streaming: its server-sent events
-function streamed(chunks: readonly string[], model: unknown): Response {
+function streamed(
+  chunks: readonly string[],
+  model: unknown,
+  breaks?: "with an error event" | "with the connection",
+): Response {
   const event = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
   const body = [
     event("message_start", {
@@ -105,11 +112,31 @@ function streamed(chunks: readonly string[], model: unknown): Response {
     }),
     event("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
     ...chunks.map((text) => event("content_block_delta", { index: 0, delta: { type: "text_delta", text } })),
+  ].join("");
+  if (breaks === "with the connection") {
+    const encoded = new TextEncoder().encode(body);
+    let sent = false;
+    return new Response(
+      new ReadableStream<Uint8Array>({
+        pull(controller) {
+          if (sent) controller.error(new TypeError("terminated"));
+          else controller.enqueue(encoded);
+          sent = true;
+        },
+      }),
+      { headers: { "content-type": "text/event-stream" } },
+    );
+  }
+  if (breaks === "with an error event")
+    return new Response(body + event("error", { error: { type: "overloaded_error", message: "scripted" } }), {
+      headers: { "content-type": "text/event-stream" },
+    });
+  const end = [
     event("content_block_stop", { index: 0 }),
     event("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } }),
     event("message_stop", {}),
   ].join("");
-  return new Response(body, { headers: { "content-type": "text/event-stream" } });
+  return new Response(body + end, { headers: { "content-type": "text/event-stream" } });
 }
 
 // GC-01, GC-03; package-quality-rubric.md
@@ -145,7 +172,9 @@ const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown): Respon
       { status: scripted.status },
     );
   if (field(body, "stream") === true)
-    return streamed("chunks" in scripted ? scripted.chunks : chunked("text" in scripted ? scripted.text : ""), model);
+    return "chunks" in scripted
+      ? streamed(scripted.chunks, model, scripted.breaks)
+      : streamed(chunked("text" in scripted ? scripted.text : ""), model);
   const text =
     "text" in scripted
       ? scripted.text

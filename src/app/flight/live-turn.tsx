@@ -15,7 +15,7 @@ const Line = z.union([
   z.object({ voice: z.enum(["client", "simulator"]) }),
   z.object({ words: z.string() }),
   z.object({ restart: z.literal(true) }),
-  z.object({ word: z.string() }),
+  z.object({ word: z.literal("failure.unexpected") }),
 ]);
 
 interface Streaming {
@@ -30,14 +30,14 @@ async function read(response: Response, onLine: (line: z.infer<typeof Line>) => 
   let buffered = "";
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) return;
-    buffered += value;
+    buffered += done ? "\n" : value;
     const lines = buffered.split("\n");
     buffered = lines.pop() ?? "";
-    for (const text of lines) {
+    for (const text of lines.filter((l) => l.trim() !== "")) {
       const line = Line.safeParse(JSON.parse(text));
       if (line.success) onLine(line.data);
     }
+    if (done) return;
   }
 }
 
@@ -45,14 +45,17 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
   const router = useRouter();
   const [streaming, setStreaming] = useState<Streaming | null>(null);
   const [draft, setDraft] = useState("");
+  const [failure, setFailure] = useState<"failure.unexpected" | null>(null);
   const [, startTransition] = useTransition();
   const begun = useRef(false);
 
   const run = (response: Promise<Response>) => {
     setStreaming({ words: "" });
+    setFailure(null);
     void response
       .then((answer) =>
         read(answer, (line) => {
+          if ("word" in line) setFailure(line.word);
           setStreaming((s) => {
             const current = s ?? { words: "" };
             if ("pilot" in line) return { ...current, pilot: line.pilot };
@@ -91,12 +94,17 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
 
   const pilotsTurn = awaiting === "pilot" && streaming === null;
   const inProgress =
-    streaming === null ? awaiting === "runtime" || awaiting === "scene" : streaming.voice === undefined;
+    failure === null && (streaming === null ? awaiting === "runtime" || awaiting === "scene" : streaming.words === "");
   return (
     <>
       {streaming?.pilot === undefined ? null : <TurnView from="pilot" text={streaming.pilot} client={client} />}
-      {streaming?.voice === undefined ? null : (
+      {streaming?.voice === undefined || streaming.words === "" ? null : (
         <TurnView from={streaming.voice} text={streaming.words} client={client} />
+      )}
+      {failure === null ? null : (
+        <p role="alert" className="text-muted-foreground">
+          {WORDS[failure]}
+        </p>
       )}
       {inProgress ? (
         <p role="status" className="inline-flex w-fit rounded-full bg-card px-4 py-2 text-lg leading-none shadow-sm">
