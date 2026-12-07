@@ -51,7 +51,7 @@ At the repository root rather than under `docs/`, because the application reads 
 
 At the repository root, where the engineering skills look for it.
 
-- **[Glossary](../GLOSSARY.md)** — the one definition of each term the governing documents, the authored artifacts and the code use, with where its rules are stated: open it when a term's meaning is in question. A definition there states what a term is and no rule; the rules stay in the documents that state them. A change to what a term means, where a governing document or an authored artifact uses it, takes a DecisionRecord decided with Roi; adding a term, or rewording one without changing its meaning, does not ([DR-0022](decisions/0022-the-glossary-is-the-source-of-the-terms.md)).
+- **[Glossary](../GLOSSARY.md)** — the one definition of each term the governing documents, the authored artifacts and the code use — or, where a clause relies on a definition's own words, the section that holds it — with where its rules are stated: open it when a term's meaning is in question. A definition there states what a term is and no rule; the rules stay in the documents that state them. A change to what a term means, where a governing document or an authored artifact uses it, takes a DecisionRecord decided with Roi; adding a term, or rewording one without changing its meaning, does not ([DR-0022](decisions/0022-the-glossary-is-the-source-of-the-terms.md)).
 
 ## `mechanics/` — the code that runs the product
 

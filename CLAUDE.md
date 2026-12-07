@@ -18,7 +18,7 @@ This file names documents by role and never by path, and never states when to lo
 
 Naming is a first-order decision, evaluated by *"does this term encourage the behavior we want?"*
 
-- **Use the glossary's terms exactly** — Pilot, Flight, Flight Package, Scenario World, Practice Family, Practice Brief, arrival, productive stopping, scaffold, Assistance Profile. The glossary defines each term once; the documents state the rules about it. If the concept you need isn't in the glossary, either you're inventing language the project doesn't use, or there's a real gap — say so; don't quietly coin.
+- **Use the glossary's terms exactly** — Pilot, Flight, Flight Package, Scenario World, Practice Family, Practice Brief, arrival, productive stopping, scaffold, Assistance Profile. The glossary holds each term's one definition, or names the clause that holds it; the documents state the rules about it. If the concept you need isn't in the glossary, either you're inventing language the project doesn't use, or there's a real gap — say so; don't quietly coin.
 - **The person who flies is the `pilot`** (PC §3.1) — a seat, never a name. `learner` is retired; Roi is the *first pilot* (PC §3.1) and the Architect-Director, and those are different roles. Distinguish a **pilot hypothesis** (a claim the pilot makes about the scene, PC §8.4) from a **pilot-model hypothesis** (the system's claim about the pilot, PC P23) — one word once meant both.
 - **When coining or renaming, mine the material's own words first.**
 - **Changing what a defined term means takes a DecisionRecord**, decided with Roi, when a governing document or an authored artifact uses the term. Adding a term, or rewording one without changing its meaning, does not.

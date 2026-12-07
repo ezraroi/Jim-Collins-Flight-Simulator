@@ -289,7 +289,7 @@ Read alone this sounds like a drafting preference, and it is not one: it is a st
 
 # 6\. Stable authored foundations
 
-The following are manually governed and stable across flights. Each is defined in `GLOSSARY.md`; this section states what each holds and the rules about it.
+The following are manually governed and stable across flights. Each is defined in `GLOSSARY.md`, except where a definition below is one another clause relies on, which is stated here; this section states what each holds and the rules about it.
 
 ## 6.2 Capability Model
 
@@ -370,7 +370,7 @@ A Flight Format does not own the developmental target or impose a universal time
 
 ## 6.5 Role Contracts
 
-One Role Contract exists for each of:
+Stable prompts and behavioral contracts for:
 
 - Package Designer;  
 - Package Quality Gate;  
@@ -406,7 +406,7 @@ Neither the list nor the sentence below it carries a statement type or a normati
 
 ## 6.7 Package Quality Rubric
 
-Defined in `GLOSSARY.md`.
+Defines the semantic standards a generated Flight Package must meet before use.
 
 ## 6.8 Collins grounding policy
 
@@ -544,7 +544,7 @@ Each item in the list is visible in what the Evaluator produced, and the prohibi
 
 # 8\. Generated and runtime domain objects
 
-Each object below is defined in `GLOSSARY.md`; this section states what each holds and the rules about it.
+Each object below is defined in `GLOSSARY.md`, except where a definition below is one another clause relies on, which is stated here; this section states what each holds and the rules about it.
 
 ## 8.1 Practice Brief
 
@@ -710,11 +710,11 @@ Defined in `GLOSSARY.md`.
 
 ## 8.11 Feedback Record
 
-Defined in `GLOSSARY.md`.
+A structured record of the pilot's factual corrections, disputes, experience feedback, developmental observations, and later real-world outcomes.
 
 ## 8.12 Evidence Portfolio
 
-Defined in `GLOSSARY.md`.
+The deterministic longitudinal store of Session Evidence Packages and related artifacts.
 
 ## 8.13 Pilot Model Snapshot
 
@@ -760,6 +760,8 @@ A Field Evidence Record may contain:
 §16.8 governs what such a record may and may not be treated as, and what it may inform.
 
 ## 8.17 Quality Gate Report
+
+The structured output of the semantic quality review, produced for one Flight Package version.
 
 §15.4 states its contents — a verdict of approve, revise, or reject, with blocking reasons and recommended changes. §15.5 requires the verdict to remain linked to the flight that followed.
 
@@ -1163,7 +1165,7 @@ It MUST NOT:
 - infer personality, motives, pathology, or emotional causes;  
 - assert unsupported Collins claims.
 
-**The psychology prohibition carries no hiddenness condition, and its parent carries none either.** Product Constitution P23 bars attributing psychological traits, motives or **emotional causes** to the pilot, with the line fixed at §4.12's — a demonstrated performance pattern is permitted, its psychological cause is not. A qualifier here would let a non-hidden emotional cause pass while breaching P23. *Pathology* has no counterpart in P23 and is this document's own.
+**The psychology prohibition carries no hiddenness condition, and its parent carries none either.** Product Constitution P23 bars attributing psychological traits, motives or **emotional causes** to the pilot, with the line its warrant draws — a demonstrated performance pattern is permitted, its psychological cause is not. A qualifier here would let a non-hidden emotional cause pass while breaching P23. *Pathology* has no counterpart in P23 and is this document's own.
 
 **One duty carries a Product Constitution parent at `MUST` and the other four do not**, which is why the output list splits one against four rather than evenly. The Assistance Profile is required by P16 — which names *longitudinal learning* by name — with §14.3's traceability `MUST` and §18.4's *which scaffold unlocked progress* behind it. *Direct observations* and *contestable interpretations* look like P10's split and are not governed by it: P10 binds *every evaluation*, and §16.1 gives this role structured evidence extraction against the Evaluator's immediate judgment, so the resemblance is topical. **This is the role with the least externally required output in the document**, while its work feeds the Evidence Portfolio and the Pilot Model LLM — recorded rather than repaired, since raising the other four would invent obligations neither document states.
 
@@ -1259,7 +1261,7 @@ Each prohibition is read from the transcript. *Finish the advisory move* is read
 
 **Invariant.** Substantive coaching MUST be followed by another performance attempt, unless the flight is ending in arrival or productive stopping.
 
-That an attempt followed a given coaching turn is visible in the flight record, and what makes it visible is stated outside this section: Product Constitution §14.3 requires scaffolding to be traceable in the session evidence at `MUST`, and §12.4 requires an Assistance Profile grounded in the event log and exact scaffold content. Whether the flight was ending is read against §14.1 — arrival through its classification, productive stopping through its definition. The exception is not a relaxation: Product Constitution P4 states this rule at `MUST` and names the same two endings, so a coaching turn followed by neither an attempt nor an ending breaches both documents. **What is unsettled is the population, not the force.** P4's subject is *a coaching explanation* and this clause's is *substantive coaching*; whether those pick out the same turns is stated in neither document, and if they do not, this clause is the narrower of the two.
+That an attempt followed a given coaching turn is visible in the flight record, and what makes it visible is stated outside this section: Product Constitution §14.3 requires scaffolding to be traceable in the session evidence at `MUST`, and §12.4 requires an Assistance Profile grounded in the event log and exact scaffold content. Whether the flight was ending is read against §14.1 — arrival through its classification, productive stopping through its definition in `GLOSSARY.md` and the conditions Product Constitution §12.7 states. The exception is not a relaxation: Product Constitution P4 states this rule at `MUST` and names the same two endings, so a coaching turn followed by neither an attempt nor an ending breaches both documents. **What is unsettled is the population, not the force.** P4's subject is *a coaching explanation* and this clause's is *substantive coaching*; whether those pick out the same turns is stated in neither document, and if they do not, this clause is the narrower of the two.
 
 ## 13.4 Behavior mode versus conversational voice
 
@@ -1816,7 +1818,7 @@ Source-controlled, human-readable and LLM-readable artifacts:
 - Flight Formats;  
 - scenario grammar;  
 - Variation Policy;  
-- Collins Grounding Policy;  
+- Collins grounding policy;  
 - evaluation rubrics;  
 - quality criteria;  
 - assurance classifications.
