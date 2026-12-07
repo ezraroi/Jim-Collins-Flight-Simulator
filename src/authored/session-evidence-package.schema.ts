@@ -86,15 +86,17 @@ export const AssistanceProfileEntry = z
       .strict(),
   })
   .strict()
-  .superRefine((e, ctx) => {
-    if ((e.source === "detected, not declared") !== (e.declared === null)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["declared"],
-        message: "a declared entry carries its declaration, and a detected entry none (MVP §4)",
-      });
-    }
-  });
+  .check(
+    z.superRefine((e, ctx) => {
+      if ((e.source === "detected, not declared") !== (e.declared === null)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["declared"],
+          message: "a declared entry carries its declaration, and a detected entry none (MVP §4)",
+        });
+      }
+    }),
+  );
 
 const JoinProducedWith = z
   .object({
@@ -115,7 +117,7 @@ export const SessionEvidencePackage = z
     flightId: id,
     producedWith: JoinProducedWith,
     analyzerStamp: Stamp.refine((st) => st.component === "Session Analyzer", {
-      message: "the analyzer's stamp names the Session Analyzer",
+      error: "the analyzer's stamp names the Session Analyzer",
     }).describe(
       "What produced the Session Analyzer Output in this package: the stamp on its model-call event, shown here. SC §5.4; MVP §11.",
     ),

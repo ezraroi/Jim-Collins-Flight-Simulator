@@ -45,6 +45,7 @@
  * Move before it), each end proposal (read from its Move), and MVP §5's row 8 (the `collinsResponses` of the outputs that
  * carry them; the event's key says where in the flight).
  */
+import assert from "node:assert/strict";
 import { z } from "zod/v4";
 import { CollinsEvidenceBundle } from "./collins-evidence-bundle.schema";
 import { Acknowledgment, FeedbackOpened, PilotDisputeTurn } from "./feedback-record.schema";
@@ -170,7 +171,7 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
     .object({
       context: z
         .unknown()
-        .refine((c) => c !== undefined && c !== null, { message: "a model call keeps its full assembled context" })
+        .refine((c) => c !== undefined && c !== null, { error: "a model call keeps its full assembled context" })
         .describe(
           "The full assembled context, exactly as sent. Its shape is the Context Assembler's. MVP §5, row 5; SC §11.4.",
         ),
@@ -206,59 +207,61 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
     })
     .strict()
-    .superRefine((call, ctx) => {
-      if (call.stamp.component !== component) {
-        ctx.addIssue({ code: "custom", path: ["stamp", "component"], message: `this step calls the ${component}` });
-      }
-      const runtime = component === "Runtime";
-      if (call.outcome === (runtime ? "accepted" : "delivered")) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["outcome"],
-          message: runtime ? "a Runtime turn is delivered, not accepted" : "only a Runtime turn is delivered",
-        });
-      }
-      if (call.outcome === "stopped" && !(runtime && streams)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["outcome"],
-          message: "only a streaming Runtime turn is stopped, by End flight (IF-14)",
-        });
-      }
-      if ((call.outcome === "failed" || call.outcome === "stopped") !== (call.output === undefined)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["output"],
-          message: "every call but a failed or stopped one keeps its whole output, and those keep none",
-        });
-      }
-      if ((call.outcome === "refused") !== (call.reasons !== undefined)) {
-        ctx.addIssue({ code: "custom", path: ["reasons"], message: "a refused output, and only one, says why" });
-      }
-      if ((call.outcome === "failed") !== (call.error !== undefined)) {
-        ctx.addIssue({ code: "custom", path: ["error"], message: "a failed call, and only one, keeps its error" });
-      }
-      if (call.firstWordAt !== undefined && !streams) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["firstWordAt"],
-          message: "only a conversation turn streams: a Runtime turn or a dispute-talk turn",
-        });
-      }
-      const used = call.outcome === "accepted" || call.outcome === "delivered";
-      if (streams && (used || call.outcome === "stopped") && call.firstWordAt === undefined) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["firstWordAt"],
-          message: "a used or stopped streamed call keeps when its first word reached the pilot",
-        });
-      }
-    });
+    .check(
+      z.superRefine((call, ctx) => {
+        if (call.stamp.component !== component) {
+          ctx.addIssue({ code: "custom", path: ["stamp", "component"], message: `this step calls the ${component}` });
+        }
+        const runtime = component === "Runtime";
+        if (call.outcome === (runtime ? "accepted" : "delivered")) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["outcome"],
+            message: runtime ? "a Runtime turn is delivered, not accepted" : "only a Runtime turn is delivered",
+          });
+        }
+        if (call.outcome === "stopped" && !(runtime && streams)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["outcome"],
+            message: "only a streaming Runtime turn is stopped, by End flight (IF-14)",
+          });
+        }
+        if ((call.outcome === "failed" || call.outcome === "stopped") !== (call.output === undefined)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["output"],
+            message: "every call but a failed or stopped one keeps its whole output, and those keep none",
+          });
+        }
+        if ((call.outcome === "refused") !== (call.reasons !== undefined)) {
+          ctx.addIssue({ code: "custom", path: ["reasons"], message: "a refused output, and only one, says why" });
+        }
+        if ((call.outcome === "failed") !== (call.error !== undefined)) {
+          ctx.addIssue({ code: "custom", path: ["error"], message: "a failed call, and only one, keeps its error" });
+        }
+        if (call.firstWordAt !== undefined && !streams) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["firstWordAt"],
+            message: "only a conversation turn streams: a Runtime turn or a dispute-talk turn",
+          });
+        }
+        const used = call.outcome === "accepted" || call.outcome === "delivered";
+        if (streams && (used || call.outcome === "stopped") && call.firstWordAt === undefined) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["firstWordAt"],
+            message: "a used or stopped streamed call keeps when its first word reached the pilot",
+          });
+        }
+      }),
+    );
 
 const nothing = z.object({}).strict();
 const producedWith = z
   .record(z.string(), text)
-  .refine((v) => Object.keys(v).length > 0, { message: "names at least one version" })
+  .refine((v) => Object.keys(v).length > 0, { error: "names at least one version" })
   .describe("The versions code made this decision under. SC §5.4.");
 
 /** What each step's event holds. */
@@ -341,12 +344,41 @@ const base = {
 
 const eventFor = <S extends z.infer<typeof Step>>(step: S) =>
   z.object({ ...base, step: z.literal(step), data: DATA[step] }).strict();
-type EventSchema = { [S in z.infer<typeof Step>]: ReturnType<typeof eventFor<S>> }[z.infer<typeof Step>];
+const EVENT_SCHEMAS = {
+  request: eventFor("request"),
+  "practice brief": eventFor("practice brief"),
+  bundle: eventFor("bundle"),
+  "package designer": eventFor("package designer"),
+  "code checks": eventFor("code checks"),
+  "package quality gate": eventFor("package quality gate"),
+  "quality gate report": eventFor("quality gate report"),
+  "package loop exhausted": eventFor("package loop exhausted"),
+  "package flown": eventFor("package flown"),
+  "scene shown": eventFor("scene shown"),
+  "pilot message": eventFor("pilot message"),
+  runtime: eventFor("runtime"),
+  "end flight": eventFor("end flight"),
+  evaluator: eventFor("evaluator"),
+  "debrief shown": eventFor("debrief shown"),
+  "feedback opened": eventFor("feedback opened"),
+  "pilot dispute turn": eventFor("pilot dispute turn"),
+  "dispute talk": eventFor("dispute talk"),
+  "talk ended": eventFor("talk ended"),
+  "dispute decision": eventFor("dispute decision"),
+  acknowledgment: eventFor("acknowledgment"),
+  "debrief closed": eventFor("debrief closed"),
+  "session analyzer": eventFor("session analyzer"),
+  "session evidence package": eventFor("session evidence package"),
+  "undeclared-help comparison": eventFor("undeclared-help comparison"),
+  "dropped declarations": eventFor("dropped declarations"),
+  "design-team read": eventFor("design-team read"),
+} satisfies { [S in z.infer<typeof Step>]: ReturnType<typeof eventFor<S>> };
+const [firstEventSchema, ...otherEventSchemas] = Object.values(EVENT_SCHEMAS);
+assert(firstEventSchema !== undefined);
 
 /** One event of the flight record. */
-export const FlightEvent = z
-  .discriminatedUnion("step", Step.options.map((s) => eventFor(s)) as unknown as [EventSchema, ...EventSchema[]])
-  .superRefine((e, ctx) => {
+export const FlightEvent = z.discriminatedUnion("step", [firstEventSchema, ...otherEventSchemas]).check(
+  z.superRefine((e, ctx) => {
     const parts = KEY_PARTS[e.step];
     const attemptOk = {
       none: e.attempt === "",
@@ -369,7 +401,7 @@ export const FlightEvent = z
       });
     if (!parts.retry && e.retry !== 0)
       ctx.addIssue({ code: "custom", path: ["retry"], message: `"${e.step}" has no retries: 0` });
-    const firstWordAt = (e.data as { firstWordAt?: string }).firstWordAt;
+    const firstWordAt = "firstWordAt" in e.data ? e.data.firstWordAt : undefined;
     if (firstWordAt !== undefined && Date.parse(firstWordAt) > Date.parse(e.at)) {
       ctx.addIssue({
         code: "custom",
@@ -377,7 +409,8 @@ export const FlightEvent = z
         message: "the first word reached the pilot before the call's event was written",
       });
     }
-  });
+  }),
+);
 
 /** The key that says what an event is. Unique within the flight record. */
 export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">) =>
@@ -390,41 +423,48 @@ export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "tu
  * the debrief was shown or an Evaluator call failed, with no act of the pilot's
  * at the debrief after it.
  */
-export const FlightRecord = z.array(FlightEvent).superRefine((events, ctx) => {
-  const seen = new Set<string>();
-  const used = new Set<string>();
-  let shown = false;
-  let evaluatorFailed = false;
-  let closed = false;
-  events.forEach((e, i) => {
-    const key = keyOf(e);
-    if (seen.has(key)) ctx.addIssue({ code: "custom", path: [i], message: `key "${key}" is written twice` });
-    seen.add(key);
-    const outcome = (e.data as { outcome?: string }).outcome;
-    if (e.step in MODEL_CALL_STEPS && (outcome === "accepted" || outcome === "delivered")) {
-      const place = keyOf({ ...e, retry: 0 });
-      if (used.has(place)) ctx.addIssue({ code: "custom", path: [i], message: `a second used output at "${place}"` });
-      used.add(place);
-    }
-    if (e.flightId !== events[0]!.flightId)
-      ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
-    if (e.pilotId !== events[0]!.pilotId)
-      ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
-    if (e.step === "debrief shown") shown = true;
-    if (e.step === "evaluator" && (e.data as { outcome?: string }).outcome === "failed") evaluatorFailed = true;
-    if (e.step === "debrief closed") {
-      if (!shown && !evaluatorFailed)
-        ctx.addIssue({
-          code: "custom",
-          path: [i],
-          message: "the debrief is closed before it was shown, and no Evaluator call failed",
-        });
-      closed = true;
-    } else if (closed && (e.step === "feedback opened" || e.step === "pilot dispute turn" || e.step === "talk ended")) {
-      ctx.addIssue({ code: "custom", path: [i], message: `"${e.step}" after the pilot left the debrief (MVP §9)` });
-    }
-  });
-});
+export const FlightRecord = z.array(FlightEvent).check(
+  z.superRefine((events, ctx) => {
+    const seen = new Set<string>();
+    const used = new Set<string>();
+    let shown = false;
+    let evaluatorFailed = false;
+    let closed = false;
+    const [first] = events;
+    if (first === undefined) return;
+    events.forEach((e, i) => {
+      const key = keyOf(e);
+      if (seen.has(key)) ctx.addIssue({ code: "custom", path: [i], message: `key "${key}" is written twice` });
+      seen.add(key);
+      const outcome = "outcome" in e.data ? e.data.outcome : undefined;
+      if (e.step in MODEL_CALL_STEPS && (outcome === "accepted" || outcome === "delivered")) {
+        const place = keyOf({ ...e, retry: 0 });
+        if (used.has(place)) ctx.addIssue({ code: "custom", path: [i], message: `a second used output at "${place}"` });
+        used.add(place);
+      }
+      if (e.flightId !== first.flightId)
+        ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
+      if (e.pilotId !== first.pilotId)
+        ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
+      if (e.step === "debrief shown") shown = true;
+      if (e.step === "evaluator" && e.data.outcome === "failed") evaluatorFailed = true;
+      if (e.step === "debrief closed") {
+        if (!shown && !evaluatorFailed)
+          ctx.addIssue({
+            code: "custom",
+            path: [i],
+            message: "the debrief is closed before it was shown, and no Evaluator call failed",
+          });
+        closed = true;
+      } else if (
+        closed &&
+        (e.step === "feedback opened" || e.step === "pilot dispute turn" || e.step === "talk ended")
+      ) {
+        ctx.addIssue({ code: "custom", path: [i], message: `"${e.step}" after the pilot left the debrief (MVP §9)` });
+      }
+    });
+  }),
+);
 
 export type Step = z.infer<typeof Step>;
 export type FlightEvent = z.infer<typeof FlightEvent>;

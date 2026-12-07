@@ -69,22 +69,24 @@ export const Judgment = z
       ),
   })
   .strict()
-  .superRefine((j, ctx) => {
-    if (!j.evidence.some((e) => e.from === "pilot")) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["evidence"],
-        message: `judgment ${j.id} must quote the pilot's own words (PC P10)`,
-      });
-    }
-    if (j.kind === "contestable" && !j.rationale) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["rationale"],
-        message: `contestable judgment ${j.id} must state its rationale (PC §15.3)`,
-      });
-    }
-  });
+  .check(
+    z.superRefine((j, ctx) => {
+      if (!j.evidence.some((e) => e.from === "pilot")) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["evidence"],
+          message: `judgment ${j.id} must quote the pilot's own words (PC P10)`,
+        });
+      }
+      if (j.kind === "contestable" && !j.rationale) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["rationale"],
+          message: `contestable judgment ${j.id} must state its rationale (PC §15.3)`,
+        });
+      }
+    }),
+  );
 
 /** SC §14.1's five labels; each reduces to one of PC §13.3's three. */
 export const OutcomeLabel = z.enum([

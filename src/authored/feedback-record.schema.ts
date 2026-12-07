@@ -38,7 +38,7 @@ const at = z.string().min(1).describe("When its event was written, as an ISO 860
 
 /** What produced an Evaluator part: the stamp on its model call's event, whose component is the Evaluator. Code writes it (stamp.schema.ts; MVP §11). */
 const EvaluatorStamp = Stamp.refine((st) => st.component === "Evaluator", {
-  message: "an Evaluator part's stamp names the Evaluator",
+  error: "an Evaluator part's stamp names the Evaluator",
 });
 
 /** SC §16.6's feedback categories. */
@@ -70,6 +70,17 @@ export const DisputeType = z.enum([
  * *scenario relevance* holds usefulness too, which PC §20.2 makes the pilot's
  * call beside relevance. A pilot's own words go in `pilotText`.
  */
+const PILOT_OPTION_IDS = [
+  "factual",
+  "collins",
+  "judgment",
+  "criterion",
+  "too-heavy",
+  "too-light",
+  "useful",
+  "not-useful",
+] as const;
+
 export const PILOT_OPTIONS = {
   factual: { category: "factual correction", disputeType: "factual or transcript correction" },
   collins: { category: "Collins/content correction", disputeType: "Collins/content correction" },
@@ -80,13 +91,11 @@ export const PILOT_OPTIONS = {
   useful: { category: "scenario relevance", disputeType: "experience authority" },
   "not-useful": { category: "scenario relevance", disputeType: "experience authority" },
 } as const satisfies Record<
-  string,
+  (typeof PILOT_OPTION_IDS)[number],
   { category: z.infer<typeof FeedbackCategory> | null; disputeType: z.infer<typeof DisputeType> }
 >;
 
-export const PilotOption = z.enum(
-  Object.keys(PILOT_OPTIONS) as [keyof typeof PILOT_OPTIONS, ...(keyof typeof PILOT_OPTIONS)[]],
-);
+export const PilotOption = z.enum(PILOT_OPTION_IDS);
 
 /** What a dispute is about (decided in #37, Q13). */
 export const Target = z.discriminatedUnion("kind", [
@@ -216,16 +225,18 @@ export const DisputeDecisionOutput = z
     ),
   })
   .strict()
-  .superRefine((d, ctx) => {
-    decisionRules(d, ctx);
-    if ((d.outcome === "corrected report") !== (d.correctedReport !== undefined)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["correctedReport"],
-        message: "a corrected report, and only one, carries the report's content (EV-17)",
-      });
-    }
-  });
+  .check(
+    z.superRefine((d, ctx) => {
+      decisionRules(d, ctx);
+      if ((d.outcome === "corrected report") !== (d.correctedReport !== undefined)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["correctedReport"],
+          message: "a corrected report, and only one, carries the report's content (EV-17)",
+        });
+      }
+    }),
+  );
 
 // The view code builds. Each part carries what code fills from its event.
 
@@ -254,22 +265,24 @@ const Turn = z
       ),
   })
   .strict()
-  .superRefine((t, ctx) => {
-    if ((t.speaker === "evaluator") !== (t.stamp !== undefined)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["stamp"],
-        message: "an Evaluator turn, and only one, carries its stamp (SC §5.4)",
-      });
-    }
-    if (t.replaced && t.speaker !== "evaluator") {
-      ctx.addIssue({
-        code: "custom",
-        path: ["replaced"],
-        message: "only an Evaluator turn streams, and so only one is replaced",
-      });
-    }
-  })
+  .check(
+    z.superRefine((t, ctx) => {
+      if ((t.speaker === "evaluator") !== (t.stamp !== undefined)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["stamp"],
+          message: "an Evaluator turn, and only one, carries its stamp (SC §5.4)",
+        });
+      }
+      if (t.replaced && t.speaker !== "evaluator") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["replaced"],
+          message: "only an Evaluator turn streams, and so only one is replaced",
+        });
+      }
+    }),
+  )
   .describe("One turn of the dispute conversation. The Evaluator's turns are its dispute-talk context's (EV-15).");
 
 const TalkEnded = z
@@ -296,16 +309,18 @@ const Decision = z
       .describe("For a corrected report: the new Evaluation Report, added beside the old one. MVP §5."),
   })
   .strict()
-  .superRefine((d, ctx) => {
-    decisionRules(d, ctx);
-    if ((d.outcome === "corrected report") !== (d.correctedReportId !== undefined)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["correctedReportId"],
-        message: "a corrected report, and only one, names the new report",
-      });
-    }
-  })
+  .check(
+    z.superRefine((d, ctx) => {
+      decisionRules(d, ctx);
+      if ((d.outcome === "corrected report") !== (d.correctedReportId !== undefined)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["correctedReportId"],
+          message: "a corrected report, and only one, names the new report",
+        });
+      }
+    }),
+  )
   .describe("Made once, by the dispute-decision context (EV-17).");
 
 const Acknowledged = Acknowledgment.extend({ kind: z.literal("acknowledgment"), feedbackId: id, at })

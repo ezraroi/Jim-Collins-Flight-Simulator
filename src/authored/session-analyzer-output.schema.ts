@@ -52,22 +52,24 @@ export const FollowingReply = z
       .describe("The pilot's words in the reply that followed, copied exactly. Empty only where no reply followed."),
   })
   .strict()
-  .superRefine((r, ctx) => {
-    if ((r.contributed === "no reply followed") !== (r.evidence.length === 0)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["evidence"],
-        message: "the reply that followed is quoted, unless no reply followed (SA-05)",
-      });
-    }
-    if (r.evidence.some((e) => e.from !== "pilot")) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["evidence"],
-        message: "the reply that followed is the pilot's own words (SA-05)",
-      });
-    }
-  });
+  .check(
+    z.superRefine((r, ctx) => {
+      if ((r.contributed === "no reply followed") !== (r.evidence.length === 0)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["evidence"],
+          message: "the reply that followed is quoted, unless no reply followed (SA-05)",
+        });
+      }
+      if (r.evidence.some((e) => e.from !== "pilot")) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["evidence"],
+          message: "the reply that followed is the pilot's own words (SA-05)",
+        });
+      }
+    }),
+  );
 
 /**
  * One scaffold a Runtime Move declared, weighed. The Session Analyzer gives one
@@ -129,15 +131,17 @@ export const FactFinding = z
     quote: text.describe("The Runtime's words that gave it, copied exactly from that turn."),
   })
   .strict()
-  .superRefine((f, ctx) => {
-    if ((f.finding === "stated as fact and not in the package") !== (f.factId === undefined)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["factId"],
-        message: "a finding names the fact it concerns, unless the statement is not in the package (SA-07)",
-      });
-    }
-  });
+  .check(
+    z.superRefine((f, ctx) => {
+      if ((f.finding === "stated as fact and not in the package") !== (f.factId === undefined)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["factId"],
+          message: "a finding names the fact it concerns, unless the statement is not in the package (SA-07)",
+        });
+      }
+    }),
+  );
 
 /** A direct observation of what the pilot did, PC §18.4's questions among them (SA-10). */
 export const Observation = z
@@ -198,32 +202,34 @@ export const SessionAnalyzerOutput = z
       ),
   })
   .strict()
-  .superRefine((o, ctx) => {
-    const ids = new Set<string>();
-    for (const x of [...o.observations, ...o.interpretations]) {
-      if (ids.has(x.id))
-        ctx.addIssue({ code: "custom", path: ["observations"], message: `id "${x.id}" is not unique` });
-      ids.add(x.id);
-    }
-    o.transferTests.forEach((t, i) =>
-      t.restsOn.forEach((r) => {
-        if (!ids.has(r))
+  .check(
+    z.superRefine((o, ctx) => {
+      const ids = new Set<string>();
+      for (const x of [...o.observations, ...o.interpretations]) {
+        if (ids.has(x.id))
+          ctx.addIssue({ code: "custom", path: ["observations"], message: `id "${x.id}" is not unique` });
+        ids.add(x.id);
+      }
+      o.transferTests.forEach((t, i) => {
+        t.restsOn.forEach((r) => {
+          if (!ids.has(r))
+            ctx.addIssue({
+              code: "custom",
+              path: ["transferTests", i, "restsOn"],
+              message: `"${r}" is no observation or interpretation`,
+            });
+        });
+      });
+      o.collinsClaims.forEach((c, i) => {
+        if (!ids.has(c.where))
           ctx.addIssue({
             code: "custom",
-            path: ["transferTests", i, "restsOn"],
-            message: `"${r}" is no observation or interpretation`,
+            path: ["collinsClaims", i, "where"],
+            message: `"${c.where}" is no observation or interpretation`,
           });
-      }),
-    );
-    o.collinsClaims.forEach((c, i) => {
-      if (!ids.has(c.where))
-        ctx.addIssue({
-          code: "custom",
-          path: ["collinsClaims", i, "where"],
-          message: `"${c.where}" is no observation or interpretation`,
-        });
-    });
-  });
+      });
+    }),
+  );
 
 export type AssistanceKind = z.infer<typeof AssistanceKind>;
 export type ScaffoldJudgment = z.infer<typeof ScaffoldJudgment>;

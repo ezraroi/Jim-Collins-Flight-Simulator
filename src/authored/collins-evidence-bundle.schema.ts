@@ -71,45 +71,47 @@ export const CollinsEvidenceBundle = z
     entries: z.array(BundleEntry).min(1),
   })
   .strict()
-  .superRefine((bundle, ctx) => {
-    const seen = new Set<string>();
-    bundle.entries.forEach((entry, i) => {
-      if (seen.has(entry.nodeId)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["entries", i, "nodeId"],
-          message: `node "${entry.nodeId}" is entered twice`,
-        });
+  .check(
+    z.superRefine((bundle, ctx) => {
+      const seen = new Set<string>();
+      bundle.entries.forEach((entry, i) => {
+        if (seen.has(entry.nodeId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["entries", i, "nodeId"],
+            message: `node "${entry.nodeId}" is entered twice`,
+          });
+        }
+        seen.add(entry.nodeId);
+        if ((entry.role === "drawn concept") !== (entry.nodeId === bundle.drawnConceptId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["entries", i, "role"],
+            message: 'exactly the drawn concept\'s entry carries the role "drawn concept"',
+          });
+        }
+        if ((entry.role === "drawn concept") === (entry.relatedToNodeId !== undefined)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["entries", i, "relatedToNodeId"],
+            message: "every entry but the drawn concept's names the node it relates to",
+          });
+        }
+      });
+      if (!seen.has(bundle.drawnConceptId)) {
+        ctx.addIssue({ code: "custom", path: ["drawnConceptId"], message: "the drawn concept has no entry" });
       }
-      seen.add(entry.nodeId);
-      if ((entry.role === "drawn concept") !== (entry.nodeId === bundle.drawnConceptId)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["entries", i, "role"],
-          message: 'exactly the drawn concept\'s entry carries the role "drawn concept"',
-        });
-      }
-      if ((entry.role === "drawn concept") === (entry.relatedToNodeId !== undefined)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["entries", i, "relatedToNodeId"],
-          message: "every entry but the drawn concept's names the node it relates to",
-        });
-      }
-    });
-    if (!seen.has(bundle.drawnConceptId)) {
-      ctx.addIssue({ code: "custom", path: ["drawnConceptId"], message: "the drawn concept has no entry" });
-    }
-    bundle.entries.forEach((entry, i) => {
-      if (entry.relatedToNodeId !== undefined && !seen.has(entry.relatedToNodeId)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["entries", i, "relatedToNodeId"],
-          message: `related node "${entry.relatedToNodeId}" has no entry`,
-        });
-      }
-    });
-  });
+      bundle.entries.forEach((entry, i) => {
+        if (entry.relatedToNodeId !== undefined && !seen.has(entry.relatedToNodeId)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["entries", i, "relatedToNodeId"],
+            message: `related node "${entry.relatedToNodeId}" has no entry`,
+          });
+        }
+      });
+    }),
+  );
 
 export type BundleEntry = z.infer<typeof BundleEntry>;
 export type CollinsEvidenceBundle = z.infer<typeof CollinsEvidenceBundle>;

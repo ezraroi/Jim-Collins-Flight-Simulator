@@ -155,7 +155,7 @@ export const InteractionRequirements = z
   })
   .strict()
   .refine((r) => Object.keys(r).length > 0, {
-    message: "Interaction Requirements are present but specify nothing",
+    error: "Interaction Requirements are present but specify nothing",
   })
   .describe("Interaction Requirements. SC §8.5.");
 
@@ -268,7 +268,7 @@ const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
 };
 
 /** What the Package Designer writes: the package's content, with no identifier code knows. */
-export const FlightPackageContent = z.object(contentFields).strict().superRefine(packageRules);
+export const FlightPackageContent = z.object(contentFields).strict().check(z.superRefine(packageRules));
 
 /** The package as code builds it: the content, with its ID and its references (SC §8.2). */
 export const FlightPackage = z
@@ -278,7 +278,7 @@ export const FlightPackage = z
     ...contentFields,
   })
   .strict()
-  .superRefine(packageRules);
+  .check(z.superRefine(packageRules));
 
 export type FlightPackageContent = z.infer<typeof FlightPackageContent>;
 export type FlightPackage = z.infer<typeof FlightPackage>;

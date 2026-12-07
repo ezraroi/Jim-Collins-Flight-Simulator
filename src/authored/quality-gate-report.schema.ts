@@ -56,25 +56,31 @@ export const Finding = z
     sameFlawAs: ruleId.optional().describe("Where one flaw breaks two rules, the second finding names the first."),
   })
   .strict()
-  .superRefine((f, ctx) => {
-    if (f.result === "fail" && !f.change) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["change"],
-        message: `a fail on ${f.ruleId} must say what would have to change`,
-      });
-    }
-    if (f.result !== "not applicable" && f.evidence.length === 0) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["evidence"],
-        message: `a ${f.result} on ${f.ruleId} must quote what it rests on`,
-      });
-    }
-    if (f.sameFlawAs === f.ruleId) {
-      ctx.addIssue({ code: "custom", path: ["sameFlawAs"], message: "a finding cannot name itself as the same flaw" });
-    }
-  });
+  .check(
+    z.superRefine((f, ctx) => {
+      if (f.result === "fail" && !f.change) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["change"],
+          message: `a fail on ${f.ruleId} must say what would have to change`,
+        });
+      }
+      if (f.result !== "not applicable" && f.evidence.length === 0) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["evidence"],
+          message: `a ${f.result} on ${f.ruleId} must quote what it rests on`,
+        });
+      }
+      if (f.sameFlawAs === f.ruleId) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["sameFlawAs"],
+          message: "a finding cannot name itself as the same flaw",
+        });
+      }
+    }),
+  );
 
 /** The Gate LLM's whole output. */
 export const GateFindings = z.object({ findings: z.array(Finding).min(1) }).strict();
@@ -114,7 +120,7 @@ export const QualityGateReport = z
     codeChecks: z.array(CodeCheck),
     findings: z.array(Finding).min(1),
     findingsStamp: Stamp.refine((st) => st.component === "Package Quality Gate", {
-      message: "the findings' stamp names the Package Quality Gate",
+      error: "the findings' stamp names the Package Quality Gate",
     }).describe("What produced the findings: the stamp on the Gate's model-call event, shown here. SC §5.4; MVP §11."),
     verdict: Verdict,
     blockingReasons: BlockingReasons,

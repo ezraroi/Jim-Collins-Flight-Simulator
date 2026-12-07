@@ -104,27 +104,29 @@ export const RuntimeMove = z
       ),
   })
   .strict()
-  .superRefine((move, ctx) => {
-    if (move.scaffold && move.voice !== "simulator") {
-      ctx.addIssue({
-        code: "custom",
-        path: ["voice"],
-        message: "RC-10: every intended scaffold is delivered in simulator voice",
-      });
-    }
-    if (move.endProposal && move.voice !== "simulator") {
-      ctx.addIssue({ code: "custom", path: ["voice"], message: "RC-16: the flight's ending is a simulator message" });
-    }
-    move.collinsResponses.forEach((r, i) => {
-      if (r.response === "defer") {
+  .check(
+    z.superRefine((move, ctx) => {
+      if (move.scaffold && move.voice !== "simulator") {
         ctx.addIssue({
           code: "custom",
-          path: ["collinsResponses", i, "response"],
-          message: "RC-13: the Runtime withholds or qualifies, and never defers",
+          path: ["voice"],
+          message: "RC-10: every intended scaffold is delivered in simulator voice",
         });
       }
-    });
-  });
+      if (move.endProposal && move.voice !== "simulator") {
+        ctx.addIssue({ code: "custom", path: ["voice"], message: "RC-16: the flight's ending is a simulator message" });
+      }
+      move.collinsResponses.forEach((r, i) => {
+        if (r.response === "defer") {
+          ctx.addIssue({
+            code: "custom",
+            path: ["collinsResponses", i, "response"],
+            message: "RC-13: the Runtime withholds or qualifies, and never defers",
+          });
+        }
+      });
+    }),
+  );
 
 /** The Move comes first: the model writes it first, and code checks it before any word of the message reaches the pilot (MVP §11). */
 export const RuntimeTurn = z

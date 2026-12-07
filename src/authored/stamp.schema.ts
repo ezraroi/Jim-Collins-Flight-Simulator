@@ -52,7 +52,7 @@ export const Stamp = z
     effort: text.describe("The effort as configured. MVP §11."),
     producedWith: z
       .record(z.string(), text)
-      .refine((v) => Object.keys(v).length > 0, { message: "a stamp names at least one artifact version" })
+      .refine((v) => Object.keys(v).length > 0, { error: "a stamp names at least one artifact version" })
       .describe(
         "Each artifact the context was built from, and its version, as the Context Assembler loaded it; complete when it names every versioned artifact the Role Input Contract loaded (MVP §11). SC §5.4, §11.4.",
       ),
