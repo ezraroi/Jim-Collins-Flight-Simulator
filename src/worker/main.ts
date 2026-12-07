@@ -1,4 +1,4 @@
-// MVP §11, *Where the application lives*, *How the application runs*; CODING_STANDARDS.md: the worker's start file builds the real services
+// MVP §11, *Where the application lives*, *How the application runs*; CODING_STANDARDS.md, *Outside services, settings and logs*
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { PgBoss } from "pg-boss";

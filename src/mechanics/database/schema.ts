@@ -52,7 +52,7 @@ export const flightEvents = pgTable(
   ],
 );
 
-// MVP §11, *How a pilot identifies themself*: L1
+// MVP §11, *How a pilot identifies themself*; L1
 export const betterAuthUser = pgTable("better_auth_user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),

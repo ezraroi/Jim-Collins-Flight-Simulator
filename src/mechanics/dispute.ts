@@ -60,20 +60,20 @@ type OptionId = keyof typeof PILOT_OPTIONS;
 
 const isOption = (option: unknown): option is OptionId => typeof option === "string" && option in PILOT_OPTIONS;
 
-// IF-21; feedback-record.schema.ts, `PILOT_OPTIONS`: the options that open a dispute, not experience feedback
+// IF-21; feedback-record.schema.ts, `PILOT_OPTIONS`
 const DISPUTE_OPTIONS: OptionId[] = Object.keys(PILOT_OPTIONS)
   .filter(isOption)
   .filter((o) => PILOT_OPTIONS[o].disputeType !== "experience authority");
 const DisputeOption = z.custom<OptionId>((o) => isOption(o) && DISPUTE_OPTIONS.includes(o));
 
-// IF-20: one judgment, or the debrief as a whole, as what the pilot pressed: the route, the judged-against block, or what the debrief missed
+// IF-20
 export const DisputeTarget = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("judgment"), judgmentId: z.string().min(1) }).strict(),
   z.object({ kind: z.literal("debrief"), about: DebriefAbout }).strict(),
 ]);
 export type DisputeTarget = z.infer<typeof DisputeTarget>;
 
-// IF-21, IF-22: what the pilot sends with `dispute.start`
+// IF-21, IF-22
 export const DisputeOpening = z
   .object({
     target: DisputeTarget,
@@ -83,7 +83,7 @@ export const DisputeOpening = z
   })
   .strict();
 
-// IF-24, IF-25: what the screen shows of one dispute, and nothing of its outcome
+// IF-24, IF-25
 export interface Thread {
   feedbackId: string;
   target: DisputeTarget;
@@ -120,7 +120,7 @@ type DecisionEvent = Extract<FlightEvent, { step: "dispute decision" }>;
 // MVP §11, *The Run Harness*
 const SECOND_USED_OUTPUT = "a second used output at this turn";
 
-// IF-23, IF-26: one feedback ID for one option about one target, so that a second open builds the same key
+// IF-23, IF-26
 function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId): string {
   const about = target.kind === "judgment" ? ["judgment", target.judgmentId] : ["debrief", target.about];
   const hex = createHash("sha256")
@@ -129,7 +129,7 @@ function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId)
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join("-");
 }
 
-// feedback-record.schema.ts, `Target`: a dispute answers one report
+// feedback-record.schema.ts, `Target`
 function answeredBy(opened: OpenedEvent): string {
   const { target } = opened.data;
   if (target.kind === "flight") throw new Error("experience feedback answers no report");
@@ -147,17 +147,17 @@ const decisionCalls = (record: FlightRecord, feedbackId: string) =>
     .filter((e): e is DecisionEvent => e.step === "dispute decision" && e.attempt === feedbackId)
     .sort((a, b) => a.retry - b.retry);
 
-// IF-13; MVP §11, *The Run Harness*: a request the API refuses outright cannot succeed on a retry
+// IF-13; MVP §11, *The Run Harness*
 const cannotSucceed = (last: { data: { outcome: string; error?: { retryable: boolean } } } | undefined) =>
   last?.data.outcome === "failed" && last.data.error?.retryable === false;
 
-// MVP §11, *The Run Harness*: a request of three attempts ran out, or one cannot succeed
+// MVP §11, *The Run Harness*
 const ranOut = (last: { retry: number; data: { outcome: string; error?: { retryable: boolean } } } | undefined) =>
   last !== undefined &&
   ((last.data.outcome === "failed" && last.data.error?.retryable === false) ||
     (last.data.outcome !== "accepted" && (last.retry + 1) % MODEL_CALL_ATTEMPTS === 0));
 
-// EV-15: the talk ends by the pilot's *talk ended*, or by the Evaluator's `endsTalk`
+// EV-15; IF-25
 const talkEnded = (record: FlightRecord, feedbackId: string) =>
   record.some((e) => e.step === "talk ended" && e.attempt === feedbackId) ||
   talkCalls(record, feedbackId).some((e) => isUsed(e) && DisputeTalkOutput.parse(e.data.output).endsTalk === true);
@@ -230,14 +230,14 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
 
 const threadsOf = (record: FlightRecord, moment?: Moment) => openings(record).map((o) => threadOf(record, o, moment));
 
-// MVP §5: a corrected report is added beside the one it corrects; the latest stands in its place
+// MVP §5; IF-18
 const currentReport = (record: FlightRecord): EvaluationReport => {
   const report = evaluationReports(record).at(-1);
   if (report === undefined) throw new Error("a shown debrief gives no report");
   return report;
 };
 
-// IF-18, IF-24 to IF-26: rebuilt from the flight record
+// IF-18, IF-24 to IF-26
 async function shownDebrief(
   store: FlightRecordStore,
   pilotId: string,
@@ -266,7 +266,7 @@ export async function disputesOf(
   };
 }
 
-// IF-20, IF-21, IF-23, IF-24, IF-26: `dispute.start` records *feedback opened*; a second open builds the same key and is refused
+// IF-20, IF-21, IF-23, IF-24, IF-26
 export async function openDispute(
   { store, clockAndIds, collins }: PilotActServices & { collins: Collins },
   pilotId: string,
@@ -280,7 +280,7 @@ export async function openDispute(
   const { target, option, pilotText, collinsEntryNodeId } = opening;
   if (target.kind === "judgment" && !report.judgments.some((j) => j.id === target.judgmentId))
     return notOk(`judgment "${target.judgmentId}" is not in the debrief`);
-  // IF-22; CG-27: a pick names a node of the copy
+  // IF-22; CG-27
   if (collinsEntryNodeId !== undefined && collins.node(collinsEntryNodeId) === undefined)
     return notOk(`the picked entry "${collinsEntryNodeId}" is not in the copy`);
   const feedbackId = feedbackIdOf(flightId, target, option);
@@ -308,7 +308,7 @@ export async function openDispute(
   return ok({ flightId, feedbackId });
 }
 
-// IF-24: the pilot's turn, keyed by its index in the talk's one sequence
+// IF-24; flight-record.schema.ts
 export async function sendDisputeTurn(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,
@@ -332,7 +332,7 @@ const ENTRY = "collins-entry-for-dispute" as const;
 
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
 
-// MVP §11, *How the application runs*: an open talk keeps its texts (evaluator-input-contract.ts, `TALK_TEXTS`), and the model and effort of its first call
+// MVP §11, *How the application runs*; evaluator-input-contract.ts, `TALK_TEXTS`
 function firstTalkCall(record: FlightRecord, feedbackId: string): { kept: Sources; model: ModelChoice } | undefined {
   const [first] = talkCalls(record, feedbackId);
   if (first === undefined) return undefined;
@@ -348,7 +348,7 @@ function firstTalkCall(record: FlightRecord, feedbackId: string): { kept: Source
 
 const CONVERSATION_STEPS = ["feedback opened", "pilot dispute turn", "dispute talk", "talk ended"];
 
-// CG-27; collins-grounding-policy.md, Part 4: the entry the pilot picked, loaded whole where the bundle holds no entry for it; as recorded, from the talk's first call once it has one
+// CG-27; collins-grounding-policy.md, Part 4
 function pickedEntry(record: FlightRecord, feedbackId: string, collins: Collins): Sources {
   const kept = firstTalkCall(record, feedbackId)?.kept[ENTRY];
   if (kept !== undefined) return { [ENTRY]: kept };
@@ -388,7 +388,7 @@ function disputeSources(record: FlightRecord, feedbackId: string): Sources {
   };
 }
 
-// SC §6.9, §11.4: the dispute talk's context for one turn
+// SC §6.9, §11.4
 function talkContext(
   { texts, models, collins }: Pick<DisputeServices, "texts" | "models" | "collins">,
   record: FlightRecord,
@@ -406,7 +406,7 @@ function talkContext(
   return { context: context.value, model: first?.model ?? models.Evaluator };
 }
 
-// SC §6.9, §11.4: the dispute decision's context, every text current
+// SC §6.9, §11.4; evaluator-input-contract.ts
 function decisionContext(
   { texts, collins }: Pick<DisputeServices, "texts" | "collins">,
   record: FlightRecord,
@@ -421,7 +421,7 @@ function decisionContext(
   return context.value;
 }
 
-// EV-15, EV-16; IF-12, IF-24; MVP §11, *How the application runs*: a talk turn streams in the request that asked for it, and a turn that ends the talk queues the decision; try again starts at a later retry
+// EV-15, EV-16; IF-12, IF-24; MVP §11, *How the application runs*
 export async function talkTurn(
   services: DisputeServices & { queue: JobQueue },
   pilotId: string,
@@ -466,7 +466,7 @@ export async function talkTurn(
   }, first);
 }
 
-// IF-12, IF-29: try again writes no event; the next talk attempt, at the same turn under a new key, is its trace
+// IF-12, IF-29
 export async function tryAgainTalk(
   { store, clockAndIds, replyTimeoutMilliseconds }: PilotActServices & { replyTimeoutMilliseconds: number },
   pilotId: string,
@@ -484,7 +484,7 @@ export async function tryAgainTalk(
   return ok({ flightId, feedbackId, turnIndex, retry });
 }
 
-// IF-25; EV-15: `dispute.im-done` records *talk ended*, and the decision's job is queued in the same transaction
+// IF-25; EV-15
 export async function endTalk(
   { pool, queue, clockAndIds }: QueuedActServices,
   pilotId: string,
@@ -518,7 +518,7 @@ export async function endTalk(
     });
 }
 
-// IF-19: `debrief.done` first ends an open talk, and shows its decision; a second `debrief.done` leaves
+// IF-19
 export async function doneAtTheDebrief(
   services: QueuedActServices & { store: FlightRecordStore },
   pilotId: string,
@@ -545,7 +545,7 @@ const reportsOf = (reports: readonly EvaluationReport[]) => ({
   ),
 });
 
-// EV-17, EV-18; MVP §5: the outcomes the type allows, a Collins citation, and a corrected report that passes every check a debrief does
+// EV-17, EV-18; MVP §5
 function decisionReasons(
   decision: DisputeDecisionOutput,
   record: FlightRecord,
@@ -592,7 +592,7 @@ function decisionReasons(
   return reasons;
 }
 
-// EV-17; IF-25; MVP §11, *The Run Harness*, L2, L3: one job decides a dispute once; a re-run finds each attempt at its key
+// EV-17; IF-25; MVP §11, *The Run Harness*, L2, L3
 export async function decideDispute(services: DisputeServices, data: unknown): Promise<void> {
   const { flightId, feedbackId, retry: first } = jobDataOf("dispute-decision", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "dispute-decision");
@@ -644,7 +644,7 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
   );
 }
 
-// IF-25; MVP §11, *The Run Harness*: the decision job's dead letter writes *decision failed* once for each job, never after the decision was accepted
+// IF-25; MVP §11, *The Run Harness*
 export async function decisionFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
   const { flightId, feedbackId, retry = 0 } = jobDataOf("decision-failed", data);
   const { pilotId, record } = await jobFlight(store, flightId, "failed dispute-decision");
@@ -659,7 +659,7 @@ export async function decisionFailed({ store, clockAndIds }: PilotActServices, d
   if (!stands.ok) throw new Error(`*decision failed* was not written: ${stands.reasons.join("; ")}`);
 }
 
-// IF-25: `failure.try-again` writes no event; the job continues the retry count at the same step under a new key
+// IF-25
 export async function tryAgainDecision(
   { store, queue }: { store: FlightRecordStore; queue: JobQueue },
   pilotId: string,
@@ -673,7 +673,7 @@ export async function tryAgainDecision(
   return ok({ flightId: shown.flightId, feedbackId: thread.feedbackId });
 }
 
-// IF-18; flight-record.schema.ts, `debrief shown`: the corrected debrief, with its dispute as the attempt; a second call at the same key adds nothing
+// IF-18; flight-record.schema.ts, `debrief shown`
 export async function recordCorrectedDebriefShown(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,

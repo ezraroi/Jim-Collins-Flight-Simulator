@@ -11,7 +11,7 @@ interface Services {
 
 export interface DesignTeamRead {
   flightId: string;
-  // MVP §11, *The Run Harness*: the key's attempt part
+  // MVP §11, *The Run Harness*
   read: string;
   readBy: string;
   why: string;
@@ -22,7 +22,7 @@ export async function recordDesignTeamRead(
   { store, clockAndIds }: Services,
   { flightId, read, readBy, why, findings }: DesignTeamRead,
 ): Promise<Result<FlightEvent>> {
-  // MVP §9: which pilot flew the Flight Package
+  // MVP §9
   const request = await store.requestOf(flightId);
   if (request === undefined) return notOk(`the flight record holds no flight ${flightId}`);
   const event = FlightEvent.safeParse({

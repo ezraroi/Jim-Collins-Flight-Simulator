@@ -1,9 +1,7 @@
-// MVP §11, *How the application runs*: the Move comes first; runtime-move.schema.ts, `RuntimeTurn`
+// MVP §11, *How the application runs*; runtime-move.schema.ts, `RuntimeTurn`
 
 export interface StreamedFields {
-  // the top-level fields whose values have closed, each as its raw JSON text
   closed: ReadonlyMap<string, string>;
-  // the decoded text of each top-level string value so far, closed or not
   text: ReadonlyMap<string, string>;
 }
 
@@ -17,7 +15,7 @@ type State =
   | { at: "after value" }
   | { at: "done" };
 
-// RFC 8259: an escape still being written is left out until it is whole
+// RFC 8259
 const UNFINISHED_ESCAPE = /\\(u[0-9a-fA-F]{0,3})?$/;
 const HIGH_SURROGATE = /[\uD800-\uDBFF]$/;
 // RFC 8259, §7
@@ -34,7 +32,7 @@ const decodedSoFar = (raw: string): string | undefined =>
 
 const isPrimitiveEnd = (c: string) => c === "," || c === "}" || /\s/.test(c);
 
-// RFC 8259; a reader of one JSON object, fed as it arrives
+// RFC 8259
 export function streamedFields(): { push(chunk: string): StreamedFields } {
   let buffer = "";
   let state: State = { at: "before object" };

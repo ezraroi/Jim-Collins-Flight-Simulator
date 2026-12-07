@@ -20,12 +20,12 @@ export const keyAt = <S extends Step>(
   { attempt = "", turnIndex = 0, retry = 0 }: { attempt?: string; turnIndex?: number; retry?: number } = {},
 ) => ({ flightId, step, attempt, turnIndex, retry });
 
-// MVP §11, *The flight record*: one transaction locks the flight
+// MVP §11, *The flight record*
 const FLIGHT_LOCK = 1;
 // IF-04
 const PILOT_LOCK = 2;
 
-// MVP §11, *The Run Harness*: work queued in the transaction that writes an event
+// MVP §11, *The Run Harness*
 export type AndThen = (connection: Connection) => Promise<void>;
 
 export interface FlightRecordStore {
@@ -42,7 +42,7 @@ export async function lockPilot(database: Database, pilotId: string): Promise<vo
   await database.execute(sql`SELECT pg_advisory_xact_lock(${PILOT_LOCK}, hashtext(${pilotId}))`);
 }
 
-// pg-boss, `db`: its statements run in the transaction that writes the event
+// pg-boss, `db`
 const connectionOf = (tx: Database): Connection => ({
   async executeSql(text, values = []) {
     const pieces = text.split(/\$(\d+)/);
@@ -151,7 +151,7 @@ export interface Written {
   added: boolean;
 }
 
-// MVP §11, *The Run Harness*: the first write at a key stands
+// MVP §11, *The Run Harness*
 export async function written(
   store: FlightRecordStore,
   event: FlightEvent,

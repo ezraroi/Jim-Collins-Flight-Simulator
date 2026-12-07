@@ -1,4 +1,4 @@
-// MVP §11, *The flight record*, *The local stack*; CODING_STANDARDS.md: a migration only goes forward
+// MVP §11, *The flight record*, *The local stack*; CODING_STANDARDS.md, *The flight record and the pipeline*
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -37,7 +37,7 @@ export async function migrateDatabase(
   await installQueue(ownerQueue, owner);
 }
 
-// MVP §11, *How the application runs*: the queue's tables sit outside the record's guard
+// MVP §11, *How the application runs*, *The flight record*
 async function installQueue(boss: PgBoss, owner: NodePgDatabase): Promise<void> {
   await boss.start();
   for (const name of JOB_NAMES)

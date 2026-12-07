@@ -212,7 +212,7 @@ export function assembleSessionEvidencePackage(
   );
 }
 
-// CG-12: a section named by its heading, or by its position where it has none
+// CG-12
 export function holdsSection(sections: readonly { heading: string | null }[], section: string): boolean {
   const pos = /^position (\d+)$/.exec(section);
   return pos

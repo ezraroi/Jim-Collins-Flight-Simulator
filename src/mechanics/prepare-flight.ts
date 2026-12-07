@@ -22,7 +22,7 @@ interface Services extends DesignServices {
 type Attempt = (typeof PACKAGE_ATTEMPTS)[number];
 type Ending = (typeof ENDINGS)[number];
 
-// MVP §11, *The Run Harness*; CODING_STANDARDS.md: every step and job is safe to run twice
+// MVP §11, *The Run Harness*; CODING_STANDARDS.md, *The flight record and the pipeline*
 async function once(
   { store }: Services,
   request: FlightEvent,
@@ -49,7 +49,7 @@ async function hasEnded(services: Services, request: FlightEvent): Promise<boole
   return record.some((e) => ENDINGS.some((step) => step === e.step));
 }
 
-// MVP §11, *The Run Harness*: one ending for one request, and the first stands
+// MVP §11, *The Run Harness*
 async function end(services: Services, request: FlightEvent, step: Ending, data: unknown): Promise<void> {
   if (await hasEnded(services, request)) return;
   const event = FlightEvent.parse({
@@ -89,7 +89,7 @@ export async function prepareFlight(services: Services, data: unknown): Promise<
   await services.queue.send("package-attempt", { flightId, attempt: "1" });
 }
 
-// DC-17; SC §15.2; MVP §11, *The Run Harness*: what the Gate sent back is read from the record
+// DC-17; SC §15.2; MVP §11, *The Run Harness*
 async function sentBackBefore(
   services: Services,
   request: FlightEvent,
@@ -113,7 +113,7 @@ async function sentBackBefore(
   };
 }
 
-// SC §15.1, §15.2; DR-0005; MVP §11, *The Run Harness*: one job for each package attempt, three at most
+// SC §15.1, §15.2; DR-0005; MVP §11, *The Run Harness*
 export async function packageAttempt(services: Services, data: unknown): Promise<void> {
   const { flightId, attempt } = jobDataOf("package-attempt", data);
   const request = await requestOf(services, flightId, "package-attempt");

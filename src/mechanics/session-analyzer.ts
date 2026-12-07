@@ -56,7 +56,7 @@ const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): S
   return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
 };
 
-// MVP §11: pilot message k answers Runtime turn k
+// MVP §11; flight-record.schema.ts, `pilot message`
 const pilotReplyCount = (record: FlightRecord) => record.filter((e) => e.step === "pilot message").length;
 
 function flownParts(record: FlightRecord) {
@@ -99,7 +99,7 @@ function analyzerContext(texts: AuthoredTexts, record: FlightRecord): Context {
   return context.value;
 }
 
-// SA-03 to SA-09, SA-15: the output's quotations and weighings are read against the delivered flight
+// SA-03 to SA-09, SA-15
 function checkSources(record: FlightRecord): AnalyzerSources {
   const { pkg, bundle } = flownParts(record);
   return {
@@ -111,7 +111,7 @@ function checkSources(record: FlightRecord): AnalyzerSources {
   };
 }
 
-// SC §8.10, §8.15: the join code makes of an output and the flight record
+// SC §8.10, §8.15; MVP §4
 function joined(
   record: FlightRecord,
   flightId: string,
@@ -132,14 +132,14 @@ function joined(
   );
 }
 
-// MVP §11, *The Run Harness*: the first write at a key stands
+// MVP §11, *The Run Harness*
 async function writtenOnce(store: FlightRecordStore, built: Record<string, unknown>): Promise<void> {
   const event = FlightEvent.parse(built);
   const stands = await written(store, event);
   if (!stands.ok) throw new Error(`the record refused "${event.step}": ${stands.reasons.join("; ")}`);
 }
 
-// MVP §4; #48: a refused attempt's scaffold the delivered turn does not declare
+// MVP §4; MVP §5, row 7; #48
 async function recordDroppedDeclarations(services: SessionAnalyzerServices, pilotId: string, record: FlightRecord) {
   const [first] = record;
   if (first === undefined) return;
@@ -157,7 +157,7 @@ async function recordDroppedDeclarations(services: SessionAnalyzerServices, pilo
   });
 }
 
-// MVP §4; SC §16.1, OQ-08: once both post-flight roles' outputs exist, whichever job finds them both
+// MVP §4; SC §16.1, OQ-08
 export async function compareWhenBothExist(
   { store, clockAndIds }: Pick<GenerateServices, "store" | "clockAndIds">,
   pilotId: string,
@@ -186,7 +186,7 @@ export async function compareWhenBothExist(
   });
 }
 
-// SC §12.4; MVP §4; MVP §11, *The Run Harness*, L2, L3: one job runs the Session Analyzer, the join and the dropped declarations; a re-run finds each write at its key
+// SC §12.4; MVP §4; MVP §11, *The Run Harness*, L2, L3
 export async function analyzeSession(services: SessionAnalyzerServices, data: unknown): Promise<void> {
   const { flightId } = jobDataOf("session-analyzer", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "Session Analyzer");

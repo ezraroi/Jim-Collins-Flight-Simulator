@@ -126,7 +126,7 @@ const modelSettingsOf = (settings: z.infer<typeof ModelEnvironment>): ModelSetti
   transportRetries: settings.MODEL_TRANSPORT_RETRIES,
 });
 
-// #91: the probe of streamed property order reads the model's settings only
+// MVP §11, *How the application runs*; #91
 export function loadModelSettings(environment: Record<string, string | undefined> = process.env): ModelSettings {
   return modelSettingsOf(parsed(ModelEnvironment, environment));
 }

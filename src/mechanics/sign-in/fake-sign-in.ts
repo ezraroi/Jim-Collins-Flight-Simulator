@@ -1,4 +1,4 @@
-// MVP §11, *How a pilot identifies themself*; #79: the sign-in adapter's fake
+// MVP §11, *How a pilot identifies themself*; #79
 import type { ClockAndIds } from "../clock-and-ids";
 import type { PilotDirectory } from "../pilot-directory";
 import type { SignIn, SignInOutcome } from "./sign-in";

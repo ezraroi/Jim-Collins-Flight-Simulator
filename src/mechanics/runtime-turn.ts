@@ -28,20 +28,20 @@ export interface RuntimeServices extends GenerateServices {
   models: Models;
 }
 
-// IF-09, IF-10, IF-11: what of a turn reaches the pilot's screen
+// IF-09, IF-10, IF-11
 export interface TurnSink {
   voice(voice: RuntimeMove["voice"]): void;
   words(words: string): void;
   restart(): void;
 }
 
-// runtime-input-contract.ts, the inputs loaded "as recorded" from the flight's first Runtime call; MVP §11
+// runtime-input-contract.ts, "as recorded"; MVP §11
 const KEPT_TEXTS = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"] as const;
 
 // IF-14
 const AFTER_THE_FLIGHT_ENDED = "the turn arrived after the flight ended (IF-14)";
 
-// MVP §11, *The Run Harness*: try again racing an attempt still running
+// MVP §11, *The Run Harness*
 const SECOND_USED_OUTPUT = "a second used output at this turn";
 
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
@@ -50,7 +50,7 @@ type RuntimeEvent = Extract<FlightEvent, { step: "runtime" }>;
 
 const isRuntime = (e: FlightEvent): e is RuntimeEvent => e.step === "runtime";
 
-// MVP §11, *How the application runs*: an open conversation keeps its texts, and the model and effort of its first call
+// MVP §11, *How the application runs*
 function firstCall(record: FlightRecord): { kept: Sources; model: ModelChoice } | undefined {
   const first = record.find(isRuntime);
   if (first === undefined) return undefined;
@@ -76,7 +76,7 @@ function capabilityText(texts: AuthoredTexts, aim: string): Source | undefined {
   return found === undefined ? undefined : { version: found.version, content: found.text };
 }
 
-// INPUT_ARTIFACT_SOURCES, `refused-runtime-turn`: at most two, those of this request
+// INPUT_ARTIFACT_SOURCES, `refused-runtime-turn`; runtime-input-contract.ts
 function refusedTurns(record: FlightRecord, turnIndex: number, retry: number): Source | undefined {
   const from = retry - (retry % MODEL_CALL_ATTEMPTS);
   const refused = record
@@ -132,7 +132,7 @@ function runtimeSources(
   return { sources, model: first?.model ?? models.Runtime, state };
 }
 
-// SC §6.9, §11.4: the Runtime's context for one attempt, built from the flight record and the authored texts
+// SC §6.9, §11.4
 export function runtimeContext(
   texts: AuthoredTexts,
   models: Models,

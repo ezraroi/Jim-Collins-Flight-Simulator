@@ -46,16 +46,14 @@ export type Generation<T> =
   | { outcome: "failed"; error: { message: string; retryable: boolean } }
   | { outcome: "stopped" };
 
-// MVP §11, *How the application runs*: conversation turns stream, the Move first
+// MVP §11, *How the application runs*
 interface Streamed {
-  // the field checked, once it has closed, before any word reaches the pilot; a dispute-talk turn has none
   checkedFirst?: { field: string; check: (value: unknown) => readonly string[]; passed: (value: unknown) => void };
-  // the field whose words stream to the pilot once the check has passed
   words: string;
   sendWords: (words: string) => void;
-  // IF-14: whether the conversation has ended, read from the record, and the reason a turn arriving after it is refused
+  // IF-14
   ended?: { check: () => Promise<boolean>; reason: string };
-  // MVP §11, *The Run Harness*: whether a used output already stands at this turn, read from the record, and the reason a second one is refused
+  // MVP §11, *The Run Harness*
   taken?: { check: () => Promise<boolean>; reason: string };
 }
 
@@ -68,7 +66,7 @@ export interface ModelCall<T> {
   model: ModelChoice;
   output: { name: string; version: string; schema: z.ZodType<T>; check?: (output: T) => readonly string[] };
   streamed?: Streamed;
-  // MVP §11, *The Run Harness*: run in the transaction that writes a used output, and never on a re-run
+  // MVP §11, *The Run Harness*
   whenUsed?: (output: T, connection: Connection) => Promise<void>;
 }
 
@@ -137,12 +135,12 @@ interface Shown {
   stopped?: true;
 }
 
-// MVP §11, *How the application runs*: a streamed call is bounded, whole, by the model call's timeout; #91
+// MVP §11, *How the application runs*; #91
 const TIMED_OUT = "the streamed call ran past the model call's timeout";
 
 const firstWord = (shown: Shown) => (shown.firstWordAt === undefined ? {} : { firstWordAt: shown.firstWordAt });
 
-// MVP §11, *How the application runs*: a streamed call is bounded, whole, by the model call's timeout; #91
+// MVP §11, *How the application runs*; #91
 async function streamedText(
   client: ModelClient,
   request: Anthropic.MessageCreateParamsNonStreaming,
@@ -165,7 +163,7 @@ async function streamedText(
   }
 }
 
-// MVP §11, *How the application runs*: the Move is checked as soon as it is complete, and only then do the words stream; a refused output is still read whole
+// MVP §11, *How the application runs*
 async function streamedWithin(
   client: ModelClient,
   request: Anthropic.MessageCreateParamsNonStreaming,
@@ -215,7 +213,7 @@ async function streamedWithin(
   return raw;
 }
 
-// MVP §11, *The model*, rule 1: the model and effort sent explicitly, and no server-side fallback
+// MVP §11, *The model*, rule 1
 export function modelRequest(context: Context, model: ModelChoice, component: LlmComponent) {
   const { effort } = model;
   if (!isEffort(effort)) throw new Error(`the ${component}'s effort is not one the API takes`);
@@ -302,7 +300,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   return writtenCall(store, event, call);
 }
 
-// MVP §11, *The Run Harness*: the first write at a key stands, and a used streamed turn the record refuses is kept as refused when the flight ended meanwhile (IF-14) or another used output already stands at its turn
+// MVP §11, *The Run Harness*; IF-14
 async function writtenCall<T>(
   store: FlightRecordStore,
   event: FlightEvent,

@@ -38,7 +38,7 @@ const FirstCall = z.object({
   stamp: z.object({ model: z.string(), effort: z.string() }),
 });
 
-// MVP §11, *How the application runs*: an open conversation runs on its first call's model, effort and maximum output length
+// MVP §11, *How the application runs*, *The model*
 export function firstCallChoice(data: unknown): ModelChoice {
   const { context, stamp } = FirstCall.parse(data);
   return { model: stamp.model, effort: stamp.effort, maxOutputTokens: context.request.max_tokens };
