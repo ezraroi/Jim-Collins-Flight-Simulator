@@ -13,6 +13,7 @@ export interface TestDatabase {
   application: NodePgDatabase;
   applicationPool: Pool;
   applicationUrl: string;
+  ownerPool: Pool;
 }
 
 export function migratedTestDatabase(): () => TestDatabase {
@@ -34,7 +35,12 @@ export function migratedTestDatabase(): () => TestDatabase {
     await migrateDatabase(ownerPool, applicationUrl.href, new PgBoss(queueOwnerSettings(ownerPool)));
     const applicationPool = new Pool({ connectionString: applicationUrl.href });
     cleanups.push(() => applicationPool.end());
-    database = { application: drizzle(applicationPool), applicationPool, applicationUrl: applicationUrl.href };
+    database = {
+      application: drizzle(applicationPool),
+      applicationPool,
+      applicationUrl: applicationUrl.href,
+      ownerPool,
+    };
   }, 120_000);
 
   afterAll(async () => {

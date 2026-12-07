@@ -1868,7 +1868,7 @@ describe("K35 Each Role Input Contract loads Part 2 of its Role Contract only, a
   });
 });
 
-describe("K36 *Debrief closed* (interface specification, IF-19): flight 01 with the pilot leaving its debrief parses; a dispute opened after it, a dispute turn after it, and a debrief closed before any debrief was shown do not, unless an Evaluator call gave no usable report, failed or refused (IF-17), which parses.", () => {
+describe("K36 *Debrief closed* (interface specification, IF-19): flight 01 with the pilot leaving its debrief parses; a dispute opened after it, a dispute turn after it, and a debrief closed before any debrief was shown do not, unless an Evaluator call gave no usable report, failed or refused, or the debrief job failed for good with no report accepted after it (IF-17), which parses; *debrief failed* after a report was accepted or shown does not.", () => {
   const last = defined(record01.at(-1));
   const closed = {
     flightId: last.flightId,
@@ -1909,7 +1909,25 @@ describe("K36 *Debrief closed* (interface specification, IF-19): flight 01 with 
     expect(parses([...beforeShown.filter((e) => e.step !== "evaluator"), refused, closed])).toBe(true);
   });
 
+  const debriefFailed = { ...closed, step: "debrief failed", at: "2026-12-04T10:06:30Z" };
+  const withoutEvaluator = beforeShown.filter((e) => e.step !== "evaluator");
+
+  test("K36 a debrief closed after the debrief job failed for good, with no Evaluator call and no debrief, parses", () => {
+    expect(parses([...withoutEvaluator, debriefFailed, closed])).toBe(true);
+  });
+
+  test("K36 a debrief failed, then a report accepted on try again and shown, then closed, parses", () => {
+    const shown = defined(record01.find((e) => e.step === "debrief shown"));
+    expect(parses([...withoutEvaluator, debriefFailed, evaluator, shown, closed])).toBe(true);
+  });
+
   test.each<[string, () => unknown[]]>([
+    ["debrief failed after a report was accepted", () => [...beforeShown, debriefFailed]],
+    ["debrief failed after the debrief was shown", () => [...record01, debriefFailed]],
+    [
+      "a debrief closed after debrief failed and a report accepted on try again, never shown",
+      () => [...withoutEvaluator, debriefFailed, evaluator, closed],
+    ],
     [
       "a dispute opened after it",
       () => [...record01, closed, { ...opened, attempt: "fb-late", at: "2026-12-04T10:08:00Z" }],

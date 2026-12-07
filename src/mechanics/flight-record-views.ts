@@ -176,6 +176,7 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
       case "pilot message":
       case "end flight":
       case "evaluator":
+      case "debrief failed":
       case "debrief shown":
       case "debrief closed":
       case "session analyzer":

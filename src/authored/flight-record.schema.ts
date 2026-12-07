@@ -74,6 +74,7 @@ export const Step = z.enum([
   "runtime",
   "end flight",
   "evaluator",
+  "debrief failed",
   "debrief shown",
   "feedback opened",
   "pilot dispute turn",
@@ -112,6 +113,7 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   runtime: { attempt: "none", turnIndex: true, retry: true },
   "end flight": { attempt: "none", turnIndex: false, retry: false },
   evaluator: { attempt: "none", turnIndex: false, retry: true },
+  "debrief failed": { attempt: "none", turnIndex: false, retry: false },
   "debrief shown": { attempt: "dispute or first debrief", turnIndex: false, retry: false },
   "feedback opened": { attempt: "dispute", turnIndex: false, retry: false },
   "pilot dispute turn": { attempt: "dispute", turnIndex: true, retry: false },
@@ -288,6 +290,9 @@ const DATA = {
   runtime: modelCall("Runtime", true),
   "end flight": nothing.describe("The pilot pressed End flight; only the pilot ends a flight (MVP §8, §11)."),
   evaluator: modelCall("Evaluator"),
+  "debrief failed": nothing.describe(
+    "The debrief's job failed for good: the queue retries it no more, or it expired, or its context could not be assembled. Written once, and never after a report was accepted or the debrief shown (MVP §11; interface specification, IF-17).",
+  ),
   "debrief shown": nothing.describe(
     "The pilot was shown the debrief, or with a dispute as its attempt, the corrected one.",
   ),
@@ -300,7 +305,7 @@ const DATA = {
   "dispute decision": modelCall("Evaluator"),
   acknowledgment: Acknowledgment,
   "debrief closed": nothing.describe(
-    "The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only after Evaluator calls that gave no usable report, each failed or refused (IF-17).",
+    "The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only when no report was accepted and an Evaluator call failed or was refused, or the debrief's job failed for good (IF-17).",
   ),
   "session analyzer": modelCall("Session Analyzer"),
   "session evidence package": SessionEvidenceJoin,
@@ -359,6 +364,7 @@ const EVENT_SCHEMAS = {
   runtime: eventFor("runtime"),
   "end flight": eventFor("end flight"),
   evaluator: eventFor("evaluator"),
+  "debrief failed": eventFor("debrief failed"),
   "debrief shown": eventFor("debrief shown"),
   "feedback opened": eventFor("feedback opened"),
   "pilot dispute turn": eventFor("pilot dispute turn"),
@@ -427,9 +433,11 @@ export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "tu
  * one flight and one pilot, at most one used output (accepted or delivered)
  * at one flight, step, attempt and turn index, one ending of the request
  * (`ENDINGS`), no pilot message and no delivered Runtime turn after *end flight*
- * (interface specification, IF-14), and *debrief closed* only after
- * the debrief was shown or Evaluator calls gave no usable report, with no act of the pilot's
- * at the debrief after it.
+ * (interface specification, IF-14), no *debrief failed* after a report was
+ * accepted or the debrief shown, and *debrief closed* only after the debrief was
+ * shown or, with no report accepted, after Evaluator calls gave no usable report or
+ * the debrief's job failed for good (IF-17), with no act of the pilot's at the
+ * debrief after it.
  */
 export const FlightRecord = z.array(FlightEvent).check(
   z.superRefine((events, ctx) => {
@@ -438,6 +446,7 @@ export const FlightRecord = z.array(FlightEvent).check(
     let shown = false;
     let evaluatorUnused = false;
     let evaluatorUsed = false;
+    let debriefFailed = false;
     let closed = false;
     let ended = false;
     let flightEnded = false;
@@ -466,17 +475,26 @@ export const FlightRecord = z.array(FlightEvent).check(
         ended = true;
       }
       if (e.step === "debrief shown") shown = true;
+      if (e.step === "debrief failed") {
+        if (shown || evaluatorUsed)
+          ctx.addIssue({
+            code: "custom",
+            path: [i],
+            message: "the debrief failed after a report was accepted or the debrief shown (IF-17)",
+          });
+        debriefFailed = true;
+      }
       if (e.step === "evaluator") {
         if (e.data.outcome === "accepted") evaluatorUsed = true;
         else evaluatorUnused = true;
       }
       if (e.step === "debrief closed") {
-        if (!shown && (evaluatorUsed || !evaluatorUnused))
+        if (!shown && (evaluatorUsed || !(evaluatorUnused || debriefFailed)))
           ctx.addIssue({
             code: "custom",
             path: [i],
             message:
-              "the debrief is closed before it was shown, and no Evaluator call failed or was refused without a usable report",
+              "the debrief is closed before it was shown, and no Evaluator call failed or was refused, nor the debrief's job failed, without a usable report",
           });
         closed = true;
       } else if (

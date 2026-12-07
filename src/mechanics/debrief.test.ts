@@ -12,7 +12,7 @@ import { loadCollins } from "./collins";
 import { assembleContext } from "./context-assembler";
 import { beginConversation, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
-import { closeDebrief, debriefOf, recordDebriefShown, tryAgainDebrief, writeDebrief } from "./debrief";
+import { closeDebrief, debriefFailed, debriefOf, recordDebriefShown, tryAgainDebrief, writeDebrief } from "./debrief";
 import { pilotView } from "./evaluation-report-checks";
 import { endFlight } from "./end-flight";
 import {
@@ -296,6 +296,101 @@ describe("a debrief that cannot be written leaves the pilot free to leave (IF-17
     expect(await closeDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
     expect((await store().flight(pilotId, flightId)).at(-1)).toMatchObject({ step: "debrief closed" });
     expect(await debriefOf(store(), pilotId)).toBeUndefined();
+  });
+});
+
+// MVP §11, *The Run Harness*: a debrief job the queue fails for good, decided jointly with Roi on 7 December 2026
+describe("*debrief failed*: a debrief job that fails for good is recorded once, and leaves the pilot free to try again or leave (IF-17, IF-19; MVP §11, *The Run Harness*)", () => {
+  // the debrief job the queue gives up on, passed to its dead-letter queue as the worker would see it
+  async function failedForGood(flightId: string): Promise<unknown> {
+    await queue().send("debrief", { flightId, retry: 0 }, { retryLimit: 0 });
+    const jobs = await queue().fetch<unknown>("debrief", { batchSize: 50 });
+    const mine = jobs.find((j) => jobDataOf("debrief", j.data).flightId === flightId);
+    if (mine === undefined) throw new Error("no debrief job was queued");
+    await queue().fail("debrief", mine.id);
+    const dead = await queue().fetch<unknown>("debrief-failed", { batchSize: 50 });
+    const found = dead.find((j) => jobDataOf("debrief-failed", j.data).flightId === flightId);
+    if (found === undefined) throw new Error("the failed debrief job reached no dead-letter queue");
+    return found.data;
+  }
+
+  const steps = async (pilotId: string, flightId: string) =>
+    (await store().flight(pilotId, flightId)).map((e) => e.step);
+
+  test("the queue passes a debrief that fails for good to *debrief-failed*", async () => {
+    expect(await queue().getQueue("debrief")).toMatchObject({ deadLetter: "debrief-failed" });
+  });
+
+  test("a debrief job the queue fails for good reaches *debrief-failed* with its key fields, which writes *debrief failed* once, with no attempt, turn index or retry; the debrief stands failed", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    const data = await failedForGood(flightId);
+    expect(data).toEqual({ flightId, retry: 0 });
+    await debriefFailed(servicesWith(fakeAnthropic()), data);
+    await debriefFailed(servicesWith(fakeAnthropic()), data);
+    const record = await store().flight(pilotId, flightId);
+    expect(record.filter((e) => e.step === "debrief failed")).toEqual([
+      expect.objectContaining({ attempt: "", turnIndex: 0, retry: 0, data: {} }),
+    ]);
+    expect(await debriefOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
+  });
+
+  test("done leaves after *debrief failed*, recording debrief closed and ending the current flight", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    await debriefFailed(servicesWith(fakeAnthropic()), await failedForGood(flightId));
+    expect(await closeDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    expect((await steps(pilotId, flightId)).slice(-2)).toEqual(["debrief failed", "debrief closed"]);
+    expect(await debriefOf(store(), pilotId)).toBeUndefined();
+  });
+
+  test("try again after *debrief failed* writes no event and queues a new debrief job, whose report is shown; *debrief failed* stays the only one", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    await debriefFailed(servicesWith(fakeAnthropic()), await failedForGood(flightId));
+    const before = await store().flight(pilotId, flightId);
+    expect(await tryAgainDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
+    const [again, ...more] = await queuedDebrief(flightId);
+    expect(more).toEqual([]);
+    expect(again).toEqual({ flightId, retry: 0 });
+    if (again === undefined) throw new Error("try again queues the job");
+    await writeDebrief(servicesWith(fakeAnthropic()), again);
+    expect(await debriefOf(store(), pilotId)).toMatchObject({ stands: "shown" });
+    expect(await recordDebriefShown(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    expect(await closeDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    expect((await steps(pilotId, flightId)).filter((s) => s === "debrief failed")).toHaveLength(1);
+  });
+
+  test("a job that dies again after try again records nothing more, and the debrief still stands failed", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    await debriefFailed(servicesWith(fakeAnthropic()), await failedForGood(flightId));
+    expect((await tryAgainDebrief(pilotActs(), pilotId)).ok).toBe(true);
+    await queuedDebrief(flightId);
+    await debriefFailed(servicesWith(fakeAnthropic()), await failedForGood(flightId));
+    expect((await steps(pilotId, flightId)).filter((s) => s === "debrief failed")).toHaveLength(1);
+    expect(await debriefOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
+  });
+
+  test("a job that dies after its calls failed records *debrief failed* after them, and try again continues the retry count", async () => {
+    const failing: ScriptedReply = { status: 500 };
+    const { pilotId, flightId, job } = await flownAndEnded();
+    await writeDebrief(servicesWith(fakeAnthropic({ evaluator: [failing, failing, failing] })), job);
+    await debriefFailed(servicesWith(fakeAnthropic()), await failedForGood(flightId));
+    expect((await steps(pilotId, flightId)).at(-1)).toBe("debrief failed");
+    expect(await debriefOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
+    expect((await tryAgainDebrief(pilotActs(), pilotId)).ok).toBe(true);
+    expect(await queuedDebrief(flightId)).toEqual([{ flightId, retry: 3 }]);
+  });
+
+  test.each([
+    ["once an Evaluation Report is accepted, though the comparison its job runs may throw after it (#98)", false],
+    ["once the debrief is shown", true],
+  ] as const)("*debrief failed* is never written %s", async (_when, shown) => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    await writeDebrief(servicesWith(fakeAnthropic()), job);
+    if (shown) expect((await recordDebriefShown(pilotActs(), pilotId)).ok).toBe(true);
+    const before = await store().flight(pilotId, flightId);
+    await debriefFailed(servicesWith(fakeAnthropic()), { flightId, retry: 0 });
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
+    expect(await debriefOf(store(), pilotId)).toMatchObject({ stands: "shown" });
   });
 });
 
