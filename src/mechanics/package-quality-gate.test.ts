@@ -19,7 +19,7 @@ import { builtPackage, qualityGateReport } from "./flight-record-views";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
-import { packageAttempt, preparationFailed } from "./prepare-flight";
+import { packageAttempt, prepareFlight, preparationFailed } from "./prepare-flight";
 import {
   briefFor,
   contextPartsOf,
@@ -263,6 +263,24 @@ describe("the package loop: three Flight Packages at most for one request (MVP Â
   test("each package is a job of its own: preparing queues package 1, and each package the Gate sends back queues the next, by its key fields alone", async () => {
     const { flightId, sent } = await prepared({}, AVOID_THE_FIXTURE);
     expect(sent).toEqual(["1", "2", "3"].map((attempt) => ({ name: "package-attempt", data: { flightId, attempt } })));
+  });
+
+  test("each package job is queued in the transaction that writes the bundle or the Gate's verdict, and a re-run of either job queues nothing", async () => {
+    const pilotId = newPilot();
+    const fake = fakeAnthropic({ gate: [failSg01] });
+    const { flightId, data } = await ask(pilotId);
+    const first = servicesWith(fake);
+    await prepareFlight(first, data);
+    await packageAttempt(first, { flightId, attempt: "1" });
+    expect(first.queue.sent.map((j) => j.data)).toEqual([
+      { flightId, attempt: "1" },
+      { flightId, attempt: "2" },
+    ]);
+    expect(first.queue.inTransaction).toEqual([true, true]);
+    const again = servicesWith(fake);
+    await prepareFlight(again, data);
+    await packageAttempt(again, { flightId, attempt: "1" });
+    expect(again.queue.sent).toEqual([]);
   });
 
   test("a package attempt run after the request ended adds nothing and calls no model", async () => {

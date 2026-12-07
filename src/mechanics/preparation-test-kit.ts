@@ -133,12 +133,15 @@ export const turnsIn = (request: z.infer<typeof RenderedRequest>) =>
 
 type PreparationServices = Omit<Parameters<typeof prepareFlight>[0], "queue">;
 
-export function heldJobs(): JobQueue & { sent: { name: JobName; data: JobData<JobName> }[] } {
+export function heldJobs(): JobQueue & { sent: { name: JobName; data: JobData<JobName> }[]; inTransaction: boolean[] } {
   const sent: { name: JobName; data: JobData<JobName> }[] = [];
+  const inTransaction: boolean[] = [];
   return {
     sent,
-    send(name, data) {
+    inTransaction,
+    send(name, data, connection) {
       sent.push({ name, data });
+      inTransaction.push(connection !== undefined);
       return Promise.resolve();
     },
   };

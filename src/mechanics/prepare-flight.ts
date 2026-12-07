@@ -4,7 +4,7 @@ import type { Collins } from "./collins";
 import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
 import { designPackage, type DesignServices, type SentBack } from "./design-package";
 import { qualityGateReport } from "./flight-record-views";
-import { keyAt, written, type Key } from "./flight-record-store";
+import { keyAt, written, type AndThen, type Key } from "./flight-record-store";
 import { runCodeChecks } from "./gate-code-checks";
 import { gateVerdictOf } from "./gate-verdict";
 import { jobDataOf, type JobQueue } from "./jobs";
@@ -27,10 +27,11 @@ async function once(
   request: FlightEvent,
   key: Key,
   make: () => Promise<FlightEvent>,
+  andThen?: AndThen,
 ): Promise<FlightEvent> {
   const stored = await store.eventAt(request.pilotId, key);
   if (stored !== undefined) return stored;
-  const stands = await written(store, await make());
+  const stands = await written(store, await make(), andThen);
   if (!stands.ok) throw new Error(`the record refused "${key.step}": ${stands.reasons.join("; ")}`);
   return stands.value.event;
 }
@@ -74,16 +75,20 @@ export async function prepareFlight(services: Services, data: unknown): Promise<
   }));
   if (brief.step !== "practice brief") throw new Error("the record holds no Practice Brief at its key");
   const { conceptId, seed } = brief.data.collinsRetrievalDirection;
-  await once(services, request, keyAt(request.flightId, "bundle"), () =>
-    Promise.resolve({
-      ...keyAt(request.flightId, "bundle"),
-      step: "bundle",
-      pilotId,
-      at: at(),
-      data: composeBundle(services.collins, groundingPolicyVersionOf(services.texts), conceptId, seed),
-    }),
+  await once(
+    services,
+    request,
+    keyAt(request.flightId, "bundle"),
+    () =>
+      Promise.resolve({
+        ...keyAt(request.flightId, "bundle"),
+        step: "bundle",
+        pilotId,
+        at: at(),
+        data: composeBundle(services.collins, groundingPolicyVersionOf(services.texts), conceptId, seed),
+      }),
+    (connection) => services.queue.send("package-attempt", { flightId, attempt: "1" }, connection),
   );
-  await services.queue.send("package-attempt", { flightId, attempt: "1" });
 }
 
 async function sentBackBefore(
@@ -140,20 +145,26 @@ export async function packageAttempt(services: Services, data: unknown): Promise
     reportId: keyOf(verdictKey),
   });
   if (report === undefined) return end(services, request, "preparation failed", {});
-  await once(services, request, verdictKey, () =>
-    Promise.resolve(
-      FlightEvent.parse({
-        ...verdictKey,
-        pilotId: request.pilotId,
-        at: services.clockAndIds.now(),
-        data: gateVerdictOf(report),
-      }),
-    ),
+  const next = report.verdict === "approve" ? undefined : PACKAGE_ATTEMPTS[PACKAGE_ATTEMPTS.indexOf(attempt) + 1];
+  await once(
+    services,
+    request,
+    verdictKey,
+    () =>
+      Promise.resolve(
+        FlightEvent.parse({
+          ...verdictKey,
+          pilotId: request.pilotId,
+          at: services.clockAndIds.now(),
+          data: gateVerdictOf(report),
+        }),
+      ),
+    next === undefined
+      ? undefined
+      : (connection) => services.queue.send("package-attempt", { flightId, attempt: next }, connection),
   );
   if (report.verdict === "approve") return end(services, request, "package flown", { packageAttempt: attempt });
-  const next = PACKAGE_ATTEMPTS[PACKAGE_ATTEMPTS.indexOf(attempt) + 1];
   if (next === undefined) return end(services, request, "package loop exhausted", {});
-  await services.queue.send("package-attempt", { flightId, attempt: next });
 }
 
 export async function preparationFailed(services: Services, data: unknown): Promise<void> {
