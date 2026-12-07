@@ -362,7 +362,7 @@ _See_: MVP §11, *The local stack*
 _See_: MVP §11, *The local stack*
 
 **Check stack**:
-The throwaway stack, on the fake model, that `npm run check` starts for its end-to-end tests and deletes after them.
+"`npm run check` runs its end-to-end tests on a throwaway stack of its own, the check stack" — MVP §11
 _See_: MVP §11, *The local stack*
 
 ### Governance

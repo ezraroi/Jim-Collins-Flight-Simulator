@@ -1,46 +1,17 @@
-/**
- * Schema for the product's copy of the Collins graph, version 0.2.
- *
- * The copy is a mechanical snapshot of the Collins graph (the AnyType JIM
- * COLLINS space), made by refresh-collins.ts from a markdown export of that
- * space (MVP §6). Shape only.
- *
- * What the copy states: for each section of text, its kind; for each link, its
- * role. That keeps the two kinds of text apart, so nothing reads as better warranted
- * than it is (PC P15).
- *
- * What the copy does not state: which Collins work a text came from. The graph
- * has no such field. A book or article is named only inside a heading or in
- * prose, and a case's source is a node only where an "appears in" link exists.
- */
+/** MVP §6 */
 import { z } from "zod/v4";
 
 export const COLLINS_SCHEMA_VERSION = "0.2";
 
 const id = z.string().min(1);
 
-/** The graph's five node types. PC §8.1's layers are read from these. */
+/** MVP §6; PC §8.1 */
 export const NodeType = z.enum(["Concept", "Case Study", "Stage", "Tool", "Article"]);
 
-/**
- * What kind of text a section is. PC §8.4.
- * - source text: Collins's own published words, as the graph holds them.
- * - generated report: written by a model from the sources, when the graph was
- *   made. Many are in Collins's first person; they are not his words.
- * - not classified: refresh-collins.ts has no rule for this section. Never guessed.
- */
+/** MVP §6; PC §8.4 */
 export const SectionKind = z.enum(["source text", "generated report", "not classified"]);
 
-/**
- * The role of a link. SC §8.7. The graph's links carry no type; a role is
- * worked out from the node types at the two ends, and is null where neither
- * SC §8.7 nor the graph's own description of its links has a word for that
- * pair. So every role is an inference from node types, with one exception. A
- * link between two cases is a matched pair only where one of the two names the
- * other on a line of its text that says "matched pair"; any other link between
- * two cases has no role. A matched pair can run one way: the case named may
- * itself name a third.
- */
+/** MVP §6; SC §8.7 */
 export const LinkRole = z.enum([
   "demonstrates",
   "matched pair",
