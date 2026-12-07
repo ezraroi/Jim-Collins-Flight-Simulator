@@ -1,5 +1,5 @@
 "use client";
-// IF-15 to IF-26, IF-11, IF-32; MVP §8; #85, look E: the debrief as a panel on its own surface over the blurred, read-only conversation
+// IF-15 to IF-28, IF-11, IF-32; MVP §8; #85, look E: the debrief as a panel on its own surface over the blurred, read-only conversation
 import { useEffect, useRef, useState } from "react";
 import { Capability } from "@/authored/flight-package.schema";
 import { AIM_WORDS, WORDS } from "@/authored/interface-words";
@@ -8,6 +8,7 @@ import type { DebriefView } from "@/mechanics/debrief";
 import type { DisputesView } from "@/mechanics/dispute";
 import type { PilotView } from "@/mechanics/evaluation-report-checks";
 import { TalkAbout, TalkProvider, Threads } from "./dispute-thread";
+import { ExperienceFeedback, type ExperienceFeedbackView } from "./experience-feedback";
 import { WaitForChange } from "./wait-for-change";
 
 // IF-18; §1.1: the aim in its own word, never the value the report stores
@@ -110,7 +111,15 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
 }
 
 // IF-18: the corrected report stands in the original's place, which stays a tap away; each showing is recorded once shown
-function Debrief({ view, disputes }: { view: PilotView; disputes: DisputesView | undefined }) {
+function Debrief({
+  view,
+  disputes,
+  feedback,
+}: {
+  view: PilotView;
+  disputes: DisputesView | undefined;
+  feedback: ExperienceFeedbackView;
+}) {
   const corrected = disputes?.corrected;
   const recorded = useRef<string | null>(null);
   useEffect(() => {
@@ -145,6 +154,7 @@ function Debrief({ view, disputes }: { view: PilotView; disputes: DisputesView |
           </div>
         </details>
       )}
+      <ExperienceFeedback {...feedback} />
       <Done />
     </div>
   );
@@ -185,7 +195,15 @@ function Failed() {
   );
 }
 
-function Content({ debrief, disputes }: { debrief: DebriefView; disputes: DisputesView | undefined }) {
+function Content({
+  debrief,
+  disputes,
+  feedback,
+}: {
+  debrief: DebriefView;
+  disputes: DisputesView | undefined;
+  feedback: ExperienceFeedbackView;
+}) {
   switch (debrief.stands) {
     case "writing":
       return (
@@ -208,11 +226,19 @@ function Content({ debrief, disputes }: { debrief: DebriefView; disputes: Disput
         </div>
       );
     case "shown":
-      return <Debrief view={debrief.view} disputes={disputes} />;
+      return <Debrief view={debrief.view} disputes={disputes} feedback={feedback} />;
   }
 }
 
-export function DebriefPanel({ debrief, disputes }: { debrief: DebriefView; disputes?: DisputesView }) {
+export function DebriefPanel({
+  debrief,
+  disputes,
+  feedback,
+}: {
+  debrief: DebriefView;
+  disputes?: DisputesView;
+  feedback: ExperienceFeedbackView;
+}) {
   return (
     <div className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-foreground/20 px-4 py-[5vh] backdrop-blur-md">
       <section
@@ -222,7 +248,7 @@ export function DebriefPanel({ debrief, disputes }: { debrief: DebriefView; disp
         <h2 id="debrief-heading" className="mb-6 text-xs font-semibold text-muted-foreground">
           {WORDS["end.divider"]}
         </h2>
-        <Content debrief={debrief} disputes={disputes} />
+        <Content debrief={debrief} disputes={disputes} feedback={feedback} />
       </section>
     </div>
   );

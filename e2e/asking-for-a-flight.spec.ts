@@ -1,4 +1,4 @@
-// IF-01, IF-04, IF-05, IF-07, IF-08, IF-09, IF-10, IF-11, IF-14 to IF-26, IF-29, IF-32; MVP §11, *The guardrails*, *How the application runs*
+// IF-01, IF-04, IF-05, IF-07, IF-08, IF-09, IF-10, IF-11, IF-14 to IF-29, IF-32; MVP §11, *The guardrails*, *How the application runs*
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -267,7 +267,7 @@ test.describe("asking for a flight, then conversing", () => {
     await expect(panel.getByRole("button", { name: PILOT_OPTION_WORDS.criterion })).toBeEnabled();
   });
 
-  test("the debrief opens over the read-only conversation and shows only the pilot view, in IF-18's order, the aim in its own word and nothing of the system's own material; done records leaving and returns the pilot to the entry (IF-15 to IF-19; IF-11; §1.1)", async ({
+  test("the debrief opens over the read-only conversation and shows only the pilot view, in IF-18's order, the aim in its own word and nothing of the system's own material; an experience tap with its sentence is acknowledged by code and not asked again; done records leaving and returns the pilot to the entry (IF-15 to IF-19; IF-11; §1.1)", async ({
     page,
   }) => {
     await signIn(page, SECOND_PILOT);
@@ -303,8 +303,27 @@ test.describe("asking for a flight, then conversing", () => {
     const shown = await new AxeBuilder({ page }).analyze();
     expect(shown.violations).toEqual([]);
 
+    const feedback = panel.getByRole("region", { name: WORDS["feedback.prompt"] });
+    const useful = feedback.getByRole("button", { name: PILOT_OPTION_WORDS.useful, exact: true });
+    await expect(feedback.getByRole("button")).toHaveText([
+      PILOT_OPTION_WORDS["too-heavy"],
+      PILOT_OPTION_WORDS["too-light"],
+      PILOT_OPTION_WORDS.useful,
+      PILOT_OPTION_WORDS["not-useful"],
+    ]);
+    await expect(feedback.getByText(WORDS["feedback.acknowledgment"])).toHaveCount(0);
+    await feedback.getByRole("textbox", { name: WORDS["optional-sentence"] }).fill("Close to my week.");
+    await useful.click();
+    await expect(feedback.getByRole("status")).toHaveText(WORDS["feedback.acknowledgment"]);
+    await expect(useful).toBeDisabled();
+    await expect(feedback.getByRole("button", { name: PILOT_OPTION_WORDS["too-heavy"], exact: true })).toBeEnabled();
+    const acknowledged = await new AxeBuilder({ page }).analyze();
+    expect(acknowledged.violations).toEqual([]);
+
     await page.reload();
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible();
+    await expect(feedback.getByRole("status")).toHaveText(WORDS["feedback.acknowledgment"]);
+    await expect(useful).toBeDisabled();
     await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("button")).toHaveText([WORDS["entry.start"]]);

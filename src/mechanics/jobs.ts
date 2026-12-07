@@ -19,6 +19,8 @@ const SCHEMAS = {
   "dispute-decision": z
     .object({ flightId: id, feedbackId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS) })
     .strict(),
+  // MVP §4; SC §12.4
+  "session-analyzer": z.object({ flightId: id }).strict(),
 } as const;
 
 export type JobName = keyof typeof SCHEMAS;
@@ -37,6 +39,7 @@ export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobNa
   "package-attempt": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   debrief: QUEUE_OPTIONS,
   "dispute-decision": QUEUE_OPTIONS,
+  "session-analyzer": QUEUE_OPTIONS,
 };
 
 // MVP §11, *The Run Harness*: the Package Designer and the Package Quality Gate
@@ -45,6 +48,8 @@ const MODEL_STEPS_IN_A_PACKAGE_ATTEMPT = 2;
 const MODEL_STEPS_IN_A_DEBRIEF = 1;
 // IF-25: the Evaluator's dispute decision
 const MODEL_STEPS_IN_A_DISPUTE_DECISION = 1;
+// SC §12.4: the Session Analyzer
+const MODEL_STEPS_IN_A_SESSION_ANALYSIS = 1;
 // @anthropic-ai/sdk: the longest wait it takes before a transport retry, a server's retry-after included
 const LONGEST_TRANSPORT_WAIT_SECONDS = 60;
 const MARGIN_SECONDS = 60;
@@ -61,6 +66,7 @@ export const packageAttemptExpiry = (settings: ModelSettings) => expiry(MODEL_ST
 export const debriefExpiry = (settings: ModelSettings) => expiry(MODEL_STEPS_IN_A_DEBRIEF, settings);
 
 export const disputeDecisionExpiry = (settings: ModelSettings) => expiry(MODEL_STEPS_IN_A_DISPUTE_DECISION, settings);
+export const sessionAnalyzerExpiry = (settings: ModelSettings) => expiry(MODEL_STEPS_IN_A_SESSION_ANALYSIS, settings);
 
 // MVP §11, *How the application runs*
 export const QUEUE_SCHEMA = "pgboss";

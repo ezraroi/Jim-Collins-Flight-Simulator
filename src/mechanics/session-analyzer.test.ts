@@ -1,0 +1,581 @@
+import { PgBoss } from "pg-boss";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { z } from "zod/v4";
+import { DesignerOutput } from "@/authored/designer-output.schema";
+import { EvaluationReport } from "@/authored/evaluation-report.schema";
+import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
+import { RuntimeMove, RuntimeTurn } from "@/authored/runtime-move.schema";
+import { SESSION_ANALYZER_INPUT_CONTRACT } from "@/authored/session-analyzer-input-contract";
+import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
+import { askForFlight } from "./ask-for-flight";
+import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
+import type { ClockAndIds } from "./clock-and-ids";
+import { loadCollins } from "./collins";
+import { assembleContext } from "./context-assembler";
+import { beginConversation, sendPilotMessage } from "./conversation";
+import { migratedTestDatabase } from "./database/test-database";
+import { debriefOf, writeDebrief } from "./debrief";
+import { endFlight } from "./end-flight";
+import {
+  designerOutputText,
+  fakeAnthropic,
+  FLIGHT_01_TURNS,
+  type FakeAnthropic,
+  type ScriptedReply,
+} from "./fake-anthropic";
+import { flightRecordStore } from "./flight-record-store";
+import { evaluationReports, sessionEvidencePackage, undeclaredHelpComparison } from "./flight-record-views";
+import { jobDataOf, jobQueue, queueSettings, type JobData } from "./jobs";
+import { modelsOf } from "./models";
+import { movesView } from "./post-flight-views";
+import { practiceSelectionPolicy } from "./practice-selection-policy";
+import {
+  briefFor,
+  contextPartsOf,
+  editedTexts,
+  flownBy,
+  insertAfter,
+  markOtherAims,
+  runPreparation,
+} from "./preparation-test-kit";
+import { runtimeTurn, type TurnSink } from "./runtime-turn";
+import { analyzeSession } from "./session-analyzer";
+import { compareUndeclaredHelp } from "./session-evidence-checks";
+
+const database = migratedTestDatabase();
+const collins = loadCollins();
+const TEXTS = loadAuthoredTexts();
+const MODELS = modelsOf(TEXTS);
+let boss: PgBoss | undefined;
+const queue = () => {
+  if (boss === undefined) throw new Error("the queue is not started");
+  return boss;
+};
+
+beforeAll(async () => {
+  boss = new PgBoss(queueSettings(database().applicationUrl, false));
+  await boss.start();
+});
+
+afterAll(async () => {
+  await boss?.stop({ graceful: false });
+});
+
+let ids = 0;
+let milliseconds = 0;
+const clockAndIds: ClockAndIds = {
+  now: () => new Date(Date.UTC(2026, 11, 7, 18, 0, 0, ++milliseconds)).toISOString(),
+  newId: () => `e0000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`,
+};
+let pilots = 0;
+const newPilot = () => `f0000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
+const store = () => flightRecordStore(database().application);
+const now = () => clockAndIds.now();
+
+const write = async (events: FlightEvent[]) => {
+  for (const event of events) expect(await store().append(event)).toMatchObject({ ok: true });
+};
+
+const TURNS = FLIGHT_01_TURNS.map((t) => RuntimeTurn.parse(t));
+const turn = (k: number): RuntimeTurn => {
+  const found = TURNS[k - 1];
+  if (found === undefined) throw new Error(`flight 01 has no turn ${String(k)}`);
+  return found;
+};
+
+const silent: TurnSink = { voice: () => undefined, words: () => undefined, restart: () => undefined };
+
+const pilotActs = () => ({
+  store: store(),
+  clockAndIds,
+  pool: database().applicationPool,
+  queue: jobQueue(queue()),
+});
+
+const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS) => ({
+  store: store(),
+  clockAndIds,
+  client: fake.client,
+  texts,
+  models: modelsOf(texts),
+});
+
+// MVP §11, *The Run Harness*: the jobs the pilot's End flight queued, fetched as the worker fetches them
+async function queued<N extends "debrief" | "session-analyzer">(name: N, flightId: string): Promise<JobData<N>[]> {
+  const jobs = await queue().fetch<unknown>(name, { batchSize: 50 });
+  return jobs.map((j) => jobDataOf(name, j.data)).filter((d) => d.flightId === flightId);
+}
+
+interface Flown {
+  pilotId: string;
+  flightId: string;
+  debrief: JobData<"debrief">;
+  analysis: JobData<"session-analyzer">;
+}
+
+// IF-01 to IF-14: a pilot asks for a flight, flies it, and ends it
+async function flownAndEnded(
+  pilotId = newPilot(),
+  {
+    runtime = [],
+    messages = ["What changed in the last two years?"],
+    marker = "PLANTED-BRIEF-MARKER",
+    texts = TEXTS,
+    designer = [],
+    gate = [],
+  }: {
+    runtime?: ScriptedReply[];
+    messages?: string[];
+    marker?: string;
+    texts?: AuthoredTexts;
+    designer?: ScriptedReply[];
+    gate?: ScriptedReply[];
+  } = {},
+): Promise<Flown> {
+  const asked = await askForFlight(
+    { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+    pilotId,
+  );
+  const [prepare] = await queue().fetch<unknown>("prepare-flight");
+  if (prepare === undefined) throw new Error("no prepare-flight job was queued");
+  await write([briefFor(collins, pilotId, asked.flightId, now(), marker)]);
+  const fake = fakeAnthropic({ designer, gate, runtime });
+  await runPreparation(
+    {
+      store: store(),
+      policy: practiceSelectionPolicy(store(), collins),
+      collins,
+      clockAndIds,
+      client: fake.client,
+      texts,
+      models: modelsOf(texts),
+    },
+    prepare.data,
+  );
+  const begun = await beginConversation(pilotActs(), pilotId);
+  if (!begun.ok) throw new Error(begun.reasons.join("; "));
+  const services = servicesWith(fake, texts);
+  await runtimeTurn(services, pilotId, asked.flightId, 1, silent);
+  for (const [i, message] of messages.entries()) {
+    const sent = await sendPilotMessage(pilotActs(), pilotId, message);
+    if (!sent.ok) throw new Error(sent.reasons.join("; "));
+    await runtimeTurn(services, pilotId, asked.flightId, i + 2, silent);
+  }
+  const ended = await endFlight(pilotActs(), pilotId);
+  if (!ended.ok) throw new Error(ended.reasons.join("; "));
+  const [debrief, ...moreDebriefs] = await queued("debrief", asked.flightId);
+  const [analysis, ...moreAnalyses] = await queued("session-analyzer", asked.flightId);
+  if (debrief === undefined || analysis === undefined || moreDebriefs.length + moreAnalyses.length > 0)
+    throw new Error("End flight queues one debrief job and one Session Analyzer job");
+  return { pilotId, flightId: asked.flightId, debrief, analysis };
+}
+
+type AnalyzerEvent = Extract<FlightEvent, { step: "session analyzer" }>;
+const analyzerCalls = (record: FlightRecord) =>
+  record.filter((e): e is AnalyzerEvent => e.step === "session analyzer").sort((a, b) => a.retry - b.retry);
+const analyzerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "session analyzer");
+const steps = (record: FlightRecord, step: FlightEvent["step"]) => record.filter((e) => e.step === step);
+
+// a delivered turn 2 that declares a scaffold, in simulator voice
+const scaffolded = (reason = "The diagnosis is untested.", statement = "We could stop here.") => ({
+  move: {
+    ...turn(2).move,
+    behavior: "coaching",
+    voice: "simulator",
+    scaffold: { rung: "2 point to the gap", gap: "The diagnosis is untested.", reason },
+    endProposal: { ground: "the remaining gap is better tested later", statement },
+  },
+  message: turn(2).message,
+});
+
+describe("End flight queues the Session Analyzer's job, whose output passes its checks before code joins it with the flight record (MVP §4; SC §12.4; SA-01; MVP §11, *How the application runs*)", () => {
+  test("End flight queues one Session Analyzer job for the flight; the job's output is accepted under the Session Analyzer's model and effort, and the join is recorded beside it", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded(newPilot(), {
+      runtime: [{ text: JSON.stringify(turn(1)) }, { text: JSON.stringify(scaffolded()) }],
+    });
+    expect(analysis).toEqual({ flightId });
+    const fake = fakeAnthropic();
+    await analyzeSession(servicesWith(fake), analysis);
+    const record = await store().flight(pilotId, flightId);
+    const [call, ...more] = analyzerCalls(record);
+    expect(more).toEqual([]);
+    expect(call).toMatchObject({ retry: 0, data: { outcome: "accepted" } });
+    expect(call?.data.stamp).toMatchObject({ component: "Session Analyzer", ...MODELS["Session Analyzer"] });
+    expect(analyzerRequests(fake)[0]?.body).toMatchObject({
+      model: MODELS["Session Analyzer"].model,
+      output_config: { effort: MODELS["Session Analyzer"].effort },
+    });
+    expect(steps(record, "session evidence package")).toHaveLength(1);
+    const joined = sessionEvidencePackage(record);
+    expect(joined.assistanceProfile).toHaveLength(1);
+    expect(joined.assistanceProfile[0]).toMatchObject({
+      source: "declared and confirmed",
+      turnIndex: 2,
+      text: turn(2).message,
+      declared: {
+        rung: "2 point to the gap",
+        gap: "The diagnosis is untested.",
+        reason: "The diagnosis is untested.",
+      },
+      followingReply: { text: null },
+    });
+  });
+
+  test("the job run again adds nothing and calls no model", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    const fake = fakeAnthropic();
+    await analyzeSession(servicesWith(fake), analysis);
+    const record = await store().flight(pilotId, flightId);
+    await analyzeSession(servicesWith(fake), analysis);
+    expect(analyzerRequests(fake)).toHaveLength(1);
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+  });
+
+  test("an output that weighs a scaffold no Move declared is refused, kept whole with its reasons, and retried; only the output that passed is joined (SA-04)", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    const overweighed: ScriptedReply = {
+      report: (o) => ({
+        ...o,
+        declaredScaffolds: [
+          {
+            turnIndex: 1,
+            source: "declared, judged light",
+            kind: "procedural support",
+            supplied: "PLANTED-OVERWEIGHED",
+            followingReply: { contributed: "no reply followed", evidence: [] },
+          },
+        ],
+      }),
+    };
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [overweighed] })), analysis);
+    const record = await store().flight(pilotId, flightId);
+    const calls = analyzerCalls(record);
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "refused"],
+      [1, "accepted"],
+    ]);
+    expect(calls[0]?.data.reasons?.some((r) => r.startsWith("SA-"))).toBe(true);
+    expect(JSON.stringify(calls[0]?.data.output)).toContain("PLANTED-OVERWEIGHED");
+    expect(JSON.stringify(sessionEvidencePackage(record))).not.toContain("PLANTED-OVERWEIGHED");
+  });
+
+  test("after a call and its two retries fail, no join is recorded, and the debrief stands shown as before (IF-16)", async () => {
+    const { pilotId, flightId, analysis, debrief } = await flownAndEnded();
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    const shown = await debriefOf(store(), pilotId);
+    const failing: ScriptedReply = { status: 500 };
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [failing, failing, failing] })), analysis);
+    const record = await store().flight(pilotId, flightId);
+    expect(analyzerCalls(record).map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "failed"],
+      [1, "failed"],
+      [2, "failed"],
+    ]);
+    expect(steps(record, "session evidence package")).toEqual([]);
+    expect(steps(record, "undeclared-help comparison")).toEqual([]);
+    expect(await debriefOf(store(), pilotId)).toEqual(shown);
+  });
+});
+
+describe("code flags each turn where a refused attempt declared a scaffold and the delivered turn declares none (MVP §4; #48)", () => {
+  test("a turn refused on its Move that declared a scaffold, followed by a delivered turn with none, is recorded as dropped with the refused rung", async () => {
+    const refusedWithScaffold = {
+      move: {
+        ...turn(2).move,
+        voice: "simulator",
+        revealedFactIds: ["no-such-fact"],
+        scaffold: { rung: "3 narrow the field", gap: "A gap.", reason: "A reason." },
+      },
+      message: "A refused message.",
+    };
+    const { pilotId, flightId, analysis } = await flownAndEnded(newPilot(), {
+      runtime: [
+        { text: JSON.stringify(turn(1)) },
+        { text: JSON.stringify(refusedWithScaffold) },
+        { text: JSON.stringify(turn(2)) },
+      ],
+    });
+    await analyzeSession(servicesWith(fakeAnthropic()), analysis);
+    const [dropped, ...more] = steps(await store().flight(pilotId, flightId), "dropped declarations");
+    expect(more).toEqual([]);
+    expect(dropped?.data).toMatchObject({ dropped: [{ turnIndex: 2, refusedRung: "3 narrow the field" }] });
+  });
+
+  test("a flight with no refused attempt records the check with nothing dropped, even when the Session Analyzer's calls fail", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    const failing: ScriptedReply = { status: 400 };
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [failing] })), analysis);
+    const [dropped] = steps(await store().flight(pilotId, flightId), "dropped declarations");
+    expect(dropped?.data).toMatchObject({ dropped: [] });
+  });
+});
+
+describe("code compares the two post-flight roles' undeclared help, once both outputs exist, whichever job ends last (MVP §4; SC §16.1, OQ-08)", () => {
+  test("the Session Analyzer before the debrief: the debrief job records the comparison", async () => {
+    const { pilotId, flightId, analysis, debrief } = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic()), analysis);
+    expect(steps(await store().flight(pilotId, flightId), "undeclared-help comparison")).toEqual([]);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    const record = await store().flight(pilotId, flightId);
+    expect(steps(record, "undeclared-help comparison")).toHaveLength(1);
+    const [report] = evaluationReports(record);
+    if (report === undefined) throw new Error("a report was expected");
+    expect(undeclaredHelpComparison(record)).toStrictEqual(
+      compareUndeclaredHelp(report, sessionEvidencePackage(record)),
+    );
+    expect(undeclaredHelpComparison(record)).toMatchObject({
+      both: [],
+      evaluatorOnly: [],
+      analyzerOnly: [],
+      callsForDesignTeamRead: false,
+    });
+  });
+
+  test("the debrief before the Session Analyzer: the Session Analyzer's job records it; where the two disagree, it calls for the design-team read", async () => {
+    const { pilotId, flightId, analysis, debrief } = await flownAndEnded();
+    const evaluatorFound: ScriptedReply = {
+      report: (o) => ({
+        ...o,
+        undeclaredHelp: [{ turnIndex: 1, quote: turn(1).message.slice(0, 30), what: "It narrowed the field." }],
+      }),
+    };
+    await writeDebrief(servicesWith(fakeAnthropic({ evaluator: [evaluatorFound] })), debrief);
+    expect(evaluationReports(await store().flight(pilotId, flightId))[0]?.undeclaredHelp).toHaveLength(1);
+    expect(steps(await store().flight(pilotId, flightId), "undeclared-help comparison")).toEqual([]);
+    await analyzeSession(servicesWith(fakeAnthropic()), analysis);
+    const record = await store().flight(pilotId, flightId);
+    expect(steps(record, "undeclared-help comparison")).toHaveLength(1);
+    expect(undeclaredHelpComparison(record)).toMatchObject({
+      both: [],
+      evaluatorOnly: [1],
+      analyzerOnly: [],
+      callsForDesignTeamRead: true,
+    });
+  });
+
+  test("either job run again adds nothing", async () => {
+    const { pilotId, flightId, analysis, debrief } = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic()), analysis);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    const record = await store().flight(pilotId, flightId);
+    await analyzeSession(servicesWith(fakeAnthropic()), analysis);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+  });
+
+  test("nothing of the comparison or the Session Evidence Package reaches the pilot's debrief", async () => {
+    const { pilotId, analysis, debrief } = await flownAndEnded();
+    const marked: ScriptedReply = {
+      report: (o) => ({ ...o, unknowable: ["PLANTED-ANALYZER-WORDS"] }),
+    };
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [marked] })), analysis);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    const shown = JSON.stringify(await debriefOf(store(), pilotId));
+    expect(shown).not.toContain("PLANTED-ANALYZER-WORDS");
+    expect(shown).not.toContain("evaluatorOnly");
+  });
+});
+
+// #79, *The context each model receives*
+describe("the Session Analyzer's context holds exactly what its Role Input Contract requires, the messages it attaches in order, and nothing it forbids (SC §6.9, §11.4, §12.4; SC AT-03; session-analyzer-input-contract.ts)", () => {
+  const MARKER = "PLANTED-FORBIDDEN-MARKER";
+  const REASON = "PLANTED-SCAFFOLD-REASON";
+  const STATEMENT = "PLANTED-END-STATEMENT";
+  const REFUSED = "PLANTED-REFUSED-TURN";
+  const REFUSED_GAP = "PLANTED-REFUSED-GAP";
+  const REFUSED_REASON = "PLANTED-REFUSED-REASON";
+  const REPORT = "PLANTED-EVALUATION-REPORT";
+
+  const markedTexts = (): AuthoredTexts =>
+    editedTexts(TEXTS, {
+      "session-analyzer-role-contract.md": (t) =>
+        insertAfter(insertAfter(t, /^## Part 1\. /, MARKER), /^## Part 3\. /, MARKER),
+      "collins-grounding-policy.md": (t) =>
+        insertAfter(insertAfter(t, /^## Part 2\. /, MARKER), /^## Part 5\. /, MARKER),
+      "runtime-role-contract.md": (t) => insertAfter(t, /^## Part 2\. /, MARKER),
+      "evaluator-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "package-designer-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "package-quality-gate-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "package-quality-rubric.md": (t) => `${t}\n${MARKER}\n`,
+      "scenario-grammar.md": (t) => `${t}\n${MARKER}\n`,
+      "variation-policy.md": (t) => `${t}\n${MARKER}\n`,
+      "practice-selection-strategy.md": (t) => `${t}\n${MARKER}\n`,
+      "constitution-texts.md": (t) =>
+        [/^## 11\.2 /, /^## 12\.8 /, /^## 13\.1 /, /^## 15\.1 /].reduce(
+          (text, heading) => insertAfter(text, heading, MARKER),
+          markOtherAims(t, MARKER),
+        ),
+    });
+
+  // a turn refused on its Move that declared a scaffold, then a delivered turn 2 with a scaffold and an end proposal, then turn 3
+  const refusedOnItsMove = {
+    move: {
+      ...turn(2).move,
+      voice: "simulator",
+      revealedFactIds: ["no-such-fact"],
+      scaffold: { rung: "3 narrow the field", gap: REFUSED_GAP, reason: REFUSED_REASON },
+    },
+    message: REFUSED,
+  };
+  const runtime: ScriptedReply[] = [
+    { text: JSON.stringify(turn(1)) },
+    { text: JSON.stringify(refusedOnItsMove) },
+    { text: JSON.stringify(scaffolded(REASON, STATEMENT)) },
+    { text: JSON.stringify(turn(3)) },
+  ];
+
+  // a sent-back first package marked in its scene and its Gate finding, then a flown one whose Designer Output carries a marked Collins response
+  const designer: ScriptedReply[] = [
+    { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
+    {
+      text: JSON.stringify({
+        ...JSON.parse(designerOutputText()),
+        collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
+      }),
+    },
+  ];
+  const gate: ScriptedReply[] = [{ findings: { "SG-01": { result: "fail", change: MARKER } } }];
+
+  // fixtures/flight-01-record.json: this flight's own Feedback Record parts, the pilot's and code's, marked
+  const feedbackOf = (pilotId: string, flightId: string): FlightEvent[] =>
+    flownBy(pilotId, flightId, now, MARKER, true).filter((e) =>
+      ["feedback opened", "pilot dispute turn", "talk ended", "acknowledgment"].includes(e.step),
+    );
+
+  // the same pilot's last flown package on this aim, marked in its scene and nowhere its enums are read
+  const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
+    events.map((e) => {
+      if (e.step !== "package designer") return e;
+      const { package: pkg, ...rest } = DesignerOutput.parse(e.data.output);
+      return FlightEvent.parse({
+        ...e,
+        data: { ...e.data, output: { ...rest, package: { ...pkg, initialScene: `${pkg.initialScene} ${MARKER}` } } },
+      });
+    });
+
+  const run = async (analyzer: ScriptedReply[] = [{ status: 500 }]) => {
+    const pilotId = newPilot();
+    const other = newPilot();
+    const texts = markedTexts();
+    await write([
+      ...lastFlownMarked(flownBy(pilotId, clockAndIds.newId(), now, MARKER, false)),
+      ...flownBy(other, clockAndIds.newId(), now, MARKER, true),
+    ]);
+    const flight = await flownAndEnded(pilotId, {
+      runtime,
+      messages: ["First reply.", "Second reply."],
+      marker: MARKER,
+      texts,
+      designer,
+      gate,
+    });
+    const reported: ScriptedReply = {
+      report: (o) => ({
+        ...o,
+        debrief: { firstLayer: REPORT, detail: REPORT },
+        undeclaredHelp: [{ turnIndex: 1, quote: turn(1).message.slice(0, 30), what: REPORT }],
+      }),
+    };
+    await writeDebrief(servicesWith(fakeAnthropic({ evaluator: [reported] }), texts), flight.debrief);
+    const feedback = feedbackOf(pilotId, flight.flightId);
+    expect(feedback.map((e) => e.step)).toContain("feedback opened");
+    await write(feedback);
+    await write(flownBy(other, clockAndIds.newId(), now, MARKER, true));
+    const record = await store().flight(pilotId, flight.flightId);
+    expect(record.some((e) => e.step === "package flown" && e.data.packageAttempt === "2")).toBe(true);
+    expect(record.some((e) => e.step === "runtime" && e.data.outcome === "refused")).toBe(true);
+    expect(JSON.stringify(feedback)).toContain(MARKER);
+    expect(JSON.stringify(evaluationReports(record))).toContain(REPORT);
+    const fake = fakeAnthropic({ "session analyzer": analyzer });
+    await analyzeSession(servicesWith(fake, texts), flight.analysis);
+    const after = await store().flight(pilotId, flight.flightId);
+    return { ...flight, fake, calls: analyzerCalls(after), record: after };
+  };
+
+  const call = (calls: AnalyzerEvent[], retry: number) => {
+    const found = calls.find((c) => c.retry === retry);
+    if (found === undefined) throw new Error(`no Session Analyzer call at retry ${String(retry)}`);
+    return found;
+  };
+  const part = (e: AnalyzerEvent, artifact: string) => contextPartsOf(e).find((p) => p.artifact === artifact)?.content;
+
+  test("exactly the required parts are present, in the contract's order, each its permitted fields only", async () => {
+    const { calls } = await run();
+    const first = call(calls, 1);
+    expect(contextPartsOf(first).map((p) => p.artifact)).toEqual(
+      SESSION_ANALYZER_INPUT_CONTRACT.required.map((r) => r.artifact),
+    );
+    const prompt = String(part(first, "role-contract"));
+    expect(prompt).toMatch(/^## Part 2\. /);
+    expect(prompt).not.toMatch(/^## Part [13]\. /m);
+    expect(String(part(first, "capability-text"))).toMatch(/^## 9\.4 Investigation/);
+    expect(String(part(first, "scaffold-ladder-text"))).toMatch(
+      /^## 14\.2 Scaffold ladder[\s\S]*\n## 14\.3 Scaffolding rules/,
+    );
+    const policy = String(part(first, "collins-grounding-policy"));
+    expect(policy).toMatch(/^## Part 1\. [\s\S]*\n## Part 3\. [\s\S]*\n## Part 4\. /);
+    expect(policy).not.toMatch(/^## Part [25]\. /m);
+    expect(part(first, "session-analyzer-output-schema")).toEqual(z.toJSONSchema(SessionAnalyzerOutput));
+  });
+
+  test("a marker planted in every input the contract forbids — the scaffold's reason and the end proposal's ground, a turn refused on its Move, the Evaluation Report, the Feedback Record, the Brief, a rejected package, the Quality Gate Report, the Designer Output, the Runtime's and other roles' texts, and another flight's and another pilot's records — appears nowhere in any request", async () => {
+    const { fake, calls } = await run();
+    expect(analyzerRequests(fake)).toHaveLength(2);
+    const sent = JSON.stringify([...analyzerRequests(fake).map((r) => r.body), ...calls.map((c) => c.data.context)]);
+    for (const planted of [MARKER, REASON, STATEMENT, REFUSED, REFUSED_GAP, REFUSED_REASON, REPORT])
+      expect(sent).not.toContain(planted);
+  });
+
+  test("the transcript attaches the delivered turns and the pilot's replies in order, up to end flight; the Moves view and the declared route are the flight's", async () => {
+    const { calls, record } = await run();
+    const first = call(calls, 0);
+    const transcript = JSON.stringify(part(first, "flight-transcript"));
+    const order = [turn(1).message, "First reply.", turn(2).message, "Second reply.", turn(3).message].map((t) =>
+      transcript.indexOf(JSON.stringify(t).slice(1, -1)),
+    );
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(transcript).toContain('"event":"end flight"');
+    expect(part(first, "runtime-moves-view")).toEqual(
+      movesView([turn(1).move, RuntimeMove.parse(scaffolded(REASON, STATEMENT).move), turn(3).move]),
+    );
+    expect(part(first, "declared-route")).toMatchObject({ pilotReplies: ["independent", "scaffolded"] });
+    const end = record.find((e) => e.step === "end flight");
+    const asRecorded = end === undefined ? null : keyOf(end);
+    for (const artifact of ["flight-transcript", "runtime-moves-view", "declared-route"])
+      expect(contextPartsOf(first).find((p) => p.artifact === artifact)?.version).toBe(asRecorded);
+  });
+
+  test("the flown package and the bundle are the ones the record holds, at the versions it names, and the stamp names every part's version", async () => {
+    const { calls, record } = await run();
+    const first = call(calls, 0);
+    const parts = contextPartsOf(first);
+    const bundle = record.find((e) => e.step === "bundle");
+    expect(parts.find((p) => p.artifact === "collins-evidence-bundle")).toMatchObject({
+      version: bundle === undefined ? null : keyOf(bundle),
+      content: bundle?.data,
+    });
+    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2");
+    expect(parts.find((p) => p.artifact === "flight-package")?.version).toBe(
+      designerTwo === undefined ? null : keyOf(designerTwo),
+    );
+    expect(first.data.stamp.producedWith).toMatchObject(Object.fromEntries(parts.map((p) => [p.artifact, p.version])));
+  });
+
+  test("each retry is sent the same context, and assembling twice from the same inputs gives the same context", async () => {
+    const { calls } = await run();
+    expect(call(calls, 1).data.context).toEqual(call(calls, 0).data.context);
+    const sources = Object.fromEntries(
+      contextPartsOf(call(calls, 0)).map((p) => [p.artifact, { version: p.version, content: p.content }]),
+    );
+    const once = assembleContext(SESSION_ANALYZER_INPUT_CONTRACT, sources);
+    expect(once.ok).toBe(true);
+    expect(assembleContext(SESSION_ANALYZER_INPUT_CONTRACT, sources)).toStrictEqual(once);
+  });
+
+  test("the Evaluation Report the comparison reads is the one the Session Analyzer never saw", async () => {
+    const { record } = await run([]);
+    expect(EvaluationReport.parse(evaluationReports(record)[0]).undeclaredHelp).toHaveLength(1);
+    expect(undeclaredHelpComparison(record)).toMatchObject({ evaluatorOnly: [1], callsForDesignTeamRead: true });
+  });
+});

@@ -7,7 +7,14 @@ import { systemClockAndIds, type ClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadConfig } from "@/mechanics/config";
 import { flightRecordStore, type FlightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient, type ModelClient } from "@/mechanics/generate";
-import { debriefExpiry, disputeDecisionExpiry, jobQueue, queueSettings, type JobQueue } from "@/mechanics/jobs";
+import {
+  debriefExpiry,
+  disputeDecisionExpiry,
+  jobQueue,
+  queueSettings,
+  sessionAnalyzerExpiry,
+  type JobQueue,
+} from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
 import { modelsOf, type Models } from "@/mechanics/models";
 import { pilotDirectory } from "@/mechanics/pilot-directory";
@@ -57,6 +64,7 @@ export function services(): Services {
           return jobQueue(boss, {
             debrief: debriefExpiry(config.model),
             "dispute-decision": disputeDecisionExpiry(config.model),
+            "session-analyzer": sessionAnalyzerExpiry(config.model),
           });
         })();
         return queue;

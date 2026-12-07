@@ -23,7 +23,7 @@ const endFlightKey = (flightId: string) => ({
   retry: 0,
 });
 
-// IF-14: the pilot's confirmed End flight; a second one at the same key adds nothing. IF-16; L2: the debrief job is queued in the transaction that writes *end flight*
+// IF-14: the pilot's confirmed End flight; a second one at the same key adds nothing. IF-16; L2; MVP §4; SC §12.4: the debrief job and the Session Analyzer's job are queued in the transaction that writes *end flight*
 export async function endFlight(
   { pool, queue, clockAndIds }: Services,
   pilotId: string,
@@ -41,11 +41,9 @@ export async function endFlight(
         return (await hasEnded(store, pilotId, view.flightId))
           ? ok({ flightId: view.flightId })
           : refuseWith(written.reasons);
-      await queue.send(
-        "debrief",
-        { flightId: view.flightId, retry: 0 },
-        { executeSql: (text, values) => client.query(text, values) },
-      );
+      const inTransaction = { executeSql: (text: string, values?: unknown[]) => client.query(text, values) };
+      await queue.send("debrief", { flightId: view.flightId, retry: 0 }, inTransaction);
+      await queue.send("session-analyzer", { flightId: view.flightId }, inTransaction);
       return ok({ flightId: view.flightId });
     })
     .finally(() => {

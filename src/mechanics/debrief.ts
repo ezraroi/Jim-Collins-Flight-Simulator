@@ -24,6 +24,7 @@ import { file } from "./preparation-sources";
 import { ok, reasonsOf, refuse, refuseWith, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
+import { compareWhenBothExist } from "./session-analyzer";
 
 export interface DebriefServices extends GenerateServices {
   texts: AuthoredTexts;
@@ -135,14 +136,14 @@ const isUsed = (e: EvaluatorEvent) => e.data.outcome === "accepted";
 const evaluatorCalls = (record: FlightRecord) =>
   record.filter((e): e is EvaluatorEvent => e.step === "evaluator").sort((a, b) => a.retry - b.retry);
 
-// IF-16, IF-17; MVP §11, *The Run Harness*, L2, L3: one job writes the debrief; a re-run finds each attempt at its key
+// IF-16, IF-17; MVP §11, *The Run Harness*, L2, L3: one job writes the debrief; a re-run finds each attempt at its key. MVP §4: the comparison, once both post-flight roles' outputs exist
 export async function writeDebrief(services: DebriefServices, data: unknown): Promise<void> {
   const { flightId, retry: first } = jobDataOf("debrief", data);
   const request = await services.store.requestOf(flightId);
   if (request === undefined) throw new Error("a debrief job points at no request");
   const { pilotId } = request;
   const record = await services.store.flight(pilotId, flightId);
-  if (evaluatorCalls(record).some(isUsed)) return;
+  if (evaluatorCalls(record).some(isUsed)) return compareWhenBothExist(services, pilotId, flightId);
   const context = debriefContext(services.texts, record);
   const sources = reportSources(record);
   await retried(
@@ -166,6 +167,7 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
       }),
     first,
   );
+  await compareWhenBothExist(services, pilotId, flightId);
 }
 
 // IF-16, IF-17, IF-18
