@@ -9,6 +9,7 @@ import type { ModelSettings } from "./config";
 import { producedWithOf, type Context } from "./context-assembler";
 import type { FlightRecordStore } from "./flight-record-store";
 import type { ModelChoice } from "./models";
+import { streamedFields } from "./streamed-fields";
 
 export type ModelClient = Pick<Anthropic, "messages">;
 
@@ -44,6 +45,17 @@ export type Generation<T> =
   | { outcome: "refused"; reasons: [string, ...string[]] }
   | { outcome: "failed"; error: { message: string; retryable: boolean } };
 
+// MVP §11, *How the application runs*: conversation turns stream, the Move first
+export interface Streamed {
+  // the field checked, once it has closed, before any word reaches the pilot
+  checkedFirst: string;
+  check: (value: unknown) => readonly string[];
+  passed: (value: unknown) => void;
+  // the field whose words stream to the pilot once the check has passed
+  words: string;
+  sendWords: (words: string) => void;
+}
+
 export interface ModelCall<T> {
   pilotId: string;
   key: Key;
@@ -52,6 +64,7 @@ export interface ModelCall<T> {
   context: Context;
   model: ModelChoice;
   output: { name: string; version: string; schema: z.ZodType<T>; check?: (output: T) => readonly string[] };
+  streamed?: Streamed;
 }
 
 export interface GenerateServices {
@@ -107,6 +120,58 @@ function generationOf<T>(event: FlightEvent, schema: z.ZodType<T>): Generation<T
   throw new Error(`the model call at "${keyOf(event)}" holds no outcome generate() reads`);
 }
 
+const textOf = (reply: Anthropic.Message) =>
+  reply.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
+
+// flight-record.schema.ts, `firstWordAt`
+interface Shown {
+  firstWordAt?: string;
+  refused?: [string, ...string[]];
+}
+
+const firstWord = (shown: Shown) => (shown.firstWordAt === undefined ? {} : { firstWordAt: shown.firstWordAt });
+
+// MVP §11, *How the application runs*: the Move is checked as soon as it is complete, and only then do the words stream; a refused output is still read whole
+async function streamedText(
+  client: ModelClient,
+  request: Anthropic.MessageCreateParamsNonStreaming,
+  streamed: Streamed,
+  clockAndIds: ClockAndIds,
+  shown: Shown,
+  jsonOf: (raw: string) => { value: unknown } | undefined,
+): Promise<string> {
+  const fields = streamedFields();
+  let raw = "";
+  let passed = false;
+  let sent = 0;
+  const stream = await client.messages.create({ ...request, stream: true });
+  for await (const event of stream) {
+    if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
+    raw += event.delta.text;
+    const { closed, text } = fields.push(event.delta.text);
+    if (!passed && shown.refused === undefined) {
+      const first = closed.get(streamed.checkedFirst);
+      if (first === undefined) continue;
+      const json = jsonOf(first);
+      const [reason, ...more] =
+        json === undefined ? [`${streamed.checkedFirst} is not JSON`] : streamed.check(json.value);
+      if (reason !== undefined) {
+        shown.refused = [reason, ...more];
+        continue;
+      }
+      passed = true;
+      streamed.passed(json?.value);
+    }
+    if (!passed) continue;
+    const words = text.get(streamed.words) ?? "";
+    if (words.length <= sent) continue;
+    shown.firstWordAt ??= clockAndIds.now();
+    streamed.sendWords(words.slice(sent));
+    sent = words.length;
+  }
+  return raw;
+}
+
 // MVP §11, *The model*, rule 1
 export async function generate<T>(services: GenerateServices, call: ModelCall<T>): Promise<Generation<T>> {
   const { store, client, clockAndIds } = services;
@@ -119,6 +184,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
     max_tokens: MAX_OUTPUT_TOKENS,
     output_config: { effort: call.model.effort },
   };
+  const sent = call.streamed === undefined ? request : { ...request, stream: true };
   const stamp: Stamp = {
     component: call.component,
     model: call.model.model,
@@ -126,29 +192,47 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
     producedWith: producedWithOf(call.contract, call.context.parts),
   };
   const base = {
-    context: { parts: call.context.parts, request },
+    context: { parts: call.context.parts, request: sent },
     outputSchema: { name: call.output.name, version: call.output.version },
     stamp,
   };
+  const jsonOf = (raw: string): { value: unknown } | undefined => {
+    try {
+      return { value: JSON.parse(raw) };
+    } catch {
+      return undefined;
+    }
+  };
+  const shown: Shown = {};
   let data;
   try {
-    const reply = await client.messages.create(request);
-    const raw = reply.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
-    let json: { output: unknown } | undefined;
-    try {
-      json = { output: JSON.parse(raw) };
-    } catch {
-      json = undefined;
-    }
+    const raw =
+      call.streamed === undefined
+        ? textOf(await client.messages.create(request))
+        : await streamedText(client, request, call.streamed, clockAndIds, shown, jsonOf);
+    const parsed = jsonOf(raw);
+    const json = parsed === undefined ? undefined : { output: parsed.value };
     const { output, outcome, reasons } =
-      json === undefined ? notJson(raw) : read(json.output, call.output.schema, call.output.check);
-    data = { ...base, outcome, output, ...(reasons === undefined ? {} : { reasons }) };
+      json === undefined
+        ? notJson(raw)
+        : shown.refused === undefined
+          ? read(json.output, call.output.schema, call.output.check)
+          : { output: json.output, outcome: "refused" as const, reasons: shown.refused };
+    const used = outcome === "accepted" && call.streamed !== undefined ? "delivered" : outcome;
+    data = {
+      ...base,
+      outcome: used,
+      output,
+      ...(reasons === undefined ? {} : { reasons }),
+      ...firstWord(shown),
+    };
   } catch (error) {
     if (!(error instanceof Anthropic.APIError)) throw error;
     data = {
       ...base,
       outcome: "failed" as const,
       error: { message: error.message || error.constructor.name, retryable: isRetryable(statusOf(error)) },
+      ...firstWord(shown),
     };
   }
   const event = FlightEvent.parse({ ...call.key, pilotId: call.pilotId, at: clockAndIds.now(), data });

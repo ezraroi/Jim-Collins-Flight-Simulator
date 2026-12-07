@@ -12,7 +12,8 @@ import { wordsOf } from "./gate-verdict";
 import { flightRecordStore } from "./flight-record-store";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf } from "./models";
-import { openingCard, showScene } from "./opening-card";
+import { beginConversation, conversationOf } from "./conversation";
+import { openingCard } from "./opening-card";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { prepareFlight } from "./prepare-flight";
 import { SCREEN_STEPS, screenState } from "./screen-state";
@@ -124,18 +125,20 @@ describe("the opening card shows exactly what IF-07 lists from the Flight Packag
   });
 });
 
-describe("showing the card records *scene shown* once, and the flight is then begun (IF-07, IF-29; MVP §11, *The Run Harness*)", () => {
-  test("the first showing writes *scene shown*; a return writes nothing and shows the same card", async () => {
+describe("beginning the conversation records *scene shown* once, and the flight is then begun (IF-07, IF-29; MVP §11, *The Run Harness*)", () => {
+  test("the first begin writes *scene shown* and runs turn 1; a second writes nothing and runs no turn; the screen shows the same card", async () => {
     const pilotId = newPilot();
     const flightId = await flown(pilotId);
     const services = { store: store(), clockAndIds };
-    const first = await showScene(services, pilotId);
+    const before = await conversationOf(store(), pilotId);
+    expect(before).toMatchObject({ flightId, awaiting: "scene", turns: [], card: openingCard(FIXTURE) });
+    expect(await beginConversation(services, pilotId)).toEqual({ ok: true, value: { flightId, turnIndex: 1 } });
     const record = await store().flight(pilotId, flightId);
     expect(record.filter((e) => e.step === "scene shown")).toHaveLength(1);
     expect(record.at(-1)?.step).toBe("scene shown");
-    expect(await showScene(services, pilotId)).toStrictEqual(first);
+    expect((await beginConversation(services, pilotId)).ok).toBe(false);
     expect(await store().flight(pilotId, flightId)).toEqual(record);
-    expect(first).toStrictEqual(openingCard(FIXTURE));
+    expect(await conversationOf(store(), pilotId)).toMatchObject({ card: openingCard(FIXTURE), awaiting: "runtime" });
     expect(screenState(await store().pilotFlights(pilotId, SCREEN_STEPS))).toEqual({
       current: { flightId, stands: "begun" },
       entry: "entry.continue",
@@ -146,10 +149,11 @@ describe("showing the card records *scene shown* once, and the flight is then be
   test("a pilot whose flight is still prepared, or who has none, is shown no card and nothing is written", async () => {
     const pilotId = newPilot();
     const services = { store: store(), clockAndIds };
-    expect(await showScene(services, pilotId)).toBeUndefined();
+    expect(await conversationOf(store(), pilotId)).toBeUndefined();
+    expect((await beginConversation(services, pilotId)).ok).toBe(false);
     const other = newPilot();
     await flown(other);
-    expect(await showScene(services, pilotId)).toBeUndefined();
+    expect((await beginConversation(services, pilotId)).ok).toBe(false);
     expect(await store().pilotFlights(pilotId)).toEqual([]);
 
     const asked = await askForFlight(
@@ -157,7 +161,7 @@ describe("showing the card records *scene shown* once, and the flight is then be
       pilotId,
     );
     const before = await store().flight(pilotId, asked.flightId);
-    expect(await showScene(services, pilotId)).toBeUndefined();
+    expect((await beginConversation(services, pilotId)).ok).toBe(false);
     expect(await store().flight(pilotId, asked.flightId)).toEqual(before);
     await queue().fetch<unknown>("prepare-flight");
   });

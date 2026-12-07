@@ -3,7 +3,7 @@
 **Version:** 0.1 **Date:** 7 December 2026 **Owner:** Roi
 **Copied from:** Product Constitution v1.0
 **Status:** First version. The sections below are verbatim copies of the Product Constitution's; nothing in them is reworded. When a copied section changes in the Product Constitution, it is copied here again, as a new version of this file.
-**Kind:** An authored artifact (MVP §12). The Role Input Contracts load from it the capability text — the section of PC §9 for a flight's aim, one for each aim the Practice Selection Strategy can draw (PS-05) — and the flight-format text, PC §11.2 (`INPUT_ARTIFACT_SOURCES` in `role-input-contract.schema.ts`). It stands alone, so that no role's context is read from `docs/governance/`, and the MVP has no check that it still matches the Product Constitution (MVP §11, *How the application runs*). Decided jointly with Roi on 7 December 2026 (#89).
+**Kind:** An authored artifact (MVP §12). The Role Input Contracts load from it the capability text — the section of PC §9 for a flight's aim, one for each aim the Practice Selection Strategy can draw (PS-05) — the flight-format text, PC §11.2, and the scaffold-ladder text, PC §14.2 and §14.3 (`INPUT_ARTIFACT_SOURCES` in `role-input-contract.schema.ts`). It stands alone, so that no role's context is read from `docs/governance/`, and the MVP has no check that it still matches the Product Constitution (MVP §11, *How the application runs*). Decided jointly with Roi on 7 December 2026 (#89); the scaffold-ladder text joined it for the Runtime (#91).
 
 ---
 
@@ -178,3 +178,33 @@ A common conversational arrival requires:
 - a usable next move that advances the real conversation.
 
 This pattern is not universal. Each flight defines its target capability.
+
+## 14.2 Scaffold ladder
+
+**Decision.** Scaffolds are ordered from the least to the most substantive support. Support SHOULD escalate along that order only as far as the pilot's attempts require; the aim is the least support that restores productive struggle. Requiring a new attempt after substantive teaching is a rule that applies regardless, not a heavier scaffold.
+
+Which scaffold was delivered, and in what order, is visible in the session evidence (§14.3). Whether the one chosen was the least that could have worked is not: that is judged after the fact from the pilot's next attempt, as P3's warrant says of scaffold content, and whether a flight record reliably distinguishes restored struggle from a resolved task is unestablished. How productive struggle is distinguished from diminishing returns remains an open question (§30).
+
+1. **Request precision** — "Choose one question, not three."  
+2. **Point to the gap** — "You have assumed this is a people problem."  
+3. **Add a constraint** — "Use no Collins terminology."  
+4. **Redirect the evidence type** — "Ask what actually happened, not why she thinks it happened."  
+5. **Narrow the task** — "Formulate one test-oriented question."  
+6. **Offer categories** — "Is the missing issue authority, standards, information, or capability?"  
+7. **Present competing interpretations** — "How would Clock-Building differ from First Who here?"  
+8. **Give a compact conceptual reminder** — explain the relevant mechanism briefly.  
+9. **Teach the distinction directly** — used only when the conceptual gap blocks further practice.  
+10. **Require a new attempt** — after any substantive teaching.
+
+The exact number and labels are not implementation requirements; the progression from less to more substantive support is.
+
+## 14.3 Scaffolding rules
+
+- The system SHOULD expose one gap at a time.  
+- A scaffold MUST state or imply what gap it addresses.  
+- Scaffolding MUST be traceable in the session evidence.  
+- The system SHOULD reduce support after repeated successful performance.  
+- The system SHOULD reintroduce support if complexity increases.  
+- A scaffold MUST NOT silently become part of the independent-attempt evidence.
+
+Two claims on different time scales. Four of the six are read from a single session record: whether each scaffold is present in the evidence, whether it is marked as such, whether it stated the gap it addresses, and whether it exposed one gap or several. The rule permits a scaffold to *imply* its gap instead, and an implied gap is a reading rather than a check. The other two are patterns across repeated flights: whether support in fact fell after success or rose with complexity is not visible in any one record, and no clause names a judge for it.
