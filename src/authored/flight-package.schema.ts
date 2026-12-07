@@ -41,7 +41,7 @@ export const Capability = z.enum([
 export const FlightFormat = z.enum(["conversational simulation"]);
 
 /** The organization the scene depicts, declared from the Variation Policy's two closed lists. VP-01. */
-export const Organization = z
+const Organization = z
   .object({
     industry: z.enum(INDUSTRIES).describe("What the organization does. VP-01."),
     organizationalForm: z.enum(ORGANIZATIONAL_FORMS).describe("How it is owned and run. VP-01."),
@@ -49,7 +49,7 @@ export const Organization = z
   .strict()
   .describe("Variation Policy, VP-01; PC §19.3.");
 
-export const References = z
+const References = z
   .object({
     capability: Capability.describe("The aimed capability. SC §8.2."),
     practiceFamilyId: id.optional().describe("Practice Family, when applicable. SC §8.2."),
@@ -59,7 +59,7 @@ export const References = z
   })
   .strict();
 
-export const FactSource = z.discriminatedUnion("kind", [
+const FactSource = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("simulator-generated") }).strict(),
   z
     .object({
@@ -76,7 +76,7 @@ const factBase = {
 };
 
 /** The four fact statuses of SG §1.6, from SC §8.3. */
-export const Fact = z.discriminatedUnion("status", [
+const Fact = z.discriminatedUnion("status", [
   z.object({ ...factBase, status: z.literal("initially-visible") }).strict(),
   z
     .object({
@@ -89,7 +89,7 @@ export const Fact = z.discriminatedUnion("status", [
   z.object({ ...factBase, status: z.literal("unavailable-to-client") }).strict(),
 ]);
 
-export const ScenarioWorld = z
+const ScenarioWorld = z
   .object({
     facts: z.array(Fact).min(1),
     allowableDerivedConsequences: text.describe("SG §1.6; SC §8.3."),
@@ -104,7 +104,7 @@ export const ScenarioWorld = z
   .strict()
   .describe("Scenario World. SG §1.6; SC §8.3.");
 
-export const StrategicStructure = z
+const StrategicStructure = z
   .object({
     intended: text,
     rivalReadings: z.array(text).min(1),
@@ -120,7 +120,7 @@ export const StrategicStructure = z
  * one. A scene modelled on a case names it. A second kind is added when one can
  * exist.
  */
-export const SceneSource = z
+const SceneSource = z
   .object({
     kind: z.literal("simulated"),
     modelledOn: z.array(id).min(1).optional().describe("The Collins case the scene is modelled on. SG §1.8; PC §8.4."),
@@ -129,7 +129,7 @@ export const SceneSource = z
 
 /** The four kinds of SG §1.7, from SC §8.4. A perturbation that is a fact names the facts it introduces. */
 const perturbationBase = { id, description: text };
-export const Perturbation = z.discriminatedUnion("kind", [
+const Perturbation = z.discriminatedUnion("kind", [
   z.object({ ...perturbationBase, kind: z.literal("pressure") }).strict(),
   z
     .object({
@@ -143,7 +143,7 @@ export const Perturbation = z.discriminatedUnion("kind", [
 ]);
 
 /** SC §8.5. Each item is one that section says Interaction Requirements "may specify". */
-export const InteractionRequirements = z
+const InteractionRequirements = z
   .object({
     requiredIndependentAttempts: z.number().int().min(0).optional(),
     requiredPerturbationTypes: z.array(text).optional(),
@@ -160,7 +160,7 @@ export const InteractionRequirements = z
   .describe("Interaction Requirements. SC §8.5.");
 
 /** SC §8.6. The seven items that section lists. Whether an empty list is acceptable is a judgment, not a shape. */
-export const EvaluationContract = z
+const EvaluationContract = z
   .object({
     observableEvidenceOfArrival: z.array(text).min(1),
     legitimateVariation: z.array(text),

@@ -28,7 +28,7 @@ export const Aim = Capability.extract([
 ]);
 
 /** SC §5.4: a generated artifact retains references to the versions that produced it. */
-export const BriefProducedWith = z
+const BriefProducedWith = z
   .object({
     practiceBriefSchema: text,
     practiceSelectionStrategy: text,

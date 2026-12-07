@@ -95,10 +95,10 @@ export const PILOT_OPTIONS = {
   { category: z.infer<typeof FeedbackCategory> | null; disputeType: z.infer<typeof DisputeType> }
 >;
 
-export const PilotOption = z.enum(PILOT_OPTION_IDS);
+const PilotOption = z.enum(PILOT_OPTION_IDS);
 
 /** What a dispute is about (decided in #37, Q13). */
-export const Target = z.discriminatedUnion("kind", [
+const Target = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("judgment"), evaluationReportId: id, judgmentId: id }).strict(),
   z
     .object({ kind: z.literal("debrief"), evaluationReportId: id })
@@ -327,14 +327,7 @@ const Acknowledged = Acknowledgment.extend({ kind: z.literal("acknowledgment"), 
   .strict()
   .describe("Experience feedback: a fixed acknowledgment from code, no argument. PC §20.2.");
 
-export const FeedbackPart = z.discriminatedUnion("kind", [
-  Opened,
-  Turn,
-  TalkEnded,
-  TypeReading,
-  Decision,
-  Acknowledged,
-]);
+const FeedbackPart = z.discriminatedUnion("kind", [Opened, Turn, TalkEnded, TypeReading, Decision, Acknowledged]);
 
 /** One flight's Feedback Record, as code builds it: its parts, in the order their events were written. */
 export const FeedbackRecord = z.array(FeedbackPart);
@@ -342,5 +335,4 @@ export const FeedbackRecord = z.array(FeedbackPart);
 export type FeedbackOpened = z.infer<typeof FeedbackOpened>;
 export type DisputeTalkOutput = z.infer<typeof DisputeTalkOutput>;
 export type DisputeDecisionOutput = z.infer<typeof DisputeDecisionOutput>;
-export type FeedbackPart = z.infer<typeof FeedbackPart>;
 export type FeedbackRecord = z.infer<typeof FeedbackRecord>;

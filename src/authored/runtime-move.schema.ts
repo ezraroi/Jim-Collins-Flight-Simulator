@@ -28,10 +28,10 @@ const id = z.string().min(1);
 const text = z.string().min(1);
 
 /** SC §13.4's two behavioral patterns. */
-export const Behavior = z.enum(["sparring", "coaching"]);
+const Behavior = z.enum(["sparring", "coaching"]);
 
 /** SC §13.4's two conversational voices. One voice for each Runtime turn (RC-02). */
-export const Voice = z.enum(["client", "simulator"]);
+const Voice = z.enum(["client", "simulator"]);
 
 /**
  * PC §14.2's ladder, rungs 1 to 9. Rung 10, *require a new attempt*, is not a
@@ -56,7 +56,7 @@ export const TEACHING_RUNGS: readonly z.infer<typeof Rung>[] = [
   "9 teach the distinction directly",
 ];
 
-export const Scaffold = z
+const Scaffold = z
   .object({
     rung: Rung.describe("PC §14.2."),
     gap: text.describe("The gap the scaffold states or implies. PC §14.3."),
@@ -74,7 +74,7 @@ export const Scaffold = z
  * conducting side to form; it is never a classification (PC P22; RC-18). The
  * pilot's own choice to stop is the interface's, not a Move's.
  */
-export const EndGround = z.enum([
+const EndGround = z.enum([
   "the target capability appears demonstrated",
   "further interaction is no longer producing useful struggle",
   "direct teaching would dominate",

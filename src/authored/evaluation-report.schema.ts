@@ -41,7 +41,7 @@ const text = z.string().min(1);
  * Where a quotation comes from: one of the things the Evaluator was given. The
  * transcript is two sources: the pilot's own words, and the Runtime's.
  */
-export const EvidenceSource = z.enum(["pilot", "runtime", "flight-package", "bundle"]);
+const EvidenceSource = z.enum(["pilot", "runtime", "flight-package", "bundle"]);
 
 /** The words of one input, copied exactly. Code checks that they occur there (evaluation-report-checks.ts). PC §18.2. */
 export const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
@@ -51,7 +51,7 @@ export const Evidence = z.object({ from: EvidenceSource, quote: text }).strict()
  * distinguishes direct assessment (PC §15.2) from contestable professional
  * judgment (PC §15.3). A dispute attaches to one judgment by its ID.
  */
-export const Judgment = z
+const Judgment = z
   .object({
     id,
     kind: z.enum(["direct", "contestable"]).describe("PC P10; PC §15.2, §15.3; SC §12.3."),
@@ -89,7 +89,7 @@ export const Judgment = z
   );
 
 /** SC §14.1's five labels; each reduces to one of PC §13.3's three. */
-export const OutcomeLabel = z.enum([
+const OutcomeLabel = z.enum([
   "independent arrival",
   "scaffolded arrival",
   "not yet arrived",
@@ -97,7 +97,7 @@ export const OutcomeLabel = z.enum([
   "pilot-ended session",
 ]);
 
-export const Classification = z
+const Classification = z
   .object({
     label: OutcomeLabel.describe("SC §14.1; PC §13.3."),
     route: text.describe(
@@ -108,7 +108,7 @@ export const Classification = z
   .strict();
 
 /** What the debrief states it judged against (MVP §8; EV-09). */
-export const CriteriaStated = z
+const CriteriaStated = z
   .object({
     aim: Capability.describe("The flight's aim, from the package. MVP §8."),
     evidenceOfArrival: z
@@ -130,7 +130,7 @@ export const CriteriaStated = z
   .strict();
 
 /** Help the Runtime gave that no Runtime Move declared (EV-05; MVP §4). Internal. */
-export const UndeclaredHelp = z
+const UndeclaredHelp = z
   .object({
     turnIndex: z.number().int().min(1).describe("The Runtime turn that gave it."),
     quote: text.describe("The Runtime's words that gave it, copied exactly."),
@@ -139,7 +139,7 @@ export const UndeclaredHelp = z
   .strict();
 
 /** A place where the package itself stopped the Evaluator judging (EV-12; SC §15.5). Internal; never counted against the pilot. */
-export const PackageProblem = z
+const PackageProblem = z
   .object({
     what: text,
     evidence: z.array(Evidence).min(1),
@@ -180,6 +180,5 @@ export const EvaluationReport = EvaluatorOutput.extend({
 }).strict();
 
 export type Evidence = z.infer<typeof Evidence>;
-export type Judgment = z.infer<typeof Judgment>;
 export type EvaluatorOutput = z.infer<typeof EvaluatorOutput>;
 export type EvaluationReport = z.infer<typeof EvaluationReport>;

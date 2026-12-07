@@ -33,13 +33,13 @@ const text = z.string().min(1);
 const ruleId = z.string().regex(/^[A-Z]{2}-\d\d$/, "a rule ID such as SG-01");
 
 /** Where a quotation comes from: one of the things the Gate was given. */
-export const EvidenceSource = z.enum(["package", "collins-responses", "last-flown-package", "bundle", "brief"]);
+const EvidenceSource = z.enum(["package", "collins-responses", "last-flown-package", "bundle", "brief"]);
 
 /** The words of one input, copied exactly. Code checks that they occur there (gate-verdict.ts). */
-export const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
+const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
 
 /** What the Gate's LLM gives for each rule it judges. Rubric, Part 1. */
-export const Finding = z
+const Finding = z
   .object({
     ruleId,
     result: z
@@ -128,7 +128,6 @@ export const QualityGateReport = z
   })
   .strict();
 
-export type Finding = z.infer<typeof Finding>;
 export type GateFindings = z.infer<typeof GateFindings>;
 export type CodeCheck = z.infer<typeof CodeCheck>;
 export type GateVerdict = z.infer<typeof GateVerdict>;

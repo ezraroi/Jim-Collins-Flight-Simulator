@@ -24,7 +24,7 @@ const text = z.string().min(1);
  * - drawn concept: the concept the Practice Selection Policy drew for this flight.
  * - a link role: the role of the link that brought the node in. SC §8.7.
  */
-export const EntryRole = z.union([z.literal("drawn concept"), LinkRole]);
+const EntryRole = z.union([z.literal("drawn concept"), LinkRole]);
 
 export const BundleEntry = z
   .object({

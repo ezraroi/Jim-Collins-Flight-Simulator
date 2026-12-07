@@ -47,7 +47,7 @@ const id = z.string().min(1);
 const text = z.string().min(1);
 
 /** MVP §4's three sources. */
-export const AssistanceSource = z.enum(["declared and confirmed", "declared, judged light", "detected, not declared"]);
+const AssistanceSource = z.enum(["declared and confirmed", "declared, judged light", "detected, not declared"]);
 
 /** One entry of the Assistance Profile: what support preceded a pilot reply (SC §8.15). */
 export const AssistanceProfileEntry = z

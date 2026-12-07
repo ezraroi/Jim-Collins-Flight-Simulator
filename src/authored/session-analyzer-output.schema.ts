@@ -75,7 +75,7 @@ export const FollowingReply = z
  * One scaffold a Runtime Move declared, weighed. The Session Analyzer gives one
  * for every declared scaffold, and for nothing else (session-evidence-checks.ts).
  */
-export const ScaffoldJudgment = z
+const ScaffoldJudgment = z
   .object({
     turnIndex,
     source: z
@@ -101,7 +101,7 @@ export const ScaffoldJudgment = z
  * client line that, said by the simulator, would be a rung of PC §14.2's ladder,
  * or a line that gave what the pilot's questions had not earned (SA-06).
  */
-export const DetectedHelp = z
+const DetectedHelp = z
   .object({
     turnIndex,
     quote: text.describe("The Runtime's words that gave the help, copied exactly from that turn."),
@@ -232,7 +232,5 @@ export const SessionAnalyzerOutput = z
   );
 
 export type AssistanceKind = z.infer<typeof AssistanceKind>;
-export type ScaffoldJudgment = z.infer<typeof ScaffoldJudgment>;
-export type DetectedHelp = z.infer<typeof DetectedHelp>;
 export type FactFinding = z.infer<typeof FactFinding>;
 export type SessionAnalyzerOutput = z.infer<typeof SessionAnalyzerOutput>;
