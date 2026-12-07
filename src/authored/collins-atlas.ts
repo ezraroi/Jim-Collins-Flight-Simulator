@@ -5,7 +5,6 @@
 import assert from "node:assert/strict";
 import type { CollinsLink, CollinsManifest, CollinsNode } from "./collins.schema";
 
-/** Presentation order only. A case type not listed here is appended. */
 const CASE_TYPE_ORDER = [
   "good-to-great",
   "comparison/contrast",

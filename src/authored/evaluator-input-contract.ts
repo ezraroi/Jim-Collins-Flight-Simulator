@@ -1,5 +1,5 @@
 /**
- * The Evaluator's Role Input Contracts, version 0.4: what the Context Assembler
+ * The Evaluator's Role Input Contracts: what the Context Assembler
  * loads into each of the Evaluator's three fresh contexts, and what it leaves
  * out (SC §6.9, §11.4). The Evaluator's Role Contract (evaluator-role-contract.md)
  * states the duties these inputs serve; every input names the rule that needs it.
@@ -22,9 +22,9 @@
  */
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
-export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.4";
+export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.5";
 
-/** What all three assemblies receive: the flight record and the standards (EV-02). */
+/** EV-02 */
 const FLIGHT_AND_STANDARDS: RequiredInput[] = [
   {
     artifact: "role-contract",
@@ -88,7 +88,7 @@ const FLIGHT_AND_STANDARDS: RequiredInput[] = [
   },
 ];
 
-/** What no assembly receives (EV-02). */
+/** EV-02 */
 const NEVER: ForbiddenInput[] = [
   {
     artifact: "runtime-context",
@@ -167,7 +167,6 @@ export const EVALUATOR_DEBRIEF_INPUT_CONTRACT = RoleInputContract.parse({
   retention: "full assembled context",
 });
 
-/** The inputs both dispute assemblies add. */
 const DISPUTE: RequiredInput[] = [
   {
     artifact: "collins-grounding-policy",
@@ -212,7 +211,7 @@ const DISPUTE_FORBIDDEN: ForbiddenInput[] = [
   },
 ];
 
-/** The text inputs a dispute's talk keeps from its first call (MVP §11). */
+/** MVP §11 */
 const TALK_TEXTS: RequiredInput["artifact"][] = [
   "role-contract",
   "capability-text",

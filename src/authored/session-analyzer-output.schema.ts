@@ -1,36 +1,18 @@
 /**
- * Session Analyzer Output schema, version 0.2.
- *
- * Shape only. The Session Analyzer Output is what the Session Analyzer LLM
- * writes about one completed flight: its judgments, and nothing code already
- * holds. Code joins it with the flight record into the Session Evidence Package
- * (session-evidence-package.schema.ts; SC §8.10), which is what the flight record
- * keeps (MVP §5, row 7). The rule IDs `SA-nn` are the Session Analyzer's Role
- * Contract (session-analyzer-role-contract.md).
- *
- * **Why the output is split from the package** ("The Session Analyzer", #48):
- * SC §8.15 says the Assistance Profile retains each scaffold's exact text,
- * timing, reason and the attempt that followed, and the Session Analyzer never
- * sees a scaffold's reason (the governing constraint, from PC P22 and SC §11.3).
- * So the Session Analyzer judges, and code supplies what the flight record
- * already holds.
- *
- * The output holds no stamp and no identifier code already knows, such as its
- * flight, which the flight record's key holds (flight-record.schema.ts). No model
- * writes its own stamp: code records it with one beside it (stamp.schema.ts;
- * MVP §11).
+ * SC §8.10; MVP §5, row 7; #48; SC §8.15; PC P22; SC §11.3; MVP §11; session-analyzer-role-contract.md;
+ * session-evidence-package.schema.ts; flight-record.schema.ts; stamp.schema.ts
  */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Evidence } from "./evaluation-report.schema";
 
-export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.2";
+export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
 const turnIndex = z.number().int().min(1).describe("A Runtime turn, as the Runtime Move numbers it. MVP §4.");
 
-/** SC §8.15's five kinds of assistance. The kind is judged from what the help supplied, never read off a rung (SA-04). */
+/** SC §8.15; SA-04 */
 export const AssistanceKind = z.enum([
   "procedural support",
   "attention-directing support",
@@ -39,7 +21,7 @@ export const AssistanceKind = z.enum([
   "solution-bearing support",
 ]);
 
-/** What the pilot's reply after a scaffold did with it. SC §16.5; PC §18.4; SA-05. */
+/** SC §16.5; PC §18.4; SA-05 */
 export const FollowingReply = z
   .object({
     contributed: z
@@ -96,11 +78,7 @@ const ScaffoldJudgment = z
   })
   .strict();
 
-/**
- * Help no Runtime Move declared (MVP §4, *detected, not declared*): typically a
- * client line that, said by the simulator, would be a rung of PC §14.2's ladder,
- * or a line that gave what the pilot's questions had not earned (SA-06).
- */
+/** MVP §4, *detected, not declared*; PC §14.2; SA-06 */
 const DetectedHelp = z
   .object({
     turnIndex,
@@ -111,12 +89,7 @@ const DetectedHelp = z
   })
   .strict();
 
-/**
- * A Scenario World fact a Runtime turn gave without its Move declaring it, or
- * before its reveal condition was met, or something a Runtime turn stated as
- * fact about the organization that no fact in the package holds (SA-07; RC-03,
- * RC-17).
- */
+/** SA-07; RC-03, RC-17 */
 export const FactFinding = z
   .object({
     turnIndex,
@@ -143,7 +116,7 @@ export const FactFinding = z
     }),
   );
 
-/** A direct observation of what the pilot did, PC §18.4's questions among them (SA-10). */
+/** PC §18.4; SA-10 */
 export const Observation = z
   .object({
     id,
@@ -152,7 +125,7 @@ export const Observation = z
   })
   .strict();
 
-/** A contestable interpretation (SA-11). Its rationale is stated, and the evidence against it is kept (PC §18.3). */
+/** SA-11; PC §18.3 */
 export const Interpretation = z
   .object({
     id,
@@ -165,7 +138,7 @@ export const Interpretation = z
   })
   .strict();
 
-/** What a later scene would test, and which observations or interpretations it rests on (SA-12). A scene, never a claim about the pilot. */
+/** SA-12 */
 export const TransferTest = z
   .object({
     test: text,
@@ -173,7 +146,7 @@ export const TransferTest = z
   })
   .strict();
 
-/** One substantive Collins claim the output makes, with the entry and section it rests on (SA-15; CG-12). */
+/** SA-15; CG-12 */
 export const CollinsClaim = z
   .object({
     where: id.describe("The ID of the observation or interpretation that makes the claim."),

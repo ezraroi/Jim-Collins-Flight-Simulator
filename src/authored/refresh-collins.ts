@@ -45,7 +45,6 @@ const ROLES: Record<string, LinkRole> = {
 };
 
 const HEADING = /^(#{1,6})[ \t]+(\S.*?)[ \t]*$/;
-/** A heading without its number and emphasis marks, for matching only. */
 const plain = (heading: string) =>
   heading
     .replace(/[*_]/g, "")
@@ -55,7 +54,7 @@ const plain = (heading: string) =>
 
 /** The fixed table: a section's kind from its node type and heading. No judgment. */
 function classify(type: NodeType, sections: Omit<Section, "kind">[]): Section[] {
-  let sourceBelow = 0; // inside a Concept's excerpts: the level that ends them
+  let sourceBelow = 0;
   let inArticle = false;
   return sections.map((s) => {
     const name = s.heading === null ? null : plain(s.heading);
@@ -106,7 +105,6 @@ const list = (value: unknown): string[] =>
 const mdOnly = (value: unknown) => list(value).filter((v) => v.endsWith(".md"));
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
-// --- read ---
 const errors: string[] = [];
 const raw = readdirSync(exportDir)
   .filter((f) => f.endsWith(".md"))
@@ -134,7 +132,6 @@ const resolve = (from: string, target: string) => {
   return id;
 };
 
-// --- build ---
 const nodes: CollinsNode[] = [];
 const links: CollinsLink[] = [];
 for (const r of raw) {
@@ -198,7 +195,6 @@ const parsedManifest = CollinsManifest.safeParse({
   linkCount: links.length,
 });
 
-// --- check, then write ---
 if (new Set(nodes.map((n) => n.id)).size !== nodes.length) errors.push("two nodes share an id");
 if (!parsedManifest.success) errors.push("manifest does not fit its schema");
 if (errors.length) {
@@ -209,7 +205,7 @@ if (errors.length) {
 assert(parsedManifest.success);
 const manifest = parsedManifest.data;
 
-// Paths are found from the folder the script runs in, the repository root (MVP §11).
+// MVP §11
 const out = join(process.cwd(), "src/authored/collins");
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 rmSync(join(out, "nodes"), { recursive: true, force: true });

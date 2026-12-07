@@ -1,24 +1,14 @@
-/**
- * Practice Brief schema, version 0.2.
- *
- * Shape only. A Practice Brief is the output of the Practice Selection Policy
- * (SC §8.1) and what the Package Designer reads. Which values the policy puts in
- * each field is stated by the Practice Selection Strategy,
- * practice-selection-strategy.md ("PS-nn"), and select-practice.ts builds it.
- *
- * It holds the fields the MVP uses (practice-selection-strategy.md, PS-11), and no
- * field can carry a prediction about the pilot: SC §8.1's Invariant.
- */
+/** SC §8.1; practice-selection-strategy.md; PS-11 */
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 import { Capability, FlightFormat } from "./flight-package.schema";
 
-export const PRACTICE_BRIEF_SCHEMA_VERSION = "0.2";
+export const PRACTICE_BRIEF_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
 
-/** The aims the draw runs over: the five PC §11.2 lists for a conversational simulation. PS-05. */
+/** PC §11.2; PS-05 */
 export const Aim = Capability.extract([
   "PC §9.2 Conceptual accuracy",
   "PC §9.3 Discrimination",
@@ -27,7 +17,7 @@ export const Aim = Capability.extract([
   "PC §9.6 Adaptive response",
 ]);
 
-/** SC §5.4: a generated artifact retains references to the versions that produced it. */
+/** SC §5.4 */
 const BriefProducedWith = z
   .object({
     practiceBriefSchema: text,

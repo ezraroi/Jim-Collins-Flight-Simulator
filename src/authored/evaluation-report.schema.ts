@@ -1,38 +1,12 @@
 /**
- * Evaluation Report schema, version 0.4.
- *
- * Shape only. The Evaluation Report is the record of the immediate assessment an
- * independent Evaluator context produces after the Flight Run; the debrief is
- * what the pilot is shown of it (SC §8.9, §12.3).
- * The rule IDs `EV-nn` are the Evaluator's Role Contract
- * (evaluator-role-contract.md).
- *
- * Two shapes. `EvaluatorOutput` is what the Evaluator writes: its judgments, and
- * no identifier that code already knows. `EvaluationReport` is the artifact code
- * builds from it (flight-record-views.ts): the output with the report's ID, its
- * flight, and, for a corrected report, what it corrects, all read from the
- * flight record's keys (flight-record.schema.ts). Each fact is stored once.
- *
- * The report holds more than the pilot sees. What the pilot sees is derived by
- * code (`pilotView` in evaluation-report-checks.ts): the debrief, the
- * classification as a route in plain words, the criteria the debrief states,
- * and each judgment with the transcript quotes it rests on. Quotes from the Flight
- * Package or the bundle, the undeclared help found, and the package problems
- * stay internal (MVP §8).
- *
- * A corrected report, after a dispute, is a new report beside the old one; it
- * never replaces it (MVP §5). The dispute-decision context writes its content
- * (`correctedReport` in feedback-record.schema.ts).
- *
- * The report holds no version stamp. The Evaluator writes the report, and no
- * model writes its own stamp: code records the report with a stamp beside it
- * (stamp.schema.ts; MVP §11).
+ * SC §8.9, §12.3; MVP §5; MVP §8; MVP §11; evaluator-role-contract.md; flight-record.schema.ts;
+ * feedback-record.schema.ts; stamp.schema.ts
  */
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
 
-export const EVALUATION_REPORT_SCHEMA_VERSION = "0.4";
+export const EVALUATION_REPORT_SCHEMA_VERSION = "0.5";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -43,7 +17,7 @@ const text = z.string().min(1);
  */
 const EvidenceSource = z.enum(["pilot", "runtime", "flight-package", "bundle"]);
 
-/** The words of one input, copied exactly. Code checks that they occur there (evaluation-report-checks.ts). PC §18.2. */
+/** PC §18.2 */
 export const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
 
 /**
@@ -88,7 +62,7 @@ const Judgment = z
     }),
   );
 
-/** SC §14.1's five labels; each reduces to one of PC §13.3's three. */
+/** SC §14.1; PC §13.3 */
 const OutcomeLabel = z.enum([
   "independent arrival",
   "scaffolded arrival",
@@ -107,7 +81,7 @@ const Classification = z
   })
   .strict();
 
-/** What the debrief states it judged against (MVP §8; EV-09). */
+/** MVP §8; EV-09 */
 const CriteriaStated = z
   .object({
     aim: Capability.describe("The flight's aim, from the package. MVP §8."),
@@ -129,7 +103,7 @@ const CriteriaStated = z
   })
   .strict();
 
-/** Help the Runtime gave that no Runtime Move declared (EV-05; MVP §4). Internal. */
+/** EV-05; MVP §4 */
 const UndeclaredHelp = z
   .object({
     turnIndex: z.number().int().min(1).describe("The Runtime turn that gave it."),
@@ -138,7 +112,7 @@ const UndeclaredHelp = z
   })
   .strict();
 
-/** A place where the package itself stopped the Evaluator judging (EV-12; SC §15.5). Internal; never counted against the pilot. */
+/** EV-12; SC §15.5 */
 const PackageProblem = z
   .object({
     what: text,

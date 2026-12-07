@@ -1,6 +1,4 @@
 /**
- * Quality Gate Report schema, version 0.3.
- *
  * Shape only. Three shapes: `GateFindings` is what the Package Quality Gate's LLM
  * produces, one finding for each rule it judges (package-quality-rubric.md,
  * Part 1); `GateVerdict` is what code decides from those findings and the code
@@ -27,7 +25,7 @@
 import { z } from "zod/v4";
 import { Stamp } from "./stamp.schema";
 
-export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.3";
+export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.4";
 
 const text = z.string().min(1);
 const ruleId = z.string().regex(/^[A-Z]{2}-\d\d$/, "a rule ID such as SG-01");
@@ -38,7 +36,7 @@ const EvidenceSource = z.enum(["package", "collins-responses", "last-flown-packa
 /** The words of one input, copied exactly. Code checks that they occur there (gate-verdict.ts). */
 const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
 
-/** What the Gate's LLM gives for each rule it judges. Rubric, Part 1. */
+/** Rubric, Part 1 */
 const Finding = z
   .object({
     ruleId,
@@ -82,10 +80,9 @@ const Finding = z
     }),
   );
 
-/** The Gate LLM's whole output. */
 export const GateFindings = z.object({ findings: z.array(Finding).min(1) }).strict();
 
-/** A check that code made: `schema`, `VP-02` or `CG-20`. SC §15.3. */
+/** SC §15.3; VP-02; CG-20 */
 export const CodeCheck = z.object({ check: text, passed: z.boolean(), detail: text.optional() }).strict();
 
 const ReportProducedWith = z

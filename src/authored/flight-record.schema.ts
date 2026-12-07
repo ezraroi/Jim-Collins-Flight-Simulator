@@ -1,6 +1,4 @@
 /**
- * Flight-record schema, version 0.3.
- *
  * Shape only. The flight record is what the MVP is built to keep (MVP §2): one
  * flight's events, from the pilot's request to the end of the Session Analyzer's
  * work, each written once by our code and never changed (MVP §5, §11; SC §14's
@@ -54,14 +52,13 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.3";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
 
-/** The steps of the flight pipeline that write an event (MVP §11), in the order a flight meets them. */
+/** MVP §11 */
 export const Step = z.enum([
-  // before the flight
   "request",
   "practice brief",
   "bundle",
@@ -71,12 +68,10 @@ export const Step = z.enum([
   "quality gate report",
   "package loop exhausted",
   "package flown",
-  // in the flight
   "scene shown",
   "pilot message",
   "runtime",
   "end flight",
-  // after the flight
   "evaluator",
   "debrief shown",
   "feedback opened",
@@ -90,7 +85,6 @@ export const Step = z.enum([
   "session evidence package",
   "undeclared-help comparison",
   "dropped declarations",
-  // at any time
   "design-team read",
 ]);
 
@@ -131,7 +125,6 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   "design-team read": { attempt: "read", turnIndex: false, retry: false },
 };
 
-/** The steps that are one model call, and the component each calls. */
 export const MODEL_CALL_STEPS = {
   "package designer": "Package Designer",
   "package quality gate": "Package Quality Gate",
@@ -264,7 +257,6 @@ const producedWith = z
   .refine((v) => Object.keys(v).length > 0, { error: "names at least one version" })
   .describe("The versions code made this decision under. SC §5.4.");
 
-/** What each step's event holds. */
 const DATA = {
   request: nothing.describe("The pilot asked for a flight. Each request is its own flight (PS-03)."),
   "practice brief": PracticeBrief,
@@ -376,7 +368,6 @@ const EVENT_SCHEMAS = {
 const [firstEventSchema, ...otherEventSchemas] = Object.values(EVENT_SCHEMAS);
 assert(firstEventSchema !== undefined);
 
-/** One event of the flight record. */
 export const FlightEvent = z.discriminatedUnion("step", [firstEventSchema, ...otherEventSchemas]).check(
   z.superRefine((e, ctx) => {
     const parts = KEY_PARTS[e.step];

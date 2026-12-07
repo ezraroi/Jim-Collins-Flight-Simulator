@@ -1,6 +1,4 @@
 /**
- * Feedback Record schema, version 0.5.
- *
  * Shape only. A Feedback Record is the structured record of what a pilot says
  * back about a flight: disputes, corrections and experience feedback (SC §8.11,
  * §16.6). In the MVP the pilot gives it at the debrief (MVP §8).
@@ -30,18 +28,18 @@ import { z } from "zod/v4";
 import { EvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.5";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.6";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
 const at = z.string().min(1).describe("When its event was written, as an ISO 8601 time; code fills it from the event.");
 
-/** What produced an Evaluator part: the stamp on its model call's event, whose component is the Evaluator. Code writes it (stamp.schema.ts; MVP §11). */
+/** stamp.schema.ts; MVP §11 */
 const EvaluatorStamp = Stamp.refine((st) => st.component === "Evaluator", {
   error: "an Evaluator part's stamp names the Evaluator",
 });
 
-/** SC §16.6's feedback categories. */
+/** SC §16.6 */
 export const FeedbackCategory = z.enum([
   "factual correction",
   "Collins/content correction",
@@ -52,7 +50,7 @@ export const FeedbackCategory = z.enum([
   "later real-world outcome",
 ]);
 
-/** SC §16.6's dispute types. */
+/** SC §16.6 */
 export const DisputeType = z.enum([
   "factual or transcript correction",
   "Collins/content correction",
@@ -61,15 +59,7 @@ export const DisputeType = z.enum([
   "experience authority",
 ]);
 
-/**
- * The options the pilot picks from, each under a stable ID (decided in #37, Q6;
- * the set and the IDs in #56, Q20 and Q25). The words the pilot sees are not
- * here: they are `PILOT_OPTION_WORDS` in interface-words.ts, so a change of
- * wording changes no stored option. Each ID maps to SC §16.6's two axes. The
- * four experience options are balanced, two on burden and two on usefulness;
- * *scenario relevance* holds usefulness too, which PC §20.2 makes the pilot's
- * call beside relevance. A pilot's own words go in `pilotText`.
- */
+/** #37, Q6; #56, Q20, Q25; interface-words.ts; SC §16.6; PC §20.2 */
 const PILOT_OPTION_IDS = [
   "factual",
   "collins",
@@ -97,7 +87,7 @@ export const PILOT_OPTIONS = {
 
 const PilotOption = z.enum(PILOT_OPTION_IDS);
 
-/** What a dispute is about (decided in #37, Q13). */
+/** #37, Q13 */
 const Target = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("judgment"), evaluationReportId: id, judgmentId: id }).strict(),
   z
@@ -154,7 +144,6 @@ export const DisputeTalkOutput = z
   })
   .strict();
 
-/** The outcomes a decision may have. Which are allowed for which dispute type is in DECISION_OUTCOMES. */
 export const DecisionOutcome = z.enum([
   "corrected report",
   "not upheld",
@@ -164,7 +153,7 @@ export const DecisionOutcome = z.enum([
   "not judged",
 ]);
 
-/** MVP §5, as decided in #37 (collision 2). The pilot's chosen type limits the outcomes. */
+/** MVP §5; #37, collision 2 */
 export const DECISION_OUTCOMES: Record<z.infer<typeof DisputeType>, z.infer<typeof DecisionOutcome>[]> = {
   "factual or transcript correction": ["corrected report", "not upheld"],
   "Collins/content correction": ["corrected report", "not upheld", "to the design team by hand", "not judged"],
@@ -237,8 +226,6 @@ export const DisputeDecisionOutput = z
       }
     }),
   );
-
-// The view code builds. Each part carries what code fills from its event.
 
 const Opened = FeedbackOpened.extend({
   kind: z.literal("opened"),

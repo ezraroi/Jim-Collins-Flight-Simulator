@@ -1,6 +1,4 @@
 /**
- * Package Designer output schema, version 0.2.
- *
  * Shape only. What one run of the Package Designer produces (SC §12.1): a Flight
  * Package's content, with no identifier code knows (flight-package.schema.ts),
  * and a record of each Collins claim it withheld or qualified for lack
@@ -16,7 +14,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { FlightPackageContent } from "./flight-package.schema";
 
-export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.2";
+export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.3";
 
 export const DesignerOutput = z
   .object({

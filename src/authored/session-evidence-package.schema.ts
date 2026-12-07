@@ -1,6 +1,4 @@
 /**
- * Session Evidence Package schema, version 0.3.
- *
  * Shape only. The Session Evidence Package is the structured post-flight
  * evidence an independent Session Analyzer context produces (SC §8.10), with the
  * source-labelled Assistance Profile in it (SC §8.15, §12.4; MVP §4, §5 row 7).
@@ -41,15 +39,15 @@ import {
   TransferTest,
 } from "./session-analyzer-output.schema";
 
-export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.3";
+export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
 
-/** MVP §4's three sources. */
+/** MVP §4 */
 const AssistanceSource = z.enum(["declared and confirmed", "declared, judged light", "detected, not declared"]);
 
-/** One entry of the Assistance Profile: what support preceded a pilot reply (SC §8.15). */
+/** SC §8.15 */
 export const AssistanceProfileEntry = z
   .object({
     source: AssistanceSource,
@@ -132,13 +130,7 @@ export const SessionEvidencePackage = z
   })
   .strict();
 
-/**
- * The help no Move declared, as each post-flight role found it, by Runtime turn
- * ("The Session Analyzer", #48, from SC §16.1's `OQ-08`). Code writes it once both
- * the Evaluation Report and the Session Evidence Package exist, and changes
- * neither. A disagreement calls for the design-team read (MVP §1). The pilot
- * never sees it.
- */
+/** #48; SC §16.1, `OQ-08`; MVP §1 */
 export const UndeclaredHelpComparison = z
   .object({
     flightId: id,
@@ -151,13 +143,7 @@ export const UndeclaredHelpComparison = z
   })
   .strict();
 
-/**
- * A Runtime turn index where a refused attempt declared a scaffold and the
- * delivered turn declares none: the help may have reached the pilot undeclared
- * ("The Session Analyzer", #48). Code writes it for the design team; the Session
- * Analyzer never receives it, so its own detection stays independent and can be
- * checked against it.
- */
+/** #48 */
 export const DroppedDeclaration = z
   .object({
     turnIndex: z.number().int().min(1),

@@ -1,6 +1,4 @@
 /**
- * Flight Package schema, version 0.7.
- *
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
  * or a clause of the System Constitution ("SC") or Product Constitution ("PC").
@@ -21,7 +19,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.7";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.8";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -37,10 +35,10 @@ export const Capability = z.enum([
   "PC §9.7 Transfer",
 ]);
 
-/** SC §6.4, PC §11.2. The MVP flies one format (MVP §7); a second joins this list when one is built. */
+/** SC §6.4; PC §11.2; MVP §7 */
 export const FlightFormat = z.enum(["conversational simulation"]);
 
-/** The organization the scene depicts, declared from the Variation Policy's two closed lists. VP-01. */
+/** VP-01 */
 const Organization = z
   .object({
     industry: z.enum(INDUSTRIES).describe("What the organization does. VP-01."),
@@ -75,7 +73,7 @@ const factBase = {
   source: FactSource.describe("Source status. SG §1.6; SC §8.2, §8.3."),
 };
 
-/** The four fact statuses of SG §1.6, from SC §8.3. */
+/** SG §1.6; SC §8.3 */
 const Fact = z.discriminatedUnion("status", [
   z.object({ ...factBase, status: z.literal("initially-visible") }).strict(),
   z
@@ -113,13 +111,7 @@ const StrategicStructure = z
   .strict()
   .describe("Strategic structure. SG §1.5; SC §8.2.");
 
-/**
- * SG §1.8. Every scene in the MVP is simulated: no scene depicts a real
- * organization (SG-25), and every case in the product's copy of the Collins
- * graph is a real company's generated report, so a scene cannot be sourced from
- * one. A scene modelled on a case names it. A second kind is added when one can
- * exist.
- */
+/** SG §1.8; SG-25 */
 const SceneSource = z
   .object({
     kind: z.literal("simulated"),
@@ -127,7 +119,7 @@ const SceneSource = z
   })
   .strict();
 
-/** The four kinds of SG §1.7, from SC §8.4. A perturbation that is a fact names the facts it introduces. */
+/** SG §1.7; SC §8.4 */
 const perturbationBase = { id, description: text };
 const Perturbation = z.discriminatedUnion("kind", [
   z.object({ ...perturbationBase, kind: z.literal("pressure") }).strict(),
@@ -142,7 +134,7 @@ const Perturbation = z.discriminatedUnion("kind", [
   z.object({ ...perturbationBase, kind: z.literal("constraint") }).strict(),
 ]);
 
-/** SC §8.5. Each item is one that section says Interaction Requirements "may specify". */
+/** SC §8.5 */
 const InteractionRequirements = z
   .object({
     requiredIndependentAttempts: z.number().int().min(0).optional(),
@@ -201,7 +193,7 @@ const contentFields = {
 
 type ContentShape = z.infer<z.ZodObject<typeof contentFields>>;
 
-/** Mechanical checks (SC §15.3) on what the package alone can settle. */
+/** SC §15.3 */
 const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
   // Identifiers are unique, and separating facts and perturbation-introduced facts exist in the
   // Scenario World. The package's references are code's, filled from the flight record, so none can fail to resolve.
@@ -245,7 +237,7 @@ const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
     }
     factIds.add(fact.id);
   });
-  // SC §8.3: a revealable fact carries a reveal condition unless a valid perturbation introduces it.
+  // SC §8.3
   const introduced = new Set(pkg.validPerturbations.flatMap((p) => (p.kind === "fact" ? p.introducesFactIds : [])));
   pkg.scenarioWorld.facts.forEach((fact, i) => {
     if (fact.status === "revealable" && !fact.revealCondition && !introduced.has(fact.id)) {

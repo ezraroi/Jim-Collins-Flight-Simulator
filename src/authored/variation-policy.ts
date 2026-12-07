@@ -1,15 +1,8 @@
-/**
- * The Variation Policy's data, version 0.2: its version, the two closed lists a
- * Flight Package declares from, and the numbers its rules use.
- *
- * Part of the Variation Policy (variation-policy.md), which states what each of
- * these is for and the rules that use them (VP-01 to VP-06). The lists carry the
- * policy's version; a change to either list is a new version of the policy.
- */
+/** variation-policy.md; VP-01 to VP-06 */
 
-export const VARIATION_POLICY_VERSION = "0.2";
+export const VARIATION_POLICY_VERSION = "0.3";
 
-/** What the organization does. VP-01. */
+/** VP-01 */
 export const INDUSTRIES = [
   "food and beverage manufacturing",
   "industrial and other manufacturing",
@@ -29,7 +22,7 @@ export const INDUSTRIES = [
   "agriculture and natural resources",
 ] as const;
 
-/** How the organization is owned and run. VP-01. */
+/** VP-01 */
 export const ORGANIZATIONAL_FORMS = [
   "family-owned business",
   "founder-led company",

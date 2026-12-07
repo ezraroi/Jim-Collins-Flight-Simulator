@@ -1,29 +1,5 @@
 /**
- * Stamp schema, version 0.3.
- *
- * Shape only. A stamp says what produced one LLM output: which LLM component,
- * on which model and effort, and the versions of the artifacts its context was
- * built from (SC §5.4; MVP §11, model rule 1). Decided in "The Run Harness"
- * (#46).
- *
- * **No model writes a stamp.** An LLM output's own schema holds content only,
- * and has no field for a stamp (`contracts.test.ts` checks it, K23). Code puts
- * the stamp beside the output when it records it: the model and effort the call
- * ran on — from `MODELS`, the one place in code that holds each component's
- * configuration, or, for a later call in an open conversation, from that
- * conversation's first call's stamp (MVP §11) — and
- * `producedWith` from the Context Assembler, which read those artifacts. The
- * stored event, the output with its stamp, is the generated artifact that
- * retains the references SC §5.4 requires.
- *
- * **What the application adds** ("The flight record", #55; MVP §11): `MODELS`,
- * built from the *Model* and *Effort* lines of the five Role Contracts, so that a
- * contract and its model are one pair under one version; `generate()`, the only
- * path to a model, which makes one attempt and writes one model-call event with
- * the stamp on it (flight-record.schema.ts); and `Generated<T>`, the output with
- * its stamp and key, branded so that code outside `generate()` cannot build one
- * by accident. The brand is a compile-time check on our own write path; it does
- * not survive storage, where this schema is the check.
+ * SC §5.4; MVP §11, model rule 1; #46; #55; flight-record.schema.ts
  *
  * `producedWith` is the one name, across every generated artifact, for the
  * versions that produced it: a code-made artifact (a Practice Brief, a Collins
@@ -36,7 +12,7 @@ export const STAMP_SCHEMA_VERSION = "0.3";
 
 const text = z.string().min(1);
 
-/** The five LLM components (MVP §3). */
+/** MVP §3 */
 export const LlmComponent = z.enum([
   "Package Designer",
   "Package Quality Gate",

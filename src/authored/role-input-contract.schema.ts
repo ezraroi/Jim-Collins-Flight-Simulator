@@ -1,6 +1,4 @@
 /**
- * Role Input Contract schema, version 0.7.
- *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
  * (SC §11.4). Which inputs a role gets, and why, is each contract's own content.
@@ -21,11 +19,10 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.7";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.8";
 
 const text = z.string().min(1);
 
-/** Every artifact a Role Input Contract names, in the MVP. A new artifact is added here before a contract names it. */
 export const InputArtifact = z.enum([
   "role-contract",
   "scenario-grammar",
@@ -67,11 +64,6 @@ export const InputArtifact = z.enum([
   "runtime-moves",
 ]);
 
-/**
- * What each artifact name loads. A contract names an artifact; the Context
- * Assembler loads these files or records. Written as a total map so that a new
- * artifact name cannot be added without saying what it loads.
- */
 export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, string> = {
   "role-contract":
     "the role's own Role Contract file; `fields` name its Parts, and an LLM receives Part 2, its stable prompt, as each contract's header says",
