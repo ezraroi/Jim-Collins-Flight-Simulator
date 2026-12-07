@@ -252,7 +252,7 @@ test.describe("asking for a flight, then conversing", () => {
 
     await panel.getByRole("button", { name: WORDS["dispute.im-done"] }).click();
     await expect(panel.getByText(DECISION_REASON)).toBeVisible({ timeout: DEBRIEF_WITHIN });
-    await expect(panel.getByRole("region", { name: WORDS["dispute.decision"] })).toBeVisible();
+    await expect(panel.getByRole("group", { name: WORDS["dispute.decision"] })).toBeVisible();
     const text = await panel.innerText();
     expect(text.toLowerCase()).not.toContain("dispute");
     expect(text).not.toContain("contested");

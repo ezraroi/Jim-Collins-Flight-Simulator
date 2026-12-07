@@ -450,10 +450,10 @@ function ThreadView({ thread }: { thread: Thread }) {
       ) : thread.stands === "decision failed" ? (
         <DecisionFailed />
       ) : (
-        <section aria-label={WORDS["dispute.decision"]} className="rounded-xl bg-card p-4 shadow-sm">
+        <div role="group" aria-label={WORDS["dispute.decision"]} className="rounded-xl bg-card p-4 shadow-sm">
           <h3 className="text-xs font-semibold text-muted-foreground">{WORDS["dispute.decision"]}</h3>
           <p className="mt-1 text-sm leading-relaxed whitespace-pre-line">{thread.decision}</p>
-        </section>
+        </div>
       )}
     </div>
   );
