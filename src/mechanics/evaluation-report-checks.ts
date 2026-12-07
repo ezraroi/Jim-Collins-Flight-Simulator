@@ -3,7 +3,7 @@ import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { EvaluationReport, type Evidence } from "@/authored/evaluation-report.schema";
 import type { DeclaredRoute } from "./post-flight-views";
-import { checked, failWith, type Result } from "./result";
+import { checked, refuseWith, type Result } from "./result";
 
 export interface ReportSources {
   pkg: FlightPackage;
@@ -31,7 +31,7 @@ function sourceText(from: Evidence["from"], s: ReportSources): string {
 
 export function checkEvaluationReport(report: unknown, s: ReportSources): Result<EvaluationReport> {
   const parsed = EvaluationReport.safeParse(report);
-  if (!parsed.success) return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
+  if (!parsed.success) return refuseWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
   const r = parsed.data;
   const v: string[] = [];
   const quoteOk = (e: Evidence, where: string) => {

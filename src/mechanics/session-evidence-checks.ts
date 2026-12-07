@@ -4,7 +4,7 @@ import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.s
 import type { EvaluationReport, Evidence } from "@/authored/evaluation-report.schema";
 import { allStrings, norm } from "./evaluation-report-checks";
 import { field } from "./field";
-import { checked, fail, failWith, ok, type Result } from "./result";
+import { checked, refuse, refuseWith, ok, type Result } from "./result";
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { MoveView } from "./post-flight-views";
 import type { RuntimeTurn } from "@/authored/runtime-move.schema";
@@ -53,7 +53,7 @@ function ownWords(v: unknown, out: string[] = []): string[] {
 
 export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources): Result<SessionAnalyzerOutput> {
   const parsed = SessionAnalyzerOutput.safeParse(output);
-  if (!parsed.success) return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
+  if (!parsed.success) return refuseWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
   const o = parsed.data;
   const v: string[] = [];
   const quoteOk = (e: Evidence, where: string) => {
@@ -161,7 +161,9 @@ export function assembleSessionEvidencePackage(
   const declaredTurns = record.turns.flatMap((t, k) => (t.move.scaffold ? [k + 1] : []));
   const weighed = output.declaredScaffolds.map((j) => j.turnIndex).sort((a, b) => a - b);
   if (declaredTurns.join() !== weighed.join()) {
-    return fail(`SA-04: weighed scaffolds at turns [${weighed.join(", ")}], declared at [${declaredTurns.join(", ")}]`);
+    return refuse(
+      `SA-04: weighed scaffolds at turns [${weighed.join(", ")}], declared at [${declaredTurns.join(", ")}]`,
+    );
   }
   const at = (k: number) => record.deliveredAt?.[k - 1] ?? null;
   const reply = (k: number) => record.pilotMessages[k - 1] ?? null;

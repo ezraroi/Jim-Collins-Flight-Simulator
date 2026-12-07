@@ -5,16 +5,16 @@ export type Result<T> = { ok: true; value: T } | { ok: false; reasons: [string, 
 
 export const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 
-export const fail = <T>(reason: string, ...more: string[]): Result<T> => ({ ok: false, reasons: [reason, ...more] });
+export const refuse = <T>(reason: string, ...more: string[]): Result<T> => ({ ok: false, reasons: [reason, ...more] });
 
-export function failWith<T>(reasons: readonly string[]): Result<T> {
+export function refuseWith<T>(reasons: readonly string[]): Result<T> {
   const [first, ...rest] = reasons;
-  assert(first !== undefined, "a failure states a reason");
-  return fail(first, ...rest);
+  assert(first !== undefined, "a refusal states a reason");
+  return refuse(first, ...rest);
 }
 
 export function checked<T>(value: T, reasons: readonly string[]): Result<T> {
-  return reasons.length === 0 ? ok(value) : failWith(reasons);
+  return reasons.length === 0 ? ok(value) : refuseWith(reasons);
 }
 
 export const reasonsOf = (result: Result<unknown>): string[] => (result.ok ? [] : result.reasons);

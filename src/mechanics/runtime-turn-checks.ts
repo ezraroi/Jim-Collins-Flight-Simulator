@@ -1,7 +1,7 @@
 // SC §14; MVP §4; MVP §11
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import { RuntimeMove, RuntimeTurn, TEACHING_RUNGS } from "@/authored/runtime-move.schema";
-import { checked, failWith, type Result } from "./result";
+import { checked, refuseWith, type Result } from "./result";
 
 export interface RunState {
   nextTurnIndex: number;
@@ -11,7 +11,7 @@ export interface RunState {
 export function checkRuntimeMove(move: unknown, pkg: FlightPackage, state: RunState): Result<RuntimeMove> {
   const parsed = RuntimeMove.safeParse(move);
   if (!parsed.success) {
-    return failWith(parsed.error.issues.map((i) => `schema: ${["move", ...i.path].join(".")}: ${i.message}`));
+    return refuseWith(parsed.error.issues.map((i) => `schema: ${["move", ...i.path].join(".")}: ${i.message}`));
   }
   return checked(parsed.data, checkMove(parsed.data, pkg, state));
 }
@@ -19,7 +19,7 @@ export function checkRuntimeMove(move: unknown, pkg: FlightPackage, state: RunSt
 export function checkRuntimeTurn(turn: unknown, pkg: FlightPackage, state: RunState): Result<RuntimeTurn> {
   const parsed = RuntimeTurn.safeParse(turn);
   if (!parsed.success) {
-    return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
+    return refuseWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
   }
   return checked(parsed.data, checkMove(parsed.data.move, pkg, state));
 }
