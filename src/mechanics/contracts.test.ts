@@ -1868,7 +1868,7 @@ describe("K35 Each Role Input Contract loads Part 2 of its Role Contract only, a
   });
 });
 
-describe("K36 *Debrief closed* (interface specification, IF-19): flight 01 with the pilot leaving its debrief parses; a dispute opened after it, a dispute turn after it, and a debrief closed before any debrief was shown do not, unless an Evaluator call failed (IF-17), which parses.", () => {
+describe("K36 *Debrief closed* (interface specification, IF-19): flight 01 with the pilot leaving its debrief parses; a dispute opened after it, a dispute turn after it, and a debrief closed before any debrief was shown do not, unless an Evaluator call gave no usable report, failed or refused (IF-17), which parses.", () => {
   const last = defined(record01.at(-1));
   const closed = {
     flightId: last.flightId,
@@ -1902,6 +1902,11 @@ describe("K36 *Debrief closed* (interface specification, IF-19): flight 01 with 
       },
     };
     expect(parses([...beforeShown.filter((e) => e.step !== "evaluator"), failed, closed])).toBe(true);
+  });
+
+  test("K36 a debrief closed after an Evaluator report was refused, with no debrief, parses", () => {
+    const refused = { ...evaluator, data: { ...evaluator.data, outcome: "refused", reasons: ["EV-03"] } };
+    expect(parses([...beforeShown.filter((e) => e.step !== "evaluator"), refused, closed])).toBe(true);
   });
 
   test.each<[string, () => unknown[]]>([
