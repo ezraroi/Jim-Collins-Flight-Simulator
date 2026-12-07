@@ -113,7 +113,7 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   runtime: { attempt: "none", turnIndex: true, retry: true },
   "end flight": { attempt: "none", turnIndex: false, retry: false },
   evaluator: { attempt: "none", turnIndex: false, retry: true },
-  "debrief failed": { attempt: "none", turnIndex: false, retry: false },
+  "debrief failed": { attempt: "none", turnIndex: false, retry: true },
   "debrief shown": { attempt: "dispute or first debrief", turnIndex: false, retry: false },
   "feedback opened": { attempt: "dispute", turnIndex: false, retry: false },
   "pilot dispute turn": { attempt: "dispute", turnIndex: true, retry: false },
@@ -291,7 +291,7 @@ const DATA = {
   "end flight": nothing.describe("The pilot pressed End flight; only the pilot ends a flight (MVP §8, §11)."),
   evaluator: modelCall("Evaluator"),
   "debrief failed": nothing.describe(
-    "The debrief's job failed for good: the queue retries it no more, or it expired, or its context could not be assembled. Written once, and never after a report was accepted or the debrief shown (MVP §11; interface specification, IF-17).",
+    "A debrief job failed for good: the queue retries it no more, or it expired, or its context could not be assembled. Written once for each job, its retry that of the job's first attempt, and never after a report was accepted or the debrief shown (MVP §11; interface specification, IF-17).",
   ),
   "debrief shown": nothing.describe(
     "The pilot was shown the debrief, or with a dispute as its attempt, the corrected one.",

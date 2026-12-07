@@ -165,13 +165,18 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
 
 // IF-17; MVP §11, *The Run Harness*: the debrief job's dead letter writes *debrief failed* once, never after a report was accepted or shown
 export async function debriefFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
-  const { flightId } = jobDataOf("debrief-failed", data);
+  const { flightId, retry = 0 } = jobDataOf("debrief-failed", data);
   const request = await store.requestOf(flightId);
   if (request === undefined) throw new Error("a failed debrief job points at no request");
   const { pilotId } = request;
   const record = await store.flight(pilotId, flightId);
   if (evaluatorCalls(record).some(isUsed) || record.some((e) => e.step === "debrief shown")) return;
-  const event = FlightEvent.parse({ ...keyAt(flightId, "debrief failed"), pilotId, at: clockAndIds.now(), data: {} });
+  const event = FlightEvent.parse({
+    ...keyAt(flightId, "debrief failed", { retry }),
+    pilotId,
+    at: clockAndIds.now(),
+    data: {},
+  });
   const stands = await written(store, event);
   if (!stands.ok) throw new Error(`*debrief failed* was not written: ${stands.reasons.join("; ")}`);
 }
@@ -183,8 +188,16 @@ export type DebriefView =
 
 // IF-17; MVP §11, *The Run Harness*: the debrief's job failed for good, and no try again has written a call since
 const jobFailedSinceLastCall = (record: FlightRecord) => {
-  const failed = record.findIndex((e) => e.step === "debrief failed");
+  const failed = record.findLastIndex((e) => e.step === "debrief failed");
   return failed !== -1 && !record.slice(failed).some((e) => e.step === "evaluator");
+};
+
+// IF-17; MVP §11, *The Run Harness*
+const nextRequest = (record: FlightRecord) => {
+  const requests = record.flatMap((e) =>
+    e.step === "evaluator" || e.step === "debrief failed" ? [Math.floor(e.retry / MODEL_CALL_ATTEMPTS) + 1] : [],
+  );
+  return Math.max(0, ...requests) * MODEL_CALL_ATTEMPTS;
 };
 
 // IF-16, IF-17, IF-18; MVP §11, *The Run Harness*: a request of three attempts ran out, or one cannot succeed, or the job failed for good
@@ -256,8 +269,6 @@ export async function tryAgainDebrief(
   const first = record?.[0];
   if (record === undefined || first === undefined) return notOk("no debrief is open");
   if (debriefStands(first.flightId, record).stands !== "failed") return notOk("the debrief has not failed");
-  const last = evaluatorCalls(record).at(-1);
-  const retry = last === undefined ? 0 : (Math.floor(last.retry / MODEL_CALL_ATTEMPTS) + 1) * MODEL_CALL_ATTEMPTS;
-  await queue.send("debrief", { flightId: first.flightId, retry });
+  await queue.send("debrief", { flightId: first.flightId, retry: nextRequest(record) });
   return ok({ flightId: first.flightId });
 }
