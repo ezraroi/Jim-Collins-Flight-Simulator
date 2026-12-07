@@ -145,7 +145,7 @@ const heard = (): Heard => {
   return sink;
 };
 
-// MVP §11, *The Run Harness*: the jobs queued, fetched as the worker fetches them
+// MVP §11, *The Run Harness*
 async function queuedDecisions(flightId: string): Promise<JobData<"dispute-decision">[]> {
   const jobs = await queue().fetch<unknown>("dispute-decision", { batchSize: 50 });
   return jobs.map((j) => jobDataOf("dispute-decision", j.data)).filter((d) => d.flightId === flightId);
@@ -156,7 +156,7 @@ interface Debriefed {
   flightId: string;
 }
 
-// IF-01 to IF-18: a pilot flies a flight, ends it, and is shown the debrief
+// IF-01 to IF-18
 async function debriefed(
   pilotId = newPilot(),
   { texts = TEXTS, marker = "BRIEF", script = {} }: { texts?: AuthoredTexts; marker?: string; script?: Script } = {},
@@ -194,12 +194,12 @@ async function debriefed(
 }
 
 const J1: DisputeTarget = { kind: "judgment", judgmentId: "j1" };
-// IF-20: the debrief as a whole, as the pilot pressed it: the route, the judged-against block, or what the debrief missed
+// IF-20
 const ROUTE: DisputeTarget = { kind: "debrief", about: "classification" };
 const STANDARD: DisputeTarget = { kind: "debrief", about: "standard" };
 const MISSED: DisputeTarget = { kind: "debrief", about: "omission" };
 
-// IF-21, IF-24: `dispute.start`, then the Evaluator's first turn streams in the same request
+// IF-21, IF-24; MVP §11, *How the application runs*
 async function opened(
   { pilotId }: Debriefed,
   fake: FakeAnthropic = fakeAnthropic(),
@@ -598,7 +598,6 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
     expect(await doneAtTheDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId, left: true } });
   });
 
-  // the decision job the queue gives up on, passed to its dead-letter queue as the worker would see it
   async function decisionFailedForGood(flightId: string, feedbackId: string, retry = 0): Promise<unknown> {
     await queue().send("dispute-decision", { flightId, feedbackId, retry }, { retryLimit: 0 });
     const jobs = await queue().fetch<unknown>("dispute-decision", { batchSize: 50 });
@@ -830,7 +829,6 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
       "practice-selection-strategy.md": (t) => `${t}\n${MARKER}\n`,
       "constitution-texts.md": (t) => insertAfter(markOtherAims(t, MARKER), /^## 11\.2 /, MARKER),
     });
-  // the texts changed while the talk is open: a new Part 2 of the Evaluator's Role Contract
   const changedTexts = (texts: AuthoredTexts): AuthoredTexts =>
     editedTexts(texts, { "evaluator-role-contract.md": (t) => insertAfter(t, /^## Part 2\. /, KEPT_CHANGE) });
   const CHANGED_MODELS: Models = {
@@ -871,7 +869,6 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
       { text: JSON.stringify(scaffolded) },
       { text: JSON.stringify(turn(3)) },
     ],
-    // the original debrief, marked: the dispute under test answers the corrected one
     evaluator: [{ report: (o) => ({ ...o, debrief: { firstLayer: "First.", detail: `Detail. ${MARKER}` } }) }],
   };
 
@@ -885,7 +882,6 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
       });
     });
 
-  // another dispute of this flight, decided with a corrected report: every part of it marked but the report it added
   const otherDispute = async (flight: Debriefed) => {
     const talk = { text: JSON.stringify({ text: `The other talk. ${MARKER}` }) };
     await opened(flight, fakeAnthropic({ talk: [talk] }), {
@@ -1085,7 +1081,7 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
   });
 });
 
-// CG-27, CG-28; IF-22; DR-0021: a copy of the product's copy of the Collins graph with one node's first section marked
+// CG-27, CG-28; IF-22; DR-0021
 function markedCopy(nodeId: string, marker: string): Collins {
   const dir = mkdtempSync(join(tmpdir(), "collins-copy-"));
   cpSync(join("src", "authored", "collins"), dir, { recursive: true });
@@ -1099,7 +1095,7 @@ function markedCopy(nodeId: string, marker: string): Collins {
 
 describe("a Collins dispute's entry: the pilot may pick the entry they mean from the copy's names, and code loads it whole into the dispute's two contexts when the bundle lacks it (CG-27; IF-22; DR-0021)", () => {
   const ENTRY = "collins-entry-for-dispute";
-  // CG-08: no bundle holds an article, so an article is an entry the bundle lacks whatever concept is drawn
+  // CG-08
   const article = () => {
     const [found] = collins.list({ type: "Article" });
     if (found === undefined) throw new Error("the copy holds no article");
@@ -1112,7 +1108,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
   };
   const entryPart = (e: FlightEvent) => contextPartsOf(e).find((p) => p.artifact === ENTRY);
 
-  // IF-21, IF-24, IF-25: opened, talked through with one pilot turn, ended and decided
+  // IF-21, IF-24, IF-25
   const talkedThrough = async (
     { pilotId, flightId }: Debriefed,
     opening: Parameters<typeof openDispute>[2],

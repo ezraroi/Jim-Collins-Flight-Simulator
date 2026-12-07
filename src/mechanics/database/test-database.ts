@@ -1,4 +1,4 @@
-// MVP §11, *The guardrails*: a database test runs against a throwaway, migrated PostgreSQL, and fails without Docker
+// MVP §11, *The guardrails*
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Client, Pool } from "pg";
 import { afterAll, beforeAll, inject } from "vitest";
@@ -11,11 +11,10 @@ export interface TestDatabase {
   ownerPool: Pool;
 }
 
-// test-database-setup.ts: one key for every file's copy of the template, since a copy waits for no other
+// test-database-setup.ts
 const COPYING = 7_919;
 const APPLICATION_PASSWORD = "throwaway-application-password";
 
-// each file its own copy of the migrated template, and its own login in the application's role, so no file sees another's rows or role changes
 async function copyOfTemplate(ownerUrl: string, template: string): Promise<{ owner: URL; application: URL }> {
   const suffix = systemClockAndIds.newId().replaceAll("-", "_");
   const database = `flight_${suffix}`;

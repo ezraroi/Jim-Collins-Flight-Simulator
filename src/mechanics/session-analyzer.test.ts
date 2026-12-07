@@ -100,7 +100,7 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS) => ({
   models: modelsOf(texts),
 });
 
-// MVP §11, *The Run Harness*: the jobs the pilot's End flight queued, fetched as the worker fetches them
+// MVP §11, *The Run Harness*
 async function queued<N extends "debrief" | "session-analyzer">(name: N, flightId: string): Promise<JobData<N>[]> {
   const jobs = await queue().fetch<unknown>(name, { batchSize: 50 });
   return jobs.map((j) => jobDataOf(name, j.data)).filter((d) => d.flightId === flightId);
@@ -113,7 +113,7 @@ interface Flown {
   analysis: JobData<"session-analyzer">;
 }
 
-// IF-01 to IF-14: a pilot asks for a flight, flies it, and ends it
+// IF-01 to IF-14
 async function flownAndEnded(
   pilotId = newPilot(),
   {
@@ -176,7 +176,7 @@ const analyzerCalls = (record: FlightRecord) =>
 const analyzerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "session analyzer");
 const steps = (record: FlightRecord, step: FlightEvent["step"]) => record.filter((e) => e.step === step);
 
-// a delivered turn 2 that declares a scaffold, in simulator voice
+// RC-10
 const scaffolded = (reason = "The diagnosis is untested.", statement = "We could stop here.") => ({
   move: {
     ...turn(2).move,
@@ -412,7 +412,6 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
         ),
     });
 
-  // a turn refused on its Move that declared a scaffold, then a delivered turn 2 with a scaffold and an end proposal, then turn 3
   const refusedOnItsMove = {
     move: {
       ...turn(2).move,
@@ -429,7 +428,6 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
     { text: JSON.stringify(turn(3)) },
   ];
 
-  // a sent-back first package marked in its scene and its Gate finding, then a flown one whose Designer Output carries a marked Collins response
   const designer: ScriptedReply[] = [
     { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
     {
@@ -441,13 +439,12 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
   ];
   const gate: ScriptedReply[] = [{ findings: { "SG-01": { result: "fail", change: MARKER } } }];
 
-  // fixtures/flight-01-record.json: this flight's own Feedback Record parts, the pilot's and code's, marked
+  // fixtures/flight-01-record.json
   const feedbackOf = (pilotId: string, flightId: string): FlightEvent[] =>
     flownBy(pilotId, flightId, now, MARKER, true).filter((e) =>
       ["feedback opened", "pilot dispute turn", "talk ended", "acknowledgment"].includes(e.step),
     );
 
-  // the same pilot's last flown package on this aim, marked in its scene and nowhere its enums are read
   const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
     events.map((e) => {
       if (e.step !== "package designer") return e;

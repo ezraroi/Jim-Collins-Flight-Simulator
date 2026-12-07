@@ -35,7 +35,7 @@ SELECT coalesce((
 ), 'null')
 `;
 
-// compose.yaml, `postgres`; a read-only transaction
+// compose.yaml, `postgres`
 function query(address: string, sql: string): unknown {
   const output = execFileSync(
     "docker",
@@ -63,19 +63,19 @@ function query(address: string, sql: string): unknown {
 
 const pilotEvents = (address: string): Event[] => z.array(Event).parse(query(address, READ));
 
-// IF-07: the Flight Package the pilot's latest flight flies, as the Package Designer wrote it
+// IF-07
 export const flownPackage = (address: string): unknown => query(address, FLOWN);
 
 const keyOf = (e: Event) => [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
-// IF-04: the pilot's latest flight
+// IF-04
 export function currentFlight(address: string): Event[] {
   const events = pilotEvents(address);
   const flightId = events.findLast((e) => e.step === "request")?.flightId;
   return events.filter((e) => e.flightId === flightId);
 }
 
-// IF-29: a return writes nothing; on a screen that waits, only its job writes
+// IF-29
 export async function returnWritesNothing(
   address: string,
   leaveAndReturn: () => Promise<void>,
@@ -90,7 +90,7 @@ export async function returnWritesNothing(
   expect(written.filter((e) => !jobSteps.includes(e.step)).map(keyOf)).toEqual([]);
 }
 
-// IF-32: a scan once every finite transition has ended
+// IF-32
 export async function scan(page: Page): Promise<void> {
   await page.waitForFunction(() =>
     document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
@@ -99,7 +99,7 @@ export async function scan(page: Page): Promise<void> {
   expect(violations).toEqual([]);
 }
 
-// IF-05, IF-16, IF-25: the steps the worker's jobs write while a screen waits
+// IF-05, IF-16, IF-25
 export const PREPARATION = [
   "practice brief",
   "bundle",

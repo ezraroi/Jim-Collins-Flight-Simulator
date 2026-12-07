@@ -26,10 +26,10 @@ export type ScriptedReply =
   | { decision: (body: unknown) => object }
   | { chunks: string[]; breaks?: Break; pauses?: Pause };
 
-// #91: a stream that breaks, or that stalls after its words began until the request is aborted
+// #91
 type Break = "with an error event" | "with the connection" | "by stalling";
 
-// IF-14: a stream held before one chunk until the test lets it go on
+// IF-14
 interface Pause {
   before: number;
   until: Promise<void>;
@@ -80,7 +80,7 @@ export function partsOf(body: unknown): z.infer<typeof Part>[] {
 const contentOf = (body: unknown, artifact: string): unknown =>
   partsOf(body).find((p) => p.artifact === artifact)?.content;
 
-// evaluator-input-contract.ts: the dispute talk and the dispute decision hold the dispute's conversation, and only the decision the report's schema
+// evaluator-input-contract.ts
 const disputeRoleOf = (body: unknown): Role | undefined =>
   contentOf(body, "dispute-conversation") === undefined
     ? undefined
@@ -102,7 +102,7 @@ const roleOf = (body: unknown): Role =>
 
 const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), turnIndex: z.number(), text: z.string() });
 
-// evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09: a report that quotes the request's own transcript and package
+// evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09
 function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknown>) => object = (o) => o): string {
   const said = z
     .array(z.unknown())
@@ -155,7 +155,7 @@ function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknow
 
 const MovesView = z.array(z.object({ turnIndex: z.number(), scaffold: z.unknown() }));
 
-// session-analyzer-output.schema.ts, `SessionAnalyzerOutput`; SA-03 to SA-05: an output that quotes the request's own transcript and weighs each declared scaffold once
+// session-analyzer-output.schema.ts, `SessionAnalyzerOutput`; SA-03 to SA-05
 function sessionAnalyzerOutputOf(
   body: unknown,
   change: (output: Record<string, unknown>) => object = (o) => o,
@@ -216,12 +216,11 @@ function runtimeTurnText(body: unknown): string {
   return JSON.stringify(FLIGHT_01_TURNS[Math.min(next, FLIGHT_01_TURNS.length) - 1]);
 }
 
-// MVP §11, *How the application runs*: a conversation turn streams
+// MVP §11, *How the application runs*
 const CHUNK = 7;
 const chunked = (text: string) =>
   Array.from({ length: Math.ceil(text.length / CHUNK) }, (_, i) => text.slice(i * CHUNK, (i + 1) * CHUNK));
 
-// Anthropic's Messages API, streaming: its server-sent events
 function streamed(
   chunks: readonly string[],
   model: unknown,
@@ -375,7 +374,7 @@ const replyOf = (
 // feedback-record.schema.ts, `DisputeTalkOutput`
 export const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 
-// feedback-record.schema.ts, `DisputeDecisionOutput`, `DECISION_OUTCOMES`: an outcome the dispute's type allows, needing no corrected report
+// feedback-record.schema.ts, `DisputeDecisionOutput`, `DECISION_OUTCOMES`
 function decisionOf(body: unknown): object {
   const opened = z
     .array(z.object({ kind: z.string(), disputeType: DisputeType.optional() }).loose())

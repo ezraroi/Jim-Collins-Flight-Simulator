@@ -135,7 +135,6 @@ describe(".env.example lists every setting the config module or Compose reads, w
   const lines = readFileSync(join(process.cwd(), ".env.example"), "utf8")
     .split("\n")
     .filter((line) => line.trim() !== "" && !line.startsWith("#"));
-  // Compose's own variable, which Compose sets
   const COMPOSE_OWN = ["COMPOSE_PROJECT_NAME"];
   const composeReads = [
     ...readFileSync(join(process.cwd(), "compose.yaml"), "utf8").matchAll(/\$\{([A-Z_]+)/g),

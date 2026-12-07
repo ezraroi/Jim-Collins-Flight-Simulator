@@ -74,7 +74,7 @@ const FIXTURE = FlightPackage.parse(
 );
 
 describe("the opening card shows exactly what IF-07 lists from the Flight Package, and nothing IF-08 bars", () => {
-  // IF-07: the scene, the pilot's role, the client's name and role, the requested response and its constraint
+  // IF-07
   const withCardFields = (constraint?: string) =>
     FlightPackage.parse({
       ...FIXTURE,

@@ -6,16 +6,16 @@ import { setTimeout } from "node:timers/promises";
 const PORT = 8080;
 // IF-05
 const REPLY_DELAY_MILLISECONDS = 1500;
-// IF-10: a turn's words arrive as they are written
+// IF-10
 const CHUNK = 8;
 const CHUNK_EVERY_MILLISECONDS = 25;
-// #91: a Move field the pilot's screen must never show
+// #91; IF-11
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
-// IF-18: an Evaluation Report field the pilot view leaves out
+// IF-18
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
-// IF-25: a decision's fields the pilot never sees
+// IF-25
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
-// EV-15: the Evaluator's talk turn, and the decision's explanation
+// EV-15
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
 
@@ -44,7 +44,7 @@ function partsOf(body: unknown): Map<string, unknown> {
   return parts;
 }
 
-// VP-01, VP-02: the fixture's package, its industry and organizational form the first of the policy's lists the Brief does not ask to avoid
+// VP-01, VP-02
 function designerOutput(parts: Map<string, unknown>): string {
   const lists = parts.get("variation-policy");
   const avoid = get(parts.get("practice-brief"), "patternsToAvoid");
@@ -61,7 +61,7 @@ function designerOutput(parts: Map<string, unknown>): string {
   return JSON.stringify({ package: { ...content, organization }, collinsResponses: [] });
 }
 
-// RC-01; runtime-turn-checks.ts, `RunState`: flight 01's turn at the run state's turn, its Move carrying a marker
+// RC-01; runtime-turn-checks.ts, `RunState`
 function runtimeTurn(parts: Map<string, unknown>): string {
   const turns = [get(turnsFile, "turns")].flat();
   const next = Number(get(parts.get("run-state"), "nextTurnIndex"));
@@ -74,7 +74,7 @@ function runtimeTurn(parts: Map<string, unknown>): string {
   return JSON.stringify({ move: marked, message: get(turn, "message") });
 }
 
-// evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09: a report quoting the request's own transcript, with a marker in each field pilotView leaves out
+// evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09
 function evaluatorOutput(parts: Map<string, unknown>): string {
   const said = [parts.get("flight-transcript")].flat();
   const textFrom = (from: string) => {
@@ -114,7 +114,7 @@ function evaluatorOutput(parts: Map<string, unknown>): string {
   });
 }
 
-// feedback-record.schema.ts, `DisputeDecisionOutput`, `DECISION_OUTCOMES`: an outcome the dispute's type allows, its unseen fields marked
+// feedback-record.schema.ts, `DisputeDecisionOutput`, `DECISION_OUTCOMES`
 function decisionOutput(parts: Map<string, unknown>): string {
   const conversation = [parts.get("dispute-conversation")].flat();
   const opened: unknown = conversation.find((p) => get(p, "kind") === "opened");
@@ -136,7 +136,7 @@ function decisionOutput(parts: Map<string, unknown>): string {
   return JSON.stringify(decision);
 }
 
-// session-analyzer-output.schema.ts, `SessionAnalyzerOutput`; SA-03 to SA-05: an output quoting the request's own transcript, weighing each declared scaffold once
+// session-analyzer-output.schema.ts, `SessionAnalyzerOutput`; SA-03 to SA-05
 function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
   const said = [parts.get("flight-transcript")].flat();
   const pilotAt = (k: number) => {
@@ -183,7 +183,6 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
   });
 }
 
-// Anthropic's Messages API, streaming: its server-sent events
 async function stream(response: ServerResponse, text: string, model: unknown): Promise<void> {
   const send = (type: string, data: object) => {
     response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);

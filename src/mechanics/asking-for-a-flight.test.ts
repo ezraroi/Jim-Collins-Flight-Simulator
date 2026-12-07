@@ -99,7 +99,7 @@ const writeFlown = async (events: FlightEvent[]) => {
   }
 };
 
-// the prepare-flight job alone, or with the package-attempt jobs it queues (MVP §11, *The Run Harness*)
+// MVP §11, *The Run Harness*
 const runJob = async (attempts = false) => {
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");

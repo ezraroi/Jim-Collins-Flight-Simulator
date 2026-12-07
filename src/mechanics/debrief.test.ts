@@ -98,7 +98,7 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS, models:
   models,
 });
 
-// MVP §11, *The Run Harness*: the job the pilot's End flight queued, fetched as the worker fetches it
+// MVP §11, *The Run Harness*
 async function queuedDebrief(flightId: string): Promise<JobData<"debrief">[]> {
   const jobs = await queue().fetch<unknown>("debrief", { batchSize: 50 });
   return jobs.map((j) => jobDataOf("debrief", j.data)).filter((d) => d.flightId === flightId);
@@ -110,7 +110,7 @@ interface Flown {
   job: JobData<"debrief">;
 }
 
-// IF-01 to IF-14: a pilot asks for a flight, flies it, and ends it
+// IF-01 to IF-14
 async function flownAndEnded(
   pilotId = newPilot(),
   {
@@ -304,9 +304,8 @@ describe("a debrief that cannot be written leaves the pilot free to leave (IF-17
   });
 });
 
-// MVP §11, *The Run Harness*: a debrief job the queue fails for good, decided jointly with Roi on 7 December 2026
+// MVP §11, *The Run Harness*
 describe("*debrief failed*: each debrief job that fails for good is recorded once, at the retry of its first attempt, and leaves the pilot free to try again or leave (IF-17, IF-19; MVP §11, *The Run Harness*)", () => {
-  // the debrief job the queue gives up on, passed to its dead-letter queue as the worker would see it
   async function failedForGood(flightId: string, retry = 0): Promise<unknown> {
     await queue().send("debrief", { flightId, retry }, { retryLimit: 0 });
     const jobs = await queue().fetch<unknown>("debrief", { batchSize: 50 });
@@ -446,7 +445,6 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
       "constitution-texts.md": (t) => insertAfter(markOtherAims(t, MARKER), /^## 11\.2 /, MARKER),
     });
 
-  // a sent-back first package marked in its scene, then a flown one whose Designer Output carries a marked Collins response
   const designer: ScriptedReply[] = [
     { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
     {
@@ -479,11 +477,10 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
     { text: JSON.stringify(turn(3)) },
   ];
 
-  // fixtures/flight-01-record.json: this flight's own Session Analyzer output, marked, written before the debrief
+  // fixtures/flight-01-record.json
   const sessionAnalyzerOf = (pilotId: string, flightId: string): FlightEvent[] =>
     flownBy(pilotId, flightId, now, MARKER, true).filter((e) => e.step === "session analyzer");
 
-  // the same pilot's last flown package on this aim, marked in its scene and nowhere its enums are read
   const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
     events.map((e) => {
       if (e.step !== "package designer") return e;

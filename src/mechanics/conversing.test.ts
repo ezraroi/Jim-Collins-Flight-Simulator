@@ -146,7 +146,7 @@ const begun = async (prepared: Prepared) => {
   return begin.value;
 };
 
-// RC-02; MVP §4: the first turn, the client's, follows the card
+// RC-02; MVP §4
 const throughTurnOne = async (fake: FakeAnthropic = fakeAnthropic(), prepared?: Prepared) => {
   const flight = prepared ?? (await flown());
   const { flightId, turnIndex } = await begun(flight);
@@ -411,7 +411,6 @@ describe("the Runtime's context holds exactly what its Role Input Contract requi
       "constitution-texts.md": (t) => insertAfter(markOtherAims(t, MARKER), /^## 11\.2 /, MARKER),
     });
 
-  // a sent-back first package marked in its scene, then a flown one whose Designer Output carries a marked Collins response
   const designer: ScriptedReply[] = [
     { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
     {
@@ -559,7 +558,7 @@ describe("only the pilot ends a flight, with End flight, and nothing runs after 
     queue: jobQueue(queue()),
   });
 
-  // fake-anthropic.ts, `Pause`: a turn's stream held before one chunk
+  // fake-anthropic.ts, `Pause`
   const held = (text: string, before: number) => {
     let release = () => {};
     const until = new Promise<void>((resolve) => {
@@ -569,7 +568,6 @@ describe("only the pilot ends a flight, with End flight, and nothing runs after 
     return { reply: { chunks, pauses: { before, until } }, release };
   };
   const wordsBegun = (text: string) => Math.floor((text.indexOf('"message"') + 40) / 7);
-  // every word of the chunks the stream sends before it is held, which the screen shows before the turn waits on the next chunk
   const wordsBeforeHold = (chunks: string[], before: number) =>
     streamedFields().push(chunks.slice(0, before).join("")).text.get("message") ?? "";
 

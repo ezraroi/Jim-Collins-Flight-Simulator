@@ -33,12 +33,12 @@ describe("the job queue holds only pointers, and the application's role runs it 
   });
 });
 
-// MVP §11, *The Run Harness*: one job for each package attempt, decided jointly with Roi on 7 December 2026
+// MVP §11, *The Run Harness*
 describe("each package attempt is a job of its own, which never expires while one of its calls can still succeed (MVP §11, *The Run Harness*)", () => {
   const SETTINGS = { apiKey: "k", baseUrl: "http://fake.test", timeoutMilliseconds: 600_000, transportRetries: 2 };
 
   test("the expiry covers two model steps of three attempts, each call its timeout for every transport try and the SDK's longest wait between them, plus a margin", () => {
-    // 2 steps × 3 attempts × (600 s × 3 tries + 2 waits × 60 s) + 60 s
+    // MVP §11, *The Run Harness*
     expect(packageAttemptExpiry(SETTINGS)).toBe(11_580);
     expect(packageAttemptExpiry({ ...SETTINGS, timeoutMilliseconds: 1_500, transportRetries: 0 })).toBe(69);
   });
@@ -55,7 +55,7 @@ describe("each package attempt is a job of its own, which never expires while on
   });
 });
 
-// MVP §11, *The Run Harness*, *The local stack*: a debrief job that fails for good, decided jointly with Roi on 7 December 2026
+// MVP §11, *The Run Harness*, *The local stack*
 describe("the migration sets the debrief's dead letter on a database whose queue already exists (IF-17; MVP §11, *The Run Harness*)", () => {
   test("a debrief queue with no dead letter passes to *debrief-failed* once the migration runs again", async () => {
     const { ownerPool, applicationUrl } = database();
@@ -69,7 +69,7 @@ describe("the migration sets the debrief's dead letter on a database whose queue
   });
 });
 
-// MVP §11, *The Run Harness*: a dispute-decision job that fails for good, decided jointly with Roi on 7 December 2026
+// MVP §11, *The Run Harness*
 describe("the migration sets the dispute decision's dead letter on a database whose queue already exists (IF-25; MVP §11, *The Run Harness*)", () => {
   test("a dispute-decision queue with no dead letter passes to *decision-failed* once the migration runs again", async () => {
     const { ownerPool, applicationUrl } = database();

@@ -55,7 +55,7 @@ const turn = (k: number): RuntimeTurn => {
   return found;
 };
 const textOf = (t: unknown) => JSON.stringify(t);
-// RC-03: a fact outside the Scenario World refuses the turn on its Move
+// RC-03
 const badTurn = (k: number) => ({ ...turn(k), move: { ...turn(k).move, revealedFactIds: ["no-such-fact"] } });
 const badFact = (k: number): ScriptedReply => ({ text: textOf(badTurn(k)) });
 
@@ -306,7 +306,6 @@ describe("a stream that stalls after its words began is bounded by the model cal
     const chunks = [text.slice(0, text.indexOf('"message"') + 40)];
     const fake = fakeAnthropic({ runtime: [{ chunks, breaks: "by stalling" }] }, { timeoutMilliseconds: 300 });
     const sink = recording();
-    // the call's timer runs on a clock the test moves, only once the stream has stalled: a slow machine neither ends the stalled call before its words nor runs the retry out of time
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const generation = await (async () => {
       try {

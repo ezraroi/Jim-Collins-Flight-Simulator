@@ -73,7 +73,7 @@ export function editedTexts(texts: AuthoredTexts, edits: Record<string, (text: s
   return edited;
 }
 
-// PC §9's sections the aim PC §9.4 does not load; constitution-texts.md
+// PC §9, §9.4; constitution-texts.md
 export const markOtherAims = (text: string, marker: string): string =>
   [/^## 9\.2 /, /^## 9\.3 /, /^## 9\.5 /, /^## 9\.6 /].reduce((t, heading) => insertAfter(t, heading, marker), text);
 
@@ -114,7 +114,7 @@ export const contextPartsOf = (event: FlightEvent) =>
 
 type PreparationServices = Omit<Parameters<typeof prepareFlight>[0], "queue">;
 
-// MVP §11, *The Run Harness*: the jobs a preparation queues, held in order and run here as the worker runs them
+// MVP §11, *The Run Harness*
 export function heldJobs(): JobQueue & { sent: { name: JobName; data: JobData<JobName> }[] } {
   const sent: { name: JobName; data: JobData<JobName> }[] = [];
   return {
@@ -126,7 +126,7 @@ export function heldJobs(): JobQueue & { sent: { name: JobName; data: JobData<Jo
   };
 }
 
-// MVP §11, *The Run Harness*: the prepare-flight job, then each package-attempt job it and they queue
+// MVP §11, *The Run Harness*
 export async function runPreparation(services: PreparationServices, data: unknown) {
   const queue = heldJobs();
   const withQueue = { ...services, queue };

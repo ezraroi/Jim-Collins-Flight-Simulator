@@ -1,4 +1,4 @@
-// MVP §11, *The guardrails*: one throwaway PostgreSQL for the whole Vitest run, migrated once into a template that each database test file copies (test-database.ts)
+// MVP §11, *The guardrails*
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { Pool } from "pg";
 import { PgBoss } from "pg-boss";
@@ -11,16 +11,14 @@ const TEMPLATE = "flight_template";
 
 declare module "vitest" {
   export interface ProvidedContext {
-    // the owner's URL of the server's maintenance database and the migrated template, or why the server did not start
     testDatabase: { ownerUrl: string; template: string } | { failed: string };
   }
 }
 
-// a throwaway server: every file's pools and job queues at once, and no durability or autovacuum, which could connect to the template while a file copies it
 const SERVER_SETTINGS = ["max_connections=1000", "fsync=off", "synchronous_commit=off", "autovacuum=off"];
 
 export default async function setup(project: TestProject): Promise<(() => Promise<void>) | undefined> {
-  // a file with no database test still runs without Docker; a database test fails, in test-database.ts, rather than skipping
+  // MVP §11, *The guardrails*
   let container;
   try {
     container = await new PostgreSqlContainer(IMAGE)
@@ -35,7 +33,6 @@ export default async function setup(project: TestProject): Promise<(() => Promis
   }
   const started = container;
   try {
-    // the template is copied only while nothing is connected to it, so its pool ends here
     const ownerPool = new Pool({ connectionString: started.getConnectionUri() });
     try {
       const applicationUrl = new URL(started.getConnectionUri());
