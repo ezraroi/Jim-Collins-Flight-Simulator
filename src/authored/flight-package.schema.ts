@@ -121,7 +121,7 @@ const SceneSource = z
 
 /** SG §1.7; SC §8.4 */
 const perturbationBase = { id, description: text };
-const Perturbation = z.discriminatedUnion("kind", [
+const PerturbationInstance = z.discriminatedUnion("kind", [
   z.object({ ...perturbationBase, kind: z.literal("pressure") }).strict(),
   z
     .object({
@@ -180,7 +180,7 @@ const contentFields = {
   sceneSource: SceneSource.describe("SG §1.8."),
   strategicStructure: StrategicStructure,
   scenarioWorld: ScenarioWorld,
-  validPerturbations: z.array(Perturbation).describe("SG §1.7; SC §8.4."),
+  validPerturbations: z.array(PerturbationInstance).describe("SG §1.7; SC §8.4."),
   interactionRequirements: InteractionRequirements,
   evaluationContract: EvaluationContract,
   runtimeBoundaries: z
