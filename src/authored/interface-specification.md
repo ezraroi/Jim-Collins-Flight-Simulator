@@ -138,5 +138,5 @@ The record calls this a dispute (MVP §5); the screen never does.
 ## What this version does not hold
 
 - **Layout and visual design** beyond what a rule states: sizes, typefaces, colours, the shape of a screen on a phone.
-- **Accessibility beyond IF-09.** Research #50 (1.4) suggests a chat log announced politely and status messages that reach assistive technology; neither is decided.
+- **Accessibility beyond IF-09 and IF-32.** Research #50 (1.4) suggests a chat log announced politely and status messages that reach assistive technology; neither is decided.
 - **The debrief naming the modelled-on case.** IF-08 keeps the case off the card only. The Evaluator receives the whole Flight Package, `modelledOn` included, and nothing in its Role Contract asks it to name the case.

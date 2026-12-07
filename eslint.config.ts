@@ -52,6 +52,15 @@ const envProperty = [
   { object: "process", property: "env", message: `process.env is read only in ${CONFIG} (MVP §11, L6, L7).` },
 ];
 
+// MVP §11, *The guardrails*; interface-words.ts
+const WORD_ATTRIBUTE =
+  "JSXAttribute[name.name=/^(alt|title|placeholder|label|aria-label|aria-description|aria-placeholder|aria-roledescription|aria-valuetext)$/]";
+const wordAttributeSyntax = [
+  `${WORD_ATTRIBUTE} > Literal`,
+  `${WORD_ATTRIBUTE} > JSXExpressionContainer > Literal`,
+  `${WORD_ATTRIBUTE} > JSXExpressionContainer > TemplateLiteral`,
+].map((selector) => ({ selector, message: "A word the pilot sees comes from interface-words.ts, by ID (MVP §11)." }));
+
 // MVP §11, *The guardrails*
 const jsxA11y = nextVitals.flatMap((c) => Object.entries(c.plugins ?? {})).find(([name]) => name === "jsx-a11y")?.[1];
 const jsxA11yRecommended = jsxA11y?.configs?.recommended;
@@ -111,10 +120,14 @@ export default defineConfig(
     rules: { "no-restricted-syntax": ["error", ...mockSyntax] },
   },
   {
+    files: ["src/app/**/*.tsx", "src/components/**/*.tsx"],
+    rules: jsxA11yRecommended.rules,
+  },
+  {
     files: ["src/app/**/*.tsx"],
     rules: {
-      ...jsxA11yRecommended.rules,
       "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true }],
+      "no-restricted-syntax": ["error", ...wordAttributeSyntax, ...mockSyntax],
     },
   },
   {
