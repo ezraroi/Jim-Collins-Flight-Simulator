@@ -33,6 +33,7 @@ import {
   runPreparation,
 } from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
+import { streamedFields } from "./streamed-fields";
 
 const database = migratedTestDatabase();
 const collins = loadCollins();
@@ -560,6 +561,9 @@ describe("only the pilot ends a flight, with End flight, and nothing runs after 
     return { reply: { chunks, pauses: { before, until } }, release };
   };
   const wordsBegun = (text: string) => Math.floor((text.indexOf('"message"') + 40) / 7);
+  // every word of the chunks the stream sends before it is held, which the screen shows before the turn waits on the next chunk
+  const wordsBeforeHold = (chunks: string[], before: number) =>
+    streamedFields().push(chunks.slice(0, before).join("")).text.get("message") ?? "";
 
   test("End flight after a delivered turn records end flight once; the conversation stays as it was, awaiting nothing; a message, a beginning or a second end writes nothing", async () => {
     const { pilotId, flightId } = await throughTurnOne();
@@ -593,7 +597,9 @@ describe("only the pilot ends a flight, with End flight, and nothing runs after 
     const { flightId, turnIndex } = await begun(prepared);
     const sink = recording();
     const running = runtimeTurn(servicesWith(fake), prepared.pilotId, flightId, turnIndex, sink.sink);
-    await expect.poll(() => sink.words().length).toBeGreaterThan(0);
+    const shownBeforeHold = wordsBeforeHold(reply.chunks, wordsBegun(text));
+    expect(shownBeforeHold).not.toBe("");
+    await expect.poll(() => sink.words()).toBe(shownBeforeHold);
     const before = sink.shown.length;
     expect((await endFlight(services(), prepared.pilotId)).ok).toBe(true);
     release();

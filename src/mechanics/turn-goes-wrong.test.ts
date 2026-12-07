@@ -1,5 +1,5 @@
 import { PgBoss } from "pg-boss";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { askForFlight } from "./ask-for-flight";
@@ -306,7 +306,18 @@ describe("a stream that stalls after its words began is bounded by the model cal
     const chunks = [text.slice(0, text.indexOf('"message"') + 40)];
     const fake = fakeAnthropic({ runtime: [{ chunks, breaks: "by stalling" }] }, { timeoutMilliseconds: 300 });
     const sink = recording();
-    const generation = await runtimeTurn(servicesWith(fake), pilotId, flightId, 1, sink.sink);
+    // the call's timer runs on a clock the test moves, only once the stream has stalled: a slow machine neither ends the stalled call before its words nor runs the retry out of time
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const generation = await (async () => {
+      try {
+        const running = runtimeTurn(servicesWith(fake), pilotId, flightId, 1, sink.sink);
+        await expect.poll(() => sink.words().length).toBeGreaterThan(0);
+        vi.advanceTimersByTime(300);
+        return await running;
+      } finally {
+        vi.useRealTimers();
+      }
+    })();
     expect(generation.outcome).toBe("accepted");
     const [stalled] = runtimeCalls(await store().flight(pilotId, flightId));
     expect(stalled?.data).toMatchObject({ outcome: "failed", error: { retryable: true } });
