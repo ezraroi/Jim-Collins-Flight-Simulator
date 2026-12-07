@@ -12,7 +12,7 @@ import { flightTranscript, flownPackage, runtimeMoves } from "./flight-record-vi
 import type { ModelChoice, Models } from "./models";
 import { file } from "./preparation-sources";
 import { reasonsOf } from "./result";
-import { retried } from "./retry";
+import { ATTEMPTS_PER_REQUEST, retried } from "./retry";
 import { checkRuntimeMove, checkRuntimeTurn, type RunState } from "./runtime-turn-checks";
 
 export interface RuntimeServices extends GenerateServices {
@@ -29,9 +29,6 @@ export interface TurnSink {
 
 // runtime-input-contract.ts, the inputs loaded "as recorded" from the flight's first Runtime call; MVP §11
 const KEPT_TEXTS = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"] as const;
-
-// MVP §11, *The Run Harness*: each request is allowed two retries
-const ATTEMPTS_PER_REQUEST = 3;
 
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
 
@@ -146,6 +143,7 @@ export async function runtimeTurn(
   flightId: string,
   turnIndex: number,
   sink: TurnSink,
+  firstRetry = 0,
 ): Promise<Generation<RuntimeTurn>> {
   let shown = false;
   return retried(async (retry) => {
@@ -182,5 +180,5 @@ export async function runtimeTurn(
         },
       },
     });
-  });
+  }, firstRetry);
 }

@@ -24,6 +24,7 @@ interface Services {
   client: ModelClient;
   texts: AuthoredTexts;
   models: Models;
+  replyTimeoutMilliseconds: number;
 }
 
 let built: Services | undefined;
@@ -40,6 +41,7 @@ export function services(): Services {
       client: modelClient(config.model),
       texts,
       models: modelsOf(texts),
+      replyTimeoutMilliseconds: config.model.timeoutMilliseconds,
       signIn: betterAuthSignIn(database, config.signIn, directory),
       localSignIn: config.signIn.local,
       pool,

@@ -21,7 +21,10 @@ export type ScriptedReply =
   | { text: string }
   | { status: number }
   | { findings: Record<string, FindingOverride> }
-  | { chunks: string[]; breaks?: "with an error event" | "with the connection" };
+  | { chunks: string[]; breaks?: Break };
+
+// #91: a stream that breaks, or that stalls after its words began until the request is aborted
+type Break = "with an error event" | "with the connection" | "by stalling";
 
 // package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts
 type Role = "designer" | "gate" | "runtime";
@@ -91,11 +94,7 @@ const chunked = (text: string) =>
   Array.from({ length: Math.ceil(text.length / CHUNK) }, (_, i) => text.slice(i * CHUNK, (i + 1) * CHUNK));
 
 // Anthropic's Messages API, streaming: its server-sent events
-function streamed(
-  chunks: readonly string[],
-  model: unknown,
-  breaks?: "with an error event" | "with the connection",
-): Response {
+function streamed(chunks: readonly string[], model: unknown, breaks?: Break, signal?: AbortSignal | null): Response {
   const event = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
   const body = [
     event("message_start", {
@@ -122,6 +121,20 @@ function streamed(
           if (sent) controller.error(new TypeError("terminated"));
           else controller.enqueue(encoded);
           sent = true;
+        },
+      }),
+      { headers: { "content-type": "text/event-stream" } },
+    );
+  }
+  if (breaks === "by stalling") {
+    const encoded = new TextEncoder().encode(body);
+    return new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(encoded);
+          signal?.addEventListener("abort", () => {
+            controller.error(new DOMException("This operation was aborted", "AbortError"));
+          });
         },
       }),
       { headers: { "content-type": "text/event-stream" } },
@@ -162,7 +175,7 @@ function gateFindingsText(body: unknown, overrides: Record<string, FindingOverri
 
 const parsed = (text: string): unknown => JSON.parse(text);
 
-const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown): Response => {
+const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown, signal?: AbortSignal | null): Response => {
   if ("status" in scripted)
     return Response.json(
       {
@@ -173,7 +186,7 @@ const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown): Respon
     );
   if (field(body, "stream") === true)
     return "chunks" in scripted
-      ? streamed(scripted.chunks, model, scripted.breaks)
+      ? streamed(scripted.chunks, model, scripted.breaks, signal)
       : streamed(chunked("text" in scripted ? scripted.text : ""), model);
   const text =
     "text" in scripted
@@ -210,7 +223,7 @@ export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettin
     requests.push({ url, body, role });
     const index = requests.filter((r) => r.role === role).length - 1;
     const model = field(body, "model");
-    return Promise.resolve(replyOf(script[role]?.[index] ?? defaultReply(role, body), body, model));
+    return Promise.resolve(replyOf(script[role]?.[index] ?? defaultReply(role, body), body, model, init?.signal));
   };
   return { client: modelClient({ ...FAKE_SETTINGS, ...settings }, fetch), requests };
 }

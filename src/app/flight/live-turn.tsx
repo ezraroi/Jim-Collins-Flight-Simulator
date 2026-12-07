@@ -1,5 +1,5 @@
 "use client";
-// IF-09, IF-10, IF-11, IF-29; MVP §11, *How the application runs*: a turn streams in the response to the request that asked for it; the screen keeps no copy of the conversation
+// IF-09, IF-10, IF-11, IF-12, IF-13, IF-29; MVP §11, *How the application runs*: a turn streams in the response to the request that asked for it; the screen keeps no copy of the conversation
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { z } from "zod/v4";
@@ -106,6 +106,25 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
           {WORDS[failure]}
         </p>
       )}
+      {streaming === null && awaiting === "could-not-answer" ? (
+        <div role="alert" className="flex flex-col items-start gap-3 text-muted-foreground">
+          <p>{WORDS["failure.could-not-answer"]}</p>
+          <Button
+            variant="outline"
+            className="rounded-xl"
+            onClick={() => {
+              run(fetch("/flight/try-again", { method: "POST" }));
+            }}
+          >
+            {WORDS["failure.try-again"]}
+          </Button>
+        </div>
+      ) : null}
+      {streaming === null && awaiting === "cannot-continue" ? (
+        <p role="alert" className="text-muted-foreground">
+          {WORDS["failure.cannot-continue"]}
+        </p>
+      ) : null}
       {inProgress ? (
         <p role="status" className="inline-flex w-fit rounded-full bg-card px-4 py-2 text-lg leading-none shadow-sm">
           {WORDS["chat.in-progress"]}

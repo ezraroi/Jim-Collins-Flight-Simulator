@@ -1,4 +1,5 @@
 // IF-07, IF-09, IF-10, IF-29; RC-02; MVP §4; MVP §11, *How the application runs*, *The Run Harness*; SC §16.8
+import assert from "node:assert/strict";
 import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import type { ClockAndIds } from "./clock-and-ids";
@@ -6,6 +7,7 @@ import type { FlightRecordStore } from "./flight-record-store";
 import { flownPackage } from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
 import { refuse, ok, type Result } from "./result";
+import { ATTEMPTS_PER_REQUEST } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
 // IF-09: what the screen shows of each turn, and nothing of a Move but its voice
@@ -15,8 +17,14 @@ export interface ShownTurn {
   text: string;
 }
 
-// IF-10: whose turn it is
-export type Awaiting = "scene" | "runtime" | "pilot" | "ended";
+// IF-10: whose turn it is; IF-12, IF-13: a turn with no usable output
+export type Awaiting = "scene" | "runtime" | "pilot" | "could-not-answer" | "cannot-continue" | "ended";
+
+// IF-12, IF-29; MVP §11, *How the application runs*: a reply lost in a crash is offered again after the model call's timeout
+export interface Moment {
+  now: string;
+  replyTimeoutMilliseconds: number;
+}
 
 export interface ConversationView {
   flightId: string;
@@ -45,17 +53,48 @@ function shownTurns(record: FlightRecord): ShownTurn[] {
 const latestDelivered = (record: FlightRecord) =>
   Math.max(0, ...record.filter((e) => e.step === "runtime" && e.data.outcome === "delivered").map((e) => e.turnIndex));
 
+type RuntimeEvent = Extract<FlightEvent, { step: "runtime" }>;
+
+const attemptsAt = (record: FlightRecord, turnIndex: number) =>
+  record
+    .filter((e): e is RuntimeEvent => e.step === "runtime" && e.turnIndex === turnIndex)
+    .sort((a, b) => a.retry - b.retry);
+
 // IF-10; flight-record.schema.ts: pilot message k answers Runtime turn k
-function awaitingOf(record: FlightRecord): Awaiting {
+function nextTurn(record: FlightRecord): number | undefined {
+  const delivered = latestDelivered(record);
+  if (delivered === 0) return 1;
+  return record.some((e) => e.step === "pilot message" && e.turnIndex === delivered) ? delivered + 1 : undefined;
+}
+
+// IF-12, IF-13, IF-29; MVP §11, *The Run Harness*: the turn's last request ran out, or nothing of the turn was written for longer than the model call's timeout
+function unanswered(record: FlightRecord, turnIndex: number, moment: Moment | undefined): Awaiting {
+  const attempts = attemptsAt(record, turnIndex);
+  const last = attempts.at(-1);
+  if (last?.data.outcome === "failed" && last.data.error?.retryable === false) return "cannot-continue";
+  if (last !== undefined && (last.retry + 1) % ATTEMPTS_PER_REQUEST === 0) return "could-not-answer";
+  if (moment === undefined) return "runtime";
+  const asked = record.filter(
+    (e) =>
+      (e.step === "pilot message" && e.turnIndex === turnIndex - 1) || (turnIndex === 1 && e.step === "scene shown"),
+  );
+  const latest = Math.max(...[...asked, ...attempts].map((e) => Date.parse(e.at)));
+  return Date.parse(moment.now) - latest > moment.replyTimeoutMilliseconds ? "could-not-answer" : "runtime";
+}
+
+function awaitingOf(record: FlightRecord, moment: Moment | undefined): Awaiting {
   if (record.some((e) => e.step === "end flight")) return "ended";
   if (!record.some((e) => e.step === "scene shown")) return "scene";
-  const delivered = latestDelivered(record);
-  if (delivered === 0) return "runtime";
-  return record.some((e) => e.step === "pilot message" && e.turnIndex === delivered) ? "runtime" : "pilot";
+  const next = nextTurn(record);
+  return next === undefined ? "pilot" : unanswered(record, next, moment);
 }
 
 // IF-29: every screen is rebuilt from the flight record
-export async function conversationOf(store: FlightRecordStore, pilotId: string): Promise<ConversationView | undefined> {
+export async function conversationOf(
+  store: FlightRecordStore,
+  pilotId: string,
+  moment?: Moment,
+): Promise<ConversationView | undefined> {
   const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
   if (current === null || current.stands === "preparing") return undefined;
   const record = await store.flight(pilotId, current.flightId);
@@ -65,7 +104,7 @@ export async function conversationOf(store: FlightRecordStore, pilotId: string):
     flightId: current.flightId,
     card: openingCard(pkg),
     turns: shownTurns(record),
-    awaiting: awaitingOf(record),
+    awaiting: awaitingOf(record, moment),
   };
 }
 
@@ -102,4 +141,19 @@ export async function sendPilotMessage(
   const event = FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: { text } });
   if (!(await written(store, event))) return refuse("the message is already written");
   return ok({ flightId: view.flightId, turnIndex: turnIndex + 1, text });
+}
+
+// IF-12, IF-29: try again writes no event; the next Runtime attempt, at the same turn under a new key, is its trace
+export async function tryAgain(
+  { store, clockAndIds, replyTimeoutMilliseconds }: Services & { replyTimeoutMilliseconds: number },
+  pilotId: string,
+): Promise<Result<{ flightId: string; turnIndex: number; retry: number }>> {
+  const view = await conversationOf(store, pilotId, { now: clockAndIds.now(), replyTimeoutMilliseconds });
+  if (view?.awaiting !== "could-not-answer") return refuse("no turn waits for the pilot to try again");
+  const record = await store.flight(pilotId, view.flightId);
+  const turnIndex = nextTurn(record);
+  assert(turnIndex !== undefined, "a turn that could not answer is the next turn");
+  const last = attemptsAt(record, turnIndex).at(-1);
+  const retry = last === undefined ? 0 : (Math.floor(last.retry / ATTEMPTS_PER_REQUEST) + 1) * ATTEMPTS_PER_REQUEST;
+  return ok({ flightId: view.flightId, turnIndex, retry });
 }

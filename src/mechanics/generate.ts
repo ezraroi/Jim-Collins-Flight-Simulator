@@ -11,7 +11,7 @@ import type { FlightRecordStore } from "./flight-record-store";
 import type { ModelChoice } from "./models";
 import { streamedFields } from "./streamed-fields";
 
-export type ModelClient = Pick<Anthropic, "messages">;
+export type ModelClient = Pick<Anthropic, "messages" | "timeout">;
 
 // MVP §11, *The model*, rule 1; #79, *Config module*
 export function modelClient(settings: ModelSettings, fetch?: typeof globalThis.fetch): ModelClient {
@@ -127,11 +127,15 @@ const textOf = (reply: Anthropic.Message) =>
 interface Shown {
   firstWordAt?: string;
   refused?: [string, ...string[]];
+  timedOut?: boolean;
 }
+
+// MVP §11, *How the application runs*: a streamed call is bounded, whole, by the model call's timeout; #91
+const TIMED_OUT = "the streamed call ran past the model call's timeout";
 
 const firstWord = (shown: Shown) => (shown.firstWordAt === undefined ? {} : { firstWordAt: shown.firstWordAt });
 
-// MVP §11, *How the application runs*: the Move is checked as soon as it is complete, and only then do the words stream; a refused output is still read whole
+// MVP §11, *How the application runs*: a streamed call is bounded, whole, by the model call's timeout; #91
 async function streamedText(
   client: ModelClient,
   request: Anthropic.MessageCreateParamsNonStreaming,
@@ -140,11 +144,35 @@ async function streamedText(
   shown: Shown,
   jsonOf: (raw: string) => { value: unknown } | undefined,
 ): Promise<string> {
+  const bound = new AbortController();
+  const timer = setTimeout(() => {
+    shown.timedOut = true;
+    bound.abort();
+  }, client.timeout);
+  try {
+    const raw = await streamedWithin(client, request, streamed, clockAndIds, shown, jsonOf, bound.signal);
+    if (shown.timedOut === true) throw new Anthropic.APIConnectionTimeoutError({ message: TIMED_OUT });
+    return raw;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// MVP §11, *How the application runs*: the Move is checked as soon as it is complete, and only then do the words stream; a refused output is still read whole
+async function streamedWithin(
+  client: ModelClient,
+  request: Anthropic.MessageCreateParamsNonStreaming,
+  streamed: Streamed,
+  clockAndIds: ClockAndIds,
+  shown: Shown,
+  jsonOf: (raw: string) => { value: unknown } | undefined,
+  signal: AbortSignal,
+): Promise<string> {
   const fields = streamedFields();
   let raw = "";
   let passed = false;
   let sent = 0;
-  const stream = await client.messages.create({ ...request, stream: true });
+  const stream = await client.messages.create({ ...request, stream: true }, { signal });
   for await (const event of stream) {
     if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
     raw += event.delta.text;
@@ -237,7 +265,10 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
     data = {
       ...base,
       outcome: "failed" as const,
-      error: { message: error.message || error.constructor.name, retryable: isRetryable(statusOf(error)) },
+      error: {
+        message: shown.timedOut === true ? TIMED_OUT : error.message || error.constructor.name,
+        retryable: isRetryable(statusOf(error)),
+      },
       ...firstWord(shown),
     };
   }

@@ -1,4 +1,4 @@
-// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-29, IF-32
+// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-12, IF-13, IF-29, IF-32
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -14,14 +14,14 @@ import { WaitForChange } from "./wait-for-change";
 
 async function Flight() {
   const requestHeaders = await headers();
-  const { signIn, store } = services();
+  const { signIn, store, clockAndIds, replyTimeoutMilliseconds } = services();
   const pilotId = await signIn.pilotOf(requestHeaders);
   if (pilotId === undefined) redirect("/sign-in");
   const { current, noFlight } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
   if (current === null && noFlight) return <NoFlight />;
   if (current === null) redirect("/");
   if (current.stands !== "preparing") {
-    const conversation = await conversationOf(store, pilotId);
+    const conversation = await conversationOf(store, pilotId, { now: clockAndIds.now(), replyTimeoutMilliseconds });
     if (conversation === undefined) redirect("/");
     const { card, turns, awaiting } = conversation;
     return (

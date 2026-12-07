@@ -4,15 +4,19 @@ import type { Generation } from "./generate";
 // MVP §11, *The Run Harness*
 const MODEL_CALL_RETRIES = 2;
 
+// MVP §11, *The Run Harness*: each request is allowed two retries; IF-12
+export const ATTEMPTS_PER_REQUEST = MODEL_CALL_RETRIES + 1;
+
 // MVP §11, *The Run Harness*: three Flight Packages for one request
 export const PACKAGE_ATTEMPTS = ["1", "2", "3"] as const;
 
-// MVP §11, *Errors, retries and logs*
+// MVP §11, *Errors, retries and logs*; IF-12: try again continues the retry count from `first`
 export async function retried<T>(
   attempt: (retry: number, previous: Generation<T> | undefined) => Promise<Generation<T>>,
+  first = 0,
 ): Promise<Generation<T>> {
-  let last = await attempt(0, undefined);
-  for (let retry = 1; retry <= MODEL_CALL_RETRIES; retry++) {
+  let last = await attempt(first, undefined);
+  for (let retry = first + 1; retry <= first + MODEL_CALL_RETRIES; retry++) {
     if (last.outcome === "accepted" || (last.outcome === "failed" && !last.error.retryable)) return last;
     last = await attempt(retry, last);
   }
