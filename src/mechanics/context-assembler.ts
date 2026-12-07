@@ -22,7 +22,7 @@ const AssembledContext = z.looseObject({
 interface TextBlock {
   type: "text";
   text: string;
-  cache_control?: { type: "ephemeral" };
+  cache_control?: { type: "ephemeral"; ttl: "1h" };
 }
 
 type Role = "user" | "assistant";
@@ -38,18 +38,16 @@ interface RenderedRequest {
   messages: Message[];
 }
 
-// MVP §11, *The model*
-export interface Turn {
-  role: Role;
-  texts: string[];
-}
+// MVP §11, *The model*; role-input-contract.schema.ts, `runtime-conversation-turns`, `talk-conversation-turns`
+const Turn = z.object({ role: z.enum(["user", "assistant"]), texts: z.array(z.string()) });
+export type Turn = z.infer<typeof Turn>;
+const Conversation = z.object({ turns: z.array(Turn), replaced: z.array(z.string()) });
+export type Conversation = z.infer<typeof Conversation>;
 
-// MVP §11, *The model*; runtime-input-contract.ts; evaluator-input-contract.ts
-export interface Conversation {
-  turns: Turn[];
-  replaced: string[];
-  eachTurn: readonly z.infer<typeof InputArtifact>[];
-}
+// role-input-contract.schema.ts, `runtime-conversation-turns`, `talk-conversation-turns`
+const CONVERSATION_TURNS: readonly string[] = ["runtime-conversation-turns", "talk-conversation-turns"];
+
+type Artifact = z.infer<typeof InputArtifact>;
 
 export interface Context {
   parts: ContextPart[];
@@ -83,7 +81,7 @@ function permitted(content: unknown, fields: readonly string[] | undefined): Res
 export function assembleContext(
   contract: RoleInputContract,
   sources: Sources,
-  conversation?: Conversation,
+  eachTurn: readonly Artifact[] = [],
 ): Result<Context> {
   const required = new Set<string>(contract.required.map((r) => r.artifact));
   const unasked = Object.keys(sources).filter((artifact) => !required.has(artifact));
@@ -103,7 +101,12 @@ export function assembleContext(
   const [prompt, ...more] = parts.filter((p) => p.artifact === "role-contract");
   if (typeof prompt?.content !== "string" || more.length > 0)
     return notOk("the context holds no one Part 2 of the Role Contract");
-  const request = rendered(prompt.content, parts, conversation);
+  const turns = parts.filter((p) => CONVERSATION_TURNS.includes(p.artifact));
+  if (turns.length > 1) return notOk("the context holds more than one conversation");
+  const [turnsPart] = turns;
+  const conversation = turnsPart === undefined ? undefined : Conversation.safeParse(turnsPart.content);
+  if (conversation?.success === false) return notOk(`${turnsPart?.artifact ?? ""} is not built as turns`);
+  const request = rendered(prompt.content, parts, conversation?.data, eachTurn);
   if (request.messages.at(-1)?.role !== "user") return notOk("the conversation does not end on a user turn");
   if (request.messages.some((m) => m.content.some((b) => b.text === "")))
     return notOk("the conversation holds an empty turn");
@@ -111,7 +114,7 @@ export function assembleContext(
 }
 
 // MVP §11, *The model*
-const CACHED = { type: "ephemeral" } as const;
+const CACHED = { type: "ephemeral", ttl: "1h" } as const;
 
 const block = (text: string): TextBlock => ({ type: "text", text });
 
@@ -139,12 +142,17 @@ function appended(messages: Message[], role: Role, blocks: TextBlock[]): void {
 }
 
 // MVP §11, *The model*
-function rendered(system: string, parts: readonly ContextPart[], conversation?: Conversation): RenderedRequest {
-  const material = parts.filter((p) => p.artifact !== "role-contract");
+function rendered(
+  system: string,
+  parts: readonly ContextPart[],
+  conversation: Conversation | undefined,
+  eachTurns: readonly Artifact[],
+): RenderedRequest {
+  const material = parts.filter((p) => p.artifact !== "role-contract" && !CONVERSATION_TURNS.includes(p.artifact));
   const prompt = [{ ...block(system), cache_control: CACHED }];
   if (conversation === undefined)
     return { system: prompt, messages: [{ role: "user", content: material.map(tagged) }] };
-  const eachTurn = new Set<string>(conversation.eachTurn);
+  const eachTurn = new Set<string>(eachTurns);
   const messages: Message[] = [];
   appended(messages, "user", material.filter((p) => !eachTurn.has(p.artifact)).map(tagged));
   cachedAtEnd(messages);

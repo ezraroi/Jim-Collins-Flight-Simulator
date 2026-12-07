@@ -118,7 +118,7 @@ const Block = z
     type: z.literal("text"),
     text: z.string(),
     cache_control: z
-      .object({ type: z.literal("ephemeral") })
+      .object({ type: z.literal("ephemeral"), ttl: z.literal("1h") })
       .strict()
       .optional(),
   })

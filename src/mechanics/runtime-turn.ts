@@ -128,6 +128,7 @@ function runtimeSources(
       content: z.toJSONSchema(RuntimeTurn),
     },
     "run-state": { version: read, content: state },
+    "runtime-conversation-turns": { version: read, content: runtimeConversation(record, turnIndex) },
     "refused-runtime-turn": refusedTurns(record, turnIndex, retry),
   });
   return { sources, model: first?.model ?? models.Runtime, state };
@@ -144,10 +145,7 @@ export function runtimeContext(
   const pkg = flownPackage(record);
   if (pkg === null) throw new Error("the flight holds no flown package");
   const { sources, model, state } = runtimeSources(texts, models, record, turnIndex, retry);
-  const context = assembleContext(RUNTIME_INPUT_CONTRACT, sources, {
-    ...runtimeConversation(record, turnIndex),
-    eachTurn: EACH_TURN,
-  });
+  const context = assembleContext(RUNTIME_INPUT_CONTRACT, sources, EACH_TURN);
   if (!context.ok) throw new Error(`the Runtime's context cannot be assembled: ${context.reasons.join("; ")}`);
   return { context: context.value, model, state, pkg };
 }

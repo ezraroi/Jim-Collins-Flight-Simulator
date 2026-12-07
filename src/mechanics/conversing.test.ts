@@ -574,7 +574,7 @@ describe("the Runtime's context holds exactly what its Role Input Contract requi
     expect(third?.content.at(-1)?.cache_control).toBeUndefined();
     expect(requestOf(call(calls, 3, 0)).messages[4]?.content[0]).toMatchObject({
       text: "Second reply.",
-      cache_control: { type: "ephemeral" },
+      cache_control: { type: "ephemeral", ttl: "1h" },
     });
   });
 

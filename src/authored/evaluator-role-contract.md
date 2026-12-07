@@ -1,6 +1,6 @@
 # Evaluator Role Contract
 
-**Version:** 0.7 **Date:** 7 December 2026 **Owner:** Roi
+**Version:** 0.7 **Date:** 8 December 2026 **Owner:** Roi
 **Model:** `claude-opus-5-5` **Effort:** `medium` **Maximum output tokens:** `3500`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Evaluation Report, and each part an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Evaluator LLM's stable prompt; Parts 1 and 3 are for people.
@@ -37,7 +37,7 @@
 
 Experience feedback — burden, relevance, usefulness — reaches no mode: code acknowledges it, and the pilot is the final authority on it (PC §20.2; SC §16.6).
 
-**Inputs.** Exactly the ones the Role Input Contract lists for the mode. In the dispute talk, the conversation so far comes after them as turns: the dispute's opening and each pilot message, and each of the Evaluator's own talk outputs whole (MVP §11, *The model*).
+**Inputs.** Exactly the ones the Role Input Contract lists for the mode. In the dispute talk, they include the conversation so far as turns: the dispute's opening and each pilot message, and each of the Evaluator's own talk outputs whole (MVP §11, *The model*).
 
 **Outputs.** The Evaluation Report; the Evaluator's parts of the Feedback Record: each dispute-talk turn and each decision. The pilot sees the report only as code's pilot view of it (MVP §8).
 

@@ -45,6 +45,8 @@ export const InputArtifact = z.enum([
   "refused-runtime-turn",
   "session-analyzer-output-schema",
   "runtime-moves",
+  "runtime-conversation-turns",
+  "talk-conversation-turns",
 ]);
 
 export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, string> = {
@@ -72,7 +74,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "feedback-record": "a Feedback Record",
   "pilot-model-hypothesis": "a pilot-model hypothesis (the MVP has none)",
   "flight-transcript":
-    "a flight's delivered messages, the pilot's and the Runtime's, the message of a Runtime turn refused after it streamed to the pilot, marked as replaced, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves-view or refused-runtime-turn, or reach the Runtime as its own past turns",
+    "a flight's delivered messages, the pilot's and the Runtime's, the message of a Runtime turn refused after it streamed to the pilot, marked as replaced, and its event log without the Runtime Moves and refused Runtime turns, which reach a role only as runtime-moves-view, runtime-conversation-turns or refused-runtime-turn",
   "flight-package": "the FlightPackage this flight flies, the one the Package Quality Gate approved",
   "scaffold-ladder-text": "PC §14.2 and §14.3, in constitution-texts.md",
   "runtime-move-schema": "runtime-move.schema.ts, and collins-response.schema.ts",
@@ -94,6 +96,10 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
     "each Runtime turn the Run Harness refused at this turn index since the first attempt or the pilot's last try again, at most two, with the reasons its checks gave (runtime-turn-checks.ts)",
   "runtime-moves":
     "each delivered Runtime turn's Move in this flight so far, in full, a scaffold's reason and an end proposal's ground included: the Runtime's own record of what it declared, as a Runtime call recorded under the Runtime's Role Input Contract 0.6 received it; no contract requires it now",
+  "runtime-conversation-turns":
+    "this flight's conversation so far as real turns, as code builds them from the flight record (flight-record-views.ts): each delivered Runtime turn whole, Move and message, as the Runtime's own turn, with the message of any attempt at that turn refused after it streamed to the pilot, marked as replaced, just before it; and each pilot message as a user turn; on a retry, what streamed of a refused attempt at this turn index, marked as replaced, after the pilot's latest message",
+  "talk-conversation-turns":
+    "one dispute's talk so far as real turns, as code builds them from the flight record (flight-record-views.ts): its opening as the Feedback Record holds it, and each pilot turn, as user turns; each used Evaluator talk output whole as the Evaluator's own turn, with the text of any attempt at that turn refused after it streamed to the pilot, marked as replaced, just before it; on a retry, what streamed of a refused attempt at this turn index, marked as replaced, after the latest user turn",
   "session-analyzer-output-schema":
     "session-analyzer-output.schema.ts, the Evidence shape it reuses from evaluation-report.schema.ts and no other part of that file, and collins-response.schema.ts",
 };

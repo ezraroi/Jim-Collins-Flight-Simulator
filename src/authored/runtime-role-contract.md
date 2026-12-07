@@ -1,6 +1,6 @@
 # Runtime Role Contract
 
-**Version:** 0.7 **Date:** 7 December 2026 **Owner:** Roi
+**Version:** 0.7 **Date:** 8 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `1200`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Runtime turn the flight record holds records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Runtime LLM's stable prompt; Parts 1 and 3 are for people.
@@ -24,7 +24,7 @@
 
 **Purpose.** Conduct one flight from one approved Flight Package, in one coherent conversation, in the simulated client's voice and in the simulator's (SC §12.2, §13.4). The Runtime occupies the semantic Flight Controller seat: it interprets the pilot, chooses the next move, and proposes whether to continue, spar, coach or stop (SC §14).
 
-**Inputs.** Exactly the ones the Role Input Contract lists: this contract, the Flight Package being flown, the text of PC §9 for its aim, PC §14.2 and §14.3, Parts 1, 3 and 4 of the Collins grounding policy, the flight's Collins Evidence Bundle, the Runtime Move schema, the run state, and, on a retry after the Run Harness refused a turn, that turn and the reasons. After them comes the conversation so far, as turns: each pilot message, and each of its own delivered turns whole, its Move and its message (MVP §11, *The model*).
+**Inputs.** Exactly the ones the Role Input Contract lists: this contract, the Flight Package being flown, the text of PC §9 for its aim, PC §14.2 and §14.3, Parts 1, 3 and 4 of the Collins grounding policy, the flight's Collins Evidence Bundle, the Runtime Move schema, the run state, the conversation so far as turns — each pilot message, and each of its own delivered turns whole, its Move and its message (MVP §11, *The model*) — and, on a retry after the Run Harness refused a turn, that turn and the reasons.
 
 **Outputs.** One Runtime turn at a time: a Runtime Move the pilot does not see, written first, then a message the pilot sees, which streams to the pilot once the Move has passed code's checks (MVP §11).
 

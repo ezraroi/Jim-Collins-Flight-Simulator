@@ -38,7 +38,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
     expect(context.ok).toBe(true);
     if (!context.ok) return;
     expect(context.value.request.system).toEqual([
-      { type: "text", text: "## Part 2. Two\n\nsent", cache_control: { type: "ephemeral" } },
+      { type: "text", text: "## Part 2. Two\n\nsent", cache_control: { type: "ephemeral", ttl: "1h" } },
     ]);
     const [message, ...more] = context.value.request.messages;
     expect(more).toEqual([]);
@@ -89,16 +89,24 @@ describe("the Context Assembler builds each context under its Role Input Contrac
         { role: "user", texts: ["Second reply."] },
       ],
       replaced: ['{"text":"Thr","replaced":true}'],
-      eachTurn: ["run-state", "refused-runtime-turn"],
     };
+    const EACH_TURN = ["run-state", "refused-runtime-turn"] as const;
+    const withTurns = (turns: Conversation): Sources => ({
+      ...runtimeSources,
+      "runtime-conversation-turns": { version: "read", content: turns },
+    });
     const tagNames = (texts: string[]) => texts.map((t) => /^<artifact name="([^"]+)"/.exec(t)?.[1] ?? t);
 
     test("the material parts open the first user message; the turns follow, alternating; the final user turn holds the pilot's latest message, what streamed of a replaced attempt, then the parts that change each turn; breakpoints sit on the system prompt, the last material part and the pilot's latest message", () => {
-      const context = assembleContext(RUNTIME_INPUT_CONTRACT, runtimeSources, conversation);
+      const context = assembleContext(RUNTIME_INPUT_CONTRACT, withTurns(conversation), EACH_TURN);
       if (!context.ok) throw new Error(context.reasons.join("; "));
       const { system, messages } = context.value.request;
       expect(system).toEqual([
-        { type: "text", text: "## Part 2. The contract\n\nYou are the Runtime.", cache_control: { type: "ephemeral" } },
+        {
+          type: "text",
+          text: "## Part 2. The contract\n\nYou are the Runtime.",
+          cache_control: { type: "ephemeral", ttl: "1h" },
+        },
       ]);
       expect(messages.map((m) => [m.role, tagNames(m.content.map((b) => b.text))])).toEqual([
         [
@@ -122,11 +130,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
     });
 
     test("with no turn yet, the first user message is also the final one, and carries the parts that change each turn after the cached material", () => {
-      const context = assembleContext(RUNTIME_INPUT_CONTRACT, runtimeSources, {
-        turns: [],
-        replaced: [],
-        eachTurn: ["run-state", "refused-runtime-turn"],
-      });
+      const context = assembleContext(RUNTIME_INPUT_CONTRACT, withTurns({ turns: [], replaced: [] }), EACH_TURN);
       if (!context.ok) throw new Error(context.reasons.join("; "));
       const [message, ...more] = context.value.request.messages;
       expect(more).toEqual([]);
@@ -136,16 +140,31 @@ describe("the Context Assembler builds each context under its Role Input Contrac
         "refused-runtime-turn",
       ]);
       expect(message?.content.filter((b) => b.cache_control !== undefined).map((b) => b.text)).toHaveLength(1);
-      expect(message?.content[5]?.cache_control).toEqual({ type: "ephemeral" });
+      expect(message?.content[5]?.cache_control).toEqual({ type: "ephemeral", ttl: "1h" });
     });
 
     test("a conversation that ends on the role's own turn is not ok: the model is never handed its own last word", () => {
-      const context = assembleContext(RUNTIME_INPUT_CONTRACT, runtimeSources, {
-        turns: [{ role: "assistant", texts: ["One."] }],
-        replaced: [],
-        eachTurn: [],
-      });
+      const context = assembleContext(
+        RUNTIME_INPUT_CONTRACT,
+        withTurns({ turns: [{ role: "assistant", texts: ["One."] }], replaced: [] }),
+      );
       expect(context.ok).toBe(false);
+    });
+
+    test("the conversation's turns are a part of the context, named and versioned like any other, so the stamp records the point in the record they were read from; turns not built as turns are not ok", () => {
+      const context = assembleContext(RUNTIME_INPUT_CONTRACT, withTurns(conversation), EACH_TURN);
+      if (!context.ok) throw new Error(context.reasons.join("; "));
+      expect(context.value.parts.find((p) => p.artifact === "runtime-conversation-turns")).toEqual({
+        artifact: "runtime-conversation-turns",
+        version: "read",
+        content: conversation,
+      });
+      expect(JSON.stringify(context.value.request)).not.toContain("runtime-conversation-turns");
+      const bad = assembleContext(RUNTIME_INPUT_CONTRACT, {
+        ...runtimeSources,
+        "runtime-conversation-turns": { version: "read", content: ["not turns"] },
+      });
+      expect(bad.ok).toBe(false);
     });
   });
 

@@ -190,6 +190,14 @@ const DISPUTE_FORBIDDEN: ForbiddenInput[] = [
   },
 ];
 
+/** MVP §11, *The model* */
+const TALK_TURNS: RequiredInput = {
+  artifact: "talk-conversation-turns",
+  version: "as recorded",
+  when: "always: this dispute's opening and talk so far, and no other dispute's",
+  neededFor: "EV-15, EV-16: what the pilot disputes and has said, and what the Evaluator has answered (PC §20.2)",
+};
+
 /** MVP §11 */
 export const TALK_TEXTS: RequiredInput["artifact"][] = [
   "role-contract",
@@ -211,7 +219,10 @@ export const EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Evaluator",
   assembly: "dispute talk",
   version: EVALUATOR_INPUT_CONTRACT_VERSION,
-  required: keptByTheTalk([...FLIGHT_AND_STANDARDS, ...DISPUTE.filter((i) => i.artifact !== "dispute-conversation")]),
+  required: keptByTheTalk([
+    ...FLIGHT_AND_STANDARDS,
+    ...DISPUTE.map((i) => (i.artifact === "dispute-conversation" ? TALK_TURNS : i)),
+  ]),
   forbidden: DISPUTE_FORBIDDEN,
   overlayFields: [],
   retention: "full assembled context",

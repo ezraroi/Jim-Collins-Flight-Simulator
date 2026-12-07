@@ -397,12 +397,17 @@ function talkContext(
 ): { context: Context; model: ModelChoice } {
   const { "evaluation-report-schema": _schema, ...flight } = debriefSources(texts, record);
   const first = firstTalkCall(record, feedbackId);
-  const { "dispute-conversation": _conversation, ...dispute } = disputeSources(record, feedbackId);
-  const context = assembleContext(
-    EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT,
-    { ...flight, ...first?.kept, ...dispute, ...pickedEntry(record, feedbackId, collins) },
-    { ...talkConversation(record, feedbackId, turnIndex), eachTurn: [] },
-  );
+  const { "dispute-conversation": conversation, ...dispute } = disputeSources(record, feedbackId);
+  const context = assembleContext(EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT, {
+    ...flight,
+    ...first?.kept,
+    ...dispute,
+    "talk-conversation-turns": {
+      version: conversation?.version,
+      content: talkConversation(record, feedbackId, turnIndex),
+    },
+    ...pickedEntry(record, feedbackId, collins),
+  });
   if (!context.ok) throw new Error(`the dispute talk's context cannot be assembled: ${context.reasons.join("; ")}`);
   return { context: context.value, model: first?.model ?? models.Evaluator };
 }

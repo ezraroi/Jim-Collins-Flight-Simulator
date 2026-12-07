@@ -665,7 +665,7 @@ describe("K14 The three code checks run, are named in order and pass on a fixtur
   });
 });
 
-describe("K15 The Runtime's Role Input Contract requires the flown package, the bundle, the ladder text, the Move schema and the run state, and forbids the Practice Brief, the Designer Output, the Gate Report, the Rubric, other flights' packages and every artifact that holds a pilot's performance. K1, K3, K4 and K7 cover it; K2 applies to a contract that receives Brief fields, and the Runtime receives none. The Runtime Role Contract defines RC-01 to RC-21, each once.", () => {
+describe("K15 The Runtime's Role Input Contract requires the flown package, the bundle, the ladder text, the Move schema, the run state and the conversation's turns, and forbids the Practice Brief, the Designer Output, the Gate Report, the Rubric, other flights' packages and every artifact that holds a pilot's performance. K1, K3, K4 and K7 cover it; K2 applies to a contract that receives Brief fields, and the Runtime receives none. The Runtime Role Contract defines RC-01 to RC-21, each once.", () => {
   const c = RUNTIME_INPUT_CONTRACT;
 
   test("K15 Runtime allowlist and denylist", () => {
@@ -676,6 +676,7 @@ describe("K15 The Runtime's Role Input Contract requires the flown package, the 
       "scaffold-ladder-text",
       "runtime-move-schema",
       "run-state",
+      "runtime-conversation-turns",
     ];
     const forbidden = [
       "practice-brief",
@@ -2185,6 +2186,19 @@ describe("K40 An open conversation keeps its texts. The Runtime's and the disput
 
   test("K40 the second Evaluator assembly is the dispute talk", () => {
     expect(talk.assembly).toBe("dispute talk");
+  });
+
+  test("K40 each conversation's contract names its turns as an input, always loaded; the talk's turns replace the dispute's parts, which the decision keeps (MVP §11, *The model*)", () => {
+    const always = (c: RoleInputContract, a: string) => input(c, a)?.when.startsWith("always") === true;
+    expect(always(RUNTIME_INPUT_CONTRACT, "runtime-conversation-turns")).toBe(true);
+    expect(input(RUNTIME_INPUT_CONTRACT, "runtime-conversation-turns")?.neededFor).toMatch(
+      /RC-02, RC-14, RC-15, RC-16/,
+    );
+    expect(always(talk, "talk-conversation-turns")).toBe(true);
+    expect(input(talk, "dispute-conversation")).toBeUndefined();
+    expect(input(decision, "dispute-conversation")).toBeDefined();
+    expect(input(decision, "talk-conversation-turns")).toBeUndefined();
+    expect(input(debrief, "talk-conversation-turns")).toBeUndefined();
   });
 
   test.each<[string, RoleInputContract, string[]]>([

@@ -67,6 +67,13 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
         "RC-06, RC-14: the turn number and the pilot's replies so far (SC §12.2's current deterministic run state)",
     },
     {
+      artifact: "runtime-conversation-turns",
+      version: "current",
+      when: "always: this flight's conversation so far, and no other flight's",
+      neededFor:
+        "RC-02, RC-14, RC-15, RC-16: one coherent conversation (SC §12.2's current transcript), and the Interaction Requirements it tracks, the gaps it named and the end proposals it made, from its own delivered turns (MVP §4)",
+    },
+    {
       artifact: "refused-runtime-turn",
       version: "as recorded",
       when: "a retry after the Run Harness refused a turn: each turn refused at this turn index since the first attempt or the pilot's last try again, at most two, with the reasons (MVP §11; IF-12)",
