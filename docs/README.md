@@ -51,7 +51,13 @@ Under `src/` rather than `docs/`, because the application reads these files at r
 
 At the repository root, where the engineering skills look for it.
 
-- **[Glossary](../GLOSSARY.md)** — each term the governing documents, the authored artifacts and the code use, once: a document's own definition quoted word for word with its source, which governs and which `npm run validate-contracts` checks the quote against, or the glossary's own definition where no document defines the term; open it when a term's meaning is in question. A definition the glossary quotes is changed only in the document that states it, under that document's own rules, and the quote follows. A change to what one of the glossary's own terms means, where a governing document or an authored artifact uses that term, takes a DecisionRecord decided with Roi; adding a term, or rewording one of its own without changing its meaning, a skill may do in session. ([DR-0022](decisions/0022-the-glossary-quotes-the-definitions.md)).
+- **[Glossary](../GLOSSARY.md)** — each term the governing documents, the authored artifacts and the code use, once: a document's own definition quoted word for word with its source, which governs and which `npm run validate-contracts` checks the quote against, or the glossary's own definition where no document defines the term; open it when a term's meaning is in question. A definition the glossary quotes is changed only in the document that states it, under that document's own rules, and the quote follows. A change to what one of the glossary's own terms means, where a governing document, the MVP Definition or an authored artifact uses that term, takes a DecisionRecord decided with Roi; adding a term, or rewording one of its own without changing its meaning, a skill may do in session. ([DR-0022](decisions/0022-the-glossary-quotes-the-definitions.md)).
+
+## `CODING_STANDARDS.md` — the rules a review applies to the code
+
+At the repository root, where `/code-review` looks for it.
+
+- **[Coding standards](../CODING_STANDARDS.md)** — the rules a reviewer judges from a diff and no check enforces, each citing where it comes from: open it when reviewing code, never while writing it. The rules a check enforces — a lint rule, a TypeScript setting, a test or a repository setting — are listed with their homes in MVP Definition §11, *The guardrails*, decided and not yet built.
 
 ## `src/mechanics/` — the code that runs the product
 

@@ -298,6 +298,14 @@ _See_: SC §14
 **Flight pipeline**:
 "The flight pipeline is every step from the pilot's request for a flight to the end of the Session Analyzer's work" — MVP §11
 
+**Refuse**:
+"Refuse is the Run Harness's word for an output it will not use, a turn included" — MVP §11
+_See_: MVP §11, *The Run Harness*
+
+**Reject**:
+"reject is only the Package Quality Gate's verdict" — MVP §11
+_See_: MVP §11, *The Run Harness*
+
 **Selective blindness**:
 "Selective blindness is an architectural property enforced by context assembly." — SC §6.9
 _See_: SC §11.3, §11.4
@@ -333,6 +341,17 @@ _See_: SC §6.7, §15.4
 **Interface specification**:
 The authored artifact that states what the pilot sees and what each act of the pilot does.
 _See_: MVP §8
+
+### The application
+
+**Build**:
+"A build is the fixed deployable package" — MVP §11
+_Avoid_: artifact, for the deployable
+_See_: MVP §11, *How the application runs*
+
+**Release**:
+"a release is a build together with its configuration" — MVP §11
+_See_: MVP §11, *How the application runs*
 
 ### Governance
 
