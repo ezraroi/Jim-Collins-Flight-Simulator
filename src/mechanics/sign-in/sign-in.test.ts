@@ -111,6 +111,13 @@ describe.each(adapters)(
       ).toEqual({ kind: "not-matched" });
     });
 
+    test("a third address signing in with no account is turned away, not told the password is wrong", async () => {
+      const third = address("third-signing-in");
+      expect(
+        await build([address("allowed-only")]).signInLocally({ address: third, password: PASSWORD, newAccount: false }),
+      ).toEqual({ kind: "not-allowed" });
+    });
+
     test("the allow-list is checked on every sign-in, and a session outlives no removal", async () => {
       const one = address("removed");
       const before = cookieOf(await build([one]).signInLocally({ address: one, password: PASSWORD, newAccount: true }));

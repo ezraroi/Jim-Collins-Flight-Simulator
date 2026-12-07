@@ -72,7 +72,7 @@ export function betterAuthSignIn(
         : await library.api.signInEmail({ body: { email: address, password }, asResponse: true });
       if (response.ok) return { kind: "signed-in", headers: response.headers };
       const { code } = Failure.parse(await response.json());
-      return code === NOT_ALLOWED || code === SESSION_REFUSED_BY_HOOK
+      return code === NOT_ALLOWED || code === SESSION_REFUSED_BY_HOOK || !directory.allows(address)
         ? { kind: "not-allowed" }
         : { kind: "not-matched" };
     },

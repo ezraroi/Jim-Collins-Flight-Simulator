@@ -25,6 +25,13 @@ test.describe("signing in", () => {
     await expect(page).toHaveURL("/sign-in");
   });
 
+  test("a third address signing in is refused too", async ({ page }) => {
+    await fillSignIn(page, THIRD_ADDRESS);
+    await page.getByRole("button", { name: WORDS["sign-in.local"], exact: true }).click();
+    await expect(page.getByText(WORDS["sign-in.refused"])).toBeVisible();
+    await expect(page.getByRole("button")).toHaveCount(0);
+  });
+
   test("an allowed pilot signs in and sees the entry screen", async ({ page }) => {
     await signIn(page);
     await expect(page.getByText(WORDS["entry.about"])).toBeVisible();
