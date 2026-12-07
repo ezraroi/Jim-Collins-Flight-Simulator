@@ -91,7 +91,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
     "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
   "evaluation-authority-text": "PC §12.8, §13 and §15, in constitution-texts.md",
   "refused-runtime-turn":
-    "each Runtime turn the Run Harness refused at this turn index, with the reasons its checks gave (runtime-turn-checks.ts)",
+    "each Runtime turn the Run Harness refused at this turn index since the first attempt or the pilot's last try again, at most two, with the reasons its checks gave (runtime-turn-checks.ts)",
   "runtime-moves":
     "each delivered Runtime turn's Move in this flight so far, in full, a scaffold's reason and an end proposal's ground included: the Runtime's own record of what it declared",
   "session-analyzer-output-schema":
