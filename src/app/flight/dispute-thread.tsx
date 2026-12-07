@@ -172,7 +172,9 @@ function Streaming({ live }: { live: Live }) {
 }
 
 const sameTarget = (a: DisputeTarget, b: DisputeTarget) =>
-  a.kind === b.kind && (a.kind === "debrief" || (b.kind === "judgment" && a.judgmentId === b.judgmentId));
+  a.kind === "judgment"
+    ? b.kind === "judgment" && a.judgmentId === b.judgmentId
+    : b.kind === "debrief" && a.about === b.about;
 
 // IF-22; CG-27: an optional type-ahead over every node's name, which matches names only and judges nothing
 function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry: CollinsName | null) => void }) {

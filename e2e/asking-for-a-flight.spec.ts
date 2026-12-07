@@ -267,6 +267,39 @@ test.describe("asking for a flight, then conversing", () => {
     await expect(panel.getByRole("button", { name: PILOT_OPTION_WORDS.criterion })).toBeEnabled();
   });
 
+  test("talking about the standard: picking the Collins option offers a type-ahead over the copy's names, which matches what the pilot types; the thread opens under the judged-against block and stays there after a reload; I'm done brings the decision (IF-20, IF-22, IF-24, IF-29)", async ({
+    page,
+  }) => {
+    await signIn(page, SECOND_PILOT);
+    await page.goto("/flight");
+    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    const standard = panel.getByRole("region", { name: WORDS["debrief.judged-against"] });
+    await expect(standard).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await standard.getByRole("button", { name: WORDS["dispute.talk-about-this"] }).click();
+    const pick = standard.getByRole("textbox", { name: WORDS["dispute.collins-pick"] });
+    await expect(pick).toHaveCount(0);
+    await standard.getByRole("button", { name: PILOT_OPTION_WORDS.collins }).click();
+    await pick.fill("flywheel");
+    const names = standard.getByRole("list", { name: WORDS["dispute.collins-pick"] });
+    await expect(names.getByRole("button", { name: "The Flywheel Effect" }).first()).toBeVisible();
+    for (const name of await names.getByRole("button").allInnerTexts())
+      expect(name.toLowerCase()).toContain("flywheel");
+    const picking = await new AxeBuilder({ page }).analyze();
+    expect(picking.violations).toEqual([]);
+    await names.getByRole("button", { name: "The Flywheel Effect" }).first().click();
+    await expect(pick).toHaveValue("The Flywheel Effect");
+    await standard.getByRole("button", { name: WORDS["dispute.start"] }).click();
+
+    await expect(standard.getByText(TALK_TEXT)).toBeVisible({ timeout: TURN_WITHIN });
+    await page.reload();
+    await expect(standard.getByText(TALK_TEXT)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await expect(standard.getByText(TALK_TEXT)).toHaveCount(1);
+    await standard.getByRole("button", { name: WORDS["dispute.im-done"] }).click();
+    await expect(standard.getByText(DECISION_REASON)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    const text = await panel.innerText();
+    expect(text).not.toMatch(/bafy|\.(md|ts|json)\b/);
+  });
+
   test("the debrief opens over the read-only conversation and shows only the pilot view, in IF-18's order, the aim in its own word and nothing of the system's own material; an experience tap with its sentence is acknowledged by code and not asked again; done records leaving and returns the pilot to the entry (IF-15 to IF-19; IF-11; §1.1)", async ({
     page,
   }) => {

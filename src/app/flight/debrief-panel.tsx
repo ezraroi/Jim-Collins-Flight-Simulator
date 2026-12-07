@@ -66,11 +66,17 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
           {talk ? <Threads about={{ kind: "judgment", judgmentId: j.id }} /> : null}
         </div>
       ))}
-      <Talk talk={talk} place="missed" target={{ kind: "debrief" }} word="dispute.talk-about-missed" />
-      {talk ? <Threads about={{ kind: "debrief" }} /> : null}
+      <Talk
+        talk={talk}
+        place="missed"
+        target={{ kind: "debrief", about: "omission" }}
+        word="dispute.talk-about-missed"
+      />
+      {talk ? <Threads about={{ kind: "debrief", about: "omission" }} /> : null}
       <div className="rounded-2xl bg-card p-6 shadow-sm">
         <p className="leading-relaxed">{view.route}</p>
-        <Talk talk={talk} place="route" target={{ kind: "debrief" }} />
+        <Talk talk={talk} place="route" target={{ kind: "debrief", about: "classification" }} />
+        {talk ? <Threads about={{ kind: "debrief", about: "classification" }} /> : null}
       </div>
       <section aria-labelledby="judged-against" className="rounded-2xl bg-card p-6 shadow-sm">
         <h3 id="judged-against" className="text-sm font-semibold">
@@ -101,7 +107,8 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
             </div>
           )}
         </dl>
-        <Talk talk={talk} place="judged-against" target={{ kind: "debrief" }} />
+        <Talk talk={talk} place="judged-against" target={{ kind: "debrief", about: "standard" }} />
+        {talk ? <Threads about={{ kind: "debrief", about: "standard" }} /> : null}
       </section>
       <details className="rounded-2xl bg-card p-6 shadow-sm">
         <summary className="cursor-pointer text-sm font-semibold text-primary">{WORDS["debrief.more-detail"]}</summary>

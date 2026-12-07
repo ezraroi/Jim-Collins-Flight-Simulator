@@ -36,7 +36,7 @@ export function checkFeedbackRecord(record: unknown, s: FeedbackSources): Result
       if (e.collinsEntryNodeId && e.disputeType !== "Collins/content correction")
         v.push(`${where}: only a Collins dispute picks a Collins entry`);
       if (!experience) {
-        const on = `${e.target.kind === "judgment" ? `judgment ${e.target.judgmentId}` : "the debrief"} / ${e.disputeType}`;
+        const on = `${e.target.kind === "judgment" ? `judgment ${e.target.judgmentId}` : `the debrief (${e.target.kind === "debrief" ? e.target.about : ""})`} / ${e.disputeType}`;
         if (typeOnTarget.has(on))
           v.push(
             `${where}: a second dispute of one type about one target (${on}); another type is allowed (EV-16; interface specification, IF-26)`,

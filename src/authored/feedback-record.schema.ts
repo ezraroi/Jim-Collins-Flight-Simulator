@@ -87,13 +87,22 @@ export const PILOT_OPTIONS = {
 
 const PilotOption = z.enum(PILOT_OPTION_IDS);
 
+/**
+ * What a dispute about the debrief as a whole is about, as the pilot opened it
+ * (interface specification, IF-20): the classification, from the route; the
+ * standard it was judged against, from the judged-against block; or something
+ * the debrief left out. Each is a target of its own (IF-26). Decided jointly
+ * with Roi on 7 December 2026 (#79).
+ */
+export const DebriefAbout = z.enum(["classification", "standard", "omission"]);
+
 /** #37, Q13 */
 const Target = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("judgment"), evaluationReportId: id, judgmentId: id }).strict(),
   z
-    .object({ kind: z.literal("debrief"), evaluationReportId: id })
+    .object({ kind: z.literal("debrief"), about: DebriefAbout, evaluationReportId: id })
     .strict()
-    .describe("Something the debrief left out, or the debrief as a whole."),
+    .describe("The debrief as a whole: its classification, its standard, or something it left out."),
   z
     .object({ kind: z.literal("flight") })
     .strict()

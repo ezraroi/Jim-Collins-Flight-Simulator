@@ -11,6 +11,7 @@ import {
   TALK_TEXTS,
 } from "@/authored/evaluator-input-contract";
 import {
+  DebriefAbout,
   DECISION_OUTCOMES,
   DisputeDecisionOutput,
   DisputeTalkOutput,
@@ -62,10 +63,10 @@ const DISPUTE_OPTIONS: OptionId[] = Object.keys(PILOT_OPTIONS)
   .filter((o) => PILOT_OPTIONS[o].disputeType !== "experience authority");
 const DisputeOption = z.custom<OptionId>((o) => isOption(o) && DISPUTE_OPTIONS.includes(o));
 
-// IF-20: one judgment, or the debrief as a whole
+// IF-20: one judgment, or the debrief as a whole, as what the pilot pressed: the route, the judged-against block, or what the debrief missed
 export const DisputeTarget = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("judgment"), judgmentId: z.string().min(1) }).strict(),
-  z.object({ kind: z.literal("debrief") }).strict(),
+  z.object({ kind: z.literal("debrief"), about: DebriefAbout }).strict(),
 ]);
 export type DisputeTarget = z.infer<typeof DisputeTarget>;
 
@@ -121,7 +122,7 @@ const SECOND_USED_OUTPUT = "a second used output at this turn";
 
 // IF-23, IF-26: one feedback ID for one option about one target, so that a second open builds the same key
 function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId): string {
-  const about = target.kind === "judgment" ? ["judgment", target.judgmentId] : ["debrief"];
+  const about = target.kind === "judgment" ? ["judgment", target.judgmentId] : ["debrief", target.about];
   const hex = createHash("sha256")
     .update(JSON.stringify([flightId, ...about, PILOT_OPTIONS[option].disputeType]))
     .digest("hex");
@@ -183,12 +184,13 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
         : [],
     ),
   ].sort((a, b) => a.turnIndex - b.turnIndex);
+  if (target.kind === "flight") throw new Error("experience feedback opens no thread");
   const thread = {
     feedbackId,
     target:
       target.kind === "judgment"
         ? { kind: "judgment" as const, judgmentId: target.judgmentId }
-        : { kind: "debrief" as const },
+        : { kind: "debrief" as const, about: target.about },
     option,
     ...(pilotText === undefined ? {} : { pilotText }),
     turns,

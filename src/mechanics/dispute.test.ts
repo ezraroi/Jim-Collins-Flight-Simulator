@@ -193,6 +193,10 @@ async function debriefed(
 }
 
 const J1: DisputeTarget = { kind: "judgment", judgmentId: "j1" };
+// IF-20: the debrief as a whole, as the pilot pressed it: the route, the judged-against block, or what the debrief missed
+const ROUTE: DisputeTarget = { kind: "debrief", about: "classification" };
+const STANDARD: DisputeTarget = { kind: "debrief", about: "standard" };
+const MISSED: DisputeTarget = { kind: "debrief", about: "omission" };
 
 // IF-21, IF-24: `dispute.start`, then the Evaluator's first turn streams in the same request
 async function opened(
@@ -267,9 +271,7 @@ describe("the pilot opens a conversation about a judgment, and the Evaluator's f
     const second = await openDispute(pilotActs(), flight.pilotId, opening);
     expect(first.ok).toBe(true);
     expect(second.ok).toBe(false);
-    expect(
-      (await openDispute(pilotActs(), flight.pilotId, { target: { kind: "debrief" }, option: "criterion" })).ok,
-    ).toBe(false);
+    expect((await openDispute(pilotActs(), flight.pilotId, { target: ROUTE, option: "criterion" })).ok).toBe(false);
     const record = await store().flight(flight.pilotId, flight.flightId);
     expect(record.filter((e) => e.step === "feedback opened")).toHaveLength(1);
   });
@@ -562,7 +564,7 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
 });
 
 describe("at most one conversation of each type about one target, one at a time, until done (IF-19, IF-24, IF-26)", () => {
-  test("once decided, another option about the same judgment opens, and so does one about the debrief as a whole; the same option about the same target does not", async () => {
+  test("once decided, another option about the same judgment opens, and so does one about the debrief as a whole; the same option about the same target does not, and each of the classification, the standard and what was missed is a target of its own (IF-20, IF-26)", async () => {
     const flight = await debriefed();
     const decide = async () => {
       const ended = await endTalk(pilotActs(), flight.pilotId);
@@ -576,15 +578,30 @@ describe("at most one conversation of each type about one target, one at a time,
     expect((await openDispute(pilotActs(), flight.pilotId, { target: J1, option: "judgment" })).ok).toBe(false);
     await opened(flight, fakeAnthropic(), { target: J1, option: "criterion" });
     await decide();
-    await opened(flight, fakeAnthropic(), { target: { kind: "debrief" }, option: "criterion" });
+    await opened(flight, fakeAnthropic(), { target: ROUTE, option: "criterion" });
     await decide();
+    expect((await openDispute(pilotActs(), flight.pilotId, { target: ROUTE, option: "criterion" })).ok).toBe(false);
+    await opened(flight, fakeAnthropic(), { target: STANDARD, option: "criterion" });
+    await decide();
+    await opened(flight, fakeAnthropic(), { target: MISSED, option: "criterion" });
+    await decide();
+    expect((await openDispute(pilotActs(), flight.pilotId, { target: MISSED, option: "criterion" })).ok).toBe(false);
+    const view = await disputesOf(store(), flight.pilotId);
+    expect(view?.threads.map((t) => [t.target, t.stands])).toEqual([
+      [J1, "decided"],
+      [J1, "decided"],
+      [ROUTE, "decided"],
+      [STANDARD, "decided"],
+      [MISSED, "decided"],
+    ]);
+    const record = await store().flight(flight.pilotId, flight.flightId);
+    const report = evaluationReports(record)[0]?.id;
     expect(
-      (await openDispute(pilotActs(), flight.pilotId, { target: { kind: "debrief" }, option: "criterion" })).ok,
-    ).toBe(false);
-    expect((await disputesOf(store(), flight.pilotId))?.threads.map((t) => t.stands)).toEqual([
-      "decided",
-      "decided",
-      "decided",
+      record.flatMap((e) => (e.step === "feedback opened" && e.data.target.kind === "debrief" ? [e.data.target] : [])),
+    ).toEqual([
+      { kind: "debrief", about: "classification", evaluationReportId: report },
+      { kind: "debrief", about: "standard", evaluationReportId: report },
+      { kind: "debrief", about: "omission", evaluationReportId: report },
     ]);
   });
 
@@ -846,6 +863,26 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
     const decision = at(decisions, 0, 0);
     expect(String(part(decision, "role-contract")?.content)).toContain(KEPT_CHANGE);
     expect(stampOf(decision)).toMatchObject(CHANGED_MODELS.Evaluator);
+  });
+
+  test("what a talk about the debrief as a whole is about reaches that dispute's talk and decision, in its opening (IF-20; EV-15, EV-17)", async () => {
+    const flight = await debriefed();
+    const { flightId, feedbackId } = await opened(flight, fakeAnthropic(), { target: STANDARD, option: "criterion" });
+    await endTalk(pilotActs(), flight.pilotId);
+    const [job] = await queuedDecisions(flightId);
+    if (job === undefined) throw new Error("a decision job was expected");
+    await decideDispute(servicesWith(fakeAnthropic()), job);
+    const mine = (await store().flight(flight.pilotId, flightId)).filter((e) => e.attempt === feedbackId);
+    const calls = mine.filter((e) => e.step === "dispute talk" || e.step === "dispute decision");
+    expect(calls.map((e) => e.step)).toEqual(["dispute talk", "dispute decision"]);
+    for (const call of calls) {
+      const conversation = z
+        .array(z.object({ kind: z.string() }).loose())
+        .parse(part(call, "dispute-conversation")?.content);
+      expect(conversation.find((p) => p.kind === "opened")).toMatchObject({
+        target: { kind: "debrief", about: "standard" },
+      });
+    }
   });
 
   test("each retry of the decision is sent the same context, and assembling twice from the same inputs gives the same context", async () => {
