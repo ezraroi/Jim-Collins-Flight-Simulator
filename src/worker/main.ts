@@ -6,7 +6,7 @@ import { loadAuthoredTexts } from "@/mechanics/authored-texts";
 import { systemClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadCollins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
-import { writeDebrief } from "@/mechanics/debrief";
+import { debriefFailed, writeDebrief } from "@/mechanics/debrief";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient } from "@/mechanics/generate";
 import { debriefExpiry, jobQueue, packageAttemptExpiry, queueSettings, sessionAnalyzerExpiry } from "@/mechanics/jobs";
@@ -57,6 +57,10 @@ await boss.work(
 await boss.work(
   "debrief",
   jobHandler("debrief", (data) => writeDebrief(services, data)),
+);
+await boss.work(
+  "debrief-failed",
+  jobHandler("debrief-failed", (data) => debriefFailed(services, data)),
 );
 await boss.work(
   "session-analyzer",

@@ -39,7 +39,11 @@ interface PilotActServices {
 type EvaluatorEvent = Extract<FlightEvent, { step: "evaluator" }>;
 
 // flight-record.schema.ts, `KEY_PARTS`
-const keyAt = (flightId: string, step: "evaluator" | "debrief shown" | "debrief closed", retry = 0) => ({
+const keyAt = (
+  flightId: string,
+  step: "evaluator" | "debrief failed" | "debrief shown" | "debrief closed",
+  retry = 0,
+) => ({
   flightId,
   step,
   attempt: "",
@@ -170,12 +174,31 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
   await compareWhenBothExist(services, pilotId, flightId);
 }
 
+// IF-17; MVP §11, *The Run Harness*: the debrief job's dead letter writes *debrief failed* once, never after a report was accepted or shown
+export async function debriefFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
+  const { flightId } = jobDataOf("debrief-failed", data);
+  const request = await store.requestOf(flightId);
+  if (request === undefined) throw new Error("a failed debrief job points at no request");
+  const { pilotId } = request;
+  const record = await store.flight(pilotId, flightId);
+  if (evaluatorCalls(record).some(isUsed) || record.some((e) => e.step === "debrief shown")) return;
+  const event = FlightEvent.parse({ ...keyAt(flightId, "debrief failed"), pilotId, at: clockAndIds.now(), data: {} });
+  const stands = await written(store, event);
+  if (!stands.ok) throw new Error(`*debrief failed* was not written: ${stands.reasons.join("; ")}`);
+}
+
 // IF-16, IF-17, IF-18
 export type DebriefView =
   | { flightId: string; stands: "writing" | "failed" | "cannot" }
   | { flightId: string; stands: "shown"; view: PilotView };
 
-// IF-16, IF-17, IF-18; MVP §11, *The Run Harness*: a request of three attempts ran out, or one cannot succeed
+// IF-17; MVP §11, *The Run Harness*: the debrief's job failed for good, and no try again has written a call since
+const jobFailedSinceLastCall = (record: FlightRecord) => {
+  const failed = record.findIndex((e) => e.step === "debrief failed");
+  return failed !== -1 && !record.slice(failed).some((e) => e.step === "evaluator");
+};
+
+// IF-16, IF-17, IF-18; MVP §11, *The Run Harness*: a request of three attempts ran out, or one cannot succeed, or the job failed for good
 function debriefStands(flightId: string, record: FlightRecord): DebriefView {
   const calls = evaluatorCalls(record);
   if (calls.some(isUsed)) {
@@ -185,6 +208,7 @@ function debriefStands(flightId: string, record: FlightRecord): DebriefView {
   }
   const last = calls.at(-1);
   if (last?.data.outcome === "failed" && last.data.error?.retryable === false) return { flightId, stands: "cannot" };
+  if (jobFailedSinceLastCall(record)) return { flightId, stands: "failed" };
   if (last !== undefined && (last.retry + 1) % MODEL_CALL_ATTEMPTS === 0) return { flightId, stands: "failed" };
   return { flightId, stands: "writing" };
 }

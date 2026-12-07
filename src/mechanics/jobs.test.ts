@@ -1,7 +1,8 @@
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { migrateDatabase } from "./database/migrate";
 import { migratedTestDatabase } from "./database/test-database";
-import { jobQueue, packageAttemptExpiry, queueSettings } from "./jobs";
+import { jobQueue, packageAttemptExpiry, queueOwnerSettings, queueSettings } from "./jobs";
 
 const database = migratedTestDatabase();
 let boss: PgBoss | undefined;
@@ -51,5 +52,19 @@ describe("each package attempt is a job of its own, which never expires while on
 
   test("a package attempt that fails for good passes to *preparation-failed*", async () => {
     expect(await started().getQueue("package-attempt")).toMatchObject({ deadLetter: "preparation-failed" });
+  });
+});
+
+// MVP §11, *The Run Harness*, *The local stack*: a debrief job that fails for good, decided jointly with Roi on 7 December 2026
+describe("the migration sets the debrief's dead letter on a database whose queue already exists (IF-17; MVP §11, *The Run Harness*)", () => {
+  test("a debrief queue with no dead letter passes to *debrief-failed* once the migration runs again", async () => {
+    const { ownerPool, applicationUrl } = database();
+    const owner = new PgBoss(queueOwnerSettings(ownerPool));
+    await owner.start();
+    await owner.updateQueue("debrief", { deadLetter: null });
+    expect(await owner.getQueue("debrief")).not.toMatchObject({ deadLetter: "debrief-failed" });
+    await owner.stop({ graceful: false });
+    await migrateDatabase(ownerPool, applicationUrl, new PgBoss(queueOwnerSettings(ownerPool)));
+    expect(await started().getQueue("debrief")).toMatchObject({ deadLetter: "debrief-failed" });
   });
 });
