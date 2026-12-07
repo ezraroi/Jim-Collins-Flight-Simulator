@@ -55,6 +55,14 @@ export function constitutionText(texts: AuthoredTexts, reference: string): Autho
   return { text: found.value, version };
 }
 
+// INPUT_ARTIFACT_SOURCES, `scaffold-ladder-text`, `evaluation-authority-text`
+export function constitutionSections(texts: AuthoredTexts, references: readonly string[]): AuthoredText | undefined {
+  const found = references.map((reference) => constitutionText(texts, reference));
+  const [first] = found;
+  if (first === undefined || found.some((f) => f === undefined)) return undefined;
+  return { version: first.version, text: found.map((f) => f?.text).join("\n\n") };
+}
+
 const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function sectionOf(text: string, heading: RegExp, missing: string): Result<string> {

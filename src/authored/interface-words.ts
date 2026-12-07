@@ -1,5 +1,6 @@
 /** interface-specification.md; #56, Q25 */
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
+import type { Capability } from "./flight-package.schema";
 
 export const INTERFACE_SPECIFICATION_VERSION = "0.4";
 
@@ -64,6 +65,15 @@ export const WORDS = {
   "debrief.see-original": "See the original",
   "debrief.done": "Done",
 
+  // IF-18: the aim under `debrief.aim`, one word for each of PC §9's seven
+  "aim.recognition": "Recognition",
+  "aim.conceptual-accuracy": "Conceptual accuracy",
+  "aim.discrimination": "Discrimination",
+  "aim.investigation": "Investigation",
+  "aim.advisory-intervention-craft": "Advisory intervention craft",
+  "aim.adaptive-response": "Adaptive response",
+  "aim.transfer": "Transfer",
+
   // IF-20 to IF-26
   "dispute.talk-about-this": "Talk about this",
   "dispute.talk-about-missed": "Talk about something the debrief missed",
@@ -99,3 +109,14 @@ export const PILOT_OPTION_WORDS = {
   useful: "Useful",
   "not-useful": "Not useful",
 } as const satisfies Record<keyof typeof PILOT_OPTIONS, string>;
+
+/** flight-package.schema.ts, `Capability`; IF-18 */
+export const AIM_WORDS = {
+  "PC §9.1 Recognition": "aim.recognition",
+  "PC §9.2 Conceptual accuracy": "aim.conceptual-accuracy",
+  "PC §9.3 Discrimination": "aim.discrimination",
+  "PC §9.4 Investigation": "aim.investigation",
+  "PC §9.5 Advisory intervention craft": "aim.advisory-intervention-craft",
+  "PC §9.6 Adaptive response": "aim.adaptive-response",
+  "PC §9.7 Transfer": "aim.transfer",
+} as const satisfies Record<(typeof Capability)["options"][number], WordId>;

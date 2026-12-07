@@ -106,7 +106,7 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
     "one dispute's parts in the Feedback Record so far, as code builds them from the flight record's events: its opening, its turns, the text of an Evaluator turn refused after it streamed to the pilot, marked as replaced, and any type reading",
   "collins-entry-for-dispute":
     "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
-  "evaluation-authority-text": "PC §12.8, §13 and §15, in product-constitution.md",
+  "evaluation-authority-text": "PC §12.8, §13 and §15, in constitution-texts.md",
   "refused-runtime-turn":
     "each Runtime turn the Run Harness refused at this turn index, with the reasons its checks gave (runtime-turn-checks.ts)",
   "runtime-moves":

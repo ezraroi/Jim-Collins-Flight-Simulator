@@ -13,6 +13,8 @@ const SCHEMAS = {
   "preparation-failed": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS).optional() }).strict(),
   "prepare-flight": z.object({ flightId: id }).strict(),
   "package-attempt": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS) }).strict(),
+  // IF-16, IF-17: `retry` is the key's retry part of the request's first attempt
+  debrief: z.object({ flightId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS) }).strict(),
 } as const;
 
 export type JobName = keyof typeof SCHEMAS;
@@ -29,20 +31,27 @@ export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobNa
   "preparation-failed": QUEUE_OPTIONS,
   "prepare-flight": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   "package-attempt": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
+  debrief: QUEUE_OPTIONS,
 };
 
 // MVP §11, *The Run Harness*: the Package Designer and the Package Quality Gate
 const MODEL_STEPS_IN_A_PACKAGE_ATTEMPT = 2;
+// IF-16: the Evaluator's debrief
+const MODEL_STEPS_IN_A_DEBRIEF = 1;
 // @anthropic-ai/sdk: the longest wait it takes before a transport retry, a server's retry-after included
 const LONGEST_TRANSPORT_WAIT_SECONDS = 60;
 const MARGIN_SECONDS = 60;
 
 // MVP §11, *The Run Harness*: a job never expires while one of its calls can still succeed
-export function packageAttemptExpiry({ timeoutMilliseconds, transportRetries }: ModelSettings): number {
+function expiry(modelSteps: number, { timeoutMilliseconds, transportRetries }: ModelSettings): number {
   const call =
     (timeoutMilliseconds / 1000) * (transportRetries + 1) + transportRetries * LONGEST_TRANSPORT_WAIT_SECONDS;
-  return Math.ceil(MODEL_STEPS_IN_A_PACKAGE_ATTEMPT * MODEL_CALL_ATTEMPTS * call + MARGIN_SECONDS);
+  return Math.ceil(modelSteps * MODEL_CALL_ATTEMPTS * call + MARGIN_SECONDS);
 }
+
+export const packageAttemptExpiry = (settings: ModelSettings) => expiry(MODEL_STEPS_IN_A_PACKAGE_ATTEMPT, settings);
+
+export const debriefExpiry = (settings: ModelSettings) => expiry(MODEL_STEPS_IN_A_DEBRIEF, settings);
 
 // MVP §11, *How the application runs*
 export const QUEUE_SCHEMA = "pgboss";

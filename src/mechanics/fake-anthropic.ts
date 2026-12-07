@@ -21,6 +21,7 @@ export type ScriptedReply =
   | { text: string }
   | { status: number }
   | { findings: Record<string, FindingOverride> }
+  | { report: (output: Record<string, unknown>) => object }
   | { chunks: string[]; breaks?: Break; pauses?: Pause };
 
 // #91: a stream that breaks, or that stalls after its words began until the request is aborted
@@ -32,8 +33,8 @@ interface Pause {
   until: Promise<void>;
 }
 
-// package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts
-type Role = "designer" | "gate" | "runtime";
+// package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts; evaluator-input-contract.ts
+type Role = "designer" | "gate" | "runtime" | "evaluator";
 
 export type Script = Partial<Record<Role, ScriptedReply[]>>;
 
@@ -80,9 +81,67 @@ const contentOf = (body: unknown, artifact: string): unknown =>
 const roleOf = (body: unknown): Role =>
   contentOf(body, "runtime-move-schema") !== undefined
     ? "runtime"
-    : contentOf(body, "gate-findings-schema") === undefined
-      ? "designer"
-      : "gate";
+    : contentOf(body, "evaluation-report-schema") !== undefined
+      ? "evaluator"
+      : contentOf(body, "gate-findings-schema") === undefined
+        ? "designer"
+        : "gate";
+
+const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), text: z.string() });
+
+// evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09: a report that quotes the request's own transcript and package
+function evaluatorOutputOf(
+  body: unknown,
+  change: (output: Record<string, unknown>) => object = (o) => o,
+): string {
+  const said = z
+    .array(z.unknown())
+    .parse(contentOf(body, "flight-transcript"))
+    .flatMap((entry) => {
+      const parsed = TranscriptEntry.safeParse(entry);
+      return parsed.success ? [parsed.data] : [];
+    });
+  const pilot = said.find((e) => e.from === "pilot")?.text ?? "";
+  const runtime = said.find((e) => e.from === "runtime")?.text ?? "";
+  const pkg = FlightPackage.parse(contentOf(body, "flight-package"));
+  const quote = (text: string) => text.slice(0, 30);
+  return JSON.stringify(
+    change({
+      debrief: { firstLayer: "You asked before you advised.", detail: "The rest of the debrief." },
+      classification: {
+        label: "not yet arrived",
+        route: "The flight ended before a defensible move, so this counts as not yet arrived.",
+        judgmentIds: ["j1", "j2"],
+      },
+      criteriaStated: {
+        aim: pkg.references.capability,
+        evidenceOfArrival: pkg.evaluationContract.observableEvidenceOfArrival.slice(0, 1),
+        attractiveFailuresFallenInto: [],
+      },
+      judgments: [
+        {
+          id: "j1",
+          kind: "direct",
+          claim: "You asked a question first.",
+          evidence: [{ from: "pilot", quote: quote(pilot) }],
+        },
+        {
+          id: "j2",
+          kind: "contestable",
+          claim: "The question was plausibly the right one.",
+          rationale: "Given the available evidence.",
+          evidence: [
+            { from: "pilot", quote: quote(pilot) },
+            { from: "runtime", quote: quote(runtime) },
+          ],
+        },
+      ],
+      undeclaredHelp: [],
+      packageProblems: [],
+      collinsResponses: [],
+    }),
+  );
+}
 
 // runtime-turn-checks.ts, `RunState`; fixtures/flight-01-turns.json
 function runtimeTurnText(body: unknown): string {
@@ -225,7 +284,9 @@ const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown, signal?
       ? scripted.text
       : "chunks" in scripted
         ? scripted.chunks.join("")
-        : gateFindingsText(body, scripted.findings);
+        : "report" in scripted
+          ? evaluatorOutputOf(body, scripted.report)
+          : gateFindingsText(body, scripted.findings);
   return Response.json({
     id: "msg_fake",
     type: "message",
@@ -243,7 +304,9 @@ const defaultReply = (role: Role, body: unknown): ScriptedReply =>
     ? { text: designerOutputText() }
     : role === "gate"
       ? { findings: {} }
-      : { text: runtimeTurnText(body) };
+      : role === "evaluator"
+        ? { text: evaluatorOutputOf(body) }
+        : { text: runtimeTurnText(body) };
 
 export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettings> = {}): FakeAnthropic {
   const requests: FakeAnthropic["requests"] = [];

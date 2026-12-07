@@ -13,9 +13,9 @@ import {
   FeedbackRecord,
   PILOT_OPTIONS,
 } from "@/authored/feedback-record.schema";
-import { FlightPackage } from "@/authored/flight-package.schema";
+import { Capability, FlightPackage } from "@/authored/flight-package.schema";
 import { FlightRecord, keyOf, type FlightEvent } from "@/authored/flight-record.schema";
-import { INTERFACE_SPECIFICATION_VERSION, PILOT_OPTION_WORDS, WORDS } from "@/authored/interface-words";
+import { AIM_WORDS, INTERFACE_SPECIFICATION_VERSION, PILOT_OPTION_WORDS, WORDS } from "@/authored/interface-words";
 import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
 import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "@/authored/package-quality-gate-input-contract";
 import { PracticeBrief } from "@/authored/practice-brief.schema";
@@ -1944,6 +1944,14 @@ describe("K37 The interface specification's words (IF-nn): every word ID and opt
 
   test("K37 fails on a planted word ID", () => {
     expect(wordProblems(`${spec}\n\`entry.nowhere\``)).toContain("cited but not a word: entry.nowhere");
+  });
+
+  test("K37 every aim the Capability enum holds has its own word, which cites nothing (IF-18; §1.1)", () => {
+    const words = Capability.options.map((aim) => WORDS[AIM_WORDS[aim]]);
+    expect(Object.keys(AIM_WORDS).sort()).toEqual([...Capability.options].sort());
+    expect(new Set(words).size).toBe(Capability.options.length);
+    for (const word of words) expect(word).not.toMatch(/§|PC|\d/);
+    expect(WORDS[AIM_WORDS["PC §9.4 Investigation"]]).toBe("Investigation");
   });
 });
 

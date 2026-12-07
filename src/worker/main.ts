@@ -6,9 +6,10 @@ import { loadAuthoredTexts } from "@/mechanics/authored-texts";
 import { systemClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadCollins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
+import { writeDebrief } from "@/mechanics/debrief";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient } from "@/mechanics/generate";
-import { jobQueue, packageAttemptExpiry, queueSettings } from "@/mechanics/jobs";
+import { debriefExpiry, jobQueue, packageAttemptExpiry, queueSettings } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
 import { modelsOf } from "@/mechanics/models";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
@@ -29,7 +30,10 @@ const services = {
   client: modelClient(config.model),
   texts,
   models: modelsOf(texts),
-  queue: jobQueue(boss, { "package-attempt": packageAttemptExpiry(config.model) }),
+  queue: jobQueue(boss, {
+    "package-attempt": packageAttemptExpiry(config.model),
+    debrief: debriefExpiry(config.model),
+  }),
 };
 
 boss.on("error", () => {
@@ -47,6 +51,10 @@ await boss.work(
 await boss.work(
   "preparation-failed",
   jobHandler("preparation-failed", (data) => preparationFailed(services, data)),
+);
+await boss.work(
+  "debrief",
+  jobHandler("debrief", (data) => writeDebrief(services, data)),
 );
 log({ level: "info", event: "worker-started" });
 

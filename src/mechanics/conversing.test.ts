@@ -543,7 +543,12 @@ describe("the Runtime's context holds exactly what its Role Input Contract requi
 });
 
 describe("only the pilot ends a flight, with End flight, and nothing runs after it (IF-14, IF-15; MVP §8; MVP §11, *The Run Harness*)", () => {
-  const services = () => ({ store: store(), clockAndIds });
+  const services = () => ({
+    store: store(),
+    clockAndIds,
+    pool: database().applicationPool,
+    queue: jobQueue(queue()),
+  });
 
   // fake-anthropic.ts, `Pause`: a turn's stream held before one chunk
   const held = (text: string, before: number) => {
