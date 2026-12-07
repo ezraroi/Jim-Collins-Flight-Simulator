@@ -57,7 +57,7 @@ const flown = async (pilotId: string) => {
   await runPreparation(
     {
       store: store(),
-      policy: practiceSelectionPolicy(store(), collins),
+      policy: practiceSelectionPolicy(store(), collins, texts),
       collins,
       clockAndIds,
       client: fake.client,

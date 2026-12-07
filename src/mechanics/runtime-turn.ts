@@ -6,7 +6,13 @@ import { keyOf, type FlightEvent, type FlightRecord } from "@/authored/flight-re
 import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
 import { RUNTIME_MOVE_SCHEMA_VERSION, RuntimeMove, RuntimeTurn } from "@/authored/runtime-move.schema";
 import { hasEnded } from "./end-flight";
-import { constitutionText, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
+import {
+  constitutionSections,
+  constitutionText,
+  ROLE_CONTRACT_FILES,
+  SCAFFOLD_LADDER,
+  type AuthoredTexts,
+} from "./authored-texts";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { flightTranscript, flownPackage, runtimeMoves } from "./flight-record-views";
@@ -15,6 +21,7 @@ import { file } from "./preparation-sources";
 import { reasonsOf } from "./result";
 import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 import { checkRuntimeMove, checkRuntimeTurn, type RunState } from "./runtime-turn-checks";
+import { keyAt } from "./flight-record-store";
 
 export interface RuntimeServices extends GenerateServices {
   texts: AuthoredTexts;
@@ -59,10 +66,8 @@ function firstCall(record: FlightRecord): { kept: Sources; model: ModelChoice } 
 
 // INPUT_ARTIFACT_SOURCES, `scaffold-ladder-text`
 function ladderText(texts: AuthoredTexts): Source | undefined {
-  const sections = ["PC §14.2", "PC §14.3"].map((reference) => constitutionText(texts, reference));
-  const [ladder, rules] = sections;
-  if (ladder === undefined || rules === undefined) return undefined;
-  return { version: ladder.version, content: `${ladder.text}\n\n${rules.text}` };
+  const found = constitutionSections(texts, SCAFFOLD_LADDER);
+  return found === undefined ? undefined : { version: found.version, content: found.text };
 }
 
 // INPUT_ARTIFACT_SOURCES, `capability-text`
@@ -166,7 +171,7 @@ export async function runtimeTurn(
     const { context, model, state, pkg } = runtimeContext(services.texts, services.models, record, turnIndex, retry);
     return generate(services, {
       pilotId,
-      key: { flightId, step: "runtime", attempt: "", turnIndex, retry },
+      key: keyAt(flightId, "runtime", { turnIndex, retry }),
       component: "Runtime",
       contract: RUNTIME_INPUT_CONTRACT,
       context,

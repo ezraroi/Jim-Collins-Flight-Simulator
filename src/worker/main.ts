@@ -33,7 +33,7 @@ const texts = loadAuthoredTexts();
 const boss = new PgBoss(queueSettings(config.applicationDatabaseUrl, true));
 const services = {
   store,
-  policy: practiceSelectionPolicy(store, collins),
+  policy: practiceSelectionPolicy(store, collins, texts),
   collins,
   clockAndIds: systemClockAndIds,
   client: modelClient(config.model),

@@ -66,7 +66,7 @@ const newPilot = () => `50000000-0000-4000-8000-${String(++pilots).padStart(12, 
 const store = () => flightRecordStore(database().application);
 const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS) => ({
   store: store(),
-  policy: practiceSelectionPolicy(store(), collins),
+  policy: practiceSelectionPolicy(store(), collins, TEXTS),
   collins,
   clockAndIds,
   client: fake.client,

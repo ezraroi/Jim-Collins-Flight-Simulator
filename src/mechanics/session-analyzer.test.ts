@@ -143,7 +143,7 @@ async function flownAndEnded(
   await runPreparation(
     {
       store: store(),
-      policy: practiceSelectionPolicy(store(), collins),
+      policy: practiceSelectionPolicy(store(), collins, TEXTS),
       collins,
       clockAndIds,
       client: fake.client,

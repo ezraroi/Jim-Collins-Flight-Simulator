@@ -10,9 +10,9 @@ import {
   SessionAnalyzerOutput,
 } from "@/authored/session-analyzer-output.schema";
 import { SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION } from "@/authored/session-evidence-package.schema";
-import { constitutionSections, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
+import { constitutionSections, ROLE_CONTRACT_FILES, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
-import type { FlightRecordStore } from "./flight-record-store";
+import { keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import {
   deliveredTurns,
   evaluationReports,
@@ -45,18 +45,6 @@ export interface SessionAnalyzerServices extends GenerateServices {
 }
 
 type AnalyzerEvent = Extract<FlightEvent, { step: "session analyzer" }>;
-
-// flight-record.schema.ts, `KEY_PARTS`
-const keyAt = <S extends Step>(flightId: string, step: S, retry = 0) => ({
-  flightId,
-  step,
-  attempt: "",
-  turnIndex: 0,
-  retry,
-});
-
-// INPUT_ARTIFACT_SOURCES, `scaffold-ladder-text`
-const SCAFFOLD_LADDER = ["PC §14.2", "PC §14.3"] as const;
 
 function constitution(texts: AuthoredTexts, references: readonly string[]): Source | undefined {
   const found = constitutionSections(texts, references);
@@ -147,9 +135,8 @@ function joined(
 // MVP §11, *The Run Harness*: the first write at a key stands
 async function writtenOnce(store: FlightRecordStore, built: Record<string, unknown>): Promise<void> {
   const event = FlightEvent.parse(built);
-  const appended = await store.append(event);
-  if (!appended.ok && (await store.eventAt(event.pilotId, event)) === undefined)
-    throw new Error(`the record refused "${event.step}": ${appended.reasons.join("; ")}`);
+  const stands = await written(store, event);
+  if (!stands.ok) throw new Error(`the record refused "${event.step}": ${stands.reasons.join("; ")}`);
 }
 
 // MVP §4; #48: a refused attempt's scaffold the delivered turn does not declare
@@ -212,7 +199,7 @@ export async function analyzeSession(services: SessionAnalyzerServices, data: un
   const last = await retried((retry) =>
     generate(services, {
       pilotId,
-      key: { ...keyAt(flightId, "session analyzer", retry), step: "session analyzer" },
+      key: keyAt(flightId, "session analyzer", { retry }),
       component: "Session Analyzer",
       contract: SESSION_ANALYZER_INPUT_CONTRACT,
       context,

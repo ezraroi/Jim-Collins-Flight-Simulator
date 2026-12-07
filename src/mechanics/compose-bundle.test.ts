@@ -1,12 +1,14 @@
 // collins-grounding-policy.md, CG-01 to CG-08; SC §11.4
 import { describe, expect, test } from "vitest";
 import { loadCollins } from "./collins";
-import { composeBundle, drawableConcepts } from "./compose-bundle";
+import { loadAuthoredTexts } from "./authored-texts";
+import { composeBundle, drawableConcepts, groundingPolicyVersionOf } from "./compose-bundle";
 
 // CG-08
 const MAX_CHARACTERS = 120_000;
 
 const collins = loadCollins();
+const GROUNDING_POLICY_VERSION = groundingPolicyVersionOf(loadAuthoredTexts());
 const cases = drawableConcepts(collins).flatMap((concept) =>
   ["a", "b", "c"].map((seed) => ({ name: concept.name, id: concept.id, seed })),
 );
@@ -18,10 +20,10 @@ describe("a bundle composes for every drawable concept, three seeds each, within
   });
 
   describe.each(cases)("$name, seed $seed", ({ id, seed }) => {
-    const bundle = composeBundle(collins, id, seed);
+    const bundle = composeBundle(collins, GROUNDING_POLICY_VERSION, id, seed);
 
     test("the same inputs give the same bundle (SC §11.4)", () => {
-      expect(JSON.stringify(composeBundle(collins, id, seed))).toBe(JSON.stringify(bundle));
+      expect(JSON.stringify(composeBundle(collins, GROUNDING_POLICY_VERSION, id, seed))).toBe(JSON.stringify(bundle));
     });
 
     test(`the bundle holds at most ${String(MAX_CHARACTERS)} characters (CG-08)`, () => {
@@ -41,12 +43,23 @@ describe("a bundle composes for every drawable concept, three seeds each, within
   });
 });
 
+describe("the bundle names the version the Collins grounding policy states (SC §5.4)", () => {
+  test("an edited Version line is the version the bundle names", () => {
+    const texts = new Map(loadAuthoredTexts());
+    const policy = texts.get("collins-grounding-policy.md") ?? "";
+    texts.set("collins-grounding-policy.md", policy.replace(/^\*\*Version:\*\* [0-9.]+/m, "**Version:** 9.9"));
+    const [first] = cases;
+    const bundle = composeBundle(collins, groundingPolicyVersionOf(texts), first?.id ?? "", "v");
+    expect(bundle.producedWith.collinsGroundingPolicy).toBe("9.9");
+  });
+});
+
 describe("no Output concept composes a bundle (CG-02)", () => {
   test("the copy holds Output concepts", () => {
     expect(outputConcepts.length).toBeGreaterThan(0);
   });
 
   test.each(outputConcepts.map((c) => ({ name: c.name, id: c.id })))("$name", ({ id }) => {
-    expect(() => composeBundle(collins, id, "a")).toThrow();
+    expect(() => composeBundle(collins, GROUNDING_POLICY_VERSION, id, "a")).toThrow();
   });
 });

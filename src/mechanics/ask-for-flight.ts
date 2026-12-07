@@ -2,7 +2,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { Pool } from "pg";
 import type { ClockAndIds } from "./clock-and-ids";
-import { flightRecordStore, lockPilot } from "./flight-record-store";
+import { flightRecordStore, keyAt, lockPilot } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
@@ -25,11 +25,7 @@ export async function askForFlight({ pool, queue, clockAndIds }: Services, pilot
       if (current !== null) return { kind: "current flight", flightId: current.flightId };
       const flightId = clockAndIds.newId();
       const written = await store.append({
-        flightId,
-        step: "request",
-        attempt: "",
-        turnIndex: 0,
-        retry: 0,
+        ...keyAt(flightId, "request"),
         pilotId,
         at: clockAndIds.now(),
         data: {},

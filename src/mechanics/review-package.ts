@@ -15,6 +15,7 @@ import { assembleReport, findingsGaps, wordsOf, type FindingsInput } from "./gat
 import { generate } from "./generate";
 import { briefSources, file, lastFlownSource, type BriefEvent, type BundleEvent } from "./preparation-sources";
 import { retried } from "./retry";
+import { keyAt } from "./flight-record-store";
 
 // package-quality-gate-input-contract.ts, `designer-output`; SC §8.17
 export interface UnderReview {
@@ -86,7 +87,7 @@ export async function reviewPackage(
   const generation = await retried((retry) =>
     generate(services, {
       pilotId: brief.pilotId,
-      key: { flightId: brief.flightId, step: "package quality gate", attempt: review.attempt, turnIndex: 0, retry },
+      key: keyAt(brief.flightId, "package quality gate", { attempt: review.attempt, retry }),
       component: "Package Quality Gate",
       contract: PACKAGE_QUALITY_GATE_INPUT_CONTRACT,
       context: context.value,

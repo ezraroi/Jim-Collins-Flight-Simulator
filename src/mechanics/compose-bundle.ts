@@ -1,6 +1,7 @@
 // collins-grounding-policy.md; CG-01 to CG-08; MVP §6; SC §11.4
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { authoredText, type AuthoredTexts } from "./authored-texts";
 import type { Collins } from "./collins";
 import { COLLINS_SCHEMA_VERSION, type CollinsNode, type LinkRole, type Section } from "@/authored/collins.schema";
 import {
@@ -9,7 +10,15 @@ import {
   type BundleEntry,
 } from "@/authored/collins-evidence-bundle.schema";
 
-const COLLINS_GROUNDING_POLICY_VERSION = "0.6";
+// collins-grounding-policy.md
+const POLICY = "collins-grounding-policy.md";
+
+// SC §5.4; collins-grounding-policy.md
+export function groundingPolicyVersionOf(texts: AuthoredTexts): string {
+  const version = authoredText(texts, POLICY)?.version;
+  if (version === undefined) throw new Error(`${POLICY} states no version`);
+  return version;
+}
 
 // CG-06
 const DRAWN_CASES = 2;
@@ -44,7 +53,12 @@ function drawOrder(ids: string[], seed: string): string[] {
   return [...ids].sort((a, b) => key(a).localeCompare(key(b)));
 }
 
-export function composeBundle(collins: Collins, conceptId: string, seed: string): CollinsEvidenceBundle {
+export function composeBundle(
+  collins: Collins,
+  groundingPolicyVersion: string,
+  conceptId: string,
+  seed: string,
+): CollinsEvidenceBundle {
   const concept = collins.node(conceptId);
   assert(concept?.type === "Concept", `${conceptId} is not a Concept node`);
   assert(concept.direction !== "Output", `${concept.name} is an Output concept; the draw does not run over it (CG-02)`);
@@ -116,7 +130,7 @@ export function composeBundle(collins: Collins, conceptId: string, seed: string)
       collinsCopy: collins.manifest.version,
       collinsSchema: COLLINS_SCHEMA_VERSION,
       collinsEvidenceBundleSchema: COLLINS_EVIDENCE_BUNDLE_SCHEMA_VERSION,
-      collinsGroundingPolicy: COLLINS_GROUNDING_POLICY_VERSION,
+      collinsGroundingPolicy: groundingPolicyVersion,
     },
     drawnConceptId: concept.id,
     seed,

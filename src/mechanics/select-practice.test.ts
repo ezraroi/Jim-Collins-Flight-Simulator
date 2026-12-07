@@ -10,9 +10,12 @@ import { checkPackageAgainstBrief } from "./check-package-against-brief";
 import { loadCollins } from "./collins";
 import { reasonsOf } from "./result";
 import { drawableConcepts } from "./compose-bundle";
-import { PATTERN_WINDOW, selectPractice, type AimValue, type FlightHistoryEntry } from "./select-practice";
+import { loadAuthoredTexts } from "./authored-texts";
+import { selectPractice, strategyOf, type AimValue, type FlightHistoryEntry } from "./select-practice";
 
 const collins = loadCollins();
+const STRATEGY = strategyOf(loadAuthoredTexts());
+const PATTERN_WINDOW = STRATEGY.patternWindow;
 const concepts = drawableConcepts(collins).map((c) => c.id);
 const SEEDS = 3000;
 const seeds = Array.from({ length: SEEDS }, (_, i) => `seed-${String(i)}`);
@@ -33,10 +36,36 @@ const entry = (i: number, over: Partial<FlightHistoryEntry> = {}): FlightHistory
 });
 const history = Array.from({ length: 8 }, (_, i) => entry(i));
 
+describe("the strategy's version and PS-09's window are read from practice-selection-strategy.md (CODING_STANDARDS.md, *Meaning and models*)", () => {
+  const texts = loadAuthoredTexts();
+  const edited = (change: (text: string) => string) =>
+    new Map([...texts].map(([name, text]) => [name, name === "practice-selection-strategy.md" ? change(text) : text]));
+
+  test("the Brief names the version the strategy states, and its patterns to avoid follow the window its Parameters state", () => {
+    const changed = strategyOf(
+      edited((t) =>
+        t
+          .replace(/^\*\*Version:\*\* [0-9.]+/m, "**Version:** 9.9")
+          .replace(/^(\| Window of recent flights for patterns to avoid \| )\d+( \| PS-09 \|)$/m, "$12$2"),
+      ),
+    );
+    expect(changed).toEqual({ version: "9.9", patternWindow: 2 });
+    const brief = selectPractice(collins, changed, [entry(0), entry(1), entry(2)], "window");
+    expect(brief.producedWith.practiceSelectionStrategy).toBe("9.9");
+    expect(brief.patternsToAvoid.industries).toEqual(
+      INDUSTRIES.filter((i) => i === at(INDUSTRIES, 1) || i === at(INDUSTRIES, 2)),
+    );
+  });
+
+  test("a strategy that states no window for PS-09 is not read", () => {
+    expect(() => strategyOf(edited((t) => t.replace(/\| PS-09 \|$/m, "| PS-99 |")))).toThrow(/PS-09/);
+  });
+});
+
 const simulatedRun = (p: number): FlightHistoryEntry[] => {
   const h: FlightHistoryEntry[] = [];
   for (let f = 0; f < 20; f++) {
-    const b = selectPractice(collins, h, `pilot-${String(p)}-flight-${String(f)}`);
+    const b = selectPractice(collins, STRATEGY, h, `pilot-${String(p)}-flight-${String(f)}`);
     h.push(entry(f, { aim: b.aim, conceptId: b.collinsRetrievalDirection.conceptId }));
   }
   return h;
@@ -51,7 +80,7 @@ describe("C1 Reach (PS-05, PS-07). Over 3,000 seeds on an empty history, each of
     const aims = new Set<string>();
     const conceptIds = new Set<string>();
     for (const seed of seeds) {
-      const b = selectPractice(collins, [], seed);
+      const b = selectPractice(collins, STRATEGY, [], seed);
       aims.add(b.aim);
       conceptIds.add(b.collinsRetrievalDirection.conceptId);
     }
@@ -64,8 +93,8 @@ describe("C1 Reach (PS-05, PS-07). Over 3,000 seeds on an empty history, each of
 
 describe("C2 Determinism (PS-08). The same history and seed give deeply equal Briefs.", () => {
   test("C2 determinism", () => {
-    expect(JSON.stringify(selectPractice(collins, history, "same"))).toBe(
-      JSON.stringify(selectPractice(collins, history, "same")),
+    expect(JSON.stringify(selectPractice(collins, STRATEGY, history, "same"))).toBe(
+      JSON.stringify(selectPractice(collins, STRATEGY, history, "same")),
     );
   });
 });
@@ -76,7 +105,7 @@ describe("C3 Weighting (PS-06). On a history where one aim was met 4 times and t
     const skewed = Array.from({ length: 4 }, (_, i) => entry(i, { aim: heavy }));
     const tally = new Map<string, number>(Aim.options.map((a) => [a, 0]));
     for (const seed of seeds) {
-      const a = selectPractice(collins, skewed, seed).aim;
+      const a = selectPractice(collins, STRATEGY, skewed, seed).aim;
       tally.set(a, (tally.get(a) ?? 0) + 1);
     }
     const heavyCount = tally.get(heavy) ?? 0;
@@ -87,7 +116,7 @@ describe("C3 Weighting (PS-06). On a history where one aim was met 4 times and t
 
 describe("C4 Patterns to avoid (PS-09). The Brief lists exactly the industries and forms of the last 5 flights of the history, and none from an older one.", () => {
   test("C4 patterns to avoid", () => {
-    const b = selectPractice(collins, history, "patterns");
+    const b = selectPractice(collins, STRATEGY, history, "patterns");
     const last = history.slice(-PATTERN_WINDOW);
     const older = history.slice(0, -PATTERN_WINDOW);
     const wantI = new Set(last.map((h) => h.industry));
@@ -104,16 +133,16 @@ describe("C4 Patterns to avoid (PS-09). The Brief lists exactly the industries a
 
 describe("C5 Variation constraint (PS-10). The Brief's minimum is 0 for an aim the history does not hold and 2 for one it does.", () => {
   test("C5 variation constraint", () => {
-    const met = selectPractice(collins, history, "c5-a");
+    const met = selectPractice(collins, STRATEGY, history, "c5-a");
     const metAim = history.some((h) => h.aim === met.aim);
-    const fresh = selectPractice(collins, [], "c5-b");
+    const fresh = selectPractice(collins, STRATEGY, [], "c5-b");
     expect(met.scenarioVariationConstraints.minimumStructuralDifferences).toBe(metAim ? 2 : 0);
     expect(fresh.scenarioVariationConstraints.minimumStructuralDifferences).toBe(0);
   });
 });
 
 describe("C6 The Brief is valid and carries nothing about the pilot's performance (PS-02, PS-11): it parses against its schema, and a Brief with a performance field does not parse. That a history entry with one does not typecheck is select-practice.test-d.ts's.", () => {
-  const brief = selectPractice(collins, history, "c6");
+  const brief = selectPractice(collins, STRATEGY, history, "c6");
 
   test("C6 no performance", () => {
     expect(PracticeBrief.safeParse(brief).success).toBe(true);
@@ -129,7 +158,7 @@ describe("C7 Package against Brief (VP-02). A fixture package with a matching Br
     JSON.parse(readFileSync(new URL("./fixtures/flight-01.json", import.meta.url), "utf8")),
   );
   const base = PracticeBrief.parse({
-    ...selectPractice(collins, [], "c7"),
+    ...selectPractice(collins, STRATEGY, [], "c7"),
     id: pkg.references.practiceBriefId,
     aim: pkg.references.capability,
     patternsToAvoid: { industries: [], organizationalForms: [] },

@@ -1,7 +1,7 @@
 // MVP §1, §5 row 10, §9; MVP §11, *The Run Harness*; flight-record.schema.ts, "design-team read"
 import { FlightEvent } from "@/authored/flight-record.schema";
 import type { ClockAndIds } from "./clock-and-ids";
-import type { FlightRecordStore } from "./flight-record-store";
+import { keyAt, type FlightRecordStore } from "./flight-record-store";
 import { notOk, notOkWith, type Result } from "./result";
 
 interface Services {
@@ -26,11 +26,7 @@ export async function recordDesignTeamRead(
   const request = await store.requestOf(flightId);
   if (request === undefined) return notOk(`the flight record holds no flight ${flightId}`);
   const event = FlightEvent.safeParse({
-    flightId,
-    step: "design-team read",
-    attempt: read,
-    turnIndex: 0,
-    retry: 0,
+    ...keyAt(flightId, "design-team read", { attempt: read }),
     pilotId: request.pilotId,
     at: clockAndIds.now(),
     data: { readBy, why, findings },

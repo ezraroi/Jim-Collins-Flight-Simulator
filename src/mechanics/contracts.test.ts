@@ -28,7 +28,8 @@ import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema
 import { SessionEvidencePackage } from "@/authored/session-evidence-package.schema";
 import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import { loadCollins } from "./collins";
-import { composeBundle } from "./compose-bundle";
+import { loadAuthoredTexts } from "./authored-texts";
+import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { field } from "./field";
@@ -59,7 +60,7 @@ import { assembleReport, gateVerdictOf, parseRubric, versionOf, wordsOf } from "
 import { declaredRoute, movesView } from "./post-flight-views";
 import { checkRuntimeMove, checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
 import { reasonsOf, type Result } from "./result";
-import { selectPractice } from "./select-practice";
+import { selectPractice, strategyOf } from "./select-practice";
 import {
   assembleSessionEvidencePackage,
   checkSessionAnalyzerOutput,
@@ -130,6 +131,9 @@ const ROLE_CONTRACTS = ["package-designer", "package-quality-gate", "runtime", "
 const rubric = read("package-quality-rubric.md");
 const gateRoleContract = read("package-quality-gate-role-contract.md");
 const collins = loadCollins();
+const AUTHORED_TEXTS = loadAuthoredTexts();
+const STRATEGY = strategyOf(AUTHORED_TEXTS);
+const GROUNDING_POLICY_VERSION = groundingPolicyVersionOf(AUTHORED_TEXTS);
 const drawable = defined(collins.list({ type: "Concept" }).find((c) => c.direction !== "Output"));
 
 const flight01 = FlightPackage.parse(json("fixtures/flight-01.json"));
@@ -154,7 +158,7 @@ const reportBundle = (() => {
     collins
       .list({ type: "Concept" })
       .filter((c) => c.direction !== "Output")
-      .map((c) => composeBundle(collins, c.id, "k20"))
+      .map((c) => composeBundle(collins, GROUNDING_POLICY_VERSION, c.id, "k20"))
       .find((b) => !b.entries.some((e) => e.nodeId === fireBulletsThenCannonballs)),
   );
 })();
@@ -418,7 +422,7 @@ describe("K9 The Rubric's coverage table names each of SC §15.4's sixteen revie
 });
 
 describe("K10 Package against bundle (CG-20). A fixture package passes against a bundle it names, also with a graph-grounded fact whose source names a node of the bundle; a graph-grounded fact whose source names no node of the bundle fails; a scene modelled on a node that is not a case of the bundle fails; one modelled on a case of the bundle passes.", () => {
-  const bundle = composeBundle(collins, drawable.id, "k10");
+  const bundle = composeBundle(collins, GROUNDING_POLICY_VERSION, drawable.id, "k10");
   const own = { ...flight01, references: { ...flight01.references, collinsEvidenceBundleId: bundle.id } };
   const aCase = defined(bundle.entries.find((e) => e.nodeType === "Case Study"));
   const grounded = (ref: string) => ({
@@ -630,10 +634,10 @@ describe("K13 Quotations are checked: words copied exactly from the package pass
 });
 
 describe("K14 The three code checks run, are named in order and pass on a fixture package; a package whose industry is on the avoid list fails VP-02 alone; an output that does not conform to the schema fails all three.", () => {
-  const bundle = composeBundle(collins, drawable.id, "k14");
+  const bundle = composeBundle(collins, GROUNDING_POLICY_VERSION, drawable.id, "k14");
   const { id: _id, references: _references, ...own } = flight01;
   const brief = PracticeBrief.parse({
-    ...selectPractice(collins, [], "k14"),
+    ...selectPractice(collins, STRATEGY, [], "k14"),
     id: flight01.references.practiceBriefId,
     aim: flight01.references.capability,
     patternsToAvoid: { industries: [], organizationalForms: [] },

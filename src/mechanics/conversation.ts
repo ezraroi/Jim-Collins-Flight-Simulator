@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import type { ClockAndIds } from "./clock-and-ids";
-import type { FlightRecordStore } from "./flight-record-store";
+import { keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { flownPackage } from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
 import { notOk, ok, type Result } from "./result";
@@ -108,11 +108,6 @@ export async function conversationOf(
   };
 }
 
-// MVP §11, *The Run Harness*: a write refused at a taken key leaves the first write standing, and the request runs no turn
-async function written(store: FlightRecordStore, event: FlightEvent): Promise<boolean> {
-  return (await store.append(event)).ok;
-}
-
 // IF-07, RC-02: the scene is shown, and the Runtime's first turn, the client's, follows it
 export async function beginConversation(
   { store, clockAndIds }: Services,
@@ -120,9 +115,10 @@ export async function beginConversation(
 ): Promise<Result<{ flightId: string; turnIndex: number }>> {
   const view = await conversationOf(store, pilotId);
   if (view?.awaiting !== "scene") return notOk("the scene is already shown, or no flight stands ready");
-  const key = { flightId: view.flightId, step: "scene shown" as const, attempt: "", turnIndex: 0, retry: 0 };
+  const key = keyAt(view.flightId, "scene shown");
   const event = FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: {} });
-  if (!(await written(store, event))) return notOk("the scene is already shown");
+  const stands = await written(store, event);
+  if (!stands.ok || !stands.value.added) return notOk("the scene is already shown");
   return ok({ flightId: view.flightId, turnIndex: 1 });
 }
 
@@ -137,9 +133,10 @@ export async function sendPilotMessage(
   if (view?.awaiting !== "pilot") return notOk("it is not the pilot's turn");
   const record = await store.flight(pilotId, view.flightId);
   const turnIndex = latestDelivered(record);
-  const key = { flightId: view.flightId, step: "pilot message" as const, attempt: "", turnIndex, retry: 0 };
+  const key = keyAt(view.flightId, "pilot message", { turnIndex });
   const event = FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: { text } });
-  if (!(await written(store, event))) return notOk("the message is already written");
+  const stands = await written(store, event);
+  if (!stands.ok || !stands.value.added) return notOk("the message is already written");
   return ok({ flightId: view.flightId, turnIndex: turnIndex + 1, text });
 }
 

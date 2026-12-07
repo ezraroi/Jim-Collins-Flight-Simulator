@@ -63,7 +63,10 @@ async function flownTo(step: "end flight" | "debrief shown") {
   });
   const fake = fakeAnthropic();
   const services = { store: store(), clockAndIds, client: fake.client, texts, models };
-  await runPreparation({ ...services, policy: practiceSelectionPolicy(store(), collins), collins }, prepare.data);
+  await runPreparation(
+    { ...services, policy: practiceSelectionPolicy(store(), collins, texts), collins },
+    prepare.data,
+  );
   expect((await beginConversation(acts(), pilotId)).ok).toBe(true);
   await runtimeTurn(services, pilotId, flightId, 1, silent);
   expect((await sendPilotMessage(acts(), pilotId, "What changed in the last two years?")).ok).toBe(true);

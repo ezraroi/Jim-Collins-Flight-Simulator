@@ -3,14 +3,15 @@ import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
 import { FlightEvent, FlightRecord, MODEL_CALL_STEPS } from "@/authored/flight-record.schema";
 import type { PracticeBrief } from "@/authored/practice-brief.schema";
-import type { AuthoredTexts } from "./authored-texts";
+import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
 import type { Collins } from "./collins";
 import { field } from "./field";
 import type { JobData, JobName, JobQueue } from "./jobs";
 import { packageAttempt, prepareFlight } from "./prepare-flight";
-import { selectPractice } from "./select-practice";
+import { selectPractice, strategyOf } from "./select-practice";
 
 const FIXTURE: unknown = JSON.parse(readFileSync(new URL("./fixtures/flight-01-record.json", import.meta.url), "utf8"));
+const STRATEGY = strategyOf(loadAuthoredTexts());
 
 const marked = (value: unknown, marker: string): unknown =>
   typeof value === "string"
@@ -85,7 +86,7 @@ export function briefFor(
   marker: string,
   change: Partial<PracticeBrief> = {},
 ): FlightEvent {
-  const drawn: PracticeBrief = selectPractice(collins, [], flightId);
+  const drawn: PracticeBrief = selectPractice(collins, STRATEGY, [], flightId);
   return FlightEvent.parse({
     flightId,
     pilotId,

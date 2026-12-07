@@ -1,6 +1,7 @@
 // practice-selection-strategy.md, PS-01 to PS-12; MVP §7
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { authoredText, type AuthoredTexts } from "./authored-texts";
 import type { Collins } from "./collins";
 import { drawableConcepts } from "./compose-bundle";
 import { PracticeBrief, Aim, PRACTICE_BRIEF_SCHEMA_VERSION } from "@/authored/practice-brief.schema";
@@ -13,10 +14,22 @@ import {
   type OrganizationalForm,
 } from "@/authored/variation-policy";
 
-const PRACTICE_SELECTION_STRATEGY_VERSION = "0.5";
+// practice-selection-strategy.md
+const STRATEGY = "practice-selection-strategy.md";
 
-// PS-09
-export const PATTERN_WINDOW = 5;
+export interface Strategy {
+  version: string;
+  patternWindow: number;
+}
+
+// practice-selection-strategy.md, *Parameters*; PS-09
+export function strategyOf(texts: AuthoredTexts): Strategy {
+  const found = authoredText(texts, STRATEGY);
+  const window = found?.text.match(/^\|[^|]+\|\s*(\d+)\s*\|\s*PS-09\s*\|$/m)?.[1];
+  if (found?.version === undefined || window === undefined)
+    throw new Error(`${STRATEGY} does not state its version, or PS-09's window in its Parameters`);
+  return { version: found.version, patternWindow: Number(window) };
+}
 
 export type AimValue = (typeof Aim)["options"][number];
 
@@ -49,7 +62,12 @@ function weightedDraw<T extends string>(candidates: readonly T[], timesMet: (c: 
 
 const count = <T>(items: readonly T[], is: (item: T) => boolean) => items.filter(is).length;
 
-export function selectPractice(collins: Collins, history: readonly FlightHistoryEntry[], seed: string): PracticeBrief {
+export function selectPractice(
+  collins: Collins,
+  strategy: Strategy,
+  history: readonly FlightHistoryEntry[],
+  seed: string,
+): PracticeBrief {
   // PS-05
   const aims = [...Aim.options].sort();
   const aim = weightedDraw(aims, (a) => count(history, (h) => h.aim === a), unit(seed, "aim"));
@@ -59,7 +77,7 @@ export function selectPractice(collins: Collins, history: readonly FlightHistory
     .sort();
   const conceptId = weightedDraw(concepts, (c) => count(history, (h) => h.conceptId === c), unit(seed, "concept"));
   // PS-09
-  const recent = history.slice(-PATTERN_WINDOW);
+  const recent = history.slice(-strategy.patternWindow);
   const industries = INDUSTRIES.filter((i) => recent.some((h) => h.industry === i));
   const organizationalForms = ORGANIZATIONAL_FORMS.filter((f) => recent.some((h) => h.organizationalForm === f));
   // PS-10
@@ -72,7 +90,7 @@ export function selectPractice(collins: Collins, history: readonly FlightHistory
     id: `practice-brief:${seed}`,
     producedWith: {
       practiceBriefSchema: PRACTICE_BRIEF_SCHEMA_VERSION,
-      practiceSelectionStrategy: PRACTICE_SELECTION_STRATEGY_VERSION,
+      practiceSelectionStrategy: strategy.version,
       variationPolicy: VARIATION_POLICY_VERSION,
       collinsCopy: String(collins.manifest.version),
     },

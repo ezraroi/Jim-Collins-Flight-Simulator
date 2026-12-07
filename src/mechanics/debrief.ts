@@ -4,11 +4,11 @@ import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.sch
 import { EVALUATION_REPORT_SCHEMA_VERSION, EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import { EVALUATOR_DEBRIEF_INPUT_CONTRACT } from "@/authored/evaluator-input-contract";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
-import { constitutionSections, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
+import { constitutionSections, ROLE_CONTRACT_FILES, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { checkEvaluationReport, pilotView, type PilotView, type ReportSources } from "./evaluation-report-checks";
-import type { FlightRecordStore } from "./flight-record-store";
+import { flightOf, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import {
   evaluationReports,
   flightTranscript,
@@ -21,7 +21,7 @@ import { jobDataOf, type JobQueue } from "./jobs";
 import type { Models } from "./models";
 import { declaredRoute } from "./post-flight-views";
 import { file } from "./preparation-sources";
-import { notOk, ok, reasonsOf, notOkWith, type Result } from "./result";
+import { notOk, ok, reasonsOf, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 import { compareWhenBothExist } from "./session-analyzer";
@@ -38,22 +38,8 @@ interface PilotActServices {
 
 type EvaluatorEvent = Extract<FlightEvent, { step: "evaluator" }>;
 
-// flight-record.schema.ts, `KEY_PARTS`
-const keyAt = (
-  flightId: string,
-  step: "evaluator" | "debrief failed" | "debrief shown" | "debrief closed",
-  retry = 0,
-) => ({
-  flightId,
-  step,
-  attempt: "",
-  turnIndex: 0,
-  retry,
-});
-
 // INPUT_ARTIFACT_SOURCES, `capability-text`, `scaffold-ladder-text`, `evaluation-authority-text`
 const CONSTITUTION_SECTIONS = {
-  "scaffold-ladder-text": ["PC §14.2", "PC §14.3"],
   "evaluation-authority-text": [
     "PC §12.8",
     "PC §13.1",
@@ -94,7 +80,7 @@ export function debriefSources(texts: AuthoredTexts, record: FlightRecord): Sour
     "role-contract": file(texts, ROLE_CONTRACT_FILES.Evaluator),
     "flight-package": { version: pkg.id, content: pkg },
     "capability-text": constitution(texts, [pkg.references.capability]),
-    "scaffold-ladder-text": constitution(texts, CONSTITUTION_SECTIONS["scaffold-ladder-text"]),
+    "scaffold-ladder-text": constitution(texts, SCAFFOLD_LADDER),
     "evaluation-authority-text": constitution(texts, CONSTITUTION_SECTIONS["evaluation-authority-text"]),
     "collins-evidence-bundle": { version: keyOf(bundle), content: bundle.data },
     "flight-transcript": { version: asRecorded, content: flightTranscript(record) },
@@ -154,7 +140,7 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
     (retry) =>
       generate(services, {
         pilotId,
-        key: { ...keyAt(flightId, "evaluator", retry), step: "evaluator" },
+        key: keyAt(flightId, "evaluator", { retry }),
         component: "Evaluator",
         contract: EVALUATOR_DEBRIEF_INPUT_CONTRACT,
         context,
@@ -165,7 +151,10 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
           schema: EvaluatorOutput,
           check: (output) =>
             reasonsOf(
-              checkEvaluationReport({ id: keyOf(keyAt(flightId, "evaluator", retry)), flightId, ...output }, sources),
+              checkEvaluationReport(
+                { id: keyOf(keyAt(flightId, "evaluator", { retry })), flightId, ...output },
+                sources,
+              ),
             ),
         },
       }),
@@ -228,12 +217,6 @@ export async function debriefOf(store: FlightRecordStore, pilotId: string): Prom
   return record === undefined || first === undefined ? undefined : debriefStands(first.flightId, record);
 }
 
-async function written(store: FlightRecordStore, event: FlightEvent): Promise<Result<{ flightId: string }>> {
-  const appended = await store.append(event);
-  if (appended.ok || (await store.eventAt(event.pilotId, event)) !== undefined) return ok({ flightId: event.flightId });
-  return notOkWith(appended.reasons);
-}
-
 // IF-18; MVP §11, *The Run Harness*: *debrief shown*, once the screen shows it; a second call at the same key adds nothing
 export async function recordDebriefShown(
   { store, clockAndIds }: PilotActServices,
@@ -241,9 +224,11 @@ export async function recordDebriefShown(
 ): Promise<Result<{ flightId: string }>> {
   const debrief = await debriefOf(store, pilotId);
   if (debrief?.stands !== "shown") return notOk("no debrief stands ready to show");
-  return written(
-    store,
-    FlightEvent.parse({ ...keyAt(debrief.flightId, "debrief shown"), pilotId, at: clockAndIds.now(), data: {} }),
+  return flightOf(
+    await written(
+      store,
+      FlightEvent.parse({ ...keyAt(debrief.flightId, "debrief shown"), pilotId, at: clockAndIds.now(), data: {} }),
+    ),
   );
 }
 
@@ -254,9 +239,11 @@ export async function closeDebrief(
 ): Promise<Result<{ flightId: string }>> {
   const debrief = await debriefOf(store, pilotId);
   if (debrief === undefined) return notOk("no debrief is open");
-  return written(
-    store,
-    FlightEvent.parse({ ...keyAt(debrief.flightId, "debrief closed"), pilotId, at: clockAndIds.now(), data: {} }),
+  return flightOf(
+    await written(
+      store,
+      FlightEvent.parse({ ...keyAt(debrief.flightId, "debrief closed"), pilotId, at: clockAndIds.now(), data: {} }),
+    ),
   );
 }
 

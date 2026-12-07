@@ -7,7 +7,7 @@ import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
 import type { ClockAndIds } from "./clock-and-ids";
 import type { ModelSettings } from "./config";
 import { producedWithOf, type Context } from "./context-assembler";
-import type { FlightRecordStore } from "./flight-record-store";
+import { written, type FlightRecordStore, type Key } from "./flight-record-store";
 import type { ModelChoice } from "./models";
 import { streamedFields } from "./streamed-fields";
 
@@ -27,7 +27,6 @@ export function modelClient(settings: ModelSettings, fetch?: typeof globalThis.f
 }
 
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
-type Key = Pick<FlightEvent, "flightId" | "attempt" | "turnIndex" | "retry"> & { step: ModelStep };
 
 // MVP §11, *The model*, rule 1
 class GeneratedOutput<T> {
@@ -61,7 +60,7 @@ interface Streamed {
 
 export interface ModelCall<T> {
   pilotId: string;
-  key: Key;
+  key: Key & { step: ModelStep };
   component: LlmComponent;
   contract: RoleInputContract;
   context: Context;
@@ -265,7 +264,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
         at: clockAndIds.now(),
         data: { ...base, outcome: "stopped", firstWordAt: shown.firstWordAt },
       });
-      return await written(store, event, call);
+      return await writtenCall(store, event, call);
     }
     if (shown.refused === undefined && call.streamed?.ended !== undefined && (await call.streamed.ended.check()))
       shown.refused = [call.streamed.ended.reason];
@@ -298,22 +297,24 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
     };
   }
   const event = FlightEvent.parse({ ...call.key, pilotId: call.pilotId, at: clockAndIds.now(), data });
-  return written(store, event, call);
+  return writtenCall(store, event, call);
 }
 
 // MVP §11, *The Run Harness*: the first write at a key stands, and a used streamed turn the record refuses is kept as refused when the flight ended meanwhile (IF-14) or another used output already stands at its turn
-async function written<T>(store: FlightRecordStore, event: FlightEvent, call: ModelCall<T>): Promise<Generation<T>> {
-  const appended = await store.append(event);
-  if (appended.ok) return generationOf(appended.value, call.output.schema);
-  const raced = await store.eventAt(call.pilotId, call.key);
-  if (raced !== undefined) return generationOf(raced, call.output.schema);
+async function writtenCall<T>(
+  store: FlightRecordStore,
+  event: FlightEvent,
+  call: ModelCall<T>,
+): Promise<Generation<T>> {
+  const stands = await written(store, event);
+  if (stands.ok) return generationOf(stands.value.event, call.output.schema);
   if (call.streamed !== undefined && "outcome" in event.data && ["delivered", "accepted"].includes(event.data.outcome))
     for (const kept of [call.streamed.ended, call.streamed.taken])
       if (kept !== undefined && (await kept.check()))
-        return written(
+        return writtenCall(
           store,
           FlightEvent.parse({ ...event, data: { ...event.data, outcome: "refused", reasons: [kept.reason] } }),
           call,
         );
-  throw new Error(`the record refused "${call.key.step}": ${appended.reasons.join("; ")}`);
+  throw new Error(`the record refused "${call.key.step}": ${stands.reasons.join("; ")}`);
 }

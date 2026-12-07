@@ -4,8 +4,8 @@ import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema"
 import { WORDS } from "@/authored/interface-words";
 import type { ClockAndIds } from "./clock-and-ids";
 import { debriefOf } from "./debrief";
-import type { FlightRecordStore } from "./flight-record-store";
-import { ok, notOk, notOkWith, type Result } from "./result";
+import { flightOf, keyAt, written, type FlightRecordStore } from "./flight-record-store";
+import { notOk, type Result } from "./result";
 
 type PilotOption = keyof typeof PILOT_OPTIONS;
 export type ExperienceOption = PilotOption;
@@ -34,22 +34,6 @@ type OpenedEvent = Extract<FlightEvent, { step: "feedback opened" }>;
 const experienceOpened = (record: FlightRecord) =>
   record.filter((e): e is OpenedEvent => e.step === "feedback opened" && e.data.disputeType === "experience authority");
 
-// flight-record.schema.ts, `KEY_PARTS`
-const keyAt = (flightId: string, step: "feedback opened" | "acknowledgment", feedbackId: string) => ({
-  flightId,
-  step,
-  attempt: feedbackId,
-  turnIndex: 0,
-  retry: 0,
-});
-
-// MVP §11, *The Run Harness*: a write at a taken key adds nothing
-async function written(store: FlightRecordStore, event: FlightEvent): Promise<Result<{ flightId: string }>> {
-  const appended = await store.append(event);
-  if (appended.ok || (await store.eventAt(event.pilotId, event)) !== undefined) return ok({ flightId: event.flightId });
-  return notOkWith(appended.reasons);
-}
-
 // IF-27, IF-28; IF-23; MVP §11, *The Run Harness*, L2
 export async function giveExperienceFeedback(
   { store, clockAndIds }: PilotActServices,
@@ -70,7 +54,7 @@ export async function giveExperienceFeedback(
     const opened = await written(
       store,
       FlightEvent.parse({
-        ...keyAt(flightId, "feedback opened", feedbackId),
+        ...keyAt(flightId, "feedback opened", { attempt: feedbackId }),
         pilotId,
         at: clockAndIds.now(),
         data: {
@@ -82,16 +66,18 @@ export async function giveExperienceFeedback(
         },
       }),
     );
-    if (!opened.ok) return opened;
+    if (!opened.ok) return flightOf(opened);
   }
-  return written(
-    store,
-    FlightEvent.parse({
-      ...keyAt(flightId, "acknowledgment", feedbackId),
-      pilotId,
-      at: clockAndIds.now(),
-      data: { text: WORDS["feedback.acknowledgment"] },
-    }),
+  return flightOf(
+    await written(
+      store,
+      FlightEvent.parse({
+        ...keyAt(flightId, "acknowledgment", { attempt: feedbackId }),
+        pilotId,
+        at: clockAndIds.now(),
+        data: { text: WORDS["feedback.acknowledgment"] },
+      }),
+    ),
   );
 }
 

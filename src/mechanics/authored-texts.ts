@@ -1,6 +1,7 @@
 // MVP §11, *How the application runs*, *The model*, L5; SC §5.4, §11.4
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { INPUT_ARTIFACT_SOURCES } from "@/authored/role-input-contract.schema";
 import type { LlmComponent } from "@/authored/stamp.schema";
 import { notOk, ok, type Result } from "./result";
 
@@ -62,6 +63,12 @@ export function constitutionSections(texts: AuthoredTexts, references: readonly 
   if (first === undefined || found.some((f) => f === undefined)) return undefined;
   return { version: first.version, text: found.map((f) => f?.text).join("\n\n") };
 }
+
+// role-input-contract.schema.ts, `INPUT_ARTIFACT_SOURCES`
+const referencesIn = (source: string) => [...source.matchAll(/§\d+(?:\.\d+)*/g)].map(([section]) => `PC ${section}`);
+
+// role-input-contract.schema.ts, `INPUT_ARTIFACT_SOURCES`, `scaffold-ladder-text`
+export const SCAFFOLD_LADDER = referencesIn(INPUT_ARTIFACT_SOURCES["scaffold-ladder-text"]);
 
 const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

@@ -28,7 +28,7 @@ import { assembleContext, producedWithOf, type Context, type Sources } from "./c
 import { closeDebrief, debriefOf, debriefSources, reportSources } from "./debrief";
 import { checkEvaluationReport, pilotView, type PilotView } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
-import { flightRecordStore, type FlightRecordStore } from "./flight-record-store";
+import { flightOf, flightRecordStore, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { evaluationReports, feedbackRecord } from "./flight-record-views";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
@@ -128,15 +128,6 @@ function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId)
     .digest("hex");
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join("-");
 }
-
-// flight-record.schema.ts, `KEY_PARTS`
-const keyAt = (
-  flightId: string,
-  step: "feedback opened" | "pilot dispute turn" | "dispute talk" | "talk ended" | "dispute decision" | "debrief shown",
-  feedbackId: string,
-  turnIndex = 0,
-  retry = 0,
-) => ({ flightId, step, attempt: feedbackId, turnIndex, retry });
 
 // feedback-record.schema.ts, `Target`: a dispute answers one report
 function answeredBy(opened: OpenedEvent): string {
@@ -260,10 +251,6 @@ export async function disputesOf(
   };
 }
 
-async function written(store: FlightRecordStore, event: FlightEvent): Promise<boolean> {
-  return (await store.append(event)).ok;
-}
-
 // IF-20, IF-21, IF-23, IF-24, IF-26: `dispute.start` records *feedback opened*; a second open builds the same key and is refused
 export async function openDispute(
   { store, clockAndIds, collins }: PilotActServices & { collins: Collins },
@@ -295,8 +282,14 @@ export async function openDispute(
     reportsOf(evaluationReports(record)),
   );
   if (!checked.ok) return notOkWith(checked.reasons);
-  const event = FlightEvent.parse({ ...keyAt(flightId, "feedback opened", feedbackId), pilotId, at, data });
-  if (!(await written(store, event))) return notOk("the conversation is already open");
+  const event = FlightEvent.parse({
+    ...keyAt(flightId, "feedback opened", { attempt: feedbackId }),
+    pilotId,
+    at,
+    data,
+  });
+  const stands = await written(store, event);
+  if (!stands.ok || !stands.value.added) return notOk("the conversation is already open");
   return ok({ flightId, feedbackId });
 }
 
@@ -312,9 +305,10 @@ export async function sendDisputeTurn(
   const thread = threadsOf(shown.record).find((t) => t.stands === "pilot");
   if (thread === undefined) return notOk("it is not the pilot's turn in a conversation");
   const turnIndex = (thread.turns.at(-1)?.turnIndex ?? 0) + 1;
-  const key = keyAt(shown.flightId, "pilot dispute turn", thread.feedbackId, turnIndex);
+  const key = keyAt(shown.flightId, "pilot dispute turn", { attempt: thread.feedbackId, turnIndex });
   const event = FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: { text } });
-  if (!(await written(store, event))) return notOk("the turn is already written");
+  const stands = await written(store, event);
+  if (!stands.ok || !stands.value.added) return notOk("the turn is already written");
   return ok({ flightId: shown.flightId, feedbackId: thread.feedbackId, turnIndex: turnIndex + 1 });
 }
 
@@ -435,7 +429,7 @@ export async function talkTurn(
     const { context, model } = talkContext(services, record, feedbackId);
     return generate(services, {
       pilotId,
-      key: { ...keyAt(flightId, "dispute talk", feedbackId, turnIndex, retry), step: "dispute talk" },
+      key: keyAt(flightId, "dispute talk", { attempt: feedbackId, turnIndex, retry }),
       component: "Evaluator",
       contract: EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT,
       context,
@@ -494,7 +488,7 @@ export async function endTalk(
       const { flightId } = shown;
       const { feedbackId } = thread;
       const event = FlightEvent.parse({
-        ...keyAt(flightId, "talk ended", feedbackId),
+        ...keyAt(flightId, "talk ended", { attempt: feedbackId }),
         pilotId,
         at: clockAndIds.now(),
         data: {},
@@ -596,7 +590,7 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
     (retry) =>
       generate(services, {
         pilotId,
-        key: { ...keyAt(flightId, "dispute decision", feedbackId, 0, retry), step: "dispute decision" },
+        key: keyAt(flightId, "dispute decision", { attempt: feedbackId, retry }),
         component: "Evaluator",
         contract: EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT,
         context,
@@ -607,7 +601,7 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
           schema: DisputeDecisionOutput,
           check: (decision) =>
             decisionReasons(decision, record, feedbackId, {
-              key: keyOf(keyAt(flightId, "dispute decision", feedbackId, 0, retry)),
+              key: keyOf(keyAt(flightId, "dispute decision", { attempt: feedbackId, retry })),
               now: services.clockAndIds.now(),
               stamp,
             }),
@@ -639,9 +633,6 @@ export async function recordCorrectedDebriefShown(
 ): Promise<Result<{ flightId: string }>> {
   const view = await disputesOf(store, pilotId);
   if (view?.corrected === undefined) return notOk("no corrected debrief stands");
-  const key = keyAt(view.flightId, "debrief shown", view.corrected.feedbackId);
-  const event = FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: {} });
-  if ((await written(store, event)) || (await store.eventAt(pilotId, key)) !== undefined)
-    return ok({ flightId: view.flightId });
-  return notOk("the corrected debrief's showing is not recorded");
+  const key = keyAt(view.flightId, "debrief shown", { attempt: view.corrected.feedbackId });
+  return flightOf(await written(store, FlightEvent.parse({ ...key, pilotId, at: clockAndIds.now(), data: {} })));
 }

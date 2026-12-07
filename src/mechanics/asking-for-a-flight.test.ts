@@ -43,7 +43,7 @@ let pilots = 0;
 const newPilot = () => `30000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
 
 const store = () => flightRecordStore(database().application);
-const policy = () => practiceSelectionPolicy(store(), collins);
+const policy = () => practiceSelectionPolicy(store(), collins, texts);
 const services = () => ({
   pool: database().applicationPool,
   queue: jobQueue(queue()),

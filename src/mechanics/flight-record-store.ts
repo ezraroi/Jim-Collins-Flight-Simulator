@@ -9,7 +9,15 @@ import { ok, notOkWith, type Result } from "./result";
 
 export type Database = PgDatabase<NodePgQueryResultHKT>;
 
-type Key = Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">;
+// flight-record.schema.ts, `KEY_PARTS`
+export type Key = Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">;
+
+// flight-record.schema.ts, `KEY_PARTS`
+export const keyAt = <S extends Step>(
+  flightId: string,
+  step: S,
+  { attempt = "", turnIndex = 0, retry = 0 }: { attempt?: string; turnIndex?: number; retry?: number } = {},
+) => ({ flightId, step, attempt, turnIndex, retry });
 
 // MVP §11, *The flight record*: one transaction locks the flight
 const FLIGHT_LOCK = 1;
@@ -119,3 +127,22 @@ export function flightRecordStore(database: Database): FlightRecordStore {
 
   return { append, flight, pilotFlights, eventAt, requestOf };
 }
+
+export interface Written {
+  flightId: string;
+  event: FlightEvent;
+  added: boolean;
+}
+
+// MVP §11, *The Run Harness*: the first write at a key stands
+export async function written(store: FlightRecordStore, event: FlightEvent): Promise<Result<Written>> {
+  const appended = await store.append(event);
+  if (appended.ok) return ok({ flightId: event.flightId, event: appended.value, added: true });
+  const stands = await store.eventAt(event.pilotId, event);
+  return stands === undefined
+    ? notOkWith(appended.reasons)
+    : ok({ flightId: event.flightId, event: stands, added: false });
+}
+
+export const flightOf = (stands: Result<Written>): Result<{ flightId: string }> =>
+  stands.ok ? ok({ flightId: stands.value.flightId }) : stands;

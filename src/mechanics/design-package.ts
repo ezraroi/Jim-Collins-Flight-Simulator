@@ -11,6 +11,7 @@ import { generate, type GenerateServices, type Generation } from "./generate";
 import type { Models } from "./models";
 import { briefSources, file, lastFlownSource, type BriefEvent, type BundleEvent } from "./preparation-sources";
 import { retried } from "./retry";
+import { keyAt } from "./flight-record-store";
 
 export interface DesignServices extends GenerateServices {
   texts: AuthoredTexts;
@@ -67,7 +68,7 @@ export async function designPackage(
       throw new Error(`the Package Designer's context cannot be assembled: ${context.reasons.join("; ")}`);
     return generate(services, {
       pilotId: brief.pilotId,
-      key: { flightId: brief.flightId, step: "package designer", attempt, turnIndex: 0, retry },
+      key: keyAt(brief.flightId, "package designer", { attempt, retry }),
       component: "Package Designer",
       contract: PACKAGE_DESIGNER_INPUT_CONTRACT,
       context: context.value,

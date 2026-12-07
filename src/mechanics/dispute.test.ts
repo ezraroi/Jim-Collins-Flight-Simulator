@@ -170,7 +170,7 @@ async function debriefed(
   const fake = fakeAnthropic(script);
   const services = servicesWith(fake, texts);
   await runPreparation(
-    { ...services, policy: practiceSelectionPolicy(store(), collins), collins, models: modelsOf(texts) },
+    { ...services, policy: practiceSelectionPolicy(store(), collins, TEXTS), collins, models: modelsOf(texts) },
     prepare.data,
   );
   const begun = await beginConversation(pilotActs(), pilotId);
