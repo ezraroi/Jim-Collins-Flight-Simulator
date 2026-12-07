@@ -15,6 +15,20 @@
       "when": 1796654195371,
       "tag": "0001_application_role",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796655678947,
+      "tag": "0002_flight_record",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796655679326,
+      "tag": "0003_flight_record_privileges",
+      "breakpoints": true
     }
   ]
 }

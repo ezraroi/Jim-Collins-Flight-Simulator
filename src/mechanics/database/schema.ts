@@ -1,5 +1,5 @@
 // MVP §11, *How a pilot identifies themself*, *The flight record*; #87
-import { boolean, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, json, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
 // MVP §11, *How a pilot identifies themself*
 export const pilots = pgTable("pilots", {
@@ -18,6 +18,26 @@ export const signInIdentities = pgTable(
       .references(() => pilots.pilotId),
   },
   (table) => [primaryKey({ columns: [table.provider, table.accountId] })],
+);
+
+// MVP §11, *The flight record*; flight-record.schema.ts
+export const flightEvents = pgTable(
+  "flight_events",
+  {
+    sequence: bigint("sequence", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    flightId: text("flight_id").notNull(),
+    step: text("step").notNull(),
+    attempt: text("attempt").notNull(),
+    turnIndex: integer("turn_index").notNull(),
+    retry: integer("retry").notNull(),
+    pilotId: text("pilot_id").notNull(),
+    at: text("at").notNull(),
+    data: json("data").notNull(),
+  },
+  (table) => [
+    unique("flight_events_key").on(table.flightId, table.step, table.attempt, table.turnIndex, table.retry),
+    index("flight_events_pilot").on(table.pilotId, table.flightId),
+  ],
 );
 
 // MVP §11, *How a pilot identifies themself*: L1

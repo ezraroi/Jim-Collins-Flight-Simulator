@@ -56,6 +56,7 @@ const envProperty = [
 // MVP §11, *The guardrails*: each database table has one module that writes it
 const TABLE_WRITERS = [
   { module: "src/mechanics/pilot-directory.ts", tables: ["pilots", "signInIdentities"] },
+  { module: "src/mechanics/flight-record-store.ts", tables: ["flightEvents"] },
   {
     module: "src/mechanics/sign-in/better-auth-sign-in.ts",
     tables: ["betterAuthUser", "betterAuthSession", "betterAuthAccount", "betterAuthVerification"],
