@@ -1,5 +1,5 @@
 // The Role Contracts and Role Input Contracts; role-input-contract.schema.ts; the schemas they name; flight-record.schema.ts; interface-specification.md; GLOSSARY.md
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { describe, expect, test } from "vitest";
 import { z } from "zod/v4";
@@ -70,11 +70,7 @@ const root = (name: string) => readFileSync(new URL(name, ROOT), "utf8");
 /** MVP §11, *Where the application lives* */
 const read = (name: string) => {
   const mechanics = new URL(`src/mechanics/${name}`, ROOT);
-  try {
-    return readFileSync(mechanics, "utf8");
-  } catch {
-    return readFileSync(new URL(`src/authored/${name}`, ROOT), "utf8");
-  }
+  return readFileSync(existsSync(mechanics) ? mechanics : new URL(`src/authored/${name}`, ROOT), "utf8");
 };
 const json = (name: string): unknown => JSON.parse(read(name));
 
@@ -109,14 +105,14 @@ const turnsOf = (file: string) => {
 const rec01 = turnsOf("fixtures/flight-01-turns.json");
 const rec02 = turnsOf("fixtures/flight-02-turns.json");
 
-// A bundle that does not hold Fire Bullets, Then Cannonballs, the entry the fixture's Collins dispute picks (CG-27).
+// CG-27
 const reportBundle = (() => {
-  const picked = "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa";
+  const fireBulletsThenCannonballs = "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa";
   return collins
     .list({ type: "Concept" })
     .filter((c) => c.direction !== "Output")
     .map((c) => composeBundle(collins, c.id, "k20"))
-    .find((b) => !b.entries.some((e) => e.nodeId === picked))!;
+    .find((b) => !b.entries.some((e) => e.nodeId === fireBulletsThenCannonballs))!;
 })();
 const sourcesFor = (pkg: FlightPackage, file: string): ReportSources => {
   const f = turnsFixture(file);
@@ -167,8 +163,7 @@ const withEvent = (r: FlightRecord, e: object) => [...r, e];
 const eventAt = (r: FlightRecord, step: string, turnIndex = 0) =>
   r.find((e) => e.step === step && e.turnIndex === turnIndex)!;
 const parses = (r: unknown[]) => FlightRecord.safeParse(r).success;
-/** A planted event at a key no other event uses. */
-const atRetry = <T extends { retry: number }>(e: T) => ({ ...e, retry: e.retry + 5 });
+const atUnusedRetry = <T extends { retry: number }>(e: T) => ({ ...e, retry: e.retry + 5 });
 const runtimeAt = (r: FlightRecord, turnIndex: number) =>
   eventAt(r, "runtime", turnIndex) as Extract<FlightEvent, { step: "runtime" }>;
 const lastRuntime = (r: FlightRecord) =>
@@ -1216,8 +1211,7 @@ describe("K28 A dropped declaration is found: a refused attempt at flight 02's t
 });
 
 describe("K29 Every view rebuilt from the two flight-record fixtures equals the artifact it replaces: the flown package's content, aim and format, with references naming the record's Brief and bundle; the delivered turns, the Moves, the Moves view and the pilot's messages; the transcript with no Move in it; the Evaluation Report; the Session Evidence Package (its timing aside, which the fixtures hold as placeholders); the comparison; and flight 01's Feedback Record. A hand-given ID is replaced by the ID code gives from the event's key.", () => {
-  /** Replaces each hand-given ID in a fixture with the ID code gives from the event's key. */
-  const remap = (value: unknown, ids: Record<string, string>): unknown =>
+  const withKeyIds = (value: unknown, ids: Record<string, string>): unknown =>
     JSON.parse(JSON.stringify(value), (_k, v) => (typeof v === "string" && v in ids ? ids[v] : v));
 
   describe.each([
@@ -1282,7 +1276,7 @@ describe("K29 Every view rebuilt from the two flight-record fixtures equals the 
     expect(
       isDeepStrictEqual(
         feedbackRecord(record01),
-        remap(FeedbackRecord.parse(feedback01), { "r-flight-01": debriefKey(record01) }),
+        withKeyIds(FeedbackRecord.parse(feedback01), { "r-flight-01": debriefKey(record01) }),
       ),
     ).toBe(true);
   });
@@ -1366,7 +1360,7 @@ describe("K31 A model-call event: a refused output says why, a failed call keeps
   const call = runtimeAt(record02, 2);
   const ev = eventAt(record02, "evaluator") as Extract<FlightEvent, { step: "evaluator" }>;
   const parsesWith = (e: object) =>
-    FlightRecord.safeParse(withEvent(record02, atRetry(e as { retry: number }))).success;
+    FlightRecord.safeParse(withEvent(record02, atUnusedRetry(e as { retry: number }))).success;
 
   test("K31 a failed call parses", () => {
     expect(
@@ -1525,8 +1519,7 @@ describe("K33 Built from constructed events: a Quality Gate Report equals the on
     expect(qualityGateReport(gated, "1")).toStrictEqual(report);
   });
 
-  test("K33 a corrected report, a refused retry of its decision and a type reading", () => {
-    // A factual dispute decided with a corrected report, after a refused retry of the decision.
+  test("K33 a factual dispute decided with a corrected report, after a refused retry of the decision, and a type reading", () => {
     const decision = record01.find((e) => e.step === "dispute decision")! as Extract<
       FlightEvent,
       { step: "dispute decision" }
@@ -1747,9 +1740,9 @@ describe("K38 The Move comes first. `RuntimeTurn` declares `move` before `messag
   });
 
   test.each([
-    [flight01, "fixtures/flight-01-turns.json"],
-    [flight02, "fixtures/flight-02-turns.json"],
-  ] as const)("K38 checkRuntimeMove passes every Move of %#", (pkg, file) => {
+    ["fixtures/flight-01-turns.json", flight01],
+    ["fixtures/flight-02-turns.json", flight02],
+  ] as const)("K38 checkRuntimeMove passes every Move of %s", (file, pkg) => {
     const problems = (turnsFixture(file).turns as { move: unknown }[]).flatMap((t, k) =>
       checkRuntimeMove(t.move, pkg, { nextTurnIndex: k + 1, pilotRepliesSoFar: k }).map((v) => `turn ${k + 1}: ${v}`),
     );
@@ -1791,8 +1784,7 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
   const talk = eventAt(record01, "dispute talk", 1) as Extract<FlightEvent, { step: "dispute talk" }>;
   const { output: _t, ...talkNoOutput } = talk.data;
   const ev = eventAt(record02, "evaluator") as Extract<FlightEvent, { step: "evaluator" }>;
-  /** A planted turn at a turn index no other event uses. */
-  const alone = <T extends object>(e: T) => ({ ...e, turnIndex: 99 });
+  const atUnusedTurn = <T extends object>(e: T) => ({ ...e, turnIndex: 99 });
 
   test("K39 a refused streamed turn and its retry", () => {
     const events = replacingT4({
@@ -1827,7 +1819,7 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
       ...talk,
       data: { ...talkNoOutput, outcome: "failed", error: { message: "connection reset", retryable: true } },
     };
-    expect(parses([...record01, atRetry(failed)])).toBe(true);
+    expect(parses([...record01, atUnusedRetry(failed)])).toBe(true);
   });
 
   test("K39 a refused streamed talk turn and its retry", () => {
@@ -1877,34 +1869,34 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
   test.each<[string, () => unknown[], string]>([
     [
       "a stopped turn that keeps an output",
-      () => [...record02, alone({ ...t4, data: { ...t4.data, outcome: "stopped" } })],
+      () => [...record02, atUnusedTurn({ ...t4, data: { ...t4.data, outcome: "stopped" } })],
       "keeps its whole output, and those keep none",
     ],
     [
       "a stopped turn with no first-word time",
-      () => [...record02, alone({ ...t4, data: { ...noOutput, outcome: "stopped", firstWordAt: undefined } })],
+      () => [...record02, atUnusedTurn({ ...t4, data: { ...noOutput, outcome: "stopped", firstWordAt: undefined } })],
       "a used or stopped streamed call keeps when its first word",
     ],
     [
       "a stopped dispute-talk turn",
-      () => [...record01, atRetry({ ...talk, data: { ...talkNoOutput, outcome: "stopped" } })],
+      () => [...record01, atUnusedRetry({ ...talk, data: { ...talkNoOutput, outcome: "stopped" } })],
       "only a streaming Runtime turn is stopped",
     ],
     [
       "a delivered turn with no first-word time",
-      () => [...record02, alone({ ...t4, data: { ...t4.data, firstWordAt: undefined } })],
+      () => [...record02, atUnusedTurn({ ...t4, data: { ...t4.data, firstWordAt: undefined } })],
       "a used or stopped streamed call keeps when its first word",
     ],
     [
       "a first-word time on a debrief call",
-      () => [...record02, atRetry({ ...ev, data: { ...ev.data, firstWordAt: ev.at } })],
+      () => [...record02, atUnusedRetry({ ...ev, data: { ...ev.data, firstWordAt: ev.at } })],
       "only a conversation turn streams",
     ],
     [
       "a first-word time after the event",
       () => [
         ...record02,
-        alone({ ...t4, data: { ...t4.data, firstWordAt: new Date(Date.parse(t4.at) + 1000).toISOString() } }),
+        atUnusedTurn({ ...t4, data: { ...t4.data, firstWordAt: new Date(Date.parse(t4.at) + 1000).toISOString() } }),
       ],
       "before the call's event was written",
     ],
@@ -1956,8 +1948,7 @@ describe("K41 Every definition GLOSSARY.md quotes is word for word in the sectio
     "Collins grounding policy": "src/authored/collins-grounding-policy.md",
   };
   const flat = (t: string) => t.replace(/[*`]/g, "").replace(/\\\./g, ".").replace(/\s+/g, " ").trim();
-  /** The text of one section: from its heading to the next heading of the same or a higher level. */
-  const section = (doc: string, where: string): string | undefined => {
+  const sectionText = (doc: string, where: string): string | undefined => {
     const lines = doc.split("\n");
     const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const head = where.startsWith("§")
@@ -1974,7 +1965,7 @@ describe("K41 Every definition GLOSSARY.md quotes is word for word in the sectio
   const verify = (quote: string, source: string): string | undefined => {
     const m = /^(PC|SC|MVP|Collins grounding policy)(?:,)? (.+)$/.exec(source);
     if (!m) return `unknown source "${source}"`;
-    const text = section(root(SOURCES[m[1]!]!), m[2]!);
+    const text = sectionText(root(SOURCES[m[1]!]!), m[2]!);
     if (text === undefined) return `no section ${m[2]} in ${m[1]}`;
     return flat(text).includes(flat(quote)) ? undefined : `"${quote.slice(0, 50)}…" is not in ${source}`;
   };
