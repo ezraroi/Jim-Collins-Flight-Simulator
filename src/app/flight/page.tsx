@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
+import { collinsNames } from "@/mechanics/collins-names";
 import { conversationOf } from "@/mechanics/conversation";
 import { debriefOf } from "@/mechanics/debrief";
 import { disputesOf } from "@/mechanics/dispute";
@@ -18,7 +19,7 @@ import { WaitForChange } from "./wait-for-change";
 
 async function Flight() {
   const requestHeaders = await headers();
-  const { signIn, store, clockAndIds, replyTimeoutMilliseconds } = services();
+  const { signIn, store, clockAndIds, replyTimeoutMilliseconds, collins } = services();
   const pilotId = await signIn.pilotOf(requestHeaders);
   if (pilotId === undefined) redirect("/sign-in");
   const { current, noFlight } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
@@ -48,7 +49,12 @@ async function Flight() {
           {awaiting === "ended" ? <Ended /> : <LiveTurn awaiting={awaiting} client={card.client} />}
         </div>
         {debrief === undefined ? null : (
-          <DebriefPanel debrief={debrief} feedback={feedback} {...(disputes === undefined ? {} : { disputes })} />
+          <DebriefPanel
+            debrief={debrief}
+            feedback={feedback}
+            names={disputes === undefined ? [] : collinsNames(collins)}
+            {...(disputes === undefined ? {} : { disputes })}
+          />
         )}
       </>
     );

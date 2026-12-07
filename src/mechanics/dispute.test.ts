@@ -1,6 +1,11 @@
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
+import { CollinsNode } from "@/authored/collins.schema";
 import { DesignerOutput } from "@/authored/designer-output.schema";
 import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import {
@@ -12,7 +17,8 @@ import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema"
 import { askForFlight } from "./ask-for-flight";
 import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
-import { loadCollins } from "./collins";
+import { loadCollins, type Collins } from "./collins";
+import { collinsNames, namesMatching } from "./collins-names";
 import { beginConversation, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
 import { debriefOf, recordDebriefShown, writeDebrief } from "./debrief";
@@ -56,7 +62,9 @@ import {
   markOtherAims,
   runPreparation,
 } from "./preparation-test-kit";
+import { reasonsOf } from "./result";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
+import { analyzeSession } from "./session-analyzer";
 
 const database = migratedTestDatabase();
 const collins = loadCollins();
@@ -94,19 +102,26 @@ const write = async (events: FlightEvent[]) => {
 
 const silent: TurnSink = { voice: () => undefined, words: () => undefined, restart: () => undefined };
 
-const pilotActs = () => ({
+const pilotActs = (copy: Collins = collins) => ({
   store: store(),
   clockAndIds,
+  collins: copy,
   pool: database().applicationPool,
   queue: jobQueue(queue()),
 });
 
-const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS, models: Models = MODELS) => ({
+const servicesWith = (
+  fake: FakeAnthropic,
+  texts: AuthoredTexts = TEXTS,
+  models: Models = MODELS,
+  copy: Collins = collins,
+) => ({
   store: store(),
   clockAndIds,
   client: fake.client,
   texts,
   models,
+  collins: copy,
   queue: jobQueue(queue()),
 });
 
@@ -788,5 +803,213 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
     const once = assembleContext(EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT, sources);
     expect(once.ok).toBe(true);
     expect(assembleContext(EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT, sources)).toStrictEqual(once);
+  });
+});
+
+// CG-27, CG-28; IF-22; DR-0021: a copy of the product's copy of the Collins graph with one node's first section marked
+function markedCopy(nodeId: string, marker: string): Collins {
+  const dir = mkdtempSync(join(tmpdir(), "collins-copy-"));
+  cpSync(join("src", "authored", "collins"), dir, { recursive: true });
+  const file = join(dir, "nodes", `${nodeId}.json`);
+  const node = CollinsNode.parse(JSON.parse(readFileSync(file, "utf8")));
+  const [first, ...rest] = node.sections;
+  if (first === undefined) throw new Error("the marked node has no section");
+  writeFileSync(file, JSON.stringify({ ...node, sections: [{ ...first, text: `${first.text} ${marker}` }, ...rest] }));
+  return loadCollins(pathToFileURL(`${dir}/`));
+}
+
+describe("a Collins dispute's entry: the pilot may pick the entry they mean from the copy's names, and code loads it whole into the dispute's two contexts when the bundle lacks it (CG-27; IF-22; DR-0021)", () => {
+  const ENTRY = "collins-entry-for-dispute";
+  // CG-08: no bundle holds an article, so an article is an entry the bundle lacks whatever concept is drawn
+  const article = () => {
+    const [found] = collins.list({ type: "Article" });
+    if (found === undefined) throw new Error("the copy holds no article");
+    return found;
+  };
+  const bundleOf = (record: FlightRecord) => {
+    const bundle = record.find((e) => e.step === "bundle");
+    if (bundle?.step !== "bundle") throw new Error("the flight holds no bundle");
+    return bundle.data;
+  };
+  const entryPart = (e: FlightEvent) => contextPartsOf(e).find((p) => p.artifact === ENTRY);
+
+  // IF-21, IF-24, IF-25: opened, talked through with one pilot turn, ended and decided
+  const talkedThrough = async (
+    { pilotId, flightId }: Debriefed,
+    opening: Parameters<typeof openDispute>[2],
+    {
+      first = collins,
+      later = first,
+      fake = fakeAnthropic(),
+    }: { first?: Collins; later?: Collins; fake?: FakeAnthropic } = {},
+  ) => {
+    const open = await openDispute(pilotActs(first), pilotId, opening);
+    if (!open.ok) throw new Error(open.reasons.join("; "));
+    const { feedbackId } = open.value;
+    await talkTurn(servicesWith(fake, TEXTS, MODELS, first), pilotId, flightId, feedbackId, 1, heard());
+    const sent = await sendDisputeTurn(pilotActs(first), pilotId, "The entry I meant.");
+    if (!sent.ok) throw new Error(sent.reasons.join("; "));
+    await talkTurn(servicesWith(fake, TEXTS, MODELS, later), pilotId, flightId, feedbackId, 3, heard());
+    const ended = await endTalk(pilotActs(), pilotId);
+    if (!ended.ok) throw new Error(ended.reasons.join("; "));
+    const job = (await queuedDecisions(flightId)).find((j) => j.feedbackId === feedbackId);
+    if (job === undefined) throw new Error("a decision job was expected");
+    await decideDispute(servicesWith(fake, TEXTS, MODELS, later), job);
+    const mine = disputeEvents(await store().flight(pilotId, flightId), feedbackId);
+    return {
+      feedbackId,
+      opened: mine.find((e) => e.step === "feedback opened"),
+      talks: mine.filter((e) => e.step === "dispute talk"),
+      decisions: mine.filter((e) => e.step === "dispute decision"),
+    };
+  };
+
+  test("dispute.collins-pick offers every node's name, sorted by name and nothing else, and matches what the pilot types against names only: a word found only in nodes' text matches nothing (PC §8.1)", () => {
+    const names = collinsNames(collins);
+    expect(names).toHaveLength(241);
+    expect(names.map((n) => n.name)).toEqual(names.map((n) => n.name).sort((a, b) => a.localeCompare(b)));
+    expect(Object.keys(names[0] ?? {}).sort()).toEqual(["name", "nodeId"]);
+    const flywheel = namesMatching(names, "fLyWhEeL");
+    expect(flywheel.map((n) => n.name)).toContain("The Flywheel Effect");
+    expect(flywheel.every((n) => n.name.toLowerCase().includes("flywheel"))).toBe(true);
+    expect(collins.list().some((n) => n.sections.some((s) => s.text.toLowerCase().includes("humility")))).toBe(true);
+    expect(namesMatching(names, "humility")).toEqual([]);
+    expect(namesMatching(names, "  ")).toEqual([]);
+  });
+
+  test("a pick on a dispute that is not a Collins one, or of an entry not in the copy, is refused and writes nothing", async () => {
+    const flight = await debriefed();
+    const factual = await openDispute(pilotActs(), flight.pilotId, {
+      target: J1,
+      option: "factual",
+      collinsEntryNodeId: article().id,
+    });
+    expect(reasonsOf(factual).join(" ")).toContain("only a Collins dispute picks a Collins entry");
+    const unknown = await openDispute(pilotActs(), flight.pilotId, {
+      target: J1,
+      option: "collins",
+      collinsEntryNodeId: "no-such-node",
+    });
+    expect(unknown.ok).toBe(false);
+    const record = await store().flight(flight.pilotId, flight.flightId);
+    expect(record.filter((e) => e.step === "feedback opened")).toEqual([]);
+  });
+
+  test("a pick the bundle holds is recorded on the opening and in the dispute's conversation, and loads nothing into either context", async () => {
+    const flight = await debriefed();
+    const held = bundleOf(await store().flight(flight.pilotId, flight.flightId)).drawnConceptId;
+    const { opened, talks, decisions } = await talkedThrough(flight, {
+      target: J1,
+      option: "collins",
+      collinsEntryNodeId: held,
+    });
+    expect(opened?.data).toMatchObject({ option: "collins", collinsEntryNodeId: held });
+    expect(talks.map((t) => t.turnIndex)).toEqual([1, 3]);
+    expect(decisions).toHaveLength(1);
+    for (const call of [...talks, ...decisions]) {
+      expect(entryPart(call)).toBeUndefined();
+      const conversation = z
+        .array(z.object({ kind: z.string() }).loose())
+        .parse(contextPartsOf(call).find((p) => p.artifact === "dispute-conversation")?.content);
+      expect(conversation.find((p) => p.kind === "opened")).toMatchObject({ collinsEntryNodeId: held });
+    }
+  });
+
+  test("a pick the bundle lacks is loaded whole, named by the copy's version and the node, into every talk call and every decision attempt", async () => {
+    const flight = await debriefed();
+    const picked = article();
+    const { talks, decisions } = await talkedThrough(
+      flight,
+      { target: J1, option: "collins", collinsEntryNodeId: picked.id },
+      { fake: fakeAnthropic({ decision: [{ status: 500 }] }) },
+    );
+    expect(talks.map((t) => t.turnIndex)).toEqual([1, 3]);
+    expect(decisions.map((d) => d.retry)).toEqual([0, 1]);
+    for (const call of [...talks, ...decisions])
+      expect(entryPart(call)).toEqual({
+        artifact: ENTRY,
+        version: `collins copy ${String(collins.manifest.version)}, node ${picked.id}`,
+        content: collins.node(picked.id),
+      });
+  });
+
+  test("the entry is loaded as recorded: a copy changed after the talk began reaches neither the talk's later turns nor the decision", async () => {
+    const flight = await debriefed();
+    const picked = article();
+    const CHANGED = "PLANTED-COPY-CHANGED-AFTER-THE-TALK-BEGAN";
+    const { talks, decisions } = await talkedThrough(
+      flight,
+      { target: J1, option: "collins", collinsEntryNodeId: picked.id },
+      { later: markedCopy(picked.id, CHANGED) },
+    );
+    for (const call of [...talks, ...decisions]) expect(entryPart(call)?.content).toEqual(collins.node(picked.id));
+    expect(JSON.stringify([...talks, ...decisions].map((e) => e.data))).not.toContain(CHANGED);
+  });
+
+  test("a Collins dispute with no pick decided not judged is accepted, and the pilot is shown what was judged; with a pick, not judged is refused and retried (CG-27; EV-18; feedback-record-checks.ts)", async () => {
+    const judged = "I judged how your use of the concept fit the scene's facts.";
+    const notJudged = { decision: () => ({ outcome: "not judged", reason: judged }) };
+    const unpicked = await debriefed();
+    await talkedThrough(
+      unpicked,
+      { target: J1, option: "collins" },
+      { fake: fakeAnthropic({ decision: [notJudged] }) },
+    );
+    expect(await threadOf(unpicked.pilotId)).toMatchObject({ stands: "decided", decision: judged });
+
+    const picked = await debriefed();
+    const { decisions } = await talkedThrough(
+      picked,
+      { target: J1, option: "collins", collinsEntryNodeId: article().id },
+      { fake: fakeAnthropic({ decision: [notJudged] }) },
+    );
+    expect(decisions.map((c) => [c.retry, "outcome" in c.data ? c.data.outcome : null])).toEqual([
+      [0, "refused"],
+      [1, "accepted"],
+    ]);
+    expect((await threadOf(picked.pilotId)).decision).not.toBe(judged);
+  });
+
+  test("the picked entry appears only in that dispute's two contexts: never in another dispute of the flight, the debrief, the Session Analyzer, another flight of the pilot's, or another pilot's (CG-09, CG-27; SC §6.9, §11.4, §16.8)", async () => {
+    const MARKED = "PLANTED-PICKED-ENTRY-MARKER";
+    const picked = article();
+    const copy = markedCopy(picked.id, MARKED);
+    const fake = fakeAnthropic();
+    const pilotId = newPilot();
+    const flight = await debriefed(pilotId);
+    const { feedbackId } = await talkedThrough(
+      flight,
+      { target: J1, option: "collins", collinsEntryNodeId: picked.id },
+      { first: copy, fake },
+    );
+    await talkedThrough(
+      flight,
+      { target: { kind: "judgment", judgmentId: "j2" }, option: "collins" },
+      { first: copy, fake },
+    );
+    await talkedThrough(flight, { target: J1, option: "factual" }, { first: copy, fake });
+    expect(await doneAtTheDebrief(pilotActs(), pilotId)).toMatchObject({ ok: true, value: { left: true } });
+    const analyzed = (await queue().fetch<unknown>("session-analyzer", { batchSize: 50 }))
+      .map((j) => jobDataOf("session-analyzer", j.data))
+      .filter((d) => d.flightId === flight.flightId);
+    expect(analyzed).toHaveLength(1);
+    for (const job of analyzed) await analyzeSession(servicesWith(fakeAnthropic(), TEXTS, MODELS, copy), job);
+    const next = await debriefed(pilotId);
+    await talkedThrough(next, { target: J1, option: "collins" }, { first: copy, fake });
+    const other = await debriefed();
+    await talkedThrough(other, { target: J1, option: "collins" }, { first: copy, fake });
+
+    const records = [...(await store().pilotFlights(pilotId)), ...(await store().pilotFlights(other.pilotId))];
+    const calls = records.flat().filter((e) => "context" in e.data);
+    expect(calls.some((e) => e.step === "session analyzer")).toBe(true);
+    expect(calls.some((e) => e.pilotId === other.pilotId && e.step === "dispute decision")).toBe(true);
+    const carrying = calls.filter((e) => JSON.stringify(e.data).includes(MARKED));
+    expect(carrying.map((e) => [e.flightId, e.attempt, e.step, e.turnIndex, e.retry])).toEqual([
+      [flight.flightId, feedbackId, "dispute talk", 1, 0],
+      [flight.flightId, feedbackId, "dispute talk", 3, 0],
+      [flight.flightId, feedbackId, "dispute decision", 0, 0],
+    ]);
+    const requests = fake.requests.filter((r) => JSON.stringify(r.body).includes(MARKED));
+    expect(requests.map((r) => r.role)).toEqual(["talk", "talk", "decision"]);
   });
 });

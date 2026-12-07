@@ -6,6 +6,7 @@ import { z } from "zod/v4";
 import { PILOT_OPTIONS } from "@/authored/feedback-record.schema";
 import { PILOT_OPTION_WORDS, WORDS, type WordId } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
+import { namesMatching, type CollinsName } from "@/mechanics/collins-names";
 import type { DisputeTarget, DisputesView, Thread } from "@/mechanics/dispute";
 import { WaitForChange } from "./wait-for-change";
 
@@ -35,6 +36,7 @@ interface Live {
 
 interface Talk {
   disputes: DisputesView;
+  names: readonly CollinsName[];
   choosing: string | null;
   choose: (place: string | null) => void;
   live: Live | null;
@@ -68,7 +70,15 @@ async function read(response: Response, onLine: (line: z.infer<typeof Line>) => 
 }
 
 // IF-24: one thread open at a time
-export function TalkProvider({ disputes, children }: { disputes: DisputesView; children: ReactNode }) {
+export function TalkProvider({
+  disputes,
+  names,
+  children,
+}: {
+  disputes: DisputesView;
+  names: readonly CollinsName[];
+  children: ReactNode;
+}) {
   const router = useRouter();
   const [choosing, choose] = useState<string | null>(null);
   const [live, setLive] = useState<Live | null>(null);
@@ -100,7 +110,9 @@ export function TalkProvider({ disputes, children }: { disputes: DisputesView; c
   };
   const locked = live !== null || disputes.threads.some((t) => t.stands !== "decided");
   return (
-    <TalkContext.Provider value={{ disputes, choosing, choose, live, stream, locked }}>{children}</TalkContext.Provider>
+    <TalkContext.Provider value={{ disputes, names, choosing, choose, live, stream, locked }}>
+      {children}
+    </TalkContext.Provider>
   );
 }
 
@@ -162,10 +174,53 @@ function Streaming({ live }: { live: Live }) {
 const sameTarget = (a: DisputeTarget, b: DisputeTarget) =>
   a.kind === b.kind && (a.kind === "debrief" || (b.kind === "judgment" && a.judgmentId === b.judgmentId));
 
+// IF-22; CG-27: an optional type-ahead over every node's name, which matches names only and judges nothing
+function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry: CollinsName | null) => void }) {
+  const { names } = useTalk();
+  const [typed, setTyped] = useState("");
+  const matching = entry === null ? namesMatching(names, typed) : [];
+  return (
+    <div className="flex flex-col gap-1">
+      <input
+        type="text"
+        aria-label={WORDS["dispute.collins-pick"]}
+        placeholder={WORDS["dispute.collins-pick"]}
+        value={entry?.name ?? typed}
+        onChange={(event) => {
+          pick(null);
+          setTyped(event.target.value);
+        }}
+        className="rounded-xl bg-card px-3 py-2 text-sm outline-none"
+      />
+      {matching.length === 0 ? null : (
+        <ul
+          aria-label={WORDS["dispute.collins-pick"]}
+          className="max-h-48 overflow-y-auto rounded-xl bg-card shadow-sm"
+        >
+          {matching.map((n) => (
+            <li key={n.nodeId}>
+              <button
+                type="button"
+                onClick={() => {
+                  pick(n);
+                }}
+                className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+              >
+                {n.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // IF-21, IF-22, IF-26: the four options, none preselected, an option already used about this target disabled
 function Options({ place, target }: { place: string; target: DisputeTarget }) {
   const { disputes, stream } = useTalk();
   const [picked, setPicked] = useState<OptionId | null>(null);
+  const [entry, setEntry] = useState<CollinsName | null>(null);
   const [sentence, setSentence] = useState("");
   const [started, setStarted] = useState(false);
   const used = new Set(disputes.threads.filter((t) => sameTarget(t.target, target)).map((t) => t.option));
@@ -187,6 +242,7 @@ function Options({ place, target }: { place: string; target: DisputeTarget }) {
           </button>
         ))}
       </div>
+      {picked === "collins" ? <CollinsPick entry={entry} pick={setEntry} /> : null}
       <textarea
         aria-label={WORDS["optional-sentence"]}
         placeholder={WORDS["optional-sentence"]}
@@ -205,9 +261,10 @@ function Options({ place, target }: { place: string; target: DisputeTarget }) {
             if (picked === null) return;
             setStarted(true);
             const pilotText = sentence.trim() === "" ? undefined : sentence;
+            const pick = picked === "collins" && entry !== null ? { collinsEntryNodeId: entry.nodeId } : {};
             stream(
               "/flight/dispute/open",
-              { target, option: picked, ...(pilotText === undefined ? {} : { pilotText }) },
+              { target, option: picked, ...(pilotText === undefined ? {} : { pilotText }), ...pick },
               { place, option: picked, ...(pilotText === undefined ? {} : { pilot: pilotText }) },
             );
           }}

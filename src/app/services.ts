@@ -4,6 +4,7 @@ import { Pool } from "pg";
 import { PgBoss } from "pg-boss";
 import { loadAuthoredTexts, type AuthoredTexts } from "@/mechanics/authored-texts";
 import { systemClockAndIds, type ClockAndIds } from "@/mechanics/clock-and-ids";
+import { loadCollins, type Collins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
 import { flightRecordStore, type FlightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient, type ModelClient } from "@/mechanics/generate";
@@ -31,6 +32,7 @@ interface Services {
   client: ModelClient;
   texts: AuthoredTexts;
   models: Models;
+  collins: Collins;
   replyTimeoutMilliseconds: number;
 }
 
@@ -48,6 +50,7 @@ export function services(): Services {
       client: modelClient(config.model),
       texts,
       models: modelsOf(texts),
+      collins: loadCollins(),
       replyTimeoutMilliseconds: config.model.timeoutMilliseconds,
       signIn: betterAuthSignIn(database, config.signIn, directory),
       localSignIn: config.signIn.local,

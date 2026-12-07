@@ -22,6 +22,7 @@ import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.
 import type { Stamp } from "@/authored/stamp.schema";
 import type { AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
+import type { Collins } from "./collins";
 import { assembleContext, producedWithOf, type Context, type Sources } from "./context-assembler";
 import { closeDebrief, debriefOf, debriefSources, reportSources } from "./debrief";
 import { checkEvaluationReport, pilotView, type PilotView } from "./evaluation-report-checks";
@@ -37,6 +38,7 @@ import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 export interface DisputeServices extends GenerateServices {
   texts: AuthoredTexts;
   models: Models;
+  collins: Collins;
 }
 
 interface PilotActServices {
@@ -67,9 +69,14 @@ export const DisputeTarget = z.discriminatedUnion("kind", [
 ]);
 export type DisputeTarget = z.infer<typeof DisputeTarget>;
 
-// IF-21: what the pilot sends with `dispute.start`
+// IF-21, IF-22: what the pilot sends with `dispute.start`
 export const DisputeOpening = z
-  .object({ target: DisputeTarget, option: DisputeOption, pilotText: z.string().optional() })
+  .object({
+    target: DisputeTarget,
+    option: DisputeOption,
+    pilotText: z.string().optional(),
+    collinsEntryNodeId: z.string().min(1).optional(),
+  })
   .strict();
 
 // IF-24: where a thread stands
@@ -257,7 +264,7 @@ async function written(store: FlightRecordStore, event: FlightEvent): Promise<bo
 
 // IF-20, IF-21, IF-23, IF-24, IF-26: `dispute.start` records *feedback opened*; a second open builds the same key and is refused
 export async function openDispute(
-  { store, clockAndIds }: PilotActServices,
+  { store, clockAndIds, collins }: PilotActServices & { collins: Collins },
   pilotId: string,
   opening: z.infer<typeof DisputeOpening>,
 ): Promise<Result<{ flightId: string; feedbackId: string }>> {
@@ -266,15 +273,19 @@ export async function openDispute(
   const { flightId, record } = shown;
   if (threadsOf(record).some(isOpen)) return refuse("a conversation is already open");
   const report = currentReport(record);
-  const { target, option, pilotText } = opening;
+  const { target, option, pilotText, collinsEntryNodeId } = opening;
   if (target.kind === "judgment" && !report.judgments.some((j) => j.id === target.judgmentId))
     return refuse(`judgment "${target.judgmentId}" is not in the debrief`);
+  // IF-22; CG-27: a pick names a node of the copy
+  if (collinsEntryNodeId !== undefined && collins.node(collinsEntryNodeId) === undefined)
+    return refuse(`the picked entry "${collinsEntryNodeId}" is not in the copy`);
   const feedbackId = feedbackIdOf(flightId, target, option);
   const data = FeedbackOpened.parse({
     option,
     ...PILOT_OPTIONS[option],
     target: { ...target, evaluationReportId: report.id },
     ...(pilotText === undefined || pilotText.trim() === "" ? {} : { pilotText }),
+    ...(collinsEntryNodeId === undefined ? {} : { collinsEntryNodeId }),
   });
   const at = clockAndIds.now();
   const checked = checkFeedbackRecord(
@@ -305,6 +316,9 @@ export async function sendDisputeTurn(
   return ok({ flightId: shown.flightId, feedbackId: thread.feedbackId, turnIndex: turnIndex + 1 });
 }
 
+// evaluator-input-contract.ts, `collins-entry-for-dispute`
+const ENTRY = "collins-entry-for-dispute" as const;
+
 const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
 
 // MVP §11, *How the application runs*: an open talk keeps its texts (evaluator-input-contract.ts, `TALK_TEXTS`), and the model and effort of its first call
@@ -315,13 +329,27 @@ function firstTalkCall(record: FlightRecord, feedbackId: string): { kept: Source
   if (!parsed.success) throw new Error("the talk's first call keeps no context parts");
   const kept: Sources = {};
   for (const part of parsed.data) {
-    const artifact = TALK_TEXTS.find((a) => a === part.artifact);
+    const artifact = [...TALK_TEXTS, ENTRY].find((a) => a === part.artifact);
     if (artifact !== undefined) kept[artifact] = { version: part.version, content: part.content };
   }
   return { kept, model: { model: first.data.stamp.model, effort: first.data.stamp.effort } };
 }
 
 const CONVERSATION_STEPS = ["feedback opened", "pilot dispute turn", "dispute talk", "talk ended"];
+
+// CG-27; collins-grounding-policy.md, Part 4: the entry the pilot picked, loaded whole where the bundle holds no entry for it; as recorded, from the talk's first call once it has one
+function pickedEntry(record: FlightRecord, feedbackId: string, collins: Collins): Sources {
+  const kept = firstTalkCall(record, feedbackId)?.kept[ENTRY];
+  if (kept !== undefined) return { [ENTRY]: kept };
+  const nodeId = openings(record).find((o) => o.attempt === feedbackId)?.data.collinsEntryNodeId;
+  if (nodeId === undefined) return {};
+  const bundle = record.find((e) => e.step === "bundle");
+  if (bundle?.step !== "bundle") throw new Error("the dispute finds no bundle in the record");
+  if (bundle.data.entries.some((e) => e.nodeId === nodeId)) return {};
+  const node = collins.node(nodeId);
+  if (node === undefined) throw new Error(`the picked entry ${nodeId} is not in the copy`);
+  return { [ENTRY]: { version: `collins copy ${String(collins.manifest.version)}, node ${nodeId}`, content: node } };
+}
 
 // evaluator-input-contract.ts, `DISPUTE`; INPUT_ARTIFACT_SOURCES
 function disputeSources(record: FlightRecord, feedbackId: string): Sources {
@@ -351,8 +379,7 @@ function disputeSources(record: FlightRecord, feedbackId: string): Sources {
 
 // SC §6.9, §11.4: the dispute talk's context for one turn
 function talkContext(
-  texts: AuthoredTexts,
-  models: Models,
+  { texts, models, collins }: Pick<DisputeServices, "texts" | "models" | "collins">,
   record: FlightRecord,
   feedbackId: string,
 ): { context: Context; model: ModelChoice } {
@@ -362,16 +389,22 @@ function talkContext(
     ...flight,
     ...first?.kept,
     ...disputeSources(record, feedbackId),
+    ...pickedEntry(record, feedbackId, collins),
   });
   if (!context.ok) throw new Error(`the dispute talk's context cannot be assembled: ${context.reasons.join("; ")}`);
   return { context: context.value, model: first?.model ?? models.Evaluator };
 }
 
 // SC §6.9, §11.4: the dispute decision's context, every text current
-function decisionContext(texts: AuthoredTexts, record: FlightRecord, feedbackId: string): Context {
+function decisionContext(
+  { texts, collins }: Pick<DisputeServices, "texts" | "collins">,
+  record: FlightRecord,
+  feedbackId: string,
+): Context {
   const context = assembleContext(EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT, {
     ...debriefSources(texts, record),
     ...disputeSources(record, feedbackId),
+    ...pickedEntry(record, feedbackId, collins),
   });
   if (!context.ok) throw new Error(`the dispute decision's context cannot be assembled: ${context.reasons.join("; ")}`);
   return context.value;
@@ -396,7 +429,7 @@ export async function talkTurn(
     if (shown) sink.restart();
     shown = false;
     const record = await services.store.flight(pilotId, flightId);
-    const { context, model } = talkContext(services.texts, services.models, record, feedbackId);
+    const { context, model } = talkContext(services, record, feedbackId);
     return generate(services, {
       pilotId,
       key: { ...keyAt(flightId, "dispute talk", feedbackId, turnIndex, retry), step: "dispute talk" },
@@ -526,7 +559,7 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
   const record = await services.store.flight(pilotId, flightId);
   if (decisionCalls(record, feedbackId).some(isUsed)) return;
   if (!talkEnded(record, feedbackId)) throw new Error("a dispute-decision job points at a talk that has not ended");
-  const context = decisionContext(services.texts, record, feedbackId);
+  const context = decisionContext(services, record, feedbackId);
   const model = services.models.Evaluator;
   const stamp: Stamp = {
     component: "Evaluator",

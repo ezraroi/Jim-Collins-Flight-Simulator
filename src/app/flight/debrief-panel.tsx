@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Capability } from "@/authored/flight-package.schema";
 import { AIM_WORDS, WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
+import type { CollinsName } from "@/mechanics/collins-names";
 import type { DebriefView } from "@/mechanics/debrief";
 import type { DisputesView } from "@/mechanics/dispute";
 import type { PilotView } from "@/mechanics/evaluation-report-checks";
@@ -114,10 +115,12 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
 function Debrief({
   view,
   disputes,
+  names,
   feedback,
 }: {
   view: PilotView;
   disputes: DisputesView | undefined;
+  names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
 }) {
   const corrected = disputes?.corrected;
@@ -140,7 +143,7 @@ function Debrief({
       {disputes === undefined ? (
         <Report view={view} talk={false} />
       ) : (
-        <TalkProvider disputes={disputes}>
+        <TalkProvider disputes={disputes} names={names}>
           <Report view={corrected?.view ?? view} talk />
         </TalkProvider>
       )}
@@ -198,10 +201,12 @@ function Failed() {
 function Content({
   debrief,
   disputes,
+  names,
   feedback,
 }: {
   debrief: DebriefView;
   disputes: DisputesView | undefined;
+  names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
 }) {
   switch (debrief.stands) {
@@ -226,17 +231,19 @@ function Content({
         </div>
       );
     case "shown":
-      return <Debrief view={debrief.view} disputes={disputes} feedback={feedback} />;
+      return <Debrief view={debrief.view} disputes={disputes} names={names} feedback={feedback} />;
   }
 }
 
 export function DebriefPanel({
   debrief,
   disputes,
+  names,
   feedback,
 }: {
   debrief: DebriefView;
   disputes?: DisputesView;
+  names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
 }) {
   return (
@@ -248,7 +255,7 @@ export function DebriefPanel({
         <h2 id="debrief-heading" className="mb-6 text-xs font-semibold text-muted-foreground">
           {WORDS["end.divider"]}
         </h2>
-        <Content debrief={debrief} disputes={disputes} feedback={feedback} />
+        <Content debrief={debrief} disputes={disputes} names={names} feedback={feedback} />
       </section>
     </div>
   );
