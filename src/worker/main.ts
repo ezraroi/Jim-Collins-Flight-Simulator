@@ -9,11 +9,12 @@ import { loadConfig } from "@/mechanics/config";
 import { writeDebrief } from "@/mechanics/debrief";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient } from "@/mechanics/generate";
-import { debriefExpiry, jobQueue, packageAttemptExpiry, queueSettings } from "@/mechanics/jobs";
+import { debriefExpiry, jobQueue, packageAttemptExpiry, queueSettings, sessionAnalyzerExpiry } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
 import { modelsOf } from "@/mechanics/models";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
 import { packageAttempt, preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
+import { analyzeSession } from "@/mechanics/session-analyzer";
 import { jobHandler } from "./job-handler";
 
 const config = loadConfig();
@@ -33,6 +34,7 @@ const services = {
   queue: jobQueue(boss, {
     "package-attempt": packageAttemptExpiry(config.model),
     debrief: debriefExpiry(config.model),
+    "session-analyzer": sessionAnalyzerExpiry(config.model),
   }),
 };
 
@@ -55,6 +57,10 @@ await boss.work(
 await boss.work(
   "debrief",
   jobHandler("debrief", (data) => writeDebrief(services, data)),
+);
+await boss.work(
+  "session-analyzer",
+  jobHandler("session-analyzer", (data) => analyzeSession(services, data)),
 );
 log({ level: "info", event: "worker-started" });
 

@@ -1,4 +1,4 @@
-// #79, *The browser seam*; MVP §11, *The model*, *How the application runs*; designer-output.schema.ts; quality-gate-report.schema.ts; runtime-move.schema.ts; fixtures/flight-01.json; fixtures/flight-01-turns.json
+// #79, *The browser seam*; MVP §11, *The model*, *How the application runs*; designer-output.schema.ts; quality-gate-report.schema.ts; runtime-move.schema.ts; session-analyzer-output.schema.ts; fixtures/flight-01.json; fixtures/flight-01-turns.json
 import { readFileSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
 import { setTimeout } from "node:timers/promises";
@@ -93,6 +93,53 @@ function evaluatorOutput(parts: Map<string, unknown>): string {
   });
 }
 
+// session-analyzer-output.schema.ts, `SessionAnalyzerOutput`; SA-03 to SA-05: an output quoting the request's own transcript, weighing each declared scaffold once
+function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
+  const said = [parts.get("flight-transcript")].flat();
+  const pilotAt = (k: number) => {
+    const text = get(
+      said.find((e) => get(e, "from") === "pilot" && get(e, "turnIndex") === k),
+      "text",
+    );
+    return typeof text === "string" ? text.slice(0, 30) : undefined;
+  };
+  const first = said.find((e) => get(e, "from") === "pilot") ?? said.find((e) => get(e, "from") === "runtime");
+  const declaredScaffolds = [parts.get("runtime-moves-view")]
+    .flat()
+    .filter((m) => get(m, "scaffold") !== null)
+    .map((m) => {
+      const turnIndex = Number(get(m, "turnIndex"));
+      const reply = pilotAt(turnIndex);
+      return {
+        turnIndex,
+        source: "declared and confirmed",
+        kind: "attention-directing support",
+        supplied: "It pointed the pilot at the gap.",
+        followingReply:
+          reply === undefined
+            ? { contributed: "no reply followed", evidence: [] }
+            : { contributed: "cannot tell", evidence: [{ from: "pilot", quote: reply }] },
+      };
+    });
+  return JSON.stringify({
+    declaredScaffolds,
+    detectedHelp: [],
+    factFindings: [],
+    observations: [
+      {
+        id: "o1",
+        statement: "The pilot spoke.",
+        evidence: [{ from: get(first, "from"), quote: [get(first, "text")].join("").slice(0, 30) }],
+      },
+    ],
+    interpretations: [],
+    transferTests: [],
+    unknowable: ["What the pilot weighed between turns."],
+    collinsClaims: [],
+    collinsResponses: [],
+  });
+}
+
 // Anthropic's Messages API, streaming: its server-sent events
 async function stream(response: ServerResponse, text: string, model: unknown): Promise<void> {
   const send = (type: string, data: object) => {
@@ -153,9 +200,11 @@ createServer((request, response) => {
     }
     const text = parts.has("evaluation-report-schema")
       ? evaluatorOutput(parts)
-      : parts.has("gate-findings-schema")
-        ? passingFindings(parts)
-        : designerOutput;
+      : parts.has("session-analyzer-output-schema")
+        ? sessionAnalyzerOutput(parts)
+        : parts.has("gate-findings-schema")
+          ? passingFindings(parts)
+          : designerOutput;
     void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
       response.writeHead(200, { "content-type": "application/json" });
       response.end(

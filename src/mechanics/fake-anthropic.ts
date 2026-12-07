@@ -33,8 +33,8 @@ interface Pause {
   until: Promise<void>;
 }
 
-// package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts; evaluator-input-contract.ts
-type Role = "designer" | "gate" | "runtime" | "evaluator";
+// package-designer-input-contract.ts; package-quality-gate-input-contract.ts; runtime-input-contract.ts; evaluator-input-contract.ts; session-analyzer-input-contract.ts
+type Role = "designer" | "gate" | "runtime" | "evaluator" | "session analyzer";
 
 export type Script = Partial<Record<Role, ScriptedReply[]>>;
 
@@ -83,11 +83,13 @@ const roleOf = (body: unknown): Role =>
     ? "runtime"
     : contentOf(body, "evaluation-report-schema") !== undefined
       ? "evaluator"
-      : contentOf(body, "gate-findings-schema") === undefined
-        ? "designer"
-        : "gate";
+      : contentOf(body, "session-analyzer-output-schema") !== undefined
+        ? "session analyzer"
+        : contentOf(body, "gate-findings-schema") === undefined
+          ? "designer"
+          : "gate";
 
-const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), text: z.string() });
+const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), turnIndex: z.number(), text: z.string() });
 
 // evaluation-report.schema.ts, `EvaluatorOutput`; EV-03, EV-07, EV-09: a report that quotes the request's own transcript and package
 function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknown>) => object = (o) => o): string {
@@ -135,6 +137,59 @@ function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknow
       ],
       undeclaredHelp: [],
       packageProblems: [],
+      collinsResponses: [],
+    }),
+  );
+}
+
+const MovesView = z.array(z.object({ turnIndex: z.number(), scaffold: z.unknown() }));
+
+// session-analyzer-output.schema.ts, `SessionAnalyzerOutput`; SA-03 to SA-05: an output that quotes the request's own transcript and weighs each declared scaffold once
+function sessionAnalyzerOutputOf(
+  body: unknown,
+  change: (output: Record<string, unknown>) => object = (o) => o,
+): string {
+  const said = z
+    .array(z.unknown())
+    .parse(contentOf(body, "flight-transcript"))
+    .flatMap((entry) => {
+      const parsed = TranscriptEntry.safeParse(entry);
+      return parsed.success ? [parsed.data] : [];
+    });
+  const reply = (k: number) => said.find((e) => e.from === "pilot" && e.turnIndex === k)?.text;
+  const quote = (text: string) => text.slice(0, 30);
+  const first = said.find((e) => e.from === "pilot") ?? said.find((e) => e.from === "runtime");
+  const declaredScaffolds = MovesView.parse(contentOf(body, "runtime-moves-view"))
+    .filter((m) => m.scaffold !== null)
+    .map(({ turnIndex }) => {
+      const followed = reply(turnIndex);
+      return {
+        turnIndex,
+        source: "declared and confirmed",
+        kind: "attention-directing support",
+        supplied: "It pointed the pilot at the gap.",
+        followingReply:
+          followed === undefined
+            ? { contributed: "no reply followed", evidence: [] }
+            : { contributed: "cannot tell", evidence: [{ from: "pilot", quote: quote(followed) }] },
+      };
+    });
+  return JSON.stringify(
+    change({
+      declaredScaffolds,
+      detectedHelp: [],
+      factFindings: [],
+      observations: [
+        {
+          id: "o1",
+          statement: "The pilot spoke.",
+          evidence: [{ from: first?.from ?? "pilot", quote: quote(first?.text ?? "") }],
+        },
+      ],
+      interpretations: [],
+      transferTests: [],
+      unknowable: ["What the pilot weighed between turns."],
+      collinsClaims: [],
       collinsResponses: [],
     }),
   );
@@ -263,7 +318,13 @@ function gateFindingsText(body: unknown, overrides: Record<string, FindingOverri
 
 const parsed = (text: string): unknown => JSON.parse(text);
 
-const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown, signal?: AbortSignal | null): Response => {
+const replyOf = (
+  scripted: ScriptedReply,
+  body: unknown,
+  model: unknown,
+  role: Role,
+  signal?: AbortSignal | null,
+): Response => {
   if ("status" in scripted)
     return Response.json(
       {
@@ -282,7 +343,9 @@ const replyOf = (scripted: ScriptedReply, body: unknown, model: unknown, signal?
       : "chunks" in scripted
         ? scripted.chunks.join("")
         : "report" in scripted
-          ? evaluatorOutputOf(body, scripted.report)
+          ? role === "session analyzer"
+            ? sessionAnalyzerOutputOf(body, scripted.report)
+            : evaluatorOutputOf(body, scripted.report)
           : gateFindingsText(body, scripted.findings);
   return Response.json({
     id: "msg_fake",
@@ -303,7 +366,9 @@ const defaultReply = (role: Role, body: unknown): ScriptedReply =>
       ? { findings: {} }
       : role === "evaluator"
         ? { text: evaluatorOutputOf(body) }
-        : { text: runtimeTurnText(body) };
+        : role === "session analyzer"
+          ? { text: sessionAnalyzerOutputOf(body) }
+          : { text: runtimeTurnText(body) };
 
 export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettings> = {}): FakeAnthropic {
   const requests: FakeAnthropic["requests"] = [];
@@ -315,7 +380,7 @@ export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettin
     requests.push({ url, body, role });
     const index = requests.filter((r) => r.role === role).length - 1;
     const model = field(body, "model");
-    return Promise.resolve(replyOf(script[role]?.[index] ?? defaultReply(role, body), body, model, init?.signal));
+    return Promise.resolve(replyOf(script[role]?.[index] ?? defaultReply(role, body), body, model, role, init?.signal));
   };
   return { client: modelClient({ ...FAKE_SETTINGS, ...settings }, fetch), requests };
 }
