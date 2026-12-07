@@ -15,6 +15,7 @@
     "migrate": "tsx migrate.ts",
     "e2e": "playwright test",
     "stack-status": "tsx stack-status.ts",
+    "design-team-read": "docker compose run --rm -T --no-deps web node_modules/.bin/tsx design-team-read.ts",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
