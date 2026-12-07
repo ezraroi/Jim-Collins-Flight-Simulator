@@ -6,7 +6,7 @@ It is deliberately not a Collins chatbot, course, quiz, or summarizer. Those del
 
 ## Status
 
-**Design phase; the application's walking skeleton runs.** The artifacts here are documents, the first authored artifacts in [`src/authored/`](src/authored/), the code that runs and checks them in [`src/mechanics/`](src/mechanics/), and the application's first screen in [`src/app/`](src/app/) with its worker in [`src/worker/`](src/worker/), run on the laptop by `docker compose up`. The governing documents are implementation-neutral by design; the MVP's technology choices are recorded in [`docs/mvp.md`](docs/mvp.md) §11, and none should be made as a side effect of other work.
+**Design phase; the application's walking skeleton runs.** The artifacts here are documents, the first authored artifacts in [`src/authored/`](src/authored/), the code that runs and checks them in [`src/mechanics/`](src/mechanics/), and the application's first screen in [`src/app/`](src/app/) with its worker in [`src/worker/`](src/worker/), run on the laptop by `npm run stack -- up` (MVP §11, *The local stack*). The governing documents are implementation-neutral by design; the MVP's technology choices are recorded in [`docs/mvp.md`](docs/mvp.md) §11, and none should be made as a side effect of other work.
 
 ## The documents
 
