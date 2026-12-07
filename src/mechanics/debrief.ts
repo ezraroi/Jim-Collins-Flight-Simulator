@@ -8,7 +8,7 @@ import { constitutionSections, ROLE_CONTRACT_FILES, SCAFFOLD_LADDER, type Author
 import type { ClockAndIds } from "./clock-and-ids";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { checkEvaluationReport, pilotView, type PilotView, type ReportSources } from "./evaluation-report-checks";
-import { flightOf, keyAt, written, type FlightRecordStore } from "./flight-record-store";
+import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import {
   evaluationReports,
   flightTranscript,
@@ -129,10 +129,7 @@ const evaluatorCalls = (record: FlightRecord) =>
 // IF-16, IF-17; MVP §11, *The Run Harness*, L2, L3: one job writes the debrief; a re-run finds each attempt at its key. MVP §4: the comparison, once both post-flight roles' outputs exist
 export async function writeDebrief(services: DebriefServices, data: unknown): Promise<void> {
   const { flightId, retry: first } = jobDataOf("debrief", data);
-  const request = await services.store.requestOf(flightId);
-  if (request === undefined) throw new Error("a debrief job points at no request");
-  const { pilotId } = request;
-  const record = await services.store.flight(pilotId, flightId);
+  const { pilotId, record } = await jobFlight(services.store, flightId, "debrief");
   if (evaluatorCalls(record).some(isUsed)) return compareWhenBothExist(services, pilotId, flightId);
   const context = debriefContext(services.texts, record);
   const sources = reportSources(record);
@@ -166,10 +163,7 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
 // IF-17; MVP §11, *The Run Harness*: the debrief job's dead letter writes *debrief failed* once, never after a report was accepted or shown
 export async function debriefFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
   const { flightId, retry = 0 } = jobDataOf("debrief-failed", data);
-  const request = await store.requestOf(flightId);
-  if (request === undefined) throw new Error("a failed debrief job points at no request");
-  const { pilotId } = request;
-  const record = await store.flight(pilotId, flightId);
+  const { pilotId, record } = await jobFlight(store, flightId, "failed debrief");
   if (evaluatorCalls(record).some(isUsed) || record.some((e) => e.step === "debrief shown")) return;
   const event = FlightEvent.parse({
     ...keyAt(flightId, "debrief failed", { retry }),

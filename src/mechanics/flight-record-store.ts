@@ -33,7 +33,7 @@ export interface FlightRecordStore {
   flight(pilotId: string, flightId: string): Promise<FlightRecord>;
   pilotFlights(pilotId: string, steps?: readonly Step[]): Promise<FlightRecord[]>;
   eventAt(pilotId: string, key: Key): Promise<FlightEvent | undefined>;
-  // L4: a job holds only key fields
+  // L4; CODING_STANDARDS.md, *The flight record and the pipeline*
   requestOf(flightId: string): Promise<FlightEvent | undefined>;
 }
 
@@ -163,6 +163,17 @@ export async function written(
   return stands === undefined
     ? notOkWith(appended.reasons)
     : ok({ flightId: event.flightId, event: stands, added: false });
+}
+
+// CODING_STANDARDS.md, *The flight record and the pipeline*; L4; SC §16.8
+export async function jobFlight(
+  store: FlightRecordStore,
+  flightId: string,
+  job: string,
+): Promise<{ pilotId: string; record: FlightRecord }> {
+  const request = await store.requestOf(flightId);
+  if (request === undefined) throw new Error(`a ${job} job points at no request`);
+  return { pilotId: request.pilotId, record: await store.flight(request.pilotId, flightId) };
 }
 
 export const flightOf = (stands: Result<Written>): Result<{ flightId: string }> =>

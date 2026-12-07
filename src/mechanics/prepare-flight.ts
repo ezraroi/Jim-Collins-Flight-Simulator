@@ -36,6 +36,7 @@ async function once(
   return stands.value.event;
 }
 
+// CODING_STANDARDS.md, *The flight record and the pipeline*
 async function requestOf(services: Services, flightId: string, job: string): Promise<FlightEvent> {
   const request = await services.store.requestOf(flightId);
   if (request === undefined) throw new Error(`a ${job} job points at no request`);

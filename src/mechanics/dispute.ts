@@ -28,7 +28,7 @@ import { assembleContext, producedWithOf, type Context, type Sources } from "./c
 import { closeDebrief, debriefOf, debriefSources, reportSources } from "./debrief";
 import { checkEvaluationReport, pilotView, type PilotView } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
-import { flightOf, flightRecordStore, keyAt, written, type FlightRecordStore } from "./flight-record-store";
+import { flightOf, flightRecordStore, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { evaluationReports, feedbackRecord } from "./flight-record-views";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
@@ -582,10 +582,7 @@ function decisionReasons(
 // EV-17; IF-25; MVP §11, *The Run Harness*, L2, L3: one job decides a dispute once; a re-run finds each attempt at its key
 export async function decideDispute(services: DisputeServices, data: unknown): Promise<void> {
   const { flightId, feedbackId, retry: first } = jobDataOf("dispute-decision", data);
-  const request = await services.store.requestOf(flightId);
-  if (request === undefined) throw new Error("a dispute-decision job points at no request");
-  const { pilotId } = request;
-  const record = await services.store.flight(pilotId, flightId);
+  const { pilotId, record } = await jobFlight(services.store, flightId, "dispute-decision");
   if (decisionCalls(record, feedbackId).some(isUsed)) return;
   if (!talkEnded(record, feedbackId)) throw new Error("a dispute-decision job points at a talk that has not ended");
   const context = decisionContext(services, record, feedbackId);
@@ -624,10 +621,7 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
 // IF-25; MVP §11, *The Run Harness*: the decision job's dead letter writes *decision failed* once for each job, never after the decision was accepted
 export async function decisionFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
   const { flightId, feedbackId, retry = 0 } = jobDataOf("decision-failed", data);
-  const request = await store.requestOf(flightId);
-  if (request === undefined) throw new Error("a failed dispute-decision job points at no request");
-  const { pilotId } = request;
-  const record = await store.flight(pilotId, flightId);
+  const { pilotId, record } = await jobFlight(store, flightId, "failed dispute-decision");
   if (decisionCalls(record, feedbackId).some(isUsed)) return;
   const event = FlightEvent.parse({
     ...keyAt(flightId, "decision failed", { attempt: feedbackId, retry }),

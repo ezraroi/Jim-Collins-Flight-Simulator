@@ -12,7 +12,7 @@ import {
 import { SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION } from "@/authored/session-evidence-package.schema";
 import { constitutionSections, ROLE_CONTRACT_FILES, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
-import { keyAt, written, type FlightRecordStore } from "./flight-record-store";
+import { jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import {
   deliveredTurns,
   evaluationReports,
@@ -189,10 +189,7 @@ export async function compareWhenBothExist(
 // SC §12.4; MVP §4; MVP §11, *The Run Harness*, L2, L3: one job runs the Session Analyzer, the join and the dropped declarations; a re-run finds each write at its key
 export async function analyzeSession(services: SessionAnalyzerServices, data: unknown): Promise<void> {
   const { flightId } = jobDataOf("session-analyzer", data);
-  const request = await services.store.requestOf(flightId);
-  if (request === undefined) throw new Error("a Session Analyzer job points at no request");
-  const { pilotId } = request;
-  const record = await services.store.flight(pilotId, flightId);
+  const { pilotId, record } = await jobFlight(services.store, flightId, "Session Analyzer");
   await recordDroppedDeclarations(services, pilotId, record);
   const context = analyzerContext(services.texts, record);
   const sources = checkSources(record);
