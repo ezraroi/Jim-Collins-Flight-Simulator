@@ -8,6 +8,7 @@
  * forms a pilot has met and nothing else: `FlightHistoryEntry` has no field for
  * how the pilot performed, so the policy cannot read it (PS-02).
  */
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import type { Collins } from "./collins";
 import { drawableConcepts } from "./compose-bundle";
@@ -50,14 +51,16 @@ function unit(seed: string, stream: string): number {
  * the draw is a function of the history and the seed alone.
  */
 function weightedDraw<T extends string>(candidates: readonly T[], timesMet: (c: T) => number, u: number): T {
-  const weights = candidates.map((c) => 1 / (1 + timesMet(c)));
-  const total = weights.reduce((a, b) => a + b, 0);
+  const weight = (c: T) => 1 / (1 + timesMet(c));
+  const total = candidates.map(weight).reduce((a, b) => a + b, 0);
   let point = u * total;
-  for (let i = 0; i < candidates.length; i++) {
-    point -= weights[i]!;
-    if (point < 0) return candidates[i]!;
+  for (const candidate of candidates) {
+    point -= weight(candidate);
+    if (point < 0) return candidate;
   }
-  return candidates[candidates.length - 1]!;
+  const last = candidates.at(-1);
+  assert(last !== undefined, "the draw has no candidates");
+  return last;
 }
 
 const count = <T>(items: readonly T[], is: (item: T) => boolean) => items.filter(is).length;
@@ -79,7 +82,8 @@ export function selectPractice(collins: Collins, history: readonly FlightHistory
   const aimMet = count(history, (h) => h.aim === aim);
   const minimumStructuralDifferences = aimMet > 0 ? MINIMUM_STRUCTURAL_DIFFERENCES : 0;
 
-  const conceptName = collins.node(conceptId)!.name;
+  const conceptName = collins.node(conceptId)?.name;
+  assert(conceptName !== undefined, `${conceptId} is not in the copy`);
   return PracticeBrief.parse({
     id: `practice-brief:${seed}`,
     producedWith: {
@@ -94,8 +98,8 @@ export function selectPractice(collins: Collins, history: readonly FlightHistory
     patternsToAvoid: { industries, organizationalForms },
     scenarioVariationConstraints: { minimumStructuralDifferences },
     selectionRationale:
-      `Aim "${aim}" drawn with weight 1/(1+${aimMet}) over ${aims.length} aims; ` +
-      `concept "${conceptName}" drawn with weight 1/(1+${count(history, (h) => h.conceptId === conceptId)}) over ${concepts.length} concepts; ` +
-      `patterns to avoid read from the last ${recent.length} of ${history.length} flights met.`,
+      `Aim "${aim}" drawn with weight 1/(1+${String(aimMet)}) over ${String(aims.length)} aims; ` +
+      `concept "${conceptName}" drawn with weight 1/(1+${String(count(history, (h) => h.conceptId === conceptId))}) over ${String(concepts.length)} concepts; ` +
+      `patterns to avoid read from the last ${String(recent.length)} of ${String(history.length)} flights met.`,
   });
 }

@@ -8,5 +8,6 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     sequence: { shuffle: true },
+    typecheck: { enabled: true, include: ["src/**/*.test-d.ts"] },
   },
 });

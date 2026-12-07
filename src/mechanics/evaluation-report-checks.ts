@@ -12,6 +12,7 @@ import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { EvaluationReport, type Evidence } from "@/authored/evaluation-report.schema";
 import type { DeclaredRoute } from "./post-flight-views";
+import { checked, failWith, type Result } from "./result";
 
 /** What a report is checked against. */
 export interface ReportSources {
@@ -41,9 +42,9 @@ function sourceText(from: Evidence["from"], s: ReportSources): string {
 }
 
 /** One violation per string. Empty means the report may be shown. */
-export function checkEvaluationReport(report: unknown, s: ReportSources): string[] {
+export function checkEvaluationReport(report: unknown, s: ReportSources): Result<EvaluationReport> {
   const parsed = EvaluationReport.safeParse(report);
-  if (!parsed.success) return parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`);
+  if (!parsed.success) return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
   const r = parsed.data;
   const v: string[] = [];
   const quoteOk = (e: Evidence, where: string) => {
@@ -54,7 +55,9 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): string
   for (const j of r.judgments) {
     if (ids.has(j.id)) v.push(`schema: judgment id "${j.id}" is not unique`);
     ids.add(j.id);
-    j.evidence.forEach((e) => quoteOk(e, `judgment ${j.id}`));
+    j.evidence.forEach((e) => {
+      quoteOk(e, `judgment ${j.id}`);
+    });
   }
   const label = r.classification.label;
   if (!norm(r.classification.route).toLowerCase().includes(label))
@@ -68,8 +71,14 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): string
     if (r.undeclaredHelp.length > 0)
       v.push("EV-05: independent arrival over help the report itself records as undeclared");
   }
-  r.undeclaredHelp.forEach((h, i) => quoteOk({ from: "runtime", quote: h.quote }, `undeclaredHelp ${i}`));
-  r.packageProblems.forEach((p, i) => p.evidence.forEach((e) => quoteOk(e, `packageProblems ${i}`)));
+  r.undeclaredHelp.forEach((h, i) => {
+    quoteOk({ from: "runtime", quote: h.quote }, `undeclaredHelp ${String(i)}`);
+  });
+  r.packageProblems.forEach((p, i) => {
+    p.evidence.forEach((e) => {
+      quoteOk(e, `packageProblems ${String(i)}`);
+    });
+  });
   const contract = s.pkg.evaluationContract;
   if (r.criteriaStated.aim !== s.pkg.references.capability) v.push(`EV-09: the stated aim is not the package's aim`);
   for (const item of r.criteriaStated.evidenceOfArrival) {
@@ -81,7 +90,7 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): string
       v.push(`EV-09: attractive failure "${f.failureId}" is not in the package`);
     quoteOk({ from: "pilot", quote: f.quote }, `attractive failure ${f.failureId}`);
   }
-  return v;
+  return checked(r, v);
 }
 
 /** What the pilot sees of a report (MVP §8; EV-09). */

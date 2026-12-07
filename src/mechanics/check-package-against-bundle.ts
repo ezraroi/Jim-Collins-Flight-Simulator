@@ -1,18 +1,12 @@
-/**
- * The code half of the Package Quality Gate's check of a Flight Package against
- * the Collins Evidence Bundle it was generated from (SC §15.3: source references
- * resolve to the bundle). It reads Collins grounding policy rule CG-20, which code can decide
- * from declared values.
- *
- * Whether the claims in the package rest on the text the bundle holds is not
- * decided here: CG-12, CG-13 and the rules after them are the Gate's LLM's,
- * judged as the Package Quality Rubric says.
- */
+// CG-20; SC §15.3
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import type { FlightPackageContent } from "@/authored/flight-package.schema";
+import { checked, type Result } from "./result";
 
-/** One violation per string, each naming the rule it breaks. Empty means the package passes. */
-export function checkPackageAgainstBundle(pkg: FlightPackageContent, bundle: CollinsEvidenceBundle): string[] {
+export function checkPackageAgainstBundle(
+  pkg: FlightPackageContent,
+  bundle: CollinsEvidenceBundle,
+): Result<FlightPackageContent> {
   const violations: string[] = [];
   const nodeIds = new Set(bundle.entries.map((e) => e.nodeId));
   const caseIds = new Set(bundle.entries.filter((e) => e.nodeType === "Case Study").map((e) => e.nodeId));
@@ -27,5 +21,5 @@ export function checkPackageAgainstBundle(pkg: FlightPackageContent, bundle: Col
   for (const id of pkg.sceneSource.modelledOn ?? []) {
     if (!caseIds.has(id)) violations.push(`CG-20: the scene is modelled on "${id}", which is not a case in the bundle`);
   }
-  return violations;
+  return checked(pkg, violations);
 }

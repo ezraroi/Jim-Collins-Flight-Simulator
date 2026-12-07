@@ -1,4 +1,5 @@
 // The Role Contracts and Role Input Contracts; role-input-contract.schema.ts; the schemas they name; flight-record.schema.ts; interface-specification.md; GLOSSARY.md
+import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { describe, expect, test } from "vitest";
@@ -30,6 +31,7 @@ import { loadCollins } from "./collins";
 import { composeBundle } from "./compose-bundle";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
+import { field } from "./field";
 import {
   builtPackage,
   collinsResponses,
@@ -56,6 +58,7 @@ import { CODE_CHECKS, runCodeChecks } from "./gate-code-checks";
 import { assembleReport, gateVerdictOf, parseRubric, versionOf, wordsOf } from "./gate-verdict";
 import { declaredRoute, movesView } from "./post-flight-views";
 import { checkRuntimeMove, checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
+import { reasonsOf, type Result } from "./result";
 import { selectPractice } from "./select-practice";
 import {
   assembleSessionEvidencePackage,
@@ -74,6 +77,41 @@ const read = (name: string) => {
 };
 const json = (name: string): unknown => JSON.parse(read(name));
 
+const defined = <T>(value: T | null | undefined): T => {
+  assert(value !== undefined && value !== null);
+  return value;
+};
+
+type Path = readonly (string | number)[];
+const get = (value: unknown, path: Path): unknown => path.reduce<unknown>((v, k) => field(v, String(k)), value);
+const parentOf = (value: unknown, path: Path) => {
+  const parent = get(value, path.slice(0, -1));
+  const last = path.at(-1);
+  assert(typeof parent === "object" && parent !== null && last !== undefined);
+  return { parent, key: String(last) };
+};
+const put = (value: unknown, path: Path, next: unknown) => {
+  const { parent, key } = parentOf(value, path);
+  Reflect.set(parent, key, next);
+};
+const drop = (value: unknown, path: Path) => {
+  const { parent, key } = parentOf(value, path);
+  Reflect.deleteProperty(parent, key);
+};
+const merge = (value: unknown, path: Path, fields: Record<string, unknown>) => {
+  for (const [k, v] of Object.entries(fields)) put(value, [...path, k], v);
+};
+const items = (value: unknown, path: Path = []): unknown[] => {
+  const v = get(value, path);
+  assert(Array.isArray(v));
+  return v;
+};
+
+const valueOf = <T>(result: Result<T>): T => {
+  assert(result.ok, reasonsOf(result).join("; "));
+  return result.value;
+};
+
 const expectFails = (violations: string[], rule: string) => {
   expect(violations).not.toEqual([]);
   expect(violations.filter((v) => !v.startsWith(rule))).toEqual([]);
@@ -83,7 +121,7 @@ const contracts: [string, RoleInputContract][] = [
   ["Package Designer", PACKAGE_DESIGNER_INPUT_CONTRACT],
   ["Package Quality Gate", PACKAGE_QUALITY_GATE_INPUT_CONTRACT],
   ["Runtime", RUNTIME_INPUT_CONTRACT],
-  ...EVALUATOR_INPUT_CONTRACTS.map((c): [string, RoleInputContract] => [`Evaluator (${c.assembly})`, c]),
+  ...EVALUATOR_INPUT_CONTRACTS.map((c): [string, RoleInputContract] => [`Evaluator (${String(c.assembly)})`, c]),
   ["Session Analyzer", SESSION_ANALYZER_INPUT_CONTRACT],
 ];
 const ROLE_CONTRACTS = ["package-designer", "package-quality-gate", "runtime", "evaluator", "session-analyzer"].map(
@@ -92,12 +130,16 @@ const ROLE_CONTRACTS = ["package-designer", "package-quality-gate", "runtime", "
 const rubric = read("package-quality-rubric.md");
 const gateRoleContract = read("package-quality-gate-role-contract.md");
 const collins = loadCollins();
-const drawable = collins.list({ type: "Concept" }).find((c) => c.direction !== "Output")!;
+const drawable = defined(collins.list({ type: "Concept" }).find((c) => c.direction !== "Output"));
 
 const flight01 = FlightPackage.parse(json("fixtures/flight-01.json"));
 const flight02 = FlightPackage.parse(json("fixtures/flight-02.json"));
-type TurnsFixture = { pilotReplies: number; pilotMessages: string[]; turns: unknown[] };
-const turnsFixture = (file: string) => json(file) as TurnsFixture;
+const TurnsFixture = z.object({
+  pilotReplies: z.number(),
+  pilotMessages: z.array(z.string()),
+  turns: z.array(z.unknown()),
+});
+const turnsFixture = (file: string) => TurnsFixture.parse(json(file));
 const turnsOf = (file: string) => {
   const f = turnsFixture(file);
   return { turns: f.turns.map((t) => RuntimeTurn.parse(t)), pilotMessages: f.pilotMessages };
@@ -108,11 +150,13 @@ const rec02 = turnsOf("fixtures/flight-02-turns.json");
 // CG-27
 const reportBundle = (() => {
   const fireBulletsThenCannonballs = "bafyreiead7kss2ga6jczcuj6bsfsiz6orptra4rwt5pq7j3hla4y53k4pa";
-  return collins
-    .list({ type: "Concept" })
-    .filter((c) => c.direction !== "Output")
-    .map((c) => composeBundle(collins, c.id, "k20"))
-    .find((b) => !b.entries.some((e) => e.nodeId === fireBulletsThenCannonballs))!;
+  return defined(
+    collins
+      .list({ type: "Concept" })
+      .filter((c) => c.direction !== "Output")
+      .map((c) => composeBundle(collins, c.id, "k20"))
+      .find((b) => !b.entries.some((e) => e.nodeId === fireBulletsThenCannonballs)),
+  );
 })();
 const sourcesFor = (pkg: FlightPackage, file: string): ReportSources => {
   const f = turnsFixture(file);
@@ -120,23 +164,23 @@ const sourcesFor = (pkg: FlightPackage, file: string): ReportSources => {
   return {
     pkg,
     pilotText: f.pilotMessages.join("\n\n"),
-    runtimeText: f.turns.map((t) => (t as { message: string }).message).join("\n\n"),
+    runtimeText: f.turns.map((t) => RuntimeTurn.parse(t).message).join("\n\n"),
     bundle: reportBundle,
     route: declaredRoute(moves, f.pilotReplies, pkg),
   };
 };
 const src01 = sourcesFor(flight01, "fixtures/flight-01-turns.json");
 const src02 = sourcesFor(flight02, "fixtures/flight-02-turns.json");
-const report01 = json("fixtures/flight-01-evaluation.json") as any;
-const report02 = json("fixtures/flight-02-evaluation.json") as any;
-const judgmentIds01 = () => new Set((report01.judgments as { id: string }[]).map((j) => j.id));
+const report01 = json("fixtures/flight-01-evaluation.json");
+const report02 = json("fixtures/flight-02-evaluation.json");
+const judgmentIds01 = () => new Set(EvaluationReport.parse(report01).judgments.map((j) => j.id));
 const fbSources = {
   reports: new Map<string, { judgmentIds: Set<string>; correctsFeedbackId?: string }>([
     ["r-flight-01", { judgmentIds: judgmentIds01() }],
     ["r-flight-01-c1", { judgmentIds: judgmentIds01(), correctsFeedbackId: "fb2" }],
   ]),
 };
-const feedback01 = json("fixtures/flight-01-feedback.json") as Record<string, unknown>[];
+const feedback01 = z.array(z.record(z.string(), z.unknown())).parse(json("fixtures/flight-01-feedback.json"));
 
 const analyzerSources = (pkg: FlightPackage, r: ReturnType<typeof turnsOf>): AnalyzerSources => ({
   pkg,
@@ -147,8 +191,8 @@ const analyzerSources = (pkg: FlightPackage, r: ReturnType<typeof turnsOf>): Ana
 });
 const as01 = analyzerSources(flight01, rec01);
 const as02 = analyzerSources(flight02, rec02);
-const out01 = json("fixtures/flight-01-session-analyzer-output.json") as any;
-const out02 = json("fixtures/flight-02-session-analyzer-output.json") as any;
+const out01 = json("fixtures/flight-01-session-analyzer-output.json");
+const out02 = json("fixtures/flight-02-session-analyzer-output.json");
 const saStamp = {
   component: "Session Analyzer",
   model: "written by hand",
@@ -158,16 +202,17 @@ const saStamp = {
 
 const record01 = FlightRecord.parse(json("fixtures/flight-01-record.json"));
 const record02 = FlightRecord.parse(json("fixtures/flight-02-record.json"));
-const debriefKey = (r: FlightRecord) => keyOf(r.find((e) => e.step === "evaluator")!);
+const debriefKey = (r: FlightRecord) => keyOf(defined(r.find((e) => e.step === "evaluator")));
 const withEvent = (r: FlightRecord, e: object) => [...r, e];
-const eventAt = (r: FlightRecord, step: string, turnIndex = 0) =>
-  r.find((e) => e.step === step && e.turnIndex === turnIndex)!;
+type EventOf<S extends FlightEvent["step"]> = Extract<FlightEvent, { step: S }>;
+const firstOf = <S extends FlightEvent["step"]>(r: readonly FlightEvent[], step: S): EventOf<S> =>
+  defined(r.find((e): e is EventOf<S> => e.step === step));
+const eventAt = <S extends FlightEvent["step"]>(r: FlightRecord, step: S, turnIndex = 0): EventOf<S> =>
+  defined(r.find((e): e is EventOf<S> => e.step === step && e.turnIndex === turnIndex));
 const parses = (r: unknown[]) => FlightRecord.safeParse(r).success;
 const atUnusedRetry = <T extends { retry: number }>(e: T) => ({ ...e, retry: e.retry + 5 });
-const runtimeAt = (r: FlightRecord, turnIndex: number) =>
-  eventAt(r, "runtime", turnIndex) as Extract<FlightEvent, { step: "runtime" }>;
-const lastRuntime = (r: FlightRecord) =>
-  [...r].reverse().find((e) => e.step === "runtime")! as Extract<FlightEvent, { step: "runtime" }>;
+const runtimeAt = (r: FlightRecord, turnIndex: number) => eventAt(r, "runtime", turnIndex);
+const lastRuntime = (r: FlightRecord) => firstOf([...r].reverse(), "runtime");
 
 describe("K1 Each Role Input Contract parses against the Role Input Contract schema.", () => {
   test.each(contracts)("K1 the %s contract parses", (_name, c) => {
@@ -284,9 +329,11 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
     EV: "evaluator-role-contract.md",
     SA: "session-analyzer-role-contract.md",
   };
-  const defined = (prefix: string) =>
-    [...read(files[prefix]!).matchAll(new RegExp(`^\\| (${prefix}-\\d\\d) \\|`, "gm"))].map((m) => m[1]!);
-  const definedIds = Object.fromEntries(Object.keys(files).map((p) => [p, defined(p)]));
+  const idsDefinedIn = (prefix: string) =>
+    [...read(defined(files[prefix])).matchAll(new RegExp(`^\\| (${prefix}-\\d\\d) \\|`, "gm"))].map((m) =>
+      defined(m[1]),
+    );
+  const definedIds = Object.fromEntries(Object.keys(files).map((p) => [p, idsDefinedIn(p)]));
   const citing = [
     "package-designer-role-contract.md",
     "package-designer-input-contract.ts",
@@ -320,12 +367,12 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
       ),
     );
     expect(cited.size).toBeGreaterThan(0);
-    expect([...cited].filter((id) => !definedIds[id.slice(0, 2)]!.includes(id))).toEqual([]);
+    expect([...cited].filter((id) => !defined(definedIds[id.slice(0, 2)]).includes(id))).toEqual([]);
   });
 
   test("K7 DC and GC rules are each defined once", () => {
-    const dc = definedIds["DC"]!;
-    const gc = definedIds["GC"]!;
+    const dc = defined(definedIds["DC"]);
+    const gc = defined(definedIds["GC"]);
     expect(dc.length).toBe(20);
     expect(new Set(dc).size).toBe(dc.length);
     expect(gc.length).toBe(10);
@@ -338,7 +385,7 @@ describe("K8 The Rubric holds a how-to-judge row for every rule the Gate's LLM j
     const need = [
       ...Array.from({ length: 25 }, (_, i) => `SG-${String(i + 1).padStart(2, "0")}`),
       ...["VP-03", "VP-04", "VP-05", "CG-12", "CG-13", "CG-15", "CG-16", "CG-17", "CG-18"],
-      ...Array.from({ length: 7 }, (_, i) => `RB-0${i + 1}`),
+      ...Array.from({ length: 7 }, (_, i) => `RB-0${String(i + 1)}`),
     ];
     expect(need.filter((id) => !new RegExp(`^\\| ${id} \\|`, "m").test(rubric))).toEqual([]);
     expect(rubric).toMatch(/^\| CG-21, CG-23 \|/m);
@@ -373,13 +420,13 @@ describe("K9 The Rubric's coverage table names each of SC §15.4's sixteen revie
 describe("K10 Package against bundle (CG-20). A fixture package passes against a bundle it names, also with a graph-grounded fact whose source names a node of the bundle; a graph-grounded fact whose source names no node of the bundle fails; a scene modelled on a node that is not a case of the bundle fails; one modelled on a case of the bundle passes.", () => {
   const bundle = composeBundle(collins, drawable.id, "k10");
   const own = { ...flight01, references: { ...flight01.references, collinsEvidenceBundleId: bundle.id } };
-  const aCase = bundle.entries.find((e) => e.nodeType === "Case Study")!;
+  const aCase = defined(bundle.entries.find((e) => e.nodeType === "Case Study"));
   const grounded = (ref: string) => ({
     ...own,
     scenarioWorld: {
       ...own.scenarioWorld,
       facts: [
-        { ...own.scenarioWorld.facts[0]!, source: { kind: "graph-grounded" as const, sourceRef: ref } },
+        { ...defined(own.scenarioWorld.facts[0]), source: { kind: "graph-grounded" as const, sourceRef: ref } },
         ...own.scenarioWorld.facts.slice(1),
       ],
     },
@@ -390,19 +437,23 @@ describe("K10 Package against bundle (CG-20). A fixture package passes against a
   });
 
   test("K10 package against bundle", () => {
-    expect(checkPackageAgainstBundle(own, bundle)).toEqual([]);
-    expect(checkPackageAgainstBundle(grounded(`${bundle.entries[0]!.nodeId} / Essence`), bundle)).toEqual([]);
-    expect(checkPackageAgainstBundle(modelledOn(aCase.nodeId), bundle)).toEqual([]);
+    expect(reasonsOf(checkPackageAgainstBundle(own, bundle))).toEqual([]);
+    expect(
+      reasonsOf(checkPackageAgainstBundle(grounded(`${defined(bundle.entries[0]).nodeId} / Essence`), bundle)),
+    ).toEqual([]);
+    expect(reasonsOf(checkPackageAgainstBundle(modelledOn(aCase.nodeId), bundle))).toEqual([]);
   });
 
   test("K10 fails on a planted graph-grounded fact whose source names no node of the bundle", () => {
-    expect(checkPackageAgainstBundle(grounded("not-a-node / Essence"), bundle).some((v) => v.startsWith("CG-20"))).toBe(
-      true,
-    );
+    expect(
+      reasonsOf(checkPackageAgainstBundle(grounded("not-a-node / Essence"), bundle)).some((v) => v.startsWith("CG-20")),
+    ).toBe(true);
   });
 
   test("K10 fails on a planted scene modelled on a node that is not a case of the bundle", () => {
-    expect(checkPackageAgainstBundle(modelledOn(drawable.id), bundle).some((v) => v.startsWith("CG-20"))).toBe(true);
+    expect(
+      reasonsOf(checkPackageAgainstBundle(modelledOn(drawable.id), bundle)).some((v) => v.startsWith("CG-20")),
+    ).toBe(true);
   });
 });
 
@@ -450,31 +501,33 @@ describe("K11 The verdict is derived by code. From the Rubric alone, the parser 
   });
 
   test("K11 all findings passing give approve", () => {
-    const report = assembleReport(base(2));
+    const report = valueOf(assembleReport(base(2)));
     expect(report.verdict).toBe("approve");
     expect(report.blockingReasons).toEqual([]);
     expect(QualityGateReport.safeParse(report).success).toBe(true);
   });
 
   test("K11 a failed MUST rule gives revise", () => {
-    const report = assembleReport(base(2, { "SG-01": "fail" }));
+    const report = valueOf(assembleReport(base(2, { "SG-01": "fail" })));
     expect(report.verdict).toBe("revise");
     expect(report.blockingReasons.some((b) => b.ruleId === "SG-01")).toBe(true);
   });
 
   test("K11 a failed SHOULD rule gives approve, its change not blocking", () => {
-    const report = assembleReport(base(2, { "SG-11": "fail" }));
+    const report = valueOf(assembleReport(base(2, { "SG-11": "fail" })));
     expect(report.verdict).toBe("approve");
     expect(report.recommendedChanges.some((c) => c.ruleId === "SG-11" && !c.blocking)).toBe(true);
   });
 
   test("K11 a failed code check gives revise", () => {
-    const report = assembleReport({
-      ...base(2),
-      codeChecks: CODE_CHECKS.map((check) =>
-        check === "VP-02" ? { check, passed: false, detail: "industry on the avoid list" } : { check, passed: true },
-      ),
-    });
+    const report = valueOf(
+      assembleReport({
+        ...base(2),
+        codeChecks: CODE_CHECKS.map((check) =>
+          check === "VP-02" ? { check, passed: false, detail: "industry on the avoid list" } : { check, passed: true },
+        ),
+      }),
+    );
     expect(report.verdict).toBe("revise");
     expect(report.blockingReasons.some((b) => b.ruleId === "VP-02")).toBe(true);
   });
@@ -482,19 +535,19 @@ describe("K11 The verdict is derived by code. From the Rubric alone, the parser 
   test("K11 fails on a planted report with a rule unjudged", () => {
     const dropped = base(2);
     dropped.findings.findings = dropped.findings.findings.slice(1);
-    expect(() => assembleReport(dropped)).toThrow();
+    expect(assembleReport(dropped).ok).toBe(false);
   });
 
   test("K11 fails on a planted report judging an unknown rule", () => {
     const unknown = base(2);
     unknown.findings.findings = [...unknown.findings.findings, find("SG-99", "pass")];
-    expect(() => assembleReport(unknown)).toThrow();
+    expect(assembleReport(unknown).ok).toBe(false);
   });
 
   test("K11 fails on a planted report judging a rule twice", () => {
     const twice = base(2);
     twice.findings.findings = [...twice.findings.findings, find("SG-01", "pass")];
-    expect(() => assembleReport(twice)).toThrow();
+    expect(assembleReport(twice).ok).toBe(false);
   });
 
   test("K11 fails on a planted report judging VP-03 where the minimum is 0", () => {
@@ -502,11 +555,11 @@ describe("K11 The verdict is derived by code. From the Rubric alone, the parser 
     judgedAtZero.findings.findings = judgedAtZero.findings.findings.map((f) =>
       f.ruleId === "VP-03" ? find("VP-03", "pass") : f,
     );
-    expect(() => assembleReport(judgedAtZero)).toThrow();
+    expect(assembleReport(judgedAtZero).ok).toBe(false);
   });
 
   test("K11 fails on a planted not applicable where the minimum is above 0", () => {
-    expect(() => assembleReport(base(2, { "VP-03": "not applicable" }))).toThrow();
+    expect(assembleReport(base(2, { "VP-03": "not applicable" })).ok).toBe(false);
   });
 
   test("K11 fails on a planted fail with no change", () => {
@@ -524,7 +577,7 @@ describe("K11 The verdict is derived by code. From the Rubric alone, the parser 
 
 describe("K12 Every artifact name a contract can use says what it loads.", () => {
   test("K12 every artifact name loads something", () => {
-    expect(InputArtifact.options.filter((a) => (INPUT_ARTIFACT_SOURCES[a] ?? "").length === 0)).toEqual([]);
+    expect(InputArtifact.options.filter((a) => INPUT_ARTIFACT_SOURCES[a].length === 0)).toEqual([]);
     const named = contracts.flatMap(([, c]) => [...c.required, ...c.forbidden].map((i) => i.artifact));
     expect(named.filter((a) => !(a in INPUT_ARTIFACT_SOURCES))).toEqual([]);
   });
@@ -553,26 +606,26 @@ describe("K13 Quotations are checked: words copied exactly from the package pass
   const exact = flight01.initialScene.slice(10, 60);
 
   test("K13 words copied from the package pass, also with other spacing", () => {
-    expect(() => assembleReport(mk(exact))).not.toThrow();
-    expect(() => assembleReport(mk(exact.replace(/ /g, "  ")))).not.toThrow();
+    expect(reasonsOf(assembleReport(mk(exact)))).toEqual([]);
+    expect(reasonsOf(assembleReport(mk(exact.replace(/ /g, "  "))))).toEqual([]);
   });
 
   test("K13 the report's stamps are read from the Rubric and the Gate Role Contract", () => {
-    const report = assembleReport(mk(exact));
+    const report = valueOf(assembleReport(mk(exact)));
     expect(report.producedWith.packageQualityRubric).toBe(versionOf(rubric));
     expect(report.producedWith.packageQualityGateRoleContract).toBe(versionOf(gateRoleContract));
   });
 
   test("K13 fails on a planted quotation the package never contains", () => {
-    expect(() => assembleReport(mk("a sentence the package never contains"))).toThrow();
+    expect(assembleReport(mk("a sentence the package never contains")).ok).toBe(false);
   });
 
   test("K13 fails on a planted quotation from an input the Gate was not given", () => {
-    expect(() => assembleReport(mk(exact, "bundle"))).toThrow();
+    expect(assembleReport(mk(exact, "bundle")).ok).toBe(false);
   });
 
   test("K13 fails on a planted report with no code checks", () => {
-    expect(() => assembleReport({ ...mk(exact), codeChecks: [] })).toThrow();
+    expect(assembleReport({ ...mk(exact), codeChecks: [] }).ok).toBe(false);
   });
 });
 
@@ -638,7 +691,7 @@ describe("K15 The Runtime's Role Input Contract requires the flown package, the 
   });
 
   test("K15 RC rules", () => {
-    const rc = [...read("runtime-role-contract.md").matchAll(/^\| (RC-\d\d) \|/gm)].map((m) => m[1]!);
+    const rc = [...read("runtime-role-contract.md").matchAll(/^\| (RC-\d\d) \|/gm)].map((m) => defined(m[1]));
     expect([...rc].sort()).toEqual(Array.from({ length: 21 }, (_, i) => `RC-${String(i + 1).padStart(2, "0")}`));
   });
 });
@@ -648,8 +701,8 @@ describe("K16 Flight 01 written as Runtime turns passes the schema and every tur
 
   test("K16 flight 01 as Runtime turns", () => {
     const problems = fixture.turns.flatMap((turn, k) =>
-      checkRuntimeTurn(turn, flight01, { nextTurnIndex: k + 1, pilotRepliesSoFar: k }).map(
-        (v) => `turn ${k + 1}: ${v}`,
+      reasonsOf(checkRuntimeTurn(turn, flight01, { nextTurnIndex: k + 1, pilotRepliesSoFar: k })).map(
+        (v) => `turn ${String(k + 1)}: ${v}`,
       ),
     );
     expect(problems).toEqual([]);
@@ -658,7 +711,10 @@ describe("K16 Flight 01 written as Runtime turns passes the schema and every tur
       fixture.pilotReplies,
       flight01,
     );
-    expect(run.pilotReplies).toEqual([...Array(3).fill("independent"), ...Array(6).fill("scaffolded")]);
+    expect(run.pilotReplies).toEqual([
+      ...Array.from({ length: 3 }, () => "independent"),
+      ...Array.from({ length: 6 }, () => "scaffolded"),
+    ]);
     expect(run.coachingOccurred).toBe(true);
   });
 });
@@ -669,7 +725,7 @@ describe("K17 Bad turns fail, each for its own rule: a scaffold in client voice 
     move: { behavior: "sparring", voice: "client", scaffold: null, revealedFactIds: [], collinsResponses: [] },
   };
   const at = (move: object, state = { nextTurnIndex: 1, pilotRepliesSoFar: 0 }) =>
-    checkRuntimeTurn({ ...base, move: { ...base.move, ...move } }, flight01, state);
+    reasonsOf(checkRuntimeTurn({ ...base, move: { ...base.move, ...move } }, flight01, state));
   const teach = {
     voice: "simulator",
     behavior: "coaching",
@@ -752,7 +808,7 @@ describe("K18 Each of the Evaluator's three assemblies forbids the Runtime's con
 
 describe("K19 The Evaluator Role Contract defines EV-01 to EV-19, each once, and every EV rule a file cites is defined there.", () => {
   test("K19 EV rules", () => {
-    const ev = [...read("evaluator-role-contract.md").matchAll(/^\| (EV-\d\d) \|/gm)].map((m) => m[1]!);
+    const ev = [...read("evaluator-role-contract.md").matchAll(/^\| (EV-\d\d) \|/gm)].map((m) => defined(m[1]));
     expect([...ev].sort()).toEqual(Array.from({ length: 19 }, (_, i) => `EV-${String(i + 1).padStart(2, "0")}`));
   });
 });
@@ -760,8 +816,8 @@ describe("K19 The Evaluator Role Contract defines EV-01 to EV-19, each once, and
 describe("K20 The two hand-written Evaluation Reports pass every report check: flight 01 against a declared route with scaffolds, flight 02 against a declared route that reads all five replies independent, while the report records the help no Move declared. The pilot view carries no package quote, no undeclared help and no package problems. The flight-01 Feedback Record passes, one dispute of each type.", () => {
   test("K20 flight 02's Runtime turns pass every turn check", () => {
     const problems = turnsFixture("fixtures/flight-02-turns.json").turns.flatMap((turn, k) =>
-      checkRuntimeTurn(turn, flight02, { nextTurnIndex: k + 1, pilotRepliesSoFar: k }).map(
-        (v) => `turn ${k + 1}: ${v}`,
+      reasonsOf(checkRuntimeTurn(turn, flight02, { nextTurnIndex: k + 1, pilotRepliesSoFar: k })).map(
+        (v) => `turn ${String(k + 1)}: ${v}`,
       ),
     );
     expect(problems).toEqual([]);
@@ -773,14 +829,11 @@ describe("K20 The two hand-written Evaluation Reports pass every report check: f
   });
 
   test("K20 the two reports, and a corrected report, pass", () => {
-    expect(checkEvaluationReport(report01, src01)).toEqual([]);
-    expect(checkEvaluationReport(report02, src02)).toEqual([]);
-    const corrected = {
-      ...structuredClone(report01),
-      id: "r-flight-01-c1",
-      corrects: { evaluationReportId: "r-flight-01", feedbackId: "fb2" },
-    };
-    expect(checkEvaluationReport(corrected, src01)).toEqual([]);
+    expect(reasonsOf(checkEvaluationReport(report01, src01))).toEqual([]);
+    expect(reasonsOf(checkEvaluationReport(report02, src02))).toEqual([]);
+    const corrected = structuredClone(report01);
+    merge(corrected, [], { id: "r-flight-01-c1", corrects: { evaluationReportId: "r-flight-01", feedbackId: "fb2" } });
+    expect(reasonsOf(checkEvaluationReport(corrected, src01))).toEqual([]);
   });
 
   test("K20 the pilot view carries no internal material", () => {
@@ -792,53 +845,89 @@ describe("K20 The two hand-written Evaluation Reports pass every report check: f
   });
 
   test("K20 the flight-01 Feedback Record passes", () => {
-    expect(checkFeedbackRecord(feedback01, fbSources)).toEqual([]);
+    expect(reasonsOf(checkFeedbackRecord(feedback01, fbSources))).toEqual([]);
   });
 });
 
 describe("K21 Bad reports fail, each for its own rule: a quote the transcript lacks (EV-03); independent arrival over a declared scaffold, and over recorded undeclared help (EV-05); a criterion not in the Evaluation Contract, and an attractive failure not in the package (EV-09); a contestable judgment with no rationale (schema); a classification citing a missing judgment; a judgment that quotes no words of the pilot (PC P10); an attractive failure quoting the Runtime's words; a route that does not name its label (EV-07). The pilot view carries the route, not the bare label.", () => {
-  const bad = (edit: (r: any) => void, s: ReportSources = src01, base = report01) => {
+  const bad = (edit: (r: unknown) => void, s: ReportSources = src01, base = report01) => {
     const r = structuredClone(base);
     edit(r);
-    return checkEvaluationReport(r, s);
+    return reasonsOf(checkEvaluationReport(r, s));
   };
-  const independent = (r: any) =>
-    Object.assign(r.classification, { label: "independent arrival", route: "This counts as an independent arrival." });
+  const independent = (r: unknown) => {
+    merge(r, ["classification"], { label: "independent arrival", route: "This counts as an independent arrival." });
+  };
 
   test.each<[string, () => string[], string]>([
-    ["invented quote", () => bad((r) => (r.judgments[0].evidence[0].quote = "I asked about the gate first")), "EV-03"],
+    [
+      "invented quote",
+      () =>
+        bad((r) => {
+          put(r, ["judgments", 0, "evidence", 0, "quote"], "I asked about the gate first");
+        }),
+      "EV-03",
+    ],
     ["independent arrival over a declared scaffold", () => bad(independent), "EV-05"],
     ["independent arrival over undeclared help", () => bad(independent, src02, report02), "EV-05"],
     [
       "criterion not in the contract",
-      () => bad((r) => (r.criteriaStated.evidenceOfArrival = ["The pilot asks good questions."])),
+      () =>
+        bad((r) => {
+          put(r, ["criteriaStated", "evidenceOfArrival"], ["The pilot asks good questions."]);
+        }),
       "EV-09",
     ],
     [
       "attractive failure not in the package",
-      () => bad((r) => (r.criteriaStated.attractiveFailuresFallenInto[0].failureId = "af9")),
+      () =>
+        bad((r) => {
+          put(r, ["criteriaStated", "attractiveFailuresFallenInto", 0, "failureId"], "af9");
+        }),
       "EV-09",
     ],
-    ["contestable judgment without rationale", () => bad((r) => delete r.judgments[2].rationale), "schema"],
-    ["classification citing a missing judgment", () => bad((r) => (r.classification.judgmentIds = ["j9"])), "schema"],
+    [
+      "contestable judgment without rationale",
+      () =>
+        bad((r) => {
+          drop(r, ["judgments", 2, "rationale"]);
+        }),
+      "schema",
+    ],
+    [
+      "classification citing a missing judgment",
+      () =>
+        bad((r) => {
+          put(r, ["classification", "judgmentIds"], ["j9"]);
+        }),
+      "schema",
+    ],
     [
       "judgment with no words of the pilot",
-      () => bad((r) => (r.judgments[2].evidence = [r.judgments[2].evidence[1]])),
+      () =>
+        bad((r) => {
+          put(r, ["judgments", 2, "evidence"], [get(r, ["judgments", 2, "evidence", 1])]);
+        }),
       "schema",
     ],
     [
       "attractive failure quoting the Runtime",
       () =>
-        bad(
-          (r) =>
-            (r.criteriaStated.attractiveFailuresFallenInto[0].quote =
-              "Give me a second explanation for eleven, nine, four, four"),
-        ),
+        bad((r) => {
+          put(
+            r,
+            ["criteriaStated", "attractiveFailuresFallenInto", 0, "quote"],
+            "Give me a second explanation for eleven, nine, four, four",
+          );
+        }),
       "EV-03",
     ],
     [
       "route that does not name its label",
-      () => bad((r) => (r.classification.route = "You got there with help.")),
+      () =>
+        bad((r) => {
+          put(r, ["classification", "route"], "You got there with help.");
+        }),
       "EV-07",
     ],
   ])("K21 fails on a planted report with a %s", (_name, violations, rule) => {
@@ -847,11 +936,11 @@ describe("K21 Bad reports fail, each for its own rule: a quote the transcript la
 });
 
 describe("K22 Bad Feedback Records fail: a professional-judgment dispute decided with a corrected report; a criterion dispute decided as not upheld; experience feedback with a turn; an entry after a decision; an option mapped to the wrong type; a dispute about a judgment the report lacks; a Collins dispute not upheld without a citation; a contested judgment with no retest; an Evaluator turn or a decision with no version stamp; a corrected report that does not exist or does not name its dispute; *not judged* where an entry was picked; a second dispute of one type about one target (IF-26). A corrected report that names its dispute passes, and so does a picked Collins entry the bundle holds (CG-27).", () => {
-  const at = (i: number) => feedback01.findIndex((e) => e.feedbackId === `fb${i}` && e.kind === "decision");
-  const bad = (edit: (r: any[]) => void) => {
-    const r = structuredClone(feedback01) as any[];
+  const at = (i: number) => feedback01.findIndex((e) => e.feedbackId === `fb${String(i)}` && e.kind === "decision");
+  const bad = (edit: (r: unknown[]) => unknown) => {
+    const r: unknown[] = structuredClone(feedback01);
     edit(r);
-    return checkFeedbackRecord(r, fbSources);
+    return reasonsOf(checkFeedbackRecord(r, fbSources));
   };
 
   test("K22 a corrected report that names its dispute passes", () => {
@@ -860,22 +949,30 @@ describe("K22 Bad Feedback Records fail: a professional-judgment dispute decided
         ? { ...e, outcome: "corrected report", correctedReportId: "r-flight-01-c1" }
         : e,
     );
-    expect(checkFeedbackRecord(corrected, fbSources)).toEqual([]);
+    expect(reasonsOf(checkFeedbackRecord(corrected, fbSources))).toEqual([]);
   });
 
   test("K22 a picked Collins entry the bundle holds passes", () => {
-    const heldPick = structuredClone(feedback01) as any[];
-    heldPick.find((e) => e.feedbackId === "fb3" && e.kind === "opened").collinsEntryNodeId =
-      reportBundle.entries[0]!.nodeId;
-    expect(checkFeedbackRecord(heldPick, fbSources)).toEqual([]);
+    const heldPick = structuredClone(feedback01);
+    defined(heldPick.find((e) => e.feedbackId === "fb3" && e.kind === "opened")).collinsEntryNodeId = defined(
+      reportBundle.entries[0],
+    ).nodeId;
+    expect(reasonsOf(checkFeedbackRecord(heldPick, fbSources))).toEqual([]);
   });
 
-  test.each<[string, (r: any[]) => unknown]>([
+  test.each<[string, (r: unknown[]) => unknown]>([
     [
       "a professional dispute corrected",
-      (r) => Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r2" }),
+      (r) => {
+        merge(r, [at(1)], { outcome: "corrected report", correctedReportId: "r2" });
+      },
     ],
-    ["a criterion dispute not upheld", (r) => (r[at(4)].outcome = "not upheld")],
+    [
+      "a criterion dispute not upheld",
+      (r) => {
+        put(r, [at(4), "outcome"], "not upheld");
+      },
+    ],
     [
       "experience feedback with a turn",
       (r) => r.push({ kind: "turn", feedbackId: "fb5", index: 1, speaker: "pilot", text: "t", at: "x" }),
@@ -884,32 +981,73 @@ describe("K22 Bad Feedback Records fail: a professional-judgment dispute decided
       "a part after a decision",
       (r) => r.push({ kind: "turn", feedbackId: "fb2", index: 2, speaker: "pilot", text: "t", at: "x" }),
     ],
-    ["an option mapped to the wrong type", (r) => (r[0].disputeType = "factual or transcript correction")],
-    ["a judgment the report lacks", (r) => (r[0].target.judgmentId = "j9")],
-    ["a Collins dispute not upheld without citation", (r) => delete r[at(3)].citation],
-    ["a contested judgment with no retest", (r) => delete r[at(1)].retestWouldTest],
+    [
+      "an option mapped to the wrong type",
+      (r) => {
+        put(r, [0, "disputeType"], "factual or transcript correction");
+      },
+    ],
+    [
+      "a judgment the report lacks",
+      (r) => {
+        put(r, [0, "target", "judgmentId"], "j9");
+      },
+    ],
+    [
+      "a Collins dispute not upheld without citation",
+      (r) => {
+        drop(r, [at(3), "citation"]);
+      },
+    ],
+    [
+      "a contested judgment with no retest",
+      (r) => {
+        drop(r, [at(1), "retestWouldTest"]);
+      },
+    ],
     [
       "an Evaluator turn with no stamp",
-      (r) => delete r.find((e) => e.kind === "turn" && e.speaker === "evaluator").stamp,
+      (r) => {
+        drop(r, [r.findIndex((e) => get(e, ["kind"]) === "turn" && get(e, ["speaker"]) === "evaluator"), "stamp"]);
+      },
     ],
-    ["a decision with no stamp", (r) => delete r[at(2)].stamp],
+    [
+      "a decision with no stamp",
+      (r) => {
+        drop(r, [at(2), "stamp"]);
+      },
+    ],
     [
       "a corrected report that does not exist",
-      (r) => Object.assign(r[at(2)], { outcome: "corrected report", correctedReportId: "r-none" }),
+      (r) => {
+        merge(r, [at(2)], { outcome: "corrected report", correctedReportId: "r-none" });
+      },
     ],
     [
       "a corrected report naming another dispute",
-      (r) =>
-        Object.assign(r[at(1)], { outcome: "corrected report", correctedReportId: "r-flight-01-c1" }) &&
-        (r[0].option = "factual") &&
-        (r[0].category = "factual correction") &&
-        (r[0].disputeType = "factual or transcript correction"),
+      (r) => {
+        merge(r, [at(1)], { outcome: "corrected report", correctedReportId: "r-flight-01-c1" });
+        merge(r, [0], {
+          option: "factual",
+          category: "factual correction",
+          disputeType: "factual or transcript correction",
+        });
+      },
     ],
     [
       "a second dispute of one type about one judgment",
-      (r) => r.splice(1, 0, { ...structuredClone(r[0]), feedbackId: "fb9" }),
+      (r) => {
+        const second = structuredClone(r[0]);
+        put(second, ["feedbackId"], "fb9");
+        r.splice(1, 0, second);
+      },
     ],
-    ["not judged with an entry picked", (r) => Object.assign(r[at(3)], { outcome: "not judged" })],
+    [
+      "not judged with an entry picked",
+      (r) => {
+        merge(r, [at(3)], { outcome: "not judged" });
+      },
+    ],
   ])("K22 fails on a planted Feedback Record with %s", (_name, edit) => {
     expect(bad(edit)).not.toEqual([]);
   });
@@ -921,16 +1059,16 @@ describe("K23 No model writes a stamp (MVP §11, model rule 1). The schema of ev
     const out = new Set<string>();
     const walk = (j: unknown) => {
       if (j && typeof j === "object") {
-        const props = (j as { properties?: Record<string, unknown> }).properties;
-        if (props) Object.keys(props).forEach((k) => out.add(k));
+        const props = field(j, "properties");
+        if (props && typeof props === "object") Object.keys(props).forEach((k) => out.add(k));
         Object.values(j).forEach(walk);
       }
     };
     walk(z.toJSONSchema(schema, { unrepresentable: "any" }));
     return out;
   };
-  const feedback = json("fixtures/flight-01-feedback.json") as any[];
-  const evaluatorTurn = feedback.findIndex((e) => e.kind === "turn" && e.speaker === "evaluator");
+  const feedback = items(json("fixtures/flight-01-feedback.json"));
+  const evaluatorTurn = feedback.findIndex((e) => get(e, ["kind"]) === "turn" && get(e, ["speaker"]) === "evaluator");
 
   test.each<[string, z.ZodType]>([
     ["Designer Output", DesignerOutput],
@@ -955,13 +1093,13 @@ describe("K23 No model writes a stamp (MVP §11, model rule 1). The schema of ev
 
   test("K23 fails on a planted stamp naming another component", () => {
     const wrongComponent = structuredClone(feedback);
-    wrongComponent[evaluatorTurn].stamp.component = "Runtime";
+    put(wrongComponent, [evaluatorTurn, "stamp", "component"], "Runtime");
     expect(FeedbackRecord.safeParse(wrongComponent).success).toBe(false);
   });
 
   test("K23 fails on a planted stamp naming no artifact version", () => {
     const noVersions = structuredClone(feedback);
-    noVersions[evaluatorTurn].stamp.producedWith = {};
+    put(noVersions, [evaluatorTurn, "stamp", "producedWith"], {});
     expect(FeedbackRecord.safeParse(noVersions).success).toBe(false);
   });
 });
@@ -1010,35 +1148,39 @@ describe("K24 The Session Analyzer's Role Input Contract forbids the Runtime's c
 
 describe("K25 The Session Analyzer Role Contract defines SA-01 to SA-16, each once.", () => {
   test("K25 SA rules", () => {
-    const sa = [...read("session-analyzer-role-contract.md").matchAll(/^\| (SA-\d\d) \|/gm)].map((m) => m[1]!);
+    const sa = [...read("session-analyzer-role-contract.md").matchAll(/^\| (SA-\d\d) \|/gm)].map((m) => defined(m[1]));
     expect([...sa].sort()).toEqual(Array.from({ length: 16 }, (_, i) => `SA-${String(i + 1).padStart(2, "0")}`));
   });
 });
 
 describe("K26 The two hand-written Session Analyzer Outputs pass every check. Joined with the flight record, flight 01's package keeps each declared scaffold's whole message, rung, gap and reason, and the pilot reply that followed; flight 02's holds turn 4 as detected, not declared. Compared with the hand-written Evaluation Reports, flight 02's undeclared help agrees at turn 4 and flight 01 has none, so neither calls for the design-team read; a package that misses turn 4 does. The package parses only with a stamp naming the Session Analyzer, and the join refuses an output that leaves a declared scaffold unweighed.", () => {
   const stamp = SessionEvidencePackage.shape.analyzerStamp.parse(saStamp);
-  const sep01 = assembleSessionEvidencePackage(
-    SessionAnalyzerOutput.parse(out01),
-    { flightId: "flight-01", ...rec01 },
-    stamp,
-    "sep-flight-01",
+  const sep01 = valueOf(
+    assembleSessionEvidencePackage(
+      SessionAnalyzerOutput.parse(out01),
+      { flightId: "flight-01", ...rec01 },
+      stamp,
+      "sep-flight-01",
+    ),
   );
-  const sep02 = assembleSessionEvidencePackage(
-    SessionAnalyzerOutput.parse(out02),
-    { flightId: "flight-02", ...rec02 },
-    stamp,
-    "sep-flight-02",
+  const sep02 = valueOf(
+    assembleSessionEvidencePackage(
+      SessionAnalyzerOutput.parse(out02),
+      { flightId: "flight-02", ...rec02 },
+      stamp,
+      "sep-flight-02",
+    ),
   );
 
   test("K26 the two outputs pass every check", () => {
-    expect(checkSessionAnalyzerOutput(out01, as01)).toEqual([]);
-    expect(checkSessionAnalyzerOutput(out02, as02)).toEqual([]);
+    expect(reasonsOf(checkSessionAnalyzerOutput(out01, as01))).toEqual([]);
+    expect(reasonsOf(checkSessionAnalyzerOutput(out02, as02))).toEqual([]);
   });
 
   test("K26 flight 01's package is joined from the Moves", () => {
     expect(sep01.assistanceProfile.length).toBe(3);
     for (const e of sep01.assistanceProfile) {
-      const t = rec01.turns[e.turnIndex - 1]!;
+      const t = defined(rec01.turns[e.turnIndex - 1]);
       expect(e.text).toBe(t.message);
       expect(e.declared?.reason).toBe(t.move.scaffold?.reason);
       expect(e.declared?.rung).toBe(t.move.scaffold?.rung);
@@ -1074,21 +1216,26 @@ describe("K26 The two hand-written Session Analyzer Outputs pass every check. Jo
   });
 
   test("K26 fails on a planted output that leaves a declared scaffold unweighed", () => {
-    const short = SessionAnalyzerOutput.parse({ ...out01, declaredScaffolds: out01.declaredScaffolds.slice(1) });
-    expect(() => assembleSessionEvidencePackage(short, { flightId: "flight-01", ...rec01 }, stamp, "x")).toThrow();
+    const parsed = SessionAnalyzerOutput.parse(out01);
+    const short = SessionAnalyzerOutput.parse({ ...parsed, declaredScaffolds: parsed.declaredScaffolds.slice(1) });
+    expectFails(
+      reasonsOf(assembleSessionEvidencePackage(short, { flightId: "flight-01", ...rec01 }, stamp, "x")),
+      "SA-04",
+    );
   });
 });
 
 describe("K27 Bad outputs fail, each for its own rule: an invented quote (SA-03); a declared scaffold weighed twice, or not at all, and a turn weighed that declared none (SA-04); a following-reply quote from another reply, and no reply claimed where one followed (SA-05); detected help at a turn that declared a scaffold (SA-06); a fact not in the package, and a declared fact called undeclared (SA-07); a percentage (SA-09); a Collins claim on a node or section the bundle lacks (SA-15), while one on a section it holds passes; a percentage in what the record cannot show (SA-09); a statement not in the package that names a fact, and a classification field and a stamp field (schema).", () => {
-  const bad = (edit: (o: any) => void, s: AnalyzerSources = as01, base = out01) => {
+  const bad = (edit: (o: unknown) => void, s: AnalyzerSources = as01, base = out01) => {
     const o = structuredClone(base);
     edit(o);
-    return checkSessionAnalyzerOutput(o, s);
+    return reasonsOf(checkSessionAnalyzerOutput(o, s));
   };
-  const node = reportBundle.entries[0]!;
-  const heading = node.sections.find((x) => x.heading !== null)!.heading!;
-  const claim = (nodeId: string, section: string) => (o: any) =>
-    (o.collinsClaims = [{ where: "o1", claim: "A claim.", nodeId, section }]);
+  const node = defined(reportBundle.entries[0]);
+  const heading = defined(defined(node.sections.find((x) => x.heading !== null)).heading);
+  const claim = (nodeId: string, section: string) => (o: unknown) => {
+    put(o, ["collinsClaims"], [{ where: "o1", claim: "A claim.", nodeId, section }]);
+  };
 
   test("K27 a Collins claim on a section the bundle holds passes", () => {
     expect(bad(claim(node.nodeId, heading))).toEqual([]);
@@ -1097,64 +1244,104 @@ describe("K27 Bad outputs fail, each for its own rule: an invented quote (SA-03)
   test.each<[string, () => string[], string]>([
     [
       "an invented quote",
-      () => bad((o) => (o.observations[0].evidence[0].quote = "I asked about the gate first")),
+      () =>
+        bad((o) => {
+          put(o, ["observations", 0, "evidence", 0, "quote"], "I asked about the gate first");
+        }),
       "SA-03",
     ],
     [
       "a declared scaffold weighed twice",
-      () => bad((o) => o.declaredScaffolds.push(structuredClone(o.declaredScaffolds[0]))),
+      () =>
+        bad((o) => {
+          items(o, ["declaredScaffolds"]).push(structuredClone(get(o, ["declaredScaffolds", 0])));
+        }),
       "SA-04",
     ],
-    ["a declared scaffold not weighed", () => bad((o) => o.declaredScaffolds.pop()), "SA-04"],
+    [
+      "a declared scaffold not weighed",
+      () =>
+        bad((o) => {
+          items(o, ["declaredScaffolds"]).pop();
+        }),
+      "SA-04",
+    ],
     [
       "a turn weighed that declared none",
       () =>
         bad(
-          (o) =>
-            Object.assign(o.declaredScaffolds[0], { turnIndex: 4, followingReply: o.detectedHelp[0].followingReply }),
+          (o) => {
+            merge(o, ["declaredScaffolds", 0], {
+              turnIndex: 4,
+              followingReply: get(o, ["detectedHelp", 0, "followingReply"]),
+            });
+          },
           as02,
-          { ...structuredClone(out02), declaredScaffolds: [structuredClone(out01.declaredScaffolds[0])] },
+          (() => {
+            const base = structuredClone(out02);
+            put(base, ["declaredScaffolds"], [structuredClone(get(out01, ["declaredScaffolds", 0]))]);
+            return base;
+          })(),
         ),
       "SA-04",
     ],
     [
       "a following-reply quote from another reply",
       () =>
-        bad(
-          (o) => (o.declaredScaffolds[0].followingReply.evidence[0].quote = "So we need to find what you do the best"),
-        ),
+        bad((o) => {
+          put(
+            o,
+            ["declaredScaffolds", 0, "followingReply", "evidence", 0, "quote"],
+            "So we need to find what you do the best",
+          );
+        }),
       "SA-05",
     ],
     [
       "no reply claimed where one followed",
-      () => bad((o) => (o.declaredScaffolds[0].followingReply = { contributed: "no reply followed", evidence: [] })),
+      () =>
+        bad((o) => {
+          put(o, ["declaredScaffolds", 0, "followingReply"], { contributed: "no reply followed", evidence: [] });
+        }),
       "SA-05",
     ],
     [
       "detected help at a declared turn",
       () =>
-        bad((o) =>
-          o.detectedHelp.push({
+        bad((o) => {
+          items(o, ["detectedHelp"]).push({
             turnIndex: 4,
             quote: "Pausing the room for a moment.",
             kind: "procedural support",
             supplied: "It paused.",
-            followingReply: structuredClone(o.declaredScaffolds[0].followingReply),
-          }),
-        ),
+            followingReply: structuredClone(get(o, ["declaredScaffolds", 0, "followingReply"])),
+          });
+        }),
       "SA-06",
     ],
-    ["a fact not in the package", () => bad((o) => (o.factFindings[0].factId = "f99"), as02, out02), "SA-07"],
+    [
+      "a fact not in the package",
+      () =>
+        bad(
+          (o) => {
+            put(o, ["factFindings", 0, "factId"], "f99");
+          },
+          as02,
+          out02,
+        ),
+      "SA-07",
+    ],
     [
       "a declared fact called undeclared",
       () =>
         bad(
-          (o) =>
-            Object.assign(o.factFindings[0], {
+          (o) => {
+            merge(o, ["factFindings", 0], {
               factId: "f10",
               finding: "given and not declared",
               quote: "The RIBA benchmark, national.",
-            }),
+            });
+          },
           as02,
           out02,
         ),
@@ -1162,31 +1349,58 @@ describe("K27 Bad outputs fail, each for its own rule: an invented quote (SA-03)
     ],
     [
       "a percentage",
-      () => bad((o) => (o.declaredScaffolds[2].supplied = "It carried about 60% of the reasoning.")),
+      () =>
+        bad((o) => {
+          put(o, ["declaredScaffolds", 2, "supplied"], "It carried about 60% of the reasoning.");
+        }),
       "SA-09",
     ],
     ["a Collins claim on a node the bundle lacks", () => bad(claim("not-a-node", heading)), "SA-15"],
     ["a Collins claim on a section the entry lacks", () => bad(claim(node.nodeId, "No Such Section")), "SA-15"],
     [
       "a percentage in what the record cannot show",
-      () => bad((o) => (o.unknowable[0] = "About 40% of the move was the pilot's.")),
+      () =>
+        bad((o) => {
+          put(o, ["unknowable", 0], "About 40% of the move was the pilot's.");
+        }),
       "SA-09",
     ],
     [
       "a statement not in the package naming a fact",
-      () => bad((o) => (o.factFindings[1].factId = "f08"), as02, out02),
+      () =>
+        bad(
+          (o) => {
+            put(o, ["factFindings", 1, "factId"], "f08");
+          },
+          as02,
+          out02,
+        ),
       "schema",
     ],
-    ["a classification field", () => bad((o) => (o.classification = "scaffolded arrival")), "schema"],
-    ["a stamp field", () => bad((o) => (o.stamp = saStamp)), "schema"],
+    [
+      "a classification field",
+      () =>
+        bad((o) => {
+          put(o, ["classification"], "scaffolded arrival");
+        }),
+      "schema",
+    ],
+    [
+      "a stamp field",
+      () =>
+        bad((o) => {
+          put(o, ["stamp"], saStamp);
+        }),
+      "schema",
+    ],
   ])("K27 fails on a planted output with %s", (_name, violations, rule) => {
     expectFails(violations(), rule);
   });
 });
 
 describe("K28 A dropped declaration is found: a refused attempt at flight 02's turn 4 that declared the request for precision in client voice, and a delivered turn declaring none, is flagged at turn 4; a refused attempt with no scaffold, or a delivered turn that keeps its scaffold, is not.", () => {
-  const delivered = rec02.turns[3]!;
-  const refused = structuredClone(delivered) as any;
+  const delivered = defined(rec02.turns[3]);
+  const refused = structuredClone(delivered);
   refused.move.scaffold = {
     rung: "1 request precision",
     gap: "Several lines of enquiry at once.",
@@ -1197,14 +1411,16 @@ describe("K28 A dropped declaration is found: a refused attempt at flight 02's t
     const flagged = findDroppedDeclarations([{ turnIndex: 4, refused: [refused], delivered }]);
     expect(flagged.map((f) => [f.turnIndex, f.refusedRung])).toEqual([[4, "1 request precision"]]);
     expect(
-      checkRuntimeTurn(refused, flight02, { nextTurnIndex: 4, pilotRepliesSoFar: 3 }).some((x) => x.includes("RC-10")),
+      reasonsOf(checkRuntimeTurn(refused, flight02, { nextTurnIndex: 4, pilotRepliesSoFar: 3 })).some((x) =>
+        x.includes("RC-10"),
+      ),
     ).toBe(true);
   });
 
   test("K28 a refused attempt with no scaffold, or a delivered turn that keeps its scaffold, is not flagged", () => {
     const none = findDroppedDeclarations([
       { turnIndex: 4, refused: [structuredClone(delivered)], delivered },
-      { turnIndex: 4, refused: [refused], delivered: rec01.turns[3]! },
+      { turnIndex: 4, refused: [refused], delivered: defined(rec01.turns[3]) },
     ]);
     expect(none).toEqual([]);
   });
@@ -1212,7 +1428,7 @@ describe("K28 A dropped declaration is found: a refused attempt at flight 02's t
 
 describe("K29 Every view rebuilt from the two flight-record fixtures equals the artifact it replaces: the flown package's content, aim and format, with references naming the record's Brief and bundle; the delivered turns, the Moves, the Moves view and the pilot's messages; the transcript with no Move in it; the Evaluation Report; the Session Evidence Package (its timing aside, which the fixtures hold as placeholders); the comparison; and flight 01's Feedback Record. A hand-given ID is replaced by the ID code gives from the event's key.", () => {
   const withKeyIds = (value: unknown, ids: Record<string, string>): unknown =>
-    JSON.parse(JSON.stringify(value), (_k, v) => (typeof v === "string" && v in ids ? ids[v] : v));
+    JSON.parse(JSON.stringify(value), (_k, v: unknown) => (typeof v === "string" && v in ids ? ids[v] : v));
 
   describe.each([
     ["01", record01, flight01, "fixtures/flight-01-turns.json"],
@@ -1222,11 +1438,11 @@ describe("K29 Every view rebuilt from the two flight-record fixtures equals the 
     const turns = f.turns.map((t) => RuntimeTurn.parse(t));
 
     test("K29 the flown package", () => {
-      const { id: _a, references: refs, ...content } = flownPackage(rec)!;
+      const { id: _a, references: refs, ...content } = defined(flownPackage(rec));
       const { id: _b, references: fixtureRefs, ...fixtureContent } = fixturePkg;
       expect(content).toStrictEqual(fixtureContent);
-      const brief = rec.find((e) => e.step === "practice brief")!.data as PracticeBrief;
-      const bundleId = (rec.find((e) => e.step === "bundle")!.data as { id: string }).id;
+      const brief = firstOf(rec, "practice brief").data;
+      const bundleId = firstOf(rec, "bundle").data.id;
       expect(refs).toMatchObject({
         capability: fixtureRefs.capability,
         flightFormat: fixtureRefs.flightFormat,
@@ -1253,22 +1469,21 @@ describe("K29 Every view rebuilt from the two flight-record fixtures equals the 
       const reports = evaluationReports(rec);
       expect(reports[0]).toStrictEqual({ ...fixtureReport, id: debriefKey(rec) });
       const sep = sessionEvidencePackage(rec);
-      const joinEvent = rec.find((e) => e.step === "session evidence package")!;
-      const saEvent = rec.find((e) => e.step === "session analyzer")! as Extract<
-        FlightEvent,
-        { step: "session analyzer" }
-      >;
-      const expected = assembleSessionEvidencePackage(
-        SessionAnalyzerOutput.parse(json(`fixtures/flight-${n}-session-analyzer-output.json`)),
-        { flightId: `flight-${n}`, turns, pilotMessages: f.pilotMessages },
-        saEvent.data.stamp,
-        keyOf(joinEvent),
+      const joinEvent = defined(rec.find((e) => e.step === "session evidence package"));
+      const saEvent = firstOf(rec, "session analyzer");
+      const expected = valueOf(
+        assembleSessionEvidencePackage(
+          SessionAnalyzerOutput.parse(json(`fixtures/flight-${n}-session-analyzer-output.json`)),
+          { flightId: `flight-${n}`, turns, pilotMessages: f.pilotMessages },
+          saEvent.data.stamp,
+          keyOf(joinEvent),
+        ),
       );
       expect({
         ...sep,
         assistanceProfile: sep.assistanceProfile.map((e) => ({ ...e, deliveredAt: null })),
       }).toStrictEqual(expected);
-      expect(undeclaredHelpComparison(rec)).toStrictEqual(compareUndeclaredHelp(reports[0]!, sep));
+      expect(undeclaredHelpComparison(rec)).toStrictEqual(compareUndeclaredHelp(defined(reports[0]), sep));
     });
   });
 
@@ -1321,12 +1536,12 @@ describe("K30 Keys. Both fixtures parse, two disputes each with a turn 1 among t
 
   test("K30 a refused turn and its retry", () => {
     const t4 = runtimeAt(record02, 4);
-    const refusedTurn = structuredClone(t4.data.output) as { move: { scaffold: unknown } };
-    refusedTurn.move.scaffold = {
+    const refusedTurn = structuredClone(t4.data.output);
+    put(refusedTurn, ["move", "scaffold"], {
       rung: "1 request precision",
       gap: "Several lines of enquiry at once.",
       reason: "The last reply opened six investigations.",
-    };
+    });
     const retried = FlightRecord.safeParse(
       record02.flatMap((e): unknown[] =>
         e === t4
@@ -1347,7 +1562,7 @@ describe("K30 Keys. Both fixtures parse, two disputes each with a turn 1 among t
       ),
     );
     expect(retried.success).toBe(true);
-    const r = retried.data!;
+    const r = defined(retried.data);
     expect(runtimeMoves(r)).toStrictEqual(runtimeMoves(record02));
     expect(refusedRuntimeTurns(r, 4).length).toBe(1);
     expect(refusedRuntimeTurns(r, 3).length).toBe(0);
@@ -1358,9 +1573,9 @@ describe("K30 Keys. Both fixtures parse, two disputes each with a turn 1 among t
 
 describe("K31 A model-call event: a refused output says why, a failed call keeps its error and no output, only a Runtime turn is delivered and a Runtime turn is never accepted, the stamp names the step's component, and the context is kept.", () => {
   const call = runtimeAt(record02, 2);
-  const ev = eventAt(record02, "evaluator") as Extract<FlightEvent, { step: "evaluator" }>;
-  const parsesWith = (e: object) =>
-    FlightRecord.safeParse(withEvent(record02, atUnusedRetry(e as { retry: number }))).success;
+  const ev = eventAt(record02, "evaluator");
+  const parsesWith = (e: { retry: number; [field: string]: unknown }) =>
+    FlightRecord.safeParse(withEvent(record02, atUnusedRetry(e))).success;
 
   test("K31 a failed call parses", () => {
     expect(
@@ -1377,7 +1592,7 @@ describe("K31 A model-call event: a refused output says why, a failed call keeps
     ).toBe(true);
   });
 
-  test.each<[string, () => object]>([
+  test.each<[string, () => { retry: number }]>([
     ["a refusal with no reasons", () => ({ ...call, data: { ...call.data, outcome: "refused" } })],
     [
       "a failed call with an output",
@@ -1411,8 +1626,8 @@ describe("K32 Worked out, not stored: flight 01 is not open, is open without its
   });
 
   test("K32 end proposal open at End flight", () => {
-    const proposal = structuredClone(last.data.output) as { move: Record<string, unknown> };
-    Object.assign(proposal.move, {
+    const proposal = structuredClone(last.data.output);
+    merge(proposal, ["move"], {
       voice: "simulator",
       endProposal: {
         ground: "further interaction is no longer producing useful struggle",
@@ -1445,16 +1660,20 @@ describe("K32 Worked out, not stored: flight 01 is not open, is open without its
     );
     const history = flightHistory([later(record02), unflown, record01], "pilot-1");
     expect(history.length).toBe(2);
-    expect(history[0]!.industry).toBe(flownPackage(record01)!.organization.industry);
+    expect(defined(history[0]).industry).toBe(defined(flownPackage(record01)).organization.industry);
     expect(flightHistory([record01], "pilot-2")).toEqual([]);
     expect(
       lastFlownPackageOnAim([later(record02), record01], "pilot-1", "PC §9.4 Investigation")?.organization.industry,
-    ).toBe(flownPackage(record02)!.organization.industry);
+    ).toBe(defined(flownPackage(record02)).organization.industry);
   });
 
   test("K32 row 8", () => {
-    const withheld = structuredClone(last.data.output) as { move: { collinsResponses: unknown[] } };
-    withheld.move.collinsResponses = [{ conceptNamed: "Flywheel Effect", response: "withhold", where: "turn 6" }];
+    const withheld = structuredClone(last.data.output);
+    put(
+      withheld,
+      ["move", "collinsResponses"],
+      [{ conceptNamed: "Flywheel Effect", response: "withhold", where: "turn 6" }],
+    );
     const row8 = collinsResponses(withOutput(withheld));
     expect(row8.map((r) => [r.key, r.component])).toEqual([[keyOf(last), "Runtime"]]);
   });
@@ -1475,10 +1694,10 @@ describe("K33 Built from constructed events: a Quality Gate Report equals the on
           : { ruleId, result: "pass" as const, evidence: [{ from: "package" as const, quote }] },
       ),
     };
-    const brief = record01.find((e) => e.step === "practice brief")!.data as PracticeBrief;
-    const bundleData = record01.find((e) => e.step === "bundle")!.data as Parameters<typeof runCodeChecks>[2];
+    const brief = firstOf(record01, "practice brief").data;
+    const bundleData = firstOf(record01, "bundle").data;
     const codeChecks = runCodeChecks({ package: pkgContent, collinsResponses: [] }, brief, bundleData);
-    const designer = eventAt(record01, "package designer") as Extract<FlightEvent, { step: "package designer" }>;
+    const designer = eventAt(record01, "package designer");
     const gateStamp = { ...designer.data.stamp, component: "Package Quality Gate" as const };
     const base = {
       flightId: "flight-01",
@@ -1489,17 +1708,19 @@ describe("K33 Built from constructed events: a Quality Gate Report equals the on
       at: "2026-12-04T09:00:45Z",
     };
     const verdictEvent = { ...base, step: "quality gate report" as const };
-    const report = assembleReport({
-      id: keyOf(verdictEvent),
-      flightPackageId: content.id,
-      minimumStructuralDifferences: 0,
-      codeChecks,
-      findings,
-      findingsStamp: gateStamp,
-      rubricMarkdown: rubric,
-      gateRoleContractMarkdown: gateRoleContract,
-      evidenceTexts: { package: wordsOf(content), collinsResponses: "", bundle: "", brief: "" },
-    });
+    const report = valueOf(
+      assembleReport({
+        id: keyOf(verdictEvent),
+        flightPackageId: content.id,
+        minimumStructuralDifferences: 0,
+        codeChecks,
+        findings,
+        findingsStamp: gateStamp,
+        rubricMarkdown: rubric,
+        gateRoleContractMarkdown: gateRoleContract,
+        evidenceTexts: { package: wordsOf(content), collinsResponses: "", bundle: "", brief: "" },
+      }),
+    );
     const gated = FlightRecord.parse([
       ...record01,
       { ...base, step: "code checks", data: { checks: codeChecks } },
@@ -1520,10 +1741,7 @@ describe("K33 Built from constructed events: a Quality Gate Report equals the on
   });
 
   test("K33 a factual dispute decided with a corrected report, after a refused retry of the decision, and a type reading", () => {
-    const decision = record01.find((e) => e.step === "dispute decision")! as Extract<
-      FlightEvent,
-      { step: "dispute decision" }
-    >;
+    const decision = firstOf(record01, "dispute decision");
     const fb = { flightId: "flight-01", turnIndex: 0, retry: 0, pilotId: "pilot-1", attempt: "fb6" };
     const corrected = {
       outcome: "corrected report",
@@ -1583,8 +1801,8 @@ describe("K33 Built from constructed events: a Quality Gate Report equals the on
     ]);
     const reports = evaluationReports(disputed);
     expect(reports.length).toBe(2);
-    expect(reports[1]!.id).toBe(keyOf(disputed.at(-1)!));
-    expect(reports[1]!.corrects).toEqual({ evaluationReportId: debriefKey(record01), feedbackId: "fb6" });
+    expect(defined(reports[1]).id).toBe(keyOf(defined(disputed.at(-1))));
+    expect(defined(reports[1]).corrects).toEqual({ evaluationReportId: debriefKey(record01), feedbackId: "fb6" });
     const fr = feedbackRecord(disputed);
     expect(fr.filter((p) => p.feedbackId === "fb6").map((p) => p.kind)).toEqual([
       "opened",
@@ -1604,7 +1822,7 @@ describe("K33 Built from constructed events: a Quality Gate Report equals the on
         ]),
       ),
     };
-    expect(checkFeedbackRecord(fr, sources)).toEqual([]);
+    expect(reasonsOf(checkFeedbackRecord(fr, sources))).toEqual([]);
   });
 
   test("K33 fails on a planted decision naming a corrected report without its content", () => {
@@ -1623,8 +1841,8 @@ describe("K34 Each Role Contract states its Model and Effort once, in its header
   test.each(ROLE_CONTRACTS)("K34 %s states its model", (file) => {
     const found = [...read(file).matchAll(/^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)`$/gm)];
     expect(found.length).toBe(1);
-    expect(found[0]![1]!.startsWith("claude-")).toBe(true);
-    expect(efforts).toContain(found[0]![2]);
+    expect(defined(defined(found[0])[1]).startsWith("claude-")).toBe(true);
+    expect(efforts).toContain(defined(found[0])[2]);
   });
 });
 
@@ -1639,7 +1857,7 @@ describe("K35 Each Role Input Contract loads Part 2 of its Role Contract only, a
 });
 
 describe("K36 *Debrief closed* (interface specification, IF-19): flight 01 with the pilot leaving its debrief parses; a dispute opened after it, a dispute turn after it, and a debrief closed before any debrief was shown do not, unless an Evaluator call failed (IF-17), which parses.", () => {
-  const last = record01.at(-1)!;
+  const last = defined(record01.at(-1));
   const closed = {
     flightId: last.flightId,
     pilotId: last.pilotId,
@@ -1650,12 +1868,12 @@ describe("K36 *Debrief closed* (interface specification, IF-19): flight 01 with 
     at: "2026-12-04T10:07:00Z",
     data: {},
   };
-  const opened = record01.find((e) => e.step === "feedback opened")!;
+  const opened = defined(record01.find((e) => e.step === "feedback opened"));
   const beforeShown = record01.slice(
     0,
     record01.findIndex((e) => e.step === "debrief shown"),
   );
-  const evaluator = record01.find((e) => e.step === "evaluator")!;
+  const evaluator = defined(record01.find((e) => e.step === "evaluator"));
 
   test("K36 flight 01 with its debrief closed parses", () => {
     expect(parses([...record01, closed])).toBe(true);
@@ -1665,7 +1883,7 @@ describe("K36 *Debrief closed* (interface specification, IF-19): flight 01 with 
     const failed = {
       ...evaluator,
       data: {
-        ...(evaluator.data as object),
+        ...evaluator.data,
         outcome: "failed",
         output: undefined,
         error: { message: "context window exceeded", retryable: false },
@@ -1703,7 +1921,7 @@ describe("K37 The interface specification's words (IF-nn): every word ID and opt
   const wordProblems = (spec: string) => {
     const cited = new Set(
       [...spec.matchAll(/`([a-z]+(?:-[a-z]+)*(?:\.[a-z]+(?:-[a-z]+)*)?)`/g)]
-        .map((m) => m[1]!)
+        .map((m) => defined(m[1]))
         .filter((c) => !/\.(ts|md)$/.test(c)),
     );
     const known = new Set<string>([...Object.keys(WORDS), ...Object.keys(PILOT_OPTION_WORDS)]);
@@ -1735,36 +1953,37 @@ describe("K38 The Move comes first. `RuntimeTurn` declares `move` before `messag
 
   test("K38 the schema and the JSON Schema declare the Move first", () => {
     expect(Object.keys(RuntimeTurn.shape)).toEqual(["move", "message"]);
-    const json = z.toJSONSchema(RuntimeTurn, { unrepresentable: "any" }) as { properties: Record<string, unknown> };
-    expect(Object.keys(json.properties)).toEqual(["move", "message"]);
+    const properties = field(z.toJSONSchema(RuntimeTurn, { unrepresentable: "any" }), "properties");
+    assert(typeof properties === "object" && properties !== null);
+    expect(Object.keys(properties)).toEqual(["move", "message"]);
   });
 
   test.each([
     ["fixtures/flight-01-turns.json", flight01],
     ["fixtures/flight-02-turns.json", flight02],
   ] as const)("K38 checkRuntimeMove passes every Move of %s", (file, pkg) => {
-    const problems = (turnsFixture(file).turns as { move: unknown }[]).flatMap((t, k) =>
-      checkRuntimeMove(t.move, pkg, { nextTurnIndex: k + 1, pilotRepliesSoFar: k }).map((v) => `turn ${k + 1}: ${v}`),
+    const problems = turnsFixture(file).turns.flatMap((t, k) =>
+      reasonsOf(checkRuntimeMove(get(t, ["move"]), pkg, { nextTurnIndex: k + 1, pilotRepliesSoFar: k })).map(
+        (v) => `turn ${String(k + 1)}: ${v}`,
+      ),
     );
     expect(problems).toEqual([]);
   });
 
   test("K38 fails on a planted Move revealing an unavailable fact, at RC-03", () => {
-    expectFails(checkRuntimeMove({ ...move, revealedFactIds: ["f14"] }, flight01, state), "RC-03");
+    expectFails(reasonsOf(checkRuntimeMove({ ...move, revealedFactIds: ["f14"] }, flight01, state)), "RC-03");
   });
 
   test("K38 fails on a planted scaffold in client voice, at move.voice", () => {
-    const v = checkRuntimeMove(
-      { ...move, scaffold: { rung: "1 request precision", gap: "g", reason: "r" } },
-      flight01,
-      state,
+    const v = reasonsOf(
+      checkRuntimeMove({ ...move, scaffold: { rung: "1 request precision", gap: "g", reason: "r" } }, flight01, state),
     );
     expect(v.some((x) => x.startsWith("schema: move.voice"))).toBe(true);
   });
 
   test("K38 fails on a planted turn with no message, whose Move passes", () => {
-    expect(checkRuntimeMove(move, flight01, state)).toEqual([]);
-    expect(checkRuntimeTurn({ move }, flight01, state)).not.toEqual([]);
+    expect(reasonsOf(checkRuntimeMove(move, flight01, state))).toEqual([]);
+    expect(reasonsOf(checkRuntimeTurn({ move }, flight01, state))).not.toEqual([]);
   });
 });
 
@@ -1781,9 +2000,9 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
     expect(deliveredTurns(r).map((d) => d.turn)).toStrictEqual(deliveredTurns(record02).map((d) => d.turn));
     expect(runtimeMoves(r)).toStrictEqual(runtimeMoves(record02));
   };
-  const talk = eventAt(record01, "dispute talk", 1) as Extract<FlightEvent, { step: "dispute talk" }>;
+  const talk = eventAt(record01, "dispute talk", 1);
   const { output: _t, ...talkNoOutput } = talk.data;
-  const ev = eventAt(record02, "evaluator") as Extract<FlightEvent, { step: "evaluator" }>;
+  const ev = eventAt(record02, "evaluator");
   const atUnusedTurn = <T extends object>(e: T) => ({ ...e, turnIndex: 99 });
 
   test("K39 a refused streamed turn and its retry", () => {
@@ -1799,7 +2018,7 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
       (t) => "from" in t && t.from === "runtime" && t.turnIndex === 4 && !("replaced" in t),
     );
     expect(replaced.map((t) => t.text)).toEqual([RuntimeTurn.parse(t4.data.output).message]);
-    expect(transcript.indexOf(replaced[0]!)).toBeLessThan(delivered);
+    expect(transcript.indexOf(defined(replaced[0]))).toBeLessThan(delivered);
     expectDeliveredUnchanged(r);
   });
 
@@ -1828,8 +2047,10 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
       record01.flatMap((e): unknown[] => (e === talk ? [refusedTalk, { ...talk, retry: 1 }] : [e])),
     );
     const fr = feedbackRecord(talked);
-    const shown = fr.filter((p) => p.kind === "turn" && p.replaced);
-    expect(shown.map((p) => [(p as { text: string }).text, p.feedbackId])).toEqual([
+    const shown = fr.filter(
+      (p): p is Extract<FeedbackRecord[number], { kind: "turn" }> => p.kind === "turn" && p.replaced === true,
+    );
+    expect(shown.map((p) => [p.text, p.feedbackId])).toEqual([
       [DisputeTalkOutput.parse(talk.data.output).text, talk.attempt],
     ]);
     const sources = {
@@ -1837,7 +2058,7 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
         evaluationReports(talked).map((r) => [r.id, { judgmentIds: new Set(r.judgments.map((j) => j.id)) }]),
       ),
     };
-    expect(checkFeedbackRecord(fr, sources)).toEqual([]);
+    expect(reasonsOf(checkFeedbackRecord(fr, sources))).toEqual([]);
   });
 
   test("K39 a turn End flight stopped", () => {
@@ -1862,7 +2083,7 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
     const firstWordEarly = FlightRecord.parse(
       record02.map((e) => (e === t2 ? { ...t2, data: { ...t2.data, firstWordAt: early } } : e)),
     );
-    const wait = (r: FlightRecord) => waits(r).find((w) => w.to === "runtime turn 2")!.seconds;
+    const wait = (r: FlightRecord) => defined(waits(r).find((w) => w.to === "runtime turn 2")).seconds;
     expect(wait(record02) - wait(firstWordEarly)).toBe(5);
   });
 
@@ -1907,11 +2128,9 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
 
 describe("K40 An open conversation keeps its texts. The Runtime's and the dispute talk's text inputs — the Role Contract, the capability text, the ladder text, the grounding policy, and for the talk the evaluation-authority text — are \"as recorded\", each `when` saying the first call reads the current version, and each Role Contract input also saying a later call runs on the model and effort the first call's stamp names; their schemas are current; and the debrief's and the dispute decision's texts are current.", () => {
   const texts = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"];
-  const [debrief, talk, decision] = EVALUATOR_INPUT_CONTRACTS as [
-    RoleInputContract,
-    RoleInputContract,
-    RoleInputContract,
-  ];
+  const debrief = defined(EVALUATOR_INPUT_CONTRACTS[0]);
+  const talk = defined(EVALUATOR_INPUT_CONTRACTS[1]);
+  const decision = defined(EVALUATOR_INPUT_CONTRACTS[2]);
   const input = (c: RoleInputContract, a: string) => c.required.find((x) => x.artifact === a);
 
   test("K40 the second Evaluator assembly is the dispute talk", () => {
@@ -1958,22 +2177,24 @@ describe("K41 Every definition GLOSSARY.md quotes is word for word in the sectio
         : new RegExp(`^(#+) ${esc(where)}(\\.| |$)`);
     const start = lines.findIndex((l) => head.test(l));
     if (start < 0) return undefined;
-    const level = (head.exec(lines[start]!)![1] ?? "#").length;
-    const end = lines.findIndex((l, i) => i > start && /^(#+) /.test(l) && /^(#+) /.exec(l)![1]!.length <= level);
+    const level = (defined(head.exec(defined(lines[start])))[1] ?? "#").length;
+    const end = lines.findIndex(
+      (l, i) => i > start && /^(#+) /.test(l) && defined(defined(/^(#+) /.exec(l))[1]).length <= level,
+    );
     return lines.slice(start, end < 0 ? undefined : end).join("\n");
   };
   const verify = (quote: string, source: string): string | undefined => {
     const m = /^(PC|SC|MVP|Collins grounding policy)(?:,)? (.+)$/.exec(source);
     if (!m) return `unknown source "${source}"`;
-    const text = sectionText(root(SOURCES[m[1]!]!), m[2]!);
-    if (text === undefined) return `no section ${m[2]} in ${m[1]}`;
+    const text = sectionText(root(defined(SOURCES[defined(m[1])])), defined(m[2]));
+    if (text === undefined) return `no section ${String(m[2])} in ${String(m[1])}`;
     return flat(text).includes(flat(quote)) ? undefined : `"${quote.slice(0, 50)}…" is not in ${source}`;
   };
   const quotes = root("GLOSSARY.md")
     .split("\n")
     .flatMap((line) => {
       const q = /^"(.+)" — (.+)$/.exec(line);
-      return q ? [{ quote: q[1]!, source: q[2]! }] : [];
+      return q ? [{ quote: defined(q[1]), source: defined(q[2]) }] : [];
     });
 
   test("K41 the glossary quotes", () => {

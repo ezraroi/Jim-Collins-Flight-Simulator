@@ -8,7 +8,7 @@
   "scripts": {
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm test",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint --max-warnings 0 src/authored",
+    "lint": "eslint --max-warnings 0 src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",

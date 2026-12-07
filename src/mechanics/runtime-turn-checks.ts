@@ -15,6 +15,7 @@
  */
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import { RuntimeMove, RuntimeTurn, TEACHING_RUNGS } from "@/authored/runtime-move.schema";
+import { checked, failWith, type Result } from "./result";
 
 /** The run state the Runtime receives, and a turn is checked against. */
 export interface RunState {
@@ -25,21 +26,21 @@ export interface RunState {
 }
 
 /** The Move alone, as soon as it is complete. One violation per string, each naming the rule it breaks. Empty means the message may stream. */
-export function checkRuntimeMove(move: unknown, pkg: FlightPackage, state: RunState): string[] {
+export function checkRuntimeMove(move: unknown, pkg: FlightPackage, state: RunState): Result<RuntimeMove> {
   const parsed = RuntimeMove.safeParse(move);
   if (!parsed.success) {
-    return parsed.error.issues.map((i) => `schema: ${["move", ...i.path].join(".")}: ${i.message}`);
+    return failWith(parsed.error.issues.map((i) => `schema: ${["move", ...i.path].join(".")}: ${i.message}`));
   }
-  return checkMove(parsed.data, pkg, state);
+  return checked(parsed.data, checkMove(parsed.data, pkg, state));
 }
 
 /** The whole turn, when it ends. One violation per string, each naming the rule it breaks. Empty means the turn may be delivered. */
-export function checkRuntimeTurn(turn: unknown, pkg: FlightPackage, state: RunState): string[] {
+export function checkRuntimeTurn(turn: unknown, pkg: FlightPackage, state: RunState): Result<RuntimeTurn> {
   const parsed = RuntimeTurn.safeParse(turn);
   if (!parsed.success) {
-    return parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`);
+    return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
   }
-  return checkMove(parsed.data.move, pkg, state);
+  return checked(parsed.data, checkMove(parsed.data.move, pkg, state));
 }
 
 /** The checks on a parsed Move, which both run. */
@@ -92,9 +93,10 @@ export function deriveRun(moves: RuntimeMove[], pilotReplyCount: number, pkg: Fl
     pilotReplies.push(scaffolded ? "scaffolded" : "independent");
   }
   const kinds = new Map(pkg.validPerturbations.map((p) => [p.id, p.kind]));
-  const used = moves.flatMap((m) =>
-    m.perturbationId && kinds.has(m.perturbationId) ? [kinds.get(m.perturbationId)!] : [],
-  );
+  const used = moves.flatMap((m) => {
+    const kind = m.perturbationId ? kinds.get(m.perturbationId) : undefined;
+    return kind !== undefined ? [kind] : [];
+  });
   const last = moves[moves.length - 1];
   return {
     pilotReplies,

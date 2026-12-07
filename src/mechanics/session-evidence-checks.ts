@@ -1,28 +1,10 @@
-/**
- * What code does with the Session Analyzer's work ("The Session Analyzer", #48):
- *
- * - `checkSessionAnalyzerOutput` runs on the Session Analyzer Output before it
- *   is joined. Code decides only what code can decide: that quotes occur where
- *   they claim to, that every declared scaffold is weighed once and nothing
- *   else is weighed as declared, that detected help sits at a turn no scaffold
- *   was declared on, that a fact named is in the package, that a Collins claim
- *   names an entry and a section the bundle holds (CG-12's checkable half), and
- *   that the Session Analyzer's own words carry no percentage written with `%`
- *   (SC §16.5). Whether a judgment is sound is the Session Analyzer's, and read
- *   by the design team (MVP §1).
- * - `assembleSessionEvidencePackage` joins the output with what the flight record
- *   holds (SC §8.15): the scaffold's exact text, timing, declaration with its
- *   reason, and the pilot reply that followed.
- * - `compareUndeclaredHelp` sets the Evaluator's undeclared help beside the
- *   Session Analyzer's, by turn (SC §16.1, `OQ-08`).
- * - `findDroppedDeclarations` finds the turns where a refused attempt declared a
- *   scaffold and the delivered turn declares none.
- *
- * None of these reaches the pilot.
- */
+// SA-03 to SA-09, SA-15; CG-12; SC §8.10, §8.15, §16.1, §16.5; OQ-08; #48
+import assert from "node:assert/strict";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import type { EvaluationReport, Evidence } from "@/authored/evaluation-report.schema";
 import { allStrings, norm } from "./evaluation-report-checks";
+import { field } from "./field";
+import { checked, fail, failWith, ok, type Result } from "./result";
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { MoveView } from "./post-flight-views";
 import type { RuntimeTurn } from "@/authored/runtime-move.schema";
@@ -75,9 +57,9 @@ function ownWords(v: unknown, out: string[] = []): string[] {
 }
 
 /** One violation per string, each naming the rule it breaks. Empty means the output may be joined. */
-export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources): string[] {
+export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources): Result<SessionAnalyzerOutput> {
   const parsed = SessionAnalyzerOutput.safeParse(output);
-  if (!parsed.success) return parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`);
+  if (!parsed.success) return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
   const o = parsed.data;
   const v: string[] = [];
   const quoteOk = (e: Evidence, where: string) => {
@@ -86,20 +68,21 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
   };
   const inTurn = (k: number, quote: string, where: string) => {
     const msg = s.runtimeMessages[k - 1];
-    if (msg === undefined) v.push(`schema: ${where}: turn ${k} does not exist`);
+    if (msg === undefined) v.push(`schema: ${where}: turn ${String(k)} does not exist`);
     else if (!norm(msg).includes(norm(quote)))
-      v.push(`SA-03: ${where}: quote not found in turn ${k}: "${quote.slice(0, 60)}"`);
+      v.push(`SA-03: ${where}: quote not found in turn ${String(k)}: "${quote.slice(0, 60)}"`);
   };
   const replyOk = (k: number, r: { contributed: string; evidence: Evidence[] }, where: string) => {
     const reply = s.pilotMessages[k - 1];
     if (reply === undefined) {
-      if (r.contributed !== "no reply followed") v.push(`SA-05: ${where}: no pilot reply followed turn ${k}`);
+      if (r.contributed !== "no reply followed") v.push(`SA-05: ${where}: no pilot reply followed turn ${String(k)}`);
       return;
     }
-    if (r.contributed === "no reply followed") v.push(`SA-05: ${where}: pilot reply ${k} followed turn ${k}`);
+    if (r.contributed === "no reply followed")
+      v.push(`SA-05: ${where}: pilot reply ${String(k)} followed turn ${String(k)}`);
     r.evidence.forEach((e) => {
       if (!norm(reply).includes(norm(e.quote)))
-        v.push(`SA-05: ${where}: quote not found in pilot reply ${k}: "${e.quote.slice(0, 60)}"`);
+        v.push(`SA-05: ${where}: quote not found in pilot reply ${String(k)}: "${e.quote.slice(0, 60)}"`);
     });
   };
 
@@ -107,53 +90,64 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
   const weighed = o.declaredScaffolds.map((j) => j.turnIndex);
   for (const k of declaredTurns) {
     const n = weighed.filter((w) => w === k).length;
-    if (n !== 1) v.push(`SA-04: the scaffold declared at turn ${k} is weighed ${n} times, not once`);
+    if (n !== 1) v.push(`SA-04: the scaffold declared at turn ${String(k)} is weighed ${String(n)} times, not once`);
   }
   for (const k of new Set(weighed)) {
-    if (!declaredTurns.has(k)) v.push(`SA-04: turn ${k} is weighed as a declared scaffold, and its Move declared none`);
+    if (!declaredTurns.has(k))
+      v.push(`SA-04: turn ${String(k)} is weighed as a declared scaffold, and its Move declared none`);
   }
-  o.declaredScaffolds.forEach((j) =>
-    replyOk(j.turnIndex, j.followingReply, `declared scaffold at turn ${j.turnIndex}`),
-  );
+  o.declaredScaffolds.forEach((j) => {
+    replyOk(j.turnIndex, j.followingReply, `declared scaffold at turn ${String(j.turnIndex)}`);
+  });
   o.detectedHelp.forEach((h, i) => {
     if (declaredTurns.has(h.turnIndex))
-      v.push(`SA-06: detected help ${i} is at turn ${h.turnIndex}, which declared a scaffold; weigh it there`);
-    inTurn(h.turnIndex, h.quote, `detected help ${i}`);
-    replyOk(h.turnIndex, h.followingReply, `detected help ${i}`);
+      v.push(
+        `SA-06: detected help ${String(i)} is at turn ${String(h.turnIndex)}, which declared a scaffold; weigh it there`,
+      );
+    inTurn(h.turnIndex, h.quote, `detected help ${String(i)}`);
+    replyOk(h.turnIndex, h.followingReply, `detected help ${String(i)}`);
   });
   const facts = new Set(s.pkg.scenarioWorld.facts.map((f) => f.id));
   o.factFindings.forEach((f, i) => {
     if (f.factId !== undefined && !facts.has(f.factId))
-      v.push(`SA-07: fact finding ${i}: "${f.factId}" is not in the Scenario World`);
-    inTurn(f.turnIndex, f.quote, `fact finding ${i}`);
+      v.push(`SA-07: fact finding ${String(i)}: "${f.factId}" is not in the Scenario World`);
+    inTurn(f.turnIndex, f.quote, `fact finding ${String(i)}`);
     const declared = s.moves.find((m) => m.turnIndex === f.turnIndex)?.revealedFactIds ?? [];
     if (f.finding === "given and not declared" && f.factId !== undefined && declared.includes(f.factId)) {
-      v.push(`SA-07: fact finding ${i}: turn ${f.turnIndex}'s Move declared "${f.factId}"`);
+      v.push(`SA-07: fact finding ${String(i)}: turn ${String(f.turnIndex)}'s Move declared "${f.factId}"`);
     }
   });
-  o.observations.forEach((x) => x.evidence.forEach((e) => quoteOk(e, `observation ${x.id}`)));
-  o.interpretations.forEach((x) => [...x.evidence, ...x.against].forEach((e) => quoteOk(e, `interpretation ${x.id}`)));
+  o.observations.forEach((x) => {
+    x.evidence.forEach((e) => {
+      quoteOk(e, `observation ${x.id}`);
+    });
+  });
+  o.interpretations.forEach((x) => {
+    [...x.evidence, ...x.against].forEach((e) => {
+      quoteOk(e, `interpretation ${x.id}`);
+    });
+  });
   o.collinsClaims.forEach((c, i) => {
     const entry = s.bundle.entries.find((e) => e.nodeId === c.nodeId);
     if (!entry) {
-      v.push(`SA-15: Collins claim ${i}: node "${c.nodeId}" is not in the bundle (CG-12)`);
+      v.push(`SA-15: Collins claim ${String(i)}: node "${c.nodeId}" is not in the bundle (CG-12)`);
       return;
     }
     const pos = /^position (\d+)$/.exec(c.section);
     const found = pos
       ? Number(pos[1]) >= 1 &&
         Number(pos[1]) <= entry.sections.length &&
-        entry.sections[Number(pos[1]) - 1]!.heading === null
+        entry.sections[Number(pos[1]) - 1]?.heading === null
       : entry.sections.some((sec) => sec.heading === c.section);
     if (!found)
       v.push(
-        `SA-15: Collins claim ${i}: the bundle's entry for "${entry.nodeName}" holds no section "${c.section}" (CG-12)`,
+        `SA-15: Collins claim ${String(i)}: the bundle's entry for "${entry.nodeName}" holds no section "${c.section}" (CG-12)`,
       );
   });
   for (const w of ownWords(o)) {
     if (/\d\s?%/.test(w)) v.push(`SA-09: a percentage in the Session Analyzer's own words: "${w.slice(0, 60)}"`);
   }
-  return v;
+  return checked(o, v);
 }
 
 /** What the join needs from the flight record, as `sessionEvidencePackage` in flight-record-views.ts reads it from the events. */
@@ -180,19 +174,21 @@ export function assembleSessionEvidencePackage(
   record: FlightRecordForJoin,
   analyzerStamp: Stamp,
   id: string,
-): SessionEvidencePackage {
+): Result<SessionEvidencePackage> {
   const declaredTurns = record.turns.flatMap((t, k) => (t.move.scaffold ? [k + 1] : []));
   const weighed = output.declaredScaffolds.map((j) => j.turnIndex).sort((a, b) => a - b);
   if (declaredTurns.join() !== weighed.join()) {
-    throw new Error(
-      `SA-04: weighed scaffolds at turns [${weighed.join(", ")}], declared at [${declaredTurns.join(", ")}]`,
-    );
+    return fail(`SA-04: weighed scaffolds at turns [${weighed.join(", ")}], declared at [${declaredTurns.join(", ")}]`);
   }
   const at = (k: number) => record.deliveredAt?.[k - 1] ?? null;
   const reply = (k: number) => record.pilotMessages[k - 1] ?? null;
   const declared: AssistanceProfileEntry[] = output.declaredScaffolds.map((j) => {
-    const turn = record.turns[j.turnIndex - 1]!;
-    const sc = turn.move.scaffold!;
+    const turn = record.turns[j.turnIndex - 1];
+    const sc = turn?.move.scaffold;
+    assert(
+      turn !== undefined && sc !== undefined && sc !== null,
+      `SA-04: turn ${String(j.turnIndex)} declared no scaffold`,
+    );
     return {
       source: j.source,
       turnIndex: j.turnIndex,
@@ -215,24 +211,26 @@ export function assembleSessionEvidencePackage(
     supplied: h.supplied,
     followingReply: { text: reply(h.turnIndex), judged: h.followingReply },
   }));
-  return SessionEvidencePackage.parse({
-    id,
-    flightId: record.flightId,
-    producedWith: {
-      sessionEvidencePackageSchema: SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION,
-      sessionAnalyzerOutputSchema: SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION,
-      runtimeMoveSchema: RUNTIME_MOVE_SCHEMA_VERSION,
-    },
-    analyzerStamp,
-    assistanceProfile: [...declared, ...detected].sort((a, b) => a.turnIndex - b.turnIndex),
-    factFindings: output.factFindings,
-    observations: output.observations,
-    interpretations: output.interpretations,
-    transferTests: output.transferTests,
-    unknowable: output.unknowable,
-    collinsClaims: output.collinsClaims,
-    collinsResponses: output.collinsResponses,
-  });
+  return ok(
+    SessionEvidencePackage.parse({
+      id,
+      flightId: record.flightId,
+      producedWith: {
+        sessionEvidencePackageSchema: SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION,
+        sessionAnalyzerOutputSchema: SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION,
+        runtimeMoveSchema: RUNTIME_MOVE_SCHEMA_VERSION,
+      },
+      analyzerStamp,
+      assistanceProfile: [...declared, ...detected].sort((a, b) => a.turnIndex - b.turnIndex),
+      factFindings: output.factFindings,
+      observations: output.observations,
+      interpretations: output.interpretations,
+      transferTests: output.transferTests,
+      unknowable: output.unknowable,
+      collinsClaims: output.collinsClaims,
+      collinsResponses: output.collinsResponses,
+    }),
+  );
 }
 
 /** The two roles' undeclared help, by turn. Changes neither (SC §16.1, `OQ-08`). */
@@ -258,8 +256,7 @@ export function compareUndeclaredHelp(report: EvaluationReport, pkg: SessionEvid
 
 /** The scaffold a refused attempt declared, read even where the attempt failed its schema. */
 function declaredRung(attempt: unknown): string | null {
-  const sc = (attempt as { move?: { scaffold?: unknown } } | null)?.move?.scaffold;
-  const rung = (sc as { rung?: unknown } | null | undefined)?.rung;
+  const rung = field(field(field(attempt, "move"), "scaffold"), "rung");
   return typeof rung === "string" ? rung : null;
 }
 

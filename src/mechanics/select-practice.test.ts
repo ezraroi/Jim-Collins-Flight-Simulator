@@ -1,4 +1,5 @@
 // practice-selection-strategy.md; variation-policy.md, VP-01, VP-02
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
@@ -7,18 +8,19 @@ import { Aim, PracticeBrief } from "@/authored/practice-brief.schema";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "@/authored/variation-policy";
 import { checkPackageAgainstBrief } from "./check-package-against-brief";
 import { loadCollins } from "./collins";
+import { reasonsOf } from "./result";
 import { drawableConcepts } from "./compose-bundle";
 import { PATTERN_WINDOW, selectPractice, type AimValue, type FlightHistoryEntry } from "./select-practice";
 
 const collins = loadCollins();
 const concepts = drawableConcepts(collins).map((c) => c.id);
 const SEEDS = 3000;
-const seeds = Array.from({ length: SEEDS }, (_, i) => `seed-${i}`);
+const seeds = Array.from({ length: SEEDS }, (_, i) => `seed-${String(i)}`);
 const SLOW = 60_000;
 
 const at = <T>(list: readonly T[], i: number): T => {
   const value = list[i % list.length];
-  if (value === undefined) throw new Error(`no item at ${i}`);
+  assert(value !== undefined, `no item at ${String(i)}`);
   return value;
 };
 
@@ -34,7 +36,7 @@ const history = Array.from({ length: 8 }, (_, i) => entry(i));
 const simulatedRun = (p: number): FlightHistoryEntry[] => {
   const h: FlightHistoryEntry[] = [];
   for (let f = 0; f < 20; f++) {
-    const b = selectPractice(collins, h, `pilot-${p}-flight-${f}`);
+    const b = selectPractice(collins, h, `pilot-${String(p)}-flight-${String(f)}`);
     h.push(entry(f, { aim: b.aim, conceptId: b.collinsRetrievalDirection.conceptId }));
   }
   return h;
@@ -110,14 +112,11 @@ describe("C5 Variation constraint (PS-10). The Brief's minimum is 0 for an aim t
   });
 });
 
-describe("C6 The Brief is valid and carries nothing about the pilot's performance (PS-02, PS-11): it parses against its schema, a history entry with a performance field does not typecheck, and a Brief with one does not parse.", () => {
+describe("C6 The Brief is valid and carries nothing about the pilot's performance (PS-02, PS-11): it parses against its schema, and a Brief with a performance field does not parse. That a history entry with one does not typecheck is select-practice.test-d.ts's.", () => {
   const brief = selectPractice(collins, history, "c6");
 
   test("C6 no performance", () => {
     expect(PracticeBrief.safeParse(brief).success).toBe(true);
-    // @ts-expect-error PS-02
-    const notAllowed: FlightHistoryEntry = { ...entry(0), performance: "strong" };
-    void notAllowed;
   });
 
   test("C6 fails on a planted Brief with a performance field", () => {
@@ -138,12 +137,12 @@ describe("C7 Package against Brief (VP-02). A fixture package with a matching Br
   const { id: _id, references: _references, ...content } = pkg;
 
   test("C7 package against Brief", () => {
-    expect(checkPackageAgainstBrief(content, base)).toEqual([]);
+    expect(reasonsOf(checkPackageAgainstBrief(content, base))).toEqual([]);
   });
 
   test("C7 fails on a planted package whose industry is on the avoid list", () => {
     const brief = { ...base, patternsToAvoid: { industries: [pkg.organization.industry], organizationalForms: [] } };
-    expect(checkPackageAgainstBrief(content, brief).some((v) => v.startsWith("VP-02"))).toBe(true);
+    expect(reasonsOf(checkPackageAgainstBrief(content, brief)).some((v) => v.startsWith("VP-02"))).toBe(true);
   });
 
   test("C7 fails on a planted package whose organizational form is on the avoid list", () => {
@@ -151,7 +150,7 @@ describe("C7 Package against Brief (VP-02). A fixture package with a matching Br
       ...base,
       patternsToAvoid: { industries: [], organizationalForms: [pkg.organization.organizationalForm] },
     };
-    expect(checkPackageAgainstBrief(content, brief).some((v) => v.startsWith("VP-02"))).toBe(true);
+    expect(reasonsOf(checkPackageAgainstBrief(content, brief)).some((v) => v.startsWith("VP-02"))).toBe(true);
   });
 });
 
@@ -189,8 +188,8 @@ describe("C9 Weighting beats a uniform draw (PS-06). On the same pilots and flig
         const aimsMet = new Set<string>();
         const conceptsMet = new Set<string>();
         for (let f = 0; f < 20; f++) {
-          aimsMet.add(at(Aim.options, draw(unit(`u-${p}-${f}-aim`), 5)));
-          conceptsMet.add(at(concepts, draw(unit(`u-${p}-${f}-concept`), concepts.length)));
+          aimsMet.add(at(Aim.options, draw(unit(`u-${String(p)}-${String(f)}-aim`), 5)));
+          conceptsMet.add(at(concepts, draw(unit(`u-${String(p)}-${String(f)}-concept`), concepts.length)));
         }
         uniformAims += 5 - aimsMet.size;
         uniformConcepts += concepts.length - conceptsMet.size;

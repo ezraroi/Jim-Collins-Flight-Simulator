@@ -1,17 +1,5 @@
-/**
- * What code builds from a flight record's events (flight-record.schema.ts):
- * every artifact the record stores in parts, the inputs the Context Assembler
- * loads "as recorded", and the values the record works out rather than stores.
- *
- * Each fact is stored once, so each artifact here is built from the events it
- * rests on: a model's output is read from its model-call event, under the schema
- * that event names; identifiers come from the events' keys (`keyOf`); code's own
- * decisions come from the events that store them. Only an output whose event
- * was accepted, or delivered, enters a view: a refused or failed attempt stays in
- * the record and reaches a role only as `refusedRuntimeTurns` gives it, or, for
- * a refused turn whose words streamed to the pilot, as `flightTranscript` and
- * `feedbackRecord` give its words.
- */
+// MVP §5, §11; flight-record.schema.ts
+import assert from "node:assert/strict";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { CollinsResponse } from "@/authored/collins-response.schema";
 import { DesignerOutput } from "@/authored/designer-output.schema";
@@ -30,7 +18,9 @@ import { GateFindings, QualityGateReport } from "@/authored/quality-gate-report.
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import { SessionEvidencePackage, UndeclaredHelpComparison } from "@/authored/session-evidence-package.schema";
+import { field } from "./field";
 import { movesView, type MoveView } from "./post-flight-views";
+import { reasonsOf } from "./result";
 import { assembleSessionEvidencePackage } from "./session-evidence-checks";
 import type { FlightHistoryEntry } from "./select-practice";
 
@@ -38,20 +28,23 @@ type EventOf<S extends Step> = Extract<FlightEvent, { step: S }>;
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
 
 const of = <S extends Step>(record: FlightRecord, step: S) => record.filter((e): e is EventOf<S> => e.step === step);
-const one = <S extends Step>(record: FlightRecord, step: S, where: (e: EventOf<S>) => boolean = () => true) => {
-  const found = of(record, step).filter(where);
-  if (found.length !== 1) throw new Error(`expected one "${step}" event, found ${found.length}`);
-  return found[0]!;
+const only = <T>(found: T[], what: string): T => {
+  const [first] = found;
+  assert(found.length === 1 && first !== undefined, `expected one ${what}, found ${String(found.length)}`);
+  return first;
 };
+const one = <S extends Step>(record: FlightRecord, step: S, where: (e: EventOf<S>) => boolean = () => true) =>
+  only(of(record, step).filter(where), `"${step}" event`);
 const isUsed = (e: { data: { outcome: string } }) => e.data.outcome === "accepted" || e.data.outcome === "delivered";
+const isModelCall = (e: FlightEvent): e is EventOf<ModelStep> => e.step in MODEL_CALL_STEPS;
+const flightIdOf = (record: FlightRecord) => only(record.slice(0, 1), "first event").flightId;
 
-/** The one used output of a model-call step at a key without its retry: the attempt that was accepted or delivered. */
 function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = "", turnIndex = 0): EventOf<S> {
   const found = record.filter(
-    (e) => e.step === step && e.attempt === attempt && e.turnIndex === turnIndex && isUsed(e as EventOf<ModelStep>),
+    (e): e is EventOf<S> =>
+      e.step === step && e.attempt === attempt && e.turnIndex === turnIndex && isModelCall(e) && isUsed(e),
   );
-  if (found.length !== 1) throw new Error(`expected one used "${step}" call, found ${found.length}`);
-  return found[0] as EventOf<S>;
+  return only(found, `used "${step}" call`);
 }
 
 const brief = (record: FlightRecord): PracticeBrief => one(record, "practice brief").data;
@@ -98,7 +91,7 @@ export function qualityGateReport(record: FlightRecord, attempt: string): Qualit
 
 /** The flight's Evaluation Reports: the debrief, then each corrected report beside it, in order (MVP §5). */
 export function evaluationReports(record: FlightRecord): EvaluationReport[] {
-  const flightId = record[0]!.flightId;
+  const flightId = flightIdOf(record);
   const debrief = usedCall(record, "evaluator");
   const first = EvaluationReport.parse({ id: keyOf(debrief), flightId, ...EvaluatorOutput.parse(debrief.data.output) });
   const corrected = of(record, "dispute decision")
@@ -170,7 +163,27 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
       }
       case "acknowledgment":
         return [{ kind: "acknowledgment", ...base, text: e.data.text }];
-      default:
+      case "request":
+      case "practice brief":
+      case "bundle":
+      case "package designer":
+      case "code checks":
+      case "package quality gate":
+      case "quality gate report":
+      case "package loop exhausted":
+      case "package flown":
+      case "scene shown":
+      case "runtime":
+      case "pilot message":
+      case "end flight":
+      case "evaluator":
+      case "debrief shown":
+      case "debrief closed":
+      case "session analyzer":
+      case "session evidence package":
+      case "undeclared-help comparison":
+      case "dropped declarations":
+      case "design-team read":
         return [];
     }
   });
@@ -200,10 +213,10 @@ export const pilotMessages = (record: FlightRecord): string[] =>
  */
 function shownOfRefused(
   e: { data: { outcome: string; firstWordAt?: string; output?: unknown } },
-  field: "message" | "text",
+  part: "message" | "text",
 ): string | undefined {
   if (e.data.outcome !== "refused" || e.data.firstWordAt === undefined) return undefined;
-  const value = (e.data.output as Record<string, unknown> | undefined)?.[field];
+  const value = field(e.data.output, part);
   return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
@@ -221,14 +234,11 @@ export function flightTranscript(record: FlightRecord) {
   return record
     .filter((e) => inFlight.includes(e.step) && shown(e))
     .map((e) => {
-      if (e.step === "runtime" && e.data.outcome !== "delivered")
-        return {
-          from: "runtime" as const,
-          turnIndex: e.turnIndex,
-          at: e.at,
-          text: shownOfRefused(e, "message")!,
-          replaced: true as const,
-        };
+      if (e.step === "runtime" && e.data.outcome !== "delivered") {
+        const text = shownOfRefused(e, "message");
+        assert(text !== undefined);
+        return { from: "runtime" as const, turnIndex: e.turnIndex, at: e.at, text, replaced: true as const };
+      }
       if (e.step === "runtime")
         return {
           from: "runtime" as const,
@@ -253,7 +263,10 @@ export const refusedRuntimeTurns = (record: FlightRecord, turnIndex: number) =>
   of(record, "runtime")
     .filter((e) => e.turnIndex === turnIndex && e.data.outcome === "refused")
     .sort((a, b) => a.retry - b.retry)
-    .map((e) => ({ attempt: e.data.output, reasons: e.data.reasons! }));
+    .map((e) => {
+      assert(e.data.reasons !== undefined);
+      return { attempt: e.data.output, reasons: e.data.reasons };
+    });
 
 /** The attempts at each turn index, refused and delivered, as `findDroppedDeclarations` reads them. */
 export const runtimeAttempts = (record: FlightRecord) =>
@@ -268,10 +281,10 @@ export function sessionEvidencePackage(record: FlightRecord): SessionEvidencePac
   const call = usedCall(record, "session analyzer");
   const join = one(record, "session evidence package");
   const delivered = deliveredTurns(record);
-  const pkg = assembleSessionEvidencePackage(
+  const joined = assembleSessionEvidencePackage(
     SessionAnalyzerOutput.parse(call.data.output),
     {
-      flightId: record[0]!.flightId,
+      flightId: flightIdOf(record),
       turns: delivered.map((d) => d.turn),
       pilotMessages: pilotMessages(record),
       deliveredAt: delivered.map((d) => d.deliveredAt),
@@ -279,37 +292,37 @@ export function sessionEvidencePackage(record: FlightRecord): SessionEvidencePac
     call.data.stamp,
     keyOf(join),
   );
-  return SessionEvidencePackage.parse({ ...pkg, producedWith: join.data.producedWith });
+  assert(joined.ok, reasonsOf(joined).join("; "));
+  return SessionEvidencePackage.parse({ ...joined.value, producedWith: join.data.producedWith });
 }
 
 /** The comparison of the two post-flight roles' undeclared help, with the identifiers code reads from the keys. */
 export function undeclaredHelpComparison(record: FlightRecord): UndeclaredHelpComparison {
-  const { producedWith: _versions, ...stored } = one(record, "undeclared-help comparison").data;
+  const { both, evaluatorOnly, analyzerOnly } = one(record, "undeclared-help comparison").data;
   return UndeclaredHelpComparison.parse({
-    flightId: record[0]!.flightId,
+    flightId: flightIdOf(record),
     evaluationReportId: keyOf(usedCall(record, "evaluator")),
     sessionEvidencePackageId: keyOf(one(record, "session evidence package")),
-    ...stored,
-    callsForDesignTeamRead: stored.evaluatorOnly.length + stored.analyzerOnly.length > 0,
+    both,
+    evaluatorOnly,
+    analyzerOnly,
+    callsForDesignTeamRead: evaluatorOnly.length + analyzerOnly.length > 0,
   });
 }
 
 /** MVP §5's row 8: every Collins claim a component withheld, deferred or qualified, with the event that holds it. */
 export function collinsResponses(record: FlightRecord) {
   return record.flatMap((e) => {
-    if (!(e.step in MODEL_CALL_STEPS)) return [];
-    const call = e as EventOf<ModelStep>;
-    if (!isUsed(call)) return [];
-    const output = call.data.output as Record<string, unknown> | undefined;
-    const fromMove = (output?.["move"] as Record<string, unknown> | undefined)?.["collinsResponses"];
+    if (!isModelCall(e) || !isUsed(e)) return [];
+    const output = e.data.output;
     const found =
-      output?.["collinsResponses"] ??
-      fromMove ??
-      (output?.["correctedReport"] as Record<string, unknown> | undefined)?.["collinsResponses"] ??
+      field(output, "collinsResponses") ??
+      field(field(output, "move"), "collinsResponses") ??
+      field(field(output, "correctedReport"), "collinsResponses") ??
       [];
     return CollinsResponse.array()
       .parse(found)
-      .map((r) => ({ key: keyOf(e), component: call.data.stamp.component, ...r }));
+      .map((r) => ({ key: keyOf(e), component: e.data.stamp.component, ...r }));
   });
 }
 
@@ -343,15 +356,19 @@ export function waits(record: FlightRecord): { from: string; to: string; seconds
   };
   const firstWord = (turnIndex: number) =>
     of(record, "runtime")
-      .filter((e) => e.turnIndex === turnIndex && e.data.firstWordAt !== undefined)
-      .map((e) => e.data.firstWordAt!)
+      .flatMap((e) => (e.turnIndex === turnIndex && e.data.firstWordAt !== undefined ? [e.data.firstWordAt] : []))
       .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
   const at = (e: FlightEvent | undefined) => e?.at;
   pair(at(of(record, "request")[0]), at(of(record, "scene shown")[0]), "request", "scene shown");
   pair(at(of(record, "request")[0]), at(of(record, "package loop exhausted")[0]), "request", "package loop exhausted");
   pair(at(of(record, "scene shown")[0]), firstWord(1), "scene shown", "runtime turn 1");
   for (const m of of(record, "pilot message")) {
-    pair(m.at, firstWord(m.turnIndex + 1), `pilot message ${m.turnIndex}`, `runtime turn ${m.turnIndex + 1}`);
+    pair(
+      m.at,
+      firstWord(m.turnIndex + 1),
+      `pilot message ${String(m.turnIndex)}`,
+      `runtime turn ${String(m.turnIndex + 1)}`,
+    );
   }
   pair(
     at(of(record, "end flight")[0]),
@@ -368,7 +385,8 @@ export function flightHistory(records: readonly FlightRecord[], pilotId: string)
     .filter((r) => r[0]?.pilotId === pilotId && of(r, "package flown").length > 0)
     .sort((a, b) => Date.parse(one(a, "package flown").at) - Date.parse(one(b, "package flown").at))
     .map((r) => {
-      const pkg = flownPackage(r)!;
+      const pkg = flownPackage(r);
+      assert(pkg !== null);
       const b = brief(r);
       return {
         aim: b.aim,
@@ -387,7 +405,11 @@ export function lastFlownPackageOnAim(
 ): FlightPackage | null {
   const flown = records
     .filter((r) => r[0]?.pilotId === pilotId && of(r, "package flown").length > 0)
-    .map((r) => ({ at: Date.parse(one(r, "package flown").at), pkg: flownPackage(r)! }))
+    .map((r) => {
+      const pkg = flownPackage(r);
+      assert(pkg !== null);
+      return { at: Date.parse(one(r, "package flown").at), pkg };
+    })
     .filter((x) => x.pkg.references.capability === aim)
     .sort((a, b) => a.at - b.at);
   return flown.at(-1)?.pkg ?? null;

@@ -8,6 +8,7 @@
  * record keeps both sides.
  */
 import { DECISION_OUTCOMES, FeedbackRecord, PILOT_OPTIONS } from "@/authored/feedback-record.schema";
+import { checked, failWith, type Result } from "./result";
 
 /** What a Feedback Record is checked against: the flight's Evaluation Reports. */
 export interface FeedbackSources {
@@ -16,22 +17,22 @@ export interface FeedbackSources {
 }
 
 /** One violation per string. Empty means the record is well formed. */
-export function checkFeedbackRecord(record: unknown, s: FeedbackSources): string[] {
+export function checkFeedbackRecord(record: unknown, s: FeedbackSources): Result<FeedbackRecord> {
   const parsed = FeedbackRecord.safeParse(record);
-  if (!parsed.success) return parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`);
+  if (!parsed.success) return failWith(parsed.error.issues.map((i) => `schema: ${i.path.join(".")}: ${i.message}`));
   const v: string[] = [];
   const opened = new Map<string, Extract<(typeof parsed.data)[number], { kind: "opened" }>>();
   const decided = new Set<string>();
   const lastTurn = new Map<string, number>();
   const typeOnTarget = new Set<string>();
   parsed.data.forEach((e, i) => {
-    const where = `part ${i} (${e.kind})`;
+    const where = `part ${String(i)} (${e.kind})`;
     if (e.kind === "opened") {
       if (opened.has(e.feedbackId)) v.push(`${where}: feedback "${e.feedbackId}" is opened twice`);
       opened.set(e.feedbackId, e);
       const map = PILOT_OPTIONS[e.option];
       if (e.category !== map.category || e.disputeType !== map.disputeType)
-        v.push(`${where}: the option "${e.option}" maps to ${map.category} / ${map.disputeType}`);
+        v.push(`${where}: the option "${e.option}" maps to ${String(map.category)} / ${map.disputeType}`);
       const experience = e.disputeType === "experience authority";
       if (experience !== (e.target.kind === "flight"))
         v.push(
@@ -69,7 +70,8 @@ export function checkFeedbackRecord(record: unknown, s: FeedbackSources): string
     } else if (experience) {
       v.push(`${where}: experience feedback has no conversation and no decision (PC §20.2)`);
     } else if (e.kind === "turn") {
-      if (e.index !== (lastTurn.get(e.feedbackId) ?? 0) + 1) v.push(`${where}: turn ${e.index} is out of order`);
+      if (e.index !== (lastTurn.get(e.feedbackId) ?? 0) + 1)
+        v.push(`${where}: turn ${String(e.index)} is out of order`);
       if (!e.replaced) lastTurn.set(e.feedbackId, e.index);
     } else if (e.kind === "decision") {
       if (!DECISION_OUTCOMES[o.disputeType].includes(e.outcome))
@@ -90,5 +92,5 @@ export function checkFeedbackRecord(record: unknown, s: FeedbackSources): string
       decided.add(e.feedbackId);
     }
   });
-  return v;
+  return checked(parsed.data, v);
 }

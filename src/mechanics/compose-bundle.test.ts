@@ -24,7 +24,7 @@ describe("a bundle composes for every drawable concept, three seeds each, within
       expect(JSON.stringify(composeBundle(collins, id, seed))).toBe(JSON.stringify(bundle));
     });
 
-    test(`the bundle holds at most ${MAX_CHARACTERS} characters (CG-08)`, () => {
+    test(`the bundle holds at most ${String(MAX_CHARACTERS)} characters (CG-08)`, () => {
       const size = bundle.entries.reduce((sum, e) => sum + e.sections.reduce((s, x) => s + x.text.length, 0), 0);
       expect(size).toBeLessThanOrEqual(MAX_CHARACTERS);
     });

@@ -23,7 +23,7 @@ import {
 const DEFAULT_DIR = new URL("src/authored/collins/", pathToFileURL(`${process.cwd()}/`));
 
 export function loadCollins(dir: URL = DEFAULT_DIR) {
-  const read = (path: string) => JSON.parse(readFileSync(new URL(path, dir), "utf8"));
+  const read = (path: string): unknown => JSON.parse(readFileSync(new URL(path, dir), "utf8"));
   const manifest = CollinsManifest.parse(read("manifest.json"));
   const links = CollinsLink.array().parse(read("links.json"));
   const nodes = new Map<string, CollinsNode>();

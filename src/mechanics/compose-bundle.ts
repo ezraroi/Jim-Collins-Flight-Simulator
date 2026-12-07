@@ -6,6 +6,7 @@
  * Code, never an LLM (MVP §6). The same concept, seed and copy give the same
  * bundle (SC §11.4).
  */
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import type { Collins } from "./collins";
 import { COLLINS_SCHEMA_VERSION, type CollinsNode, type LinkRole, type Section } from "@/authored/collins.schema";
@@ -54,9 +55,13 @@ function drawOrder(ids: string[], seed: string): string[] {
 
 export function composeBundle(collins: Collins, conceptId: string, seed: string): CollinsEvidenceBundle {
   const concept = collins.node(conceptId);
-  if (!concept || concept.type !== "Concept") throw new Error(`${conceptId} is not a Concept node`);
-  if (concept.direction === "Output")
-    throw new Error(`${concept.name} is an Output concept; the draw does not run over it (CG-02)`);
+  assert(concept?.type === "Concept", `${conceptId} is not a Concept node`);
+  assert(concept.direction !== "Output", `${concept.name} is an Output concept; the draw does not run over it (CG-02)`);
+  const nodeOf = (id: string): CollinsNode => {
+    const node = collins.node(id);
+    assert(node !== undefined, `${id} is not in the copy`);
+    return node;
+  };
 
   const entries: BundleEntry[] = [];
   const entered = new Set<string>();
@@ -76,7 +81,7 @@ export function composeBundle(collins: Collins, conceptId: string, seed: string)
   };
   const linked = (id: string, role: LinkRole): CollinsNode[] => {
     const ids = collins.links(id, { role }).map((l) => (l.from === id ? l.to : l.from));
-    return [...new Set(ids)].sort().map((other) => collins.node(other)!);
+    return [...new Set(ids)].sort().map((other) => nodeOf(other));
   };
 
   // CG-03
@@ -92,7 +97,7 @@ export function composeBundle(collins: Collins, conceptId: string, seed: string)
     seed,
   );
   for (const caseId of order.slice(0, DRAWN_CASES)) {
-    const drawn = collins.node(caseId)!;
+    const drawn = nodeOf(caseId);
     enter(drawn, "demonstrates", concept.id, drawn.sections);
     const pairs = linked(drawn.id, "matched pair");
     const pairId = drawOrder(
@@ -100,7 +105,7 @@ export function composeBundle(collins: Collins, conceptId: string, seed: string)
       seed,
     )[0];
     if (pairId !== undefined) {
-      const pair = collins.node(pairId)!;
+      const pair = nodeOf(pairId);
       enter(pair, "matched pair", drawn.id, pair.sections);
     }
   }
@@ -115,7 +120,7 @@ export function composeBundle(collins: Collins, conceptId: string, seed: string)
   }
 
   return CollinsEvidenceBundle.parse({
-    id: `collins-evidence-bundle:${collins.manifest.version}:${concept.id}:${seed}`,
+    id: `collins-evidence-bundle:${String(collins.manifest.version)}:${concept.id}:${seed}`,
     producedWith: {
       collinsCopy: collins.manifest.version,
       collinsSchema: COLLINS_SCHEMA_VERSION,
