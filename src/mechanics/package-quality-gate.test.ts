@@ -279,6 +279,8 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
   const FINDINGS_ONLY = "PLANTED-FINDINGS-ONLY";
   const RECOMMENDED = "PLANTED-RECOMMENDED-CHANGE";
   const GATE_MODEL = "planted-gate-model-in-the-stamp";
+  const GATE_PROMPT = "PLANTED-IN-THE-GATE-PART-2";
+  const DESIGNER_PROMPT = "PLANTED-IN-THE-DESIGNER-PART-2";
   // check-package-against-brief.ts: VP-02's detail
   const VP02_DETAIL = "is among the Brief's patterns to avoid";
 
@@ -286,10 +288,18 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
   const markedTexts = (): AuthoredTexts =>
     editedTexts(TEXTS, {
       "package-quality-gate-role-contract.md": (t) =>
-        insertAfter(insertAfter(t, /^## Part 1\. /, `${TO_GATE} ${TO_DESIGNER}`), /^## Part 3\. /, TO_GATE),
+        insertAfter(
+          insertAfter(insertAfter(t, /^## Part 1\. /, `${TO_GATE} ${TO_DESIGNER}`), /^## Part 2\. /, GATE_PROMPT),
+          /^## Part 3\. /,
+          TO_GATE,
+        ),
       "package-quality-rubric.md": (t) => `${t}\n${TO_DESIGNER}\n`,
       "package-designer-role-contract.md": (t) =>
-        insertAfter(insertAfter(t, /^## Part 1\. /, TO_BOTH), /^## Part 3\. /, TO_BOTH),
+        insertAfter(
+          insertAfter(insertAfter(t, /^## Part 1\. /, TO_BOTH), /^## Part 2\. /, DESIGNER_PROMPT),
+          /^## Part 3\. /,
+          TO_BOTH,
+        ),
       "collins-grounding-policy.md": (t) =>
         insertAfter(insertAfter(t, /^## Part 2\. /, TO_BOTH), /^## Part 5\. /, TO_BOTH),
       "constitution-texts.md": (t) => markOtherAims(t, TO_BOTH),
@@ -392,8 +402,21 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
       const requests = gateRequests(fake);
       expect(requests).toHaveLength(4);
       const sent = textOf(requests.map((r) => r.body));
-      for (const marker of [TO_GATE, TO_BOTH, OTHER_PILOT, REASONING, FINDINGS_ONLY, RECOMMENDED, VP02_DETAIL])
+      for (const marker of [
+        TO_GATE,
+        TO_BOTH,
+        OTHER_PILOT,
+        REASONING,
+        FINDINGS_ONLY,
+        RECOMMENDED,
+        VP02_DETAIL,
+        DESIGNER_PROMPT,
+      ])
         expect(sent).not.toContain(marker);
+      for (const request of requests) {
+        expect(textOf(request.body)).toContain(GATE_PROMPT);
+        expect(textOf(request.body)).toContain(TO_DESIGNER);
+      }
       const [, second, third, fourth] = requests.map((r) => textOf(r.body));
       expect(second).toContain(PACKAGE_ONE);
       expect(third).toContain(PACKAGE_TWO);
@@ -445,8 +468,9 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
     const requests = designerRequests(fake);
     expect(requests).toHaveLength(4);
     const sent = textOf(requests.map((r) => r.body));
-    for (const marker of [TO_DESIGNER, TO_BOTH, OTHER_PILOT, FINDINGS_ONLY, GATE_MODEL, REASONING])
+    for (const marker of [TO_DESIGNER, TO_BOTH, OTHER_PILOT, FINDINGS_ONLY, GATE_MODEL, REASONING, GATE_PROMPT])
       expect(sent).not.toContain(marker);
+    for (const request of requests) expect(textOf(request.body)).toContain(DESIGNER_PROMPT);
     const [, secondTry, thirdTry, fourth] = requests.map((r) => textOf(r.body));
     expect(secondTry).toContain(PACKAGE_ONE);
     expect(secondTry).toContain(`${RECOMMENDED} one`);

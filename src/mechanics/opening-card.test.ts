@@ -151,5 +151,14 @@ describe("showing the card records *scene shown* once, and the flight is then be
     await flown(other);
     expect(await showScene(services, pilotId)).toBeUndefined();
     expect(await store().pilotFlights(pilotId)).toEqual([]);
+
+    const asked = await askForFlight(
+      { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+      pilotId,
+    );
+    const before = await store().flight(pilotId, asked.flightId);
+    expect(await showScene(services, pilotId)).toBeUndefined();
+    expect(await store().flight(pilotId, asked.flightId)).toEqual(before);
+    await queue().fetch<unknown>("prepare-flight");
   });
 });
