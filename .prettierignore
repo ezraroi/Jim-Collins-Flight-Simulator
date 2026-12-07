@@ -1,0 +1,7 @@
+# MVP §11, *The guardrails*; MVP §6
+*.md
+src/authored/collins/
+src/mechanics/fixtures/
+package-lock.json
+# #80: collins.schema.ts pins the copy's manifest by COLLINS_SCHEMA_VERSION (MVP §6)
+src/authored/collins.schema.ts

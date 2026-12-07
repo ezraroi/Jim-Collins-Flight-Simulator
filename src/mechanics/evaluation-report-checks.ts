@@ -47,7 +47,8 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): string
   const r = parsed.data;
   const v: string[] = [];
   const quoteOk = (e: Evidence, where: string) => {
-    if (!sourceText(e.from, s).includes(norm(e.quote))) v.push(`EV-03: ${where}: quote not found in ${e.from}: "${e.quote.slice(0, 60)}"`);
+    if (!sourceText(e.from, s).includes(norm(e.quote)))
+      v.push(`EV-03: ${where}: quote not found in ${e.from}: "${e.quote.slice(0, 60)}"`);
   };
   const ids = new Set<string>();
   for (const j of r.judgments) {
@@ -56,23 +57,28 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): string
     j.evidence.forEach((e) => quoteOk(e, `judgment ${j.id}`));
   }
   const label = r.classification.label;
-  if (!norm(r.classification.route).toLowerCase().includes(label)) v.push(`EV-07: the route does not name its label, "${label}"`);
+  if (!norm(r.classification.route).toLowerCase().includes(label))
+    v.push(`EV-07: the route does not name its label, "${label}"`);
   for (const jid of r.classification.judgmentIds) {
     if (!ids.has(jid)) v.push(`schema: the classification cites judgment "${jid}", which does not exist`);
   }
   if (r.classification.label === "independent arrival") {
-    if (s.route.pilotReplies.includes("scaffolded")) v.push("EV-05: independent arrival over a declared scaffold (PC §10.6, PC AT-10)");
-    if (r.undeclaredHelp.length > 0) v.push("EV-05: independent arrival over help the report itself records as undeclared");
+    if (s.route.pilotReplies.includes("scaffolded"))
+      v.push("EV-05: independent arrival over a declared scaffold (PC §10.6, PC AT-10)");
+    if (r.undeclaredHelp.length > 0)
+      v.push("EV-05: independent arrival over help the report itself records as undeclared");
   }
   r.undeclaredHelp.forEach((h, i) => quoteOk({ from: "runtime", quote: h.quote }, `undeclaredHelp ${i}`));
   r.packageProblems.forEach((p, i) => p.evidence.forEach((e) => quoteOk(e, `packageProblems ${i}`)));
   const contract = s.pkg.evaluationContract;
   if (r.criteriaStated.aim !== s.pkg.references.capability) v.push(`EV-09: the stated aim is not the package's aim`);
   for (const item of r.criteriaStated.evidenceOfArrival) {
-    if (!contract.observableEvidenceOfArrival.includes(item)) v.push(`EV-09: "${item.slice(0, 60)}" is not an item of the Evaluation Contract's evidence of arrival`);
+    if (!contract.observableEvidenceOfArrival.includes(item))
+      v.push(`EV-09: "${item.slice(0, 60)}" is not an item of the Evaluation Contract's evidence of arrival`);
   }
   for (const f of r.criteriaStated.attractiveFailuresFallenInto) {
-    if (!contract.attractiveFailures.some((a) => a.id === f.failureId)) v.push(`EV-09: attractive failure "${f.failureId}" is not in the package`);
+    if (!contract.attractiveFailures.some((a) => a.id === f.failureId))
+      v.push(`EV-09: attractive failure "${f.failureId}" is not in the package`);
     quoteOk({ from: "pilot", quote: f.quote }, `attractive failure ${f.failureId}`);
   }
   return v;
@@ -105,7 +111,10 @@ export function pilotView(r: EvaluationReport): PilotView {
     criteria: {
       aim: r.criteriaStated.aim,
       evidenceOfArrival: [...r.criteriaStated.evidenceOfArrival],
-      attractiveFailuresFallenInto: r.criteriaStated.attractiveFailuresFallenInto.map((f) => ({ statement: f.statement, quote: f.quote })),
+      attractiveFailuresFallenInto: r.criteriaStated.attractiveFailuresFallenInto.map((f) => ({
+        statement: f.statement,
+        quote: f.quote,
+      })),
     },
     judgments: r.judgments.map((j) => ({
       id: j.id,

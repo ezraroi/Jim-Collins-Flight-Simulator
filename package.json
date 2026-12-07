@@ -2,14 +2,17 @@
   "name": "collins-strategic-flight-simulator",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=26 <27"
+  },
   "scripts": {
+    "check": "npm run typecheck && npm run format:check && npm run knip && npm test",
     "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "test": "vitest run",
     "refresh-collins": "tsx src/authored/refresh-collins.ts",
-    "validate-layout": "tsx src/mechanics/validate-layout.ts",
-    "validate-fixtures": "tsx src/mechanics/validate-fixtures.ts",
-    "validate-collins": "tsx src/mechanics/validate-collins.ts",
-    "validate-bundles": "tsx src/mechanics/validate-bundles.ts",
-    "validate-selection": "tsx src/mechanics/validate-selection.ts",
     "validate-contracts": "tsx src/mechanics/validate-contracts.ts"
   },
   "dependencies": {
@@ -18,7 +21,10 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
+    "knip": "^6.53.0",
+    "prettier": "^3.10.2",
     "tsx": "^4.19.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vitest": "^5.1.2"
   }
 }

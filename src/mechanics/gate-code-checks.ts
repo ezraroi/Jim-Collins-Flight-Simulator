@@ -19,7 +19,11 @@ export function runCodeChecks(output: unknown, brief: PracticeBrief, bundle: Col
     const detail = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     return [
       { check: "schema", passed: false, detail },
-      ...CODE_CHECKS.filter((c) => c !== "schema").map((check) => ({ check, passed: false, detail: "not run: the output does not conform to its schema" })),
+      ...CODE_CHECKS.filter((c) => c !== "schema").map((check) => ({
+        check,
+        passed: false,
+        detail: "not run: the output does not conform to its schema",
+      })),
     ];
   }
   const pkg = parsed.data.package;
@@ -30,9 +34,5 @@ export function runCodeChecks(output: unknown, brief: PracticeBrief, bundle: Col
     passed: found.length === 0,
     ...(found.length > 0 ? { detail: found.join("; ") } : {}),
   });
-  return [
-    { check: "schema", passed: true },
-    result("VP-02", of("VP-02:")),
-    result("CG-20", of("CG-20:")),
-  ];
+  return [{ check: "schema", passed: true }, result("VP-02", of("VP-02:")), result("CG-20", of("CG-20:"))];
 }

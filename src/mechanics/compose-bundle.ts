@@ -15,7 +15,7 @@ import {
   type BundleEntry,
 } from "@/authored/collins-evidence-bundle.schema";
 
-export const COLLINS_GROUNDING_POLICY_VERSION = "0.6";
+const COLLINS_GROUNDING_POLICY_VERSION = "0.6";
 
 /** CG-06: how many cases the draw takes. */
 const DRAWN_CASES = 2;
@@ -55,7 +55,8 @@ function drawOrder(ids: string[], seed: string): string[] {
 export function composeBundle(collins: Collins, conceptId: string, seed: string): CollinsEvidenceBundle {
   const concept = collins.node(conceptId);
   if (!concept || concept.type !== "Concept") throw new Error(`${conceptId} is not a Concept node`);
-  if (concept.direction === "Output") throw new Error(`${concept.name} is an Output concept; the draw does not run over it (CG-02)`);
+  if (concept.direction === "Output")
+    throw new Error(`${concept.name} is an Output concept; the draw does not run over it (CG-02)`);
 
   const entries: BundleEntry[] = [];
   const entered = new Set<string>();
@@ -86,12 +87,18 @@ export function composeBundle(collins: Collins, conceptId: string, seed: string)
   for (const stage of linked(concept.id, "belongs to")) enter(stage, "belongs to", concept.id, stage.sections);
   // CG-06
   const cases = linked(concept.id, "demonstrates");
-  const order = drawOrder(cases.map((c) => c.id), seed);
+  const order = drawOrder(
+    cases.map((c) => c.id),
+    seed,
+  );
   for (const caseId of order.slice(0, DRAWN_CASES)) {
     const drawn = collins.node(caseId)!;
     enter(drawn, "demonstrates", concept.id, drawn.sections);
     const pairs = linked(drawn.id, "matched pair");
-    const pairId = drawOrder(pairs.map((p) => p.id), seed)[0];
+    const pairId = drawOrder(
+      pairs.map((p) => p.id),
+      seed,
+    )[0];
     if (pairId !== undefined) {
       const pair = collins.node(pairId)!;
       enter(pair, "matched pair", drawn.id, pair.sections);
@@ -99,7 +106,12 @@ export function composeBundle(collins: Collins, conceptId: string, seed: string)
   }
   // CG-05
   for (const adjacent of linked(concept.id, "adjacent concept")) {
-    enter(adjacent, "adjacent concept", concept.id, withDescendants(adjacent.sections, (h) => ADJACENT_SECTIONS.some((re) => re.test(h))));
+    enter(
+      adjacent,
+      "adjacent concept",
+      concept.id,
+      withDescendants(adjacent.sections, (h) => ADJACENT_SECTIONS.some((re) => re.test(h))),
+    );
   }
 
   return CollinsEvidenceBundle.parse({

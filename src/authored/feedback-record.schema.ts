@@ -1,5 +1,5 @@
 /**
- * Feedback Record schema, version 0.5.
+ * Feedback Record schema, version 0.6.
  *
  * Shape only. A Feedback Record is the structured record of what a pilot says
  * back about a flight: disputes, corrections and experience feedback (SC §8.11,
@@ -30,14 +30,16 @@ import { z } from "zod/v4";
 import { EvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.5";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.6";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
 const at = z.string().min(1).describe("When its event was written, as an ISO 8601 time; code fills it from the event.");
 
 /** What produced an Evaluator part: the stamp on its model call's event, whose component is the Evaluator. Code writes it (stamp.schema.ts; MVP §11). */
-const EvaluatorStamp = Stamp.refine((st) => st.component === "Evaluator", { message: "an Evaluator part's stamp names the Evaluator" });
+const EvaluatorStamp = Stamp.refine((st) => st.component === "Evaluator", {
+  message: "an Evaluator part's stamp names the Evaluator",
+});
 
 /** SC §16.6's feedback categories. */
 export const FeedbackCategory = z.enum([
@@ -77,15 +79,26 @@ export const PILOT_OPTIONS = {
   "too-light": { category: "difficulty and burden", disputeType: "experience authority" },
   useful: { category: "scenario relevance", disputeType: "experience authority" },
   "not-useful": { category: "scenario relevance", disputeType: "experience authority" },
-} as const satisfies Record<string, { category: z.infer<typeof FeedbackCategory> | null; disputeType: z.infer<typeof DisputeType> }>;
+} as const satisfies Record<
+  string,
+  { category: z.infer<typeof FeedbackCategory> | null; disputeType: z.infer<typeof DisputeType> }
+>;
 
-export const PilotOption = z.enum(Object.keys(PILOT_OPTIONS) as [keyof typeof PILOT_OPTIONS, ...(keyof typeof PILOT_OPTIONS)[]]);
+export const PilotOption = z.enum(
+  Object.keys(PILOT_OPTIONS) as [keyof typeof PILOT_OPTIONS, ...(keyof typeof PILOT_OPTIONS)[]],
+);
 
 /** What a dispute is about (decided in #37, Q13). */
 export const Target = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("judgment"), evaluationReportId: id, judgmentId: id }).strict(),
-  z.object({ kind: z.literal("debrief"), evaluationReportId: id }).strict().describe("Something the debrief left out, or the debrief as a whole."),
-  z.object({ kind: z.literal("flight") }).strict().describe("Experience feedback: about the flight, not a judgment."),
+  z
+    .object({ kind: z.literal("debrief"), evaluationReportId: id })
+    .strict()
+    .describe("Something the debrief left out, or the debrief as a whole."),
+  z
+    .object({ kind: z.literal("flight") })
+    .strict()
+    .describe("Experience feedback: about the flight, not a judgment."),
 ]);
 
 /** What the pilot's opening produces. Stored as a *feedback opened* event. */
@@ -98,7 +111,9 @@ export const FeedbackOpened = z
     pilotText: text.optional(),
     collinsEntryNodeId: id
       .optional()
-      .describe("A Collins dispute: the entry the pilot picked from the copy's names, which code loads where the bundle does not hold it (CG-27)."),
+      .describe(
+        "A Collins dispute: the entry the pilot picked from the copy's names, which code loads where the bundle does not hold it (CG-27).",
+      ),
   })
   .strict();
 
@@ -120,8 +135,13 @@ export const DisputeTalkOutput = z
       .object({ readAs: DisputeType, why: text })
       .strict()
       .optional()
-      .describe("The dispute reads as another type than the pilot chose. Recorded beside the pilot's choice, never replacing it (EV-16)."),
-    endsTalk: z.literal(true).optional().describe("The Evaluator ends the talk explicitly; a decision follows (EV-15; PC §12.9)."),
+      .describe(
+        "The dispute reads as another type than the pilot chose. Recorded beside the pilot's choice, never replacing it (EV-16).",
+      ),
+    endsTalk: z
+      .literal(true)
+      .optional()
+      .describe("The Evaluator ends the talk explicitly; a decision follows (EV-15; PC §12.9)."),
   })
   .strict();
 
@@ -157,16 +177,28 @@ const decisionFields = {
     .strict()
     .optional()
     .describe("Required for a contested judgment: both rationales kept. SC §16.6."),
-  retestWouldTest: text.optional().describe("Required for a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9)."),
+  retestWouldTest: text
+    .optional()
+    .describe(
+      "Required for a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9).",
+    ),
 };
 
 type DecisionLike = { outcome: z.infer<typeof DecisionOutcome>; rationales?: unknown; retestWouldTest?: string };
 const decisionRules = (d: DecisionLike, ctx: z.RefinementCtx) => {
   if (d.outcome === "contested" && !d.rationales) {
-    ctx.addIssue({ code: "custom", path: ["rationales"], message: "a contested judgment keeps both rationales (SC §16.6)" });
+    ctx.addIssue({
+      code: "custom",
+      path: ["rationales"],
+      message: "a contested judgment keeps both rationales (SC §16.6)",
+    });
   }
   if (d.outcome === "contested" && !d.retestWouldTest) {
-    ctx.addIssue({ code: "custom", path: ["retestWouldTest"], message: "a contested judgment says what a retest would test (MVP §5)" });
+    ctx.addIssue({
+      code: "custom",
+      path: ["retestWouldTest"],
+      message: "a contested judgment says what a retest would test (MVP §5)",
+    });
   }
 };
 
@@ -179,13 +211,19 @@ const decisionRules = (d: DecisionLike, ctx: z.RefinementCtx) => {
 export const DisputeDecisionOutput = z
   .object({
     ...decisionFields,
-    correctedReport: EvaluatorOutput.optional().describe("Required for, and only for, a corrected report: its content. EV-17; MVP §5."),
+    correctedReport: EvaluatorOutput.optional().describe(
+      "Required for, and only for, a corrected report: its content. EV-17; MVP §5.",
+    ),
   })
   .strict()
   .superRefine((d, ctx) => {
     decisionRules(d, ctx);
     if ((d.outcome === "corrected report") !== (d.correctedReport !== undefined)) {
-      ctx.addIssue({ code: "custom", path: ["correctedReport"], message: "a corrected report, and only one, carries the report's content (EV-17)" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["correctedReport"],
+        message: "a corrected report, and only one, carries the report's content (EV-17)",
+      });
     }
   });
 
@@ -211,15 +249,25 @@ const Turn = z
     replaced: z
       .literal(true)
       .optional()
-      .describe("An Evaluator turn refused after its words streamed to the pilot, read from its stored output; the next attempt at the same index replaced it (MVP §11)."),
+      .describe(
+        "An Evaluator turn refused after its words streamed to the pilot, read from its stored output; the next attempt at the same index replaced it (MVP §11).",
+      ),
   })
   .strict()
   .superRefine((t, ctx) => {
     if ((t.speaker === "evaluator") !== (t.stamp !== undefined)) {
-      ctx.addIssue({ code: "custom", path: ["stamp"], message: "an Evaluator turn, and only one, carries its stamp (SC §5.4)" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["stamp"],
+        message: "an Evaluator turn, and only one, carries its stamp (SC §5.4)",
+      });
     }
     if (t.replaced && t.speaker !== "evaluator") {
-      ctx.addIssue({ code: "custom", path: ["replaced"], message: "only an Evaluator turn streams, and so only one is replaced" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["replaced"],
+        message: "only an Evaluator turn streams, and so only one is replaced",
+      });
     }
   })
   .describe("One turn of the dispute conversation. The Evaluator's turns are its dispute-talk context's (EV-15).");
@@ -232,7 +280,9 @@ const TalkEnded = z
 const TypeReading = z
   .object({ kind: z.literal("type reading"), feedbackId: id, readAs: DisputeType, why: text, at })
   .strict()
-  .describe("The dispute talk read the dispute as another type. Recorded beside the pilot's choice, never replacing it (EV-16).");
+  .describe(
+    "The dispute talk read the dispute as another type. Recorded beside the pilot's choice, never replacing it (EV-16).",
+  );
 
 const Decision = z
   .object({
@@ -241,13 +291,19 @@ const Decision = z
     at,
     stamp: EvaluatorStamp,
     ...decisionFields,
-    correctedReportId: id.optional().describe("For a corrected report: the new Evaluation Report, added beside the old one. MVP §5."),
+    correctedReportId: id
+      .optional()
+      .describe("For a corrected report: the new Evaluation Report, added beside the old one. MVP §5."),
   })
   .strict()
   .superRefine((d, ctx) => {
     decisionRules(d, ctx);
     if ((d.outcome === "corrected report") !== (d.correctedReportId !== undefined)) {
-      ctx.addIssue({ code: "custom", path: ["correctedReportId"], message: "a corrected report, and only one, names the new report" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["correctedReportId"],
+        message: "a corrected report, and only one, names the new report",
+      });
     }
   })
   .describe("Made once, by the dispute-decision context (EV-17).");
@@ -256,7 +312,14 @@ const Acknowledged = Acknowledgment.extend({ kind: z.literal("acknowledgment"), 
   .strict()
   .describe("Experience feedback: a fixed acknowledgment from code, no argument. PC §20.2.");
 
-export const FeedbackPart = z.discriminatedUnion("kind", [Opened, Turn, TalkEnded, TypeReading, Decision, Acknowledged]);
+export const FeedbackPart = z.discriminatedUnion("kind", [
+  Opened,
+  Turn,
+  TalkEnded,
+  TypeReading,
+  Decision,
+  Acknowledged,
+]);
 
 /** One flight's Feedback Record, as code builds it: its parts, in the order their events were written. */
 export const FeedbackRecord = z.array(FeedbackPart);

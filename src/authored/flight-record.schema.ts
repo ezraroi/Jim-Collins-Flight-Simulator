@@ -1,5 +1,5 @@
 /**
- * Flight-record schema, version 0.3.
+ * Flight-record schema, version 0.4.
  *
  * Shape only. The flight record is what the MVP is built to keep (MVP §2): one
  * flight's events, from the pilot's request to the end of the Session Analyzer's
@@ -53,7 +53,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.3";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -171,20 +171,38 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
       context: z
         .unknown()
         .refine((c) => c !== undefined && c !== null, { message: "a model call keeps its full assembled context" })
-        .describe("The full assembled context, exactly as sent. Its shape is the Context Assembler's. MVP §5, row 5; SC §11.4."),
+        .describe(
+          "The full assembled context, exactly as sent. Its shape is the Context Assembler's. MVP §5, row 5; SC §11.4.",
+        ),
       outputSchema: z.object({ name: text, version: text }).strict().describe("The schema the output is read under."),
       outcome: z.enum(["accepted", "delivered", "refused", "failed", "stopped"]),
-      output: z.unknown().optional().describe("As the model returned it, whole: its JSON, or its text where it is not JSON. Absent on a failed or stopped call."),
-      reasons: z.array(text).min(1).optional().describe("Required on a refused output: each schema issue or check that failed."),
+      output: z
+        .unknown()
+        .optional()
+        .describe(
+          "As the model returned it, whole: its JSON, or its text where it is not JSON. Absent on a failed or stopped call.",
+        ),
+      reasons: z
+        .array(text)
+        .min(1)
+        .optional()
+        .describe("Required on a refused output: each schema issue or check that failed."),
       error: z
-        .object({ message: text, retryable: z.boolean().describe("False for a request the API refuses outright, which is not retried (MVP §11).") })
+        .object({
+          message: text,
+          retryable: z
+            .boolean()
+            .describe("False for a request the API refuses outright, which is not retried (MVP §11)."),
+        })
         .strict()
         .optional()
         .describe("Required on a failed call."),
       firstWordAt: z.iso
         .datetime()
         .optional()
-        .describe("When the first word of a streamed turn reached the pilot; required on a used streamed call, absent on a call whose words never reached the pilot. MVP §5, row 4; MVP §11."),
+        .describe(
+          "When the first word of a streamed turn reached the pilot; required on a used streamed call, absent on a call whose words never reached the pilot. MVP §5, row 4; MVP §11.",
+        ),
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
     })
     .strict()
@@ -194,13 +212,25 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
       }
       const runtime = component === "Runtime";
       if (call.outcome === (runtime ? "accepted" : "delivered")) {
-        ctx.addIssue({ code: "custom", path: ["outcome"], message: runtime ? "a Runtime turn is delivered, not accepted" : "only a Runtime turn is delivered" });
+        ctx.addIssue({
+          code: "custom",
+          path: ["outcome"],
+          message: runtime ? "a Runtime turn is delivered, not accepted" : "only a Runtime turn is delivered",
+        });
       }
       if (call.outcome === "stopped" && !(runtime && streams)) {
-        ctx.addIssue({ code: "custom", path: ["outcome"], message: "only a streaming Runtime turn is stopped, by End flight (IF-14)" });
+        ctx.addIssue({
+          code: "custom",
+          path: ["outcome"],
+          message: "only a streaming Runtime turn is stopped, by End flight (IF-14)",
+        });
       }
       if ((call.outcome === "failed" || call.outcome === "stopped") !== (call.output === undefined)) {
-        ctx.addIssue({ code: "custom", path: ["output"], message: "every call but a failed or stopped one keeps its whole output, and those keep none" });
+        ctx.addIssue({
+          code: "custom",
+          path: ["output"],
+          message: "every call but a failed or stopped one keeps its whole output, and those keep none",
+        });
       }
       if ((call.outcome === "refused") !== (call.reasons !== undefined)) {
         ctx.addIssue({ code: "custom", path: ["reasons"], message: "a refused output, and only one, says why" });
@@ -209,11 +239,19 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         ctx.addIssue({ code: "custom", path: ["error"], message: "a failed call, and only one, keeps its error" });
       }
       if (call.firstWordAt !== undefined && !streams) {
-        ctx.addIssue({ code: "custom", path: ["firstWordAt"], message: "only a conversation turn streams: a Runtime turn or a dispute-talk turn" });
+        ctx.addIssue({
+          code: "custom",
+          path: ["firstWordAt"],
+          message: "only a conversation turn streams: a Runtime turn or a dispute-talk turn",
+        });
       }
       const used = call.outcome === "accepted" || call.outcome === "delivered";
       if (streams && (used || call.outcome === "stopped") && call.firstWordAt === undefined) {
-        ctx.addIssue({ code: "custom", path: ["firstWordAt"], message: "a used or stopped streamed call keeps when its first word reached the pilot" });
+        ctx.addIssue({
+          code: "custom",
+          path: ["firstWordAt"],
+          message: "a used or stopped streamed call keeps when its first word reached the pilot",
+        });
       }
     });
 
@@ -229,32 +267,52 @@ const DATA = {
   "practice brief": PracticeBrief,
   bundle: CollinsEvidenceBundle.describe("Stored whole, once (CG-10, CG-11)."),
   "package designer": modelCall("Package Designer"),
-  "code checks": z.object({ checks: z.array(CodeCheck).min(1) }).strict().describe("The Package Quality Gate's code half on one package. SC §15.3."),
+  "code checks": z
+    .object({ checks: z.array(CodeCheck).min(1) })
+    .strict()
+    .describe("The Package Quality Gate's code half on one package. SC §15.3."),
   "package quality gate": modelCall("Package Quality Gate"),
   "quality gate report": GateVerdict,
-  "package loop exhausted": nothing.describe("The Gate sent back the third Flight Package: a Run Harness event, not a verdict (MVP §11)."),
+  "package loop exhausted": nothing.describe(
+    "The Gate sent back the third Flight Package: a Run Harness event, not a verdict (MVP §11).",
+  ),
   "package flown": z
-    .object({ packageAttempt: z.enum(["1", "2", "3"]).describe("Which package of the loop the pilot flies. MVP §5, row 3.") })
+    .object({
+      packageAttempt: z.enum(["1", "2", "3"]).describe("Which package of the loop the pilot flies. MVP §5, row 3."),
+    })
     .strict(),
   "scene shown": nothing.describe("The scene and the requested response were shown from the Flight Package (RC-02)."),
   "pilot message": z.object({ text }).strict().describe("Pilot message k answers Runtime turn k."),
   runtime: modelCall("Runtime", true),
   "end flight": nothing.describe("The pilot pressed End flight; only the pilot ends a flight (MVP §8, §11)."),
   evaluator: modelCall("Evaluator"),
-  "debrief shown": nothing.describe("The pilot was shown the debrief, or with a dispute as its attempt, the corrected one."),
+  "debrief shown": nothing.describe(
+    "The pilot was shown the debrief, or with a dispute as its attempt, the corrected one.",
+  ),
   "feedback opened": FeedbackOpened,
   "pilot dispute turn": PilotDisputeTurn,
   "dispute talk": modelCall("Evaluator", true),
-  "talk ended": nothing.describe("The pilot ended the dispute talk. The Evaluator ends it in its own output (`endsTalk`)."),
+  "talk ended": nothing.describe(
+    "The pilot ended the dispute talk. The Evaluator ends it in its own output (`endsTalk`).",
+  ),
   "dispute decision": modelCall("Evaluator"),
   acknowledgment: Acknowledgment,
-  "debrief closed": nothing.describe("The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only after an Evaluator call failed (IF-17)."),
+  "debrief closed": nothing.describe(
+    "The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only after an Evaluator call failed (IF-17).",
+  ),
   "session analyzer": modelCall("Session Analyzer"),
   "session evidence package": SessionEvidenceJoin,
-  "undeclared-help comparison": UndeclaredHelpComparison.omit({ flightId: true, evaluationReportId: true, sessionEvidencePackageId: true, callsForDesignTeamRead: true })
+  "undeclared-help comparison": UndeclaredHelpComparison.omit({
+    flightId: true,
+    evaluationReportId: true,
+    sessionEvidencePackageId: true,
+    callsForDesignTeamRead: true,
+  })
     .extend({ producedWith })
     .strict()
-    .describe("Code's comparison, kept as it was made. Whether it calls for the design-team read is read from its lists."),
+    .describe(
+      "Code's comparison, kept as it was made. Whether it calls for the design-team read is read from its lists.",
+    ),
   "dropped declarations": z.object({ producedWith, dropped: z.array(DroppedDeclaration) }).strict(),
   "design-team read": z
     .object({
@@ -263,19 +321,26 @@ const DATA = {
       findings: text,
     })
     .strict()
-    .describe("The design-team read of the Flight Package against its outcome (MVP §1, §5 row 10). Which pilot flew it is the event's pilotId (MVP §9)."),
+    .describe(
+      "The design-team read of the Flight Package against its outcome (MVP §1, §5 row 10). Which pilot flew it is the event's pilotId (MVP §9).",
+    ),
 } satisfies Record<z.infer<typeof Step>, z.ZodType>;
 
 const base = {
   flightId: id,
-  attempt: z.string().describe("Which package, dispute or read; \"\" where the step uses none."),
-  turnIndex: z.number().int().min(0).describe("The Runtime turn, or the turn of a dispute talk; 0 where the step uses none."),
+  attempt: z.string().describe('Which package, dispute or read; "" where the step uses none.'),
+  turnIndex: z
+    .number()
+    .int()
+    .min(0)
+    .describe("The Runtime turn, or the turn of a dispute talk; 0 where the step uses none."),
   retry: z.number().int().min(0).describe("0 for the first try of a model call; 0 where the step has no retries."),
   pilotId: id.describe("On every event: each pilot's records stay separate. SC §16.8."),
   at: z.iso.datetime().describe("When code wrote the event."),
 };
 
-const eventFor = <S extends z.infer<typeof Step>>(step: S) => z.object({ ...base, step: z.literal(step), data: DATA[step] }).strict();
+const eventFor = <S extends z.infer<typeof Step>>(step: S) =>
+  z.object({ ...base, step: z.literal(step), data: DATA[step] }).strict();
 type EventSchema = { [S in z.infer<typeof Step>]: ReturnType<typeof eventFor<S>> }[z.infer<typeof Step>];
 
 /** One event of the flight record. */
@@ -290,12 +355,27 @@ export const FlightEvent = z
       dispute: e.attempt !== "",
       read: /^[1-9]\d*$/.test(e.attempt),
     }[parts.attempt];
-    if (!attemptOk) ctx.addIssue({ code: "custom", path: ["attempt"], message: `"${e.step}" takes attempt of kind ${parts.attempt}` });
-    if (parts.turnIndex !== e.turnIndex > 0) ctx.addIssue({ code: "custom", path: ["turnIndex"], message: `"${e.step}" ${parts.turnIndex ? "needs a turn index from 1" : "uses no turn index: 0"}` });
-    if (!parts.retry && e.retry !== 0) ctx.addIssue({ code: "custom", path: ["retry"], message: `"${e.step}" has no retries: 0` });
+    if (!attemptOk)
+      ctx.addIssue({
+        code: "custom",
+        path: ["attempt"],
+        message: `"${e.step}" takes attempt of kind ${parts.attempt}`,
+      });
+    if (parts.turnIndex !== e.turnIndex > 0)
+      ctx.addIssue({
+        code: "custom",
+        path: ["turnIndex"],
+        message: `"${e.step}" ${parts.turnIndex ? "needs a turn index from 1" : "uses no turn index: 0"}`,
+      });
+    if (!parts.retry && e.retry !== 0)
+      ctx.addIssue({ code: "custom", path: ["retry"], message: `"${e.step}" has no retries: 0` });
     const firstWordAt = (e.data as { firstWordAt?: string }).firstWordAt;
     if (firstWordAt !== undefined && Date.parse(firstWordAt) > Date.parse(e.at)) {
-      ctx.addIssue({ code: "custom", path: ["data", "firstWordAt"], message: "the first word reached the pilot before the call's event was written" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["data", "firstWordAt"],
+        message: "the first word reached the pilot before the call's event was written",
+      });
     }
   });
 
@@ -326,12 +406,19 @@ export const FlightRecord = z.array(FlightEvent).superRefine((events, ctx) => {
       if (used.has(place)) ctx.addIssue({ code: "custom", path: [i], message: `a second used output at "${place}"` });
       used.add(place);
     }
-    if (e.flightId !== events[0]!.flightId) ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
-    if (e.pilotId !== events[0]!.pilotId) ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
+    if (e.flightId !== events[0]!.flightId)
+      ctx.addIssue({ code: "custom", path: [i, "flightId"], message: "one flight's record holds one flight" });
+    if (e.pilotId !== events[0]!.pilotId)
+      ctx.addIssue({ code: "custom", path: [i, "pilotId"], message: "one flight is flown by one pilot (SC §16.8)" });
     if (e.step === "debrief shown") shown = true;
     if (e.step === "evaluator" && (e.data as { outcome?: string }).outcome === "failed") evaluatorFailed = true;
     if (e.step === "debrief closed") {
-      if (!shown && !evaluatorFailed) ctx.addIssue({ code: "custom", path: [i], message: "the debrief is closed before it was shown, and no Evaluator call failed" });
+      if (!shown && !evaluatorFailed)
+        ctx.addIssue({
+          code: "custom",
+          path: [i],
+          message: "the debrief is closed before it was shown, and no Evaluator call failed",
+        });
       closed = true;
     } else if (closed && (e.step === "feedback opened" || e.step === "pilot dispute turn" || e.step === "talk ended")) {
       ctx.addIssue({ code: "custom", path: [i], message: `"${e.step}" after the pilot left the debrief (MVP §9)` });

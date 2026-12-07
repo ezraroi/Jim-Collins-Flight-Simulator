@@ -1,5 +1,5 @@
 /**
- * Practice Brief schema, version 0.2.
+ * Practice Brief schema, version 0.3.
  *
  * Shape only. A Practice Brief is the output of the Practice Selection Policy
  * (SC §8.1) and what the Package Designer reads. Which values the policy puts in
@@ -13,7 +13,7 @@ import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 import { Capability, FlightFormat } from "./flight-package.schema";
 
-export const PRACTICE_BRIEF_SCHEMA_VERSION = "0.2";
+export const PRACTICE_BRIEF_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -44,7 +44,9 @@ export const PracticeBrief = z
     flightFormat: FlightFormat.describe("SC §8.1; PS-04."),
     collinsRetrievalDirection: z
       .object({
-        conceptId: id.describe("The concept drawn for this flight, a node ID in the product's copy of the Collins graph. CG-01."),
+        conceptId: id.describe(
+          "The concept drawn for this flight, a node ID in the product's copy of the Collins graph. CG-01.",
+        ),
         seed: text.describe("The seed the case draw runs on. CG-06; composeBundle."),
       })
       .strict()
@@ -62,7 +64,9 @@ export const PracticeBrief = z
           .number()
           .int()
           .min(0)
-          .describe("How many structural dimensions the package must differ in from the pilot's last flown package on this aim. 0 where the pilot has not met the aim. VP-03; PS-10."),
+          .describe(
+            "How many structural dimensions the package must differ in from the pilot's last flown package on this aim. 0 where the pilot has not met the aim. VP-03; PS-10.",
+          ),
       })
       .strict()
       .describe("Scenario variation constraints. SC §8.1."),

@@ -1,5 +1,5 @@
 /**
- * Evaluation Report schema, version 0.4.
+ * Evaluation Report schema, version 0.5.
  *
  * Shape only. The Evaluation Report is the record of the immediate assessment an
  * independent Evaluator context produces after the Flight Run; the debrief is
@@ -32,7 +32,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
 
-export const EVALUATION_REPORT_SCHEMA_VERSION = "0.4";
+export const EVALUATION_REPORT_SCHEMA_VERSION = "0.5";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -56,19 +56,33 @@ export const Judgment = z
     id,
     kind: z.enum(["direct", "contestable"]).describe("PC P10; PC §15.2, §15.3; SC §12.3."),
     claim: text.describe("What the Evaluator judged, in the words the pilot reads. EV-08."),
-    rationale: text.optional().describe("Why. Required for a contestable judgment, which MUST be inspectable and contestable. PC §15.3; SC §12.3."),
+    rationale: text
+      .optional()
+      .describe(
+        "Why. Required for a contestable judgment, which MUST be inspectable and contestable. PC §15.3; SC §12.3.",
+      ),
     evidence: z
       .array(Evidence)
       .min(1)
-      .describe("The exact session evidence the judgment rests on, at least one quote of the pilot's own words among it. PC P10, §18.2; SC §12.3; EV-03."),
+      .describe(
+        "The exact session evidence the judgment rests on, at least one quote of the pilot's own words among it. PC P10, §18.2; SC §12.3; EV-03.",
+      ),
   })
   .strict()
   .superRefine((j, ctx) => {
     if (!j.evidence.some((e) => e.from === "pilot")) {
-      ctx.addIssue({ code: "custom", path: ["evidence"], message: `judgment ${j.id} must quote the pilot's own words (PC P10)` });
+      ctx.addIssue({
+        code: "custom",
+        path: ["evidence"],
+        message: `judgment ${j.id} must quote the pilot's own words (PC P10)`,
+      });
     }
     if (j.kind === "contestable" && !j.rationale) {
-      ctx.addIssue({ code: "custom", path: ["rationale"], message: `contestable judgment ${j.id} must state its rationale (PC §15.3)` });
+      ctx.addIssue({
+        code: "custom",
+        path: ["rationale"],
+        message: `contestable judgment ${j.id} must state its rationale (PC §15.3)`,
+      });
     }
   });
 
@@ -84,7 +98,9 @@ export const OutcomeLabel = z.enum([
 export const Classification = z
   .object({
     label: OutcomeLabel.describe("SC §14.1; PC §13.3."),
-    route: text.describe("The route in plain words, with its reason, naming the label in its sentence: a description, never a badge, colour or score. The pilot sees this and not the bare label (EV-07; PC §13.3, §10.6)."),
+    route: text.describe(
+      "The route in plain words, with its reason, naming the label in its sentence: a description, never a badge, colour or score. The pilot sees this and not the bare label (EV-07; PC §13.3, §10.6).",
+    ),
     judgmentIds: z.array(id).min(1).describe("The judgments the classification rests on."),
   })
   .strict();
@@ -144,7 +160,9 @@ export const EvaluatorOutput = z
     packageProblems: z.array(PackageProblem),
     collinsResponses: z
       .array(CollinsResponse)
-      .describe("Each Collins concept the bundle is silent on that this report withheld, deferred or qualified. CG-21 to CG-24; EV-14."),
+      .describe(
+        "Each Collins concept the bundle is silent on that this report withheld, deferred or qualified. CG-21 to CG-24; EV-14.",
+      ),
   })
   .strict();
 

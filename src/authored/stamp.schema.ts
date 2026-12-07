@@ -1,5 +1,5 @@
 /**
- * Stamp schema, version 0.2.
+ * Stamp schema, version 0.3.
  *
  * Shape only. A stamp says what produced one LLM output: which LLM component,
  * on which model and effort, and the versions of the artifacts its context was
@@ -32,12 +32,18 @@
  */
 import { z } from "zod/v4";
 
-export const STAMP_SCHEMA_VERSION = "0.2";
+export const STAMP_SCHEMA_VERSION = "0.3";
 
 const text = z.string().min(1);
 
 /** The five LLM components (MVP §3). */
-export const LlmComponent = z.enum(["Package Designer", "Package Quality Gate", "Runtime", "Evaluator", "Session Analyzer"]);
+export const LlmComponent = z.enum([
+  "Package Designer",
+  "Package Quality Gate",
+  "Runtime",
+  "Evaluator",
+  "Session Analyzer",
+]);
 
 export const Stamp = z
   .object({
@@ -47,7 +53,9 @@ export const Stamp = z
     producedWith: z
       .record(z.string(), text)
       .refine((v) => Object.keys(v).length > 0, { message: "a stamp names at least one artifact version" })
-      .describe("Each artifact the context was built from, and its version, as the Context Assembler loaded it; complete when it names every versioned artifact the Role Input Contract loaded (MVP §11). SC §5.4, §11.4."),
+      .describe(
+        "Each artifact the context was built from, and its version, as the Context Assembler loaded it; complete when it names every versioned artifact the Role Input Contract loaded (MVP §11). SC §5.4, §11.4.",
+      ),
   })
   .strict();
 

@@ -55,6 +55,10 @@ export interface DeclaredRoute {
 }
 
 export function declaredRoute(moves: RuntimeMove[], pilotReplyCount: number, pkg: FlightPackage): DeclaredRoute {
-  const { pilotReplies, independentAttempts, perturbationKindsUsed, coachingOccurred } = deriveRun(moves, pilotReplyCount, pkg);
+  const { pilotReplies, independentAttempts, perturbationKindsUsed, coachingOccurred } = deriveRun(
+    moves,
+    pilotReplyCount,
+    pkg,
+  );
   return { pilotReplies, independentAttempts, perturbationKindsUsed, coachingOccurred };
 }

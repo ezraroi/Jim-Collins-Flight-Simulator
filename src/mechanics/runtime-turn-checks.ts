@@ -51,7 +51,9 @@ function checkMove(move: RuntimeMove, pkg: FlightPackage, state: RunState): stri
     if (!fact) {
       violations.push(`RC-03: revealed fact "${factId}" is not in the Scenario World`);
     } else if (fact.status === "unavailable-to-client" && !introducedBy(move, pkg, factId)) {
-      violations.push(`RC-03: "${factId}" is marked unavailable to the client, and no perturbation this turn introduces it`);
+      violations.push(
+        `RC-03: "${factId}" is marked unavailable to the client, and no perturbation this turn introduces it`,
+      );
     }
   }
   if (move.perturbationId && !pkg.validPerturbations.some((p) => p.id === move.perturbationId)) {
@@ -90,7 +92,9 @@ export function deriveRun(moves: RuntimeMove[], pilotReplyCount: number, pkg: Fl
     pilotReplies.push(scaffolded ? "scaffolded" : "independent");
   }
   const kinds = new Map(pkg.validPerturbations.map((p) => [p.id, p.kind]));
-  const used = moves.flatMap((m) => (m.perturbationId && kinds.has(m.perturbationId) ? [kinds.get(m.perturbationId)!] : []));
+  const used = moves.flatMap((m) =>
+    m.perturbationId && kinds.has(m.perturbationId) ? [kinds.get(m.perturbationId)!] : [],
+  );
   const last = moves[moves.length - 1];
   return {
     pilotReplies,

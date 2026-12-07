@@ -1,5 +1,5 @@
 /**
- * Role Input Contract schema, version 0.7.
+ * Role Input Contract schema, version 0.8.
  *
  * Shape only. A Role Input Contract is the allowlist and denylist of what one LLM
  * role may and must not receive (SC §6.9), enforced by the Context Assembler
@@ -21,7 +21,7 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.7";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.8";
 
 const text = z.string().min(1);
 
@@ -73,7 +73,8 @@ export const InputArtifact = z.enum([
  * artifact name cannot be added without saying what it loads.
  */
 export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, string> = {
-  "role-contract": "the role's own Role Contract file; `fields` name its Parts, and an LLM receives Part 2, its stable prompt, as each contract's header says",
+  "role-contract":
+    "the role's own Role Contract file; `fields` name its Parts, and an LLM receives Part 2, its stable prompt, as each contract's header says",
   "scenario-grammar": "scenario-grammar.md",
   "variation-policy": "variation-policy.md, and variation-policy.ts for the two closed lists",
   "collins-grounding-policy": "collins-grounding-policy.md; `fields` name its Parts",
@@ -101,17 +102,25 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "scaffold-ladder-text": "PC §14.2 and §14.3, in product-constitution.md",
   "runtime-move-schema": "runtime-move.schema.ts, and collins-response.schema.ts",
   "run-state": "the Run Harness's current run state (RunState in runtime-turn-checks.ts)",
-  "runtime-context": "any part of a Runtime turn's assembled context, and anything the Runtime produced beyond its turns",
-  "runtime-moves-view": "each Runtime Move of the flight as movesView gives it (post-flight-views.ts): what it declared happened, without a scaffold's reason or an end proposal's ground",
-  "declared-route": "declaredRoute for the flight (post-flight-views.ts): each pilot reply independent or scaffolded, from the Moves alone",
+  "runtime-context":
+    "any part of a Runtime turn's assembled context, and anything the Runtime produced beyond its turns",
+  "runtime-moves-view":
+    "each Runtime Move of the flight as movesView gives it (post-flight-views.ts): what it declared happened, without a scaffold's reason or an end proposal's ground",
+  "declared-route":
+    "declaredRoute for the flight (post-flight-views.ts): each pilot reply independent or scaffolded, from the Moves alone",
   "evaluation-report-schema": "evaluation-report.schema.ts, and collins-response.schema.ts",
   "feedback-record-schema": "feedback-record.schema.ts",
-  "dispute-conversation": "one dispute's parts in the Feedback Record so far, as code builds them from the flight record's events: its opening, its turns, the text of an Evaluator turn refused after it streamed to the pilot, marked as replaced, and any type reading",
-  "collins-entry-for-dispute": "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
+  "dispute-conversation":
+    "one dispute's parts in the Feedback Record so far, as code builds them from the flight record's events: its opening, its turns, the text of an Evaluator turn refused after it streamed to the pilot, marked as replaced, and any type reading",
+  "collins-entry-for-dispute":
+    "the one node of the product's copy of the Collins graph the pilot picked for a Collins dispute, whole, as code loaded it (CG-27)",
   "evaluation-authority-text": "PC §12.8, §13 and §15, in product-constitution.md",
-  "refused-runtime-turn": "each Runtime turn the Run Harness refused at this turn index, with the reasons its checks gave (runtime-turn-checks.ts)",
-  "runtime-moves": "each delivered Runtime turn's Move in this flight so far, in full, a scaffold's reason and an end proposal's ground included: the Runtime's own record of what it declared",
-  "session-analyzer-output-schema": "session-analyzer-output.schema.ts, the Evidence shape it reuses from evaluation-report.schema.ts and no other part of that file, and collins-response.schema.ts",
+  "refused-runtime-turn":
+    "each Runtime turn the Run Harness refused at this turn index, with the reasons its checks gave (runtime-turn-checks.ts)",
+  "runtime-moves":
+    "each delivered Runtime turn's Move in this flight so far, in full, a scaffold's reason and an end proposal's ground included: the Runtime's own record of what it declared",
+  "session-analyzer-output-schema":
+    "session-analyzer-output.schema.ts, the Evidence shape it reuses from evaluation-report.schema.ts and no other part of that file, and collins-response.schema.ts",
 };
 
 export const RequiredInput = z
@@ -120,7 +129,9 @@ export const RequiredInput = z
     fields: z.array(text).min(1).optional().describe("Permitted fields. Absent: the whole artifact. SC §6.9."),
     version: z
       .enum(["current", "as recorded"])
-      .describe("The version the assembler loads: the current one, or the one the flight record names. A text loaded as recorded in an open conversation is read from its first call's stored context, which read the current version (MVP §11). SC §6.9, §11.4."),
+      .describe(
+        "The version the assembler loads: the current one, or the one the flight record names. A text loaded as recorded in an open conversation is read from its first call's stored context, which read the current version (MVP §11). SC §6.9, §11.4.",
+      ),
     when: text.describe("When the assembler includes it: always, or the condition."),
     neededFor: text.describe("The duty or rule that needs this input, by ID or clause."),
     priorRoleOutput: z.boolean().optional().describe("True where the input is another role's output. SC §6.9."),
@@ -138,11 +149,15 @@ export const ForbiddenInput = z
 export const RoleInputContract = z
   .object({
     role: LlmComponent,
-    assembly: text.optional().describe("For a role assembled in more than one way: which assembly this contract governs."),
+    assembly: text
+      .optional()
+      .describe("For a role assembled in more than one way: which assembly this contract governs."),
     version: text,
     required: z.array(RequiredInput).min(1),
     forbidden: z.array(ForbiddenInput),
-    overlayFields: z.array(text).describe("Allowed Pilot Adaptation Overlay fields. None: the MVP has no overlay (MVP §3)."),
+    overlayFields: z
+      .array(text)
+      .describe("Allowed Pilot Adaptation Overlay fields. None: the MVP has no overlay (MVP §3)."),
     retention: z
       .literal("full assembled context")
       .describe("What the assembler keeps of each assembly. MVP §5, row 5; SC §11.4."),

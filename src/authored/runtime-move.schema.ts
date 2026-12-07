@@ -1,5 +1,5 @@
 /**
- * Runtime Move schema, version 0.4.
+ * Runtime Move schema, version 0.5.
  *
  * Shape only. One Runtime turn is one Runtime output between two pilot messages:
  * the Runtime Move that declares what the turn did, and the message the pilot
@@ -22,7 +22,7 @@
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 
-export const RUNTIME_MOVE_SCHEMA_VERSION = "0.4";
+export const RUNTIME_MOVE_SCHEMA_VERSION = "0.5";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -93,22 +93,35 @@ export const RuntimeMove = z
       .array(CollinsResponse)
       .describe("Each Collins concept the bundle is silent on that this turn withheld or qualified. CG-24; RC-13."),
     endProposal: z
-      .object({ ground: EndGround, statement: text.describe("What the simulator tells the pilot. It judges nothing (RC-16).") })
+      .object({
+        ground: EndGround,
+        statement: text.describe("What the simulator tells the pilot. It judges nothing (RC-16)."),
+      })
       .strict()
       .optional()
-      .describe("The Runtime proposes that the flight end; the pilot decides, and only End flight ends it. SC §14.1; RC-16."),
+      .describe(
+        "The Runtime proposes that the flight end; the pilot decides, and only End flight ends it. SC §14.1; RC-16.",
+      ),
   })
   .strict()
   .superRefine((move, ctx) => {
     if (move.scaffold && move.voice !== "simulator") {
-      ctx.addIssue({ code: "custom", path: ["voice"], message: "RC-10: every intended scaffold is delivered in simulator voice" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["voice"],
+        message: "RC-10: every intended scaffold is delivered in simulator voice",
+      });
     }
     if (move.endProposal && move.voice !== "simulator") {
       ctx.addIssue({ code: "custom", path: ["voice"], message: "RC-16: the flight's ending is a simulator message" });
     }
     move.collinsResponses.forEach((r, i) => {
       if (r.response === "defer") {
-        ctx.addIssue({ code: "custom", path: ["collinsResponses", i, "response"], message: "RC-13: the Runtime withholds or qualifies, and never defers" });
+        ctx.addIssue({
+          code: "custom",
+          path: ["collinsResponses", i, "response"],
+          message: "RC-13: the Runtime withholds or qualifies, and never defers",
+        });
       }
     });
   });

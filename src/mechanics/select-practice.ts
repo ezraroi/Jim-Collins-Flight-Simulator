@@ -21,7 +21,7 @@ import {
   type OrganizationalForm,
 } from "@/authored/variation-policy";
 
-export const PRACTICE_SELECTION_STRATEGY_VERSION = "0.4";
+const PRACTICE_SELECTION_STRATEGY_VERSION = "0.5";
 
 /** PS-09: how many of the pilot's most recent flights the patterns to avoid are read from. */
 export const PATTERN_WINDOW = 5;
@@ -62,11 +62,7 @@ function weightedDraw<T extends string>(candidates: readonly T[], timesMet: (c: 
 
 const count = <T>(items: readonly T[], is: (item: T) => boolean) => items.filter(is).length;
 
-export function selectPractice(
-  collins: Collins,
-  history: readonly FlightHistoryEntry[],
-  seed: string,
-): PracticeBrief {
+export function selectPractice(collins: Collins, history: readonly FlightHistoryEntry[], seed: string): PracticeBrief {
   // PS-05
   const aims = [...Aim.options].sort();
   const aim = weightedDraw(aims, (a) => count(history, (h) => h.aim === a), unit(seed, "aim"));

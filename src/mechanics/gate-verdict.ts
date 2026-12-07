@@ -43,7 +43,7 @@ export function parseRubric(markdown: string): Map<string, boolean> {
 }
 
 /** The text of each input the Gate was given, for checking that its quotations are exact. */
-export type EvidenceTexts = {
+type EvidenceTexts = {
   package: string;
   collinsResponses: string;
   lastFlownPackage?: string;
@@ -94,13 +94,15 @@ export function assembleReport(input: ReportInput): QualityGateReport {
     seen.add(f.ruleId);
     const notJudged = (f.ruleId === "VP-03" || f.ruleId === "VP-04") && input.minimumStructuralDifferences === 0;
     if (f.result === "not applicable" && !notJudged) throw new Error(`${f.ruleId} cannot be not applicable here`);
-    if (f.result !== "not applicable" && notJudged) throw new Error(`${f.ruleId} is not judged where the Brief's minimum is 0`);
+    if (f.result !== "not applicable" && notJudged)
+      throw new Error(`${f.ruleId} is not judged where the Brief's minimum is 0`);
     if (f.sameFlawAs && !findings.some((g) => g.ruleId === f.sameFlawAs)) {
       throw new Error(`${f.ruleId} names ${f.sameFlawAs} as the same flaw, which has no finding`);
     }
   }
   for (const name of CODE_CHECKS) {
-    if (input.codeChecks.filter((c) => c.check === name).length !== 1) throw new Error(`the code check "${name}" is not recorded exactly once`);
+    if (input.codeChecks.filter((c) => c.check === name).length !== 1)
+      throw new Error(`the code check "${name}" is not recorded exactly once`);
   }
   const texts: Record<string, string | undefined> = {
     package: input.evidenceTexts.package,
@@ -113,7 +115,8 @@ export function assembleReport(input: ReportInput): QualityGateReport {
     for (const e of f.evidence) {
       const source = texts[e.from];
       if (source === undefined) throw new Error(`${f.ruleId} quotes the ${e.from}, which the Gate was not given`);
-      if (!normalize(source).includes(normalize(e.quote))) throw new Error(`${f.ruleId} quotes words that are not in the ${e.from}: "${e.quote.slice(0, 60)}"`);
+      if (!normalize(source).includes(normalize(e.quote)))
+        throw new Error(`${f.ruleId} quotes words that are not in the ${e.from}: "${e.quote.slice(0, 60)}"`);
     }
   }
   const unjudged = [...rubric.keys()].filter((id) => !seen.has(id));

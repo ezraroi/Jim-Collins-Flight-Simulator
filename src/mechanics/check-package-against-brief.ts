@@ -17,7 +17,9 @@ export function checkPackageAgainstBrief(pkg: FlightPackageContent, brief: Pract
     violations.push(`VP-02: industry "${pkg.organization.industry}" is among the Brief's patterns to avoid`);
   }
   if (brief.patternsToAvoid.organizationalForms.includes(pkg.organization.organizationalForm)) {
-    violations.push(`VP-02: organizational form "${pkg.organization.organizationalForm}" is among the Brief's patterns to avoid`);
+    violations.push(
+      `VP-02: organizational form "${pkg.organization.organizationalForm}" is among the Brief's patterns to avoid`,
+    );
   }
   return violations;
 }

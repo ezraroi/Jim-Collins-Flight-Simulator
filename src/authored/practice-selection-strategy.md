@@ -1,12 +1,12 @@
 # Practice Selection Strategy
 
-**Version:** 0.4 **Date:** 7 December 2026 **Owner:** Roi
+**Version:** 0.5 **Date:** 7 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Practice Brief records the version it was written under.
 **Kind:** An authored artifact (MVP §12). It is the strategy behind SC §9.1's replaceable `PracticeSelectionPolicy` boundary — SC §9.1's *replaceable strategy*, §9.2's *initial strategy* — implemented as code (MVP §7). The **Practice Selection Policy** is the component behind that boundary (MVP §3); this file states the rules of the strategy it runs, and `select-practice.ts` is the strategy's code.
 
 **What this file is.** Under this strategy, what the Practice Selection Policy reads of a pilot, and how it draws a flight's aim and Collins concept and fills the Practice Brief. The weights and numbers are in the *Parameters* table below, as SC §22 asks (*exact selection percentages*).
 
-**Who receives it.** `select-practice.ts` implements it. `practice-brief.schema.ts` holds the shape of what it writes. `validate-selection.ts` checks the code against these rules.
+**Who receives it.** `select-practice.ts` implements it. `practice-brief.schema.ts` holds the shape of what it writes. `select-practice.test.ts` checks the code against these rules.
 
 **What it leaves to other artifacts.**
 
@@ -38,7 +38,7 @@
 
 **Sources.** PS-01 is SC §9.1's Invariant. PS-02 is MVP §3, which binds the MVP's selection to read counts and never performance, and SC §9.2's last bullet. PS-05 narrows MVP §7's earlier two-step draw (format, then aim) to one format, as decided on 11 October 2026. PS-06's formula is this strategy's own; SC §9.2 states the strategy and fixes no formula. PS-08 is the determinism the Collins grounding policy requires of the bundle (CG-11), applied to the Brief. PS-09's window of 5 and PS-10's 2 are this strategy's own and have no flight behind them.
 
-**Why the weighting is kept though history could be ignored.** PC §19.3 already requires the history input, since only past flights show which organizational patterns the pilot met. Weighting the aim and concept draws by the same history costs one count for each candidate. `validate-selection.ts` (C9) simulates 200 pilots over 20 flights each, before any real flight, and compares the weighted draw with a uniform one: on average 3.24 of the 17 concepts are never met against 5.04, and 0.00 of the 5 aims against 0.06.
+**Why the weighting is kept though history could be ignored.** PC §19.3 already requires the history input, since only past flights show which organizational patterns the pilot met. Weighting the aim and concept draws by the same history costs one count for each candidate. `select-practice.test.ts` (C9) simulates 200 pilots over 20 flights each, before any real flight, and compares the weighted draw with a uniform one: on average 3.24 of the 17 concepts are never met against 5.04, and 0.00 of the 5 aims against 0.06.
 
 ---
 

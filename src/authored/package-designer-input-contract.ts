@@ -1,5 +1,5 @@
 /**
- * The Package Designer's Role Input Contract, version 0.2: what the Context
+ * The Package Designer's Role Input Contract, version 0.3: what the Context
  * Assembler loads into the Package Designer's context and what it leaves out
  * (SC §6.9, §11.4). The Package Designer's Role Contract
  * (package-designer-role-contract.md) states the duties these inputs serve;
@@ -7,7 +7,7 @@
  */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.2";
+export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.3";
 
 export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Package Designer",
@@ -30,20 +30,23 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
       artifact: "variation-policy",
       version: "current",
       when: "always",
-      neededFor: "DC-03: the Package Designer obeys variation constraints (SC §12.1) and does not alone decide what variation means (SC §10.5)",
+      neededFor:
+        "DC-03: the Package Designer obeys variation constraints (SC §12.1) and does not alone decide what variation means (SC §10.5)",
     },
     {
       artifact: "collins-grounding-policy",
       fields: ["Part 1", "Part 3", "Part 4"],
       version: "current",
       when: "always",
-      neededFor: "DC-04: what a Collins claim is, how the Package Designer grounds one, and what it does when the bundle is silent (CG-12 to CG-24)",
+      neededFor:
+        "DC-04: what a Collins claim is, how the Package Designer grounds one, and what it does when the bundle is silent (CG-12 to CG-24)",
     },
     {
       artifact: "designer-output-schema",
       version: "current",
       when: "always",
-      neededFor: "DC-01, DC-04: the shape of the Designer Output, including the record of withheld and qualified Collins claims (CG-24)",
+      neededFor:
+        "DC-01, DC-04: the shape of the Designer Output, including the record of withheld and qualified Collins claims (CG-24)",
     },
     {
       artifact: "flight-package-schema",
@@ -55,13 +58,15 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
       artifact: "capability-text",
       version: "current",
       when: "always: the section of PC §9 for the Brief's aim",
-      neededFor: "DC-07, DC-08, DC-16: the Package Designer instantiates the capability's evidence standards and failures and does not own their meaning (SC §7.1)",
+      neededFor:
+        "DC-07, DC-08, DC-16: the Package Designer instantiates the capability's evidence standards and failures and does not own their meaning (SC §7.1)",
     },
     {
       artifact: "flight-format-text",
       version: "current",
       when: "always: PC §11.2",
-      neededFor: "DC-01, DC-09: the format the package is built for, its typical experience and arrival pattern (SC §6.4)",
+      neededFor:
+        "DC-01, DC-09: the format the package is built for, its typical experience and arrival pattern (SC §6.4)",
     },
     {
       artifact: "practice-brief",
@@ -75,7 +80,8 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
       ],
       version: "as recorded",
       when: "always",
-      neededFor: "DC-01, DC-03, DC-20: the aim, the drawn Collins concept and the variation constraints this package is generated for",
+      neededFor:
+        "DC-01, DC-03, DC-20: the aim, the drawn Collins concept and the variation constraints this package is generated for",
     },
     {
       artifact: "collins-evidence-bundle",
@@ -87,7 +93,8 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
       artifact: "last-flown-package-on-aim",
       version: "as recorded",
       when: "the Brief's minimum structural differences is above 0",
-      neededFor: "DC-03: VP-03 requires the package to differ from it in the Brief's minimum number of structural dimensions",
+      neededFor:
+        "DC-03: VP-03 requires the package to differ from it in the Brief's minimum number of structural dimensions",
     },
     {
       artifact: "rejected-package",
@@ -113,7 +120,8 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
     {
       artifact: "practice-brief",
       fields: ["selectionRationale", "producedWith"],
-      reason: "selectionRationale: SC §9.1, the Package Designer MUST NOT depend on how a Practice Brief was selected. producedWith: no duty needs the Brief's version stamps (SC §11.3)",
+      reason:
+        "selectionRationale: SC §9.1, the Package Designer MUST NOT depend on how a Practice Brief was selected. producedWith: no duty needs the Brief's version stamps (SC §11.3)",
     },
     {
       artifact: "pilot-model-hypothesis",
@@ -121,7 +129,8 @@ export const PACKAGE_DESIGNER_INPUT_CONTRACT = RoleInputContract.parse({
     },
     {
       artifact: "evaluation-report",
-      reason: "MVP §3; SC §12.1: nothing about how a pilot performed, so the Package Designer has no basis to infer pilot psychology",
+      reason:
+        "MVP §3; SC §12.1: nothing about how a pilot performed, so the Package Designer has no basis to infer pilot psychology",
     },
     {
       artifact: "session-evidence-package",

@@ -1,5 +1,5 @@
 /**
- * Package Designer output schema, version 0.2.
+ * Package Designer output schema, version 0.3.
  *
  * Shape only. What one run of the Package Designer produces (SC §12.1): a Flight
  * Package's content, with no identifier code knows (flight-package.schema.ts),
@@ -16,11 +16,13 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { FlightPackageContent } from "./flight-package.schema";
 
-export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.2";
+export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.3";
 
 export const DesignerOutput = z
   .object({
-    package: FlightPackageContent.describe("The package's content. Code builds the Flight Package from it, with its ID and references."),
+    package: FlightPackageContent.describe(
+      "The package's content. Code builds the Flight Package from it, with its ID and references.",
+    ),
     collinsResponses: z
       .array(CollinsResponse.extend({ response: z.enum(["withhold", "qualify"]) }).strict())
       .describe("Every Collins claim the Package Designer withheld or qualified for lack of evidence. CG-24."),

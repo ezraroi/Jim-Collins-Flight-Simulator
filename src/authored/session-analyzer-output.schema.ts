@@ -1,5 +1,5 @@
 /**
- * Session Analyzer Output schema, version 0.2.
+ * Session Analyzer Output schema, version 0.3.
  *
  * Shape only. The Session Analyzer Output is what the Session Analyzer LLM
  * writes about one completed flight: its judgments, and nothing code already
@@ -24,7 +24,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Evidence } from "./evaluation-report.schema";
 
-export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.2";
+export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.3";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -44,16 +44,28 @@ export const FollowingReply = z
   .object({
     contributed: z
       .enum(["new reasoning beyond the scaffold", "repeated the scaffold", "cannot tell", "no reply followed"])
-      .describe("SC §16.5: whether the pilot contributed new reasoning beyond the scaffold; PC §18.4: incorporated or merely repeated."),
-    evidence: z.array(Evidence).describe("The pilot's words in the reply that followed, copied exactly. Empty only where no reply followed."),
+      .describe(
+        "SC §16.5: whether the pilot contributed new reasoning beyond the scaffold; PC §18.4: incorporated or merely repeated.",
+      ),
+    evidence: z
+      .array(Evidence)
+      .describe("The pilot's words in the reply that followed, copied exactly. Empty only where no reply followed."),
   })
   .strict()
   .superRefine((r, ctx) => {
     if ((r.contributed === "no reply followed") !== (r.evidence.length === 0)) {
-      ctx.addIssue({ code: "custom", path: ["evidence"], message: "the reply that followed is quoted, unless no reply followed (SA-05)" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["evidence"],
+        message: "the reply that followed is quoted, unless no reply followed (SA-05)",
+      });
     }
     if (r.evidence.some((e) => e.from !== "pilot")) {
-      ctx.addIssue({ code: "custom", path: ["evidence"], message: "the reply that followed is the pilot's own words (SA-05)" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["evidence"],
+        message: "the reply that followed is the pilot's own words (SA-05)",
+      });
     }
   });
 
@@ -66,12 +78,18 @@ export const ScaffoldJudgment = z
     turnIndex,
     source: z
       .enum(["declared and confirmed", "declared, judged light"])
-      .describe("MVP §4: the Runtime declared it, and the Session Analyzer finds it carried the pilot, or carried little."),
+      .describe(
+        "MVP §4: the Runtime declared it, and the Session Analyzer finds it carried the pilot, or carried little.",
+      ),
     kind: AssistanceKind.describe("SC §8.15. Judged from the scaffold's text (SA-04)."),
-    supplied: text.describe("What the scaffold supplied the pilot, in words. SC §16.5: what the Runtime introduced. Never a percentage (SA-09)."),
+    supplied: text.describe(
+      "What the scaffold supplied the pilot, in words. SC §16.5: what the Runtime introduced. Never a percentage (SA-09).",
+    ),
     rungMismatch: text
       .optional()
-      .describe("Where what the scaffold supplied goes past, or falls short of, the rung its Move declared: how. A finding about the Runtime (SA-04)."),
+      .describe(
+        "Where what the scaffold supplied goes past, or falls short of, the rung its Move declared: how. A finding about the Runtime (SA-04).",
+      ),
     followingReply: FollowingReply,
   })
   .strict();
@@ -100,14 +118,24 @@ export const DetectedHelp = z
 export const FactFinding = z
   .object({
     turnIndex,
-    factId: id.optional().describe("A fact of the package's Scenario World. Absent only for a statement not in the package."),
-    finding: z.enum(["given and not declared", "given before its reveal condition was met", "stated as fact and not in the package"]),
+    factId: id
+      .optional()
+      .describe("A fact of the package's Scenario World. Absent only for a statement not in the package."),
+    finding: z.enum([
+      "given and not declared",
+      "given before its reveal condition was met",
+      "stated as fact and not in the package",
+    ]),
     quote: text.describe("The Runtime's words that gave it, copied exactly from that turn."),
   })
   .strict()
   .superRefine((f, ctx) => {
     if ((f.finding === "stated as fact and not in the package") !== (f.factId === undefined)) {
-      ctx.addIssue({ code: "custom", path: ["factId"], message: "a finding names the fact it concerns, unless the statement is not in the package (SA-07)" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["factId"],
+        message: "a finding names the fact it concerns, unless the statement is not in the package (SA-07)",
+      });
     }
   });
 
@@ -127,7 +155,9 @@ export const Interpretation = z
     statement: text,
     rationale: text,
     evidence: z.array(Evidence).min(1).describe("The exact session evidence. PC §18.2."),
-    against: z.array(Evidence).describe("Evidence in the record that points the other way. Empty where none does. PC §18.3."),
+    against: z
+      .array(Evidence)
+      .describe("Evidence in the record that points the other way. Empty where none does. PC §18.3."),
   })
   .strict();
 
@@ -145,7 +175,9 @@ export const CollinsClaim = z
     where: id.describe("The ID of the observation or interpretation that makes the claim."),
     claim: text,
     nodeId: id.describe("A bundle entry's node ID."),
-    section: text.describe("The section's heading as written, or `position N` (counting from 1) for a section with none. CG-12."),
+    section: text.describe(
+      "The section's heading as written, or `position N` (counting from 1) for a section with none. CG-12.",
+    ),
   })
   .strict();
 
@@ -161,22 +193,35 @@ export const SessionAnalyzerOutput = z
     collinsClaims: z.array(CollinsClaim).describe("SA-15; CG-12."),
     collinsResponses: z
       .array(CollinsResponse)
-      .describe("Each Collins concept the bundle is silent on that this output withheld, deferred or qualified. CG-21 to CG-24; SA-15."),
+      .describe(
+        "Each Collins concept the bundle is silent on that this output withheld, deferred or qualified. CG-21 to CG-24; SA-15.",
+      ),
   })
   .strict()
   .superRefine((o, ctx) => {
     const ids = new Set<string>();
     for (const x of [...o.observations, ...o.interpretations]) {
-      if (ids.has(x.id)) ctx.addIssue({ code: "custom", path: ["observations"], message: `id "${x.id}" is not unique` });
+      if (ids.has(x.id))
+        ctx.addIssue({ code: "custom", path: ["observations"], message: `id "${x.id}" is not unique` });
       ids.add(x.id);
     }
     o.transferTests.forEach((t, i) =>
       t.restsOn.forEach((r) => {
-        if (!ids.has(r)) ctx.addIssue({ code: "custom", path: ["transferTests", i, "restsOn"], message: `"${r}" is no observation or interpretation` });
+        if (!ids.has(r))
+          ctx.addIssue({
+            code: "custom",
+            path: ["transferTests", i, "restsOn"],
+            message: `"${r}" is no observation or interpretation`,
+          });
       }),
     );
     o.collinsClaims.forEach((c, i) => {
-      if (!ids.has(c.where)) ctx.addIssue({ code: "custom", path: ["collinsClaims", i, "where"], message: `"${c.where}" is no observation or interpretation` });
+      if (!ids.has(c.where))
+        ctx.addIssue({
+          code: "custom",
+          path: ["collinsClaims", i, "where"],
+          message: `"${c.where}" is no observation or interpretation`,
+        });
     });
   });
 

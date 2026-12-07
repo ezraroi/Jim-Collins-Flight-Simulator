@@ -1,5 +1,5 @@
 /**
- * Session Evidence Package schema, version 0.3.
+ * Session Evidence Package schema, version 0.4.
  *
  * Shape only. The Session Evidence Package is the structured post-flight
  * evidence an independent Session Analyzer context produces (SC §8.10), with the
@@ -41,7 +41,7 @@ import {
   TransferTest,
 } from "./session-analyzer-output.schema";
 
-export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.3";
+export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -57,19 +57,30 @@ export const AssistanceProfileEntry = z
     deliveredAt: z
       .string()
       .nullable()
-      .describe("When the turn was delivered: the time on the Runtime's model-call event that delivered it, which is when the server sent it (flight-record.schema.ts). Null where the record holds no time. SC §8.15: timing."),
-    text: text.describe("The exact scaffold text: the whole Runtime message for a declared scaffold; the Session Analyzer's quote for detected help. SC §8.15. Code fills it."),
+      .describe(
+        "When the turn was delivered: the time on the Runtime's model-call event that delivered it, which is when the server sent it (flight-record.schema.ts). Null where the record holds no time. SC §8.15: timing.",
+      ),
+    text: text.describe(
+      "The exact scaffold text: the whole Runtime message for a declared scaffold; the Session Analyzer's quote for detected help. SC §8.15. Code fills it.",
+    ),
     declared: z
       .object({ rung: Rung, gap: text, reason: text })
       .strict()
       .nullable()
-      .describe("What the Runtime Move declared, its reason included. Null for detected help. SC §8.15. Code fills it from the Move; the Session Analyzer never saw the reason."),
+      .describe(
+        "What the Runtime Move declared, its reason included. Null for detected help. SC §8.15. Code fills it from the Move; the Session Analyzer never saw the reason.",
+      ),
     kind: AssistanceKind.describe("The Session Analyzer's judgment. SC §8.15."),
     supplied: text.describe("The Session Analyzer's judgment of what the help supplied."),
     rungMismatch: text.optional(),
     followingReply: z
       .object({
-        text: z.string().nullable().describe("The pilot's whole reply that followed, from the flight record. Null where none followed. SC §8.15: the attempt that followed. Code fills it."),
+        text: z
+          .string()
+          .nullable()
+          .describe(
+            "The pilot's whole reply that followed, from the flight record. Null where none followed. SC §8.15: the attempt that followed. Code fills it.",
+          ),
         judged: FollowingReply.describe("The Session Analyzer's judgment of it."),
       })
       .strict(),
@@ -77,7 +88,11 @@ export const AssistanceProfileEntry = z
   .strict()
   .superRefine((e, ctx) => {
     if ((e.source === "detected, not declared") !== (e.declared === null)) {
-      ctx.addIssue({ code: "custom", path: ["declared"], message: "a declared entry carries its declaration, and a detected entry none (MVP §4)" });
+      ctx.addIssue({
+        code: "custom",
+        path: ["declared"],
+        message: "a declared entry carries its declaration, and a detected entry none (MVP §4)",
+      });
     }
   });
 
@@ -99,7 +114,9 @@ export const SessionEvidencePackage = z
     id,
     flightId: id,
     producedWith: JoinProducedWith,
-    analyzerStamp: Stamp.refine((st) => st.component === "Session Analyzer", { message: "the analyzer's stamp names the Session Analyzer" }).describe(
+    analyzerStamp: Stamp.refine((st) => st.component === "Session Analyzer", {
+      message: "the analyzer's stamp names the Session Analyzer",
+    }).describe(
       "What produced the Session Analyzer Output in this package: the stamp on its model-call event, shown here. SC §5.4; MVP §11.",
     ),
     assistanceProfile: z.array(AssistanceProfileEntry).describe("In turn order. SC §8.15, §12.4 MUST."),

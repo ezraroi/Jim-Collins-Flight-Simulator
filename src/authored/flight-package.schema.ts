@@ -1,5 +1,5 @@
 /**
- * Flight Package schema, version 0.7.
+ * Flight Package schema, version 0.8.
  *
  * Shape only. A field that carries domain meaning cites where that meaning is
  * stated: an element of the scenario grammar (scenario-grammar.md, "SG §1.x"),
@@ -21,7 +21,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.7";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.8";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -194,74 +194,78 @@ const contentFields = {
   runtimeBoundaries: z
     .array(text)
     .min(1)
-    .describe("Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene, which would not hold for any other scene. SC §8.2; RB-07; RC-04."),
+    .describe(
+      "Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene, which would not hold for any other scene. SC §8.2; RB-07; RC-04.",
+    ),
 };
 
 type ContentShape = z.infer<z.ZodObject<typeof contentFields>>;
 
 /** Mechanical checks (SC §15.3) on what the package alone can settle. */
 const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
-    // Identifiers are unique, and separating facts and perturbation-introduced facts exist in the
-    // Scenario World. The package's references are code's, filled from the flight record, so none can fail to resolve.
-    const unique = (ids: string[], path: (string | number)[], what: string) => {
-      ids.forEach((value, i) => {
-        if (ids.indexOf(value) !== i) {
-          ctx.addIssue({ code: "custom", path: [...path, i, "id"], message: `duplicate ${what} id "${value}"` });
-        }
-      });
-    };
-    unique(pkg.validPerturbations.map((p) => p.id), ["validPerturbations"], "perturbation");
-    pkg.validPerturbations.forEach((perturbation, i) => {
-      if (perturbation.kind !== "fact") return;
-      perturbation.introducesFactIds.forEach((factId, j) => {
-        if (!pkg.scenarioWorld.facts.some((fact) => fact.id === factId)) {
-          ctx.addIssue({
-            code: "custom",
-            path: ["validPerturbations", i, "introducesFactIds", j],
-            message: `introduced fact "${factId}" is not in the Scenario World`,
-          });
-        }
-      });
-    });
-    unique(
-      pkg.evaluationContract.attractiveFailures.map((f) => f.id),
-      ["evaluationContract", "attractiveFailures"],
-      "attractive failure",
-    );
-    const factIds = new Set<string>();
-    pkg.scenarioWorld.facts.forEach((fact, i) => {
-      if (factIds.has(fact.id)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["scenarioWorld", "facts", i, "id"],
-          message: `duplicate fact id "${fact.id}"`,
-        });
-      }
-      factIds.add(fact.id);
-    });
-    // SC §8.3: a revealable fact carries a reveal condition unless a valid perturbation introduces it.
-    const introduced = new Set(
-      pkg.validPerturbations.flatMap((p) => (p.kind === "fact" ? p.introducesFactIds : [])),
-    );
-    pkg.scenarioWorld.facts.forEach((fact, i) => {
-      if (fact.status === "revealable" && !fact.revealCondition && !introduced.has(fact.id)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["scenarioWorld", "facts", i, "revealCondition"],
-          message: `revealable fact "${fact.id}" has no reveal condition and no perturbation introduces it`,
-        });
-      }
-    });
-    pkg.strategicStructure.separatingFactIds.forEach((factId, i) => {
-      if (!factIds.has(factId)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["strategicStructure", "separatingFactIds", i],
-          message: `separating fact "${factId}" is not in the Scenario World`,
-        });
+  // Identifiers are unique, and separating facts and perturbation-introduced facts exist in the
+  // Scenario World. The package's references are code's, filled from the flight record, so none can fail to resolve.
+  const unique = (ids: string[], path: (string | number)[], what: string) => {
+    ids.forEach((value, i) => {
+      if (ids.indexOf(value) !== i) {
+        ctx.addIssue({ code: "custom", path: [...path, i, "id"], message: `duplicate ${what} id "${value}"` });
       }
     });
   };
+  unique(
+    pkg.validPerturbations.map((p) => p.id),
+    ["validPerturbations"],
+    "perturbation",
+  );
+  pkg.validPerturbations.forEach((perturbation, i) => {
+    if (perturbation.kind !== "fact") return;
+    perturbation.introducesFactIds.forEach((factId, j) => {
+      if (!pkg.scenarioWorld.facts.some((fact) => fact.id === factId)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["validPerturbations", i, "introducesFactIds", j],
+          message: `introduced fact "${factId}" is not in the Scenario World`,
+        });
+      }
+    });
+  });
+  unique(
+    pkg.evaluationContract.attractiveFailures.map((f) => f.id),
+    ["evaluationContract", "attractiveFailures"],
+    "attractive failure",
+  );
+  const factIds = new Set<string>();
+  pkg.scenarioWorld.facts.forEach((fact, i) => {
+    if (factIds.has(fact.id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["scenarioWorld", "facts", i, "id"],
+        message: `duplicate fact id "${fact.id}"`,
+      });
+    }
+    factIds.add(fact.id);
+  });
+  // SC §8.3: a revealable fact carries a reveal condition unless a valid perturbation introduces it.
+  const introduced = new Set(pkg.validPerturbations.flatMap((p) => (p.kind === "fact" ? p.introducesFactIds : [])));
+  pkg.scenarioWorld.facts.forEach((fact, i) => {
+    if (fact.status === "revealable" && !fact.revealCondition && !introduced.has(fact.id)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["scenarioWorld", "facts", i, "revealCondition"],
+        message: `revealable fact "${fact.id}" has no reveal condition and no perturbation introduces it`,
+      });
+    }
+  });
+  pkg.strategicStructure.separatingFactIds.forEach((factId, i) => {
+    if (!factIds.has(factId)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["strategicStructure", "separatingFactIds", i],
+        message: `separating fact "${factId}" is not in the Scenario World`,
+      });
+    }
+  });
+};
 
 /** What the Package Designer writes: the package's content, with no identifier code knows. */
 export const FlightPackageContent = z.object(contentFields).strict().superRefine(packageRules);

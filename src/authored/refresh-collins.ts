@@ -45,7 +45,12 @@ const ROLES: Record<string, LinkRole> = {
 
 const HEADING = /^(#{1,6})[ \t]+(\S.*?)[ \t]*$/;
 /** A heading without its number and emphasis marks, for matching only. */
-const plain = (heading: string) => heading.replace(/[*_]/g, "").replace(/^\d+\.\s*/, "").trim().toLowerCase();
+const plain = (heading: string) =>
+  heading
+    .replace(/[*_]/g, "")
+    .replace(/^\d+\.\s*/, "")
+    .trim()
+    .toLowerCase();
 
 /** The fixed table: a section's kind from its node type and heading. No judgment. */
 function classify(type: NodeType, sections: Omit<Section, "kind">[]): Section[] {
@@ -77,11 +82,12 @@ function splitBody(body: string): { name: string | undefined; sections: Omit<Sec
   let current = { heading: null as string | null, level: 0, lines: [] as string[] };
   const close = () => {
     const text = current.lines.join("\n");
-    if (current.heading !== null || text.trim() !== "") sections.push({ heading: current.heading, level: current.level, text });
+    if (current.heading !== null || text.trim() !== "")
+      sections.push({ heading: current.heading, level: current.level, text });
   };
   for (const line of lines.slice(name ? first + 1 : 0)) {
     const h = HEADING.exec(line);
-    if (h) {
+    if (h?.[1] !== undefined && h[2] !== undefined) {
       close();
       current = { heading: h[2], level: h[1].length, lines: [] };
     } else current.lines.push(line);
@@ -91,7 +97,11 @@ function splitBody(body: string): { name: string | undefined; sections: Omit<Sec
 }
 
 const list = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : typeof value === "string" ? [value] : [];
+  Array.isArray(value)
+    ? value.filter((v): v is string => typeof v === "string")
+    : typeof value === "string"
+      ? [value]
+      : [];
 const mdOnly = (value: unknown) => list(value).filter((v) => v.endsWith(".md"));
 
 // --- read ---
@@ -103,7 +113,7 @@ const raw = readdirSync(exportDir)
     const text = readFileSync(join(exportDir, file), "utf8");
     const fm = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*\n?([\s\S]*)$/.exec(text);
     if (!fm) errors.push(`${file}: no front matter`);
-    const meta = (fm ? parseYaml(fm[1]) : {}) as Record<string, unknown>;
+    const meta = (fm?.[1] !== undefined ? parseYaml(fm[1]) : {}) as Record<string, unknown>;
     const type = NodeType.safeParse(list(meta["Object type"])[0]);
     if (!type.success) errors.push(`${file}: unknown node type "${list(meta["Object type"])[0]}"`);
     const { name, sections } = splitBody(fm?.[2] ?? "");
@@ -140,7 +150,14 @@ for (const r of raw) {
   for (const target of mdOnly(r.meta.Links)) {
     const toType = typeOf.get(target);
     const to = resolve(r.file, target);
-    if (toType) links.push({ from: r.meta.id as string, to, fromType: r.type, toType, role: ROLES[`${r.type}>${toType}`] ?? null });
+    if (toType)
+      links.push({
+        from: r.meta.id as string,
+        to,
+        fromType: r.type,
+        toType,
+        role: ROLES[`${r.type}>${toType}`] ?? null,
+      });
   }
 }
 
@@ -155,7 +172,8 @@ const pairLines = new Map(
 );
 const namesAsPair = (a: string, b: string) => pairLines.get(a)!.some((line) => line.includes(slugOf.get(b)!));
 for (const link of links) {
-  if (link.role === "matched pair" && !namesAsPair(link.from, link.to) && !namesAsPair(link.to, link.from)) link.role = null;
+  if (link.role === "matched pair" && !namesAsPair(link.from, link.to) && !namesAsPair(link.to, link.from))
+    link.role = null;
 }
 
 const nodeCounts = Object.fromEntries(
@@ -172,7 +190,8 @@ const manifest: CollinsManifest = {
 // --- check, then write ---
 for (const n of nodes) {
   const result = CollinsNode.safeParse(n);
-  if (!result.success) errors.push(`${n.slug}: ${result.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
+  if (!result.success)
+    errors.push(`${n.slug}: ${result.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
 }
 if (new Set(nodes.map((n) => n.id)).size !== nodes.length) errors.push("two nodes share an id");
 if (!CollinsManifest.safeParse(manifest).success) errors.push("manifest does not fit its schema");
@@ -192,7 +211,9 @@ writeFileSync(join(out, "links.json"), json(links));
 writeFileSync(join(out, "manifest.json"), json(manifest));
 writeFileSync(join(process.cwd(), "docs/tooling/jim-collins-atlas.md"), renderAtlas(manifest, nodes, links));
 
-console.log(`Copy version ${manifest.version} (export of ${exportDate}): ${nodes.length} nodes, ${links.length} links.`);
+console.log(
+  `Copy version ${manifest.version} (export of ${exportDate}): ${nodes.length} nodes, ${links.length} links.`,
+);
 for (const n of nodes) {
   const open = n.sections.filter((s) => s.kind === "not classified");
   if (open.length) console.log(`NOT CLASSIFIED ${n.name}: ${open.length} section(s)`);
