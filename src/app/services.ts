@@ -7,7 +7,7 @@ import { systemClockAndIds, type ClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadConfig } from "@/mechanics/config";
 import { flightRecordStore, type FlightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient, type ModelClient } from "@/mechanics/generate";
-import { debriefExpiry, jobQueue, queueSettings, type JobQueue } from "@/mechanics/jobs";
+import { debriefExpiry, disputeDecisionExpiry, jobQueue, queueSettings, type JobQueue } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
 import { modelsOf, type Models } from "@/mechanics/models";
 import { pilotDirectory } from "@/mechanics/pilot-directory";
@@ -54,7 +54,10 @@ export function services(): Services {
             log({ level: "error", event: "queue-error" });
           });
           await boss.start();
-          return jobQueue(boss, { debrief: debriefExpiry(config.model) });
+          return jobQueue(boss, {
+            debrief: debriefExpiry(config.model),
+            "dispute-decision": disputeDecisionExpiry(config.model),
+          });
         })();
         return queue;
       },

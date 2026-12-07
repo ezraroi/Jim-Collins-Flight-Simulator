@@ -54,7 +54,7 @@ type OptionId = keyof typeof PILOT_OPTIONS;
 const isOption = (option: unknown): option is OptionId => typeof option === "string" && option in PILOT_OPTIONS;
 
 // IF-21; feedback-record.schema.ts, `PILOT_OPTIONS`: the options that open a dispute, not experience feedback
-export const DISPUTE_OPTIONS: OptionId[] = Object.keys(PILOT_OPTIONS)
+const DISPUTE_OPTIONS: OptionId[] = Object.keys(PILOT_OPTIONS)
   .filter(isOption)
   .filter((o) => PILOT_OPTIONS[o].disputeType !== "experience authority");
 const DisputeOption = z.custom<OptionId>((o) => isOption(o) && DISPUTE_OPTIONS.includes(o));
@@ -72,7 +72,7 @@ export const DisputeOpening = z
   .strict();
 
 // IF-24: where a thread stands
-export type ThreadStands = "evaluator" | "pilot" | "talk failed" | "deciding" | "decision failed" | "decided";
+type ThreadStands = "evaluator" | "pilot" | "talk failed" | "deciding" | "decision failed" | "decided";
 
 // IF-24, IF-25: what the screen shows of one dispute, and nothing of its outcome
 export interface Thread {
@@ -358,7 +358,7 @@ function disputeSources(record: FlightRecord, feedbackId: string): Sources {
 }
 
 // SC §6.9, §11.4: the dispute talk's context for one turn
-export function talkContext(
+function talkContext(
   texts: AuthoredTexts,
   models: Models,
   record: FlightRecord,

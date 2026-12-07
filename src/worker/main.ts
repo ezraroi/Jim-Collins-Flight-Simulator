@@ -7,9 +7,10 @@ import { systemClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadCollins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
 import { writeDebrief } from "@/mechanics/debrief";
+import { decideDispute } from "@/mechanics/dispute";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient } from "@/mechanics/generate";
-import { debriefExpiry, jobQueue, packageAttemptExpiry, queueSettings } from "@/mechanics/jobs";
+import { debriefExpiry, disputeDecisionExpiry, jobQueue, packageAttemptExpiry, queueSettings } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
 import { modelsOf } from "@/mechanics/models";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
@@ -33,6 +34,7 @@ const services = {
   queue: jobQueue(boss, {
     "package-attempt": packageAttemptExpiry(config.model),
     debrief: debriefExpiry(config.model),
+    "dispute-decision": disputeDecisionExpiry(config.model),
   }),
 };
 
@@ -55,6 +57,10 @@ await boss.work(
 await boss.work(
   "debrief",
   jobHandler("debrief", (data) => writeDebrief(services, data)),
+);
+await boss.work(
+  "dispute-decision",
+  jobHandler("dispute-decision", (data) => decideDispute(services, data)),
 );
 log({ level: "info", event: "worker-started" });
 

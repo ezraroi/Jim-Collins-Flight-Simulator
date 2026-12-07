@@ -188,7 +188,7 @@ function debriefStands(flightId: string, record: FlightRecord): DebriefView {
 }
 
 // IF-04, IF-29: the pilot's current flight, once it has ended
-export async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<FlightRecord | undefined> {
+async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<FlightRecord | undefined> {
   const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
   if (current === null) return undefined;
   const record = await store.flight(pilotId, current.flightId);

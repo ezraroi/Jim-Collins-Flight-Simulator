@@ -1,6 +1,7 @@
 // #79, *Testing Decisions*; MVP §11, *The model*
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
+import { DisputeType } from "@/authored/feedback-record.schema";
 import { FlightPackage } from "@/authored/flight-package.schema";
 import type { ModelSettings } from "./config";
 import { field } from "./field";
@@ -314,7 +315,7 @@ export const TALK_TEXT = "Tell me which part of the judgment you read differentl
 // feedback-record.schema.ts, `DisputeDecisionOutput`, `DECISION_OUTCOMES`: an outcome the dispute's type allows, needing no corrected report
 function decisionOf(body: unknown): object {
   const opened = z
-    .array(z.object({ kind: z.string(), disputeType: z.string().optional() }).loose())
+    .array(z.object({ kind: z.string(), disputeType: DisputeType.optional() }).loose())
     .parse(contentOf(body, "dispute-conversation"))
     .find((p) => p.kind === "opened");
   const reason = "The record bears out the judgment as written.";
@@ -330,7 +331,9 @@ function decisionOf(body: unknown): object {
       return { outcome: "routed to the design-team read", reason };
     case "Collins/content correction":
       return { outcome: "to the design team by hand", reason };
-    default:
+    case "factual or transcript correction":
+    case "experience authority":
+    case undefined:
       return { outcome: "not upheld", reason };
   }
 }

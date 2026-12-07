@@ -383,12 +383,8 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
     await decideDispute(servicesWith(fake), job);
     const record = await store().flight(pilotId, flightId);
     const calls = disputeEvents(record, feedbackId).filter((e) => e.step === "dispute decision");
-    expect(calls).toEqual([
-      expect.objectContaining({
-        retry: 0,
-        data: expect.objectContaining({ outcome: "accepted", stamp: expect.objectContaining(MODELS.Evaluator) }),
-      }),
-    ]);
+    expect(calls.map((c) => [c.retry, "outcome" in c.data ? c.data.outcome : null])).toEqual([[0, "accepted"]]);
+    expect(calls[0]?.data).toMatchObject({ stamp: { component: "Evaluator", ...MODELS.Evaluator } });
     const thread = await threadOf(pilotId);
     expect(thread).toMatchObject({ stands: "decided", decision: "The record bears out the judgment as written." });
     expect(JSON.stringify(await disputesOf(store(), pilotId))).not.toMatch(/contested|retest|rationales|As judged/);

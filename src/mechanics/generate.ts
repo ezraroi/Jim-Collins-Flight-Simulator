@@ -308,7 +308,7 @@ async function written<T>(store: FlightRecordStore, event: FlightEvent, call: Mo
   const raced = await store.eventAt(call.pilotId, call.key);
   if (raced !== undefined) return generationOf(raced, call.output.schema);
   if (call.streamed !== undefined && "outcome" in event.data && ["delivered", "accepted"].includes(event.data.outcome))
-    for (const kept of [call.streamed?.ended, call.streamed?.taken])
+    for (const kept of [call.streamed.ended, call.streamed.taken])
       if (kept !== undefined && (await kept.check()))
         return written(
           store,

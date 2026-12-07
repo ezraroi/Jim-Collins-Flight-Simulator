@@ -1,4 +1,4 @@
-// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-12, IF-13, IF-14, IF-15, IF-16, IF-17, IF-18, IF-29, IF-32
+// IF-04, IF-05, IF-06, IF-07, IF-09, IF-10, IF-12, IF-13, IF-14, IF-15, IF-16, IF-17, IF-18, IF-20 to IF-26, IF-29, IF-32
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -6,6 +6,7 @@ import { WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import { conversationOf } from "@/mechanics/conversation";
 import { debriefOf } from "@/mechanics/debrief";
+import { disputesOf } from "@/mechanics/dispute";
 import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
 import { services } from "../services";
 import { DebriefPanel } from "./debrief-panel";
@@ -27,6 +28,8 @@ async function Flight() {
     if (conversation === undefined) redirect("/");
     const { card, turns, awaiting } = conversation;
     const debrief = awaiting === "ended" ? await debriefOf(store, pilotId) : undefined;
+    const moment = { now: clockAndIds.now(), replyTimeoutMilliseconds };
+    const disputes = debrief?.stands === "shown" ? await disputesOf(store, pilotId, moment) : undefined;
     return (
       <>
         <div role="log" className="mx-auto flex w-full max-w-3xl flex-col gap-6 self-start pt-2 pb-40">
@@ -41,7 +44,9 @@ async function Flight() {
           ))}
           {awaiting === "ended" ? <Ended /> : <LiveTurn awaiting={awaiting} client={card.client} />}
         </div>
-        {debrief === undefined ? null : <DebriefPanel debrief={debrief} />}
+        {debrief === undefined ? null : (
+          <DebriefPanel debrief={debrief} {...(disputes === undefined ? {} : { disputes })} />
+        )}
       </>
     );
   }
