@@ -57,7 +57,7 @@ At the repository root, where the engineering skills look for it.
 
 At the repository root, where `/code-review` looks for it.
 
-- **[Coding standards](../CODING_STANDARDS.md)** — the rules a reviewer judges from a diff and no check enforces, each citing where it comes from: open it when reviewing code, never while writing it. The rules a check enforces — a lint rule, a TypeScript setting, a test or a repository setting — are listed with their homes in MVP Definition §11, *The guardrails*, decided and not yet built.
+- **[Coding standards](../CODING_STANDARDS.md)** — the rules a reviewer judges from a diff and no check enforces, each citing where it comes from: open it when reviewing code, never while writing it. The rules a check enforces — a lint rule, a TypeScript setting, a test or a repository setting — are listed with their homes in MVP Definition §11, *The guardrails*, which says which of them are built.
 
 ## `src/mechanics/` — the code that runs the product
 

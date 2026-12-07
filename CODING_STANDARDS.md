@@ -1,6 +1,6 @@
 # Coding standards
 
-The rules a reviewer applies to a diff of this repository's code. `/code-review` reads this file during review; the agent writing the code does not load it, and review holds its diff to these rules. A rule that a check we run enforces — lint, the typecheck, a test, a repository setting — is not here: MVP §11, *The guardrails*, lists those with their homes, decided and not yet built. Each rule below is one a reviewer can judge from a diff and no check we run enforces, and it cites where it comes from. Decided jointly with Roi on 7 December 2026 ("The coding standards", [#76](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/76)).
+The rules a reviewer applies to a diff of this repository's code. `/code-review` reads this file during review; the agent writing the code does not load it, and review holds its diff to these rules. A rule that a check we run enforces — lint, the typecheck, a test, a repository setting — is not here: MVP §11, *The guardrails*, lists those with their homes and says which of them are built. Each rule below is one a reviewer can judge from a diff and no check we run enforces, and it cites where it comes from. Decided jointly with Roi on 7 December 2026 ("The coding standards", [#76](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/76)).
 
 ## Comments
 
