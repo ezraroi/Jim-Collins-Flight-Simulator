@@ -238,7 +238,7 @@ test.describe("asking for a flight, then conversing", () => {
     const start = panel.getByRole("button", { name: WORDS["dispute.start"] });
     await expect(start).toBeDisabled();
     await panel.getByRole("button", { name: PILOT_OPTION_WORDS.judgment }).click();
-    await panel.getByLabel(WORDS["optional-sentence"]).fill("It went to the mechanism.");
+    await panel.getByLabel(WORDS["optional-sentence"]).first().fill("It went to the mechanism.");
     await start.dblclick();
 
     await expect(panel.getByText(TALK_TEXT)).toBeVisible({ timeout: TURN_WITHIN });
