@@ -8,6 +8,8 @@
  *   that runs the product.
  * - `src/mechanics/` imports only `src/authored/` and itself.
  * - `src/app/` and `src/worker/` may import both, and never each other.
+ * - No file lies in a folder of `src/` that MVP §11's table does not list: a
+ *   folder a tool needs joins the table, with its import rule, first.
  *
  * Each import is resolved to the folder it lands in, whether it is written with
  * the `@/` alias or as a relative path, so the rules hold for both forms.
@@ -92,12 +94,26 @@ export function problemWith(spec: string, fromFile: string): string | undefined 
   return undefined;
 }
 
-const files = existsSync(SRC)
-  ? readdirSync(SRC, { recursive: true, encoding: "utf8" })
-      .filter((f) => /\.(ts|tsx)$/.test(f) && !f.split(sep).includes("node_modules"))
-      .map((f) => join(SRC, f))
+/** Every file under `src/`, of any kind, and the TypeScript among them. */
+const allFiles = existsSync(SRC)
+  ? readdirSync(SRC, { recursive: true, withFileTypes: true })
+      .filter((d) => d.isFile() && !join(d.parentPath, d.name).split(sep).includes("node_modules"))
+      .map((d) => join(d.parentPath, d.name))
   : [];
+const files = allFiles.filter((f) => /\.(ts|tsx)$/.test(f));
 const failures: string[] = [];
+
+/** What is wrong with where a file lies, or nothing. */
+export function locationProblem(file: string): string | undefined {
+  return folderOf(file) === "outside"
+    ? `lies outside the folders MVP §11's table lists (${FOLDERS.map((f) => `src/${f}/`).join(", ")}); add its folder to the table, with its import rule, first`
+    : undefined;
+}
+
+for (const file of allFiles) {
+  const where = locationProblem(file);
+  if (where) failures.push(`${relative(ROOT, file)} ${where}`);
+}
 for (const file of files) {
   for (const spec of importsOf(readFileSync(file, "utf8"))) {
     const problem = problemWith(spec, file);
@@ -119,6 +135,10 @@ const planted: [Folder, string, string][] = [
 ];
 const missed = planted.filter(([folder, name, line]) => importsOf(line).every((spec) => !problemWith(spec, join(SRC, folder, name))));
 for (const [folder, name, line] of missed) failures.push(`a planted import passed in src/${folder}/${name}: ${line}`);
+const plantedFiles = ["components/ui/button.tsx", "lib/utils.ts", "db/schema.ts", "x.ts"];
+const unflagged = plantedFiles.filter((f) => !locationProblem(join(SRC, f)));
+for (const f of unflagged) failures.push(`a planted file outside the table passed: src/${f}`);
+if (locationProblem(join(SRC, "worker", "run.ts"))) failures.push("a file in a listed folder was refused: src/worker/run.ts");
 // And must pass what is allowed.
 const allowed: [Folder, string, string][] = [
   ["authored", "x.ts", `import { z } from "zod/v4";`],
@@ -137,5 +157,6 @@ const count = (folder: Folder) => files.filter((f) => folderOf(f) === folder).le
 const present = FOLDERS.filter((f) => count(f) > 0);
 const absent = FOLDERS.filter((f) => count(f) === 0);
 console.log(`PASS each folder imports only what it may — ${present.map((f) => `src/${f}/ ${count(f)} files`).join(", ")}; ${planted.length - 1} planted imports caught, ${allowed.length} allowed imports passed`);
+console.log(`PASS every file under src/ lies in a folder the table lists — ${allFiles.length} files; ${plantedFiles.length} planted files outside it caught`);
 console.log(`PASS no file but ${GENERATE} imports the Anthropic SDK — ${files.some((f) => relative(ROOT, f) === GENERATE) ? "" : "none does yet, since generate() is not built; "}the planted import is caught`);
 if (absent.length) console.log(`NOTE ${absent.map((f) => `src/${f}/`).join(" and ")} hold no files yet, so their rules are tested by planted imports only`);
