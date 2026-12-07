@@ -7,7 +7,6 @@ import { checked, failWith, type Result } from "./result";
 
 export interface ReportSources {
   pkg: FlightPackage;
-  // flight-record-views.ts
   pilotText: string;
   runtimeText: string;
   bundle: CollinsEvidenceBundle;

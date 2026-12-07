@@ -239,7 +239,7 @@ export function flightTranscript(record: FlightRecord) {
 
 export const runtimeMoves = (record: FlightRecord) => deliveredTurns(record).map((t) => t.turn.move);
 
-// post-flight-views.ts
+// role-input-contract.schema.ts
 export const runtimeMovesView = (record: FlightRecord): MoveView[] => movesView(runtimeMoves(record));
 
 export const refusedRuntimeTurns = (record: FlightRecord, turnIndex: number) =>

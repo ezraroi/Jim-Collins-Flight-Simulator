@@ -1,4 +1,4 @@
-// The Role Contracts and Role Input Contracts; role-input-contract.schema.ts; the schemas they name; flight-record.schema.ts; interface-specification.md; GLOSSARY.md
+// role-input-contract.schema.ts; flight-record.schema.ts; interface-specification.md
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";

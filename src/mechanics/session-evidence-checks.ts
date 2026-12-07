@@ -25,9 +25,7 @@ import {
 export interface AnalyzerSources {
   pkg: FlightPackage;
   bundle: CollinsEvidenceBundle;
-  // post-flight-views.ts
   moves: MoveView[];
-  // flight-record-views.ts
   runtimeMessages: string[];
   pilotMessages: string[];
 }
@@ -146,7 +144,6 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
   return checked(o, v);
 }
 
-// flight-record-views.ts
 export interface FlightRecordForJoin {
   flightId: string;
   turns: RuntimeTurn[];

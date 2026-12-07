@@ -79,6 +79,10 @@ export default defineConfig(
   },
   {
     files: ["src/**/*.ts"],
+    rules: { "no-restricted-syntax": ["error", ...mockSyntax] },
+  },
+  {
+    files: ["src/mechanics/**/*.ts"],
     rules: { "no-restricted-syntax": ["error", ...clockAndIdSyntax, ...mockSyntax] },
   },
   {
