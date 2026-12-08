@@ -16,14 +16,14 @@ import { closeDebrief, debriefFailed, debriefOf, recordDebriefShown, tryAgainDeb
 import { pilotView } from "./evaluation-report-checks";
 import { endFlight } from "./end-flight";
 import {
-  designerOutputText,
+  designerTurnTexts,
   fakeAnthropic,
   FLIGHT_01_TURNS,
   type FakeAnthropic,
   type ScriptedReply,
 } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
-import { DesignerOutput } from "@/authored/designer-output.schema";
+import { DesignerTurn1Output } from "@/authored/designer-output.schema";
 import { evaluationReports } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData } from "./jobs";
 import { modelsOf, type Models } from "./models";
@@ -134,7 +134,7 @@ async function flownAndEnded(
   const [prepare] = await queue().fetch<unknown>("prepare-flight");
   if (prepare === undefined) throw new Error("no prepare-flight job was queued");
   await write([briefFor(collins, pilotId, asked.flightId, now(), marker)]);
-  const fake = fakeAnthropic({ designer, gate, runtime });
+  const fake = fakeAnthropic({ "designer turn 1": designer, gate, runtime });
   await runPreparation(
     {
       store: store(),
@@ -442,10 +442,10 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
     });
 
   const designer: ScriptedReply[] = [
-    { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
+    { text: designerTurnTexts((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })).first },
     {
       text: JSON.stringify({
-        ...JSON.parse(designerOutputText()),
+        ...JSON.parse(designerTurnTexts().first),
         collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
       }),
     },
@@ -478,8 +478,8 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
 
   const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
     events.map((e) => {
-      if (e.step !== "package designer") return e;
-      const { package: pkg, ...rest } = DesignerOutput.parse(e.data.output);
+      if (e.step !== "package designer" || e.turnIndex !== 1) return e;
+      const { package: pkg, ...rest } = DesignerTurn1Output.parse(e.data.output);
       return FlightEvent.parse({
         ...e,
         data: { ...e.data, output: { ...rest, package: { ...pkg, initialScene: `${pkg.initialScene} ${MARKER}` } } },
@@ -580,7 +580,7 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
       version: bundle === undefined ? null : keyOf(bundle),
       content: bundle?.data,
     });
-    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2");
+    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2" && e.turnIndex === 2);
     expect(parts.find((p) => p.artifact === "flight-package")?.version).toBe(
       designerTwo === undefined ? null : keyOf(designerTwo),
     );

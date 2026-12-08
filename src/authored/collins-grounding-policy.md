@@ -1,6 +1,6 @@
 # Collins grounding policy
 
-**Version:** 0.6 **Date:** 7 December 2026 **Owner:** Roi
+**Version:** 0.7 **Date:** 8 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Collins Evidence Bundle records the version it was composed under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to.
 
@@ -76,7 +76,7 @@ These rules bind the Package Designer, the Package Quality Gate, the Runtime, th
 | CG-17 | A component asserts that a concept applies to a situation because a name or a keyword matches. | MUST NOT | the component's output |
 | CG-18 | A component collapses a case into a slogan. | MUST NOT | the component's output |
 | CG-19 | When the Evaluator judges a pilot's use of a concept as wrong, it names the entry and the section it relied on, as CG-12 names one. | own, MUST | the Evaluation Report |
-| CG-20 | A Scenario World fact that is graph-grounded names a node that is in the flight's bundle, and a scene modelled on a case names a case that is in it. | own, MUST | the Flight Package's `scenarioWorld.facts[].source`, `sceneSource` |
+| CG-20 | A Scenario World fact that is graph-grounded names, by its node ID, a node that is in the flight's bundle, and a scene modelled on a case names, by its node ID, a case that is in it. A node's name is not its ID. | own, MUST | the Flight Package's `scenarioWorld.facts[].source`, `sceneSource` |
 
 **Sources.** CG-12 is SC §6.8's Invariant and SC AT-17; its second sentence is this policy's own, and follows from the constraint at the head of this file. CG-13 is how this policy reads *resolve* in that Invariant, and its permission is SC §6.8's. CG-15 rests on PC P15: a generated report's words are not Collins's, and giving them as his would state a claim more strongly than it can be known. CG-16, CG-17 and CG-18 are PC §8.1's prohibited uses.
 

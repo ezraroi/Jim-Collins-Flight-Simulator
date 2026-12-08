@@ -7,7 +7,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.5";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.6";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -54,7 +54,7 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   request: { attempt: "none", turnIndex: false, retry: false },
   "practice brief": { attempt: "none", turnIndex: false, retry: false },
   bundle: { attempt: "none", turnIndex: false, retry: false },
-  "package designer": { attempt: "package", turnIndex: false, retry: true },
+  "package designer": { attempt: "package", turnIndex: true, retry: true },
   "code checks": { attempt: "package", turnIndex: false, retry: false },
   "package quality gate": { attempt: "package", turnIndex: false, retry: true },
   "quality gate report": { attempt: "package", turnIndex: false, retry: false },
@@ -92,6 +92,16 @@ export const MODEL_CALL_STEPS = {
   "dispute decision": "Evaluator",
   "session analyzer": "Session Analyzer",
 } as const satisfies Partial<Record<z.infer<typeof Step>, z.infer<typeof LlmComponent>>>;
+
+/** MVP §11, model rule 1 */
+export const Usage = z
+  .object({
+    input: z.number().int().min(0),
+    output: z.number().int().min(0),
+    cacheRead: z.number().int().min(0),
+    cacheWrite: z.number().int().min(0),
+  })
+  .strict();
 
 /** MVP §5, row 4; MVP §9; MVP §11, *The Run Harness*, *How the application runs*, model rule 1; IF-14 */
 const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
@@ -137,6 +147,21 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         .describe(
           "Why the API says the reply ended, as it says it, such as end_turn or max_tokens; absent where the API gave none. A reply cut off at its maximum output length is refused. MVP §11, model rule 1.",
         ),
+      usage: Usage.optional().describe(
+        "The tokens the call used, as the API reports them: input, output, read from the prompt cache, and written to it. Required on an accepted, delivered or refused call. MVP §11, model rule 1.",
+      ),
+      requestId: text
+        .optional()
+        .describe(
+          "The API's ID for the request (`req_…`). Required wherever the API answered: on every call but a failed one, and on a failed one where the API gave it. MVP §11, model rule 1.",
+        ),
+      reply: z
+        .array(z.looseObject({ type: z.enum(["text", "thinking", "redacted_thinking"]) }))
+        .min(1)
+        .optional()
+        .describe(
+          "The reply's content blocks, whole and as the API returned them, signed thinking blocks included, where the next turn of the conversation sends them back: required on a used turn 1 of the Package Designer, and absent everywhere else. MVP §11, model rule 1.",
+        ),
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
     })
     .strict()
@@ -169,6 +194,21 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         }
         if ((call.outcome === "refused") !== (call.reasons !== undefined)) {
           ctx.addIssue({ code: "custom", path: ["reasons"], message: "a refused output, and only one, says why" });
+        }
+        const answered = call.outcome === "accepted" || call.outcome === "delivered" || call.outcome === "refused";
+        if (answered && call.usage === undefined) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["usage"],
+            message: "an accepted, delivered or refused call keeps its usage",
+          });
+        }
+        if (call.outcome !== "failed" && call.requestId === undefined) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["requestId"],
+            message: "a call the API answered keeps its request ID",
+          });
         }
         if ((call.outcome === "failed") !== (call.error !== undefined)) {
           ctx.addIssue({ code: "custom", path: ["error"], message: "a failed call, and only one, keeps its error" });
@@ -277,7 +317,9 @@ const base = {
     .number()
     .int()
     .min(0)
-    .describe("The Runtime turn, or the turn of a dispute talk; 0 where the step uses none."),
+    .describe(
+      "The Runtime turn, the turn of a dispute talk, or the Package Designer's turn, 1 or 2; 0 where the step uses none.",
+    ),
   retry: z.number().int().min(0).describe("0 for the first try of a model call; 0 where the step has no retries."),
   pilotId: id.describe("On every event: each pilot's records stay separate. SC §16.8."),
   at: z.iso.datetime().describe("When code wrote the event."),
@@ -344,6 +386,17 @@ export const FlightEvent = z.discriminatedUnion("step", [firstEventSchema, ...ot
       });
     if (!parts.retry && e.retry !== 0)
       ctx.addIssue({ code: "custom", path: ["retry"], message: `"${e.step}" has no retries: 0` });
+    if (e.step === "package designer" && e.turnIndex > 2)
+      ctx.addIssue({ code: "custom", path: ["turnIndex"], message: "the Package Designer writes in two turns" });
+    const reply = "reply" in e.data ? e.data.reply : undefined;
+    const used = "outcome" in e.data && (e.data.outcome === "accepted" || e.data.outcome === "delivered");
+    const keepsReply = e.step === "package designer" && e.turnIndex === 1 && used;
+    if (keepsReply !== (reply !== undefined))
+      ctx.addIssue({
+        code: "custom",
+        path: ["data", "reply"],
+        message: "a used turn 1 of the Package Designer, and only one, keeps its reply whole",
+      });
     const firstWordAt = "firstWordAt" in e.data ? e.data.firstWordAt : undefined;
     if (firstWordAt !== undefined && Date.parse(firstWordAt) > Date.parse(e.at)) {
       ctx.addIssue({

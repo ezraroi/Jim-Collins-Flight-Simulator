@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.8";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.9";
 
 const text = z.string().min(1);
 
@@ -21,6 +21,9 @@ export const InputArtifact = z.enum([
   "quality-gate-report",
   "designer-output",
   "designer-output-schema",
+  "designer-turn-1-schema",
+  "designer-turn-2-schema",
+  "designer-conversation-turns",
   "gate-findings-schema",
   "code-check-results",
   "designer-reasoning",
@@ -65,6 +68,12 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "quality-gate-report": "one QualityGateReport (quality-gate-report.schema.ts); `fields` name its fields",
   "designer-output": "one DesignerOutput (designer-output.schema.ts)",
   "designer-output-schema": "designer-output.schema.ts, and collins-response.schema.ts",
+  "designer-turn-1-schema":
+    "DesignerTurn1Output in designer-output.schema.ts: what the Package Designer's first turn writes, as the schema its reply is read under",
+  "designer-turn-2-schema":
+    "DesignerTurn2Output in designer-output.schema.ts: what the Package Designer's second turn writes, as the schema its reply is read under",
+  "designer-conversation-turns":
+    "the Package Designer's first turn at this package as a real turn, as code builds it from the flight record (flight-record-views.ts): that turn's reply whole, as the API returned it, signed thinking blocks included",
   "gate-findings-schema": "GateFindings in quality-gate-report.schema.ts",
   "code-check-results": "the CodeCheck list for one package (gate-code-checks.ts)",
   "designer-reasoning": "whatever the Package Designer produced beyond its Designer Output",

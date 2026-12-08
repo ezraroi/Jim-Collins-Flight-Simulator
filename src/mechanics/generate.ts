@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod/v4";
-import { FlightEvent, keyOf, type MODEL_CALL_STEPS } from "@/authored/flight-record.schema";
+import { FlightEvent, keyOf, type MODEL_CALL_STEPS, type Usage as UsageSchema } from "@/authored/flight-record.schema";
 import type { RoleInputContract } from "@/authored/role-input-contract.schema";
 import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
 import type { ClockAndIds } from "./clock-and-ids";
@@ -35,7 +36,7 @@ class GeneratedOutput<T> {
     readonly key: string,
   ) {}
 }
-type Generated<T> = GeneratedOutput<T>;
+export type Generated<T> = GeneratedOutput<T>;
 
 export type Generation<T> =
   | { outcome: "accepted"; generated: Generated<T> }
@@ -62,6 +63,8 @@ export interface ModelCall<T> {
   model: ModelChoice;
   output: { name: string; version: string; schema: z.ZodType<T>; check?: (output: T) => readonly string[] };
   streamed?: Streamed;
+  // MVP §11, *How a request is built*; #106
+  keepsReply?: true;
   // MVP §11, *The Run Harness*
   whenUsed?: (output: T, connection: Connection) => Promise<void>;
 }
@@ -91,13 +94,20 @@ type Read<T> = { output: unknown; outcome: "accepted" | "refused"; reasons?: [st
 
 const notJson = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused", reasons: ["the output is not JSON"] });
 
-const OUTPUT_LIMIT = "the reply hit its output limit";
+// MVP §11, *The model*, rule 1; #106
+const STOPS_REFUSED: Readonly<Record<string, string>> = {
+  max_tokens: "the reply hit its output limit",
+  refusal: "the model declined to answer",
+};
 
-const cutOff = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused", reasons: [OUTPUT_LIMIT] });
+const refusedShort = <T>(raw: string, reason: string): Read<T> => ({
+  output: raw,
+  outcome: "refused",
+  reasons: [reason],
+});
 
-// MVP §11, *The model*, rule 1
-const FENCED = /^\s*```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n?```\s*$/;
-const unfenced = (raw: string) => FENCED.exec(raw)?.[1] ?? raw;
+const refusedFor = (stopReason: string | undefined) =>
+  stopReason === undefined ? undefined : STOPS_REFUSED[stopReason];
 
 // MVP §11, *The model*, rule 1; flight-record.schema.ts, `refused`
 function read<T>(output: unknown, schema: z.ZodType<T>, check: (output: T) => readonly string[] = () => []): Read<T> {
@@ -128,15 +138,39 @@ function generationOf<T>(event: FlightEvent, schema: z.ZodType<T>): Generation<T
 const textOf = (reply: Anthropic.Message) =>
   reply.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
 
+type Usage = z.infer<typeof UsageSchema>;
+
+interface ApiUsage {
+  input_tokens: number | null;
+  output_tokens: number;
+  cache_read_input_tokens: number | null;
+  cache_creation_input_tokens: number | null;
+}
+
+const usageOf = (usage: ApiUsage, before?: Usage): Usage => ({
+  input: usage.input_tokens ?? before?.input ?? 0,
+  output: usage.output_tokens,
+  cacheRead: usage.cache_read_input_tokens ?? before?.cacheRead ?? 0,
+  cacheWrite: usage.cache_creation_input_tokens ?? before?.cacheWrite ?? 0,
+});
+
 interface Shown {
   firstWordAt?: string;
   stopReason?: string;
+  usage?: Usage;
+  requestId?: string;
+  reply?: unknown[];
   refused?: [string, ...string[]];
   timedOut?: boolean;
   stopped?: true;
 }
 
 const TIMED_OUT = "the streamed call ran past the model call's timeout";
+
+const requestIdOf = (shown: Shown, error: { requestID: string | null | undefined }) => {
+  const requestId = shown.requestId ?? error.requestID;
+  return requestId ? { requestId } : {};
+};
 
 const firstWord = (shown: Shown) => (shown.firstWordAt === undefined ? {} : { firstWordAt: shown.firstWordAt });
 
@@ -176,9 +210,16 @@ async function streamedWithin(
   let raw = "";
   let passed = streamed.checkedFirst === undefined;
   let sent = 0;
-  const stream = await client.messages.create({ ...request, stream: true }, { signal });
+  const { data: stream, request_id } = await client.messages
+    .create({ ...request, stream: true }, { signal })
+    .withResponse();
+  if (request_id) shown.requestId = request_id;
   for await (const event of stream) {
-    if (event.type === "message_delta" && event.delta.stop_reason !== null) shown.stopReason = event.delta.stop_reason;
+    if (event.type === "message_start") shown.usage = usageOf(event.message.usage);
+    if (event.type === "message_delta") {
+      shown.usage = usageOf(event.usage, shown.usage);
+      if (event.delta.stop_reason !== null) shown.stopReason = event.delta.stop_reason;
+    }
     if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
     raw += event.delta.text;
     const { closed, text } = fields.push(event.delta.text);
@@ -213,23 +254,30 @@ async function streamedWithin(
   return raw;
 }
 
-// MVP §11, *The model*, rule 1
-export function modelRequest(context: Context, model: ModelChoice, component: LlmComponent) {
+// MVP §11, *The model*, rule 2
+export function outputFormatOf(schema: z.ZodType) {
+  const { type, schema: jsonSchema } = zodOutputFormat(schema);
+  return { type, schema: jsonSchema };
+}
+
+// MVP §11, *The model*, rules 1 and 2
+export function modelRequest(context: Context, model: ModelChoice, component: LlmComponent, output: z.ZodType) {
   const { effort } = model;
   if (!isEffort(effort)) throw new Error(`the ${component}'s effort is not one the API takes`);
   return {
     ...context.request,
     model: model.model,
     max_tokens: model.maxOutputTokens,
-    output_config: { effort },
+    output_config: { effort, format: outputFormatOf(output) },
   };
 }
 
 export async function generate<T>(services: GenerateServices, call: ModelCall<T>): Promise<Generation<T>> {
   const { store, client, clockAndIds } = services;
+  if (call.keepsReply && call.streamed !== undefined) throw new Error("a streamed call keeps no reply whole");
   const stored = await store.eventAt(call.pilotId, call.key);
   if (stored !== undefined) return generationOf(stored, call.output.schema);
-  const request = modelRequest(call.context, call.model, call.component);
+  const request = modelRequest(call.context, call.model, call.component, call.output.schema);
   const sent = call.streamed === undefined ? request : { ...request, stream: true };
   const stamp: Stamp = {
     component: call.component,
@@ -244,7 +292,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   };
   const jsonOf = (raw: string): { value: unknown } | undefined => {
     try {
-      return { value: JSON.parse(unfenced(raw)) };
+      return { value: JSON.parse(raw) };
     } catch {
       return undefined;
     }
@@ -254,30 +302,42 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   try {
     const raw =
       call.streamed === undefined
-        ? await client.messages.create(request).then((reply) => {
-            if (reply.stop_reason !== null) shown.stopReason = reply.stop_reason;
-            return textOf(reply);
-          })
+        ? await client.messages
+            .create(request)
+            .withResponse()
+            .then(({ data: reply, request_id }) => {
+              if (request_id) shown.requestId = request_id;
+              if (reply.stop_reason !== null) shown.stopReason = reply.stop_reason;
+              shown.usage = usageOf(reply.usage);
+              shown.reply = reply.content;
+              return textOf(reply);
+            })
         : await streamedText(client, request, call.streamed, clockAndIds, shown, jsonOf);
     if (shown.stopped === true && shown.firstWordAt !== undefined) {
       const event = FlightEvent.parse({
         ...call.key,
         pilotId: call.pilotId,
         at: clockAndIds.now(),
-        data: { ...base, outcome: "stopped", firstWordAt: shown.firstWordAt },
+        data: {
+          ...base,
+          outcome: "stopped",
+          firstWordAt: shown.firstWordAt,
+          ...(shown.requestId === undefined ? {} : { requestId: shown.requestId }),
+        },
       });
       return await writtenCall(store, event, call);
     }
     if (shown.refused === undefined && call.streamed?.ended !== undefined && (await call.streamed.ended.check()))
       shown.refused = [call.streamed.ended.reason];
-    if (shown.refused === undefined && shown.stopReason === "max_tokens") shown.refused = [OUTPUT_LIMIT];
+    const cutShort = refusedFor(shown.stopReason);
+    if (shown.refused === undefined && cutShort !== undefined) shown.refused = [cutShort];
     const parsed = jsonOf(raw);
     const json = parsed === undefined ? undefined : { output: parsed.value };
     const { output, outcome, reasons } =
       json === undefined
-        ? shown.stopReason === "max_tokens"
-          ? cutOff<T>(raw)
-          : notJson(raw)
+        ? cutShort === undefined
+          ? notJson<T>(raw)
+          : refusedShort<T>(raw, cutShort)
         : shown.refused === undefined
           ? read(json.output, call.output.schema, call.output.check)
           : { output: json.output, outcome: "refused" as const, reasons: shown.refused };
@@ -289,6 +349,9 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
       ...(reasons === undefined ? {} : { reasons }),
       ...firstWord(shown),
       ...(shown.stopReason === undefined ? {} : { stopReason: shown.stopReason }),
+      ...(shown.usage === undefined ? {} : { usage: shown.usage }),
+      ...(shown.requestId === undefined ? {} : { requestId: shown.requestId }),
+      ...(call.keepsReply && used === "accepted" && shown.reply !== undefined ? { reply: shown.reply } : {}),
     };
   } catch (error) {
     if (!(error instanceof Anthropic.APIError)) throw error;
@@ -300,6 +363,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
         retryable: isRetryable(statusOf(error)),
       },
       ...firstWord(shown),
+      ...requestIdOf(shown, error),
     };
   }
   const event = FlightEvent.parse({ ...call.key, pilotId: call.pilotId, at: clockAndIds.now(), data });

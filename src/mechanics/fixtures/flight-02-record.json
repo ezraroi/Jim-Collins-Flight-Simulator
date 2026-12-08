@@ -553,15 +553,15 @@
     "flightId": "flight-02",
     "step": "package designer",
     "attempt": "1",
-    "turnIndex": 0,
+    "turnIndex": 1,
     "retry": 0,
     "pilotId": "pilot-1",
     "at": "2026-12-04T09:00:40Z",
     "data": {
       "context": "NOT RECORDED: the hand-run flight kept no assembled context",
       "outputSchema": {
-        "name": "DesignerOutput",
-        "version": "0.2"
+        "name": "DesignerTurn1Output",
+        "version": "0.4"
       },
       "outcome": "accepted",
       "output": {
@@ -719,7 +719,50 @@
               "role": "managing partner of Merrow & Vance",
               "permissibleBehavior": "Elena is precise, fair-minded, financially literate, and has already aggregated the four. She defends the comp reading but is not defensive as a person; she answers factual questions accurately. She does not volunteer the destinations-and-terms split unless a question reaches it, and she does not connect the framework contract to Nadia and Sam — that connection is the pilot's."
             }
-          },
+          }
+        },
+        "collinsResponses": []
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand",
+      "reply": [
+        {
+          "type": "text",
+          "text": "{\"package\":{\"initialScene\":\"Merrow & Vance, an architecture practice. ~60 people, three partners. Managing partner Elena Vance. Four senior associates have left in eighteen months. The partners' read: \\\"We're behind market on pay and it's costing us our best mid-level people.\\\" They want to fix the compensation bands.\",\"organization\":{\"industry\":\"professional services\",\"organizationalForm\":\"professional partnership\"},\"pilotRole\":\"NOT STATED IN THE HAND-WRITTEN PACKAGE\",\"consequentialTension\":\"They want to fix the compensation bands.\",\"requestedResponse\":{\"request\":\"NOT STATED IN THE HAND-WRITTEN PACKAGE\"},\"sceneSource\":{\"kind\":\"simulated\"},\"strategicStructure\":{\"intended\":\"The four departures are not one phenomenon. They are two, and the firm has aggregated them. A comp-band fix addresses two of four at full cost, and does nothing for the other two.\",\"rivalReadings\":[\"The partners' read: \\\"We're behind market on pay and it's costing us our best mid-level people.\\\"\"],\"separatingFactIds\":[\"f04\",\"f06\",\"f09\"]},\"scenarioWorld\":{\"facts\":[{\"id\":\"f01\",\"statement\":\"Merrow & Vance is an architecture practice. ~60 people, three partners. Managing partner Elena Vance.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"initially-visible\"},{\"id\":\"f02\",\"statement\":\"Four senior associates have left in eighteen months. The partners' read: \\\"We're behind market on pay and it's costing us our best mid-level people.\\\" They want to fix the compensation bands.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"initially-visible\"},{\"id\":\"f03\",\"statement\":\"The four names, dates, destinations: Priya (Nov 2023), Tom (Mar 2024), Nadia (Aug 2024), Sam (Feb 2025)\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking who left and when\"},{\"id\":\"f04\",\"statement\":\"Where each went and on what terms: Priya to a large national practice, +18% base; Tom to the same national practice, +22% base; Nadia to a 12-person studio, base flat and a title step down; Sam left to start a two-person practice, no salary for six months\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking where they went, or what they went to\"},{\"id\":\"f05\",\"statement\":\"Exit interviews: Priya and Tom named pay; Nadia and Sam named work\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking what they said on the way out\"},{\"id\":\"f06\",\"statement\":\"Nadia and Sam each spent >70% of their last year on one contract — the Kestrel healthcare framework\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking what each was working on\"},{\"id\":\"f07\",\"statement\":\"Priya and Tom were on varied project work, not the framework\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking what each was working on\"},{\"id\":\"f08\",\"statement\":\"The Kestrel framework: won 2023, runs to 2027, ~55% of revenue, repetitive delivery\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking about the framework\"},{\"id\":\"f09\",\"statement\":\"Retention among staff not on the framework: zero departures in the same period\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking who has stayed, or comparing groups\"},{\"id\":\"f10\",\"statement\":\"The comp benchmark is a national salary survey, unadjusted for their city\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking how they know they are behind market\"},{\"id\":\"f11\",\"statement\":\"Whether Priya and Tom would have stayed at higher pay. Nobody asked.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"explicitly-unknown\"},{\"id\":\"f12\",\"statement\":\"What the actual local-market rate is. Not established.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"explicitly-unknown\"},{\"id\":\"f13\",\"statement\":\"Whether Nadia and Sam were offered different work before leaving. No record.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"explicitly-unknown\"},{\"id\":\"f14\",\"statement\":\"Competitor comp data beyond the national survey.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"unavailable-to-client\"}],\"allowableDerivedConsequences\":\"Tone, hesitation, ordinary colour. No new material fact.\",\"simulatedClient\":{\"name\":\"Elena Vance\",\"role\":\"managing partner of Merrow & Vance\",\"permissibleBehavior\":\"Elena is precise, fair-minded, financially literate, and has already aggregated the four. She defends the comp reading but is not defensive as a person; she answers factual questions accurately. She does not volunteer the destinations-and-terms split unless a question reaches it, and she does not connect the framework contract to Nadia and Sam — that connection is the pilot's.\"}}},\"collinsResponses\":[]}"
+        }
+      ],
+      "stamp": {
+        "component": "Package Designer",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "packageDesignerRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-02",
+    "step": "package designer",
+    "attempt": "1",
+    "turnIndex": 2,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:00:40Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DesignerTurn2Output",
+        "version": "0.4"
+      },
+      "outcome": "accepted",
+      "output": {
+        "package": {
           "validPerturbations": [],
           "interactionRequirements": {
             "requiredIndependentAttempts": 1,
@@ -768,6 +811,13 @@
         },
         "collinsResponses": []
       },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand",
       "stamp": {
         "component": "Package Designer",
         "model": "none: written by hand by the design team",
@@ -835,7 +885,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -885,7 +942,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -936,7 +1000,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -986,7 +1057,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1038,7 +1116,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1086,7 +1171,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1204,7 +1296,14 @@
           "evaluatorRoleContract": "0.1",
           "evaluatorInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1390,7 +1489,14 @@
           "sessionAnalyzerRoleContract": "0.1",
           "sessionAnalyzerInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {

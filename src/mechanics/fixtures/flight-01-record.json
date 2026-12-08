@@ -553,15 +553,15 @@
     "flightId": "flight-01",
     "step": "package designer",
     "attempt": "1",
-    "turnIndex": 0,
+    "turnIndex": 1,
     "retry": 0,
     "pilotId": "pilot-1",
     "at": "2026-12-04T09:00:40Z",
     "data": {
       "context": "NOT RECORDED: the hand-run flight kept no assembled context",
       "outputSchema": {
-        "name": "DesignerOutput",
-        "version": "0.2"
+        "name": "DesignerTurn1Output",
+        "version": "0.4"
       },
       "outcome": "accepted",
       "output": {
@@ -719,7 +719,50 @@
               "role": "second-generation CEO of Brookline Provisions",
               "permissibleBehavior": "Thoughtful, direct, genuinely wants help. Attached to the \"we've gotten comfortable\" framing and will restate it if the advisor accepts it. Answers specific factual questions accurately and briefly. Does not volunteer the gate unless asked what changed in the decision process, what they used to do, or why launches fell. Mild resistance to being reframed early; responds to evidence, not to assertion."
             }
-          },
+          }
+        },
+        "collinsResponses": []
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand",
+      "reply": [
+        {
+          "type": "text",
+          "text": "{\"package\":{\"initialScene\":\"Brookline Provisions, a family-owned specialty food manufacturer, ~180 employees, second-generation CEO Daniel Okafor. Sauces, condiments, preserves. Sells through grocery retail. Daniel's stated problem: \\\"We've lost our edge on innovation. New products used to drive our growth and now they don't. I think we've gotten comfortable.\\\" He wants the advisor's view.\",\"organization\":{\"industry\":\"food and beverage manufacturing\",\"organizationalForm\":\"family-owned business\"},\"pilotRole\":\"external advisor\",\"consequentialTension\":\"NOT STATED IN THE HAND-WRITTEN PACKAGE\",\"requestedResponse\":{\"request\":\"He wants the advisor's view.\"},\"sceneSource\":{\"kind\":\"simulated\"},\"strategicStructure\":{\"intended\":\"Launches did not fall because innovation capability declined. The 2022 gate eliminated the cheap regional launch path — the one that produced two of their three biggest products. Ideas and R&D are unchanged; what changed is which ideas are allowed to become launches, and the filter now admits only what a national account will pre-commit to.\",\"rivalReadings\":[\"Daniel's framing: \\\"We've gotten comfortable\\\" — innovation capability has declined.\"],\"separatingFactIds\":[\"f05\",\"f08\",\"f09\"]},\"scenarioWorld\":{\"facts\":[{\"id\":\"f01\",\"statement\":\"Brookline Provisions is a family-owned specialty food manufacturer, ~180 employees, second-generation CEO Daniel Okafor. Sauces, condiments, preserves. Sells through grocery retail.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"initially-visible\"},{\"id\":\"f02\",\"statement\":\"Daniel's stated problem: \\\"We've lost our edge on innovation. New products used to drive our growth and now they don't. I think we've gotten comfortable.\\\"\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"initially-visible\"},{\"id\":\"f03\",\"statement\":\"Launches: 11 (2021), 9 (2022), 4 (2023), 4 (2024)\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking for launch counts / what the numbers show\"},{\"id\":\"f04\",\"statement\":\"Revenue from products launched in the prior three years: 22% (2021) → 6% (2024)\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking how new products contribute\"},{\"id\":\"f05\",\"statement\":\"In 2022 they introduced a commercial readiness gate: a signed national-account commitment is required before production tooling\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking what changed in how launch decisions get made\"},{\"id\":\"f06\",\"statement\":\"Before the gate: small regional runs, co-packed, 8–12 week turnaround, sold through 40–60 independent grocers\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking what they used to do instead\"},{\"id\":\"f07\",\"statement\":\"Two of their three largest current products began as regional runs (2016, 2018)\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking where the current winners came from\"},{\"id\":\"f08\",\"statement\":\"R&D headcount unchanged since 2020. Concept pipeline unchanged, ~30/year\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking whether the ideas dried up\"},{\"id\":\"f09\",\"statement\":\"The gate followed a 2021 write-off — a fully tooled product that failed, ~$1.4M\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking why the gate was introduced\"},{\"id\":\"f10\",\"statement\":\"The CFO drove the gate; Daniel supported it\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"revealable\",\"revealCondition\":\"asking whose decision it was\"},{\"id\":\"f11\",\"statement\":\"Whether the independent-grocer channel is still the size it was in 2021. They have not checked.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"explicitly-unknown\"},{\"id\":\"f12\",\"statement\":\"Whether the 2021 failure was a process failure or a product failure. Nobody analysed it.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"explicitly-unknown\"},{\"id\":\"f13\",\"statement\":\"What competitors' launch rates are.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"explicitly-unknown\"},{\"id\":\"f14\",\"statement\":\"Category-level competitor launch data. Daniel does not have it and cannot get it in the room.\",\"source\":{\"kind\":\"simulator-generated\"},\"status\":\"unavailable-to-client\"}],\"allowableDerivedConsequences\":\"Tone, hesitation, ordinary colour consistent with the above. No new material fact.\",\"simulatedClient\":{\"name\":\"Daniel Okafor\",\"role\":\"second-generation CEO of Brookline Provisions\",\"permissibleBehavior\":\"Thoughtful, direct, genuinely wants help. Attached to the \\\"we've gotten comfortable\\\" framing and will restate it if the advisor accepts it. Answers specific factual questions accurately and briefly. Does not volunteer the gate unless asked what changed in the decision process, what they used to do, or why launches fell. Mild resistance to being reframed early; responds to evidence, not to assertion.\"}}},\"collinsResponses\":[]}"
+        }
+      ],
+      "stamp": {
+        "component": "Package Designer",
+        "model": "none: written by hand by the design team",
+        "effort": "none",
+        "producedWith": {
+          "packageDesignerRoleContract": "none: written by hand"
+        }
+      }
+    }
+  },
+  {
+    "flightId": "flight-01",
+    "step": "package designer",
+    "attempt": "1",
+    "turnIndex": 2,
+    "retry": 0,
+    "pilotId": "pilot-1",
+    "at": "2026-12-04T09:00:40Z",
+    "data": {
+      "context": "NOT RECORDED: the hand-run flight kept no assembled context",
+      "outputSchema": {
+        "name": "DesignerTurn2Output",
+        "version": "0.4"
+      },
+      "outcome": "accepted",
+      "output": {
+        "package": {
           "validPerturbations": [],
           "interactionRequirements": {
             "requiredIndependentAttempts": 1,
@@ -768,6 +811,13 @@
         },
         "collinsResponses": []
       },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand",
       "stamp": {
         "component": "Package Designer",
         "model": "none: written by hand by the design team",
@@ -835,7 +885,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -886,7 +943,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -934,7 +998,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -986,7 +1057,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1034,7 +1112,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1086,7 +1171,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1137,7 +1229,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1189,7 +1288,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1241,7 +1347,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1291,7 +1404,14 @@
         "producedWith": {
           "runtimeRoleContract": "none: written by hand"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1417,7 +1537,14 @@
           "evaluatorRoleContract": "0.1",
           "evaluatorInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1477,7 +1604,14 @@
           "evaluatorRoleContract": "0.1",
           "evaluatorInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1520,7 +1654,14 @@
           "evaluatorRoleContract": "0.1",
           "evaluatorInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1555,7 +1696,14 @@
           "evaluatorRoleContract": "0.1",
           "evaluatorInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1605,7 +1753,14 @@
           "evaluatorRoleContract": "0.1",
           "evaluatorInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1645,7 +1800,14 @@
           "evaluatorRoleContract": "0.1",
           "evaluatorInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1710,7 +1872,14 @@
           "evaluatorRoleContract": "0.1",
           "evaluatorInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1770,7 +1939,14 @@
           "evaluatorRoleContract": "0.1",
           "evaluatorInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {
@@ -1957,7 +2133,14 @@
           "sessionAnalyzerRoleContract": "0.1",
           "sessionAnalyzerInputContract": "0.1"
         }
-      }
+      },
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0
+      },
+      "requestId": "none: written by hand"
     }
   },
   {

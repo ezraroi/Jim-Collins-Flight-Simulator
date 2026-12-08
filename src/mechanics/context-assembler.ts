@@ -16,23 +16,31 @@ const AssembledContext = z.looseObject({
   parts: z.array(ContextPart).min(1),
 });
 
-interface TextBlock {
-  type: "text";
-  text: string;
-  cache_control?: { type: "ephemeral"; ttl: "1h" };
-}
+const TextBlock = z.object({
+  type: z.literal("text"),
+  text: z.string(),
+  cache_control: z.object({ type: z.literal("ephemeral"), ttl: z.literal("1h") }).optional(),
+});
+type TextBlock = z.infer<typeof TextBlock>;
+
+/** MVP §11, *How a request is built*; #106 */
+const ReplyBlock = z.discriminatedUnion("type", [
+  TextBlock,
+  z.object({ type: z.literal("thinking"), thinking: z.string(), signature: z.string() }),
+  z.object({ type: z.literal("redacted_thinking"), data: z.string() }),
+]);
+type ReplyBlock = z.infer<typeof ReplyBlock>;
 
 type Role = "user" | "assistant";
 
-interface Message {
-  role: Role;
-  content: TextBlock[];
-}
+const Message = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.array(z.union([TextBlock, ReplyBlock])),
+});
+type Message = z.infer<typeof Message>;
 
-interface RenderedRequest {
-  system: TextBlock[];
-  messages: Message[];
-}
+const RenderedRequest = z.object({ system: z.array(TextBlock), messages: z.array(Message) });
+type RenderedRequest = z.infer<typeof RenderedRequest>;
 
 const Turn = z.object({ role: z.enum(["user", "assistant"]), texts: z.array(z.string()) });
 export type Turn = z.infer<typeof Turn>;
@@ -47,6 +55,19 @@ export interface Context {
   parts: ContextPart[];
   request: RenderedRequest;
 }
+
+/** MVP §5, row 5 */
+export const recordedContext = (stored: unknown): Context => {
+  const { parts, request } = z.object({ parts: z.array(ContextPart), request: RenderedRequest }).parse(stored);
+  return { parts, request: { system: request.system, messages: request.messages } };
+};
+
+/** #106 */
+const DESIGNER_CONVERSATION = "designer-conversation-turns";
+
+const BlockConversation = z.object({
+  turns: z.array(z.object({ role: z.literal("assistant"), blocks: z.array(ReplyBlock).min(1) })).min(1),
+});
 
 export interface Source {
   version: string | undefined;
@@ -77,6 +98,8 @@ export function assembleContext(
   const required = new Set<string>(contract.required.map((r) => r.artifact));
   const unasked = Object.keys(sources).filter((artifact) => !required.has(artifact));
   if (unasked.length > 0) return notOkWith(unasked.map((a) => `${a} is not an input of the ${contract.role}`));
+  const continuing = Object.keys(sources).filter((artifact) => artifact === DESIGNER_CONVERSATION);
+  if (continuing.length > 0) return notOk(`${continuing.join(", ")} continues its first turn's context`);
   const parts: ContextPart[] = [];
   for (const input of contract.required) {
     const source = sources[input.artifact];
@@ -99,9 +122,47 @@ export function assembleContext(
   if (conversation?.success === false) return notOk(`${turnsPart?.artifact ?? ""} is not built as turns`);
   const request = rendered(prompt.content, parts, conversation?.data, eachTurn);
   if (request.messages.at(-1)?.role !== "user") return notOk("the conversation does not end on a user turn");
-  if (request.messages.some((m) => m.content.some((b) => b.text === "")))
+  if (request.messages.some((m) => m.content.some((b) => "text" in b && b.text === "")))
     return notOk("the conversation holds an empty turn");
   return ok({ parts, request });
+}
+
+/** MVP §11, *How a request is built*, *How the application runs*; #106 */
+export function continuedContext(contract: RoleInputContract, first: Context, sources: Sources): Result<Context> {
+  const required = new Set<string>(contract.required.map((r) => r.artifact));
+  const inherited: string[] = first.parts.map((p) => p.artifact);
+  const unasked = [...inherited, ...Object.keys(sources)].filter((artifact) => !required.has(artifact));
+  if (unasked.length > 0) return notOkWith(unasked.map((a) => `${a} is not an input of the ${contract.role}`));
+  const again = Object.keys(sources).filter((artifact) => inherited.includes(artifact));
+  if (again.length > 0) return notOkWith(again.map((a) => `${a} is already in the conversation`));
+  const added: ContextPart[] = [];
+  for (const input of contract.required) {
+    if (inherited.includes(input.artifact)) continue;
+    const source = sources[input.artifact];
+    if (source === undefined) {
+      if (isAlways(input.when)) return notOk(`${input.artifact} is required and was not loaded`);
+      continue;
+    }
+    if (source.version === undefined || source.version === "") return notOk(`${input.artifact} states no version`);
+    const content = permitted(source.content, input.fields);
+    if (!content.ok) return notOkWith(content.reasons.map((r) => `${input.artifact}: ${r}`));
+    added.push({ artifact: input.artifact, version: source.version, content: content.value });
+  }
+  const [conversationPart, ...more] = added.filter((p) => p.artifact === DESIGNER_CONVERSATION);
+  if (conversationPart === undefined || more.length > 0) return notOk("the context continues no one conversation");
+  const conversation = BlockConversation.safeParse(conversationPart.content);
+  if (!conversation.success) return notOk(`${conversationPart.artifact} is not built as replies kept whole`);
+  const said = added.filter((p) => p !== conversationPart).map(tagged);
+  if (said.length === 0) return notOk("the conversation does not end on a user turn");
+  const messages: Message[] = [
+    ...structuredClone(first.request.messages),
+    ...conversation.data.turns.map((turn): Message => ({ role: turn.role, content: turn.blocks })),
+    { role: "user", content: said },
+  ];
+  return ok({
+    parts: [...first.parts, ...added],
+    request: { system: structuredClone(first.request.system), messages },
+  });
 }
 
 const CACHED = { type: "ephemeral", ttl: "1h" } as const;
@@ -119,10 +180,10 @@ const tagged = ({ artifact, version, content }: ContextPart): TextBlock =>
 
 function cachedAtEnd(messages: Message[]): void {
   const last = messages.at(-1)?.content.at(-1);
-  if (last !== undefined) last.cache_control = CACHED;
+  if (last?.type === "text") last.cache_control = CACHED;
 }
 
-function appended(messages: Message[], role: Role, blocks: TextBlock[]): void {
+function appended(messages: Message[], role: Role, blocks: Message["content"]): void {
   if (blocks.length === 0) return;
   const last = messages.at(-1);
   if (last?.role === role) last.content.push(...blocks);

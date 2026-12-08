@@ -6,7 +6,7 @@ import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
 import { CollinsNode } from "@/authored/collins.schema";
-import { DesignerOutput } from "@/authored/designer-output.schema";
+import { DesignerTurn1Output } from "@/authored/designer-output.schema";
 import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import {
   EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT,
@@ -43,7 +43,7 @@ import { endFlight } from "./end-flight";
 import { giveExperienceFeedback } from "./experience-feedback";
 import { assembleContext } from "./context-assembler";
 import {
-  designerOutputText,
+  designerTurnTexts,
   fakeAnthropic,
   FLIGHT_01_TURNS,
   partsOf,
@@ -862,11 +862,11 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
     message: turn(2).message,
   };
   const script: Script = {
-    designer: [
-      { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
+    "designer turn 1": [
+      { text: designerTurnTexts((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })).first },
       {
         text: JSON.stringify({
-          ...JSON.parse(designerOutputText()),
+          ...JSON.parse(designerTurnTexts().first),
           collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
         }),
       },
@@ -883,8 +883,8 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
 
   const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
     events.map((e) => {
-      if (e.step !== "package designer") return e;
-      const { package: pkg, ...rest } = DesignerOutput.parse(e.data.output);
+      if (e.step !== "package designer" || e.turnIndex !== 1) return e;
+      const { package: pkg, ...rest } = DesignerTurn1Output.parse(e.data.output);
       return FlightEvent.parse({
         ...e,
         data: { ...e.data, output: { ...rest, package: { ...pkg, initialScene: `${pkg.initialScene} ${MARKER}` } } },

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
 import { DisputeType } from "@/authored/feedback-record.schema";
+import { DesignerTurn2Output } from "@/authored/designer-output.schema";
 import { FlightPackage } from "@/authored/flight-package.schema";
 import type { ModelSettings } from "./config";
 import { field } from "./field";
@@ -31,7 +32,8 @@ interface Pause {
   until: Promise<void>;
 }
 
-type Role = "designer" | "gate" | "runtime" | "evaluator" | "session analyzer" | "talk" | "decision";
+type Role =
+  "designer turn 1" | "designer turn 2" | "gate" | "runtime" | "evaluator" | "session analyzer" | "talk" | "decision";
 
 export type Script = Partial<Record<Role, ScriptedReply[]>>;
 
@@ -39,6 +41,17 @@ export interface FakeAnthropic {
   client: ModelClient;
   requests: { url: string; body: unknown; role: Role }[];
 }
+
+export const FAKE_REQUEST_ID = "req_fake";
+
+export const FAKE_USAGE = {
+  input_tokens: 11,
+  output_tokens: 7,
+  cache_read_input_tokens: 5,
+  cache_creation_input_tokens: 3,
+} as const;
+
+const HEADERS = { "request-id": FAKE_REQUEST_ID } as const;
 
 export const FAKE_SETTINGS: ModelSettings = {
   apiKey: "planted-fake-api-key",
@@ -53,12 +66,29 @@ export const FLIGHT_01_TURNS = z
   .object({ turns: z.array(z.unknown()).min(1) })
   .parse(JSON.parse(readFileSync(new URL("./fixtures/flight-01-turns.json", import.meta.url), "utf8"))).turns;
 
-export function designerOutputText(
-  change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p,
-): string {
+function designerOutputText(change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p): string {
   const { id: _id, references: _references, ...content } = FlightPackage.parse(FIXTURE);
   return JSON.stringify({ package: change(content), collinsResponses: [] });
 }
+
+const SECOND_TURN_FIELDS: readonly string[] = Object.keys(DesignerTurn2Output.shape.package.shape);
+
+// DC-21
+export function designerTurnTexts(change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p): {
+  first: string;
+  second: string;
+} {
+  const pkg = z.record(z.string(), z.unknown()).parse(field(JSON.parse(designerOutputText(change)), "package"));
+  const half = (second: boolean) =>
+    Object.fromEntries(Object.entries(pkg).filter(([key]) => SECOND_TURN_FIELDS.includes(key) === second));
+  return {
+    first: JSON.stringify({ package: half(false), collinsResponses: [] }),
+    second: JSON.stringify({ package: half(true), collinsResponses: [] }),
+  };
+}
+
+// Anthropic's API documentation, extended thinking
+export const FAKE_THINKING = { type: "thinking", thinking: "", signature: "fake-signature" } as const;
 
 const Part = z.object({ artifact: z.string(), version: z.string(), content: z.unknown() });
 
@@ -74,11 +104,11 @@ const contentIn = (text: string): unknown => {
 
 export function partsOf(body: unknown): z.infer<typeof Part>[] {
   const messages = z
-    .array(z.object({ role: z.string(), content: z.array(z.object({ text: z.string() })) }))
+    .array(z.object({ role: z.string(), content: z.array(z.unknown()) }))
     .parse(field(body, "messages"));
   return messages
     .filter((m) => m.role === "user")
-    .flatMap((m) => m.content)
+    .flatMap((m) => z.array(z.object({ text: z.string() })).parse(m.content))
     .flatMap((block) => {
       const tag = TAG.exec(block.text);
       if (tag === null) return [];
@@ -111,9 +141,11 @@ const roleOf = (body: unknown): Role =>
       ? "evaluator"
       : contentOf(body, "session-analyzer-output-schema") !== undefined
         ? "session analyzer"
-        : contentOf(body, "gate-findings-schema") === undefined
-          ? "designer"
-          : "gate");
+        : contentOf(body, "gate-findings-schema") !== undefined
+          ? "gate"
+          : contentOf(body, "designer-turn-2-schema") === undefined
+            ? "designer turn 1"
+            : "designer turn 2");
 
 const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), turnIndex: z.number(), text: z.string() });
 
@@ -251,7 +283,7 @@ function streamed(
         content: [],
         stop_reason: null,
         stop_sequence: null,
-        usage: { input_tokens: 1, output_tokens: 1 },
+        usage: { ...FAKE_USAGE, output_tokens: 1 },
       },
     }),
     event("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
@@ -268,7 +300,7 @@ function streamed(
           sent = true;
         },
       }),
-      { headers: { "content-type": "text/event-stream" } },
+      { headers: { ...HEADERS, "content-type": "text/event-stream" } },
     );
   }
   if (breaks === "by stalling") {
@@ -282,16 +314,19 @@ function streamed(
           });
         },
       }),
-      { headers: { "content-type": "text/event-stream" } },
+      { headers: { ...HEADERS, "content-type": "text/event-stream" } },
     );
   }
   if (breaks === "with an error event")
     return new Response(body + event("error", { error: { type: "overloaded_error", message: "scripted" } }), {
-      headers: { "content-type": "text/event-stream" },
+      headers: { ...HEADERS, "content-type": "text/event-stream" },
     });
   const end = [
     event("content_block_stop", { index: 0 }),
-    event("message_delta", { delta: { stop_reason: stopReason, stop_sequence: null }, usage: { output_tokens: 1 } }),
+    event("message_delta", {
+      delta: { stop_reason: stopReason, stop_sequence: null },
+      usage: { output_tokens: FAKE_USAGE.output_tokens },
+    }),
     event("message_stop", {}),
   ].join("");
   if (pauses !== undefined) {
@@ -311,10 +346,10 @@ function streamed(
           else controller.enqueue(encoder.encode(part));
         },
       }),
-      { headers: { "content-type": "text/event-stream" } },
+      { headers: { ...HEADERS, "content-type": "text/event-stream" } },
     );
   }
-  return new Response(body + end, { headers: { "content-type": "text/event-stream" } });
+  return new Response(body + end, { headers: { ...HEADERS, "content-type": "text/event-stream" } });
 }
 
 function gateFindingsText(body: unknown, overrides: Record<string, FindingOverride> = {}): string {
@@ -352,7 +387,7 @@ const replyOf = (
         type: "error",
         error: { type: scripted.status >= 500 ? "api_error" : "invalid_request_error", message: "scripted" },
       },
-      { status: scripted.status },
+      { status: scripted.status, headers: HEADERS },
     );
   if (field(body, "stream") === true)
     return "chunks" in scripted
@@ -377,16 +412,22 @@ const replyOf = (
           : "decision" in scripted
             ? JSON.stringify(scripted.decision(body))
             : gateFindingsText(body, scripted.findings);
-  return Response.json({
-    id: "msg_fake",
-    type: "message",
-    role: "assistant",
-    model,
-    content: [{ type: "text", text }],
-    stop_reason: ("text" in scripted || "chunks" in scripted ? scripted.stopReason : undefined) ?? "end_turn",
-    stop_sequence: null,
-    usage: { input_tokens: 1, output_tokens: 1 },
-  });
+  return Response.json(
+    {
+      id: "msg_fake",
+      type: "message",
+      role: "assistant",
+      model,
+      content:
+        role === "designer turn 1" || role === "designer turn 2"
+          ? [FAKE_THINKING, { type: "text", text }]
+          : [{ type: "text", text }],
+      stop_reason: ("text" in scripted || "chunks" in scripted ? scripted.stopReason : undefined) ?? "end_turn",
+      stop_sequence: null,
+      usage: FAKE_USAGE,
+    },
+    { headers: HEADERS },
+  );
 };
 
 export const TALK_TEXT = "Tell me which part of the judgment you read differently.";
@@ -421,15 +462,17 @@ const defaultReply = (role: Role, body: unknown): ScriptedReply =>
     ? { text: JSON.stringify({ text: TALK_TEXT }) }
     : role === "decision"
       ? { text: JSON.stringify(decisionOf(body)) }
-      : role === "designer"
-        ? { text: designerOutputText() }
-        : role === "gate"
-          ? { findings: {} }
-          : role === "evaluator"
-            ? { text: evaluatorOutputOf(body) }
-            : role === "session analyzer"
-              ? { text: sessionAnalyzerOutputOf(body) }
-              : { text: runtimeTurnText(body) };
+      : role === "designer turn 1"
+        ? { text: designerTurnTexts().first }
+        : role === "designer turn 2"
+          ? { text: designerTurnTexts().second }
+          : role === "gate"
+            ? { findings: {} }
+            : role === "evaluator"
+              ? { text: evaluatorOutputOf(body) }
+              : role === "session analyzer"
+                ? { text: sessionAnalyzerOutputOf(body) }
+                : { text: runtimeTurnText(body) };
 
 export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettings> = {}): FakeAnthropic {
   const requests: FakeAnthropic["requests"] = [];

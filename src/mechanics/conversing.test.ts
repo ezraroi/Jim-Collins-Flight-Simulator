@@ -11,7 +11,7 @@ import { assembleContext } from "./context-assembler";
 import { beginConversation, conversationOf, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
 import {
-  designerOutputText,
+  designerTurnTexts,
   fakeAnthropic,
   FLIGHT_01_TURNS,
   type FakeAnthropic,
@@ -101,7 +101,7 @@ const flown = async (
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");
   if (marker !== undefined) await write([briefFor(collins, pilotId, asked.flightId, now(), marker)]);
-  const fake = fakeAnthropic({ designer, gate });
+  const fake = fakeAnthropic({ "designer turn 1": designer, gate });
   await runPreparation(
     {
       store: store(),
@@ -429,10 +429,10 @@ describe("the Runtime's context holds exactly what its Role Input Contract requi
     });
 
   const designer: ScriptedReply[] = [
-    { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
+    { text: designerTurnTexts((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })).first },
     {
       text: JSON.stringify({
-        ...JSON.parse(designerOutputText()),
+        ...JSON.parse(designerTurnTexts().first),
         collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
       }),
     },
@@ -593,7 +593,7 @@ describe("the Runtime's context holds exactly what its Role Input Contract requi
       version: bundle === undefined ? null : keyOf(bundle),
       content: bundle?.data,
     });
-    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2");
+    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2" && e.turnIndex === 2);
     expect(parts.find((p) => p.artifact === "flight-package")?.version).toBe(
       designerTwo === undefined ? null : keyOf(designerTwo),
     );

@@ -16,6 +16,7 @@
     "e2e": "playwright test",
     "stack": "tsx stack.ts",
     "probe-streamed-order": "tsx probe-streamed-order.ts",
+    "check-api-schemas": "MODEL_API_URL=${MODEL_API_URL:-https://api.anthropic.com} MODEL_CALL_TIMEOUT_SECONDS=${MODEL_CALL_TIMEOUT_SECONDS:-600} MODEL_TRANSPORT_RETRIES=${MODEL_TRANSPORT_RETRIES:-2} tsx --env-file-if-exists=.env check-api-schemas.ts",
     "design-team-read": "docker compose run --rm -T --no-deps web node_modules/.bin/tsx design-team-read.ts",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --write .",

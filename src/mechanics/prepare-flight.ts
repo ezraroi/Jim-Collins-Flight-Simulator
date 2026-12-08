@@ -1,9 +1,8 @@
-import { DesignerOutput } from "@/authored/designer-output.schema";
 import { ENDINGS, FlightEvent, keyOf } from "@/authored/flight-record.schema";
 import type { Collins } from "./collins";
 import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
 import { designPackage, type DesignServices, type SentBack } from "./design-package";
-import { qualityGateReport } from "./flight-record-views";
+import { designerOutput, qualityGateReport } from "./flight-record-views";
 import { keyAt, written, type AndThen, type Key } from "./flight-record-store";
 import { runCodeChecks } from "./gate-code-checks";
 import { gateVerdictOf } from "./gate-verdict";
@@ -99,19 +98,8 @@ async function sentBackBefore(
   const previous = PACKAGE_ATTEMPTS[PACKAGE_ATTEMPTS.indexOf(attempt) - 1];
   if (previous === undefined) return undefined;
   const record = await services.store.flight(request.pilotId, request.flightId);
-  const designer = record.find(
-    (e) =>
-      e.step === "package designer" &&
-      e.attempt === previous &&
-      (e.data.outcome === "accepted" || e.data.outcome === "delivered"),
-  );
-  if (designer?.step !== "package designer")
-    throw new Error(`package ${attempt} finds no used Designer Output of package ${previous}`);
-  return {
-    designerKey: keyOf(designer),
-    output: DesignerOutput.parse(designer.data.output),
-    report: qualityGateReport(record, previous),
-  };
+  const designed = designerOutput(record, previous);
+  return { designerKey: designed.key, output: designed.output, report: qualityGateReport(record, previous) };
 }
 
 export async function packageAttempt(services: Services, data: unknown): Promise<void> {
@@ -124,8 +112,8 @@ export async function packageAttempt(services: Services, data: unknown): Promise
     throw new Error("a package attempt finds no Practice Brief or bundle in the record");
   const sentBack = await sentBackBefore(services, request, attempt);
   const designed = await designPackage(services, brief, bundle, attempt, sentBack);
-  if (designed.outcome !== "accepted") return end(services, request, "preparation failed", {});
-  const { output, key: designerKey } = designed.generated;
+  if (!designed.ok) return end(services, request, "preparation failed", {});
+  const { output, key: designerKey } = designed.value;
   const checks = await once(services, request, keyAt(request.flightId, "code checks", { attempt }), () =>
     Promise.resolve({
       ...keyAt(request.flightId, "code checks", { attempt }),
