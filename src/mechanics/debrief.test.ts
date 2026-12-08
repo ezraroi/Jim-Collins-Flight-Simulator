@@ -23,7 +23,7 @@ import {
   type ScriptedReply,
 } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
-import { DesignerOutput } from "@/authored/designer-output.schema";
+import { DesignerTurn1Output } from "@/authored/designer-output.schema";
 import { evaluationReports } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData } from "./jobs";
 import { modelsOf, type Models } from "./models";
@@ -478,8 +478,8 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
 
   const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
     events.map((e) => {
-      if (e.step !== "package designer") return e;
-      const { package: pkg, ...rest } = DesignerOutput.parse(e.data.output);
+      if (e.step !== "package designer" || e.turnIndex !== 1) return e;
+      const { package: pkg, ...rest } = DesignerTurn1Output.parse(e.data.output);
       return FlightEvent.parse({
         ...e,
         data: { ...e.data, output: { ...rest, package: { ...pkg, initialScene: `${pkg.initialScene} ${MARKER}` } } },
@@ -580,7 +580,7 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
       version: bundle === undefined ? null : keyOf(bundle),
       content: bundle?.data,
     });
-    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2");
+    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2" && e.turnIndex === 2);
     expect(parts.find((p) => p.artifact === "flight-package")?.version).toBe(
       designerTwo === undefined ? null : keyOf(designerTwo),
     );

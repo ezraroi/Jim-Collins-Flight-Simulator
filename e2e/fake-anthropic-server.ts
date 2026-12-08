@@ -11,6 +11,10 @@ const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
+const REQUEST_ID = "req_fake";
+const USAGE = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
+const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "evaluationContract", "runtimeBoundaries"];
+const THINKING = { type: "thinking", thinking: "", signature: "fake-signature" };
 
 const fixture: unknown = JSON.parse(readFileSync(process.argv[2] ?? "flight-01.json", "utf8"));
 const content =
@@ -58,7 +62,10 @@ function designerOutput(parts: Map<string, unknown>): string {
     industry === undefined || organizationalForm === undefined
       ? get(content, "organization")
       : { industry, organizationalForm };
-  return JSON.stringify({ package: { ...content, organization }, collinsResponses: [] });
+  const pkg: Record<string, unknown> = { ...content, organization };
+  const second = parts.has("designer-turn-2-schema");
+  const half = Object.fromEntries(Object.entries(pkg).filter(([key]) => SECOND_TURN_FIELDS.includes(key) === second));
+  return JSON.stringify({ package: half, collinsResponses: [] });
 }
 
 function runtimeTurn(parts: Map<string, unknown>): string {
@@ -183,7 +190,7 @@ async function stream(response: ServerResponse, text: string, model: unknown): P
   const send = (type: string, data: object) => {
     response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
   };
-  response.writeHead(200, { "content-type": "text/event-stream" });
+  response.writeHead(200, { "content-type": "text/event-stream", "request-id": REQUEST_ID });
   send("message_start", {
     message: {
       id: "msg_fake",
@@ -193,7 +200,7 @@ async function stream(response: ServerResponse, text: string, model: unknown): P
       content: [],
       stop_reason: null,
       stop_sequence: null,
-      usage: { input_tokens: 1, output_tokens: 1 },
+      usage: USAGE,
     },
   });
   send("content_block_start", { index: 0, content_block: { type: "text", text: "" } });
@@ -241,6 +248,12 @@ createServer((request, response) => {
       void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => stream(response, runtimeTurn(parts), get(body, "model")));
       return;
     }
+    const designing = ![
+      "dispute-conversation",
+      "evaluation-report-schema",
+      "session-analyzer-output-schema",
+      "gate-findings-schema",
+    ].some((artifact) => parts.has(artifact));
     const text = parts.has("dispute-conversation")
       ? decisionOutput(parts)
       : parts.has("evaluation-report-schema")
@@ -251,17 +264,17 @@ createServer((request, response) => {
             ? passingFindings(parts)
             : designerOutput(parts);
     void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
-      response.writeHead(200, { "content-type": "application/json" });
+      response.writeHead(200, { "content-type": "application/json", "request-id": REQUEST_ID });
       response.end(
         JSON.stringify({
           id: "msg_fake",
           type: "message",
           role: "assistant",
           model: get(body, "model"),
-          content: [{ type: "text", text }],
+          content: designing ? [THINKING, { type: "text", text }] : [{ type: "text", text }],
           stop_reason: "end_turn",
           stop_sequence: null,
-          usage: { input_tokens: 1, output_tokens: 1 },
+          usage: USAGE,
         }),
       );
     });

@@ -1,7 +1,7 @@
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
-import { DesignerOutput } from "@/authored/designer-output.schema";
+import { DesignerTurn1Output } from "@/authored/designer-output.schema";
 import { EvaluationReport } from "@/authored/evaluation-report.schema";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import { RuntimeMove, RuntimeTurn } from "@/authored/runtime-move.schema";
@@ -442,8 +442,8 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
 
   const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
     events.map((e) => {
-      if (e.step !== "package designer") return e;
-      const { package: pkg, ...rest } = DesignerOutput.parse(e.data.output);
+      if (e.step !== "package designer" || e.turnIndex !== 1) return e;
+      const { package: pkg, ...rest } = DesignerTurn1Output.parse(e.data.output);
       return FlightEvent.parse({
         ...e,
         data: { ...e.data, output: { ...rest, package: { ...pkg, initialScene: `${pkg.initialScene} ${MARKER}` } } },
@@ -552,7 +552,7 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
       version: bundle === undefined ? null : keyOf(bundle),
       content: bundle?.data,
     });
-    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2");
+    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2" && e.turnIndex === 2);
     expect(parts.find((p) => p.artifact === "flight-package")?.version).toBe(
       designerTwo === undefined ? null : keyOf(designerTwo),
     );

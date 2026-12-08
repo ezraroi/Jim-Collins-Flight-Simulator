@@ -31,7 +31,8 @@ interface Pause {
   until: Promise<void>;
 }
 
-type Role = "designer" | "gate" | "runtime" | "evaluator" | "session analyzer" | "talk" | "decision";
+type Role =
+  "designer" | "designer turn 2" | "gate" | "runtime" | "evaluator" | "session analyzer" | "talk" | "decision";
 
 export type Script = Partial<Record<Role, ScriptedReply[]>>;
 
@@ -71,6 +72,25 @@ export function designerOutputText(
   return JSON.stringify({ package: change(content), collinsResponses: [] });
 }
 
+const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "evaluationContract", "runtimeBoundaries"];
+
+/** #106: the Designer Output's two turns, split at the seam */
+export function designerTurnTexts(change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p): {
+  first: string;
+  second: string;
+} {
+  const pkg = z.record(z.string(), z.unknown()).parse(field(JSON.parse(designerOutputText(change)), "package"));
+  const half = (second: boolean) =>
+    Object.fromEntries(Object.entries(pkg).filter(([key]) => SECOND_TURN_FIELDS.includes(key) === second));
+  return {
+    first: JSON.stringify({ package: half(false), collinsResponses: [] }),
+    second: JSON.stringify({ package: half(true), collinsResponses: [] }),
+  };
+}
+
+/** A thinking block as the API returns one on a 5.5 model: its text omitted, its signature kept */
+export const FAKE_THINKING = { type: "thinking", thinking: "", signature: "fake-signature" } as const;
+
 const Part = z.object({ artifact: z.string(), version: z.string(), content: z.unknown() });
 
 const TAG = /^<artifact name="([^"]+)" version="([^"]*)">\n([\s\S]*)\n<\/artifact>$/;
@@ -85,11 +105,11 @@ const contentIn = (text: string): unknown => {
 
 export function partsOf(body: unknown): z.infer<typeof Part>[] {
   const messages = z
-    .array(z.object({ role: z.string(), content: z.array(z.object({ text: z.string() })) }))
+    .array(z.object({ role: z.string(), content: z.array(z.unknown()) }))
     .parse(field(body, "messages"));
   return messages
     .filter((m) => m.role === "user")
-    .flatMap((m) => m.content)
+    .flatMap((m) => z.array(z.object({ text: z.string() })).parse(m.content))
     .flatMap((block) => {
       const tag = TAG.exec(block.text);
       if (tag === null) return [];
@@ -122,9 +142,11 @@ const roleOf = (body: unknown): Role =>
       ? "evaluator"
       : contentOf(body, "session-analyzer-output-schema") !== undefined
         ? "session analyzer"
-        : contentOf(body, "gate-findings-schema") === undefined
-          ? "designer"
-          : "gate");
+        : contentOf(body, "gate-findings-schema") !== undefined
+          ? "gate"
+          : contentOf(body, "designer-turn-2-schema") === undefined
+            ? "designer"
+            : "designer turn 2");
 
 const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), turnIndex: z.number(), text: z.string() });
 
@@ -397,7 +419,7 @@ const replyOf = (
       type: "message",
       role: "assistant",
       model,
-      content: [{ type: "text", text }],
+      content: role.startsWith("designer") ? [FAKE_THINKING, { type: "text", text }] : [{ type: "text", text }],
       stop_reason: ("text" in scripted || "chunks" in scripted ? scripted.stopReason : undefined) ?? "end_turn",
       stop_sequence: null,
       usage: FAKE_USAGE,
@@ -439,14 +461,16 @@ const defaultReply = (role: Role, body: unknown): ScriptedReply =>
     : role === "decision"
       ? { text: JSON.stringify(decisionOf(body)) }
       : role === "designer"
-        ? { text: designerOutputText() }
-        : role === "gate"
-          ? { findings: {} }
-          : role === "evaluator"
-            ? { text: evaluatorOutputOf(body) }
-            : role === "session analyzer"
-              ? { text: sessionAnalyzerOutputOf(body) }
-              : { text: runtimeTurnText(body) };
+        ? { text: designerTurnTexts().first }
+        : role === "designer turn 2"
+          ? { text: designerTurnTexts().second }
+          : role === "gate"
+            ? { findings: {} }
+            : role === "evaluator"
+              ? { text: evaluatorOutputOf(body) }
+              : role === "session analyzer"
+                ? { text: sessionAnalyzerOutputOf(body) }
+                : { text: runtimeTurnText(body) };
 
 export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettings> = {}): FakeAnthropic {
   const requests: FakeAnthropic["requests"] = [];

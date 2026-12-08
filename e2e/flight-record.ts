@@ -25,11 +25,14 @@ WHERE p.address = :'address';
 
 const FLOWN = `
 SELECT coalesce((
-  SELECT d.data->'output'->'package'
-  FROM flight_events d
-  JOIN flight_events f ON f.flight_id = d.flight_id AND f.step = 'package flown' AND d.attempt = f.data->>'packageAttempt'
-  JOIN pilots p ON p.pilot_id::text = d.pilot_id
-  WHERE p.address = :'address' AND d.step = 'package designer' AND d.data->>'outcome' = 'accepted'
+  SELECT (first.data->'output'->'package')::jsonb || (second.data->'output'->'package')::jsonb
+  FROM flight_events f
+  JOIN flight_events first ON first.flight_id = f.flight_id AND first.attempt = f.data->>'packageAttempt'
+    AND first.step = 'package designer' AND first.turn_index = 1 AND first.data->>'outcome' = 'accepted'
+  JOIN flight_events second ON second.flight_id = f.flight_id AND second.attempt = f.data->>'packageAttempt'
+    AND second.step = 'package designer' AND second.turn_index = 2 AND second.data->>'outcome' = 'accepted'
+  JOIN pilots p ON p.pilot_id::text = f.pilot_id
+  WHERE p.address = :'address' AND f.step = 'package flown'
   ORDER BY f.sequence DESC
   LIMIT 1
 ), 'null')

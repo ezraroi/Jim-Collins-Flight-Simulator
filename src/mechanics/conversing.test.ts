@@ -593,7 +593,7 @@ describe("the Runtime's context holds exactly what its Role Input Contract requi
       version: bundle === undefined ? null : keyOf(bundle),
       content: bundle?.data,
     });
-    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2");
+    const designerTwo = record.find((e) => e.step === "package designer" && e.attempt === "2" && e.turnIndex === 2);
     expect(parts.find((p) => p.artifact === "flight-package")?.version).toBe(
       designerTwo === undefined ? null : keyOf(designerTwo),
     );

@@ -36,16 +36,16 @@ describe("the job queue holds only pointers, and the application's role runs it 
 describe("each package attempt is a job of its own, which never expires while one of its calls can still succeed (MVP §11, *The Run Harness*)", () => {
   const SETTINGS = { apiKey: "k", baseUrl: "http://fake.test", timeoutMilliseconds: 600_000, transportRetries: 2 };
 
-  test("the expiry covers two model steps of three attempts, each call its timeout for every transport try and the SDK's longest wait between them, plus a margin", () => {
-    expect(packageAttemptExpiry(SETTINGS)).toBe(11_580);
-    expect(packageAttemptExpiry({ ...SETTINGS, timeoutMilliseconds: 1_500, transportRetries: 0 })).toBe(69);
+  test("the expiry covers three model steps (the Package Designer's two turns and the Gate) of three attempts, each call its timeout for every transport try and the SDK's longest wait between them, plus a margin", () => {
+    expect(packageAttemptExpiry(SETTINGS)).toBe(17_340);
+    expect(packageAttemptExpiry({ ...SETTINGS, timeoutMilliseconds: 1_500, transportRetries: 0 })).toBe(74);
   });
 
   test("a package-attempt job carries its key fields and the expiry the worker's settings give it", async () => {
     const queue = jobQueue(started(), { "package-attempt": packageAttemptExpiry(SETTINGS) });
     await queue.send("package-attempt", { flightId: "flight-c", attempt: "2" });
     const [job] = await started().fetch("package-attempt");
-    expect(job).toMatchObject({ data: { flightId: "flight-c", attempt: "2" }, expireInSeconds: 11_580 });
+    expect(job).toMatchObject({ data: { flightId: "flight-c", attempt: "2" }, expireInSeconds: 17_340 });
   });
 
   test("a package attempt that fails for good passes to *preparation-failed*", async () => {

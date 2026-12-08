@@ -3,7 +3,7 @@ import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
-import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
+import { PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
 import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "@/authored/package-quality-gate-input-contract";
 import type { PracticeBrief } from "@/authored/practice-brief.schema";
 import { GateFindings } from "@/authored/quality-gate-report.schema";
@@ -13,9 +13,9 @@ import type { ClockAndIds } from "./clock-and-ids";
 import { loadCollins } from "./collins";
 import { assembleContext } from "./context-assembler";
 import { migratedTestDatabase } from "./database/test-database";
-import { designerOutputText, fakeAnthropic, partsOf, type FakeAnthropic, type Script } from "./fake-anthropic";
+import { designerTurnTexts, fakeAnthropic, partsOf, type FakeAnthropic, type Script } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
-import { builtPackage, qualityGateReport } from "./flight-record-views";
+import { builtPackage, designerOutput, qualityGateReport } from "./flight-record-views";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
@@ -99,7 +99,12 @@ const prepared = async (script: Script = {}, brief?: Partial<PracticeBrief>) => 
   return { pilotId, flightId, data, fake, sent, record: await store().flight(pilotId, flightId) };
 };
 
-const stepsOf = (record: FlightRecord) => record.map((e) => [e.step, e.attempt, e.retry].join(" "));
+const stepsOf = (record: FlightRecord) =>
+  record.map((e) =>
+    [e.step === "package designer" ? `package designer turn ${String(e.turnIndex)}` : e.step, e.attempt, e.retry].join(
+      " ",
+    ),
+  );
 
 type GateEvent = Extract<FlightEvent, { step: "package quality gate" }>;
 const gateCalls = (record: FlightRecord) => record.filter((e): e is GateEvent => e.step === "package quality gate");
@@ -118,7 +123,8 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
       "request  0",
       "practice brief  0",
       "bundle  0",
-      "package designer 1 0",
+      "package designer turn 1 1 0",
+      "package designer turn 2 1 0",
       "code checks 1 0",
       "package quality gate 1 0",
       "quality gate report 1 0",
@@ -172,8 +178,9 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
       blockingReasons: [{ ruleId: "SG-01", reason: "Give the client a decision to make." }],
     });
     expect(qualityGateReport(record, "2").verdict).toBe("approve");
-    expect(stepsOf(record).slice(-5)).toEqual([
-      "package designer 2 0",
+    expect(stepsOf(record).slice(-6)).toEqual([
+      "package designer turn 1 2 0",
+      "package designer turn 2 2 0",
       "code checks 2 0",
       "package quality gate 2 0",
       "quality gate report 2 0",
@@ -262,7 +269,14 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
 describe("the package loop: three Flight Packages at most for one request (MVP §11, *The Run Harness*; IF-04, IF-06)", () => {
   test("when the Gate sends back the third package, *package loop exhausted* is recorded, nothing is flown, and `reject` is never produced", async () => {
     const { record, pilotId } = await prepared({}, AVOID_THE_FIXTURE);
-    expect(designerCalls(record).map((e) => e.attempt)).toEqual(["1", "2", "3"]);
+    expect(designerCalls(record).map((e) => [e.attempt, e.turnIndex])).toEqual([
+      ["1", 1],
+      ["1", 2],
+      ["2", 1],
+      ["2", 2],
+      ["3", 1],
+      ["3", 2],
+    ]);
     expect(gateCalls(record).map((e) => e.attempt)).toEqual(["1", "2", "3"]);
     expect(["1", "2", "3"].map((a) => qualityGateReport(record, a).verdict)).toEqual(["revise", "revise", "revise"]);
     expect(record.at(-1)?.step).toBe("package loop exhausted");
@@ -370,7 +384,7 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
     });
 
   const withScene = (marker: string) =>
-    designerOutputText((pkg) => ({ ...pkg, initialScene: `${String(pkg.initialScene)} ${marker}` }));
+    designerTurnTexts((pkg) => ({ ...pkg, initialScene: `${String(pkg.initialScene)} ${marker}` })).first;
 
   const sentBack = (change: string) => ({
     findings: {
@@ -399,7 +413,7 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
         { text: withScene(PACKAGE_ONE) },
         { text: `not JSON ${REASONING}` },
         { text: withScene(PACKAGE_TWO) },
-        { text: designerOutputText() },
+        { text: designerTurnTexts().first },
       ],
       gate: [
         { text: `not JSON ${TO_DESIGNER}` },
@@ -415,7 +429,12 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
     const record = await store().flight(pilotId, flightId);
     const used = (step: string, attempt: string) => {
       const found = record.find(
-        (e) => e.step === step && e.attempt === attempt && "outcome" in e.data && e.data.outcome === "accepted",
+        (e) =>
+          e.step === step &&
+          e.attempt === attempt &&
+          (step !== "package designer" || e.turnIndex === 1) &&
+          "outcome" in e.data &&
+          e.data.outcome === "accepted",
       );
       if (found === undefined) throw new Error(`no used ${step} at ${attempt}`);
       return found;
@@ -449,13 +468,13 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
     expect(prompt).not.toMatch(/^## Part [13]\. /m);
   });
 
-  test('the package under review is read "as recorded": the used Designer Output of the same attempt, at its event\'s key', async () => {
-    const { used } = await run(1);
+  test("the package under review is read \"as recorded\": the Designer Output code joined from the same attempt's two turns, at its second turn's key", async () => {
+    const { used, record } = await run(1);
     for (const attempt of ["1", "2", "3"]) {
-      const designer = used("package designer", attempt);
+      const second = record.find((e) => e.step === "package designer" && e.attempt === attempt && e.turnIndex === 2);
       const part = contextPartsOf(used("package quality gate", attempt)).find((p) => p.artifact === "designer-output");
-      expect(part?.version).toBe(keyOf(designer));
-      expect(part?.content).toEqual("output" in designer.data ? designer.data.output : null);
+      expect(part?.version).toBe(second === undefined ? null : keyOf(second));
+      expect(part?.content).toEqual(designerOutput(record, attempt).output);
     }
   });
 
@@ -503,18 +522,18 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
       ["3", "2"],
     ] as const) {
       const parts = contextPartsOf(used("package designer", attempt));
-      const expected = PACKAGE_DESIGNER_INPUT_CONTRACT.required
+      const expected = PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT.required
         .filter(
           (r) =>
             r.when.startsWith("always") || r.when.startsWith("a retry") || r.artifact === "last-flown-package-on-aim",
         )
         .map((r) => r.artifact);
       expect(parts.map((p) => p.artifact)).toEqual(expected);
-      const rejected = used("package designer", previous);
+      const rejected = designerOutput(record, previous);
       expect(parts.find((p) => p.artifact === "rejected-package")).toEqual({
         artifact: "rejected-package",
-        version: keyOf(rejected),
-        content: "output" in rejected.data ? rejected.data.output : null,
+        version: rejected.key,
+        content: rejected.output,
       });
       const report = qualityGateReport(record, previous);
       expect(parts.find((p) => p.artifact === "quality-gate-report")).toEqual({
@@ -542,6 +561,11 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
     expect(fourth).toContain(`${RECOMMENDED} two`);
     expect(fourth).not.toContain(PACKAGE_ONE);
     expect(fourth).not.toContain(`${RECOMMENDED} one`);
+    const secondTurns = fake.requests.filter((r) => r.role === "designer turn 2");
+    expect(secondTurns).toHaveLength(3);
+    const sentSecond = textOf(secondTurns.map((r) => r.body));
+    for (const marker of [TO_DESIGNER, TO_BOTH, OTHER_PILOT, FINDINGS_ONLY, GATE_MODEL, REASONING, GATE_PROMPT])
+      expect(sentSecond).not.toContain(marker);
   });
 
   test("assembling the Gate's context twice from the same inputs gives the same context", async () => {

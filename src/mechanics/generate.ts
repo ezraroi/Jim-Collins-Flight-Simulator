@@ -36,7 +36,7 @@ class GeneratedOutput<T> {
     readonly key: string,
   ) {}
 }
-type Generated<T> = GeneratedOutput<T>;
+export type Generated<T> = GeneratedOutput<T>;
 
 export type Generation<T> =
   | { outcome: "accepted"; generated: Generated<T> }
@@ -63,6 +63,8 @@ export interface ModelCall<T> {
   model: ModelChoice;
   output: { name: string; version: string; schema: z.ZodType<T>; check?: (output: T) => readonly string[] };
   streamed?: Streamed;
+  // #106: the reply's content blocks are kept whole when used, for the conversation's next turn to send back
+  keepsReply?: true;
   // MVP §11, *The Run Harness*
   whenUsed?: (output: T, connection: Connection) => Promise<void>;
 }
@@ -162,6 +164,7 @@ interface Shown {
   stopReason?: string;
   usage?: Usage;
   requestId?: string;
+  reply?: unknown[];
   refused?: [string, ...string[]];
   timedOut?: boolean;
   stopped?: true;
@@ -276,6 +279,7 @@ export function modelRequest(context: Context, model: ModelChoice, component: Ll
 
 export async function generate<T>(services: GenerateServices, call: ModelCall<T>): Promise<Generation<T>> {
   const { store, client, clockAndIds } = services;
+  if (call.keepsReply && call.streamed !== undefined) throw new Error("a streamed call keeps no reply whole");
   const stored = await store.eventAt(call.pilotId, call.key);
   if (stored !== undefined) return generationOf(stored, call.output.schema);
   const request = modelRequest(call.context, call.model, call.component, call.output.schema);
@@ -310,6 +314,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
               if (request_id) shown.requestId = request_id;
               if (reply.stop_reason !== null) shown.stopReason = reply.stop_reason;
               shown.usage = usageOf(reply.usage);
+              shown.reply = reply.content;
               return textOf(reply);
             })
         : await streamedText(client, request, call.streamed, clockAndIds, shown, jsonOf);
@@ -318,7 +323,12 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
         ...call.key,
         pilotId: call.pilotId,
         at: clockAndIds.now(),
-        data: { ...base, outcome: "stopped", firstWordAt: shown.firstWordAt },
+        data: {
+          ...base,
+          outcome: "stopped",
+          firstWordAt: shown.firstWordAt,
+          ...(shown.requestId === undefined ? {} : { requestId: shown.requestId }),
+        },
       });
       return await writtenCall(store, event, call);
     }
@@ -346,6 +356,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
       ...(shown.stopReason === undefined ? {} : { stopReason: shown.stopReason }),
       ...(shown.usage === undefined ? {} : { usage: shown.usage }),
       ...(shown.requestId === undefined ? {} : { requestId: shown.requestId }),
+      ...(call.keepsReply && used === "accepted" && shown.reply !== undefined ? { reply: shown.reply } : {}),
     };
   } catch (error) {
     if (!(error instanceof Anthropic.APIError)) throw error;

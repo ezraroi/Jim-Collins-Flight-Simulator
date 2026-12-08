@@ -223,7 +223,7 @@ export const designRules = (
 };
 
 /** SC §8.3, §15.3: the rules that join the perturbations to the Scenario World, across the Package Designer's two turns */
-export const seamRules = (pkg: Pick<ContentShape, "scenarioWorld" | "validPerturbations">, ctx: z.RefinementCtx) => {
+const seamRules = (pkg: Pick<ContentShape, "scenarioWorld" | "validPerturbations">, ctx: z.RefinementCtx) => {
   const factIds = new Set(pkg.scenarioWorld.facts.map((f) => f.id));
   pkg.validPerturbations.forEach((perturbation, i) => {
     if (perturbation.kind !== "fact") return;

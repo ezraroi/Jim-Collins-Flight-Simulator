@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { CollinsResponse } from "@/authored/collins-response.schema";
-import { DesignerOutput } from "@/authored/designer-output.schema";
+import {
+  DesignerOutput,
+  DesignerTurn1Output,
+  DesignerTurn2Output,
+  joinedDesignerOutput,
+} from "@/authored/designer-output.schema";
 import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "@/authored/feedback-record.schema";
 import { FlightPackage } from "@/authored/flight-package.schema";
@@ -50,18 +55,32 @@ function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = 
 const brief = (record: FlightRecord): PracticeBrief => one(record, "practice brief").data;
 const bundle = (record: FlightRecord): CollinsEvidenceBundle => one(record, "bundle").data;
 
+/** #106: the used turn of the Package Designer at a package */
+export const usedDesignerTurn = (record: FlightRecord, attempt: string, turn: 1 | 2) =>
+  usedCall(record, "package designer", attempt, turn);
+
+/** #106: the Designer Output code joins from the Package Designer's two used turns, named by the second's key */
+export function designerOutput(record: FlightRecord, attempt: string): { key: string; output: DesignerOutput } {
+  const first = DesignerTurn1Output.parse(usedDesignerTurn(record, attempt, 1).data.output);
+  const second = usedDesignerTurn(record, attempt, 2);
+  return {
+    key: keyOf(second),
+    output: DesignerOutput.parse(joinedDesignerOutput(first, DesignerTurn2Output.parse(second.data.output))),
+  };
+}
+
 export function builtPackage(record: FlightRecord, attempt: string): FlightPackage {
-  const e = usedCall(record, "package designer", attempt);
+  const designed = designerOutput(record, attempt);
   const b = brief(record);
   return FlightPackage.parse({
-    id: keyOf(e),
+    id: designed.key,
     references: {
       capability: b.aim,
       flightFormat: b.flightFormat,
       practiceBriefId: b.id,
       collinsEvidenceBundleId: bundle(record).id,
     },
-    ...DesignerOutput.parse(e.data.output).package,
+    ...designed.output.package,
   });
 }
 

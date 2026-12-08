@@ -20,7 +20,10 @@ import {
 import { Capability, FlightPackage } from "@/authored/flight-package.schema";
 import { FlightRecord, keyOf, type FlightEvent } from "@/authored/flight-record.schema";
 import { AIM_WORDS, INTERFACE_SPECIFICATION_VERSION, PILOT_OPTION_WORDS, WORDS } from "@/authored/interface-words";
-import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
+import {
+  PACKAGE_DESIGNER_INPUT_CONTRACTS,
+  PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT,
+} from "@/authored/package-designer-input-contract";
 import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "@/authored/package-quality-gate-input-contract";
 import { PracticeBrief } from "@/authored/practice-brief.schema";
 import { GateFindings, QualityGateReport } from "@/authored/quality-gate-report.schema";
@@ -124,7 +127,10 @@ const expectFails = (violations: string[], rule: string) => {
 };
 
 const contracts: [string, RoleInputContract][] = [
-  ["Package Designer", PACKAGE_DESIGNER_INPUT_CONTRACT],
+  ...PACKAGE_DESIGNER_INPUT_CONTRACTS.map((c): [string, RoleInputContract] => [
+    `Package Designer (${String(c.assembly)})`,
+    c,
+  ]),
   ["Package Quality Gate", PACKAGE_QUALITY_GATE_INPUT_CONTRACT],
   ["Runtime", RUNTIME_INPUT_CONTRACT],
   ...EVALUATOR_INPUT_CONTRACTS.map((c): [string, RoleInputContract] => [`Evaluator (${String(c.assembly)})`, c]),
@@ -233,8 +239,12 @@ describe("K2 Every field a contract names for the Practice Brief is a field of t
   const briefKeys = Object.keys(PracticeBrief.shape);
   const receiving = contracts.filter(([, c]) => !c.forbidden.some((f) => f.artifact === "practice-brief" && !f.fields));
 
-  test("K2 the Package Designer and the Package Quality Gate receive Brief fields", () => {
-    expect(receiving.map(([name]) => name)).toEqual(["Package Designer", "Package Quality Gate"]);
+  test("K2 the Package Designer, in both its turns, and the Package Quality Gate receive Brief fields", () => {
+    expect(receiving.map(([name]) => name)).toEqual([
+      "Package Designer (turn 1)",
+      "Package Designer (turn 2)",
+      "Package Quality Gate",
+    ]);
   });
 
   test.each(receiving)("K2 Brief fields of the %s contract", (_name, c) => {
@@ -280,7 +290,7 @@ describe("K5 The Package Designer's contract requires the Collins Evidence Bundl
   ];
 
   test("K5 the Package Designer's allowlist and denylist", () => {
-    const d = PACKAGE_DESIGNER_INPUT_CONTRACT;
+    const d = PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT;
     expect(requires(d, "collins-evidence-bundle")).toBe(true);
     expect(forbidsWhole(d, "package-quality-rubric")).toBe(true);
     expect(performance.filter((a) => !forbidsWhole(d, a))).toEqual([]);
@@ -387,7 +397,7 @@ describe("K6b The Package Designer writes the Designer Output in two turns (#106
   });
 });
 
-describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, and the Package Designer Role Contract defines its 20 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
+describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, and the Package Designer Role Contract defines its 21 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
   const files: Record<string, string> = {
     SG: "scenario-grammar.md",
     CG: "collins-grounding-policy.md",
@@ -444,7 +454,7 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
   test("K7 DC and GC rules are each defined once", () => {
     const dc = defined(definedIds["DC"]);
     const gc = defined(definedIds["GC"]);
-    expect(dc.length).toBe(20);
+    expect(dc.length).toBe(21);
     expect(new Set(dc).size).toBe(dc.length);
     expect(gc.length).toBe(10);
     expect(new Set(gc).size).toBe(gc.length);
@@ -1576,7 +1586,8 @@ describe("K29 Every view rebuilt from the two flight-record fixtures equals the 
 });
 
 describe("K30 Keys. Both fixtures parse, two disputes each with a turn 1 among them. The record refuses an event written twice (a re-run that did not find its key), a pilot message submitted twice, a second pilot, a key part a step does not use, and a package attempt above 3. A retry is a new key: a refused Runtime turn at retry 0 and the delivered one at retry 1 parse, while a second used output at one key without its retry does not, the views keep the delivered turn, the refused one reaches only `refusedRuntimeTurns`, and a scaffold it declared and the delivered turn dropped is found. Package 2 and package 1's first retry are two keys.", () => {
-  const designer = eventAt(record01, "package designer");
+  const designer = eventAt(record01, "package designer", 1);
+  const { reply: _reply, ...unusedData } = designer.data;
 
   test("K30 the fixture holds two disputes with a turn 1", () => {
     expect(record01.filter((e) => e.step === "dispute talk" && e.turnIndex === 1).length).toBeGreaterThanOrEqual(2);
@@ -1586,7 +1597,7 @@ describe("K30 Keys. Both fixtures parse, two disputes each with a turn 1 among t
     const both = [
       ...record01,
       { ...designer, attempt: "2" },
-      { ...designer, attempt: "1", retry: 1, data: { ...designer.data, outcome: "refused", reasons: ["schema: x"] } },
+      { ...designer, attempt: "1", retry: 1, data: { ...unusedData, outcome: "refused", reasons: ["schema: x"] } },
     ];
     expect(parses(both)).toBe(true);
   });
@@ -1649,11 +1660,40 @@ describe("K30 Keys. Both fixtures parse, two disputes each with a turn 1 among t
   });
 });
 
-describe("K31 A model-call event: a refused output says why, a failed call keeps its error and no output, only a Runtime turn is delivered and a Runtime turn is never accepted, the stamp names the step's component, and the context is kept.", () => {
+describe("K31 A model-call event: a refused output says why, a failed call keeps its error and no output, only a Runtime turn is delivered and a Runtime turn is never accepted, the stamp names the step's component, and the context is kept. A call the API answered keeps its request ID, and one it used or refused keeps its usage; a failed call keeps neither unless the API gave its request ID. The Package Designer writes in turns 1 and 2, and only its used turn 1 keeps its reply whole (#106).", () => {
   const call = runtimeAt(record02, 2);
   const ev = eventAt(record02, "evaluator");
   const parsesWith = (e: { retry: number; [field: string]: unknown }) =>
     FlightRecord.safeParse(withEvent(record02, atUnusedRetry(e))).success;
+
+  test("K31 a failed call parses with the request ID the API gave", () => {
+    const failed = { ...call, data: { context: "c", outputSchema: call.data.outputSchema, outcome: "failed" } };
+    const error = { message: "overloaded", retryable: true };
+    expect(parsesWith({ ...failed, data: { ...failed.data, error, requestId: "req_x", stamp: call.data.stamp } })).toBe(
+      true,
+    );
+  });
+
+  describe("K31 the Package Designer's two turns", () => {
+    const turn1 = eventAt(record01, "package designer", 1);
+    const turn2 = eventAt(record01, "package designer", 2);
+    const parses01 = (e: { retry: number; [field: string]: unknown }) =>
+      FlightRecord.safeParse(withEvent(record01, atUnusedRetry(e))).success;
+    const { reply: _kept, ...turn1Unused } = turn1.data;
+
+    test("K31 a refused turn 1 keeps no reply", () => {
+      expect(parses01({ ...turn1, data: { ...turn1Unused, outcome: "refused", reasons: ["x"] } })).toBe(true);
+    });
+
+    test.each<[string, () => { retry: number }]>([
+      ["a used turn 1 with no reply", () => ({ ...turn1, retry: 0, attempt: "2", data: turn1Unused })],
+      ["a reply on turn 2", () => ({ ...turn2, attempt: "2", data: { ...turn2.data, reply: turn1.data.reply } })],
+      ["a third turn", () => ({ ...turn2, turnIndex: 3 })],
+      ["turn 0", () => ({ ...turn2, turnIndex: 0 })],
+    ])("K31 fails on a planted Package Designer event with %s", (_name, event) => {
+      expect(parses01(event())).toBe(false);
+    });
+  });
 
   test("K31 a failed call parses", () => {
     expect(
@@ -1684,6 +1724,12 @@ describe("K31 A model-call event: a refused output says why, a failed call keeps
       () => ({ ...call, data: { ...call.data, stamp: { ...call.data.stamp, component: "Evaluator" } } }),
     ],
     ["no context", () => ({ ...call, data: { ...call.data, context: undefined } })],
+    ["a delivered turn with no usage", () => ({ ...call, data: { ...call.data, usage: undefined } })],
+    ["a delivered turn with no request ID", () => ({ ...call, data: { ...call.data, requestId: undefined } })],
+    [
+      "a reply kept on a Runtime turn",
+      () => ({ ...call, data: { ...call.data, reply: [{ type: "text", text: "x" }] } }),
+    ],
   ])("K31 fails on a planted model-call event with %s", (_name, event) => {
     expect(parsesWith(event())).toBe(false);
   });
@@ -1775,7 +1821,7 @@ describe("K33 Built from constructed events: a Quality Gate Report equals the on
     const brief = firstOf(record01, "practice brief").data;
     const bundleData = firstOf(record01, "bundle").data;
     const codeChecks = runCodeChecks({ package: pkgContent, collinsResponses: [] }, brief, bundleData);
-    const designer = eventAt(record01, "package designer");
+    const designer = eventAt(record01, "package designer", 1);
     const gateStamp = { ...designer.data.stamp, component: "Package Quality Gate" as const };
     const base = {
       flightId: "flight-01",
@@ -1810,6 +1856,8 @@ describe("K33 Built from constructed events: a Quality Gate Report equals the on
           outputSchema: { name: "GateFindings", version: "0.3" },
           outcome: "accepted",
           output: findings,
+          usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+          requestId: "none: written by hand",
           stamp: gateStamp,
         },
       },

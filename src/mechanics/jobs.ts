@@ -43,7 +43,8 @@ export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobNa
   "session-analyzer": QUEUE_OPTIONS,
 };
 
-const MODEL_STEPS_IN_A_PACKAGE_ATTEMPT = 2;
+// #106: the Package Designer's two turns and the Package Quality Gate
+const MODEL_STEPS_IN_A_PACKAGE_ATTEMPT = 3;
 const MODEL_STEPS_IN_A_DEBRIEF = 1;
 const MODEL_STEPS_IN_A_DISPUTE_DECISION = 1;
 const MODEL_STEPS_IN_A_SESSION_ANALYSIS = 1;
