@@ -17,12 +17,12 @@ interface FindingOverride {
 }
 
 export type ScriptedReply =
-  | { text: string }
+  | { text: string; stopReason?: string }
   | { status: number }
   | { findings: Record<string, FindingOverride> }
   | { report: (output: Record<string, unknown>) => object }
   | { decision: (body: unknown) => object }
-  | { chunks: string[]; breaks?: Break; pauses?: Pause };
+  | { chunks: string[]; breaks?: Break; pauses?: Pause; stopReason?: string };
 
 type Break = "with an error event" | "with the connection" | "by stalling";
 
@@ -238,6 +238,7 @@ function streamed(
   breaks?: Break,
   signal?: AbortSignal | null,
   pauses?: Pause,
+  stopReason = "end_turn",
 ): Response {
   const event = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
   const body = [
@@ -290,7 +291,7 @@ function streamed(
     });
   const end = [
     event("content_block_stop", { index: 0 }),
-    event("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } }),
+    event("message_delta", { delta: { stop_reason: stopReason, stop_sequence: null }, usage: { output_tokens: 1 } }),
     event("message_stop", {}),
   ].join("");
   if (pauses !== undefined) {
@@ -355,8 +356,15 @@ const replyOf = (
     );
   if (field(body, "stream") === true)
     return "chunks" in scripted
-      ? streamed(scripted.chunks, model, scripted.breaks, signal, scripted.pauses)
-      : streamed(chunked("text" in scripted ? scripted.text : ""), model);
+      ? streamed(scripted.chunks, model, scripted.breaks, signal, scripted.pauses, scripted.stopReason)
+      : streamed(
+          chunked("text" in scripted ? scripted.text : ""),
+          model,
+          undefined,
+          undefined,
+          undefined,
+          "text" in scripted ? scripted.stopReason : undefined,
+        );
   const text =
     "text" in scripted
       ? scripted.text
@@ -375,7 +383,7 @@ const replyOf = (
     role: "assistant",
     model,
     content: [{ type: "text", text }],
-    stop_reason: "end_turn",
+    stop_reason: ("text" in scripted || "chunks" in scripted ? scripted.stopReason : undefined) ?? "end_turn",
     stop_sequence: null,
     usage: { input_tokens: 1, output_tokens: 1 },
   });

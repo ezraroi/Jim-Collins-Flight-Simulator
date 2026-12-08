@@ -142,17 +142,36 @@ describe("the preparation job calls the Package Designer through generate(), and
   });
 
   test("an output that is not JSON, and one that fails its schema, are each refused and kept whole, and the next retry is accepted", async () => {
-    const { record } = await prepared([{ text: "```json\n{}\n```" }, { text: '{"package":{}}' }]);
+    const { record } = await prepared([{ text: "Here is the package: {}" }, { text: '{"package":{}}' }]);
     const calls = designerCalls(record);
     expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
       [0, "refused"],
       [1, "refused"],
       [2, "accepted"],
     ]);
-    expect(calls[0]?.data).toMatchObject({ output: "```json\n{}\n```", reasons: ["the output is not JSON"] });
+    expect(calls[0]?.data).toMatchObject({ output: "Here is the package: {}", reasons: ["the output is not JSON"] });
     expect(calls[1]?.data.output).toEqual({ package: {} });
     expect(calls[1]?.data.context).toEqual(calls[0]?.data.context);
     expect(calls[2]?.data.context).toEqual(calls[0]?.data.context);
+  });
+
+  test("a reply wrapped whole in one code fence is read from inside it, and the API's stop reason is recorded", async () => {
+    const { record } = await prepared([{ text: `\`\`\`json\n${designerOutputText()}\n\`\`\`` }]);
+    const calls = designerCalls(record);
+    expect(calls.map((c) => [c.retry, c.data.outcome, c.data.stopReason])).toEqual([[0, "accepted", "end_turn"]]);
+  });
+
+  test("a reply the API cut off at its maximum output length is refused, saying so, even when what came is JSON", async () => {
+    const { record } = await prepared([
+      { text: "", stopReason: "max_tokens" },
+      { text: designerOutputText(), stopReason: "max_tokens" },
+    ]);
+    const calls = designerCalls(record);
+    expect(calls.map((c) => [c.retry, c.data.outcome, c.data.reasons, c.data.stopReason])).toEqual([
+      [0, "refused", ["the reply hit its output limit"], "max_tokens"],
+      [1, "refused", ["the reply hit its output limit"], "max_tokens"],
+      [2, "accepted", undefined, "end_turn"],
+    ]);
   });
 
   test("the model call's timeout is a setting: a reply slower than it is one failed call, which the retry function may retry", async () => {

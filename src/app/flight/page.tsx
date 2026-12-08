@@ -13,6 +13,7 @@ import { services } from "../services";
 import { DebriefPanel } from "./debrief-panel";
 import { LiveTurn } from "./live-turn";
 import { OpeningCardView } from "./opening-card-view";
+import { PulsingDots } from "./pulsing-dots";
 import { TurnView } from "./turn-view";
 import { WaitForChange } from "./wait-for-change";
 
@@ -63,6 +64,7 @@ async function Flight() {
       <p role="status" className="text-base leading-relaxed text-muted-foreground">
         {WORDS["wait.preparing"]}
       </p>
+      <PulsingDots />
       <WaitForChange stands={current.stands} />
     </div>
   );

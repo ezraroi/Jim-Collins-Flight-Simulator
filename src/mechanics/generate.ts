@@ -91,6 +91,14 @@ type Read<T> = { output: unknown; outcome: "accepted" | "refused"; reasons?: [st
 
 const notJson = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused", reasons: ["the output is not JSON"] });
 
+const OUTPUT_LIMIT = "the reply hit its output limit";
+
+const cutOff = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused", reasons: [OUTPUT_LIMIT] });
+
+// MVP §11, *The model*, rule 1
+const FENCED = /^\s*```(?:json)?[ \t]*\r?\n([\s\S]*?)\r?\n?```\s*$/;
+const unfenced = (raw: string) => FENCED.exec(raw)?.[1] ?? raw;
+
 // MVP §11, *The model*, rule 1; flight-record.schema.ts, `refused`
 function read<T>(output: unknown, schema: z.ZodType<T>, check: (output: T) => readonly string[] = () => []): Read<T> {
   const parsed = schema.safeParse(output);
@@ -122,6 +130,7 @@ const textOf = (reply: Anthropic.Message) =>
 
 interface Shown {
   firstWordAt?: string;
+  stopReason?: string;
   refused?: [string, ...string[]];
   timedOut?: boolean;
   stopped?: true;
@@ -169,6 +178,7 @@ async function streamedWithin(
   let sent = 0;
   const stream = await client.messages.create({ ...request, stream: true }, { signal });
   for await (const event of stream) {
+    if (event.type === "message_delta" && event.delta.stop_reason !== null) shown.stopReason = event.delta.stop_reason;
     if (event.type !== "content_block_delta" || event.delta.type !== "text_delta") continue;
     raw += event.delta.text;
     const { closed, text } = fields.push(event.delta.text);
@@ -234,7 +244,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   };
   const jsonOf = (raw: string): { value: unknown } | undefined => {
     try {
-      return { value: JSON.parse(raw) };
+      return { value: JSON.parse(unfenced(raw)) };
     } catch {
       return undefined;
     }
@@ -244,7 +254,10 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   try {
     const raw =
       call.streamed === undefined
-        ? textOf(await client.messages.create(request))
+        ? await client.messages.create(request).then((reply) => {
+            if (reply.stop_reason !== null) shown.stopReason = reply.stop_reason;
+            return textOf(reply);
+          })
         : await streamedText(client, request, call.streamed, clockAndIds, shown, jsonOf);
     if (shown.stopped === true && shown.firstWordAt !== undefined) {
       const event = FlightEvent.parse({
@@ -257,11 +270,14 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
     }
     if (shown.refused === undefined && call.streamed?.ended !== undefined && (await call.streamed.ended.check()))
       shown.refused = [call.streamed.ended.reason];
+    if (shown.refused === undefined && shown.stopReason === "max_tokens") shown.refused = [OUTPUT_LIMIT];
     const parsed = jsonOf(raw);
     const json = parsed === undefined ? undefined : { output: parsed.value };
     const { output, outcome, reasons } =
       json === undefined
-        ? notJson(raw)
+        ? shown.stopReason === "max_tokens"
+          ? cutOff<T>(raw)
+          : notJson(raw)
         : shown.refused === undefined
           ? read(json.output, call.output.schema, call.output.check)
           : { output: json.output, outcome: "refused" as const, reasons: shown.refused };
@@ -272,6 +288,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
       output,
       ...(reasons === undefined ? {} : { reasons }),
       ...firstWord(shown),
+      ...(shown.stopReason === undefined ? {} : { stopReason: shown.stopReason }),
     };
   } catch (error) {
     if (!(error instanceof Anthropic.APIError)) throw error;

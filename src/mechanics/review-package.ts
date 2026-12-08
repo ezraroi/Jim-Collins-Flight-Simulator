@@ -47,15 +47,18 @@ async function sourcesFor(
 const contentOf = (context: Context, artifact: string): unknown =>
   context.parts.find((p) => p.artifact === artifact)?.content;
 
+// GC-01: the words are copied from the input as the Gate read it, its JSON included
+const quotable = (content: unknown) => `${wordsOf(content)}\n${JSON.stringify(content, null, 2)}`;
+
 function evidenceTextsOf(context: Context): FindingsInput["evidenceTexts"] {
   const output = contentOf(context, "designer-output");
   const lastFlown = contentOf(context, "last-flown-package-on-aim");
   return {
-    package: wordsOf(Reflect.get(Object(output), "package")),
-    collinsResponses: wordsOf(Reflect.get(Object(output), "collinsResponses")),
-    ...(lastFlown === undefined ? {} : { lastFlownPackage: wordsOf(lastFlown) }),
-    bundle: wordsOf(contentOf(context, "collins-evidence-bundle")),
-    brief: wordsOf(contentOf(context, "practice-brief")),
+    package: quotable(Reflect.get(Object(output), "package")),
+    collinsResponses: quotable(Reflect.get(Object(output), "collinsResponses")),
+    ...(lastFlown === undefined ? {} : { lastFlownPackage: quotable(lastFlown) }),
+    bundle: quotable(contentOf(context, "collins-evidence-bundle")),
+    brief: quotable(contentOf(context, "practice-brief")),
   };
 }
 
