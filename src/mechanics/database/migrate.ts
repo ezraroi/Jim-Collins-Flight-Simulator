@@ -38,9 +38,14 @@ export async function migrateDatabase(
 
 async function installQueue(boss: PgBoss, owner: NodePgDatabase): Promise<void> {
   await boss.start();
-  for (const name of JOB_NAMES)
-    if ((await boss.getQueue(name)) === null) await boss.createQueue(name, QUEUES[name]);
-    else await boss.updateQueue(name, QUEUES[name]);
+  for (const name of JOB_NAMES) {
+    const { policy = "standard", ...options } = QUEUES[name];
+    const existing = await boss.getQueue(name);
+    // L1; pg-boss's documentation
+    if (existing !== null && existing.policy !== policy) await boss.deleteQueue(name);
+    if (existing === null || existing.policy !== policy) await boss.createQueue(name, { ...options, policy });
+    else await boss.updateQueue(name, options);
+  }
   await boss.stop({ graceful: false });
   for (const statement of [
     `GRANT USAGE ON SCHEMA ${QUEUE_SCHEMA} TO application`,

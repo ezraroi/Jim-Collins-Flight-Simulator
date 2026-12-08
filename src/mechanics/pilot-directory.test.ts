@@ -43,3 +43,12 @@ describe("every sign-in finds the pilotId from the address and adds its identity
     expect(await wider.pilotOf("other@example.test")).toBeUndefined();
   });
 });
+
+describe("the sweep reads each pilot's flights in turn, so it lists every pilotId the directory holds (MVP §11, *The Run Harness*; CODING_STANDARDS.md)", () => {
+  test("the directory lists every pilotId it holds, whether or not its address is still on the allow-list", async () => {
+    const directory = pilotDirectory(database().application, ids, ["listed@example.test"]);
+    const admitted = await directory.admit("listed@example.test", [{ provider: "google", accountId: "listed-1" }]);
+    const narrower = pilotDirectory(database().application, ids, []);
+    expect(await narrower.pilotIds()).toContain(admitted.kind === "admitted" ? admitted.pilotId : "");
+  });
+});

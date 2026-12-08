@@ -272,6 +272,14 @@ export function modelRequest(context: Context, model: ModelChoice, component: Ll
   };
 }
 
+// MVP §11, model rule 1
+export const stampOf = (call: Pick<ModelCall<unknown>, "component" | "contract" | "context" | "model">): Stamp => ({
+  component: call.component,
+  model: call.model.model,
+  effort: call.model.effort,
+  producedWith: producedWithOf(call.contract, call.context.parts),
+});
+
 export async function generate<T>(services: GenerateServices, call: ModelCall<T>): Promise<Generation<T>> {
   const { store, client, clockAndIds } = services;
   if (call.keepsReply && call.streamed !== undefined) throw new Error("a streamed call keeps no reply whole");
@@ -279,12 +287,7 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
   if (stored !== undefined) return generationOf(stored, call.output.schema);
   const request = modelRequest(call.context, call.model, call.component, call.output.schema);
   const sent = call.streamed === undefined ? request : { ...request, stream: true };
-  const stamp: Stamp = {
-    component: call.component,
-    model: call.model.model,
-    effort: call.model.effort,
-    producedWith: producedWithOf(call.contract, call.context.parts),
-  };
+  const stamp = stampOf(call);
   const base = {
     context: { parts: call.context.parts, request: sent },
     outputSchema: { name: call.output.name, version: call.output.version },

@@ -2,7 +2,7 @@ import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { migrateDatabase } from "./database/migrate";
 import { migratedTestDatabase } from "./database/test-database";
-import { jobQueue, packageAttemptExpiry, queueOwnerSettings, queueSettings } from "./jobs";
+import { jobDataOf, jobQueue, packageAttemptExpiry, queueOwnerSettings, queueSettings } from "./jobs";
 
 const database = migratedTestDatabase();
 let boss: PgBoss | undefined;
@@ -76,5 +76,50 @@ describe("the migration sets the dispute decision's dead letter on a database wh
     await owner.stop({ graceful: false });
     await migrateDatabase(ownerPool, applicationUrl, new PgBoss(queueOwnerSettings(ownerPool)));
     expect(await started().getQueue("dispute-decision")).toMatchObject({ deadLetter: "decision-failed" });
+  });
+});
+
+describe("the Session Analyzer's queue holds at most one job for a flight, queued or running, and passes a job that fails for good to its dead letter (MVP §9; MVP §11, *The Run Harness*)", () => {
+  test("a second job for the same flight is taken as already queued and adds nothing; another flight's job is queued", async () => {
+    const queue = jobQueue(started());
+    await queue.send("session-analyzer", { flightId: "flight-sa-1", retry: 0 });
+    await queue.send("session-analyzer", { flightId: "flight-sa-1", retry: 3 });
+    await queue.send("session-analyzer", { flightId: "flight-sa-2", retry: 0 });
+    const jobs = await started().fetch("session-analyzer", { batchSize: 10 });
+    expect(jobs.map((j) => j.data)).toHaveLength(2);
+    expect(jobs.map((j) => j.data)).toEqual(
+      expect.arrayContaining([
+        { flightId: "flight-sa-1", retry: 0 },
+        { flightId: "flight-sa-2", retry: 0 },
+      ]),
+    );
+    await queue.send("session-analyzer", { flightId: "flight-sa-1", retry: 3 });
+    expect(await started().fetch("session-analyzer", { batchSize: 10 })).toEqual([]);
+  });
+
+  test("a job queued before its data carried a retry reads as retry 0 (L8)", () => {
+    expect(jobDataOf("session-analyzer", { flightId: "flight-old" })).toEqual({ flightId: "flight-old", retry: 0 });
+  });
+
+  test("a Session Analyzer job that fails for good passes to *session-analyzer-failed*", async () => {
+    expect(await started().getQueue("session-analyzer")).toMatchObject({
+      policy: "exclusive",
+      deadLetter: "session-analyzer-failed",
+    });
+  });
+
+  test("the migration gives a Session Analyzer queue made before this policy its policy and dead letter", async () => {
+    const { ownerPool, applicationUrl } = database();
+    const owner = new PgBoss(queueOwnerSettings(ownerPool));
+    await owner.start();
+    await owner.deleteQueue("session-analyzer");
+    await owner.createQueue("session-analyzer", { retryLimit: 2 });
+    expect(await owner.getQueue("session-analyzer")).toMatchObject({ policy: "standard" });
+    await owner.stop({ graceful: false });
+    await migrateDatabase(ownerPool, applicationUrl, new PgBoss(queueOwnerSettings(ownerPool)));
+    expect(await started().getQueue("session-analyzer")).toMatchObject({
+      policy: "exclusive",
+      deadLetter: "session-analyzer-failed",
+    });
   });
 });
