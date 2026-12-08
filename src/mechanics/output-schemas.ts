@@ -18,3 +18,29 @@ export const LLM_OUTPUT_SCHEMAS = [
   { name: "DisputeDecisionOutput", component: "Evaluator", schema: DisputeDecisionOutput },
   { name: "SessionAnalyzerOutput", component: "Session Analyzer", schema: SessionAnalyzerOutput },
 ] as const satisfies readonly { name: string; component: LlmComponent; schema: z.ZodType }[];
+
+/** The API's documented limits on the schemas of one request, as of 8 December 2026: optional fields, and fields of a union type */
+export const API_SCHEMA_LIMITS = { optional: 24, union: 16 } as const;
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+
+/** What one request's JSON Schema holds against the API's documented limits */
+export function schemaCounts(jsonSchema: unknown): { optional: number; union: number } {
+  const counts = { optional: 0, union: 0 };
+  const walk = (node: unknown): void => {
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
+    if (!isRecord(node)) return;
+    const { properties, required, anyOf, oneOf, type } = node;
+    if (isRecord(properties)) {
+      const kept = new Set(Array.isArray(required) ? required : []);
+      counts.optional += Object.keys(properties).filter((key) => !kept.has(key)).length;
+    }
+    if (Array.isArray(anyOf) || Array.isArray(oneOf) || Array.isArray(type)) counts.union += 1;
+    Object.values(node).forEach(walk);
+  };
+  walk(jsonSchema);
+  return counts;
+}
