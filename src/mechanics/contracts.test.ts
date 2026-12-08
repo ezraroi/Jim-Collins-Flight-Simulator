@@ -542,12 +542,16 @@ describe("K11 The verdict is derived by code. From the Rubric alone, the parser 
   const blocks = parseRubric(rubric);
   const ids = [...blocks.keys()];
   const quote = flight01.initialScene.slice(0, 40);
-  const find = (ruleId: string, result: "pass" | "fail" | "not applicable", change?: string) => ({
-    ruleId,
-    result,
-    evidence: result === "not applicable" ? [] : [{ from: "package" as const, quote }],
-    ...(change ? { change } : {}),
-  });
+  const find = (
+    ruleId: string,
+    result: "pass" | "fail" | "not applicable",
+    change = `change for ${ruleId}`,
+  ): GateFindings["findings"][number] =>
+    result === "not applicable"
+      ? { ruleId, result, evidence: [] }
+      : result === "fail"
+        ? { ruleId, result, evidence: [{ from: "package", quote }], change }
+        : { ruleId, result, evidence: [{ from: "package", quote }] };
   const base = (min: number, over: Record<string, "fail" | "not applicable"> = {}) => ({
     id: "report-1",
     flightPackageId: "package-1",
@@ -565,7 +569,7 @@ describe("K11 The verdict is derived by code. From the Rubric alone, the parser 
     findings: {
       findings: ids.map((id) => {
         const r = over[id] ?? (min === 0 && (id === "VP-03" || id === "VP-04") ? "not applicable" : "pass");
-        return find(id, r, r === "fail" ? `change for ${id}` : undefined);
+        return find(id, r);
       }),
     },
   });

@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { Stamp } from "./stamp.schema";
 
-export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.4";
+export const QUALITY_GATE_REPORT_SCHEMA_VERSION = "0.5";
 
 const text = z.string().min(1);
 const ruleId = z.string().regex(/^[A-Z]{2}-\d\d$/, "a rule ID such as SG-01");
@@ -12,33 +12,35 @@ const EvidenceSource = z.enum(["package", "collins-responses", "last-flown-packa
 /** GC-01; gate-verdict.ts */
 const Evidence = z.object({ from: EvidenceSource, quote: text }).strict();
 
-/** Rubric, Part 1 */
+const findingBase = {
+  ruleId,
+  evidence: z
+    .array(Evidence)
+    .describe(
+      "The words the finding rests on, each copied exactly from the input it names. Required on a pass or a fail; a finding with none is not a finding.",
+    ),
+  change: text.optional().describe("What would have to change."),
+  sameFlawAs: ruleId.optional().describe("Where one flaw breaks two rules, the second finding names the first."),
+};
+
+/** Rubric, Part 1; #106 */
 const Finding = z
-  .object({
-    ruleId,
-    result: z
-      .enum(["pass", "fail", "not applicable"])
-      .describe(
-        "*Not applicable* only where the Rubric says the rule is not judged: VP-03 and VP-04 where the Brief's minimum is 0.",
-      ),
-    evidence: z
-      .array(Evidence)
-      .describe(
-        "The words the finding rests on, each copied exactly from the input it names. Required on a pass or a fail; a finding with none is not a finding.",
-      ),
-    change: text.optional().describe("What would have to change. Required on a fail."),
-    sameFlawAs: ruleId.optional().describe("Where one flaw breaks two rules, the second finding names the first."),
-  })
-  .strict()
+  .discriminatedUnion("result", [
+    z.object({ ...findingBase, result: z.literal("pass") }).strict(),
+    z
+      .object({
+        ...findingBase,
+        result: z.literal("fail"),
+        change: text.describe("What would have to change."),
+      })
+      .strict(),
+    z
+      .object({ ...findingBase, result: z.literal("not applicable") })
+      .strict()
+      .describe("Only where the Rubric says the rule is not judged: VP-03 and VP-04 where the Brief's minimum is 0."),
+  ])
   .check(
     z.superRefine((f, ctx) => {
-      if (f.result === "fail" && !f.change) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["change"],
-          message: `a fail on ${f.ruleId} must say what would have to change`,
-        });
-      }
       if (f.result !== "not applicable" && f.evidence.length === 0) {
         ctx.addIssue({
           code: "custom",
