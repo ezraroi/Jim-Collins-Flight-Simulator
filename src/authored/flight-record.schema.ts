@@ -7,7 +7,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.4";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.5";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -131,6 +131,11 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         .optional()
         .describe(
           "When the first word of a streamed turn reached the pilot; required on a used streamed call, absent on a call whose words never reached the pilot. MVP §5, row 4; MVP §11.",
+        ),
+      stopReason: text
+        .optional()
+        .describe(
+          "Why the API says the reply ended, as it says it, such as end_turn or max_tokens; absent where the API gave none. A reply cut off at its maximum output length is refused. MVP §11, model rule 1.",
         ),
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
     })
