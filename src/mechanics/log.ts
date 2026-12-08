@@ -3,6 +3,7 @@ type LogLine =
   | { level: "error" | "warn" | "info"; event: "sign-in-library" }
   | { level: "error"; event: "job-failed"; job: string; jobId: string; error: string }
   | { level: "error"; event: "queue-error" }
+  | { level: "info"; event: "sweep"; flights: number; due: number }
   | { level: "info"; event: "worker-started" }
   | { level: "info"; event: "worker-stopping"; signal: string };
 

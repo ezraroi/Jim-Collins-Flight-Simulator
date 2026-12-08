@@ -1,7 +1,9 @@
 import { z } from "zod/v4";
 import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import { EVALUATION_REPORT_SCHEMA_VERSION } from "@/authored/evaluation-report.schema";
+import type { FlightPackage } from "@/authored/flight-package.schema";
 import { FlightEvent, keyOf, type FlightRecord, type Step } from "@/authored/flight-record.schema";
+import type { Stamp } from "@/authored/stamp.schema";
 import { RUNTIME_MOVE_SCHEMA_VERSION } from "@/authored/runtime-move.schema";
 import { SESSION_ANALYZER_INPUT_CONTRACT } from "@/authored/session-analyzer-input-contract";
 import {
@@ -23,12 +25,12 @@ import {
   runtimeMovesView,
   sessionEvidencePackage,
 } from "./flight-record-views";
-import { generate, type GenerateServices } from "./generate";
+import { generate, stampOf, type GenerateServices } from "./generate";
 import { jobDataOf } from "./jobs";
 import type { Models } from "./models";
 import { declaredRoute } from "./post-flight-views";
 import { file } from "./preparation-sources";
-import { reasonsOf } from "./result";
+import { notOk, ok, reasonsOf, type Result } from "./result";
 import { retried } from "./retry";
 import {
   assembleSessionEvidencePackage,
@@ -59,17 +61,28 @@ const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): S
 // MVP §11, *The flight record*
 const pilotReplyCount = (record: FlightRecord) => record.filter((e) => e.step === "pilot message").length;
 
-function flownParts(record: FlightRecord) {
+interface FlownParts {
+  pkg: FlightPackage;
+  bundle: Extract<FlightEvent, { step: "bundle" }>;
+  end: FlightEvent;
+}
+
+function flownPartsOf(record: FlightRecord): Result<FlownParts> {
   const pkg = flownPackage(record);
   const bundle = record.find((e) => e.step === "bundle");
   const end = record.find((e) => e.step === "end flight");
-  if (pkg === null || bundle?.step !== "bundle" || end === undefined)
-    throw new Error("the Session Analyzer finds no flown package, bundle or end flight in the record");
-  return { pkg, bundle, end };
+  return pkg === null || bundle?.step !== "bundle" || end === undefined
+    ? notOk("the Session Analyzer finds no flown package, bundle or end flight in the record")
+    : ok({ pkg, bundle, end });
 }
 
-function analyzerSources(texts: AuthoredTexts, record: FlightRecord): Sources {
-  const { pkg, bundle, end } = flownParts(record);
+function flownParts(record: FlightRecord): FlownParts {
+  const parts = flownPartsOf(record);
+  if (!parts.ok) throw new Error(parts.reasons.join("; "));
+  return parts.value;
+}
+
+function analyzerSources(texts: AuthoredTexts, { pkg, bundle, end }: FlownParts, record: FlightRecord): Sources {
   const asRecorded = keyOf(end);
   return present({
     "role-contract": file(texts, ROLE_CONTRACT_FILES["Session Analyzer"]),
@@ -91,9 +104,18 @@ function analyzerSources(texts: AuthoredTexts, record: FlightRecord): Sources {
   });
 }
 
+function analyzerContextOf(texts: AuthoredTexts, record: FlightRecord): Result<Context> {
+  const parts = flownPartsOf(record);
+  if (!parts.ok) return parts;
+  const context = assembleContext(SESSION_ANALYZER_INPUT_CONTRACT, analyzerSources(texts, parts.value, record));
+  return context.ok
+    ? context
+    : notOk(`the Session Analyzer's context cannot be assembled: ${context.reasons.join("; ")}`);
+}
+
 function analyzerContext(texts: AuthoredTexts, record: FlightRecord): Context {
-  const context = assembleContext(SESSION_ANALYZER_INPUT_CONTRACT, analyzerSources(texts, record));
-  if (!context.ok) throw new Error(`the Session Analyzer's context cannot be assembled: ${context.reasons.join("; ")}`);
+  const context = analyzerContextOf(texts, record);
+  if (!context.ok) throw new Error(context.reasons.join("; "));
   return context.value;
 }
 
@@ -180,28 +202,50 @@ export async function compareWhenBothExist(
   });
 }
 
+const done = (record: FlightRecord) => record.some((e) => e.step === "session evidence package");
+
+/** The stamp a Session Analyzer call would carry now; undefined where its context cannot be assembled. */
+export function stampNow(
+  { texts, models }: Pick<SessionAnalyzerServices, "texts" | "models">,
+  record: FlightRecord,
+): Stamp | undefined {
+  const context = analyzerContextOf(texts, record);
+  return context.ok
+    ? stampOf({
+        component: "Session Analyzer",
+        contract: SESSION_ANALYZER_INPUT_CONTRACT,
+        context: context.value,
+        model: models["Session Analyzer"],
+      })
+    : undefined;
+}
+
 export async function analyzeSession(services: SessionAnalyzerServices, data: unknown): Promise<void> {
-  const { flightId } = jobDataOf("session-analyzer", data);
+  const { flightId, retry: first } = jobDataOf("session-analyzer", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "Session Analyzer");
   await recordDroppedDeclarations(services, pilotId, record);
+  if (done(record)) return compareWhenBothExist(services, pilotId, flightId);
   const context = analyzerContext(services.texts, record);
   const sources = checkSources(services.texts, record);
-  const last = await retried((retry) =>
-    generate(services, {
-      pilotId,
-      key: keyAt(flightId, "session analyzer", { retry }),
-      component: "Session Analyzer",
-      contract: SESSION_ANALYZER_INPUT_CONTRACT,
-      context,
-      model: services.models["Session Analyzer"],
-      output: {
-        name: "SessionAnalyzerOutput",
-        version: SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION,
-        schema: SessionAnalyzerOutput,
-        check: (output) => reasonsOf(checkSessionAnalyzerOutput(output, sources)),
-      },
-    }),
+  const last = await retried(
+    (retry) =>
+      generate(services, {
+        pilotId,
+        key: keyAt(flightId, "session analyzer", { retry }),
+        component: "Session Analyzer",
+        contract: SESSION_ANALYZER_INPUT_CONTRACT,
+        context,
+        model: services.models["Session Analyzer"],
+        output: {
+          name: "SessionAnalyzerOutput",
+          version: SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION,
+          schema: SessionAnalyzerOutput,
+          check: (output) => reasonsOf(checkSessionAnalyzerOutput(output, sources)),
+        },
+      }),
+    first,
   );
+  // MVP §11, *The Run Harness*: a failed call is read from the record, so the job ends normally
   if (last.outcome !== "accepted") return;
   const { output, stamp } = last.generated;
   const join = joined(record, flightId, output, stamp);
@@ -213,4 +257,20 @@ export async function analyzeSession(services: SessionAnalyzerServices, data: un
     data: { producedWith: join.value.producedWith },
   });
   await compareWhenBothExist(services, pilotId, flightId);
+}
+
+const JOB_FAILED = "its job failed for good: the queue retries it no more, or it expired";
+
+export async function sessionAnalyzerFailed(services: SessionAnalyzerServices, data: unknown): Promise<void> {
+  const { flightId, retry } = jobDataOf("session-analyzer-failed", data);
+  const { pilotId, record } = await jobFlight(services.store, flightId, "failed Session Analyzer");
+  if (done(record)) return;
+  const context = analyzerContextOf(services.texts, record);
+  const reason = context.ok ? JOB_FAILED : context.reasons.join("; ");
+  await writtenOnce(services.store, {
+    ...keyAt(flightId, "session analyzer failed", { retry }),
+    pilotId,
+    at: services.clockAndIds.now(),
+    data: { reason },
+  });
 }

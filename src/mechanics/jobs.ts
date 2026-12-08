@@ -21,7 +21,14 @@ const SCHEMAS = {
   "dispute-decision": z
     .object({ flightId: id, feedbackId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS) })
     .strict(),
-  "session-analyzer": z.object({ flightId: id }).strict(),
+  "session-analyzer-failed": z
+    .object({ flightId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS).default(0) })
+    .strict(),
+  // L8: a job queued before its data carried a retry reads as retry 0
+  "session-analyzer": z
+    .object({ flightId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS).default(0) })
+    .strict(),
+  "session-analyzer-sweep": z.object({}).strict(),
 } as const;
 
 export type JobName = keyof typeof SCHEMAS;
@@ -32,7 +39,7 @@ export const JOB_NAMES = Object.keys(JOBS).filter((name): name is JobName => nam
 
 const QUEUE_OPTIONS = { retryLimit: 2, retryDelay: 5, retryBackoff: true, expireInSeconds: 900 } as const;
 
-export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobName }> = {
+export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobName; policy?: "exclusive" }> = {
   "preparation-failed": QUEUE_OPTIONS,
   "prepare-flight": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   "package-attempt": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
@@ -40,7 +47,14 @@ export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobNa
   debrief: { ...QUEUE_OPTIONS, deadLetter: "debrief-failed" },
   "decision-failed": QUEUE_OPTIONS,
   "dispute-decision": { ...QUEUE_OPTIONS, deadLetter: "decision-failed" },
-  "session-analyzer": QUEUE_OPTIONS,
+  "session-analyzer-failed": QUEUE_OPTIONS,
+  // MVP §11, *The Run Harness*: at most one job for a flight, queued or running
+  "session-analyzer": { ...QUEUE_OPTIONS, policy: "exclusive", deadLetter: "session-analyzer-failed" },
+  "session-analyzer-sweep": QUEUE_OPTIONS,
+};
+
+const SINGLETON_KEYS: { [N in JobName]?: (data: JobData<N>) => string } = {
+  "session-analyzer": (data) => data.flightId,
 };
 
 const MODEL_STEPS_IN_A_PACKAGE_ATTEMPT = 2;
@@ -66,6 +80,9 @@ export const sessionAnalyzerExpiry = (settings: ModelSettings) => expiry(MODEL_S
 
 export const QUEUE_SCHEMA = "pgboss";
 
+// MVP §11, *The Run Harness*: every hour, on the hour
+export const SWEEP_SCHEDULE = "0 * * * *";
+
 export const queueOwnerSettings = (ownerPool: Pool): ConstructorOptions => ({
   db: { executeSql: (text, values) => ownerPool.query(text, values) },
   schema: QUEUE_SCHEMA,
@@ -79,7 +96,8 @@ export const queueSettings = (connectionString: string, worker: boolean): Constr
   schema: QUEUE_SCHEMA,
   migrate: false,
   createSchema: false,
-  schedule: false,
+  // MVP §11, *The Run Harness*: the sweep's timer runs in the worker
+  schedule: worker,
   supervise: worker,
   reindex: false,
 });
@@ -99,11 +117,13 @@ export function jobQueue(boss: PgBoss, expiries: Expiries = {}): JobQueue {
     async send(name, data, connection) {
       const checked = JOBS[name].parse(data);
       const expireInSeconds = expiries[name];
+      const singletonKey = SINGLETON_KEYS[name]?.(checked);
       const sent = await boss.send(name, checked, {
         ...(connection === undefined ? {} : { db: connection }),
         ...(expireInSeconds === undefined ? {} : { expireInSeconds }),
+        ...(singletonKey === undefined ? {} : { singletonKey }),
       });
-      if (sent === null) throw new Error(`the queue took no "${name}" job`);
+      if (sent === null && singletonKey === undefined) throw new Error(`the queue took no "${name}" job`);
     },
   };
 }

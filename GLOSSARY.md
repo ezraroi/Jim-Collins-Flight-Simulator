@@ -298,6 +298,10 @@ _See_: SC §14
 **Flight pipeline**:
 "The flight pipeline is every step from the pilot's request for a flight to the end of the Session Analyzer's work" — MVP §11
 
+**Sweep**:
+"the sweep is a job the worker runs every hour and when it starts, which reads the record and queues the job for whatever each ended flight still owes" — MVP §11
+_See_: MVP §11, *The Run Harness*
+
 **Refuse**:
 "Refuse is the Run Harness's word for an output it will not use, a turn included" — MVP §11
 _See_: MVP §11, *The Run Harness*

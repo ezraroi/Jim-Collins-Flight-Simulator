@@ -7,7 +7,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.5";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.6";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -40,6 +40,8 @@ export const Step = z.enum([
   "acknowledgment",
   "debrief closed",
   "session analyzer",
+  "session analyzer failed",
+  "session analyzer reopened",
   "session evidence package",
   "undeclared-help comparison",
   "dropped declarations",
@@ -77,6 +79,8 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   acknowledgment: { attempt: "dispute", turnIndex: false, retry: false },
   "debrief closed": { attempt: "none", turnIndex: false, retry: false },
   "session analyzer": { attempt: "none", turnIndex: false, retry: true },
+  "session analyzer failed": { attempt: "none", turnIndex: false, retry: true },
+  "session analyzer reopened": { attempt: "none", turnIndex: false, retry: true },
   "session evidence package": { attempt: "none", turnIndex: false, retry: false },
   "undeclared-help comparison": { attempt: "none", turnIndex: false, retry: false },
   "dropped declarations": { attempt: "none", turnIndex: false, retry: false },
@@ -245,6 +249,18 @@ const DATA = {
     "The pilot pressed Done and left the debrief. No dispute or feedback opens after it (MVP §9; interface specification, IF-19). Without a debrief shown, only when no report was accepted and an Evaluator call failed or was refused, or the debrief's job failed for good (IF-17).",
   ),
   "session analyzer": modelCall("Session Analyzer"),
+  "session analyzer failed": z
+    .object({ reason: text.describe("Why the Session Analyzer's work failed for good, as code found it.") })
+    .strict()
+    .describe(
+      "A Session Analyzer job failed for good: the queue retries it no more, or it expired, or its context could not be assembled. Written once for each job, its retry that of the job's first attempt, and never after a Session Evidence Package (MVP §9; MVP §11, *The Run Harness*).",
+    ),
+  "session analyzer reopened": z
+    .object({ reopenedBy: text.describe("Who asked for the Session Analyzer to run again.") })
+    .strict()
+    .describe(
+      "The Session Analyzer's work, failed for good, is owed again because someone asked, after a fix. Its retry is the first retry of the run it opens, so it is written once for each run, and never after a Session Evidence Package (MVP §9; MVP §11, *The Run Harness*).",
+    ),
   "session evidence package": SessionEvidenceJoin,
   "undeclared-help comparison": UndeclaredHelpComparison.omit({
     flightId: true,
@@ -312,6 +328,8 @@ const EVENT_SCHEMAS = {
   acknowledgment: eventFor("acknowledgment"),
   "debrief closed": eventFor("debrief closed"),
   "session analyzer": eventFor("session analyzer"),
+  "session analyzer failed": eventFor("session analyzer failed"),
+  "session analyzer reopened": eventFor("session analyzer reopened"),
   "session evidence package": eventFor("session evidence package"),
   "undeclared-help comparison": eventFor("undeclared-help comparison"),
   "dropped declarations": eventFor("dropped declarations"),
@@ -379,6 +397,7 @@ export const FlightRecord = z.array(FlightEvent).check(
     let closed = false;
     let ended = false;
     let flightEnded = false;
+    let joined = false;
     const [first] = events;
     if (first === undefined) return;
     events.forEach((e, i) => {
@@ -403,6 +422,13 @@ export const FlightRecord = z.array(FlightEvent).check(
           ctx.addIssue({ code: "custom", path: [i], message: `"${e.step}" is a second ending of one request` });
         ended = true;
       }
+      if (e.step === "session evidence package") joined = true;
+      if (joined && (e.step === "session analyzer failed" || e.step === "session analyzer reopened"))
+        ctx.addIssue({
+          code: "custom",
+          path: [i],
+          message: `"${e.step}" after the Session Evidence Package (MVP §9)`,
+        });
       if (e.step === "debrief shown") shown = true;
       if (e.step === "debrief failed") {
         if (shown || evaluatorUsed)

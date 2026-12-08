@@ -178,6 +178,8 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
       case "debrief shown":
       case "debrief closed":
       case "session analyzer":
+      case "session analyzer failed":
+      case "session analyzer reopened":
       case "session evidence package":
       case "undeclared-help comparison":
       case "dropped declarations":

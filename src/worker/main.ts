@@ -16,12 +16,14 @@ import {
   packageAttemptExpiry,
   queueSettings,
   sessionAnalyzerExpiry,
+  SWEEP_SCHEDULE,
 } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
 import { modelsOf } from "@/mechanics/models";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
 import { packageAttempt, preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
-import { analyzeSession } from "@/mechanics/session-analyzer";
+import { analyzeSession, sessionAnalyzerFailed } from "@/mechanics/session-analyzer";
+import { sweep } from "@/mechanics/session-analyzer-owed";
 import { jobHandler } from "./job-handler";
 
 const config = loadConfig();
@@ -82,6 +84,16 @@ await boss.work(
   "session-analyzer",
   jobHandler("session-analyzer", (data) => analyzeSession(services, data)),
 );
+await boss.work(
+  "session-analyzer-failed",
+  jobHandler("session-analyzer-failed", (data) => sessionAnalyzerFailed(services, data)),
+);
+await boss.work(
+  "session-analyzer-sweep",
+  jobHandler("session-analyzer-sweep", () => sweep(services)),
+);
+await boss.schedule("session-analyzer-sweep", SWEEP_SCHEDULE, {});
+await services.queue.send("session-analyzer-sweep", {});
 log({ level: "info", event: "worker-started" });
 
 for (const signal of ["SIGTERM", "SIGINT"] as const)

@@ -17,6 +17,7 @@
     "stack": "tsx stack.ts",
     "probe-streamed-order": "tsx probe-streamed-order.ts",
     "design-team-read": "docker compose run --rm -T --no-deps web node_modules/.bin/tsx design-team-read.ts",
+    "session-analyzer": "docker compose run --rm -T --no-deps web node_modules/.bin/tsx session-analyzer.ts",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

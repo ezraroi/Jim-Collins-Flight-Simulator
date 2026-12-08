@@ -2316,3 +2316,42 @@ describe("K42 SA-09's own words are the output fields the Session Analyzer Role 
     expect(() => ownWordFieldsOf(planted)).toThrow();
   });
 });
+
+describe("K43 *Session Analyzer failed* and *Session Analyzer reopened* (MVP §9; MVP §11, *The Run Harness*): flight 01 without its Session Evidence Package, then the Session Analyzer failing for good and then reopened at the next run's first retry, parses; either one keyed by an attempt or a turn index, a failure with no reason, a reopening that names nobody, and either one after the Session Evidence Package do not.", () => {
+  const unjoined = record01.filter(
+    (e) => e.step !== "session evidence package" && e.step !== "undeclared-help comparison",
+  );
+  const last = defined(record01.at(-1));
+  const failed = {
+    flightId: last.flightId,
+    pilotId: last.pilotId,
+    step: "session analyzer failed",
+    attempt: "",
+    turnIndex: 0,
+    retry: 0,
+    at: "2026-12-04T11:00:00Z",
+    data: { reason: "its context could not be assembled" },
+  };
+  const reopened = {
+    ...failed,
+    step: "session analyzer reopened",
+    retry: 3,
+    at: "2026-12-05T09:00:00Z",
+    data: { reopenedBy: "Roi" },
+  };
+
+  test("K43 the Session Analyzer failing for good, then reopened, parses", () => {
+    expect(parses([...unjoined, failed, reopened])).toBe(true);
+  });
+
+  test.each<[string, () => unknown[]]>([
+    ["a failure keyed by an attempt", () => [...unjoined, { ...failed, attempt: "1" }]],
+    ["a reopening keyed by a turn index", () => [...unjoined, { ...reopened, turnIndex: 2 }]],
+    ["a failure with no reason", () => [...unjoined, { ...failed, data: {} }]],
+    ["a reopening that names nobody", () => [...unjoined, failed, { ...reopened, data: {} }]],
+    ["a failure after the Session Evidence Package", () => [...record01, failed]],
+    ["a reopening after the Session Evidence Package", () => [...record01, reopened]],
+  ])("K43 fails on a planted record with %s", (_name, events) => {
+    expect(parses(events())).toBe(false);
+  });
+});

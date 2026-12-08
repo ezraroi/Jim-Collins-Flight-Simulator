@@ -39,7 +39,9 @@ import {
   runPreparation,
 } from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
-import { analyzeSession } from "./session-analyzer";
+import { analyzeSession, sessionAnalyzerFailed } from "./session-analyzer";
+import { reopenSessionAnalyzer, sessionAnalyzerOwing, sweep } from "./session-analyzer-owed";
+import { SESSION_ANALYZER_LIMITS } from "./session-analyzer-stands";
 import { compareUndeclaredHelp } from "./session-evidence-checks";
 
 const database = migratedTestDatabase();
@@ -101,8 +103,15 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS) => ({
 });
 
 async function queued<N extends "debrief" | "session-analyzer">(name: N, flightId: string): Promise<JobData<N>[]> {
-  const jobs = await queue().fetch<unknown>(name, { batchSize: 50 });
-  return jobs.map((j) => jobDataOf(name, j.data)).filter((d) => d.flightId === flightId);
+  const jobs = (await queue().fetch<unknown>(name, { batchSize: 50 })).filter(
+    (j) => jobDataOf(name, j.data).flightId === flightId,
+  );
+  if (jobs.length > 0)
+    await queue().complete(
+      name,
+      jobs.map((j) => j.id),
+    );
+  return jobs.map((j) => jobDataOf(name, j.data));
 }
 
 interface Flown {
@@ -190,7 +199,7 @@ describe("End flight queues the Session Analyzer's job, whose output passes its 
     const { pilotId, flightId, analysis } = await flownAndEnded(newPilot(), {
       runtime: [{ text: JSON.stringify(turn(1)) }, { text: JSON.stringify(scaffolded()) }],
     });
-    expect(analysis).toEqual({ flightId });
+    expect(analysis).toEqual({ flightId, retry: 0 });
     const fake = fakeAnthropic();
     await analyzeSession(servicesWith(fake), analysis);
     const record = await store().flight(pilotId, flightId);
@@ -574,5 +583,205 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
     const { record } = await run([]);
     expect(EvaluationReport.parse(evaluationReports(record)[0]).undeclaredHelp).toHaveLength(1);
     expect(undeclaredHelpComparison(record)).toMatchObject({ evaluatorOnly: [1], callsForDesignTeamRead: true });
+  });
+});
+
+describe("a later run continues the retries and rewrites nothing; a job that fails for good is recorded once through its dead letter (MVP §9; MVP §11, *The Run Harness*)", () => {
+  const failing: ScriptedReply = { status: 500 };
+
+  test("after a run of retryable failures, a job at retry 3 calls at 3, 4 and 5, keeps every earlier call as written, and joins the first accepted output", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [failing, failing, failing] })), analysis);
+    const before = await store().flight(pilotId, flightId);
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [failing] })), { flightId, retry: 3 });
+    const record = await store().flight(pilotId, flightId);
+    expect(record.slice(0, before.length)).toEqual(before);
+    expect(analyzerCalls(record).map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "failed"],
+      [1, "failed"],
+      [2, "failed"],
+      [3, "failed"],
+      [4, "accepted"],
+    ]);
+    expect(steps(record, "session evidence package")).toHaveLength(1);
+  });
+
+  test("a job for a flight whose Session Evidence Package exists calls no model and adds nothing", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic()), analysis);
+    const record = await store().flight(pilotId, flightId);
+    const fake = fakeAnthropic();
+    await analyzeSession(servicesWith(fake), { flightId, retry: 3 });
+    expect(analyzerRequests(fake)).toEqual([]);
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+  });
+
+  async function failedForGood(flightId: string, retry = 0): Promise<unknown> {
+    await queue().send("session-analyzer", { flightId, retry }, { retryLimit: 0, singletonKey: flightId });
+    const jobs = await queue().fetch<unknown>("session-analyzer", { batchSize: 50 });
+    const mine = jobs.find((j) => jobDataOf("session-analyzer", j.data).flightId === flightId);
+    if (mine === undefined) throw new Error("no Session Analyzer job was queued");
+    await queue().fail("session-analyzer", mine.id);
+    const dead = await queue().fetch<unknown>("session-analyzer-failed", { batchSize: 50 });
+    const found = dead.find((j) => jobDataOf("session-analyzer-failed", j.data).flightId === flightId);
+    if (found === undefined) throw new Error("the failed Session Analyzer job reached no dead-letter queue");
+    return found.data;
+  }
+
+  test("a job the queue fails for good reaches *session-analyzer-failed*, which writes *session analyzer failed* once, at its job's retry, with why", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    const data = await failedForGood(flightId, 3);
+    expect(data).toEqual({ flightId, retry: 3 });
+    await sessionAnalyzerFailed(servicesWith(fakeAnthropic()), data);
+    await sessionAnalyzerFailed(servicesWith(fakeAnthropic()), data);
+    expect(steps(await store().flight(pilotId, flightId), "session analyzer failed")).toEqual([
+      expect.objectContaining({ attempt: "", turnIndex: 0, retry: 3 }),
+    ]);
+    const [failed] = steps(await store().flight(pilotId, flightId), "session analyzer failed");
+    expect(failed?.step === "session analyzer failed" ? failed.data.reason : "").toContain("job failed for good");
+  });
+
+  test("where the context cannot be assembled, the reason says so", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    const broken = editedTexts(TEXTS, { "collins-grounding-policy.md": () => "" });
+    await sessionAnalyzerFailed(servicesWith(fakeAnthropic(), broken), { flightId, retry: 0 });
+    const [failed] = steps(await store().flight(pilotId, flightId), "session analyzer failed");
+    expect(failed?.step === "session analyzer failed" ? failed.data.reason : "").toContain("cannot be assembled");
+  });
+
+  test("nothing is written once a Session Evidence Package exists", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic()), analysis);
+    await sessionAnalyzerFailed(servicesWith(fakeAnthropic()), { flightId, retry: 0 });
+    expect(steps(await store().flight(pilotId, flightId), "session analyzer failed")).toEqual([]);
+  });
+});
+
+describe("the sweep reads from the record what each ended flight still owes, and queues or writes it; a failure is owed again when its stamp changes, or by hand (MVP §9; MVP §11, *The Run Harness*)", () => {
+  const failing: ScriptedReply = { status: 500 };
+  const cutOff: ScriptedReply = { text: '{"declaredScaffolds": [', stopReason: "max_tokens" };
+  const minutesFromNow = (minutes: number) => new Date(Date.parse(now()) + minutes * 60_000).toISOString();
+  const at = (when: string, fake = fakeAnthropic(), texts: AuthoredTexts = TEXTS) => ({
+    ...servicesWith(fake, texts),
+    queue: jobQueue(queue()),
+    clockAndIds: { now: () => when, newId: () => clockAndIds.newId() },
+  });
+  const swept = async (when: string, texts: AuthoredTexts = TEXTS) => {
+    await sweep(at(when, fakeAnthropic(), texts), () => undefined);
+  };
+  const bumpedContract = () =>
+    editedTexts(TEXTS, {
+      "session-analyzer-role-contract.md": (t) => t.replace(/^\*\*Version:\*\* [0-9.]+/m, "**Version:** 9.9"),
+    });
+
+  test("a run of retryable failures stays owed: the sweep queues nothing before the wait, then the next run at retry 3, whose output is joined", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [failing, failing, failing] })), analysis);
+    await swept(now());
+    expect(await queued("session-analyzer", flightId)).toEqual([]);
+    await swept(minutesFromNow(SESSION_ANALYZER_LIMITS.firstWaitMinutes + 1));
+    const [next, ...more] = await queued("session-analyzer", flightId);
+    expect(more).toEqual([]);
+    expect(next).toEqual({ flightId, retry: 3 });
+    await analyzeSession(servicesWith(fakeAnthropic()), next);
+    const record = await store().flight(pilotId, flightId);
+    expect(analyzerCalls(record).map((c) => c.retry)).toEqual([0, 1, 2, 3]);
+    expect(steps(record, "session evidence package")).toHaveLength(1);
+  });
+
+  test("a flight whose replies are cut off at their maximum output length fails for good, and the sweep never runs it again while its stamp is unchanged", async () => {
+    const { flightId, analysis } = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [cutOff, cutOff, cutOff] })), analysis);
+    await swept(minutesFromNow(60 * 24));
+    expect(await queued("session-analyzer", flightId)).toEqual([]);
+    const [listed] = (await sessionAnalyzerOwing(servicesWith(fakeAnthropic()))).filter((o) => o.flightId === flightId);
+    expect(listed?.stands.stands === "failed for good" ? listed.stands.reason : "").toContain("output limit");
+  });
+
+  test("after a new Role Contract version, the same failed flight is owed again and the sweep runs it with no command", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [cutOff, cutOff, cutOff] })), analysis);
+    const texts = bumpedContract();
+    await swept(now(), texts);
+    const [next] = await queued("session-analyzer", flightId);
+    expect(next).toEqual({ flightId, retry: 3 });
+    if (next === undefined) throw new Error("the sweep queues the flight");
+    await analyzeSession(servicesWith(fakeAnthropic(), texts), next);
+    const record = await store().flight(pilotId, flightId);
+    expect(analyzerCalls(record).at(-1)?.data.stamp.producedWith).toMatchObject({ "role-contract": "9.9" });
+    expect(steps(record, "session evidence package")).toHaveLength(1);
+  });
+
+  test("the command lists owed and failed flights with their reasons and changes nothing; reopening a failed flight writes who asked, once, and its run succeeds under new keys", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [cutOff, cutOff, cutOff] })), analysis);
+    const before = await store().flight(pilotId, flightId);
+    const listed = await sessionAnalyzerOwing(servicesWith(fakeAnthropic()));
+    expect(listed.find((o) => o.flightId === flightId)?.stands.stands).toBe("failed for good");
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
+    expect(await reopenSessionAnalyzer(at(now()), flightId, "Roi")).toEqual({
+      ok: true,
+      value: { flightId, retry: 3 },
+    });
+    expect((await reopenSessionAnalyzer(at(now()), flightId, "Roi")).ok).toBe(false);
+    const record = await store().flight(pilotId, flightId);
+    expect(steps(record, "session analyzer reopened")).toEqual([
+      expect.objectContaining({ retry: 3, data: { reopenedBy: "Roi" } }),
+    ]);
+    const [next] = await queued("session-analyzer", flightId);
+    expect(next).toEqual({ flightId, retry: 3 });
+    if (next === undefined) throw new Error("reopening queues the run");
+    await analyzeSession(servicesWith(fakeAnthropic()), next);
+    expect(steps(await store().flight(pilotId, flightId), "session evidence package")).toHaveLength(1);
+  });
+
+  test("reopening is refused for a flight that is not failed for good", async () => {
+    const { flightId } = await flownAndEnded();
+    expect(await reopenSessionAnalyzer(at(now()), flightId, "Roi")).toMatchObject({ ok: false });
+    expect(await reopenSessionAnalyzer(at(now()), "no-such-flight", "Roi")).toMatchObject({ ok: false });
+  });
+
+  test("with every queued job lost, the sweep queues each owed flight, never a done one; two sweeps queue one job for a flight", async () => {
+    const owed = await flownAndEnded();
+    const finished = await flownAndEnded();
+    await analyzeSession(servicesWith(fakeAnthropic()), finished.analysis);
+    await swept(now());
+    await swept(now());
+    expect(await queued("session-analyzer", owed.flightId)).toEqual([{ flightId: owed.flightId, retry: 0 }]);
+    expect(await queued("session-analyzer", finished.flightId)).toEqual([]);
+  });
+
+  test("for a flight whose Session Evidence Package exists but whose comparison was lost in a crash, the sweep queues the job that writes it, once, with no model call", async () => {
+    const { pilotId, flightId, analysis, debrief } = await flownAndEnded();
+    const crashesBeforeTheComparison = {
+      ...store(),
+      append: async (event: FlightEvent) => {
+        if (event.step === "undeclared-help comparison") throw new Error("planted crash");
+        return store().append(event);
+      },
+    };
+    await analyzeSession(servicesWith(fakeAnthropic()), analysis);
+    await expect(
+      writeDebrief({ ...servicesWith(fakeAnthropic()), store: crashesBeforeTheComparison }, debrief),
+    ).rejects.toThrow("planted crash");
+    expect(steps(await store().flight(pilotId, flightId), "undeclared-help comparison")).toEqual([]);
+    await swept(now());
+    const [job] = await queued("session-analyzer", flightId);
+    if (job === undefined) throw new Error("the sweep queues the job");
+    const fake = fakeAnthropic();
+    await analyzeSession(servicesWith(fake), job);
+    expect(analyzerRequests(fake)).toEqual([]);
+    expect(steps(await store().flight(pilotId, flightId), "undeclared-help comparison")).toHaveLength(1);
+    await swept(now());
+    expect(await queued("session-analyzer", flightId)).toEqual([]);
+  });
+
+  test("an ended flight whose job was lost gets its dropped declarations from the job the sweep queues", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    await swept(now());
+    const [job] = await queued("session-analyzer", flightId);
+    if (job === undefined) throw new Error("the sweep queues the job");
+    await analyzeSession(servicesWith(fakeAnthropic()), job);
+    expect(steps(await store().flight(pilotId, flightId), "dropped declarations")).toHaveLength(1);
   });
 });
