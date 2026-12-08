@@ -1,13 +1,6 @@
-/**
- * The Package Quality Gate's Role Input Contract, version 0.2: what the Context
- * Assembler loads into the Gate LLM's context and what it leaves out (SC §6.9,
- * §11.4). The Gate's Role Contract (package-quality-gate-role-contract.md)
- * states the duties these inputs serve; every input below names the duty or
- * rule that needs it.
- */
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT_VERSION = "0.2";
+export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT_VERSION = "0.3";
 
 export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Package Quality Gate",
@@ -68,7 +61,8 @@ export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
       fields: ["id", "aim", "flightFormat", "collinsRetrievalDirection", "scenarioVariationConstraints"],
       version: "as recorded",
       when: "always",
-      neededFor: "GC-01, GC-03: the aim, the drawn concept (RB-06) and the minimum structural differences the package is judged against",
+      neededFor:
+        "GC-01, GC-03: the aim, the drawn concept (RB-06) and the minimum structural differences the package is judged against",
     },
     {
       artifact: "collins-evidence-bundle",
@@ -80,7 +74,8 @@ export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
       artifact: "designer-output",
       version: "as recorded",
       when: "always: the Flight Package and the Package Designer's list of Collins responses",
-      neededFor: "GC-01: the package under review, and the withheld and qualified claims CG-21 and CG-23 are judged against",
+      neededFor:
+        "GC-01: the package under review, and the withheld and qualified claims CG-21 and CG-23 are judged against",
       priorRoleOutput: true,
     },
     {
@@ -97,7 +92,8 @@ export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
     },
     {
       artifact: "rejected-package",
-      reason: "SC §11.2 (a fresh context) and §11.3 (an earlier attempt could anchor the review): each review starts fresh",
+      reason:
+        "SC §11.2 (a fresh context) and §11.3 (an earlier attempt could anchor the review): each review starts fresh",
     },
     {
       artifact: "quality-gate-report",
@@ -110,7 +106,8 @@ export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
     {
       artifact: "practice-brief",
       fields: ["patternsToAvoid", "selectionRationale", "producedWith"],
-      reason: "VP-02 is decided by code, no rule the Gate judges needs how the aim was drawn, and none needs the Brief's version stamps (SC §11.3)",
+      reason:
+        "VP-02 is decided by code, no rule the Gate judges needs how the aim was drawn, and none needs the Brief's version stamps (SC §11.3)",
     },
     {
       artifact: "pilot-model-hypothesis",

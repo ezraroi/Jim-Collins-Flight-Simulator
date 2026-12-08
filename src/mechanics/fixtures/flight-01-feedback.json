@@ -135,6 +135,7 @@
   "disputeType": "Collins/content correction",
   "target": {
    "kind": "debrief",
+   "about": "omission",
    "evaluationReportId": "r-flight-01"
   },
   "pilotText": "My 'firing bullets' line was Fire Bullets, Then Cannonballs, and the debrief ignored it.",

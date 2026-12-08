@@ -1,6 +1,6 @@
 # Collins Strategic Flight Simulator
 
-A deliberate-practice system that develops Collins-informed strategic advisory readiness through simulated flights. This file holds each term its governing documents, authored artifacts and code use, once. Where a document defines a term, the entry quotes that definition word for word, in quotation marks, and names its source; the source governs, and `npm run validate-contracts` fails if the quote and the source differ. Where no document defines a term, the entry gives the glossary's own definition, without quotation marks. Where one of those definitions disagrees with how a Constitution uses the term, the Constitution governs and the entry is corrected. A *See* line names where a term's rules are stated: `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition.
+A deliberate-practice system that develops Collins-informed strategic advisory readiness through simulated flights. This file holds each term its governing documents, authored artifacts and code use, once. Where a document defines a term, the entry quotes that definition word for word, in quotation marks, and names its source; the source governs, and a test, `contracts.test.ts` (K41), fails if the quote and the source differ. Where no document defines a term, the entry gives the glossary's own definition, without quotation marks. Where one of those definitions disagrees with how a Constitution uses the term, the Constitution governs and the entry is corrected. A *See* line names where a term's rules are stated: `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition.
 
 ## Language
 
@@ -352,6 +352,18 @@ _See_: MVP §11, *How the application runs*
 **Release**:
 "a release is a build together with its configuration" — MVP §11
 _See_: MVP §11, *How the application runs*
+
+**Real stack**:
+"`up` builds and starts the real stack, on Anthropic's API, with the settings in the checkout's `.env`" — MVP §11
+_See_: MVP §11, *The local stack*
+
+**Fake stack**:
+"`up --fake` starts the fake stack: the same stack on a fake of Anthropic's API, so that it calls no real model" — MVP §11
+_See_: MVP §11, *The local stack*
+
+**Check stack**:
+"`npm run check` runs its end-to-end tests on a throwaway stack of its own, the check stack" — MVP §11
+_See_: MVP §11, *The local stack*
 
 ### Governance
 

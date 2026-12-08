@@ -1,0 +1,198 @@
+import { z } from "zod/v4";
+import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
+import type { FlightPackage } from "@/authored/flight-package.schema";
+import { keyOf, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
+import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
+import { RUNTIME_MOVE_SCHEMA_VERSION, RuntimeMove, RuntimeTurn } from "@/authored/runtime-move.schema";
+import { hasEnded } from "./end-flight";
+import {
+  constitutionSections,
+  constitutionText,
+  ROLE_CONTRACT_FILES,
+  SCAFFOLD_LADDER,
+  type AuthoredTexts,
+} from "./authored-texts";
+import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
+import { generate, type GenerateServices, type Generation } from "./generate";
+import { flownPackage, runtimeConversation } from "./flight-record-views";
+import { firstCallChoice, type ModelChoice, type Models } from "./models";
+import { file } from "./preparation-sources";
+import { reasonsOf } from "./result";
+import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
+import { checkRuntimeMove, checkRuntimeTurn, type RunState } from "./runtime-turn-checks";
+import { keyAt } from "./flight-record-store";
+
+export interface RuntimeServices extends GenerateServices {
+  texts: AuthoredTexts;
+  models: Models;
+}
+
+export interface TurnSink {
+  voice(voice: RuntimeMove["voice"]): void;
+  words(words: string): void;
+  restart(): void;
+}
+
+// MVP §11, *How the application runs*
+const KEPT_TEXTS = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"] as const;
+
+// MVP §11, *The model*
+const EACH_TURN = ["run-state", "refused-runtime-turn"] as const;
+
+const AFTER_THE_FLIGHT_ENDED = "the turn arrived after the flight ended (IF-14)";
+
+const SECOND_USED_OUTPUT = "a second used output at this turn";
+
+const Parts = z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() }));
+
+type RuntimeEvent = Extract<FlightEvent, { step: "runtime" }>;
+
+const isRuntime = (e: FlightEvent): e is RuntimeEvent => e.step === "runtime";
+
+// MVP §11, *How the application runs*
+function firstCall(record: FlightRecord): { kept: Sources; model: ModelChoice } | undefined {
+  const first = record.find(isRuntime);
+  if (first === undefined) return undefined;
+  const parsed = Parts.safeParse(Reflect.get(Object(first.data.context), "parts"));
+  if (!parsed.success) throw new Error("the flight's first Runtime call keeps no context parts");
+  const kept: Sources = {};
+  for (const part of parsed.data) {
+    const artifact = KEPT_TEXTS.find((a) => a === part.artifact);
+    if (artifact !== undefined) kept[artifact] = { version: part.version, content: part.content };
+  }
+  return { kept, model: firstCallChoice(first.data) };
+}
+
+function ladderText(texts: AuthoredTexts): Source | undefined {
+  const found = constitutionSections(texts, SCAFFOLD_LADDER);
+  return found === undefined ? undefined : { version: found.version, content: found.text };
+}
+
+function capabilityText(texts: AuthoredTexts, aim: string): Source | undefined {
+  const found = constitutionText(texts, aim);
+  return found === undefined ? undefined : { version: found.version, content: found.text };
+}
+
+function refusedTurns(record: FlightRecord, turnIndex: number, retry: number): Source | undefined {
+  const from = retry - (retry % MODEL_CALL_ATTEMPTS);
+  const refused = record
+    .filter(isRuntime)
+    .filter((e) => e.turnIndex === turnIndex && e.retry >= from && e.retry < retry && e.data.outcome === "refused")
+    .sort((a, b) => a.retry - b.retry);
+  if (refused.length === 0) return undefined;
+  return {
+    version: refused.map(keyOf).join(", "),
+    content: refused.map((e) => ({ turn: e.data.output, reasons: e.data.reasons })),
+  };
+}
+
+const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): Sources => {
+  const loaded: [string, Source | undefined][] = Object.entries(sources);
+  return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
+};
+
+function runtimeSources(
+  texts: AuthoredTexts,
+  models: Models,
+  record: FlightRecord,
+  turnIndex: number,
+  retry: number,
+): { sources: Sources; model: ModelChoice; state: RunState } {
+  const pkg = flownPackage(record);
+  const bundle = record.find((e) => e.step === "bundle");
+  const last = record.at(-1);
+  if (pkg === null || bundle === undefined || last === undefined) throw new Error("the flight holds no flown package");
+  const read = keyOf(last);
+  const state: RunState = { nextTurnIndex: turnIndex, pilotRepliesSoFar: turnIndex - 1 };
+  const first = firstCall(record);
+  const current: Sources = present({
+    "role-contract": file(texts, ROLE_CONTRACT_FILES.Runtime),
+    "capability-text": capabilityText(texts, pkg.references.capability),
+    "scaffold-ladder-text": ladderText(texts),
+    "collins-grounding-policy": file(texts, "collins-grounding-policy.md"),
+  });
+  const sources = present({
+    ...(first?.kept ?? current),
+    "flight-package": { version: pkg.id, content: pkg },
+    "collins-evidence-bundle": { version: keyOf(bundle), content: bundle.data },
+    "runtime-move-schema": {
+      version: `runtime-move.schema ${RUNTIME_MOVE_SCHEMA_VERSION}, collins-response.schema ${COLLINS_RESPONSE_SCHEMA_VERSION}`,
+      content: z.toJSONSchema(RuntimeTurn),
+    },
+    "run-state": { version: read, content: state },
+    "runtime-conversation-turns": { version: read, content: runtimeConversation(record, turnIndex) },
+    "refused-runtime-turn": refusedTurns(record, turnIndex, retry),
+  });
+  return { sources, model: first?.model ?? models.Runtime, state };
+}
+
+export function runtimeContext(
+  texts: AuthoredTexts,
+  models: Models,
+  record: FlightRecord,
+  turnIndex: number,
+  retry: number,
+): { context: Context; model: ModelChoice; state: RunState; pkg: FlightPackage } {
+  const pkg = flownPackage(record);
+  if (pkg === null) throw new Error("the flight holds no flown package");
+  const { sources, model, state } = runtimeSources(texts, models, record, turnIndex, retry);
+  const context = assembleContext(RUNTIME_INPUT_CONTRACT, sources, EACH_TURN);
+  if (!context.ok) throw new Error(`the Runtime's context cannot be assembled: ${context.reasons.join("; ")}`);
+  return { context: context.value, model, state, pkg };
+}
+
+export async function runtimeTurn(
+  services: RuntimeServices,
+  pilotId: string,
+  flightId: string,
+  turnIndex: number,
+  sink: TurnSink,
+  firstRetry = 0,
+): Promise<Generation<RuntimeTurn>> {
+  let shown = false;
+  const ended = () => hasEnded(services.store, pilotId, flightId);
+  const taken = async () =>
+    (await services.store.flight(pilotId, flightId)).some(
+      (e) => isRuntime(e) && e.turnIndex === turnIndex && e.data.outcome === "delivered",
+    );
+  return retried(async (retry, previous) => {
+    if (previous !== undefined && ((await ended()) || (await taken()))) return previous;
+    if (shown) sink.restart();
+    shown = false;
+    const record = await services.store.flight(pilotId, flightId);
+    const { context, model, state, pkg } = runtimeContext(services.texts, services.models, record, turnIndex, retry);
+    return generate(services, {
+      pilotId,
+      key: keyAt(flightId, "runtime", { turnIndex, retry }),
+      component: "Runtime",
+      contract: RUNTIME_INPUT_CONTRACT,
+      context,
+      model,
+      output: {
+        name: "RuntimeTurn",
+        version: RUNTIME_MOVE_SCHEMA_VERSION,
+        schema: RuntimeTurn,
+        check: (turn) => reasonsOf(checkRuntimeTurn(turn, pkg, state)),
+      },
+      streamed: {
+        checkedFirst: {
+          field: "move",
+          check: (move) => reasonsOf(checkRuntimeMove(move, pkg, state)),
+          passed: (move) => {
+            const parsed = RuntimeMove.safeParse(move);
+            if (!parsed.success) return;
+            shown = true;
+            sink.voice(parsed.data.voice);
+          },
+        },
+        words: "message",
+        sendWords: (words) => {
+          shown = true;
+          sink.words(words);
+        },
+        ended: { check: ended, reason: AFTER_THE_FLIGHT_ENDED },
+        taken: { check: taken, reason: SECOND_USED_OUTPUT },
+      },
+    });
+  }, firstRetry);
+}

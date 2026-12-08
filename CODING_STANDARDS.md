@@ -1,10 +1,10 @@
 # Coding standards
 
-The rules a reviewer applies to a diff of this repository's code. `/code-review` reads this file during review; the agent writing the code does not load it, and review holds its diff to these rules. A rule that a check we run enforces — lint, the typecheck, a test, a repository setting — is not here: MVP §11, *The guardrails*, lists those with their homes, decided and not yet built. Each rule below is one a reviewer can judge from a diff and no check we run enforces, and it cites where it comes from. Decided jointly with Roi on 7 December 2026 ("The coding standards", [#76](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/76)).
+The rules a reviewer applies to a diff of this repository's code. `/code-review` reads this file during review; the agent writing the code does not load it, and review holds its diff to these rules. A rule that a check we run enforces — lint, the typecheck, a test, a repository setting — is not here: MVP §11, *The guardrails*, lists those with their homes and says which of them are built. Each rule below is one a reviewer can judge from a diff and no check we run enforces, and it cites where it comes from. Decided jointly with Roi on 7 December 2026 ("The coding standards", [#76](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/76)).
 
 ## Comments
 
-- **A comment holds only citations.** A rule ID (`PS-08`), a clause (`SC §5.2`, `MVP §11`), a DecisionRecord (`DR-0022`), an ADR, an issue (`#76`) or the file name of an authored artifact — and nothing else: no explanation, narration or excuse. A reason goes where its meaning lives: the authored Markdown, the MVP Definition or an ADR. This holds in `src/authored/` too. (#76)
+- **A comment holds only citations.** A comment is rare: it is written only where a reader could break a documented rule by changing the code without knowing it. It holds a rule ID (`PS-08`), a clause (`SC §5.2`, `MVP §11`), a bare MVP §11 law ID (`L3`), a DecisionRecord (`DR-0022`), an ADR, an issue (`#76`), the file name of an authored artifact or of our own code (`compose.yaml`, `fake-anthropic.ts`), or an outside specification (`RFC 8259`, pg-boss's documentation, Anthropic's API documentation) — and nothing else: no explanation, narration or excuse. One exception: a pinned action's commit SHA in a CI workflow keeps its `# vX.Y.Z` note, which names the version the SHA pins (decided jointly with Roi on 8 December 2026). A reason goes where its meaning lives: the authored Markdown, the MVP Definition or an ADR. This holds in `src/authored/` too. (#76)
 - **A schema field that carries product meaning cites where that meaning is stated**, in that citation-only comment; identifiers and names cite nothing. A meaning stated only in a schema is a defect. (SC §5.2)
 
 ## Meaning and models
@@ -13,18 +13,18 @@ The rules a reviewer applies to a diff of this repository's code. `/code-review`
 - **No prompt text in code.** A model's instructions are Part 2 of its Role Contract and nothing else; code builds no prompt from strings, and no configuration language, YAML rule system or rule language replaces ordinary code. (SC §5.3; MVP §11, *The model*)
 - **Every model input is built by the Context Assembler**, under its step's Role Input Contract. No role is made blind to something by telling the model to ignore it. (SC §6.9, §11.4)
 - **A diff that adds an LLM component MVP §3 does not name, or a model call in a step MVP §3 gives to code, is a finding** until it shows why an existing role, deterministic code, a declarative definition or a manual process cannot carry the responsibility. (SC §4.1; MVP §3)
-- **Product code never types a model ID or an effort value.** `MODELS` reads them from the Role Contracts' headers, the one source of the values. (MVP §11, *The model*)
+- **Product code never types a model ID, an effort value or a maximum output length.** `MODELS` reads them from the Role Contracts' headers, the one source of the values. (MVP §11, *The model*)
 
 ## The flight record and the pipeline
 
 - **No process memory holds record data between steps.** No module-level cache, mutable singleton or in-memory copy of the Scenario World or of a conversation outlives one step; each step reads what it needs from the flight record. (MVP §11, pipeline rule 1; L1)
 - **Every step and job is safe to run twice.** Before it calls a model or writes an event, it looks for its key and uses what is stored. (MVP §11, *The Run Harness*; L2)
 - **Of the model steps, a web request runs only a conversation turn** — a Runtime turn or a turn of a dispute's talk. Every other model step is queued as a job for the worker. (MVP §11, L3)
-- **Every read of pilot data is scoped by `pilotId`.** One pilot's records never reach a context built for another. (MVP §5; SC §16.8)
-- **Only the pilot ends a flight.** No code path writes the *End flight* event but the pilot's own act, and no timeout, cap or retry limit ends a flight. (MVP §8; MVP §11, *The Run Harness*)
+- **Every read of pilot data is scoped by `pilotId`.** One pilot's records never reach a context built for another. A job's read by `flightId` counts as scoped by `pilotId`, because a flight belongs to one pilot and the record refuses a second pilot in one flight; decided jointly with Roi on 7 December 2026. (MVP §5; SC §16.8; flight-record.schema.ts, `FlightRecord`)
+- **Only the pilot ends a flight.** No timeout, cap or retry limit ends a flight; that only the pilot's act writes the *End flight* event is a test's (MVP §11, *The guardrails*). (MVP §8; MVP §11, *The Run Harness*)
 - **Our Zod schemas are the only authority on outputs and event contents.** A JSON Schema sent to the model API is derived from a Zod schema, never written by hand; Drizzle declares the tables' columns, never the contents of an event. (MVP §11, *The model*, rule 2; *The flight record*)
 - **A change still reads what an older release wrote.** A schema or code change still parses every event already in the flight record and every job already queued; a field is removed only in a release after the one that stops using it. (MVP §5; MVP §11, L8)
-- **A diff that changes an authored artifact changes its version** — the `**Version:**` line of a Markdown artifact, the exported `*_VERSION` constant of a TypeScript one, the manifest of the Collins copy — a typo fix included. (SC §5.4)
+- **A diff that changes what an authored artifact says or does changes its version** — the `**Version:**` line of a Markdown artifact, the exported `*_VERSION` constant of a TypeScript one, the manifest of the Collins copy — a typo fix in its text included. A diff that leaves both as they were — formatting, an `export` keyword, an import — keeps the version. (SC §5.4)
 - **A migration only goes forward.** An applied migration is never edited, renamed or deleted, and nothing relies on undoing one. (#76)
 
 ## Errors and retries
