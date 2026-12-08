@@ -31,16 +31,7 @@ export interface FlightRecordStore {
   eventAt(pilotId: string, key: Key): Promise<FlightEvent | undefined>;
   // SC §16.8
   requestOf(flightId: string): Promise<FlightEvent | undefined>;
-  // MVP §11, *The Run Harness*
-  endedFlightsOwing(): Promise<{ pilotId: string; flightId: string }[]>;
 }
-
-// MVP §9
-const OWED_AFTER_THE_FLIGHT = [
-  "session evidence package",
-  "dropped declarations",
-  "undeclared-help comparison",
-] as const satisfies readonly Step[];
 
 // IF-04
 export async function lockPilot(database: Database, pilotId: string): Promise<void> {
@@ -147,17 +138,7 @@ export function flightRecordStore(database: Database): FlightRecordStore {
     return row === undefined ? undefined : eventOf(row);
   };
 
-  const endedFlightsOwing = async () =>
-    database
-      .select({ pilotId: flightEvents.pilotId, flightId: flightEvents.flightId })
-      .from(flightEvents)
-      .where(inArray(flightEvents.step, ["end flight", ...OWED_AFTER_THE_FLIGHT]))
-      .groupBy(flightEvents.pilotId, flightEvents.flightId)
-      .having(
-        sql`bool_or(${flightEvents.step} = 'end flight') AND count(DISTINCT ${flightEvents.step}) < ${OWED_AFTER_THE_FLIGHT.length + 1}`,
-      );
-
-  return { append, flight, pilotFlights, eventAt, requestOf, endedFlightsOwing };
+  return { append, flight, pilotFlights, eventAt, requestOf };
 }
 
 export interface Written {

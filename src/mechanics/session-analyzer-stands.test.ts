@@ -94,16 +94,16 @@ describe("where a flight's Session Analyzer work stands is read from its record 
   test("a run that ends on a retryable failure stays owed: the next run is due after the first wait, its retries continuing at 3", () => {
     expect(stands(run(0, "retryable", T0), at(T0, 3))).toEqual({
       stands: "owed",
-      due: at(T0, 2 + SESSION_ANALYZER_LIMITS.firstWaitMinutes),
+      due: at(T0, 2 + SESSION_ANALYZER_LIMITS.firstWaitHours * 60),
       retry: 3,
     });
   });
 
   test("each further such run doubles the wait, up to the longest", () => {
-    const second = at(T0, 60);
+    const second = at(T0, 180);
     expect(stands([...run(0, "retryable", T0), ...run(3, "retryable", second)], second)).toEqual({
       stands: "owed",
-      due: at(second, 2 + 2 * SESSION_ANALYZER_LIMITS.firstWaitMinutes),
+      due: at(second, 2 + 2 * SESSION_ANALYZER_LIMITS.firstWaitHours * 60),
       retry: 6,
     });
     const many = Array.from({ length: 8 }, (_, k) => run(3 * k, "retryable", at(T0, 600 * k))).flat();
@@ -171,7 +171,7 @@ describe("where a flight's Session Analyzer work stands is read from its record 
     const fresh = run(3, "retryable", later, NEW_STAMP);
     expect(stands([...old, ...fresh], at(later, 3), NEW_STAMP)).toEqual({
       stands: "owed",
-      due: at(later, 2 + SESSION_ANALYZER_LIMITS.firstWaitMinutes),
+      due: at(later, 2 + SESSION_ANALYZER_LIMITS.firstWaitHours * 60),
       retry: 6,
     });
   });

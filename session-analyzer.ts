@@ -8,6 +8,7 @@ import { loadConfig } from "./src/mechanics/config";
 import { flightRecordStore } from "./src/mechanics/flight-record-store";
 import { jobQueue, queueSettings, sessionAnalyzerExpiry } from "./src/mechanics/jobs";
 import { modelsOf } from "./src/mechanics/models";
+import { pilotDirectory } from "./src/mechanics/pilot-directory";
 import { reopenSessionAnalyzer, sessionAnalyzerOwing } from "./src/mechanics/session-analyzer-owed";
 
 const USAGE = [
@@ -25,9 +26,11 @@ if ((reopen === undefined) !== (by === undefined)) {
 
 const config = loadConfig();
 const pool = new Pool({ connectionString: config.applicationDatabaseUrl });
+const database = drizzle(pool);
 const texts = loadAuthoredTexts();
 const services = {
-  store: flightRecordStore(drizzle(pool)),
+  store: flightRecordStore(database),
+  pilots: pilotDirectory(database, systemClockAndIds, config.signIn.pilotAddresses),
   clockAndIds: systemClockAndIds,
   texts,
   models: modelsOf(texts),

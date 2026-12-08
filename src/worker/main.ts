@@ -20,6 +20,7 @@ import {
 } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
 import { modelsOf } from "@/mechanics/models";
+import { pilotDirectory } from "@/mechanics/pilot-directory";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
 import { packageAttempt, preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
 import { analyzeSession, sessionAnalyzerFailed } from "@/mechanics/session-analyzer";
@@ -28,7 +29,8 @@ import { jobHandler } from "./job-handler";
 
 const config = loadConfig();
 const pool = new Pool({ connectionString: config.applicationDatabaseUrl });
-const store = flightRecordStore(drizzle(pool));
+const database = drizzle(pool);
+const store = flightRecordStore(database);
 const collins = loadCollins();
 const texts = loadAuthoredTexts();
 const boss = new PgBoss(queueSettings(config.applicationDatabaseUrl, true));
@@ -40,6 +42,7 @@ const services = {
   client: modelClient(config.model),
   texts,
   models: modelsOf(texts),
+  pilots: pilotDirectory(database, systemClockAndIds, config.signIn.pilotAddresses),
   queue: jobQueue(boss, {
     "package-attempt": packageAttemptExpiry(config.model),
     debrief: debriefExpiry(config.model),

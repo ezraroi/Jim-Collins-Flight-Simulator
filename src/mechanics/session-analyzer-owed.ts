@@ -1,16 +1,29 @@
-import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
+import { FlightEvent, type FlightRecord, type Step } from "@/authored/flight-record.schema";
 import { jobFlight, keyAt, written } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
 import { log, type WriteLine } from "./log";
+import type { PilotDirectory } from "./pilot-directory";
 import { notOk, ok, type Result } from "./result";
 import { stampNow, type SessionAnalyzerServices } from "./session-analyzer";
 import { nextRunRetry, sessionAnalyzerStands, type SessionAnalyzerStands } from "./session-analyzer-stands";
 
 export interface SweepServices extends SessionAnalyzerServices {
   queue: JobQueue;
+  pilots: Pick<PilotDirectory, "pilotIds">;
 }
 
-type ReadServices = Pick<SessionAnalyzerServices, "store" | "clockAndIds" | "texts" | "models">;
+type ReadServices = Pick<SweepServices, "store" | "clockAndIds" | "texts" | "models" | "pilots">;
+
+// MVP §9
+const OWED_AFTER_THE_FLIGHT = [
+  "session evidence package",
+  "dropped declarations",
+  "undeclared-help comparison",
+] as const satisfies readonly Step[];
+
+const owesWork = (steps: FlightRecord) =>
+  steps.some((e) => e.step === "end flight") &&
+  OWED_AFTER_THE_FLIGHT.some((step) => !steps.some((e) => e.step === step));
 
 const lacksCodeWork = (record: FlightRecord) =>
   !record.some((e) => e.step === "dropped declarations") ||
@@ -25,10 +38,17 @@ function owedJob(record: FlightRecord, stands: SessionAnalyzerStands, now: strin
 async function endedFlightsStanding(services: ReadServices) {
   const now = services.clockAndIds.now();
   const standing = [];
-  for (const { pilotId, flightId } of await services.store.endedFlightsOwing()) {
-    const record = await services.store.flight(pilotId, flightId);
-    standing.push({ flightId, record, stands: sessionAnalyzerStands(record, now, () => stampNow(services, record)) });
-  }
+  for (const pilotId of await services.pilots.pilotIds())
+    for (const steps of await services.store.pilotFlights(pilotId, ["end flight", ...OWED_AFTER_THE_FLIGHT])) {
+      const [first] = steps;
+      if (first === undefined || !owesWork(steps)) continue;
+      const record = await services.store.flight(pilotId, first.flightId);
+      standing.push({
+        flightId: first.flightId,
+        record,
+        stands: sessionAnalyzerStands(record, now, () => stampNow(services, record)),
+      });
+    }
   return { now, standing };
 }
 
@@ -57,7 +77,7 @@ export async function sessionAnalyzerOwing(services: ReadServices): Promise<Owin
 
 // MVP §9
 export async function reopenSessionAnalyzer(
-  services: ReadServices & { queue: JobQueue },
+  services: Omit<ReadServices, "pilots"> & { queue: JobQueue },
   flightId: string,
   reopenedBy: string,
 ): Promise<Result<{ flightId: string; retry: number }>> {

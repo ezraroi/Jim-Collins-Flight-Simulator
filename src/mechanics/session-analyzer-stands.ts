@@ -5,7 +5,7 @@ import { MODEL_CALL_ATTEMPTS, nextRequest } from "./retry";
 
 // MVP §11, *The Run Harness*
 export const SESSION_ANALYZER_LIMITS = {
-  firstWaitMinutes: 10,
+  firstWaitHours: 1,
   longestWaitHours: 6,
   retryableForDays: 7,
 } as const;
@@ -31,8 +31,8 @@ const sameStamp = (a: Stamp, b: Stamp) => isDeepStrictEqual(a, b);
 const plus = (at: string, milliseconds: number) => new Date(Date.parse(at) + milliseconds).toISOString();
 
 function waitAfter(runsEnded: number): number {
-  const { firstWaitMinutes, longestWaitHours } = SESSION_ANALYZER_LIMITS;
-  return Math.min(firstWaitMinutes * MINUTE * 2 ** Math.max(0, runsEnded - 1), longestWaitHours * HOUR);
+  const { firstWaitHours, longestWaitHours } = SESSION_ANALYZER_LIMITS;
+  return Math.min(firstWaitHours * HOUR * 2 ** Math.max(0, runsEnded - 1), longestWaitHours * HOUR);
 }
 
 const runEnded = (call: AnalyzerCall) =>

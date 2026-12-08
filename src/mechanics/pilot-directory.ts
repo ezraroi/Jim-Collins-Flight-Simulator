@@ -14,6 +14,7 @@ export interface PilotDirectory {
   allows(address: string): boolean;
   admit(address: string, identities: readonly Identity[]): Promise<Admission>;
   pilotOf(address: string): Promise<string | undefined>;
+  pilotIds(): Promise<string[]>;
 }
 
 export function pilotDirectory(
@@ -57,5 +58,7 @@ export function pilotDirectory(
     return { kind: "admitted", pilotId };
   };
 
-  return { allows, admit, pilotOf };
+  const pilotIds = async () => (await database.select({ pilotId: pilots.pilotId }).from(pilots)).map((p) => p.pilotId);
+
+  return { allows, admit, pilotOf, pilotIds };
 }

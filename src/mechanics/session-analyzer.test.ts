@@ -70,7 +70,9 @@ const clockAndIds: ClockAndIds = {
   newId: () => `e0000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`,
 };
 let pilots = 0;
-const newPilot = () => `f0000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
+const pilotIdOf = (n: number) => `f0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const newPilot = () => pilotIdOf(++pilots);
+const everyPilot = { pilotIds: () => Promise.resolve(Array.from({ length: pilots }, (_, k) => pilotIdOf(k + 1))) };
 const store = () => flightRecordStore(database().application);
 const now = () => clockAndIds.now();
 
@@ -673,6 +675,7 @@ describe("the sweep reads from the record what each ended flight still owes, and
   const at = (when: string, fake = fakeAnthropic(), texts: AuthoredTexts = TEXTS) => ({
     ...servicesWith(fake, texts),
     queue: jobQueue(queue()),
+    pilots: everyPilot,
     clockAndIds: { now: () => when, newId: () => clockAndIds.newId() },
   });
   const swept = async (when: string, texts: AuthoredTexts = TEXTS) => {
@@ -688,7 +691,7 @@ describe("the sweep reads from the record what each ended flight still owes, and
     await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [failing, failing, failing] })), analysis);
     await swept(now());
     expect(await queued("session-analyzer", flightId)).toEqual([]);
-    await swept(minutesFromNow(SESSION_ANALYZER_LIMITS.firstWaitMinutes + 1));
+    await swept(minutesFromNow(SESSION_ANALYZER_LIMITS.firstWaitHours * 60 + 1));
     const [next, ...more] = await queued("session-analyzer", flightId);
     expect(more).toEqual([]);
     expect(next).toEqual({ flightId, retry: 3 });
@@ -703,7 +706,9 @@ describe("the sweep reads from the record what each ended flight still owes, and
     await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [cutOff, cutOff, cutOff] })), analysis);
     await swept(minutesFromNow(60 * 24));
     expect(await queued("session-analyzer", flightId)).toEqual([]);
-    const [listed] = (await sessionAnalyzerOwing(servicesWith(fakeAnthropic()))).filter((o) => o.flightId === flightId);
+    const [listed] = (await sessionAnalyzerOwing({ ...servicesWith(fakeAnthropic()), pilots: everyPilot })).filter(
+      (o) => o.flightId === flightId,
+    );
     expect(listed?.stands.stands === "failed for good" ? listed.stands.reason : "").toContain("output limit");
   });
 
@@ -725,7 +730,7 @@ describe("the sweep reads from the record what each ended flight still owes, and
     const { pilotId, flightId, analysis } = await flownAndEnded();
     await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [cutOff, cutOff, cutOff] })), analysis);
     const before = await store().flight(pilotId, flightId);
-    const listed = await sessionAnalyzerOwing(servicesWith(fakeAnthropic()));
+    const listed = await sessionAnalyzerOwing({ ...servicesWith(fakeAnthropic()), pilots: everyPilot });
     expect(listed.find((o) => o.flightId === flightId)?.stands.stands).toBe("failed for good");
     expect(await store().flight(pilotId, flightId)).toEqual(before);
     expect(await reopenSessionAnalyzer(at(now()), flightId, "Roi")).toEqual({
