@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
+import { DesignerOutput } from "@/authored/designer-output.schema";
 import { FlightEvent, FlightRecord, keyOf } from "@/authored/flight-record.schema";
 import { PACKAGE_DESIGNER_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
 import { askForFlight } from "./ask-for-flight";
@@ -12,14 +13,16 @@ import { assembleContext } from "./context-assembler";
 import { migratedTestDatabase } from "./database/test-database";
 import {
   designerOutputText,
+  FAKE_REQUEST_ID,
   FAKE_SETTINGS,
+  FAKE_USAGE,
   fakeAnthropic,
   type FakeAnthropic,
   type ScriptedReply,
 } from "./fake-anthropic";
 import { field } from "./field";
 import { flightRecordStore } from "./flight-record-store";
-import { modelClient } from "./generate";
+import { modelClient, outputFormatOf } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
@@ -114,6 +117,41 @@ describe("the preparation job calls the Package Designer through generate(), and
     });
     expect(call?.data.output).toEqual(JSON.parse(designerOutputText()));
     expect(call?.data.outputSchema.name).toBe("DesignerOutput");
+    expect(call?.data.stopReason).toBe("end_turn");
+  });
+
+  test("every call asks the API for its output schema's shape (structured outputs), and the record keeps why the reply ended, what it used and the API's request ID", async () => {
+    const { record, fake } = await prepared();
+    const [call] = designerCalls(record);
+    const [sent] = designerRequests(fake);
+    expect(field(field(sent?.body, "output_config"), "format")).toEqual(outputFormatOf(DesignerOutput));
+    expect(Object.keys(outputFormatOf(DesignerOutput))).toEqual(["type", "schema"]);
+    expect(call?.data).toMatchObject({
+      stopReason: "end_turn",
+      usage: {
+        input: FAKE_USAGE.input_tokens,
+        output: FAKE_USAGE.output_tokens,
+        cacheRead: FAKE_USAGE.cache_read_input_tokens,
+        cacheWrite: FAKE_USAGE.cache_creation_input_tokens,
+      },
+      requestId: FAKE_REQUEST_ID,
+    });
+  });
+
+  test("a reply the model refused is refused, saying so, its stop reason recorded, and retried", async () => {
+    const { record } = await prepared([{ text: "", stopReason: "refusal" }]);
+    const calls = designerCalls(record);
+    expect(calls.map((c) => [c.retry, c.data.outcome, c.data.reasons, c.data.stopReason])).toEqual([
+      [0, "refused", ["the model refused to answer"], "refusal"],
+      [1, "accepted", undefined, "end_turn"],
+    ]);
+  });
+
+  test("a failed call keeps the API's request ID where the API answered", async () => {
+    const { record } = await prepared([{ status: 400 }]);
+    const [call] = designerCalls(record);
+    expect(call?.data).toMatchObject({ outcome: "failed", requestId: FAKE_REQUEST_ID });
+    expect(call?.data.usage).toBeUndefined();
   });
 
   test("the record keeps the request exactly as the client sent it: the effort sent explicitly, and no server-side fallback", async () => {
@@ -153,12 +191,6 @@ describe("the preparation job calls the Package Designer through generate(), and
     expect(calls[1]?.data.output).toEqual({ package: {} });
     expect(calls[1]?.data.context).toEqual(calls[0]?.data.context);
     expect(calls[2]?.data.context).toEqual(calls[0]?.data.context);
-  });
-
-  test("a reply wrapped whole in one code fence is read from inside it, and the API's stop reason is recorded", async () => {
-    const { record } = await prepared([{ text: `\`\`\`json\n${designerOutputText()}\n\`\`\`` }]);
-    const calls = designerCalls(record);
-    expect(calls.map((c) => [c.retry, c.data.outcome, c.data.stopReason])).toEqual([[0, "accepted", "end_turn"]]);
   });
 
   test("a reply the API cut off at its maximum output length is refused, saying so, even when what came is JSON", async () => {

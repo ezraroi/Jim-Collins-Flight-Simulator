@@ -132,6 +132,35 @@ describe("a turn refused on its Move shows nothing and is kept, and the Runtime 
   });
 });
 
+describe("no word depends on the order of a reply's fields: a turn whose message comes before its Move streams no word before the Move has passed its checks (MVP §11, *How the application runs*; #106)", () => {
+  const messageFirst = (t: RuntimeTurn) => JSON.stringify({ message: t.message, move: t.move });
+
+  test("a message-first turn whose Move fails shows the pilot nothing", async () => {
+    const { pilotId, flightId } = await flown();
+    const fake = fakeAnthropic({
+      runtime: [
+        { text: messageFirst(badTurn(1)) },
+        { text: messageFirst(badTurn(1)) },
+        { text: messageFirst(badTurn(1)) },
+      ],
+    });
+    const sink = recording();
+    const generation = await runtimeTurn(servicesWith(fake), pilotId, flightId, 1, sink.sink);
+    expect(generation.outcome).toBe("refused");
+    expect(sink.shown).toEqual([]);
+  });
+
+  test("a message-first turn whose Move passes is delivered whole", async () => {
+    const { pilotId, flightId } = await flown();
+    const fake = fakeAnthropic({ runtime: [{ text: messageFirst(turn(1)) }] });
+    const sink = recording();
+    const generation = await runtimeTurn(servicesWith(fake), pilotId, flightId, 1, sink.sink);
+    expect(generation.outcome).toBe("accepted");
+    expect(sink.words()).toBe(turn(1).message);
+    expect(await outcomes(pilotId, flightId)).toEqual([[1, 0, "delivered"]]);
+  });
+});
+
 describe("try again continues the retry count at the same turn index, and the record refuses a second used output at one turn (IF-12)", () => {
   test("trying again runs retries 3, 4 and 5 at the same turn; each request carries only its own refused turns", async () => {
     const { pilotId, flightId } = await flown();

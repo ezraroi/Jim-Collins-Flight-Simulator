@@ -137,6 +137,21 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         .describe(
           "Why the API says the reply ended, as it says it, such as end_turn or max_tokens; absent where the API gave none. A reply cut off at its maximum output length is refused. MVP §11, model rule 1.",
         ),
+      usage: z
+        .object({
+          input: z.number().int().min(0),
+          output: z.number().int().min(0),
+          cacheRead: z.number().int().min(0),
+          cacheWrite: z.number().int().min(0),
+        })
+        .strict()
+        .optional()
+        .describe(
+          "The tokens the call used, as the API reports them: input, output, read from the prompt cache, and written to it. Required on an accepted, delivered or refused call. MVP §11, model rule 1.",
+        ),
+      requestId: text
+        .optional()
+        .describe("The API's ID for the request (`req_…`). Required wherever the API answered. MVP §11, model rule 1."),
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
     })
     .strict()

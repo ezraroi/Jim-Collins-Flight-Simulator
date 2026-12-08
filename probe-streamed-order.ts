@@ -13,7 +13,7 @@ const record = events.slice(0, events.findIndex((e) => e.step === "scene shown")
 const texts = loadAuthoredTexts();
 const { context, model } = runtimeContext(texts, modelsOf(texts), record, 1, 0);
 const client = modelClient(loadModelSettings());
-const stream = await client.messages.create({ ...modelRequest(context, model, "Runtime"), stream: true });
+const stream = await client.messages.create({ ...modelRequest(context, model, "Runtime", RuntimeTurn), stream: true });
 
 const fields = streamedFields();
 let raw = "";

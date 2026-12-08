@@ -40,6 +40,17 @@ export interface FakeAnthropic {
   requests: { url: string; body: unknown; role: Role }[];
 }
 
+export const FAKE_REQUEST_ID = "req_fake";
+
+export const FAKE_USAGE = {
+  input_tokens: 11,
+  output_tokens: 7,
+  cache_read_input_tokens: 5,
+  cache_creation_input_tokens: 3,
+} as const;
+
+const HEADERS = { "request-id": FAKE_REQUEST_ID } as const;
+
 export const FAKE_SETTINGS: ModelSettings = {
   apiKey: "planted-fake-api-key",
   baseUrl: "http://fake-anthropic.test",
@@ -251,7 +262,7 @@ function streamed(
         content: [],
         stop_reason: null,
         stop_sequence: null,
-        usage: { input_tokens: 1, output_tokens: 1 },
+        usage: { ...FAKE_USAGE, output_tokens: 1 },
       },
     }),
     event("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
@@ -268,7 +279,7 @@ function streamed(
           sent = true;
         },
       }),
-      { headers: { "content-type": "text/event-stream" } },
+      { headers: { ...HEADERS, "content-type": "text/event-stream" } },
     );
   }
   if (breaks === "by stalling") {
@@ -282,16 +293,19 @@ function streamed(
           });
         },
       }),
-      { headers: { "content-type": "text/event-stream" } },
+      { headers: { ...HEADERS, "content-type": "text/event-stream" } },
     );
   }
   if (breaks === "with an error event")
     return new Response(body + event("error", { error: { type: "overloaded_error", message: "scripted" } }), {
-      headers: { "content-type": "text/event-stream" },
+      headers: { ...HEADERS, "content-type": "text/event-stream" },
     });
   const end = [
     event("content_block_stop", { index: 0 }),
-    event("message_delta", { delta: { stop_reason: stopReason, stop_sequence: null }, usage: { output_tokens: 1 } }),
+    event("message_delta", {
+      delta: { stop_reason: stopReason, stop_sequence: null },
+      usage: { output_tokens: FAKE_USAGE.output_tokens },
+    }),
     event("message_stop", {}),
   ].join("");
   if (pauses !== undefined) {
@@ -311,10 +325,10 @@ function streamed(
           else controller.enqueue(encoder.encode(part));
         },
       }),
-      { headers: { "content-type": "text/event-stream" } },
+      { headers: { ...HEADERS, "content-type": "text/event-stream" } },
     );
   }
-  return new Response(body + end, { headers: { "content-type": "text/event-stream" } });
+  return new Response(body + end, { headers: { ...HEADERS, "content-type": "text/event-stream" } });
 }
 
 function gateFindingsText(body: unknown, overrides: Record<string, FindingOverride> = {}): string {
@@ -352,7 +366,7 @@ const replyOf = (
         type: "error",
         error: { type: scripted.status >= 500 ? "api_error" : "invalid_request_error", message: "scripted" },
       },
-      { status: scripted.status },
+      { status: scripted.status, headers: HEADERS },
     );
   if (field(body, "stream") === true)
     return "chunks" in scripted
@@ -377,16 +391,19 @@ const replyOf = (
           : "decision" in scripted
             ? JSON.stringify(scripted.decision(body))
             : gateFindingsText(body, scripted.findings);
-  return Response.json({
-    id: "msg_fake",
-    type: "message",
-    role: "assistant",
-    model,
-    content: [{ type: "text", text }],
-    stop_reason: ("text" in scripted || "chunks" in scripted ? scripted.stopReason : undefined) ?? "end_turn",
-    stop_sequence: null,
-    usage: { input_tokens: 1, output_tokens: 1 },
-  });
+  return Response.json(
+    {
+      id: "msg_fake",
+      type: "message",
+      role: "assistant",
+      model,
+      content: [{ type: "text", text }],
+      stop_reason: ("text" in scripted || "chunks" in scripted ? scripted.stopReason : undefined) ?? "end_turn",
+      stop_sequence: null,
+      usage: FAKE_USAGE,
+    },
+    { headers: HEADERS },
+  );
 };
 
 export const TALK_TEXT = "Tell me which part of the judgment you read differently.";
