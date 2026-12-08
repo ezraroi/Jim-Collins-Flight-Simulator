@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.8";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.9";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -150,7 +150,7 @@ const EvaluationContract = z
   .strict()
   .describe("Evaluation Contract. SC §8.6.");
 
-const contentFields = {
+export const contentFields = {
   initialScene: text.describe("Initial scene. SG §1.1."),
   organization: Organization,
   pilotRole: text.describe("The pilot's role. SG §1.2."),
@@ -175,24 +175,60 @@ const contentFields = {
 
 type ContentShape = z.infer<z.ZodObject<typeof contentFields>>;
 
-/** SC §15.3 */
-const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
-  const unique = (ids: string[], path: (string | number)[], what: string) => {
-    ids.forEach((value, i) => {
-      if (ids.indexOf(value) !== i) {
-        ctx.addIssue({ code: "custom", path: [...path, i, "id"], message: `duplicate ${what} id "${value}"` });
-      }
-    });
-  };
+const unique = (ctx: z.RefinementCtx, ids: string[], path: (string | number)[], what: string) => {
+  ids.forEach((value, i) => {
+    if (ids.indexOf(value) !== i) {
+      ctx.addIssue({ code: "custom", path: [...path, i, "id"], message: `duplicate ${what} id "${value}"` });
+    }
+  });
+};
+
+/** SC §15.3: the rules on the Scenario World and the strategic structure, which the Package Designer's first turn writes */
+export const worldRules = (pkg: Pick<ContentShape, "scenarioWorld" | "strategicStructure">, ctx: z.RefinementCtx) => {
   unique(
+    ctx,
+    pkg.scenarioWorld.facts.map((f) => f.id),
+    ["scenarioWorld", "facts"],
+    "fact",
+  );
+  const factIds = new Set(pkg.scenarioWorld.facts.map((f) => f.id));
+  pkg.strategicStructure.separatingFactIds.forEach((factId, i) => {
+    if (!factIds.has(factId)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["strategicStructure", "separatingFactIds", i],
+        message: `separating fact "${factId}" is not in the Scenario World`,
+      });
+    }
+  });
+};
+
+/** SC §15.3: the rules on the perturbations and the Evaluation Contract, which the Package Designer's second turn writes */
+export const designRules = (
+  pkg: Pick<ContentShape, "validPerturbations" | "evaluationContract">,
+  ctx: z.RefinementCtx,
+) => {
+  unique(
+    ctx,
     pkg.validPerturbations.map((p) => p.id),
     ["validPerturbations"],
     "perturbation",
   );
+  unique(
+    ctx,
+    pkg.evaluationContract.attractiveFailures.map((f) => f.id),
+    ["evaluationContract", "attractiveFailures"],
+    "attractive failure",
+  );
+};
+
+/** SC §8.3, §15.3: the rules that join the perturbations to the Scenario World, across the Package Designer's two turns */
+export const seamRules = (pkg: Pick<ContentShape, "scenarioWorld" | "validPerturbations">, ctx: z.RefinementCtx) => {
+  const factIds = new Set(pkg.scenarioWorld.facts.map((f) => f.id));
   pkg.validPerturbations.forEach((perturbation, i) => {
     if (perturbation.kind !== "fact") return;
     perturbation.introducesFactIds.forEach((factId, j) => {
-      if (!pkg.scenarioWorld.facts.some((fact) => fact.id === factId)) {
+      if (!factIds.has(factId)) {
         ctx.addIssue({
           code: "custom",
           path: ["validPerturbations", i, "introducesFactIds", j],
@@ -201,23 +237,6 @@ const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
       }
     });
   });
-  unique(
-    pkg.evaluationContract.attractiveFailures.map((f) => f.id),
-    ["evaluationContract", "attractiveFailures"],
-    "attractive failure",
-  );
-  const factIds = new Set<string>();
-  pkg.scenarioWorld.facts.forEach((fact, i) => {
-    if (factIds.has(fact.id)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["scenarioWorld", "facts", i, "id"],
-        message: `duplicate fact id "${fact.id}"`,
-      });
-    }
-    factIds.add(fact.id);
-  });
-  // SC §8.3
   const introduced = new Set(pkg.validPerturbations.flatMap((p) => (p.kind === "fact" ? p.introducesFactIds : [])));
   pkg.scenarioWorld.facts.forEach((fact, i) => {
     if (fact.status === "revealable" && !fact.revealCondition && !introduced.has(fact.id)) {
@@ -228,15 +247,13 @@ const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
       });
     }
   });
-  pkg.strategicStructure.separatingFactIds.forEach((factId, i) => {
-    if (!factIds.has(factId)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["strategicStructure", "separatingFactIds", i],
-        message: `separating fact "${factId}" is not in the Scenario World`,
-      });
-    }
-  });
+};
+
+/** SC §15.3 */
+const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
+  worldRules(pkg, ctx);
+  designRules(pkg, ctx);
+  seamRules(pkg, ctx);
 };
 
 /** MVP §5 */

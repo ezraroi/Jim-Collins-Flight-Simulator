@@ -3,8 +3,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { describe, expect, test } from "vitest";
 import { z } from "zod/v4";
-import { DesignerOutput } from "@/authored/designer-output.schema";
-import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
+import {
+  DesignerOutput,
+  DesignerTurn1Output,
+  DesignerTurn2Output,
+  joinedDesignerOutput,
+} from "@/authored/designer-output.schema";
+import { EvaluationReport } from "@/authored/evaluation-report.schema";
 import { EVALUATOR_INPUT_CONTRACTS } from "@/authored/evaluator-input-contract";
 import {
   DisputeDecisionOutput,
@@ -32,6 +37,7 @@ import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
 import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { field } from "./field";
+import { LLM_OUTPUT_SCHEMAS } from "./output-schemas";
 import {
   builtPackage,
   collinsResponses,
@@ -316,6 +322,68 @@ describe("K6 The Designer Output parses with a package's content and an empty re
 
   test("K6 fails on a planted package ID and references", () => {
     expect(DesignerOutput.safeParse({ package: { ...pkg, id, references }, collinsResponses: [] }).success).toBe(false);
+  });
+});
+
+describe("K6b The Package Designer writes the Designer Output in two turns (#106). Flight 01's package split at the seam passes each turn's schema, and the two joined, both turns' Collins responses kept, pass the Designer Output. A turn holding a field of the other turn fails. Turn 1 refuses a duplicate fact and a separating fact not in its Scenario World. A rule that crosses the seam passes the turn alone and fails the join: a perturbation introducing a fact not in turn 1's Scenario World, and a revealable fact with no reveal condition that no perturbation introduces, which a perturbation in turn 2 then introduces.", () => {
+  const { id: _id, references: _references, ...pkg } = flight01;
+  const { validPerturbations, interactionRequirements, evaluationContract, runtimeBoundaries, ...firstHalf } = pkg;
+  const secondHalf = { validPerturbations, interactionRequirements, evaluationContract, runtimeBoundaries };
+  const qualify = { conceptNamed: "Flywheel Effect", response: "qualify", where: "scenarioWorld.facts[3]" };
+  const withhold = { conceptNamed: "Hedgehog Concept", response: "withhold", where: "evaluationContract" };
+  const turn1 = (p: object = firstHalf) => ({ package: p, collinsResponses: [qualify] });
+  const turn2 = (p: object = secondHalf) => ({ package: p, collinsResponses: [withhold] });
+  const joined = (a: unknown, b: unknown) =>
+    DesignerOutput.safeParse(joinedDesignerOutput(DesignerTurn1Output.parse(a), DesignerTurn2Output.parse(b)));
+  const [firstFact, secondFact] = firstHalf.scenarioWorld.facts;
+  assert(firstFact !== undefined && secondFact !== undefined);
+  const withFacts = (facts: unknown[]) => ({ ...firstHalf, scenarioWorld: { ...firstHalf.scenarioWorld, facts } });
+  const bare = {
+    id: "f99",
+    statement: "A planted fact.",
+    source: { kind: "simulator-generated" },
+    status: "revealable",
+  };
+
+  test("K6b each half passes its turn, and the join passes the Designer Output with both turns' responses", () => {
+    expect(DesignerTurn1Output.safeParse(turn1()).success).toBe(true);
+    expect(DesignerTurn2Output.safeParse(turn2()).success).toBe(true);
+    const result = joined(turn1(), turn2());
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual({ package: pkg, collinsResponses: [qualify, withhold] });
+  });
+
+  test("K6b fails on a planted field of the other turn", () => {
+    expect(DesignerTurn1Output.safeParse(turn1({ ...firstHalf, runtimeBoundaries })).success).toBe(false);
+    expect(DesignerTurn2Output.safeParse(turn2({ ...secondHalf, pilotRole: firstHalf.pilotRole })).success).toBe(false);
+  });
+
+  test("K6b turn 1 fails on a planted duplicate fact and a planted separating fact not in its world", () => {
+    expect(
+      DesignerTurn1Output.safeParse(turn1(withFacts([firstFact, { ...secondFact, id: firstFact.id }]))).success,
+    ).toBe(false);
+    const separating = { ...firstHalf.strategicStructure, separatingFactIds: ["no-such-fact"] };
+    expect(DesignerTurn1Output.safeParse(turn1({ ...firstHalf, strategicStructure: separating })).success).toBe(false);
+  });
+
+  test("K6b fails at the join on a planted perturbation introducing a fact not in turn 1's world", () => {
+    const planted = turn2({
+      ...secondHalf,
+      validPerturbations: [{ id: "p1", kind: "fact", description: "A fact arrives.", introducesFactIds: ["f99"] }],
+    });
+    expect(DesignerTurn2Output.safeParse(planted).success).toBe(true);
+    expect(joined(turn1(), planted).success).toBe(false);
+  });
+
+  test("K6b a revealable fact with no reveal condition fails at the join, and passes once turn 2 introduces it", () => {
+    const first = turn1(withFacts([...firstHalf.scenarioWorld.facts, bare]));
+    expect(DesignerTurn1Output.safeParse(first).success).toBe(true);
+    expect(joined(first, turn2()).success).toBe(false);
+    const introducing = turn2({
+      ...secondHalf,
+      validPerturbations: [{ id: "p1", kind: "fact", description: "A fact arrives.", introducesFactIds: ["f99"] }],
+    });
+    expect(joined(first, introducing).success).toBe(true);
   });
 });
 
@@ -1068,7 +1136,7 @@ describe("K22 Bad Feedback Records fail: a professional-judgment dispute decided
   });
 });
 
-describe("K23 No model writes a stamp (MVP §11, model rule 1). The schema of every LLM output — the Designer Output with its Flight Package, the Gate's findings, a Runtime turn, the Evaluator Output, a dispute-talk turn, a dispute decision and the Session Analyzer Output — holds no field named `producedWith`, `model`, `effort` or `stamp` at any depth. As controls, the same walk finds them in the Quality Gate Report and the Session Evidence Package, which code writes. The Feedback Record's Evaluator parts parse only with a stamp naming their own component, and a stamp naming no artifact version fails.", () => {
+describe("K23 No model writes a stamp (MVP §11, model rule 1). The schema of every LLM output — the Designer Output with its Flight Package and each of its two turns, the Gate's findings, a Runtime turn, the Evaluator Output, a dispute-talk turn, a dispute decision and the Session Analyzer Output — holds no field named `producedWith`, `model`, `effort` or `stamp` at any depth. As controls, the same walk finds them in the Quality Gate Report and the Session Evidence Package, which code writes. The Feedback Record's Evaluator parts parse only with a stamp naming their own component, and a stamp naming no artifact version fails.", () => {
   const STAMP_FIELDS = ["producedWith", "model", "effort", "stamp"];
   const fieldNames = (schema: z.ZodType) => {
     const out = new Set<string>();
@@ -1087,12 +1155,7 @@ describe("K23 No model writes a stamp (MVP §11, model rule 1). The schema of ev
 
   test.each<[string, z.ZodType]>([
     ["Designer Output", DesignerOutput],
-    ["Gate findings", GateFindings],
-    ["Runtime turn", RuntimeTurn],
-    ["Evaluator Output", EvaluatorOutput],
-    ["dispute-talk turn", DisputeTalkOutput],
-    ["dispute decision", DisputeDecisionOutput],
-    ["Session Analyzer Output", SessionAnalyzerOutput],
+    ...LLM_OUTPUT_SCHEMAS.map((o): [string, z.ZodType] => [o.name, o.schema]),
   ])("K23 no model writes a stamp: the %s", (_name, schema) => {
     expect(STAMP_FIELDS.filter((f) => fieldNames(schema).has(f))).toEqual([]);
   });
