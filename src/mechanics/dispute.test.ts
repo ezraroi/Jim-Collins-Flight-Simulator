@@ -43,7 +43,7 @@ import { endFlight } from "./end-flight";
 import { giveExperienceFeedback } from "./experience-feedback";
 import { assembleContext } from "./context-assembler";
 import {
-  designerOutputText,
+  designerTurnTexts,
   fakeAnthropic,
   FLIGHT_01_TURNS,
   partsOf,
@@ -862,11 +862,11 @@ describe("the dispute talk's and the dispute decision's contexts hold exactly wh
     message: turn(2).message,
   };
   const script: Script = {
-    designer: [
-      { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
+    "designer turn 1": [
+      { text: designerTurnTexts((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })).first },
       {
         text: JSON.stringify({
-          ...JSON.parse(designerOutputText()),
+          ...JSON.parse(designerTurnTexts().first),
           collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
         }),
       },

@@ -143,7 +143,7 @@ const FORBIDDEN: ForbiddenInput[] = [
   },
 ];
 
-/** DC-21: the first turn writes the scene, its strategic structure and its Scenario World */
+/** DC-21 */
 export const PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Package Designer",
   assembly: "turn 1",
@@ -154,7 +154,7 @@ export const PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT = RoleInputContract.parse({
   retention: "full assembled context",
 });
 
-/** DC-21: the second turn, in the same conversation, writes the rest of the package */
+/** DC-21 */
 export const PACKAGE_DESIGNER_TURN_2_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Package Designer",
   assembly: "turn 2",

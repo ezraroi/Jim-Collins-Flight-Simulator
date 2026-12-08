@@ -183,7 +183,7 @@ const unique = (ctx: z.RefinementCtx, ids: string[], path: (string | number)[], 
   });
 };
 
-/** SC §15.3: the rules on the Scenario World and the strategic structure, which the Package Designer's first turn writes */
+/** SC §15.3; DC-21 */
 export const worldRules = (pkg: Pick<ContentShape, "scenarioWorld" | "strategicStructure">, ctx: z.RefinementCtx) => {
   unique(
     ctx,
@@ -203,7 +203,7 @@ export const worldRules = (pkg: Pick<ContentShape, "scenarioWorld" | "strategicS
   });
 };
 
-/** SC §15.3: the rules on the perturbations and the Evaluation Contract, which the Package Designer's second turn writes */
+/** SC §15.3; DC-21 */
 export const designRules = (
   pkg: Pick<ContentShape, "validPerturbations" | "evaluationContract">,
   ctx: z.RefinementCtx,
@@ -222,7 +222,7 @@ export const designRules = (
   );
 };
 
-/** SC §8.3, §15.3: the rules that join the perturbations to the Scenario World, across the Package Designer's two turns */
+/** SC §8.3, §15.3; DC-21 */
 const seamRules = (pkg: Pick<ContentShape, "scenarioWorld" | "validPerturbations">, ctx: z.RefinementCtx) => {
   const factIds = new Set(pkg.scenarioWorld.facts.map((f) => f.id));
   pkg.validPerturbations.forEach((perturbation, i) => {

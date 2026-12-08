@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod/v4";
-import { FlightEvent, keyOf, type MODEL_CALL_STEPS } from "@/authored/flight-record.schema";
+import { FlightEvent, keyOf, type MODEL_CALL_STEPS, type Usage as UsageSchema } from "@/authored/flight-record.schema";
 import type { RoleInputContract } from "@/authored/role-input-contract.schema";
 import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
 import type { ClockAndIds } from "./clock-and-ids";
@@ -63,7 +63,7 @@ export interface ModelCall<T> {
   model: ModelChoice;
   output: { name: string; version: string; schema: z.ZodType<T>; check?: (output: T) => readonly string[] };
   streamed?: Streamed;
-  // #106: the reply's content blocks are kept whole when used, for the conversation's next turn to send back
+  // MVP §11, *How a request is built*; #106
   keepsReply?: true;
   // MVP §11, *The Run Harness*
   whenUsed?: (output: T, connection: Connection) => Promise<void>;
@@ -94,13 +94,13 @@ type Read<T> = { output: unknown; outcome: "accepted" | "refused"; reasons?: [st
 
 const notJson = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused", reasons: ["the output is not JSON"] });
 
-// MVP §11, *The model*, rule 1: the two replies structured outputs do not hold to their schema
+// MVP §11, *The model*, rule 1; #106
 const STOPS_REFUSED: Readonly<Record<string, string>> = {
   max_tokens: "the reply hit its output limit",
-  refusal: "the model refused to answer",
+  refusal: "the model declined to answer",
 };
 
-const stoppedShort = <T>(raw: string, reason: string): Read<T> => ({
+const refusedShort = <T>(raw: string, reason: string): Read<T> => ({
   output: raw,
   outcome: "refused",
   reasons: [reason],
@@ -138,12 +138,7 @@ function generationOf<T>(event: FlightEvent, schema: z.ZodType<T>): Generation<T
 const textOf = (reply: Anthropic.Message) =>
   reply.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("");
 
-interface Usage {
-  input: number;
-  output: number;
-  cacheRead: number;
-  cacheWrite: number;
-}
+type Usage = z.infer<typeof UsageSchema>;
 
 interface ApiUsage {
   input_tokens: number | null;
@@ -259,7 +254,7 @@ async function streamedWithin(
   return raw;
 }
 
-// MVP §11, *The model*, rule 2: the API takes a reduced copy of the schema, which our own schema still checks
+// MVP §11, *The model*, rule 2
 export function outputFormatOf(schema: z.ZodType) {
   const { type, schema: jsonSchema } = zodOutputFormat(schema);
   return { type, schema: jsonSchema };
@@ -334,15 +329,15 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
     }
     if (shown.refused === undefined && call.streamed?.ended !== undefined && (await call.streamed.ended.check()))
       shown.refused = [call.streamed.ended.reason];
-    const stopped = refusedFor(shown.stopReason);
-    if (shown.refused === undefined && stopped !== undefined) shown.refused = [stopped];
+    const cutShort = refusedFor(shown.stopReason);
+    if (shown.refused === undefined && cutShort !== undefined) shown.refused = [cutShort];
     const parsed = jsonOf(raw);
     const json = parsed === undefined ? undefined : { output: parsed.value };
     const { output, outcome, reasons } =
       json === undefined
-        ? stopped === undefined
+        ? cutShort === undefined
           ? notJson<T>(raw)
-          : stoppedShort<T>(raw, stopped)
+          : refusedShort<T>(raw, cutShort)
         : shown.refused === undefined
           ? read(json.output, call.output.schema, call.output.check)
           : { output: json.output, outcome: "refused" as const, reasons: shown.refused };

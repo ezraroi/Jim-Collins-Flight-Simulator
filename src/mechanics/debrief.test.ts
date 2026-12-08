@@ -16,7 +16,7 @@ import { closeDebrief, debriefFailed, debriefOf, recordDebriefShown, tryAgainDeb
 import { pilotView } from "./evaluation-report-checks";
 import { endFlight } from "./end-flight";
 import {
-  designerOutputText,
+  designerTurnTexts,
   fakeAnthropic,
   FLIGHT_01_TURNS,
   type FakeAnthropic,
@@ -134,7 +134,7 @@ async function flownAndEnded(
   const [prepare] = await queue().fetch<unknown>("prepare-flight");
   if (prepare === undefined) throw new Error("no prepare-flight job was queued");
   await write([briefFor(collins, pilotId, asked.flightId, now(), marker)]);
-  const fake = fakeAnthropic({ designer, gate, runtime });
+  const fake = fakeAnthropic({ "designer turn 1": designer, gate, runtime });
   await runPreparation(
     {
       store: store(),
@@ -442,10 +442,10 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
     });
 
   const designer: ScriptedReply[] = [
-    { text: designerOutputText((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })) },
+    { text: designerTurnTexts((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` })).first },
     {
       text: JSON.stringify({
-        ...JSON.parse(designerOutputText()),
+        ...JSON.parse(designerTurnTexts().first),
         collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
       }),
     },

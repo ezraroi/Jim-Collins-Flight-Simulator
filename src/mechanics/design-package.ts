@@ -21,6 +21,7 @@ import { designerOutput, usedDesignerTurn } from "./flight-record-views";
 import { generate, type GenerateServices, type Generated } from "./generate";
 import { firstCallChoice, type Models } from "./models";
 import { briefSources, file, lastFlownSource, type BriefEvent, type BundleEvent } from "./preparation-sources";
+import { notOk, ok, type Result } from "./result";
 import { retried } from "./retry";
 
 export interface DesignServices extends GenerateServices {
@@ -34,7 +35,6 @@ export interface SentBack {
   report: QualityGateReport;
 }
 
-/** #106: one package, written in the Package Designer's two turns and joined by code */
 export interface DesignedPackage {
   key: string;
   output: DesignerOutput;
@@ -69,15 +69,14 @@ async function firstTurnSources(
 const issuesOf = (error: z.ZodError): string[] =>
   error.issues.map((i) => `${i.path.map(String).join(".")}: ${i.message}`);
 
-// MVP §11, *The Run Harness*: a refused turn re-runs only itself, and the second turn is built from the first as the
-// record keeps it, never from memory
+// MVP §11, *The Run Harness*, *How a request is built*; #106
 export async function designPackage(
   services: DesignServices,
   brief: BriefEvent,
   bundle: BundleEvent,
   attempt: string,
   sentBack?: SentBack,
-): Promise<DesignedPackage | undefined> {
+): Promise<Result<DesignedPackage>> {
   const { pilotId, flightId } = brief;
   const first = await retried(async (retry) => {
     const context = assembleContext(
@@ -97,14 +96,14 @@ export async function designPackage(
       keepsReply: true,
     });
   });
-  if (first.outcome !== "accepted") return undefined;
-  const kept = usedDesignerTurn(await services.store.flight(pilotId, flightId), attempt, 1);
-  const begun = first.generated.output;
+  if (first.outcome !== "accepted") return notOk("the Package Designer's first turn gave no usable output");
+  const firstTurn = usedDesignerTurn(await services.store.flight(pilotId, flightId), attempt, 1);
+  const firstOutput = first.generated.output;
   const second = await retried(async (retry) => {
-    const context = continuedContext(PACKAGE_DESIGNER_TURN_2_INPUT_CONTRACT, recordedContext(kept.data.context), {
+    const context = continuedContext(PACKAGE_DESIGNER_TURN_2_INPUT_CONTRACT, recordedContext(firstTurn.data.context), {
       "designer-conversation-turns": {
-        version: keyOf(kept),
-        content: { turns: [{ role: "assistant", blocks: kept.data.reply }] },
+        version: keyOf(firstTurn),
+        content: { turns: [{ role: "assistant", blocks: firstTurn.data.reply }] },
       },
       "designer-turn-2-schema": { version: schemaVersion, content: z.toJSONSchema(DesignerTurn2Output) },
     });
@@ -116,20 +115,20 @@ export async function designPackage(
       component: "Package Designer",
       contract: PACKAGE_DESIGNER_TURN_2_INPUT_CONTRACT,
       context: context.value,
-      model: firstCallChoice(kept.data),
+      model: firstCallChoice(firstTurn.data),
       output: {
         name: "DesignerTurn2Output",
         version: DESIGNER_OUTPUT_SCHEMA_VERSION,
         schema: DesignerTurn2Output,
-        // a rule that crosses the seam is the second turn's refusal
+        // SC §8.3; DC-21
         check: (rest) => {
-          const joined = DesignerOutput.safeParse(joinedDesignerOutput(begun, rest));
+          const joined = DesignerOutput.safeParse(joinedDesignerOutput(firstOutput, rest));
           return joined.success ? [] : issuesOf(joined.error);
         },
       },
     });
   });
-  if (second.outcome !== "accepted") return undefined;
+  if (second.outcome !== "accepted") return notOk("the Package Designer's second turn gave no usable output");
   const { key, output } = designerOutput(await services.store.flight(pilotId, flightId), attempt);
-  return { key, output, turns: [first.generated, second.generated] };
+  return ok({ key, output, turns: [first.generated, second.generated] });
 }

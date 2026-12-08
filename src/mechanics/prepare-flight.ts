@@ -112,8 +112,8 @@ export async function packageAttempt(services: Services, data: unknown): Promise
     throw new Error("a package attempt finds no Practice Brief or bundle in the record");
   const sentBack = await sentBackBefore(services, request, attempt);
   const designed = await designPackage(services, brief, bundle, attempt, sentBack);
-  if (designed === undefined) return end(services, request, "preparation failed", {});
-  const { output, key: designerKey } = designed;
+  if (!designed.ok) return end(services, request, "preparation failed", {});
+  const { output, key: designerKey } = designed.value;
   const checks = await once(services, request, keyAt(request.flightId, "code checks", { attempt }), () =>
     Promise.resolve({
       ...keyAt(request.flightId, "code checks", { attempt }),

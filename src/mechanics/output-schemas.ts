@@ -7,7 +7,7 @@ import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import type { LlmComponent } from "@/authored/stamp.schema";
 
-/** MVP §11, model rule 2: every schema an LLM output is read under, each sent to the API as that output's shape */
+/** MVP §11, model rule 2 */
 export const LLM_OUTPUT_SCHEMAS = [
   { name: "DesignerTurn1Output", component: "Package Designer", schema: DesignerTurn1Output },
   { name: "DesignerTurn2Output", component: "Package Designer", schema: DesignerTurn2Output },
@@ -19,12 +19,11 @@ export const LLM_OUTPUT_SCHEMAS = [
   { name: "SessionAnalyzerOutput", component: "Session Analyzer", schema: SessionAnalyzerOutput },
 ] as const satisfies readonly { name: string; component: LlmComponent; schema: z.ZodType }[];
 
-/** The API's documented limits on the schemas of one request, as of 8 December 2026: optional fields, and fields of a union type */
+/** Anthropic's API documentation, structured outputs; #106 */
 export const API_SCHEMA_LIMITS = { optional: 24, union: 16 } as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
-/** What one request's JSON Schema holds against the API's documented limits */
 export function schemaCounts(jsonSchema: unknown): { optional: number; union: number } {
   const counts = { optional: 0, union: 0 };
   const walk = (node: unknown): void => {

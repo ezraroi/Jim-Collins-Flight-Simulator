@@ -93,6 +93,16 @@ export const MODEL_CALL_STEPS = {
   "session analyzer": "Session Analyzer",
 } as const satisfies Partial<Record<z.infer<typeof Step>, z.infer<typeof LlmComponent>>>;
 
+/** MVP §11, model rule 1 */
+export const Usage = z
+  .object({
+    input: z.number().int().min(0),
+    output: z.number().int().min(0),
+    cacheRead: z.number().int().min(0),
+    cacheWrite: z.number().int().min(0),
+  })
+  .strict();
+
 /** MVP §5, row 4; MVP §9; MVP §11, *The Run Harness*, *How the application runs*, model rule 1; IF-14 */
 const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
   z
@@ -137,18 +147,9 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         .describe(
           "Why the API says the reply ended, as it says it, such as end_turn or max_tokens; absent where the API gave none. A reply cut off at its maximum output length is refused. MVP §11, model rule 1.",
         ),
-      usage: z
-        .object({
-          input: z.number().int().min(0),
-          output: z.number().int().min(0),
-          cacheRead: z.number().int().min(0),
-          cacheWrite: z.number().int().min(0),
-        })
-        .strict()
-        .optional()
-        .describe(
-          "The tokens the call used, as the API reports them: input, output, read from the prompt cache, and written to it. Required on an accepted, delivered or refused call. MVP §11, model rule 1.",
-        ),
+      usage: Usage.optional().describe(
+        "The tokens the call used, as the API reports them: input, output, read from the prompt cache, and written to it. Required on an accepted, delivered or refused call. MVP §11, model rule 1.",
+      ),
       requestId: text
         .optional()
         .describe(

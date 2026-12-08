@@ -92,13 +92,13 @@ const ask = async (pilotId: string) => {
 };
 
 const prepared = async (script: ScriptedReply[] = [], pilotId = newPilot()) => {
-  const fake = fakeAnthropic({ designer: script });
+  const fake = fakeAnthropic({ "designer turn 1": script });
   const { flightId, data } = await ask(pilotId);
   await runPreparation(servicesWith(fake), data);
   return { pilotId, flightId, data, fake, record: await store().flight(pilotId, flightId) };
 };
 
-const designerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "designer");
+const designerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "designer turn 1");
 const secondTurnRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "designer turn 2");
 
 type DesignerEvent = Extract<FlightEvent, { step: "package designer" }>;
@@ -152,11 +152,11 @@ describe("the preparation job calls the Package Designer through generate(), and
     });
   });
 
-  test("a reply the model refused is refused, saying so, its stop reason recorded, and retried", async () => {
+  test("a reply the model declined to give is refused, saying so, its stop reason recorded, and retried", async () => {
     const { record } = await prepared([{ text: "", stopReason: "refusal" }]);
     const calls = designerCalls(record);
     expect(calls.map((c) => [c.retry, c.data.outcome, c.data.reasons, c.data.stopReason])).toEqual([
-      [0, "refused", ["the model refused to answer"], "refusal"],
+      [0, "refused", ["the model declined to answer"], "refusal"],
       [1, "accepted", undefined, "end_turn"],
     ]);
   });
@@ -184,7 +184,7 @@ describe("the preparation job calls the Package Designer through generate(), and
   });
 
   test("the SDK's transport retries are the SDK's: a 500 retried by the client is one model call in the record", async () => {
-    const fake = fakeAnthropic({ designer: [{ status: 500 }] }, { transportRetries: 1 });
+    const fake = fakeAnthropic({ "designer turn 1": [{ status: 500 }] }, { transportRetries: 1 });
     const pilotId = newPilot();
     const { flightId, data } = await ask(pilotId);
     await runPreparation(servicesWith(fake), data);
@@ -297,7 +297,7 @@ describe("the Package Designer writes one package in two turns of one conversati
 
   test("code joins the two turns into one Designer Output, both turns' Collins responses kept, which names the package by the second turn's key", async () => {
     const { record } = await preparedWith({
-      designer: [{ text: responding(first, qualify) }],
+      "designer turn 1": [{ text: responding(first, qualify) }],
       "designer turn 2": [{ text: responding(second, withhold) }],
     });
     const joined = designerOutput(record, "1");
@@ -371,7 +371,6 @@ describe("the Package Designer writes one package in two turns of one conversati
     const { flightId, data } = await ask(pilotId);
     await expect(runPreparation(crashing(fake), data)).rejects.toThrow("planted crash");
     expect(turnCalls(await store().flight(pilotId, flightId), 1)).toHaveLength(1);
-    // the queue runs the package's job again, as it retries a job that threw
     await packageAttempt(crashing(fake), { flightId, attempt: "1" });
     const record = await store().flight(pilotId, flightId);
     expect(turnCalls(record, 1)).toHaveLength(1);

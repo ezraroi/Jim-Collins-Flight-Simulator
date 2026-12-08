@@ -1,25 +1,25 @@
 import { loadAuthoredTexts } from "./src/mechanics/authored-texts";
 import { loadModelSettings } from "./src/mechanics/config";
-import { modelClient, outputFormatOf } from "./src/mechanics/generate";
+import { modelClient, modelRequest } from "./src/mechanics/generate";
 import { modelsOf } from "./src/mechanics/models";
 import { LLM_OUTPUT_SCHEMAS } from "./src/mechanics/output-schemas";
 
-// MVP §11, model rule 2; #106: the API's limit on a compiled grammar is not documented, so each output schema is sent to
-// the model its Role Contract names, and the API says whether it takes it. Not part of CI: run it when a schema changes.
+// MVP §11, model rule 2; #106
 const PROBE_TOKENS = 16;
+const PROBE = "Reply with any output the schema allows.";
 const client = modelClient(loadModelSettings());
 const models = modelsOf(loadAuthoredTexts());
 
 const results = await Promise.all(
   LLM_OUTPUT_SCHEMAS.map(async ({ name, component, schema }) => {
-    const { model } = models[component];
+    const choice = models[component];
+    const { model } = choice;
+    const probe = {
+      parts: [],
+      request: { system: [], messages: [{ role: "user" as const, content: [{ type: "text" as const, text: PROBE }] }] },
+    };
     try {
-      await client.messages.create({
-        model,
-        max_tokens: PROBE_TOKENS,
-        messages: [{ role: "user", content: "Reply with any output the schema allows." }],
-        output_config: { format: outputFormatOf(schema) },
-      });
+      await client.messages.create({ ...modelRequest(probe, choice, component, schema), max_tokens: PROBE_TOKENS });
       return { name, model, accepted: true, message: "" };
     } catch (error) {
       if (!(error instanceof Error) || typeof Reflect.get(error, "status") !== "number") throw error;
@@ -29,5 +29,5 @@ const results = await Promise.all(
 );
 
 for (const { name, model, accepted, message } of results)
-  console.log(`${accepted ? "accepted" : "REFUSED "}  ${name} on ${model}${accepted ? "" : `: ${message}`}`);
+  console.log(`${accepted ? "accepted" : "NOT TAKEN"}  ${name} on ${model}${accepted ? "" : `: ${message}`}`);
 if (results.some((r) => !r.accepted)) process.exitCode = 1;

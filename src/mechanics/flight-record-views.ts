@@ -55,11 +55,10 @@ function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = 
 const brief = (record: FlightRecord): PracticeBrief => one(record, "practice brief").data;
 const bundle = (record: FlightRecord): CollinsEvidenceBundle => one(record, "bundle").data;
 
-/** #106: the used turn of the Package Designer at a package */
 export const usedDesignerTurn = (record: FlightRecord, attempt: string, turn: 1 | 2) =>
   usedCall(record, "package designer", attempt, turn);
 
-/** #106: the Designer Output code joins from the Package Designer's two used turns, named by the second's key */
+/** #106 */
 export function designerOutput(record: FlightRecord, attempt: string): { key: string; output: DesignerOutput } {
   const first = DesignerTurn1Output.parse(usedDesignerTurn(record, attempt, 1).data.output);
   const second = usedDesignerTurn(record, attempt, 2);

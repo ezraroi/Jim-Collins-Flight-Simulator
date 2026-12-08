@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
 import { DisputeType } from "@/authored/feedback-record.schema";
+import { DesignerTurn2Output } from "@/authored/designer-output.schema";
 import { FlightPackage } from "@/authored/flight-package.schema";
 import type { ModelSettings } from "./config";
 import { field } from "./field";
@@ -32,7 +33,7 @@ interface Pause {
 }
 
 type Role =
-  "designer" | "designer turn 2" | "gate" | "runtime" | "evaluator" | "session analyzer" | "talk" | "decision";
+  "designer turn 1" | "designer turn 2" | "gate" | "runtime" | "evaluator" | "session analyzer" | "talk" | "decision";
 
 export type Script = Partial<Record<Role, ScriptedReply[]>>;
 
@@ -65,16 +66,14 @@ export const FLIGHT_01_TURNS = z
   .object({ turns: z.array(z.unknown()).min(1) })
   .parse(JSON.parse(readFileSync(new URL("./fixtures/flight-01-turns.json", import.meta.url), "utf8"))).turns;
 
-export function designerOutputText(
-  change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p,
-): string {
+function designerOutputText(change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p): string {
   const { id: _id, references: _references, ...content } = FlightPackage.parse(FIXTURE);
   return JSON.stringify({ package: change(content), collinsResponses: [] });
 }
 
-const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "evaluationContract", "runtimeBoundaries"];
+const SECOND_TURN_FIELDS: readonly string[] = Object.keys(DesignerTurn2Output.shape.package.shape);
 
-/** #106: the Designer Output's two turns, split at the seam */
+// DC-21
 export function designerTurnTexts(change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p): {
   first: string;
   second: string;
@@ -88,7 +87,7 @@ export function designerTurnTexts(change: (pkg: Record<string, unknown>) => Reco
   };
 }
 
-/** A thinking block as the API returns one on a 5.5 model: its text omitted, its signature kept */
+// Anthropic's API documentation, extended thinking
 export const FAKE_THINKING = { type: "thinking", thinking: "", signature: "fake-signature" } as const;
 
 const Part = z.object({ artifact: z.string(), version: z.string(), content: z.unknown() });
@@ -145,7 +144,7 @@ const roleOf = (body: unknown): Role =>
         : contentOf(body, "gate-findings-schema") !== undefined
           ? "gate"
           : contentOf(body, "designer-turn-2-schema") === undefined
-            ? "designer"
+            ? "designer turn 1"
             : "designer turn 2");
 
 const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), turnIndex: z.number(), text: z.string() });
@@ -419,7 +418,10 @@ const replyOf = (
       type: "message",
       role: "assistant",
       model,
-      content: role.startsWith("designer") ? [FAKE_THINKING, { type: "text", text }] : [{ type: "text", text }],
+      content:
+        role === "designer turn 1" || role === "designer turn 2"
+          ? [FAKE_THINKING, { type: "text", text }]
+          : [{ type: "text", text }],
       stop_reason: ("text" in scripted || "chunks" in scripted ? scripted.stopReason : undefined) ?? "end_turn",
       stop_sequence: null,
       usage: FAKE_USAGE,
@@ -460,7 +462,7 @@ const defaultReply = (role: Role, body: unknown): ScriptedReply =>
     ? { text: JSON.stringify({ text: TALK_TEXT }) }
     : role === "decision"
       ? { text: JSON.stringify(decisionOf(body)) }
-      : role === "designer"
+      : role === "designer turn 1"
         ? { text: designerTurnTexts().first }
         : role === "designer turn 2"
           ? { text: designerTurnTexts().second }

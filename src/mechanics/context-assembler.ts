@@ -23,7 +23,7 @@ const TextBlock = z.object({
 });
 type TextBlock = z.infer<typeof TextBlock>;
 
-/** A content block of a reply, whole as the API returned it, which a later turn sends back unchanged (#106) */
+/** MVP §11, *How a request is built*; #106 */
 const ReplyBlock = z.discriminatedUnion("type", [
   TextBlock,
   z.object({ type: z.literal("thinking"), thinking: z.string(), signature: z.string() }),
@@ -56,14 +56,14 @@ export interface Context {
   request: RenderedRequest;
 }
 
-/** A model call's context as the flight record keeps it: its parts, and the request as sent, of which a context is the system prompt and the messages */
+/** MVP §5, row 5 */
 export const recordedContext = (stored: unknown): Context => {
   const { parts, request } = z.object({ parts: z.array(ContextPart), request: RenderedRequest }).parse(stored);
   return { parts, request: { system: request.system, messages: request.messages } };
 };
 
-/** #106: a conversation whose turns are replies kept whole, which continues its first turn's context */
-const BLOCK_CONVERSATIONS: readonly string[] = ["designer-conversation-turns"];
+/** #106 */
+const DESIGNER_CONVERSATION = "designer-conversation-turns";
 
 const BlockConversation = z.object({
   turns: z.array(z.object({ role: z.literal("assistant"), blocks: z.array(ReplyBlock).min(1) })).min(1),
@@ -98,7 +98,7 @@ export function assembleContext(
   const required = new Set<string>(contract.required.map((r) => r.artifact));
   const unasked = Object.keys(sources).filter((artifact) => !required.has(artifact));
   if (unasked.length > 0) return notOkWith(unasked.map((a) => `${a} is not an input of the ${contract.role}`));
-  const continuing = Object.keys(sources).filter((artifact) => BLOCK_CONVERSATIONS.includes(artifact));
+  const continuing = Object.keys(sources).filter((artifact) => artifact === DESIGNER_CONVERSATION);
   if (continuing.length > 0) return notOk(`${continuing.join(", ")} continues its first turn's context`);
   const parts: ContextPart[] = [];
   for (const input of contract.required) {
@@ -127,22 +127,17 @@ export function assembleContext(
   return ok({ parts, request });
 }
 
-/**
- * #106; MVP §11, *How a request is built*: the next turn of a conversation whose turns are replies kept whole. Its first
- * turn's parts and request are copied as the record keeps them, so a text that rolled forward since does not reach it
- * (MVP §11, *How the application runs*); the reply follows unchanged as the role's own turn, and the new parts are the
- * final user turn. The contract must require every part, and no cache mark is added.
- */
+/** MVP §11, *How a request is built*, *How the application runs*; #106 */
 export function continuedContext(contract: RoleInputContract, first: Context, sources: Sources): Result<Context> {
   const required = new Set<string>(contract.required.map((r) => r.artifact));
-  const kept: string[] = first.parts.map((p) => p.artifact);
-  const unasked = [...kept, ...Object.keys(sources)].filter((artifact) => !required.has(artifact));
+  const inherited: string[] = first.parts.map((p) => p.artifact);
+  const unasked = [...inherited, ...Object.keys(sources)].filter((artifact) => !required.has(artifact));
   if (unasked.length > 0) return notOkWith(unasked.map((a) => `${a} is not an input of the ${contract.role}`));
-  const again = Object.keys(sources).filter((artifact) => kept.includes(artifact));
+  const again = Object.keys(sources).filter((artifact) => inherited.includes(artifact));
   if (again.length > 0) return notOkWith(again.map((a) => `${a} is already in the conversation`));
   const added: ContextPart[] = [];
   for (const input of contract.required) {
-    if (kept.includes(input.artifact)) continue;
+    if (inherited.includes(input.artifact)) continue;
     const source = sources[input.artifact];
     if (source === undefined) {
       if (isAlways(input.when)) return notOk(`${input.artifact} is required and was not loaded`);
@@ -153,7 +148,7 @@ export function continuedContext(contract: RoleInputContract, first: Context, so
     if (!content.ok) return notOkWith(content.reasons.map((r) => `${input.artifact}: ${r}`));
     added.push({ artifact: input.artifact, version: source.version, content: content.value });
   }
-  const [conversationPart, ...more] = added.filter((p) => BLOCK_CONVERSATIONS.includes(p.artifact));
+  const [conversationPart, ...more] = added.filter((p) => p.artifact === DESIGNER_CONVERSATION);
   if (conversationPart === undefined || more.length > 0) return notOk("the context continues no one conversation");
   const conversation = BlockConversation.safeParse(conversationPart.content);
   if (!conversation.success) return notOk(`${conversationPart.artifact} is not built as replies kept whole`);

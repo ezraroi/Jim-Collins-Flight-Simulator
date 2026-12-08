@@ -409,7 +409,7 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
       }),
     ]);
     const fake = fakeAnthropic({
-      designer: [
+      "designer turn 1": [
         { text: withScene(PACKAGE_ONE) },
         { text: `not JSON ${REASONING}` },
         { text: withScene(PACKAGE_TWO) },
@@ -443,7 +443,7 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
   };
 
   const gateRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "gate");
-  const designerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "designer");
+  const designerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "designer turn 1");
   const textOf = (value: unknown) => JSON.stringify(value);
 
   test("the Gate's context holds exactly the required parts, in the contract's order, with and without the last flown package (the Brief's minimum above 0, and 0)", async () => {
