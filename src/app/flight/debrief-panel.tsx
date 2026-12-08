@@ -9,6 +9,7 @@ import type { DisputesView } from "@/mechanics/dispute";
 import type { PilotView } from "@/mechanics/evaluation-report-checks";
 import { TalkAbout, TalkProvider, Threads } from "./dispute-thread";
 import { ExperienceFeedback, type ExperienceFeedbackView } from "./experience-feedback";
+import { PulsingDots } from "./pulsing-dots";
 import { WaitForChange } from "./wait-for-change";
 
 const aimOnScreen = (aim: string): string => WORDS[AIM_WORDS[Capability.parse(aim)]];
@@ -169,9 +170,12 @@ function Failed() {
   if (tried)
     return (
       <>
-        <p role="status" className="py-16 text-center text-lg font-semibold">
-          {WORDS["debrief.writing"]}
-        </p>
+        <div className="flex flex-col gap-6 py-16">
+          <p role="status" className="text-center text-lg font-semibold">
+            {WORDS["debrief.writing"]}
+          </p>
+          <PulsingDots />
+        </div>
         <WaitForChange stands="begun" awaiting="ended" debrief="failed" />
       </>
     );
@@ -213,9 +217,12 @@ function Content({
     case "writing":
       return (
         <>
-          <p role="status" className="py-16 text-center text-lg font-semibold">
-            {WORDS["debrief.writing"]}
-          </p>
+          <div className="flex flex-col gap-6 py-16">
+            <p role="status" className="text-center text-lg font-semibold">
+              {WORDS["debrief.writing"]}
+            </p>
+            <PulsingDots />
+          </div>
           <WaitForChange stands="begun" awaiting="ended" debrief="writing" />
         </>
       );
