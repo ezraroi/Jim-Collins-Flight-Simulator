@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.9";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.10";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -44,7 +44,7 @@ const FactSource = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("graph-grounded"),
-      sourceRef: id.describe("The source the fact came from. SG §1.6; SC §8.7."),
+      sourceRef: id.describe("The node ID of the bundle node the fact came from. SG §1.6; SC §8.7; CG-20."),
     })
     .strict(),
 ]);
@@ -97,7 +97,11 @@ const StrategicStructure = z
 const SceneSource = z
   .object({
     kind: z.literal("simulated"),
-    modelledOn: z.array(id).min(1).optional().describe("The Collins case the scene is modelled on. SG §1.8; PC §8.4."),
+    modelledOn: z
+      .array(id)
+      .min(1)
+      .optional()
+      .describe("The node ID of each bundle case the scene is modelled on. SG §1.8; PC §8.4; CG-20."),
   })
   .strict();
 
