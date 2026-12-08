@@ -546,7 +546,7 @@ Each effort starts at the model's own default (Anthropic's models page), **set e
 
 ## 12. How the held work proceeds
 
-**Decided jointly with Roi on 3 October 2026.** The order is tracked on [#31](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/31), one ticket per step.
+**Decided jointly with Roi on 3 October 2026.**
 
 **An authored artifact is one the design team writes or curates and the MVP runs on: a component reads it, enforces it, or is built to it.** The artifacts in MVP §9's bullet *The authored artifacts the MVP needs*, the schemas and the interface specification MVP §10 names, and the product's copy of the JIM COLLINS graph (MVP §6) are all authored. What the system writes — a Flight Package or an Evaluation Report, for example — is generated (SC §19.6).
 
