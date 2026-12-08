@@ -130,6 +130,7 @@ async function flownAndEnded(
     texts = TEXTS,
     designer = [],
     gate = [],
+    leaveJobsQueued = false,
   }: {
     runtime?: ScriptedReply[];
     messages?: string[];
@@ -137,6 +138,7 @@ async function flownAndEnded(
     texts?: AuthoredTexts;
     designer?: ScriptedReply[];
     gate?: ScriptedReply[];
+    leaveJobsQueued?: boolean;
   } = {},
 ): Promise<Flown> {
   const asked = await askForFlight(
@@ -170,6 +172,13 @@ async function flownAndEnded(
   }
   const ended = await endFlight(pilotActs(), pilotId);
   if (!ended.ok) throw new Error(ended.reasons.join("; "));
+  if (leaveJobsQueued)
+    return {
+      pilotId,
+      flightId: asked.flightId,
+      debrief: { flightId: asked.flightId, retry: 0 },
+      analysis: { flightId: asked.flightId, retry: 0 },
+    };
   const [debrief, ...moreDebriefs] = await queued("debrief", asked.flightId);
   const [analysis, ...moreAnalyses] = await queued("session-analyzer", asked.flightId);
   if (debrief === undefined || analysis === undefined || moreDebriefs.length + moreAnalyses.length > 0)
@@ -749,6 +758,20 @@ describe("the sweep reads from the record what each ended flight still owes, and
     await swept(now());
     expect(await queued("session-analyzer", owed.flightId)).toEqual([{ flightId: owed.flightId, retry: 0 }]);
     expect(await queued("session-analyzer", finished.flightId)).toEqual([]);
+  });
+
+  test("End flight and a sweep at the same moment queue one Session Analyzer job, and running it twice leaves no duplicate event", async () => {
+    const { pilotId, flightId } = await flownAndEnded(newPilot(), { leaveJobsQueued: true });
+    await swept(now());
+    const [job, ...more] = await queued("session-analyzer", flightId);
+    expect(more).toEqual([]);
+    expect(job).toEqual({ flightId, retry: 0 });
+    if (job === undefined) throw new Error("one job is queued");
+    await analyzeSession(servicesWith(fakeAnthropic()), job);
+    await analyzeSession(servicesWith(fakeAnthropic()), job);
+    const keys = (await store().flight(pilotId, flightId)).map((e) => keyOf(e));
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(steps(await store().flight(pilotId, flightId), "session evidence package")).toHaveLength(1);
   });
 
   test("for a flight whose Session Evidence Package exists but whose comparison was lost in a crash, the sweep queues the job that writes it, once, with no model call", async () => {

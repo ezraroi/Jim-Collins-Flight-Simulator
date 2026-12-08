@@ -6,7 +6,7 @@ import { loadAuthoredTexts } from "./src/mechanics/authored-texts";
 import { systemClockAndIds } from "./src/mechanics/clock-and-ids";
 import { loadConfig } from "./src/mechanics/config";
 import { flightRecordStore } from "./src/mechanics/flight-record-store";
-import { jobQueue, queueSettings } from "./src/mechanics/jobs";
+import { jobQueue, queueSettings, sessionAnalyzerExpiry } from "./src/mechanics/jobs";
 import { modelsOf } from "./src/mechanics/models";
 import { reopenSessionAnalyzer, sessionAnalyzerOwing } from "./src/mechanics/session-analyzer-owed";
 
@@ -45,7 +45,7 @@ if (reopen === undefined || by === undefined) {
 } else {
   const boss = new PgBoss(queueSettings(config.applicationDatabaseUrl, false));
   await boss.start();
-  const queue = jobQueue(boss);
+  const queue = jobQueue(boss, { "session-analyzer": sessionAnalyzerExpiry(config.model) });
   const flights =
     reopen === "all-failed"
       ? (await sessionAnalyzerOwing(services))

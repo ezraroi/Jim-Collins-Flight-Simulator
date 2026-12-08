@@ -41,7 +41,7 @@ async function installQueue(boss: PgBoss, owner: NodePgDatabase): Promise<void> 
   for (const name of JOB_NAMES) {
     const { policy = "standard", ...options } = QUEUES[name];
     const existing = await boss.getQueue(name);
-    // pg-boss changes no queue's policy; a queue's jobs may be lost (L1)
+    // L1; pg-boss's documentation
     if (existing !== null && existing.policy !== policy) await boss.deleteQueue(name);
     if (existing === null || existing.policy !== policy) await boss.createQueue(name, { ...options, policy });
     else await boss.updateQueue(name, options);

@@ -17,29 +17,32 @@ const lacksCodeWork = (record: FlightRecord) =>
   (record.some((e) => e.step === "evaluator" && e.data.outcome === "accepted") &&
     !record.some((e) => e.step === "undeclared-help comparison"));
 
-/** The Session Analyzer job a flight is owed now, if any: its run, or the code's work a done flight lacks. */
 function owedJob(record: FlightRecord, stands: SessionAnalyzerStands, now: string): number | undefined {
   if (stands.stands === "owed") return Date.parse(stands.due) <= Date.parse(now) ? stands.retry : undefined;
   return stands.stands === "done" && lacksCodeWork(record) ? 0 : undefined;
 }
 
-/** MVP §11, *The Run Harness*: the sweep queues the job for what each ended flight still owes; the job writes it. */
-export async function sweep(services: SweepServices, write?: WriteLine): Promise<void> {
+async function endedFlightsStanding(services: ReadServices) {
   const now = services.clockAndIds.now();
-  const flights = await services.store.endedFlightsOwing();
-  let due = 0;
-  for (const { pilotId, flightId } of flights) {
+  const standing = [];
+  for (const { pilotId, flightId } of await services.store.endedFlightsOwing()) {
     const record = await services.store.flight(pilotId, flightId);
-    const retry = owedJob(
-      record,
-      sessionAnalyzerStands(record, now, () => stampNow(services, record)),
-      now,
-    );
+    standing.push({ flightId, record, stands: sessionAnalyzerStands(record, now, () => stampNow(services, record)) });
+  }
+  return { now, standing };
+}
+
+// MVP §11, *The Run Harness*
+export async function sweep(services: SweepServices, write?: WriteLine): Promise<void> {
+  const { now, standing } = await endedFlightsStanding(services);
+  let due = 0;
+  for (const { flightId, record, stands } of standing) {
+    const retry = owedJob(record, stands, now);
     if (retry === undefined) continue;
     await services.queue.send("session-analyzer", { flightId, retry });
     due++;
   }
-  log({ level: "info", event: "sweep", flights: flights.length, due }, write);
+  log({ level: "info", event: "sweep", flights: standing.length, due }, write);
 }
 
 export interface Owing {
@@ -47,19 +50,12 @@ export interface Owing {
   stands: Exclude<SessionAnalyzerStands, { stands: "done" }>;
 }
 
-/** Every ended flight whose Session Analyzer work is owed or failed for good. Changes nothing. */
 export async function sessionAnalyzerOwing(services: ReadServices): Promise<Owing[]> {
-  const now = services.clockAndIds.now();
-  const owing: Owing[] = [];
-  for (const { pilotId, flightId } of await services.store.endedFlightsOwing()) {
-    const record = await services.store.flight(pilotId, flightId);
-    const stands = sessionAnalyzerStands(record, now, () => stampNow(services, record));
-    if (stands.stands !== "done") owing.push({ flightId, stands });
-  }
-  return owing;
+  const { standing } = await endedFlightsStanding(services);
+  return standing.flatMap(({ flightId, stands }) => (stands.stands === "done" ? [] : [{ flightId, stands }]));
 }
 
-/** The Session Analyzer's work, failed for good, owed again because someone asked (MVP §9). */
+// MVP §9
 export async function reopenSessionAnalyzer(
   services: ReadServices & { queue: JobQueue },
   flightId: string,

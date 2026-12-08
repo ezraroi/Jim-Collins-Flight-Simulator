@@ -204,7 +204,7 @@ export async function compareWhenBothExist(
 
 const done = (record: FlightRecord) => record.some((e) => e.step === "session evidence package");
 
-/** The stamp a Session Analyzer call would carry now; undefined where its context cannot be assembled. */
+// MVP §11, *The Run Harness*
 export function stampNow(
   { texts, models }: Pick<SessionAnalyzerServices, "texts" | "models">,
   record: FlightRecord,
@@ -245,7 +245,7 @@ export async function analyzeSession(services: SessionAnalyzerServices, data: un
       }),
     first,
   );
-  // MVP §11, *The Run Harness*: a failed call is read from the record, so the job ends normally
+  // MVP §11, *The Run Harness*
   if (last.outcome !== "accepted") return;
   const { output, stamp } = last.generated;
   const join = joined(record, flightId, output, stamp);

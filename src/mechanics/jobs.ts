@@ -5,29 +5,20 @@ import type { ModelSettings } from "./config";
 import { MODEL_CALL_ATTEMPTS, PACKAGE_ATTEMPTS } from "./retry";
 
 const id = z.string().min(1);
+const firstRetry = z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS);
 
 // L4
 const SCHEMAS = {
   "preparation-failed": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS).optional() }).strict(),
   "prepare-flight": z.object({ flightId: id }).strict(),
   "package-attempt": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS) }).strict(),
-  "debrief-failed": z
-    .object({ flightId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS).optional() })
-    .strict(),
-  debrief: z.object({ flightId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS) }).strict(),
-  "decision-failed": z
-    .object({ flightId: id, feedbackId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS).optional() })
-    .strict(),
-  "dispute-decision": z
-    .object({ flightId: id, feedbackId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS) })
-    .strict(),
-  "session-analyzer-failed": z
-    .object({ flightId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS).default(0) })
-    .strict(),
-  // L8: a job queued before its data carried a retry reads as retry 0
-  "session-analyzer": z
-    .object({ flightId: id, retry: z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS).default(0) })
-    .strict(),
+  "debrief-failed": z.object({ flightId: id, retry: firstRetry.optional() }).strict(),
+  debrief: z.object({ flightId: id, retry: firstRetry }).strict(),
+  "decision-failed": z.object({ flightId: id, feedbackId: id, retry: firstRetry.optional() }).strict(),
+  "dispute-decision": z.object({ flightId: id, feedbackId: id, retry: firstRetry }).strict(),
+  "session-analyzer-failed": z.object({ flightId: id, retry: firstRetry.default(0) }).strict(),
+  // L8
+  "session-analyzer": z.object({ flightId: id, retry: firstRetry.default(0) }).strict(),
   "session-analyzer-sweep": z.object({}).strict(),
 } as const;
 
@@ -48,7 +39,7 @@ export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobNa
   "decision-failed": QUEUE_OPTIONS,
   "dispute-decision": { ...QUEUE_OPTIONS, deadLetter: "decision-failed" },
   "session-analyzer-failed": QUEUE_OPTIONS,
-  // MVP §11, *The Run Harness*: at most one job for a flight, queued or running
+  // MVP §11, *The Run Harness*
   "session-analyzer": { ...QUEUE_OPTIONS, policy: "exclusive", deadLetter: "session-analyzer-failed" },
   "session-analyzer-sweep": QUEUE_OPTIONS,
 };
@@ -80,7 +71,7 @@ export const sessionAnalyzerExpiry = (settings: ModelSettings) => expiry(MODEL_S
 
 export const QUEUE_SCHEMA = "pgboss";
 
-// MVP §11, *The Run Harness*: every hour, on the hour
+// MVP §11, *How the application runs*
 export const SWEEP_SCHEDULE = "0 * * * *";
 
 export const queueOwnerSettings = (ownerPool: Pool): ConstructorOptions => ({
@@ -96,7 +87,7 @@ export const queueSettings = (connectionString: string, worker: boolean): Constr
   schema: QUEUE_SCHEMA,
   migrate: false,
   createSchema: false,
-  // MVP §11, *The Run Harness*: the sweep's timer runs in the worker
+  // MVP §11, *How the application runs*
   schedule: worker,
   supervise: worker,
   reindex: false,

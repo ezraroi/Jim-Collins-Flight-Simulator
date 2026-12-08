@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import type { FlightEvent, FlightRecord } from "@/authored/flight-record.schema";
 import type { Stamp } from "@/authored/stamp.schema";
 import { MODEL_CALL_ATTEMPTS, nextRequest } from "./retry";
@@ -25,16 +26,7 @@ const isRun = (e: FlightEvent): e is AnalyzerCall | AnalyzerFailed =>
 const runOf = (retry: number) => Math.floor(retry / MODEL_CALL_ATTEMPTS);
 const firstRetryOf = (retry: number) => runOf(retry) * MODEL_CALL_ATTEMPTS;
 
-const canonical = (value: unknown): unknown =>
-  value !== null && typeof value === "object" && !Array.isArray(value)
-    ? Object.fromEntries(
-        Object.entries(value)
-          .sort(([a], [b]) => a.localeCompare(b))
-          .map(([k, v]) => [k, canonical(v)]),
-      )
-    : value;
-
-const sameStamp = (a: Stamp, b: Stamp) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+const sameStamp = (a: Stamp, b: Stamp) => isDeepStrictEqual(a, b);
 
 const plus = (at: string, milliseconds: number) => new Date(Date.parse(at) + milliseconds).toISOString();
 
@@ -54,10 +46,9 @@ function reasonOf(call: AnalyzerCall): string {
   return `the run's last output was refused: ${(call.data.reasons ?? []).join("; ")}`;
 }
 
-/** The first retry of the run after every run the record holds. */
 export const nextRunRetry = (record: FlightRecord): number => nextRequest(record.filter(isRun));
 
-/** MVP §9; MVP §11, *The Run Harness*. Read from the record, never stored. */
+// MVP §9; MVP §11, *The Run Harness*
 export function sessionAnalyzerStands(
   record: FlightRecord,
   now: string,

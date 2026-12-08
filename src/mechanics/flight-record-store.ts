@@ -35,7 +35,7 @@ export interface FlightRecordStore {
   endedFlightsOwing(): Promise<{ pilotId: string; flightId: string }[]>;
 }
 
-/** The work no pilot waits for, which every ended flight owes (MVP §9). */
+// MVP §9
 const OWED_AFTER_THE_FLIGHT = [
   "session evidence package",
   "dropped declarations",
