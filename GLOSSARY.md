@@ -54,6 +54,22 @@ _See_: PC §12.7, SC §14.1
 "The debrief is what the pilot is shown of it." — SC §8.9
 _See_: PC §12.8, SC §8.9
 
+**First layer**:
+"The first layer holds the one thing to take from this flight: the most important developmental edge, in the pilot's terms" — Evaluator Role Contract, Part 2
+_See_: Evaluator Role Contract, EV-08; PC §21.3
+
+**Route**:
+"The route holds the classification, the final arrival and why it is defensible" — Evaluator Role Contract, Part 2
+_See_: Evaluator Role Contract, EV-07, EV-08
+
+**Declared route**:
+Which of the pilot's replies followed a scaffold a Runtime Move declared, as code derives it from the Moves. Where the Evaluator's and the Session Analyzer's reading of the help the pilot had starts, not where it ends; not the route of the debrief.
+_See_: Evaluator Role Contract, EV-05; Session Analyzer Role Contract, SA-06
+
+**Detail**:
+"The detail holds only what no other part holds: the relevant Collins distinctions, what should be transfer-tested later, and your confidence and uncertainty" — Evaluator Role Contract, Part 2
+_See_: Evaluator Role Contract, EV-08; PC §21.3
+
 **Dispute**:
 A pilot's challenge to something the system recorded, claimed or judged about a flight.
 _See_: SC §16.6, MVP §5

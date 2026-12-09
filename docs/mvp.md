@@ -287,9 +287,9 @@ Each decision that implies a product rule names the artifact that will state it.
 | The Run Harness's record keys, retry limits, events and ending (MVP §11) | MVP §11 as build rules, and the [flight-record schema](../src/authored/flight-record.schema.ts) |
 | Conversation turns stream, the Move first and checked before any word of the turn reaches the pilot (MVP §4, §11) | the interface specification, IF-10, IF-11 and IF-14, the Runtime Move schema's field order, `checkRuntimeMove` in `runtime-turn-checks.ts`, and the flight-record schema's model-call event (`firstWordAt` and the *stopped* outcome) |
 | The pilot directory: a `pilotId` our code creates, linked to each sign-in identity (MVP §11) | the interface specification, IF-30, and MVP §11 as a build rule |
-| The dispute treatments, the dispute conversation, and explaining disagreement (MVP §5) | the Evaluator's Role Contract, EV-15 to EV-18, and the Feedback Record schema (SC §8.11, §16.6) |
+| The dispute treatments, the dispute conversation, and explaining disagreement (MVP §5) | the Evaluator's Role Contract, EV-15 to EV-18 and EV-20, and the Feedback Record schema (SC §8.11, §16.6) |
 | What a post-flight role sees of the Runtime Moves (MVP §4) | the Evaluator's Role Input Contract, and the Session Analyzer's |
-| The debrief's classification in plain words, its stated criteria, and what the pilot sees of it (MVP §8) | the Evaluator's Role Contract, EV-07 to EV-09, and the Evaluation Report's pilot view |
+| The debrief's classification in plain words, its stated criteria, and what the pilot sees of it (MVP §8) | the Evaluator's Role Contract, EV-07 to EV-09 and EV-20, and the Evaluation Report's pilot view |
 | Bundle-only grounding, and recording withheld claims (MVP §6) | the Collins grounding policy (SC §6.8) and the Role Input Contracts |
 | The Package Quality Gate's standard, its findings for every rule, and a verdict derived by code (SC §15.4, MVP §3) | the Package Quality Rubric, the Package Quality Gate's Role Contract and `gate-verdict.ts` |
 | Aim, concept and patterns to avoid, by weighted draw (MVP §7) | the Practice Selection Strategy, run by the Practice Selection Policy (SC §9.1, §19.3) |
