@@ -2363,7 +2363,7 @@ describe("K41 Every definition GLOSSARY.md quotes is word for word in the sectio
     return lines.slice(start, end < 0 ? undefined : end).join("\n");
   };
   const verify = (quote: string, source: string): string | undefined => {
-    const m = /^(PC|SC|MVP|Collins grounding policy|Evaluator Role Contract)(?:,)? (.+)$/.exec(source);
+    const m = new RegExp(`^(${Object.keys(SOURCES).join("|")}),? (.+)$`).exec(source);
     if (!m) return `unknown source "${source}"`;
     const text = sectionText(root(defined(SOURCES[defined(m[1])])), defined(m[2]));
     if (text === undefined) return `no section ${String(m[2])} in ${String(m[1])}`;

@@ -122,7 +122,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 - **A factual dispute is upheld in more than 1 flight**: revise EV-03 and EV-05.
 - **A decision upholds a dispute on nothing the flight record bears out**, in any flight: the Evaluator gave in; revise EV-15 and EV-17.
 - **A pilot reports not being heard in a dispute conversation**: revise EV-15.
-- **An independent cold reader of a debrief or a dispute text finds a text that does not open with its point, a text with words that could go, or a part of a debrief that repeats another part** (judged as the pass condition decided with Roi in #122 and #118 states it, over three of Roi's flights, each with a dispute): revise EV-20 and EV-08, EV-15 or EV-17. No length ceiling is added in its place.
+- **The pass condition decided with Roi in #122 and #118 fails**: an independent cold reader of three of Roi's flights, each with a dispute, reads each debrief and dispute text for where its point first appears, what repeats another part or the pilot, and what could go, and #122 and #118 state what passes. Then revise EV-20 and EV-08, EV-15 or EV-17. No length ceiling is added in its place.
 - **The package-problems field is filled in more than 1 flight**: the design-team read looks first at the Package Designer and the Package Quality Gate (MVP §1).
 - **The Session Analyzer finds help nobody declared that the report did not record**, in more than 1 flight: revise EV-05. Code's comparison of the two roles' undeclared help shows it (`session-evidence-checks.ts`).
 

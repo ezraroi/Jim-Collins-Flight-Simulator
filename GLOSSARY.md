@@ -43,7 +43,7 @@ _See_: MVP §4
 _See_: PC §13
 
 **Arrival classification**:
-The assistance-aware classification of a completed flight's route: independent arrival, scaffolded arrival, or not yet arrived. SC §12.3 asks the Evaluator for it beside a separate final outcome classification.
+The assistance-aware classification of how a completed flight went: independent arrival, scaffolded arrival, or not yet arrived. SC §12.3 asks the Evaluator for it beside a separate final outcome classification.
 _See_: PC §13.3, SC §12.3
 
 **Productive stopping**:

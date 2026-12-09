@@ -15,7 +15,7 @@ export const Evidence = z
   .object({
     from: EvidenceSource,
     quote: text.describe(
-      "Copied exactly: the shortest span that shows what is claimed, not the whole turn. EV-03, EV-20.",
+      "Copied exactly. A quote of the pilot's words is the shortest span that shows the behavior, not the whole turn. EV-03, EV-20.",
     ),
   })
   .strict();
