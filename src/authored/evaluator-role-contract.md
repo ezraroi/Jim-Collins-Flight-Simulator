@@ -2,7 +2,7 @@
 
 **Version:** 0.10 **Date:** 9 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `40000`
-**Status:** Revised from real flights: this version from the flights in #122 and #118, for how the Evaluator writes. Every revision is a new version, and each Evaluation Report, and each part an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
+**Status:** Every revision is a new version, and each Evaluation Report, and each part an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Evaluator LLM's stable prompt; Parts 1 and 3 are for people.
 
 **What this file is.** What the Evaluator is for, what it does, and what it may not do (SC §4.3). It states the product laws and authority boundaries that bind this one role (SC §6.5). It restates none of the rules it points to: the scaffold ladder, the Collins grounding policy, the Evaluation Report schema and the Feedback Record schema hold those, and the Context Assembler loads them beside this file.
