@@ -1,6 +1,6 @@
 import { RoleInputContract, type ForbiddenInput, type RequiredInput } from "./role-input-contract.schema";
 
-export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.6";
+export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.7";
 
 const FIRST_TURN: RequiredInput[] = [
   {

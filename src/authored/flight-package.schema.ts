@@ -214,7 +214,7 @@ const contentFields = {
     ),
 };
 
-/** PS-13: everything but the simulated client's name, which code writes */
+/** PS-13 */
 export const designerContentFields = { ...contentFields, scenarioWorld: DesignerScenarioWorld };
 
 type ContentShape = z.infer<z.ZodObject<typeof designerContentFields>>;

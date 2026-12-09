@@ -134,7 +134,7 @@ describe("beginning the conversation records *scene shown* once, and the flight 
     const brief = (await store().flight(pilotId, flightId)).find((e) => e.step === "practice brief");
     assert(brief?.step === "practice brief");
     const fixtureCard = openingCard(FIXTURE);
-    // PS-13: the name is the Brief's, written by code
+    // PS-13
     const card = {
       ...fixtureCard,
       client: { ...fixtureCard.client, name: brief.data.scenarioVariationConstraints.simulatedClientName },

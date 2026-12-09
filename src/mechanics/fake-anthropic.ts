@@ -66,7 +66,7 @@ export const FLIGHT_01_TURNS = z
   .object({ turns: z.array(z.unknown()).min(1) })
   .parse(JSON.parse(readFileSync(new URL("./fixtures/flight-01-turns.json", import.meta.url), "utf8"))).turns;
 
-/** What the Package Designer wrote of a package: all but its ID, its references and the client's name, which code writes (PS-13). */
+/** DC-01; PS-13 */
 export function designerContentOf(pkg: FlightPackage): DesignerPackageContent {
   const { id: _id, references: _references, ...content } = pkg;
   const { name: _name, ...client } = content.scenarioWorld.simulatedClient;

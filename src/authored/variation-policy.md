@@ -45,11 +45,11 @@ Structural variation may alter eight things. This policy takes those eight, in t
 | D7 | which second-order consequence matters | no field; the scene as a whole (`consequentialTension` is the nearest field) |
 | D8 | whether Collins remains the primary lens | no field; the scene as a whole, read against the flight's Collins Evidence Bundle |
 
+**The pilot's last flown package on an aim** is the last Flight Package the pilot flew for that aim, meaning the last one that reached the Runtime. A package generated and rejected, or generated and not flown, is not one.
+
 ### 1.3 The simulated client's name
 
-The simulated client's name is not the Package Designer's to choose. Code draws it for each flight from lists grouped by culture, and the Practice Brief carries it; code writes it into the Flight Package, and the Package Designer writes everything else about the client, including a background that fits the name. Each culture has 8 first names and 8 family names, and a name is one first name and one family name of the same culture, given name first. The lists are in `SIMULATED_CLIENT_NAMES`. A different name is not a structural difference (VP-04).
-
-**The pilot's last flown package on an aim** is the last Flight Package the pilot flew for that aim, meaning the last one that reached the Runtime. A package generated and rejected, or generated and not flown, is not one.
+The simulated client's name is not the Package Designer's to choose. Code draws it for each flight from lists grouped by culture, and the Practice Brief carries it; code writes it into the Flight Package, and the Package Designer writes everything else about the client, including a background that fits the name. Each culture has 8 first names and 8 family names, and a name is one first name and one family name of the same culture, given name first. A different name is not a structural difference (VP-04).
 
 ---
 

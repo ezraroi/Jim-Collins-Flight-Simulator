@@ -27,11 +27,14 @@ const without = (value: unknown, keys: readonly string[]) =>
     (typeof value === "object" && value !== null ? Object.entries(value) : []).filter(([key]) => !keys.includes(key)),
   );
 
-// The Package Designer writes neither the ID, the references nor the simulated client's name (PS-13)
+// PS-13
 const world = get(fixture, "scenarioWorld");
 const content = {
   ...without(fixture, ["id", "references"]),
-  scenarioWorld: { ...without(world, []), simulatedClient: without(get(world, "simulatedClient"), ["name"]) },
+  scenarioWorld: {
+    ...without(world, ["simulatedClient"]),
+    simulatedClient: without(get(world, "simulatedClient"), ["name"]),
+  },
 };
 
 const TAG = /^<artifact name="([^"]+)" version="[^"]*">\n([\s\S]*)\n<\/artifact>$/;

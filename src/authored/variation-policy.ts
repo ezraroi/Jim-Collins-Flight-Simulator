@@ -40,7 +40,7 @@ export type OrganizationalForm = (typeof ORGANIZATIONAL_FORMS)[number];
 /** VP-03 */
 export const MINIMUM_STRUCTURAL_DIFFERENCES = 2;
 
-/** Variation Policy §1.3. Written once by a separate model with a clean context (#115). */
+/** Variation Policy §1.3; #115 */
 export const SIMULATED_CLIENT_NAMES = [
   {
     culture: "West Africa (Nigerian)",
