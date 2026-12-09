@@ -1,6 +1,6 @@
 # Package Designer Role Contract
 
-**Version:** 0.8 **Date:** 9 December 2026 **Owner:** Roi
+**Version:** 0.9 **Date:** 9 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `12000`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package and each flight-record event the Package Designer produces records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11); the maximum output length holds for each of the Package Designer's two turns. Part 2 is the Package Designer LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
@@ -65,6 +65,7 @@
 | DC-14 | Optimize for a predicted pilot failure. The Package Designer receives none: the Role Input Contract keeps it out, so this is not a promise the Package Designer makes. | MUST NOT (SC §12.1) | the assembled context |
 | DC-15 | Overfit to recent familiar scenarios. VP-02 and VP-03 are how this is read. | MUST NOT (SC §12.1) | the Quality Gate Report |
 | DC-16 | Silently weaken the evidence standards the capability text states for the aimed capability. A scene-specific standard that is narrower says so in the Evaluation Contract. | MUST NOT (SC §12.1, §7.1) | `evaluationContract` against the text of PC §9 |
+| DC-22 | Name anything by its ID in a text the pilot reads: the opening card (the initial scene, the pilot's role, the simulated client's name and role, the requested response and its constraint), the observable evidence of arrival, which the debrief shows as written, and the attractive failures' descriptions, from which the Evaluator names a failure to the pilot. These hold no ID of a fact, a perturbation or an attractive failure, and no rule ID: name each by what it says. | own, MUST NOT (interface specification §1.1: nothing of the machinery reaches the pilot's screen; decided jointly with Roi on 9 December 2026, #117) | code's check, before the Gate's LLM; a refusal is a blocking reason (DC-17) |
 
 ### When the Package Quality Gate sends a package back
 
@@ -91,7 +92,7 @@
 - **A package that depicts a real organization (SG-25) or makes naming a concept its arrival (VP-05) passes the Gate**: a rule in this contract or in the Rubric is badly written, or the Gate missed it. The design-team read decides which (MVP §1).
 - **Generation and Gate review together take longer than 5 minutes** for a pilot who is waiting: record it; if waiting hurts begin-ability (PC P7), that is the evidence for generating ahead (MVP §8).
 
-**How compliance can be known** (SC §4.7). Some duties are enforced by structure: DC-01 by the schema, DC-21 by each turn's schema and the Designer Output's on their join, DC-03's VP-01 by the closed lists and VP-02 by code, DC-14 by what the Role Input Contract leaves out, and DC-19 by an output with no field for approving, changing an artifact or judging a pilot. Some are judged by the Package Quality Gate against the Rubric, by rule ID: DC-02, DC-03's VP-03 to VP-05, DC-04 to DC-12, DC-15, DC-18 and DC-20, and DC-16 in part (SG-22, RB-05). DC-17 is read from the next report: a blocking reason that fails again was not answered. DC-13 is read only by the design-team read of a flight that went wrong (MVP §1); nothing checks it beforehand.
+**How compliance can be known** (SC §4.7). Some duties are enforced by structure: DC-01 by the schema, DC-21 by each turn's schema and the Designer Output's on their join, DC-03's VP-01 by the closed lists and VP-02 by code, DC-22 by code, which refuses a package that names one of its IDs or a rule ID where the pilot reads, DC-14 by what the Role Input Contract leaves out, and DC-19 by an output with no field for approving, changing an artifact or judging a pilot. Some are judged by the Package Quality Gate against the Rubric, by rule ID: DC-02, DC-03's VP-03 to VP-05, DC-04 to DC-12, DC-15, DC-18 and DC-20, and DC-16 in part (SG-22, RB-05). DC-17 is read from the next report: a blocking reason that fails again was not answered. DC-13 is read only by the design-team read of a flight that went wrong (MVP §1); nothing checks it beforehand.
 
 **What this version does not hold.**
 

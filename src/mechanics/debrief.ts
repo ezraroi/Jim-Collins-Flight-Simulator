@@ -111,17 +111,21 @@ export function reportSources(record: FlightRecord): ReportSources {
     runtimeText: textsFrom("runtime"),
     bundle: bundle.data,
     route: declaredRoute(runtimeMoves(record), pilotReplyCount(record), pkg),
+    earlierJudgmentIds: hasUsedReport(record)
+      ? evaluationReports(record).flatMap((r) => r.judgments.map((j) => j.id))
+      : [],
   };
 }
 
 const isUsed = (e: EvaluatorEvent) => e.data.outcome === "accepted";
 const evaluatorCalls = (record: FlightRecord) =>
   record.filter((e): e is EvaluatorEvent => e.step === "evaluator").sort((a, b) => a.retry - b.retry);
+const hasUsedReport = (record: FlightRecord) => evaluatorCalls(record).some(isUsed);
 
 export async function writeDebrief(services: DebriefServices, data: unknown): Promise<void> {
   const { flightId, retry: first } = jobDataOf("debrief", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "debrief");
-  if (evaluatorCalls(record).some(isUsed)) return compareWhenBothExist(services, pilotId, flightId);
+  if (hasUsedReport(record)) return compareWhenBothExist(services, pilotId, flightId);
   const context = debriefContext(services.texts, record);
   const sources = reportSources(record);
   await retried(
@@ -154,7 +158,7 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
 export async function debriefFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
   const { flightId, retry = 0 } = jobDataOf("debrief-failed", data);
   const { pilotId, record } = await jobFlight(store, flightId, "failed debrief");
-  if (evaluatorCalls(record).some(isUsed) || record.some((e) => e.step === "debrief shown")) return;
+  if (hasUsedReport(record) || record.some((e) => e.step === "debrief shown")) return;
   const event = FlightEvent.parse({
     ...keyAt(flightId, "debrief failed", { retry }),
     pilotId,

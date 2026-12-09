@@ -1,6 +1,6 @@
 # Package Quality Rubric
 
-**Version:** 0.3 **Date:** 9 December 2026 **Owner:** Roi
+**Version:** 0.4 **Date:** 9 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights (`SC-OQ-13`: how false approvals, false rejections and missed failures should change the Gate); every revision is a new version, and each Quality Gate Report records the version it judged under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the standard SC §6.7 defers to and SC §15.4's sixteen review items are judged against. A model reads its numbered Parts only, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
@@ -11,7 +11,7 @@
 **What it leaves to other artifacts.**
 
 - The **rules** judged here are the grammar's (SG), the Variation Policy's (VP), the Collins grounding policy's (CG), and this file's seven (RB).
-- What **code** has already checked is not judged again: the schema; VP-01 and VP-02; CG-20; that the package names the Brief and the bundle it was generated from.
+- What **code** has already checked is not judged again: the schema; VP-01 and VP-02; CG-20; that no text the pilot reads names an ID of the package or a rule ID (the Package Designer's DC-22); that the package names the Brief and the bundle it was generated from.
 - The **verdict** the Gate gives, and what happens after it, is the Gate's Role Contract's.
 
 **Citation convention.** `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition. **Force** is the force the source clause carries; *own* marks a rule no source clause states.

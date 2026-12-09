@@ -146,6 +146,7 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
         { check: "schema", passed: true },
         { check: "VP-02", passed: true },
         { check: "CG-20", passed: true },
+        { check: "DC-22", passed: true },
       ],
     });
     expect(screenState(await store().pilotFlights(pilotId))).toMatchObject({
