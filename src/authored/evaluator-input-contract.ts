@@ -1,6 +1,6 @@
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
-export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.5";
+export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.6";
 
 /** EV-02 */
 const FLIGHT_AND_STANDARDS: RequiredInput[] = [
@@ -10,6 +10,14 @@ const FLIGHT_AND_STANDARDS: RequiredInput[] = [
     version: "current",
     when: "always",
     neededFor: "the Evaluator's stable prompt (SC §6.5); EV-01 to EV-19",
+  },
+  {
+    artifact: "force-words",
+    fields: ["Part 1"],
+    version: "current",
+    when: "always",
+    neededFor:
+      "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
   },
   {
     artifact: "flight-package",

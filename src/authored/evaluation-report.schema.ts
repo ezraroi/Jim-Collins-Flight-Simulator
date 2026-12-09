@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
 
-export const EVALUATION_REPORT_SCHEMA_VERSION = "0.6";
+export const EVALUATION_REPORT_SCHEMA_VERSION = "0.7";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -15,7 +15,8 @@ export const Evidence = z
   .object({
     from: EvidenceSource,
     quote: text.describe(
-      "Copied exactly. A quote of the pilot's words is the shortest span that shows the behavior, not the whole turn. EV-03, EV-20.",
+      // EV-03, EV-20
+      "Copied exactly. A quote of the pilot's words is the shortest span that shows the behavior, not the whole turn.",
     ),
   })
   .strict();
@@ -24,20 +25,23 @@ export const Evidence = z
 const Judgment = z
   .object({
     id,
-    kind: z.enum(["direct", "contestable"]).describe("PC P10; PC §15.2, §15.3; SC §12.3."),
+    // PC P10; PC §15.2, §15.3; SC §12.3
+    kind: z.enum(["direct", "contestable"]),
     claim: text.describe(
       "The judgment's point: one observed behavior, in the words the pilot reads, the point first. EV-08, EV-20.",
     ),
     rationale: text
       .optional()
+      // PC §15.3; SC §12.3
       .describe(
-        "Only why the claim holds, never the claim again; calibration is one qualifier in the sentence that makes the claim. Required for a contestable judgment, which MUST be inspectable and contestable. PC §15.3; SC §12.3; EV-04, EV-20.",
+        "Only why the claim holds, never the claim again; calibration is one qualifier in the sentence that makes the claim. Required for a contestable judgment, which MUST be inspectable and contestable. EV-04, EV-20.",
       ),
     evidence: z
       .array(Evidence)
       .min(1)
+      // PC P10, §18.2; SC §12.3
       .describe(
-        "The exact session evidence the judgment rests on, at least one quote of the pilot's own words among it. PC P10, §18.2; SC §12.3; EV-03.",
+        "The exact session evidence the judgment rests on, at least one quote of the pilot's own words among it. EV-03.",
       ),
   })
   .strict()
@@ -71,9 +75,11 @@ const OutcomeLabel = z.enum([
 
 const Classification = z
   .object({
-    label: OutcomeLabel.describe("SC §14.1; PC §13.3."),
+    // SC §14.1; PC §13.3
+    label: OutcomeLabel,
+    // PC §13.3, §10.6
     route: text.describe(
-      "The route in plain words, naming the label in its sentence: the only part of the debrief that gives the classification, with why, pointing to the judgments by what they found and never quoting them again, and the final arrival and why it is defensible. A description, never a badge, colour or score. The pilot sees this and not the bare label (EV-07, EV-08, EV-20; PC §13.3, §10.6).",
+      "The route in plain words, naming the label in its sentence: the only part of the debrief that gives the classification, with why, pointing to the judgments by what they found and never quoting them again, and the final arrival and why it is defensible. A description, never a badge, colour or score. The pilot sees this and not the bare label (EV-07, EV-08, EV-20).",
     ),
     judgmentIds: z.array(id).min(1).describe("The judgments the classification rests on."),
   })
@@ -82,16 +88,19 @@ const Classification = z
 /** MVP §8; EV-09 */
 const CriteriaStated = z
   .object({
-    aim: Capability.describe("The flight's aim, from the package. MVP §8."),
+    // MVP §8
+    aim: Capability.describe("The flight's aim, from the package."),
     evidenceOfArrival: z
       .array(text)
       .min(1)
-      .describe("Items of the Evaluation Contract's observable evidence of arrival, copied exactly. SC §8.6; EV-09."),
+      // SC §8.6
+      .describe("Items of the Evaluation Contract's observable evidence of arrival, copied exactly. EV-09."),
     attractiveFailuresFallenInto: z
       .array(
         z
           .object({
-            failureId: id.describe("An attractive failure of the package's Evaluation Contract. SC §8.6."),
+            // SC §8.6
+            failureId: id.describe("An attractive failure of the package's Evaluation Contract."),
             statement: text.describe("How the debrief names it to the pilot."),
             quote: text.describe("The shortest span of the pilot's own words that shows it, copied exactly. EV-20."),
           })
@@ -123,11 +132,13 @@ export const EvaluatorOutput = z
   .object({
     debrief: z
       .object({
+        // PC §21.3
         firstLayer: text.describe(
-          "The one thing to take from this flight: the most important developmental edge, in the pilot's terms, the point first; never the classification. EV-08, EV-20; PC §21.3.",
+          "The one thing to take from this flight: the most important developmental edge, in the pilot's terms, the point first; never the classification. EV-08, EV-20.",
         ),
+        // PC §12.8, §21.3
         detail: text.describe(
-          "Only what no other part holds: the relevant Collins distinctions, what should be transfer-tested later, and confidence and uncertainty, each stated once, plainly. Never restates a judgment, quotes what a judgment quotes, or repeats the route. EV-08, EV-20; PC §12.8, §21.3.",
+          "Only what no other part holds: the relevant Collins distinctions, what should be transfer-tested later, and confidence and uncertainty, each stated once, plainly. Never restates a judgment, quotes what a judgment quotes, or repeats the route. EV-08, EV-20.",
         ),
       })
       .strict(),

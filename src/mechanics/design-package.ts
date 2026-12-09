@@ -1,5 +1,4 @@
 import { z } from "zod/v4";
-import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import {
   DESIGNER_OUTPUT_SCHEMA_VERSION,
   DesignerOutput,
@@ -7,22 +6,22 @@ import {
   DesignerTurn2Output,
   joinedDesignerOutput,
 } from "@/authored/designer-output.schema";
-import { FLIGHT_PACKAGE_SCHEMA_VERSION, FlightPackage } from "@/authored/flight-package.schema";
 import { keyOf } from "@/authored/flight-record.schema";
 import {
   PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT,
   PACKAGE_DESIGNER_TURN_2_INPUT_CONTRACT,
 } from "@/authored/package-designer-input-contract";
 import type { QualityGateReport } from "@/authored/quality-gate-report.schema";
-import { ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
+import { type AuthoredTexts } from "./authored-texts";
 import { assembleContext, continuedContext, recordedContext, type Sources } from "./context-assembler";
 import { keyAt } from "./flight-record-store";
 import { designerOutput, usedDesignerTurn } from "./flight-record-views";
 import { generate, type GenerateServices, type Generated } from "./generate";
 import { firstCallChoice, type Models } from "./models";
-import { briefSources, file, lastFlownSource, type BriefEvent, type BundleEvent } from "./preparation-sources";
+import { briefSources, roleContract, lastFlownSource, type BriefEvent, type BundleEvent } from "./preparation-sources";
 import { notOk, ok, type Result } from "./result";
 import { retried } from "./retry";
+import { SCHEMA_SOURCES } from "./schema-sources";
 
 export interface DesignServices extends GenerateServices {
   texts: AuthoredTexts;
@@ -41,8 +40,6 @@ export interface DesignedPackage {
   turns: [Generated<DesignerTurn1Output>, Generated<DesignerTurn2Output>];
 }
 
-const schemaVersion = `designer-output.schema ${DESIGNER_OUTPUT_SCHEMA_VERSION}, collins-response.schema ${COLLINS_RESPONSE_SCHEMA_VERSION}`;
-
 async function firstTurnSources(
   services: DesignServices,
   brief: BriefEvent,
@@ -52,9 +49,9 @@ async function firstTurnSources(
   const { texts, store } = services;
   return {
     ...briefSources(texts, PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT, brief, bundle),
-    "role-contract": file(texts, ROLE_CONTRACT_FILES["Package Designer"]),
-    "designer-output-schema": { version: schemaVersion, content: z.toJSONSchema(DesignerOutput) },
-    "flight-package-schema": { version: FLIGHT_PACKAGE_SCHEMA_VERSION, content: z.toJSONSchema(FlightPackage) },
+    "role-contract": roleContract(texts, "Package Designer"),
+    "designer-output-schema": SCHEMA_SOURCES["designer-output-schema"],
+    "flight-package-schema": SCHEMA_SOURCES["flight-package-schema"],
     ...(await lastFlownSource(store, brief)),
     ...(sentBack === undefined
       ? {}
@@ -62,7 +59,7 @@ async function firstTurnSources(
           "rejected-package": { version: sentBack.designerKey, content: sentBack.output },
           "quality-gate-report": { version: sentBack.report.id, content: sentBack.report },
         }),
-    "designer-turn-1-schema": { version: schemaVersion, content: z.toJSONSchema(DesignerTurn1Output) },
+    "designer-turn-1-schema": SCHEMA_SOURCES["designer-turn-1-schema"],
   };
 }
 
@@ -105,7 +102,7 @@ export async function designPackage(
         version: keyOf(firstTurn),
         content: { turns: [{ role: "assistant", blocks: firstTurn.data.reply }] },
       },
-      "designer-turn-2-schema": { version: schemaVersion, content: z.toJSONSchema(DesignerTurn2Output) },
+      "designer-turn-2-schema": SCHEMA_SOURCES["designer-turn-2-schema"],
     });
     if (!context.ok)
       throw new Error(`the Package Designer's second turn cannot be assembled: ${context.reasons.join("; ")}`);

@@ -1,8 +1,8 @@
 # Scenario grammar
 
-**Version:** 0.5 **Date:** 5 December 2026 **Owner:** Roi
+**Version:** 0.6 **Date:** 9 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
-**Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the grammar PC §17.1 requires: stated in advance of the scenarios it governs, and separate from whatever generates within it.
+**Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the grammar PC §17.1 requires: stated in advance of the scenarios it governs, and separate from whatever generates within it. A model reads its numbered Parts only, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
 **What this file is.** The rules for what counts as a valid scenario. Part 1 names the elements of a scenario. Part 2 states the rules, each read from named fields of the Flight Package: the elements, and the Evaluation Contract written against them (SC §8.6).
 
@@ -24,33 +24,33 @@ A scenario is the whole of these elements; the scene is what the pilot is shown 
 
 ### 1.1 Initial scene — `initialScene`
 
-The concrete strategic situation as the pilot first meets it (PC §4.3; SC §8.2).
+The concrete strategic situation as the pilot first meets it.
 
 ### 1.2 The pilot's role — `pilotRole`
 
-Who the pilot is in the scene (SC §8.2).
+Who the pilot is in the scene.
 
 ### 1.3 The consequential tension, decision, or next action — `consequentialTension`
 
-What is at stake in the scene and makes a response matter (SC §8.2).
+What is at stake in the scene and makes a response matter.
 
 ### 1.4 Requested response — `requestedResponse`
 
-What the pilot is asked to do, and any constraint on it (PC §12.2).
+What the pilot is asked to do, and any constraint on it.
 
 ### 1.5 Strategic structure — `strategicStructure`
 
-What the facts of the scene add up to, as the Package Designer intends it (PC §9.1: *"strategic structures beneath the surface story"*; SC §8.2). It has three parts:
+What the facts of the scene add up to, as the Package Designer intends it: the strategic structure beneath the surface story. It has three parts:
 
 - the **intended** strategic structure;
 - at least one **rival reading**: another reading that the initially visible facts legitimately support;
 - the **separating facts**: the facts in the Scenario World that tell the intended structure and each rival reading apart.
 
-The strategic structure is the Package Designer's intent. It is not a truth about an organization, and the Evaluator may not assert it as one (SC §7.3).
+The strategic structure is the Package Designer's intent. It is not a truth about an organization, and the Evaluator may not assert it as one.
 
 ### 1.6 Scenario World — `scenarioWorld`
 
-The material reality of the simulation (SC §8.3). It is fixed before the flight begins (SC §8.2), and the Runtime may not improvise material reality beyond it (SC §4.5). It holds:
+The material reality of the simulation. It is fixed before the flight begins, and the Runtime may not improvise material reality beyond it. It holds:
 
 - **facts**, each with an identifier and exactly one status:
   - *initially visible* — the pilot has it from the initial scene;
@@ -58,17 +58,17 @@ The material reality of the simulation (SC §8.3). It is fixed before the flight
   - *explicitly unknown* — nobody in the scene can establish it; the fact's statement says what is not established;
   - *unavailable to the simulated client* — the simulated client does not have it and cannot get it;
 - for each revealable fact, a **reveal condition**: what a pilot's question must reach for the fact to be given. A reveal condition names a subject. It is never an exact wording. A revealable fact that a valid perturbation introduces may have none;
-- for each fact, its **source status**: simulator-generated, or grounded in the Collins graph with the source it came from (SC §8.2, §8.3);
+- for each fact, its **source status**: simulator-generated, or grounded in the Collins graph with the source it came from;
 - **allowable derived consequences**: what the Runtime may say that follows from the facts without being a new material fact;
 - the **simulated client** and its **permissible behavior**.
 
 ### 1.7 Valid perturbations — `validPerturbations`
 
-The pressures, facts, resistances, or constraints that may be introduced during the Flight Run (SC §8.2, §8.4). A scenario may have none. A perturbation that introduces a fact names that fact, and the fact is already in the Scenario World.
+The pressures, facts, resistances, or constraints that may be introduced during the Flight Run. A scenario may have none. A perturbation that introduces a fact names that fact, and the fact is already in the Scenario World.
 
 ### 1.8 Source status of the scene — `sceneSource`
 
-That the scene is simulated (PC §12.2, §8.4). Every scene in the MVP is simulated, because SG-25 bars a scene about a real organization and every case in the product's copy of the Collins graph is a real company's generated report. A scene modelled on a Collins case retains which case it came from (`modelledOn`); the pilot is not shown it before the flight (interface specification, IF-08). A second kind of source is added when one can exist.
+That the scene is simulated. Every scene is simulated, because SG-25 bars a scene about a real organization and every case in the product's copy of the Collins graph is a real company's generated report. A scene modelled on a Collins case retains which case it came from (`modelledOn`); the pilot is not shown it before the flight. A second kind of source is added when one can exist.
 
 ---
 
@@ -76,7 +76,7 @@ That the scene is simulated (PC §12.2, §8.4). Every scene in the MVP is simula
 
 Each rule is judged on one scenario. **Force** is the force the source clause carries; where a rule adds a sentence of this grammar's own, the note under its table says so. A rule with force `MUST NOT` or `SHOULD NOT` states the condition that is barred. **Read from** names the schema fields a reader checks the rule against.
 
-### From PC §12.2 — scene presentation
+### Scene presentation
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Each rule is judged on one scenario. **Force** is the force the source clause ca
 | SG-04 | The scene is free from accidental ambiguity. | MUST | `initialScene`, `scenarioWorld.facts` |
 | SG-05 | The scene is strategically ambiguous for a reason. The reason is stated: it is the rival reading and the separating facts. | MUST | `strategicStructure` |
 | SG-06 | The scene is evaluable from the information it supplies. | MUST | `evaluationContract.observableEvidenceOfArrival`, `scenarioWorld.facts` |
-| SG-07 | The scene is explicit about whether it is simulated or sourced. In the MVP it is simulated. | MUST | `sceneSource` |
+| SG-07 | The scene is explicit about whether it is simulated or sourced. Every scene is simulated. | MUST | `sceneSource` |
 | SG-08 | The scene is explicit about what response is requested and any constraint on it. | MUST | `requestedResponse` |
 | SG-09 | The scene invents facts about a real organization. | MUST NOT | `scenarioWorld.facts`, `sceneSource` |
 | SG-10 | The expected answer depends on information withheld from the pilot: arrival is not reachable from the initially visible facts and the revealable facts the pilot can reach within the Flight Format. | MUST NOT | `evaluationContract`, `scenarioWorld.facts`, `references.flightFormat` |
@@ -94,7 +94,7 @@ Each rule is judged on one scenario. **Force** is the force the source clause ca
 
 The second sentence of SG-05 and of SG-10 is this grammar's own specialization, not the clause's wording.
 
-### From PC §17.4 — scenario anti-patterns
+### Scenario anti-patterns
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
@@ -102,7 +102,7 @@ The second sentence of SG-05 and of SG-10 is this grammar's own specialization, 
 | SG-13 | The scenario is a founder caricature designed to make one answer obviously correct. | SHOULD NOT | `scenarioWorld.simulatedClient`, `strategicStructure` |
 | SG-14 | The scenario is a crisis scene in which a Collins philosophy substitutes for domain-specific action. | SHOULD NOT | `initialScene`, `evaluationContract` |
 
-### From SC §12.1 — the Package Designer's duties
+### The Package Designer's duties
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
@@ -114,18 +114,18 @@ The second sentence of SG-05 and of SG-10 is this grammar's own specialization, 
 
 The second half of SG-22 is this grammar's own specialization, not the clause's wording.
 
-### From PC §8.4 — knowledge-status labels
+### Knowledge-status labels
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | SG-19 | A scene modelled on a Collins case or contrast retains which case or contrast it came from. | SHOULD | `sceneSource`, `scenarioWorld.facts` |
 
-### From DR-0019 — the strategic structure (this grammar's own rules, at the force DR-0019 records)
+### The strategic structure
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | SG-20 | The scenario states its intended strategic structure, at least one rival reading that the initially visible facts legitimately support, and the facts that separate them. | MUST | `strategicStructure`, `scenarioWorld.facts` |
-| SG-21 | The Evaluation Contract defines arrival as naming the intended strategic structure. Arrival is observable evidence of what the pilot did (SC §8.6). | MUST NOT | `evaluationContract.observableEvidenceOfArrival`, `strategicStructure.intended` |
+| SG-21 | The Evaluation Contract defines arrival as naming the intended strategic structure. Arrival is observable evidence of what the pilot did. | MUST NOT | `evaluationContract.observableEvidenceOfArrival`, `strategicStructure.intended` |
 
 ### This grammar's own rules over Part 1
 
@@ -135,7 +135,7 @@ The second half of SG-22 is this grammar's own specialization, not the clause's 
 | SG-24 | An allowable derived consequence, or a perturbation, adds a material fact that the Scenario World does not hold. | MUST NOT | `scenarioWorld.allowableDerivedConsequences`, `validPerturbations`, `scenarioWorld.facts` |
 | SG-25 | The scene depicts a real organization. | MUST NOT | `initialScene`, `scenarioWorld`, `sceneSource` |
 
-The force of each is this grammar's own; no source clause states it at that force. SC §8.3 states that a revealable fact carries a reveal condition, and DR-0019 decided it; that the condition names a subject and never exact wording is this grammar's own. SG-24 rests on SC §4.5, which bars the Runtime from improvising material scenario reality: a package that licensed a new material fact would make that bar unreadable. SG-25 rests on SG-09: every case in the product's copy of the Collins graph is a generated report, so a scene about a real organization would carry that report's figures and dates as facts about it. A scene may be modelled on a case; it is then about a fictional organization, and SG-19 has it retain the case.
+A revealable fact carries a reveal condition; that the condition names a subject and never exact wording is this grammar's own rule. SG-24 rests on the bar on the Runtime improvising material scenario reality: a package that licensed a new material fact would make that bar unreadable. SG-25 rests on SG-09: every case in the product's copy of the Collins graph is a generated report, so a scene about a real organization would carry that report's figures and dates as facts about it. A scene may be modelled on a case; it is then about a fictional organization, and SG-19 has it retain the case.
 
 ---
 

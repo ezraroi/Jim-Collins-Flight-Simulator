@@ -145,7 +145,7 @@ _See_: SC §7.2, §8.6
 "The Collins world is the product's conceptual and evidentiary grammar: the concepts, cases, contrasts, diagnostic tools and sources the product draws on, together with the relationships among them." — PC §8.1
 
 **Substantive Collins claim**:
-"A substantive Collins claim is a statement of what the Collins world (PC §8.1) holds: what a concept means, how it works or where it stops, what a case shows, or what a tool asks." — Collins grounding policy, Part 1
+"A substantive Collins claim is a statement of what the Collins world holds: what a concept means, how it works or where it stops, what a case shows, or what a tool asks." — Collins grounding policy, Part 1
 _See_: SC §6.8
 
 **JIM COLLINS graph**:

@@ -1,8 +1,8 @@
 # Collins grounding policy
 
-**Version:** 0.7 **Date:** 8 December 2026 **Owner:** Roi
+**Version:** 0.8 **Date:** 9 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Collins Evidence Bundle records the version it was composed under.
-**Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to.
+**Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to. A model reads only the Parts its Role Input Contract names, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
 **What this file is.** What a substantive Collins claim is, how one flight's Collins Evidence Bundle is composed, how each LLM component grounds a claim in it, and what a component does when the bundle is silent.
 
@@ -23,7 +23,7 @@
 
 ## Part 1. What a substantive Collins claim is
 
-A **substantive Collins claim** is a statement of what the Collins world (PC §8.1) holds: what a concept means, how it works or where it stops, what a case shows, or what a tool asks. A judgment that a pilot used a concept accurately or inaccurately is one, because it rests on what the concept means.
+A **substantive Collins claim** is a statement of what the Collins world holds: what a concept means, how it works or where it stops, what a case shows, or what a tool asks. A judgment that a pilot used a concept accurately or inaccurately is one, because it rests on what the concept means.
 
 These are not substantive Collins claims:
 
@@ -32,7 +32,7 @@ These are not substantive Collins claims:
 - a pilot hypothesis;
 - a simulator inference about the scene, stated as such. An inference about what the Collins world holds is a substantive Collins claim however it is labelled.
 
-The last three are kinds PC P13 names, as the Collins claim is.
+The last three are kinds of statement kept distinct from a Collins claim, and from each other.
 
 ---
 
@@ -64,7 +64,7 @@ The name in `code font` is a field of the Collins Evidence Bundle schema.
 
 ## Part 3. How a component grounds a claim
 
-These rules bind the Package Designer, the Package Quality Gate, the Runtime, the Evaluator and the Session Analyzer. SC §6.8 names four of them and the Pilot Model LLM, which the MVP does not have (MVP §3). The Package Quality Gate is this policy's own addition: it judges a Flight Package's Collins grounding (SC §15.4), and it cannot do that without the bundle.
+These rules bind the Package Designer, the Package Quality Gate, the Runtime, the Evaluator and the Session Analyzer. The Package Quality Gate judges a Flight Package's Collins grounding, and it cannot do that without the bundle.
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
@@ -78,11 +78,11 @@ These rules bind the Package Designer, the Package Quality Gate, the Runtime, th
 | CG-19 | When the Evaluator judges a pilot's use of a concept as wrong, it names the entry and the section it relied on, as CG-12 names one. | own, MUST | the Evaluation Report |
 | CG-20 | A Scenario World fact that is graph-grounded names, by its node ID, a node that is in the flight's bundle, and a scene modelled on a case names, by its node ID, a case that is in it. A node's name is not its ID. | own, MUST | the Flight Package's `scenarioWorld.facts[].source`, `sceneSource` |
 
-**Sources.** CG-12 is SC §6.8's Invariant and SC AT-17; its second sentence is this policy's own, and follows from the constraint at the head of this file. CG-13 is how this policy reads *resolve* in that Invariant, and its permission is SC §6.8's. CG-15 rests on PC P15: a generated report's words are not Collins's, and giving them as his would state a claim more strongly than it can be known. CG-16, CG-17 and CG-18 are PC §8.1's prohibited uses.
+**Why CG-15 to CG-18.** A generated report's words are not Collins's, and giving them as his would state a claim more strongly than it can be known (CG-15). CG-16, CG-17 and CG-18 are uses of the Collins material the product prohibits.
 
-**What kind does and does not change.** Every section states its kind: *source text* is Collins's published words, and *generated report* was written by a model from the sources when the graph was made. No component speaks as Collins, so a claim resting on either kind is stated the same way. Kind changes one thing, CG-15. The difference between the kinds is kept in the bundle and in the flight record, which holds the full context each component received (MVP §5, row 5).
+**What kind does and does not change.** Every section states its kind: *source text* is Collins's published words, and *generated report* was written by a model from the sources when the graph was made. No component speaks as Collins, so a claim resting on either kind is stated the same way. Kind changes one thing, CG-15. The difference between the kinds is kept in the bundle and in the flight record, which holds the full context each component received.
 
-**The copy can be wrong.** A cold read of three nodes found four errors in generated text. This policy does not compensate for the copy at run time. CG-19 gives a pilot's dispute something to check, and CG-28 routes an error to the graph.
+**The copy can be wrong.** A cold read of three nodes found four errors in generated text. This policy does not compensate for the copy at run time. CG-19 gives a pilot's dispute something to check, and an error found that way is corrected in the graph.
 
 ---
 
@@ -90,9 +90,9 @@ These rules bind the Package Designer, the Package Quality Gate, the Runtime, th
 
 **A bundle holds a concept when the concept has its own entry**: whole for the drawn concept, two sections for an adjacent concept. A mention of a concept inside a tool, a case, a stage or another concept's entry does not make the bundle hold it; a component may state such text as what that tool, case, stage or concept says. The bundle is **silent** on a concept it does not hold, and on anything past the two sections it holds for an adjacent concept.
 
-A pilot may reach for a concept the bundle does not hold, or go past the two sections it holds for an adjacent concept. Choosing among lenses is itself PC §9.3's Discrimination, so this is expected, not a pilot error.
+A pilot may reach for a concept the bundle does not hold, or go past the two sections it holds for an adjacent concept. Choosing among lenses is itself the capability called Discrimination, so this is expected, not a pilot error.
 
-SC §6.8: *"When sufficient support is unavailable, the component MUST qualify, defer, or withhold the claim rather than assert it confidently."* This policy gives each word a meaning.
+When sufficient support is unavailable, a component MUST qualify, defer, or withhold the claim rather than assert it confidently. This policy gives each word a meaning.
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
@@ -108,17 +108,17 @@ The typical cases: the Runtime withholds mid-flight; the Evaluator defers in the
 
 ## Part 5. Collins disputes
 
-SC §16.6: for a Collins/content correction the system *"SHOULD retrieve and re-examine the relevant Collins evidence. Neither pilot nor system wins automatically without evidence."*
+For a correction of Collins content, the system SHOULD retrieve and re-examine the relevant Collins evidence. Neither pilot nor system wins automatically without evidence.
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
-| CG-26 | Where the bundle holds the concept in dispute, the dispute is re-examined against the bundle, by fresh Evaluator contexts while the pilot is at the debrief (MVP §5; Evaluator Role Contract, EV-17, EV-18). | SHOULD | the flight record |
-| CG-27 | The pilot may pick the entry they mean from the names in the product's copy of the Collins graph; the pick is offered on every Collins dispute, since the pilot cannot see the bundle (interface specification, IF-22). Where the bundle does not hold the picked entry, code loads it, whole, before either context that answers the dispute starts; a pick the bundle holds loads nothing. The dispute is then re-examined as CG-26 says, against the bundle and any entry loaded. Picking names the concept the pilot meant; nothing infers that the concept applies to the scene (CG-17). A concept not in the copy is decided *not judged*: the pilot is told what was judged, as CG-22 says, and the dispute is stored as a Feedback Record. | own, MUST | the Feedback Record; the dispute contexts (MVP §5, row 5) |
+| CG-26 | Where the bundle holds the concept in dispute, the dispute is re-examined against the bundle, by fresh Evaluator contexts while the pilot is at the debrief. | SHOULD | the flight record |
+| CG-27 | The pilot may pick the entry they mean from the names in the product's copy of the Collins graph; the pick is offered on every Collins dispute, since the pilot cannot see the bundle. Where the bundle does not hold the picked entry, code loads it, whole, before either context that answers the dispute starts; a pick the bundle holds loads nothing. The dispute is then re-examined as CG-26 says, against the bundle and any entry loaded. Picking names the concept the pilot meant; nothing infers that the concept applies to the scene (CG-17). A concept not in the copy is decided *not judged*: the pilot is told what was judged, as CG-22 says, and the dispute is stored as a Feedback Record. | own, MUST | the Feedback Record; the dispute contexts (MVP §5, row 5) |
 | CG-28 | A dispute that shows the copy to be wrong is corrected in the graph, and reaches flights with the next version of the copy. No component is told to correct for it. | own, MUST | the copy's manifest |
 
 **Who re-examines.** The Evaluator, in fresh contexts that talk the dispute through and then decide it (EV-15, EV-17, EV-18).
 
-**Why the pilot picks the entry.** Building material for a concept the bundle lacks needs something that turns the pilot's words into a node: a keyword match, which PC §8.1 bars as proof, or a new LLM step, which SC §4.1 asks to be earned. The pilot naming the entry needs neither: it is the pilot's own statement of what they meant, and code loads what was named. Each context that receives it still has its Collins material fixed before it runs. Until version 0.3 the design team read these disputes by hand, and the pilot never heard the outcome, since the MVP has no view of past flights (DR-0021). What still goes by hand is a claim that the copy itself is wrong (CG-28).
+**Why the pilot picks the entry.** Building material for a concept the bundle lacks needs something that turns the pilot's words into a node: a keyword match, which is no proof that a concept applies, or a new model step, which nothing here earns. The pilot naming the entry needs neither: it is the pilot's own statement of what they meant, and code loads what was named. Each context that receives it still has its Collins material fixed before it runs. What still goes by hand is a claim that the copy itself is wrong (CG-28).
 
 ---
 

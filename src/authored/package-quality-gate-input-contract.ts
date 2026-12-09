@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT_VERSION = "0.3";
+export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT_VERSION = "0.4";
 
 export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Package Quality Gate",
@@ -14,19 +14,30 @@ export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
       neededFor: "the Gate's stable prompt (SC §6.5); GC-01 to GC-10",
     },
     {
+      artifact: "force-words",
+      fields: ["Part 1"],
+      version: "current",
+      when: "always",
+      neededFor:
+        "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
+    },
+    {
       artifact: "package-quality-rubric",
+      fields: ["Part 1", "Part 2", "Part 3"],
       version: "current",
       when: "always",
       neededFor: "GC-01: the standard each finding is judged against (SC §15.4)",
     },
     {
       artifact: "scenario-grammar",
+      fields: ["Part 1", "Part 2"],
       version: "current",
       when: "always",
       neededFor: "GC-01: the rules SG-01 to SG-25 the Rubric cites",
     },
     {
       artifact: "variation-policy",
+      fields: ["Part 1", "Part 2", "industries", "organizationalForms"],
       version: "current",
       when: "always",
       neededFor: "GC-01, GC-03: VP-03 to VP-05 and the dimensions D1 to D8",

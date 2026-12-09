@@ -1,6 +1,6 @@
 import { RoleInputContract, type ForbiddenInput, type RequiredInput } from "./role-input-contract.schema";
 
-export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.4";
+export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.5";
 
 const FIRST_TURN: RequiredInput[] = [
   {
@@ -11,13 +11,23 @@ const FIRST_TURN: RequiredInput[] = [
     neededFor: "the Package Designer's stable prompt (SC §6.5); DC-01 to DC-20",
   },
   {
+    artifact: "force-words",
+    fields: ["Part 1"],
+    version: "current",
+    when: "always",
+    neededFor:
+      "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
+  },
+  {
     artifact: "scenario-grammar",
+    fields: ["Part 1", "Part 2"],
     version: "current",
     when: "always",
     neededFor: "DC-02: the Package Designer generates within the grammar and does not set its own bounds (PC §17.1)",
   },
   {
     artifact: "variation-policy",
+    fields: ["Part 1", "Part 2", "industries", "organizationalForms"],
     version: "current",
     when: "always",
     neededFor:

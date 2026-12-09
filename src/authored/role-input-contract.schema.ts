@@ -7,6 +7,7 @@ const text = z.string().min(1);
 
 export const InputArtifact = z.enum([
   "role-contract",
+  "force-words",
   "scenario-grammar",
   "variation-policy",
   "collins-grounding-policy",
@@ -54,11 +55,13 @@ export const InputArtifact = z.enum([
 export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, string> = {
   "role-contract":
     "the role's own Role Contract file; `fields` name its Parts, and an LLM receives Part 2, its stable prompt, as each contract's header says",
-  "scenario-grammar": "scenario-grammar.md",
-  "variation-policy": "variation-policy.md, and variation-policy.ts for the two closed lists",
+  "force-words": "force-words.md; `fields` name its Parts",
+  "scenario-grammar": "scenario-grammar.md; `fields` name its Parts",
+  "variation-policy":
+    "variation-policy.md, each of its Parts under its own name, and variation-policy.ts for the two closed lists as `industries` and `organizationalForms`; `fields` name them",
   "collins-grounding-policy": "collins-grounding-policy.md; `fields` name its Parts",
   "flight-package-schema": "flight-package.schema.ts",
-  "package-quality-rubric": "package-quality-rubric.md",
+  "package-quality-rubric": "package-quality-rubric.md; `fields` name its Parts",
   "capability-text": "the section of PC §9 for the Brief's aim, in constitution-texts.md",
   "flight-format-text": "PC §11.2, in constitution-texts.md",
   "practice-brief": "one PracticeBrief (practice-brief.schema.ts); `fields` name its fields",

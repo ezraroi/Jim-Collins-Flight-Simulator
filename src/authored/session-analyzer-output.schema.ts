@@ -2,11 +2,12 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Evidence } from "./evaluation-report.schema";
 
-export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.3";
+export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
-const turnIndex = z.number().int().min(1).describe("A Runtime turn, as the Runtime Move numbers it. MVP §4.");
+// MVP §4
+const turnIndex = z.number().int().min(1).describe("A Runtime turn, as the Runtime Move numbers it.");
 
 /** SC §8.15; SA-04 */
 export const AssistanceKind = z.enum([
@@ -22,8 +23,9 @@ export const FollowingReply = z
   .object({
     contributed: z
       .enum(["new reasoning beyond the scaffold", "repeated the scaffold", "cannot tell", "no reply followed"])
+      // SC §16.5; PC §18.4
       .describe(
-        "SC §16.5: whether the pilot contributed new reasoning beyond the scaffold; PC §18.4: incorporated or merely repeated.",
+        "Whether the pilot contributed new reasoning beyond the scaffold: incorporated it, or merely repeated it.",
       ),
     evidence: z
       .array(Evidence)
@@ -55,12 +57,13 @@ const ScaffoldJudgment = z
     turnIndex,
     source: z
       .enum(["declared and confirmed", "declared, judged light"])
-      .describe(
-        "MVP §4: the Runtime declared it, and the Session Analyzer finds it carried the pilot, or carried little.",
-      ),
-    kind: AssistanceKind.describe("SC §8.15. Judged from the scaffold's text (SA-04)."),
+      // MVP §4
+      .describe("The Runtime declared it, and the Session Analyzer finds it carried the pilot, or carried little."),
+    // SC §8.15
+    kind: AssistanceKind.describe("Judged from the scaffold's text (SA-04)."),
+    // SC §16.5
     supplied: text.describe(
-      "What the scaffold supplied the pilot, in words. SC §16.5: what the Runtime introduced. Never a percentage (SA-09).",
+      "What the scaffold supplied the pilot, in words: what the Runtime introduced. Never a percentage (SA-09).",
     ),
     rungMismatch: text
       .optional()
@@ -76,7 +79,8 @@ const DetectedHelp = z
   .object({
     turnIndex,
     quote: text.describe("The Runtime's words that gave the help, copied exactly from that turn."),
-    kind: AssistanceKind.describe("SC §8.15."),
+    // SC §8.15
+    kind: AssistanceKind,
     supplied: text.describe("What it supplied the pilot. Never a percentage (SA-09)."),
     followingReply: FollowingReply,
   })
@@ -114,7 +118,8 @@ export const Observation = z
   .object({
     id,
     statement: text,
-    evidence: z.array(Evidence).min(1).describe("The exact session evidence. PC §18.2."),
+    // PC §18.2
+    evidence: z.array(Evidence).min(1).describe("The exact session evidence."),
   })
   .strict();
 
@@ -124,10 +129,12 @@ export const Interpretation = z
     id,
     statement: text,
     rationale: text,
-    evidence: z.array(Evidence).min(1).describe("The exact session evidence. PC §18.2."),
+    // PC §18.2
+    evidence: z.array(Evidence).min(1).describe("The exact session evidence."),
     against: z
       .array(Evidence)
-      .describe("Evidence in the record that points the other way. Empty where none does. PC §18.3."),
+      // PC §18.3
+      .describe("Evidence in the record that points the other way. Empty where none does."),
   })
   .strict();
 
@@ -154,12 +161,17 @@ export const CollinsClaim = z
 export const SessionAnalyzerOutput = z
   .object({
     declaredScaffolds: z.array(ScaffoldJudgment).describe("One for each scaffold a Runtime Move declared (SA-04)."),
-    detectedHelp: z.array(DetectedHelp).describe("MVP §4, detected, not declared (SA-06)."),
+    // MVP §4
+    detectedHelp: z.array(DetectedHelp).describe("Detected, not declared (SA-06)."),
     factFindings: z.array(FactFinding).describe("SA-07."),
-    observations: z.array(Observation).min(1).describe("Direct observations. SC §12.4 SHOULD; SA-10."),
-    interpretations: z.array(Interpretation).describe("Contestable interpretations. SC §12.4 SHOULD; SA-11."),
-    transferTests: z.array(TransferTest).describe("Recommended future transfer tests. SC §12.4 SHOULD; SA-12."),
-    unknowable: z.array(text).min(1).describe("What remains unknowable from the record. SC §16.5; SA-13."),
+    // SC §12.4 SHOULD
+    observations: z.array(Observation).min(1).describe("Direct observations. SA-10."),
+    // SC §12.4 SHOULD
+    interpretations: z.array(Interpretation).describe("Contestable interpretations. SA-11."),
+    // SC §12.4 SHOULD
+    transferTests: z.array(TransferTest).describe("Recommended future transfer tests. SA-12."),
+    // SC §16.5
+    unknowable: z.array(text).min(1).describe("What remains unknowable from the record. SA-13."),
     collinsClaims: z.array(CollinsClaim).describe("SA-15; CG-12."),
     collinsResponses: z
       .array(CollinsResponse)

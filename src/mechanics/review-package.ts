@@ -1,4 +1,3 @@
-import { z } from "zod/v4";
 import type { DesignerOutput } from "@/authored/designer-output.schema";
 import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "@/authored/package-quality-gate-input-contract";
 import {
@@ -12,9 +11,17 @@ import { assembleContext, type Context, type Sources } from "./context-assembler
 import type { DesignServices } from "./design-package";
 import { assembleReport, findingsGaps, wordsOf, type FindingsInput } from "./gate-verdict";
 import { generate } from "./generate";
-import { briefSources, file, lastFlownSource, type BriefEvent, type BundleEvent } from "./preparation-sources";
+import {
+  briefSources,
+  file,
+  roleContract,
+  lastFlownSource,
+  type BriefEvent,
+  type BundleEvent,
+} from "./preparation-sources";
 import { retried } from "./retry";
 import { keyAt } from "./flight-record-store";
+import { SCHEMA_SOURCES } from "./schema-sources";
 
 export interface UnderReview {
   attempt: string;
@@ -33,12 +40,9 @@ async function sourcesFor(
   const { texts, store } = services;
   return {
     ...briefSources(texts, PACKAGE_QUALITY_GATE_INPUT_CONTRACT, brief, bundle),
-    "role-contract": file(texts, ROLE_CONTRACT_FILES["Package Quality Gate"]),
+    "role-contract": roleContract(texts, "Package Quality Gate"),
     "package-quality-rubric": file(texts, "package-quality-rubric.md"),
-    "gate-findings-schema": {
-      version: `quality-gate-report.schema ${QUALITY_GATE_REPORT_SCHEMA_VERSION}`,
-      content: z.toJSONSchema(GateFindings),
-    },
+    "gate-findings-schema": SCHEMA_SOURCES["gate-findings-schema"],
     "designer-output": { version: review.designerKey, content: review.output },
     ...(await lastFlownSource(store, brief)),
   };

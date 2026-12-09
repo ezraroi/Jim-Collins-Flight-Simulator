@@ -28,10 +28,10 @@ const always = (): Sources =>
           content:
             r.artifact === "role-contract"
               ? "## Part 1. One\n\nnot sent\n\n## Part 2. Two\n\nsent\n\n---\n\n## Part 3. Three\n\nnot sent"
-              : r.artifact === "collins-grounding-policy"
+              : r.fields?.every((f) => f.startsWith("Part"))
                 ? "## Part 1. a\n\n## Part 2. b\n\n## Part 3. c\n\n## Part 4. d"
-                : r.artifact === "practice-brief"
-                  ? Object.fromEntries((r.fields ?? []).map((f) => [f, f]))
+                : r.fields !== undefined
+                  ? Object.fromEntries(r.fields.map((f) => [f, f]))
                   : r.artifact,
         },
       ]),
@@ -41,7 +41,10 @@ describe("the Context Assembler builds each context under its Role Input Contrac
   test("the context is named parts, and the request is rendered from them: Part 2 of the Role Contract as the system prompt, cached, and each other part as one tagged block of one user message, in the contract's order", () => {
     const context = assembleContext(PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT, {
       ...always(),
-      "scenario-grammar": { version: "0.5", content: 'A "quoted" rule\nwith <b>markup</b> & more' },
+      "scenario-grammar": {
+        version: "0.5",
+        content: '## Part 1. A "quoted" rule\nwith <b>markup</b> & more\n\n## Part 2. b',
+      },
     });
     expect(context.ok).toBe(true);
     if (!context.ok) return;
@@ -53,6 +56,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
     expect(message?.role).toBe("user");
     const texts = message?.content.map(textIn) ?? [];
     expect(texts.map((t) => /^<artifact name="([^"]+)"/.exec(t)?.[1])).toEqual([
+      "force-words",
       "scenario-grammar",
       "variation-policy",
       "collins-grounding-policy",
@@ -64,20 +68,21 @@ describe("the Context Assembler builds each context under its Role Input Contrac
       "collins-evidence-bundle",
       "designer-turn-1-schema",
     ]);
-    expect(texts[0]).toBe(
-      '<artifact name="scenario-grammar" version="0.5">\nA "quoted" rule\nwith <b>markup</b> & more\n</artifact>',
+    expect(texts[1]).toBe(
+      '<artifact name="scenario-grammar" version="0.5">\n## Part 1. A "quoted" rule\nwith <b>markup</b> & more\n\n## Part 2. b\n</artifact>',
     );
-    expect(texts[2]).toBe(
+    expect(texts[3]).toBe(
       '<artifact name="collins-grounding-policy" version="1">\n## Part 1. a\n\n## Part 3. c\n\n## Part 4. d\n</artifact>',
     );
-    expect(texts[7]).toMatch(/^<artifact name="practice-brief" version="1">\n\{\n {2}"id": "id",\n {2}"aim": "aim",\n/);
-    expect(texts[7]).toMatch(/\n\}\n<\/artifact>$/);
+    expect(texts[8]).toMatch(/^<artifact name="practice-brief" version="1">\n\{\n {2}"id": "id",\n {2}"aim": "aim",\n/);
+    expect(texts[8]).toMatch(/\n\}\n<\/artifact>$/);
     expect(message?.content.some((b) => markIn(b) !== undefined)).toBe(false);
   });
 
   describe("a conversation's request (MVP §11, *The model*)", () => {
     const runtimeSources: Sources = {
       "role-contract": { version: "0.7", content: "## Part 2. The contract\n\nYou are the Runtime." },
+      "force-words": { version: "0.1", content: "## Part 1. Force" },
       "flight-package": { version: "pkg", content: { id: "pkg" } },
       "capability-text": { version: "0.1", content: "## 9.4 Investigation" },
       "scaffold-ladder-text": { version: "0.1", content: "## 14.2 Scaffold ladder" },
@@ -121,6 +126,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
         [
           "user",
           [
+            "force-words",
             "flight-package",
             "capability-text",
             "scaffold-ladder-text",
@@ -149,7 +155,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
         "refused-runtime-turn",
       ]);
       expect(message?.content.filter((b) => markIn(b) !== undefined).map(textIn)).toHaveLength(1);
-      expect(markIn(message?.content[5])).toEqual({ type: "ephemeral", ttl: "1h" });
+      expect(markIn(message?.content[6])).toEqual({ type: "ephemeral", ttl: "1h" });
     });
 
     test("a conversation that ends on the role's own turn is not ok: the model is never handed its own last word", () => {

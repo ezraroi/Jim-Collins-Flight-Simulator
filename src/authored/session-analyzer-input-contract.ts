@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.5";
+export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.6";
 
 export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Session Analyzer",
@@ -12,6 +12,14 @@ export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
       version: "current",
       when: "always",
       neededFor: "the Session Analyzer's stable prompt (SC §6.5); SA-01 to SA-16",
+    },
+    {
+      artifact: "force-words",
+      fields: ["Part 1"],
+      version: "current",
+      when: "always",
+      neededFor:
+        "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
     },
     {
       artifact: "flight-package",

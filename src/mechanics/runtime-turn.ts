@@ -1,26 +1,20 @@
 import { z } from "zod/v4";
-import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import { keyOf, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
 import { RUNTIME_MOVE_SCHEMA_VERSION, RuntimeMove, RuntimeTurn } from "@/authored/runtime-move.schema";
 import { hasEnded } from "./end-flight";
-import {
-  constitutionSections,
-  constitutionText,
-  ROLE_CONTRACT_FILES,
-  SCAFFOLD_LADDER,
-  type AuthoredTexts,
-} from "./authored-texts";
+import { constitutionSections, constitutionText, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { flownPackage, runtimeConversation } from "./flight-record-views";
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
-import { file } from "./preparation-sources";
+import { file, roleContract } from "./preparation-sources";
 import { reasonsOf } from "./result";
 import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 import { checkRuntimeMove, checkRuntimeTurn, type RunState } from "./runtime-turn-checks";
 import { keyAt } from "./flight-record-store";
+import { SCHEMA_SOURCES } from "./schema-sources";
 
 export interface RuntimeServices extends GenerateServices {
   texts: AuthoredTexts;
@@ -106,19 +100,17 @@ function runtimeSources(
   const state: RunState = { nextTurnIndex: turnIndex, pilotRepliesSoFar: turnIndex - 1 };
   const first = firstCall(record);
   const current: Sources = present({
-    "role-contract": file(texts, ROLE_CONTRACT_FILES.Runtime),
+    "role-contract": roleContract(texts, "Runtime"),
     "capability-text": capabilityText(texts, pkg.references.capability),
     "scaffold-ladder-text": ladderText(texts),
     "collins-grounding-policy": file(texts, "collins-grounding-policy.md"),
   });
   const sources = present({
     ...(first?.kept ?? current),
+    "force-words": file(texts, "force-words.md"),
     "flight-package": { version: pkg.id, content: pkg },
     "collins-evidence-bundle": { version: keyOf(bundle), content: bundle.data },
-    "runtime-move-schema": {
-      version: `runtime-move.schema ${RUNTIME_MOVE_SCHEMA_VERSION}, collins-response.schema ${COLLINS_RESPONSE_SCHEMA_VERSION}`,
-      content: z.toJSONSchema(RuntimeTurn),
-    },
+    "runtime-move-schema": SCHEMA_SOURCES["runtime-move-schema"],
     "run-state": { version: read, content: state },
     "runtime-conversation-turns": { version: read, content: runtimeConversation(record, turnIndex) },
     "refused-runtime-turn": refusedTurns(record, turnIndex, retry),

@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { EvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.7";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.8";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -113,7 +113,8 @@ export const DisputeTalkOutput = z
     endsTalk: z
       .literal(true)
       .optional()
-      .describe("The Evaluator ends the talk explicitly; a decision follows (EV-15; PC §12.9)."),
+      // PC §12.9
+      .describe("The Evaluator ends the talk explicitly; a decision follows (EV-15)."),
   })
   .strict();
 
@@ -137,8 +138,9 @@ export const DECISION_OUTCOMES: Record<z.infer<typeof DisputeType>, z.infer<type
 
 const decisionFields = {
   outcome: DecisionOutcome,
+  // PC §20.2; IF-25
   reason: text.describe(
-    "All the pilot reads of the decision: the outcome in words, never its label; why, from the flight record; and what follows — for contested, both readings, each stated once, and what a retest would test; for a corrected report, what changed. Never repeats a quote or an argument the dispute talk gave. PC §20.2: explain, neither surrender nor insist. EV-17, EV-20; IF-25.",
+    "All the pilot reads of the decision: the outcome in words, never its label; why, from the flight record; and what follows — for contested, both readings, each stated once, and what a retest would test; for a corrected report, what changed. Never repeats a quote or an argument the dispute talk gave. It explains, neither surrendering nor insisting. EV-17, EV-20.",
   ),
   citation: z
     .object({ nodeId: id, section: text })
@@ -149,13 +151,15 @@ const decisionFields = {
     .object({ evaluator: text, pilot: text })
     .strict()
     .optional()
+    // SC §16.6
     .describe(
-      "Required for a contested judgment: both rationales kept for the record, each stated once, as the reason gives them. SC §16.6; EV-17, EV-20.",
+      "Required for a contested judgment: both rationales kept for the record, each stated once, as the reason gives them. EV-17, EV-20.",
     ),
   retestWouldTest: text
     .optional()
+    // decided in #37, Q9
     .describe(
-      "Required for a contested judgment: what a retest would test, kept for the record as the reason gives it. Nothing acts on it in the MVP (EV-17, EV-20; decided in #37, Q9).",
+      "Required for a contested judgment: what a retest would test, kept for the record as the reason gives it. Nothing in the product acts on it (EV-17, EV-20).",
     ),
 };
 
@@ -181,8 +185,9 @@ const decisionRules = (d: DecisionLike, ctx: z.RefinementCtx) => {
 export const DisputeDecisionOutput = z
   .object({
     ...decisionFields,
+    // MVP §5
     correctedReport: EvaluatorOutput.optional().describe(
-      "Required for, and only for, a corrected report: its content. EV-17; MVP §5.",
+      "Required for, and only for, a corrected report: its content. EV-17.",
     ),
   })
   .strict()

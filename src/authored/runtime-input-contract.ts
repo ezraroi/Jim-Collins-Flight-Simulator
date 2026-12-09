@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const RUNTIME_INPUT_CONTRACT_VERSION = "0.7";
+export const RUNTIME_INPUT_CONTRACT_VERSION = "0.8";
 
 /** MVP §11 */
 const KEPT =
@@ -16,6 +16,14 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
       version: "as recorded",
       when: `always: ${KEPT}`,
       neededFor: "the Runtime's stable prompt (SC §6.5, §12.2); RC-01 to RC-21",
+    },
+    {
+      artifact: "force-words",
+      fields: ["Part 1"],
+      version: "current",
+      when: "always",
+      neededFor:
+        "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
     },
     {
       artifact: "flight-package",

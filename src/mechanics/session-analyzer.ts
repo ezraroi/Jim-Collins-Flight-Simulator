@@ -1,5 +1,3 @@
-import { z } from "zod/v4";
-import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import { EVALUATION_REPORT_SCHEMA_VERSION } from "@/authored/evaluation-report.schema";
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import { FlightEvent, keyOf, type FlightRecord, type Step } from "@/authored/flight-record.schema";
@@ -11,7 +9,7 @@ import {
   SessionAnalyzerOutput,
 } from "@/authored/session-analyzer-output.schema";
 import { SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION } from "@/authored/session-evidence-package.schema";
-import { constitutionSections, ROLE_CONTRACT_FILES, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
+import { constitutionSections, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import {
@@ -29,7 +27,7 @@ import { generate, stampOf, type GenerateServices } from "./generate";
 import { jobDataOf } from "./jobs";
 import type { Models } from "./models";
 import { declaredRoute } from "./post-flight-views";
-import { file } from "./preparation-sources";
+import { file, roleContract } from "./preparation-sources";
 import { notOk, ok, reasonsOf, type Result } from "./result";
 import { retried } from "./retry";
 import {
@@ -40,6 +38,7 @@ import {
   ownWordFieldsOf,
   type AnalyzerSources,
 } from "./session-evidence-checks";
+import { SCHEMA_SOURCES } from "./schema-sources";
 
 export interface SessionAnalyzerServices extends GenerateServices {
   texts: AuthoredTexts;
@@ -85,7 +84,8 @@ function flownParts(record: FlightRecord): FlownParts {
 function analyzerSources(texts: AuthoredTexts, { pkg, bundle, end }: FlownParts, record: FlightRecord): Sources {
   const asRecorded = keyOf(end);
   return present({
-    "role-contract": file(texts, ROLE_CONTRACT_FILES["Session Analyzer"]),
+    "role-contract": roleContract(texts, "Session Analyzer"),
+    "force-words": file(texts, "force-words.md"),
     "flight-package": { version: pkg.id, content: pkg },
     "capability-text": constitution(texts, [pkg.references.capability]),
     "scaffold-ladder-text": constitution(texts, SCAFFOLD_LADDER),
@@ -97,10 +97,7 @@ function analyzerSources(texts: AuthoredTexts, { pkg, bundle, end }: FlownParts,
       version: asRecorded,
       content: declaredRoute(runtimeMoves(record), pilotReplyCount(record), pkg),
     },
-    "session-analyzer-output-schema": {
-      version: `session-analyzer-output.schema ${SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION}, evaluation-report.schema ${EVALUATION_REPORT_SCHEMA_VERSION}, collins-response.schema ${COLLINS_RESPONSE_SCHEMA_VERSION}`,
-      content: z.toJSONSchema(SessionAnalyzerOutput),
-    },
+    "session-analyzer-output-schema": SCHEMA_SOURCES["session-analyzer-output-schema"],
   });
 }
 
