@@ -8,6 +8,7 @@ import {
   INDUSTRIES,
   MINIMUM_STRUCTURAL_DIFFERENCES,
   ORGANIZATIONAL_FORMS,
+  SIMULATED_CLIENT_NAMES,
   VARIATION_POLICY_VERSION,
   type Industry,
   type OrganizationalForm,
@@ -55,6 +56,20 @@ function weightedDraw<T extends string>(candidates: readonly T[], timesMet: (c: 
   return last;
 }
 
+function uniformDraw<T>(candidates: readonly T[], u: number): T {
+  const drawn = candidates[Math.min(candidates.length - 1, Math.floor(u * candidates.length))];
+  assert(drawn !== undefined, "the draw has no candidates");
+  return drawn;
+}
+
+/** PS-13 */
+function drawName(seed: string) {
+  const culture = uniformDraw(SIMULATED_CLIENT_NAMES, unit(seed, "culture"));
+  const first = uniformDraw(culture.firstNames, unit(seed, "first name"));
+  const family = uniformDraw(culture.familyNames, unit(seed, "family name"));
+  return { name: `${first} ${family}`, culture: culture.culture };
+}
+
 const count = <T>(items: readonly T[], is: (item: T) => boolean) => items.filter(is).length;
 
 export function selectPractice(
@@ -75,6 +90,8 @@ export function selectPractice(
   const aimMet = count(history, (h) => h.aim === aim);
   const minimumStructuralDifferences = aimMet > 0 ? MINIMUM_STRUCTURAL_DIFFERENCES : 0;
 
+  const client = drawName(seed);
+
   const conceptName = collins.node(conceptId)?.name;
   assert(conceptName !== undefined, `${conceptId} is not in the copy`);
   return PracticeBrief.parse({
@@ -89,10 +106,11 @@ export function selectPractice(
     flightFormat: "conversational simulation",
     collinsRetrievalDirection: { conceptId, seed },
     patternsToAvoid: { industries, organizationalForms },
-    scenarioVariationConstraints: { minimumStructuralDifferences },
+    scenarioVariationConstraints: { minimumStructuralDifferences, simulatedClientName: client.name },
     selectionRationale:
       `Aim "${aim}" drawn with weight 1/(1+${String(aimMet)}) over ${String(aims.length)} aims; ` +
       `concept "${conceptName}" drawn with weight 1/(1+${String(count(history, (h) => h.conceptId === conceptId))}) over ${String(concepts.length)} concepts; ` +
+      `simulated client's name "${client.name}" drawn uniformly from the ${client.culture} lists; ` +
       `patterns to avoid read from the last ${String(recent.length)} of ${String(history.length)} flights met.`,
   });
 }

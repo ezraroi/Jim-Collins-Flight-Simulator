@@ -39,6 +39,7 @@ import { loadAuthoredTexts } from "./authored-texts";
 import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
 import { checkEvaluationReport, decisionIdReasons, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
+import { designerContentOf } from "./fake-anthropic";
 import { field } from "./field";
 import { LLM_OUTPUT_SCHEMAS } from "./output-schemas";
 import {
@@ -314,8 +315,9 @@ describe("K5 The Package Designer's contract requires the Collins Evidence Bundl
   });
 });
 
-describe("K6 The Designer Output parses with a package's content and an empty record, and with a qualify response; it does not parse with a `defer` response, nor with a field for the Designer's reasoning, nor with the package's ID or references, which code fills.", () => {
-  const { id, references, ...pkg } = flight01;
+describe("K6 The Designer Output parses with a package's content and an empty record, and with a qualify response; it does not parse with a `defer` response, nor with a field for the Designer's reasoning, nor with the package's ID, references or simulated client's name, which code fills.", () => {
+  const { id, references } = flight01;
+  const pkg = designerContentOf(flight01);
   const qualify = { conceptNamed: "Flywheel Effect", response: "qualify", where: "scenarioWorld.facts[3]" };
 
   test("K6 the Designer Output parses", () => {
@@ -335,10 +337,18 @@ describe("K6 The Designer Output parses with a package's content and an empty re
   test("K6 fails on a planted package ID and references", () => {
     expect(DesignerOutput.safeParse({ package: { ...pkg, id, references }, collinsResponses: [] }).success).toBe(false);
   });
+
+  test("K6 fails on a planted simulated client's name (PS-13)", () => {
+    const named = {
+      ...pkg,
+      scenarioWorld: { ...pkg.scenarioWorld, simulatedClient: { ...pkg.scenarioWorld.simulatedClient, name: "Dana" } },
+    };
+    expect(DesignerOutput.safeParse({ package: named, collinsResponses: [] }).success).toBe(false);
+  });
 });
 
 describe("K6b The Package Designer writes the Designer Output in two turns (#106). Flight 01's package split at the seam passes each turn's schema, and the two joined, both turns' Collins responses kept, pass the Designer Output. A turn holding a field of the other turn fails. Turn 1 refuses a duplicate fact and a separating fact not in its Scenario World. A rule that crosses the seam passes the turn alone and fails the join: a perturbation introducing a fact not in turn 1's Scenario World, and a revealable fact with no reveal condition that no perturbation introduces, which a perturbation in turn 2 then introduces.", () => {
-  const { id: _id, references: _references, ...pkg } = flight01;
+  const pkg = designerContentOf(flight01);
   const { validPerturbations, interactionRequirements, evaluationContract, runtimeBoundaries, ...firstHalf } = pkg;
   const secondHalf = { validPerturbations, interactionRequirements, evaluationContract, runtimeBoundaries };
   const qualify = { conceptNamed: "Flywheel Effect", response: "qualify", where: "scenarioWorld.facts[3]" };
@@ -723,7 +733,7 @@ describe("K13 Quotations are checked: words copied exactly from the package pass
 
 describe("K14 The four code checks run, are named in order and pass on a fixture package; a package whose industry is on the avoid list fails VP-02 alone; a package that names one of its IDs where the pilot reads fails DC-22 alone, an ordinary word that holds an ID does not; an output that does not conform to the schema fails all four.", () => {
   const bundle = composeBundle(collins, GROUNDING_POLICY_VERSION, drawable.id, "k14");
-  const { id: _id, references: _references, ...own } = flight01;
+  const own = designerContentOf(flight01);
   const brief = PracticeBrief.parse({
     ...selectPractice(collins, STRATEGY, [], "k14"),
     id: flight01.references.practiceBriefId,
@@ -760,7 +770,6 @@ describe("K14 The four code checks run, are named in order and pass on a fixture
     ],
     ["the initial scene", ["initialScene"], "Daniel walks in. F06 is on the table."],
     ["the pilot's role", ["pilotRole"], "An adviser who knows SG-20."],
-    ["the client's name", ["scenarioWorld", "simulatedClient", "name"], "Daniel af1"],
     ["the client's role", ["scenarioWorld", "simulatedClient", "role"], "CEO, see f01"],
     ["the requested response", ["requestedResponse", "request"], "Tell him about f02."],
     ["the requested response's constraint", ["requestedResponse", "constraint"], "Do not use rc-13."],
@@ -1853,13 +1862,33 @@ describe("K32 Worked out, not stored: flight 01 is not open, is open without its
   });
 });
 
+describe("K6c Code writes the simulated client's name (PS-13): the built Flight Package's name is the Practice Brief's, whatever name the record's fixture package had.", () => {
+  test("K6c the built package carries the Brief's name", () => {
+    const renamed = record01.map((e) =>
+      e.step === "practice brief"
+        ? {
+            ...e,
+            data: {
+              ...e.data,
+              scenarioVariationConstraints: {
+                ...e.data.scenarioVariationConstraints,
+                simulatedClientName: "Ewa Nowak",
+              },
+            },
+          }
+        : e,
+    );
+    expect(builtPackage(FlightRecord.parse(renamed), "1").scenarioWorld.simulatedClient.name).toBe("Ewa Nowak");
+  });
+});
+
 describe("K33 Built from constructed events: a Quality Gate Report equals the one `assembleReport` derives, its ID from the key and its package the built one; a dispute decision with a corrected report adds a second Evaluation Report that corrects the first, the Feedback Record names it and passes its checks, and a refused retry of that decision enters no view; a type reading in a dispute-talk output becomes a part of the record. A decision output that names a corrected report without its content, or gives content for another outcome, does not parse.", () => {
   const ev01 = EvaluationReport.parse(report01);
   const { id: _e, flightId: _f, ...evaluatorOutput } = ev01;
 
   test("K33 the Quality Gate Report built from the record", () => {
     const content = builtPackage(record01, "1");
-    const { id: _i, references: _r, ...pkgContent } = content;
+    const pkgContent = designerContentOf(content);
     const quote = content.initialScene.slice(0, 40);
     const findings = {
       findings: [...parseRubric(rubric).keys()].map((ruleId) =>

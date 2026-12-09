@@ -1,12 +1,12 @@
 # Variation Policy
 
-**Version:** 0.4 **Date:** 9 December 2026 **Owner:** Roi
+**Version:** 0.5 **Date:** 9 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.6 defines and SC §12.1 requires the Package Designer to obey. A model reads its numbered Parts only, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
-**What this file is.** The rules for how one flight must differ from the pilot's earlier flights. Part 1 holds the two closed lists a Flight Package declares from and the eight structural dimensions. Part 2 states the rules, each read from named fields of the Flight Package and the Practice Brief.
+**What this file is.** The rules for how one flight must differ from the pilot's earlier flights. Part 1 holds the two closed lists a Flight Package declares from, the eight structural dimensions, and the lists the simulated client's name is drawn from. Part 2 states the rules, each read from named fields of the Flight Package and the Practice Brief.
 
-**Part of this policy:** [`variation-policy.ts`](variation-policy.ts), which holds the policy's version, the two closed lists, and the number VP-03 uses. The lists are not repeated here, so they have one source. A change to either list is a new version of this policy.
+**Part of this policy:** [`variation-policy.ts`](variation-policy.ts), which holds the policy's version, the two closed lists, the name lists, and the number VP-03 uses. The lists are not repeated here, so they have one source. A change to any list is a new version of this policy.
 
 **Who receives it.** The Package Designer generates within it and does not set its own bounds (SC §10.5). The Package Quality Gate checks each generated Flight Package against it and reports a failure by rule ID. The Flight Package schema checks VP-01 (its closed lists), and code checks VP-02 (`check-package-against-brief.ts`); the Gate's LLM judges VP-03 to VP-05.
 
@@ -46,6 +46,10 @@ Structural variation may alter eight things. This policy takes those eight, in t
 | D8 | whether Collins remains the primary lens | no field; the scene as a whole, read against the flight's Collins Evidence Bundle |
 
 **The pilot's last flown package on an aim** is the last Flight Package the pilot flew for that aim, meaning the last one that reached the Runtime. A package generated and rejected, or generated and not flown, is not one.
+
+### 1.3 The simulated client's name
+
+The simulated client's name is not the Package Designer's to choose. Code draws it for each flight from lists grouped by culture, and the Practice Brief carries it; code writes it into the Flight Package, and the Package Designer writes everything else about the client, including a background that fits the name. Each culture has 8 first names and 8 family names, and a name is one first name and one family name of the same culture, given name first. A different name is not a structural difference (VP-04).
 
 ---
 

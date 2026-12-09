@@ -1,5 +1,5 @@
 // §1.1; DC-22; EV-21; #117
-import type { FlightPackageContent } from "@/authored/flight-package.schema";
+import type { DesignerPackageContent } from "@/authored/flight-package.schema";
 
 export const RULE_PREFIXES = ["SG", "EV", "DC", "RB", "VP", "CG", "RC", "GC", "SA", "PS", "IF"];
 
@@ -29,7 +29,7 @@ export function idReasons(
   });
 }
 
-export const packageIds = (pkg: FlightPackageContent): string[] => [
+export const packageIds = (pkg: DesignerPackageContent): string[] => [
   ...pkg.scenarioWorld.facts.map((f) => f.id),
   ...pkg.validPerturbations.map((p) => p.id),
   ...pkg.evaluationContract.attractiveFailures.map((f) => f.id),

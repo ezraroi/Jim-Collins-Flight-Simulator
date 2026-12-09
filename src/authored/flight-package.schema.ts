@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.11";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.12";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -78,23 +78,35 @@ const Fact = z.discriminatedUnion("status", [
   z.object({ ...factBase, status: z.literal("unavailable-to-client") }).strict(),
 ]);
 
-const ScenarioWorld = z
-  .object({
-    facts: z.array(Fact).min(1),
-    // SG §1.6; SC §8.3
-    allowableDerivedConsequences: text,
-    simulatedClient: z
-      .object({
-        name: text,
-        role: text,
-        // SG §1.6; SC §8.3
-        permissibleBehavior: text,
-      })
-      .strict(),
-  })
-  .strict()
+const designedClient = {
+  role: text,
   // SG §1.6; SC §8.3
-  .describe("Scenario World.");
+  permissibleBehavior: text,
+};
+
+const scenarioWorld = <C extends z.ZodType>(simulatedClient: C) =>
+  z
+    .object({
+      facts: z.array(Fact).min(1),
+      // SG §1.6; SC §8.3
+      allowableDerivedConsequences: text,
+      simulatedClient,
+    })
+    .strict()
+    // SG §1.6; SC §8.3
+    .describe("Scenario World.");
+
+const ScenarioWorld = scenarioWorld(
+  z
+    .object({
+      // PS-13
+      name: text.describe("Code writes it from the Practice Brief's simulatedClientName."),
+      ...designedClient,
+    })
+    .strict(),
+);
+
+const DesignerScenarioWorld = scenarioWorld(z.object(designedClient).strict());
 
 const StrategicStructure = z
   .object({
@@ -172,7 +184,7 @@ const EvaluationContract = z
   // SC §8.6
   .describe("Evaluation Contract.");
 
-export const contentFields = {
+const contentFields = {
   // SG §1.1
   initialScene: text.describe("Initial scene."),
   organization: Organization,
@@ -202,7 +214,10 @@ export const contentFields = {
     ),
 };
 
-type ContentShape = z.infer<z.ZodObject<typeof contentFields>>;
+/** PS-13 */
+export const designerContentFields = { ...contentFields, scenarioWorld: DesignerScenarioWorld };
+
+type ContentShape = z.infer<z.ZodObject<typeof designerContentFields>>;
 
 const unique = (ctx: z.RefinementCtx, ids: string[], path: (string | number)[], what: string) => {
   ids.forEach((value, i) => {
@@ -285,8 +300,8 @@ const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
   seamRules(pkg, ctx);
 };
 
-/** MVP §5 */
-export const FlightPackageContent = z.object(contentFields).strict().check(z.superRefine(packageRules));
+/** MVP §5; PS-13 */
+export const DesignerPackageContent = z.object(designerContentFields).strict().check(z.superRefine(packageRules));
 
 /** SC §8.2; MVP §5 */
 export const FlightPackage = z
@@ -299,5 +314,5 @@ export const FlightPackage = z
   .strict()
   .check(z.superRefine(packageRules));
 
-export type FlightPackageContent = z.infer<typeof FlightPackageContent>;
+export type DesignerPackageContent = z.infer<typeof DesignerPackageContent>;
 export type FlightPackage = z.infer<typeof FlightPackage>;

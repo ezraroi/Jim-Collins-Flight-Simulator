@@ -191,6 +191,10 @@ _See_: SC §12.1
 "The material reality of the simulation." — SC §8.3
 _See_: SC §8.3, §4.5
 
+**Simulated client**:
+The person in the scene whom the pilot advises, voiced by the Runtime. Part of the Scenario World, with its permissible behavior.
+_See_: SC §8.3; scenario grammar §1.6
+
 **Perturbation Instance**:
 "A concrete pressure, fact, resistance, or constraint introduced during the Flight Run." — SC §8.4
 

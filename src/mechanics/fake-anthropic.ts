@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
 import { DisputeType } from "@/authored/feedback-record.schema";
 import { DesignerTurn2Output } from "@/authored/designer-output.schema";
-import { FlightPackage } from "@/authored/flight-package.schema";
+import { FlightPackage, type DesignerPackageContent } from "@/authored/flight-package.schema";
 import type { ModelSettings } from "./config";
 import { field } from "./field";
 import { parseRubric } from "./gate-verdict";
@@ -66,9 +66,15 @@ export const FLIGHT_01_TURNS = z
   .object({ turns: z.array(z.unknown()).min(1) })
   .parse(JSON.parse(readFileSync(new URL("./fixtures/flight-01-turns.json", import.meta.url), "utf8"))).turns;
 
+/** DC-01; PS-13 */
+export function designerContentOf(pkg: FlightPackage): DesignerPackageContent {
+  const { id: _id, references: _references, ...content } = pkg;
+  const { name: _name, ...client } = content.scenarioWorld.simulatedClient;
+  return { ...content, scenarioWorld: { ...content.scenarioWorld, simulatedClient: client } };
+}
+
 function designerOutputText(change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p): string {
-  const { id: _id, references: _references, ...content } = FlightPackage.parse(FIXTURE);
-  return JSON.stringify({ package: change(content), collinsResponses: [] });
+  return JSON.stringify({ package: change(designerContentOf(FlightPackage.parse(FIXTURE))), collinsResponses: [] });
 }
 
 const SECOND_TURN_FIELDS: readonly string[] = Object.keys(DesignerTurn2Output.shape.package.shape);

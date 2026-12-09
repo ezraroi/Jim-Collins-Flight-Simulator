@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -130,14 +131,22 @@ describe("beginning the conversation records *scene shown* once, and the flight 
     const flightId = await flown(pilotId);
     const services = { store: store(), clockAndIds };
     const before = await conversationOf(store(), pilotId);
-    expect(before).toMatchObject({ flightId, awaiting: "scene", turns: [], card: openingCard(FIXTURE) });
+    const brief = (await store().flight(pilotId, flightId)).find((e) => e.step === "practice brief");
+    assert(brief?.step === "practice brief");
+    const fixtureCard = openingCard(FIXTURE);
+    // PS-13
+    const card = {
+      ...fixtureCard,
+      client: { ...fixtureCard.client, name: brief.data.scenarioVariationConstraints.simulatedClientName },
+    };
+    expect(before).toMatchObject({ flightId, awaiting: "scene", turns: [], card });
     expect(await beginConversation(services, pilotId)).toEqual({ ok: true, value: { flightId, turnIndex: 1 } });
     const record = await store().flight(pilotId, flightId);
     expect(record.filter((e) => e.step === "scene shown")).toHaveLength(1);
     expect(record.at(-1)?.step).toBe("scene shown");
     expect((await beginConversation(services, pilotId)).ok).toBe(false);
     expect(await store().flight(pilotId, flightId)).toEqual(record);
-    expect(await conversationOf(store(), pilotId)).toMatchObject({ card: openingCard(FIXTURE), awaiting: "runtime" });
+    expect(await conversationOf(store(), pilotId)).toMatchObject({ card, awaiting: "runtime" });
     expect(screenState(await store().pilotFlights(pilotId, SCREEN_STEPS))).toEqual({
       current: { flightId, stands: "begun" },
       entry: "entry.continue",

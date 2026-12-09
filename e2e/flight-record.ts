@@ -25,8 +25,13 @@ WHERE p.address = :'address';
 
 const FLOWN = `
 SELECT coalesce((
-  SELECT (first.data->'output'->'package')::jsonb || (second.data->'output'->'package')::jsonb
+  SELECT jsonb_set(
+    (first.data->'output'->'package')::jsonb || (second.data->'output'->'package')::jsonb,
+    '{scenarioWorld,simulatedClient,name}',
+    (brief.data->'scenarioVariationConstraints'->'simulatedClientName')::jsonb
+  )
   FROM flight_events f
+  JOIN flight_events brief ON brief.flight_id = f.flight_id AND brief.step = 'practice brief'
   JOIN flight_events first ON first.flight_id = f.flight_id AND first.attempt = f.data->>'packageAttempt'
     AND first.step = 'package designer' AND first.turn_index = 1 AND first.data->>'outcome' = 'accepted'
   JOIN flight_events second ON second.flight_id = f.flight_id AND second.attempt = f.data->>'packageAttempt'

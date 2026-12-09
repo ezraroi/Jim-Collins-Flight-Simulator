@@ -406,7 +406,7 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
     await write([
       briefFor(collins, pilotId, flightId, now(), `${TO_BOTH} ${TO_GATE}`, {
         ...AVOID_THE_FIXTURE,
-        scenarioVariationConstraints: { minimumStructuralDifferences: minimum },
+        scenarioVariationConstraints: { minimumStructuralDifferences: minimum, simulatedClientName: "Ewa Nowak" },
       }),
     ]);
     const fake = fakeAnthropic({

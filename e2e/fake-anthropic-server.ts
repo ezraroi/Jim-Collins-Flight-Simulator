@@ -17,14 +17,25 @@ const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "ev
 const THINKING = { type: "thinking", thinking: "", signature: "fake-signature" };
 
 const fixture: unknown = JSON.parse(readFileSync(process.argv[2] ?? "flight-01.json", "utf8"));
-const content =
-  typeof fixture === "object" && fixture !== null
-    ? Object.fromEntries(Object.entries(fixture).filter(([key]) => key !== "id" && key !== "references"))
-    : {};
 const turnsFile: unknown = JSON.parse(readFileSync(process.argv[3] ?? "flight-01-turns.json", "utf8"));
 
 const get = (value: unknown, key: string): unknown =>
   typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
+
+const without = (value: unknown, keys: readonly string[]) =>
+  Object.fromEntries(
+    (typeof value === "object" && value !== null ? Object.entries(value) : []).filter(([key]) => !keys.includes(key)),
+  );
+
+// PS-13
+const world = get(fixture, "scenarioWorld");
+const content = {
+  ...without(fixture, ["id", "references"]),
+  scenarioWorld: {
+    ...without(world, ["simulatedClient"]),
+    simulatedClient: without(get(world, "simulatedClient"), ["name"]),
+  },
+};
 
 const TAG = /^<artifact name="([^"]+)" version="[^"]*">\n([\s\S]*)\n<\/artifact>$/;
 

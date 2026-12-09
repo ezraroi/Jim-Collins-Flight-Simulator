@@ -1,11 +1,11 @@
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
-import type { FlightPackageContent } from "@/authored/flight-package.schema";
+import type { DesignerPackageContent } from "@/authored/flight-package.schema";
 import { checked, type Result } from "./result";
 
 export function checkPackageAgainstBundle(
-  pkg: FlightPackageContent,
+  pkg: DesignerPackageContent,
   bundle: CollinsEvidenceBundle,
-): Result<FlightPackageContent> {
+): Result<DesignerPackageContent> {
   const violations: string[] = [];
   const nodeIds = new Set(bundle.entries.map((e) => e.nodeId));
   const caseIds = new Set(bundle.entries.filter((e) => e.nodeType === "Case Study").map((e) => e.nodeId));

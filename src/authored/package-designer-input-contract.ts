@@ -1,6 +1,6 @@
 import { RoleInputContract, type ForbiddenInput, type RequiredInput } from "./role-input-contract.schema";
 
-export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.6";
+export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.7";
 
 const FIRST_TURN: RequiredInput[] = [
   {
@@ -81,7 +81,7 @@ const FIRST_TURN: RequiredInput[] = [
     version: "as recorded",
     when: "always",
     neededFor:
-      "DC-01, DC-03, DC-20: the aim, the drawn Collins concept and the variation constraints this package is generated for",
+      "DC-01, DC-03, DC-20: the aim, the drawn Collins concept and the variation constraints this package is generated for, the simulated client's name among them (PS-13)",
   },
   {
     artifact: "collins-evidence-bundle",

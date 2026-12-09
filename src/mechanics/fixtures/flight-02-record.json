@@ -36,7 +36,8 @@
         "organizationalForms": []
       },
       "scenarioVariationConstraints": {
-        "minimumStructuralDifferences": 0
+        "minimumStructuralDifferences": 0,
+        "simulatedClientName": "Elena Vance"
       },
       "selectionRationale": "Aim \"PC §9.4 Investigation\" drawn with weight 1/(1+0) over 5 aims; concept \"The Hedgehog Concept\" drawn with weight 1/(1+0) over 17 concepts; patterns to avoid read from the last 0 of 0 flights met."
     }
@@ -715,7 +716,6 @@
             ],
             "allowableDerivedConsequences": "Tone, hesitation, ordinary colour. No new material fact.",
             "simulatedClient": {
-              "name": "Elena Vance",
               "role": "managing partner of Merrow & Vance",
               "permissibleBehavior": "Elena is precise, fair-minded, financially literate, and has already aggregated the four. She defends the comp reading but is not defensive as a person; she answers factual questions accurately. She does not volunteer the destinations-and-terms split unless a question reaches it, and she does not connect the framework contract to Nadia and Sam — that connection is the pilot's."
             }

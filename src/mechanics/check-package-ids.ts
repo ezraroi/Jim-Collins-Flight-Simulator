@@ -1,23 +1,20 @@
-import type { FlightPackageContent } from "@/authored/flight-package.schema";
-import { openingCard } from "./opening-card";
+import type { DesignerPackageContent } from "@/authored/flight-package.schema";
 import { idReasons, packageIds } from "./pilot-screen-ids";
 import { checked, type Result } from "./result";
 
 // DC-22; IF-07; §1.1
-export function checkPackageForIds(pkg: FlightPackageContent): Result<FlightPackageContent> {
-  const card = openingCard(pkg);
+export function checkPackageForIds(pkg: DesignerPackageContent): Result<DesignerPackageContent> {
   const contract = pkg.evaluationContract;
   return checked(
     pkg,
     idReasons(
       "DC-22",
       [
-        ["the initial scene", card.scene],
-        ["the pilot's role", card.pilotRole],
-        ["the simulated client's name", card.client.name],
-        ["the simulated client's role", card.client.role],
-        ["the requested response", card.requested],
-        ["the requested response's constraint", card.constraint],
+        ["the initial scene", pkg.initialScene],
+        ["the pilot's role", pkg.pilotRole],
+        ["the simulated client's role", pkg.scenarioWorld.simulatedClient.role],
+        ["the requested response", pkg.requestedResponse.request],
+        ["the requested response's constraint", pkg.requestedResponse.constraint],
         ...contract.observableEvidenceOfArrival.map(
           (item, i) => [`evidence of arrival ${String(i + 1)}`, item] as const,
         ),

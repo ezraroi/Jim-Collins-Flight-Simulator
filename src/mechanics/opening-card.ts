@@ -1,4 +1,4 @@
-import type { FlightPackageContent } from "@/authored/flight-package.schema";
+import type { FlightPackage } from "@/authored/flight-package.schema";
 
 export interface OpeningCard {
   scene: string;
@@ -8,7 +8,7 @@ export interface OpeningCard {
   constraint?: string;
 }
 
-export function openingCard(pkg: FlightPackageContent): OpeningCard {
+export function openingCard(pkg: FlightPackage): OpeningCard {
   const { name, role } = pkg.scenarioWorld.simulatedClient;
   const { request, constraint } = pkg.requestedResponse;
   return {
