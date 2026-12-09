@@ -1,8 +1,8 @@
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
-import { contentFields, designRules, FlightPackageContent, worldRules } from "./flight-package.schema";
+import { designerContentFields, designRules, DesignerPackageContent, worldRules } from "./flight-package.schema";
 
-export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.4";
+export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.5";
 
 const collinsResponses = z
   .array(CollinsResponse.extend({ response: z.enum(["withhold", "qualify"]) }).strict())
@@ -10,8 +10,8 @@ const collinsResponses = z
 
 export const DesignerOutput = z
   .object({
-    package: FlightPackageContent.describe(
-      "The package's content. Code builds the Flight Package from it, with its ID and references.",
+    package: DesignerPackageContent.describe(
+      "The package's content. Code builds the Flight Package from it, with its ID, its references and the simulated client's name.",
     ),
     collinsResponses,
   })
@@ -32,7 +32,7 @@ const {
   interactionRequirements,
   evaluationContract,
   runtimeBoundaries,
-} = contentFields;
+} = designerContentFields;
 
 /** DC-21 */
 export const DesignerTurn1Output = z

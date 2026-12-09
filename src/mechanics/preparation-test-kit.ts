@@ -94,7 +94,7 @@ export function briefFor(
     data: {
       ...drawn,
       aim: "PC §9.4 Investigation",
-      scenarioVariationConstraints: { minimumStructuralDifferences: 1 },
+      scenarioVariationConstraints: { ...drawn.scenarioVariationConstraints, minimumStructuralDifferences: 1 },
       selectionRationale: marker,
       producedWith: { ...drawn.producedWith, planted: marker },
       ...change,

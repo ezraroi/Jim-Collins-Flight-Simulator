@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 import { Capability, FlightFormat } from "./flight-package.schema";
 
-export const PRACTICE_BRIEF_SCHEMA_VERSION = "0.3";
+export const PRACTICE_BRIEF_SCHEMA_VERSION = "0.4";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -56,6 +56,10 @@ export const PracticeBrief = z
           .describe(
             "How many structural dimensions the package must differ in from the pilot's last flown package on this aim. 0 where the pilot has not met the aim. VP-03; PS-10.",
           ),
+        // PS-13
+        simulatedClientName: text.describe(
+          "The simulated client's name, given name first, drawn by code from the Variation Policy's name lists. Code writes it into the Flight Package.",
+        ),
       })
       .strict()
       .describe("Scenario variation constraints. SC §8.1."),

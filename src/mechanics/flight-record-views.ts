@@ -71,6 +71,7 @@ export function designerOutput(record: FlightRecord, attempt: string): { key: st
 export function builtPackage(record: FlightRecord, attempt: string): FlightPackage {
   const designed = designerOutput(record, attempt);
   const b = brief(record);
+  const content = designed.output.package;
   return FlightPackage.parse({
     id: designed.key,
     references: {
@@ -79,7 +80,15 @@ export function builtPackage(record: FlightRecord, attempt: string): FlightPacka
       practiceBriefId: b.id,
       collinsEvidenceBundleId: bundle(record).id,
     },
-    ...designed.output.package,
+    ...content,
+    scenarioWorld: {
+      ...content.scenarioWorld,
+      // PS-13
+      simulatedClient: {
+        name: b.scenarioVariationConstraints.simulatedClientName,
+        ...content.scenarioWorld.simulatedClient,
+      },
+    },
   });
 }
 

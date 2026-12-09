@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { FlightPackage } from "@/authored/flight-package.schema";
 import { Aim, PracticeBrief } from "@/authored/practice-brief.schema";
-import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "@/authored/variation-policy";
+import { INDUSTRIES, ORGANIZATIONAL_FORMS, SIMULATED_CLIENT_NAMES } from "@/authored/variation-policy";
+import { idsIn } from "./pilot-screen-ids";
 import { checkPackageAgainstBrief } from "./check-package-against-brief";
 import { loadCollins } from "./collins";
 import { reasonsOf } from "./result";
@@ -230,4 +231,57 @@ describe("C9 Weighting beats a uniform draw (PS-06). On the same pilots and flig
     },
     SLOW,
   );
+});
+
+describe("C10 Simulated client's name (PS-13). The same history and seed give the same name, and a different history with the same seed gives it too, since the draw reads nothing of the pilot. Over 3,000 seeds every culture is drawn and most of the names are, each a first name and a family name of one culture.", () => {
+  const nameOf = (h: readonly FlightHistoryEntry[], seed: string) =>
+    selectPractice(collins, STRATEGY, h, seed).scenarioVariationConstraints.simulatedClientName;
+
+  test("C10 the same seed gives the same name, whatever the history", () => {
+    expect(nameOf(history, "c10")).toBe(nameOf(history, "c10"));
+    expect(nameOf([], "c10")).toBe(nameOf(history, "c10"));
+  });
+
+  test("C10 different seeds give many names, each from one culture's lists", () => {
+    const names = new Set(seeds.map((seed) => nameOf([], seed)));
+    const possible = SIMULATED_CLIENT_NAMES.reduce((n, c) => n + c.firstNames.length * c.familyNames.length, 0);
+    expect(names.size).toBeGreaterThan(possible * 0.9);
+    const cultures = new Set<string>();
+    for (const name of names) {
+      const [first, family, ...rest] = name.split(" ");
+      expect(rest, name).toEqual([]);
+      const culture = SIMULATED_CLIENT_NAMES.find(
+        (c) => c.firstNames.some((f) => f === first) && c.familyNames.some((f) => f === family),
+      );
+      expect(culture, name).toBeDefined();
+      if (culture) cultures.add(culture.culture);
+    }
+    expect(cultures.size).toBe(SIMULATED_CLIENT_NAMES.length);
+  });
+
+  test("C10 the rationale says the name was drawn", () => {
+    const brief = selectPractice(collins, STRATEGY, [], "c10");
+    expect(brief.selectionRationale).toContain(brief.scenarioVariationConstraints.simulatedClientName);
+  });
+});
+
+describe("C11 The name lists (Variation Policy §1.3). Every culture has 8 first names and 8 family names, none repeated within a list, and no name is read as an ID by DC-22's matcher.", () => {
+  const all = SIMULATED_CLIENT_NAMES.flatMap((c) => [...c.firstNames, ...c.familyNames]);
+
+  test("C11 each culture has 8 and 8, none repeated", () => {
+    expect(SIMULATED_CLIENT_NAMES.length).toBeGreaterThanOrEqual(10);
+    for (const c of SIMULATED_CLIENT_NAMES) {
+      expect(c.firstNames.length, c.culture).toBe(8);
+      expect(c.familyNames.length, c.culture).toBe(8);
+      expect(new Set(c.firstNames).size, c.culture).toBe(8);
+      expect(new Set(c.familyNames).size, c.culture).toBe(8);
+    }
+  });
+
+  test("C11 no name is one word of two, and no name is read as an ID", () => {
+    for (const name of all) {
+      expect(name, name).toMatch(/^\p{L}+$/u);
+      expect(idsIn(name, []), name).toEqual([]);
+    }
+  });
 });

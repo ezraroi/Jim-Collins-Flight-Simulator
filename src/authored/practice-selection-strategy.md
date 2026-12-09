@@ -1,10 +1,10 @@
 # Practice Selection Strategy
 
-**Version:** 0.5 **Date:** 7 December 2026 **Owner:** Roi
+**Version:** 0.6 **Date:** 9 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Practice Brief records the version it was written under.
 **Kind:** An authored artifact (MVP §12). It is the strategy behind SC §9.1's replaceable `PracticeSelectionPolicy` boundary — SC §9.1's *replaceable strategy*, §9.2's *initial strategy* — implemented as code (MVP §7). The **Practice Selection Policy** is the component behind that boundary (MVP §3); this file states the rules of the strategy it runs, and `select-practice.ts` is the strategy's code.
 
-**What this file is.** Under this strategy, what the Practice Selection Policy reads of a pilot, and how it draws a flight's aim and Collins concept and fills the Practice Brief. The weights and numbers are in the *Parameters* table below, as SC §22 asks (*exact selection percentages*).
+**What this file is.** Under this strategy, what the Practice Selection Policy reads of a pilot, and how it draws a flight's aim, Collins concept and simulated client's name and fills the Practice Brief. The weights and numbers are in the *Parameters* table below, as SC §22 asks (*exact selection percentages*).
 
 **Who receives it.** `select-practice.ts` implements it. `practice-brief.schema.ts` holds the shape of what it writes. `select-practice.test.ts` checks the code against these rules.
 
@@ -33,8 +33,9 @@
 | PS-08 | The same history, seed and copy give the same Brief. The seed is recorded in the Brief and is the one the case draw runs on (CG-06). | own, MUST (SC §11.4's determinism, applied here) | `collinsRetrievalDirection.seed` |
 | PS-09 | The Brief's patterns to avoid are the industries, and separately the organizational forms, of the pilot's last 5 flights met. | MUST NOT reuse the same organizational pattern repeatedly (PC §19.3), applied to each of the two (VP-02) | `patternsToAvoid` |
 | PS-10 | The Brief's minimum number of structural differences is 2 where the pilot has met the drawn aim before, and 0 where they have not. | own, MUST (VP-03) | `scenarioVariationConstraints` |
-| PS-11 | The Brief holds the aim, the flight format, the Collins retrieval direction, the patterns to avoid, the scenario variation constraints and the selection rationale. It holds no prediction of how the pilot will fail and no pilot-model hypothesis. | MUST NOT (SC §8.1) | the Brief schema, which has no such field |
+| PS-11 | The Brief holds the aim, the flight format, the Collins retrieval direction, the patterns to avoid, the scenario variation constraints (the simulated client's name among them) and the selection rationale. It holds no prediction of how the pilot will fail and no pilot-model hypothesis. | MUST NOT (SC §8.1) | the Brief schema, which has no such field |
 | PS-12 | The selection rationale is kept in the Brief, which is the flight record's first row (MVP §5), and is not something the Package Designer depends on. | MUST NOT depend on how a Brief was selected (SC §9.1) | the Package Designer's Role Input Contract (`package-designer-input-contract.ts`) |
+| PS-13 | The simulated client's name is drawn from the Variation Policy's name lists (its Part 1.3): a culture, then a first name and a family name of that culture, each by a uniform draw on the flight's seed. Nothing of the pilot's history is read for it, so the same seed gives the same name. Code writes the name into the Flight Package. | own, MUST (SC §8.1: a Brief carries scenario variation constraints) | `scenarioVariationConstraints.simulatedClientName` |
 
 **Sources.** PS-01 is SC §9.1's Invariant. PS-02 is MVP §3, which binds the MVP's selection to read counts and never performance, and SC §9.2's last bullet. PS-05 narrows MVP §7's earlier two-step draw (format, then aim) to one format, as decided on 11 October 2026. PS-06's formula is this strategy's own; SC §9.2 states the strategy and fixes no formula. PS-08 is the determinism the Collins grounding policy requires of the bundle (CG-11), applied to the Brief. PS-09's window of 5 and PS-10's 2 are this strategy's own and have no flight behind them.
 

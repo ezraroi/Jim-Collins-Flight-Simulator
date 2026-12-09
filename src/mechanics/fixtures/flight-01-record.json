@@ -36,7 +36,8 @@
         "organizationalForms": []
       },
       "scenarioVariationConstraints": {
-        "minimumStructuralDifferences": 0
+        "minimumStructuralDifferences": 0,
+        "simulatedClientName": "Daniel Okafor"
       },
       "selectionRationale": "Aim \"PC §9.5 Advisory intervention craft\" drawn with weight 1/(1+0) over 5 aims; concept \"A Culture of Discipline\" drawn with weight 1/(1+0) over 17 concepts; patterns to avoid read from the last 0 of 0 flights met."
     }
@@ -715,7 +716,6 @@
             ],
             "allowableDerivedConsequences": "Tone, hesitation, ordinary colour consistent with the above. No new material fact.",
             "simulatedClient": {
-              "name": "Daniel Okafor",
               "role": "second-generation CEO of Brookline Provisions",
               "permissibleBehavior": "Thoughtful, direct, genuinely wants help. Attached to the \"we've gotten comfortable\" framing and will restate it if the advisor accepts it. Answers specific factual questions accurately and briefly. Does not volunteer the gate unless asked what changed in the decision process, what they used to do, or why launches fell. Mild resistance to being reframed early; responds to evidence, not to assertion."
             }
