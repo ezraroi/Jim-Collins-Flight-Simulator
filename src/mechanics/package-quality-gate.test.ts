@@ -371,7 +371,7 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
           /^## Part 3\. /,
           TO_GATE,
         ),
-      "package-quality-rubric.md": (t) => `${t}\n${TO_DESIGNER}\n`,
+      "package-quality-rubric.md": (t) => insertAfter(t, /^## Part 3\. /, TO_DESIGNER),
       "package-designer-role-contract.md": (t) =>
         insertAfter(
           insertAfter(insertAfter(t, /^## Part 1\. /, TO_BOTH), /^## Part 2\. /, DESIGNER_PROMPT),

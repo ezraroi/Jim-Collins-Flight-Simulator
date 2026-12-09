@@ -1,8 +1,8 @@
 # Variation Policy
 
-**Version:** 0.3 **Date:** 7 December 2026 **Owner:** Roi
+**Version:** 0.4 **Date:** 9 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
-**Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.6 defines and SC §12.1 requires the Package Designer to obey.
+**Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.6 defines and SC §12.1 requires the Package Designer to obey. A model reads its numbered Parts only, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
 **What this file is.** The rules for how one flight must differ from the pilot's earlier flights. Part 1 holds the two closed lists a Flight Package declares from and the eight structural dimensions. Part 2 states the rules, each read from named fields of the Flight Package and the Practice Brief.
 
@@ -26,15 +26,15 @@
 
 ### 1.1 The two closed lists
 
-A Flight Package declares one **industry** (what the organization does) and one **organizational form** (how it is owned and run), each a value from a list in `variation-policy.ts`. There is no *other* value: a package whose scene fits no value is regenerated, and a value that is missing becomes a new version of this policy. Code can only count declared values (MVP §7), and a closed list is what makes a count reliable.
+A Flight Package declares one **industry** (what the organization does) and one **organizational form** (how it is owned and run), each a value from its closed list, `industries` or `organizationalForms`. There is no *other* value: a package whose scene fits no value is regenerated, and a value that is missing becomes a new version of this policy. Code can only count declared values, and a closed list is what makes a count reliable.
 
 The package's field is `organization` (`industry`, `organizationalForm`).
 
 ### 1.2 The eight structural dimensions
 
-SC §10.2 lists what structural variation may alter. This policy takes those eight, in that section's words. A package **differs** from another in a dimension when the two differ in what that dimension names. The **read from** column is where a reader looks in the Flight Package; where no field holds the dimension, the Gate reads it from the scene as a whole.
+Structural variation may alter eight things. This policy takes those eight, in the words of the clause that lists them. A package **differs** from another in a dimension when the two differ in what that dimension names. The **read from** column is where a reader looks in the Flight Package; where no field holds the dimension, the Gate reads it from the scene as a whole.
 
-| ID | Dimension (SC §10.2) | Read from |
+| ID | Dimension | Read from |
 |---|---|---|
 | D1 | the type of missing evidence | `scenarioWorld.facts` whose status is *explicitly unknown* or *unavailable to the simulated client* |
 | D2 | the form of client resistance | `validPerturbations` of kind *resistance*; `scenarioWorld.simulatedClient.permissibleBehavior` |
@@ -45,7 +45,7 @@ SC §10.2 lists what structural variation may alter. This policy takes those eig
 | D7 | which second-order consequence matters | no field; the scene as a whole (`consequentialTension` is the nearest field) |
 | D8 | whether Collins remains the primary lens | no field; the scene as a whole, read against the flight's Collins Evidence Bundle |
 
-**The pilot's last flown package on an aim** is the last Flight Package the pilot flew for that aim, meaning the last one that reached the Runtime (flight-record row 3, MVP §5). A package generated and rejected, or generated and not flown, is not one.
+**The pilot's last flown package on an aim** is the last Flight Package the pilot flew for that aim, meaning the last one that reached the Runtime. A package generated and rejected, or generated and not flown, is not one.
 
 ---
 
@@ -55,10 +55,10 @@ SC §10.2 lists what structural variation may alter. This policy takes those eig
 
 | ID | Rule | Force | Judged by | Read from |
 |---|---|---|---|---|
-| VP-01 | A Flight Package declares one industry and one organizational form, each from the lists in `variation-policy.ts`. | own, MUST (PC §19.3: scenarios vary in industry and organizational form) | code | `organization` |
+| VP-01 | A Flight Package declares one industry and one organizational form, each from the closed lists `industries` and `organizationalForms`. | own, MUST (PC §19.3: scenarios vary in industry and organizational form) | code | `organization` |
 | VP-02 | A Flight Package's industry is not among the industries in its Practice Brief's patterns to avoid, and its organizational form is not among the forms. | own, MUST NOT (PC §19.3: the same organizational pattern is not reused *repeatedly*; this policy reads *pattern* as each of the two, and *repeatedly* as any reuse within the pilot's last 5 flights, which is stricter than the clause) | code | `organization`; the Brief's `patternsToAvoid` |
 
-PC §19.3 requires scenarios to vary in industry **and** in organizational form. A rule on the pair alone would let one stay fixed while the other changed, so VP-02 applies to each. A package that passes VP-02 also differs from each of the pilot's last 5 flights in the pair.
+Scenarios are required to vary in industry **and** in organizational form. A rule on the pair alone would let one stay fixed while the other changed, so VP-02 applies to each. A package that passes VP-02 also differs from each of the pilot's last 5 flights in the pair.
 
 ### Structural variation, judged by the Gate
 
@@ -70,9 +70,9 @@ PC §19.3 requires scenarios to vary in industry **and** in organizational form.
 
 **VP-03 applies from a pilot's second flight on an aim.** The Brief's minimum is 0 for an aim the pilot has not met, and the rule then holds nothing. It also needs the pilot's last flown package on the aim to be in front of the reader who judges it; which package the Gate and the Package Designer receive is for the Role Input Contracts.
 
-**VP-03 is the only carrier of PC §19.3's transfer rule in the MVP (MVP §9), and it carries it narrowly:** the same aim, met again in a scene that differs structurally. It does not carry how far one scene lies from another, or transfer across different aims. That Transfer may be an evidence qualification and not a capability is CMDF §6.6's open hypothesis (`CM-H-03`), and this rule does not settle it.
+**VP-03 is the only carrier of the rule that flights practise transfer, and it carries it narrowly:** the same aim, met again in a scene that differs structurally. It does not carry how far one scene lies from another, or transfer across different aims.
 
-**VP-05 is stricter than PC §17.4.** The clause bars a dominant format across many flights, which no single scene shows. This rule bars it in each scene, so no flight can be one. A Conceptual accuracy flight (PC §9.2) must therefore test a pilot's use of a concept and never their recall of it. VP-05 overlaps SG-18 (no hidden-answer concept quiz) and SG-11 (more than a disguised terminology question): SG-18 bars a quiz whose answer is hidden, SG-11 asks for more than a terminology question at `SHOULD`, and VP-05 bars every flight whose request or arrival is naming, identifying or defining a concept, whether hidden or open.
+**VP-05 is stricter than the rule that concept identification is not the dominant scenario format.** That rule bars a dominant format across many flights, which no single scene shows. This rule bars it in each scene, so no flight can be one. A Conceptual accuracy flight must therefore test a pilot's use of a concept and never their recall of it. VP-05 overlaps SG-18 (no hidden-answer concept quiz) and SG-11 (more than a disguised terminology question): SG-18 bars a quiz whose answer is hidden, SG-11 asks for more than a terminology question at `SHOULD`, and VP-05 bars every flight whose request or arrival is naming, identifying or defining a concept, whether hidden or open.
 
 ### The Package Designer's part
 

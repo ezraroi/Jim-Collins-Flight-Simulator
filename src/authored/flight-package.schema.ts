@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.10";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.11";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -27,15 +27,21 @@ const Organization = z
     organizationalForm: z.enum(ORGANIZATIONAL_FORMS).describe("How it is owned and run. VP-01."),
   })
   .strict()
-  .describe("Variation Policy, VP-01; PC §19.3.");
+  // PC §19.3
+  .describe("Variation Policy, VP-01.");
 
 const References = z
   .object({
-    capability: Capability.describe("The aimed capability. SC §8.2."),
-    practiceFamilyId: id.optional().describe("Practice Family, when applicable. SC §8.2."),
-    flightFormat: FlightFormat.describe("SC §8.2, §6.4."),
-    practiceBriefId: id.describe("The Practice Brief this package was generated from. SC §8.2."),
-    collinsEvidenceBundleId: id.describe("The Collins Evidence Bundle. SC §8.2, §8.7."),
+    // SC §8.2
+    capability: Capability.describe("The aimed capability."),
+    // SC §8.2
+    practiceFamilyId: id.optional().describe("Practice Family, when applicable."),
+    // SC §8.2, §6.4
+    flightFormat: FlightFormat,
+    // SC §8.2
+    practiceBriefId: id.describe("The Practice Brief this package was generated from."),
+    // SC §8.2, §8.7
+    collinsEvidenceBundleId: id.describe("The Collins Evidence Bundle."),
   })
   .strict();
 
@@ -44,7 +50,8 @@ const FactSource = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("graph-grounded"),
-      sourceRef: id.describe("The node ID of the bundle node the fact came from. SG §1.6; SC §8.7; CG-20."),
+      // SG §1.6; SC §8.7
+      sourceRef: id.describe("The node ID of the bundle node the fact came from. CG-20."),
     })
     .strict(),
 ]);
@@ -52,7 +59,8 @@ const FactSource = z.discriminatedUnion("kind", [
 const factBase = {
   id: id.describe("Identifier, unique within the Scenario World."),
   statement: text,
-  source: FactSource.describe("Source status. SG §1.6; SC §8.2, §8.3."),
+  // SG §1.6; SC §8.2, §8.3
+  source: FactSource.describe("Source status."),
 };
 
 /** SG §1.6; SC §8.3 */
@@ -62,7 +70,8 @@ const Fact = z.discriminatedUnion("status", [
     .object({
       ...factBase,
       status: z.literal("revealable"),
-      revealCondition: text.optional().describe("Reveal condition. SG §1.6; SC §8.3."),
+      // SG §1.6; SC §8.3
+      revealCondition: text.optional().describe("Reveal condition."),
     })
     .strict(),
   z.object({ ...factBase, status: z.literal("explicitly-unknown") }).strict(),
@@ -72,17 +81,20 @@ const Fact = z.discriminatedUnion("status", [
 const ScenarioWorld = z
   .object({
     facts: z.array(Fact).min(1),
-    allowableDerivedConsequences: text.describe("SG §1.6; SC §8.3."),
+    // SG §1.6; SC §8.3
+    allowableDerivedConsequences: text,
     simulatedClient: z
       .object({
         name: text,
         role: text,
-        permissibleBehavior: text.describe("SG §1.6; SC §8.3."),
+        // SG §1.6; SC §8.3
+        permissibleBehavior: text,
       })
       .strict(),
   })
   .strict()
-  .describe("Scenario World. SG §1.6; SC §8.3.");
+  // SG §1.6; SC §8.3
+  .describe("Scenario World.");
 
 const StrategicStructure = z
   .object({
@@ -91,7 +103,8 @@ const StrategicStructure = z
     separatingFactIds: z.array(id).min(1),
   })
   .strict()
-  .describe("Strategic structure. SG §1.5; SC §8.2.");
+  // SG §1.5; SC §8.2
+  .describe("Strategic structure.");
 
 /** SG §1.8; SG-25 */
 const SceneSource = z
@@ -101,7 +114,8 @@ const SceneSource = z
       .array(id)
       .min(1)
       .optional()
-      .describe("The node ID of each bundle case the scene is modelled on. SG §1.8; PC §8.4; CG-20."),
+      // SG §1.8; PC §8.4
+      .describe("The node ID of each bundle case the scene is modelled on. CG-20."),
   })
   .strict();
 
@@ -113,7 +127,8 @@ const PerturbationInstance = z.discriminatedUnion("kind", [
     .object({
       ...perturbationBase,
       kind: z.literal("fact"),
-      introducesFactIds: z.array(id).min(1).describe("SG §1.7."),
+      // SG §1.7
+      introducesFactIds: z.array(id).min(1),
     })
     .strict(),
   z.object({ ...perturbationBase, kind: z.literal("resistance") }).strict(),
@@ -135,7 +150,8 @@ const InteractionRequirements = z
   .refine((r) => Object.keys(r).length > 0, {
     error: "Interaction Requirements are present but specify nothing",
   })
-  .describe("Interaction Requirements. SC §8.5.");
+  // SC §8.5
+  .describe("Interaction Requirements.");
 
 /** SC §8.6 */
 const EvaluationContract = z
@@ -145,35 +161,44 @@ const EvaluationContract = z
     attractiveFailures: z
       .array(z.object({ id, description: text }).strict())
       .min(1)
-      .describe("Scene-specific attractive failures. SC §8.6, §7.2."),
+      // SC §8.6, §7.2
+      .describe("Scene-specific attractive failures."),
     evidenceRequiringAnotherAttempt: z.array(text),
     evidenceUnavailableFromThisFlight: z.array(text),
     conditionsForNotYetArrived: z.array(text),
     evaluatorLimits: z.array(text),
   })
   .strict()
-  .describe("Evaluation Contract. SC §8.6.");
+  // SC §8.6
+  .describe("Evaluation Contract.");
 
 export const contentFields = {
-  initialScene: text.describe("Initial scene. SG §1.1."),
+  // SG §1.1
+  initialScene: text.describe("Initial scene."),
   organization: Organization,
-  pilotRole: text.describe("The pilot's role. SG §1.2."),
-  consequentialTension: text.describe("SG §1.3."),
+  // SG §1.2
+  pilotRole: text.describe("The pilot's role."),
+  // SG §1.3
+  consequentialTension: text,
   requestedResponse: z
     .object({ request: text, constraint: text.optional() })
     .strict()
-    .describe("Requested response. SG §1.4."),
-  sceneSource: SceneSource.describe("SG §1.8."),
+    // SG §1.4
+    .describe("Requested response."),
+  // SG §1.8
+  sceneSource: SceneSource,
   strategicStructure: StrategicStructure,
   scenarioWorld: ScenarioWorld,
-  validPerturbations: z.array(PerturbationInstance).describe("SG §1.7; SC §8.4."),
+  // SG §1.7; SC §8.4
+  validPerturbations: z.array(PerturbationInstance),
   interactionRequirements: InteractionRequirements,
   evaluationContract: EvaluationContract,
   runtimeBoundaries: z
     .array(text)
     .min(1)
+    // SC §8.2; RB-07; RC-04
     .describe(
-      "Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene, which would not hold for any other scene. SC §8.2; RB-07; RC-04.",
+      "Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene, which would not hold for any other scene.",
     ),
 };
 
@@ -267,7 +292,8 @@ export const FlightPackageContent = z.object(contentFields).strict().check(z.sup
 export const FlightPackage = z
   .object({
     id: id.describe("Code gives it from the Package Designer's event key."),
-    references: References.describe("Code fills it from the Practice Brief and the bundle. SC §8.2."),
+    // SC §8.2
+    references: References.describe("Code fills it from the Practice Brief and the bundle."),
     ...contentFields,
   })
   .strict()

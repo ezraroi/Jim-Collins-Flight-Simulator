@@ -1,4 +1,4 @@
-export const VARIATION_POLICY_VERSION = "0.3";
+export const VARIATION_POLICY_VERSION = "0.4";
 
 /** VP-01 */
 export const INDUSTRIES = [

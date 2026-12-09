@@ -74,3 +74,42 @@ function sectionOf(text: string, heading: RegExp, missing: string): Result<strin
   });
   return ok([lines[start], ...(end === -1 ? rest : rest.slice(0, end))].join("\n").trim());
 }
+
+/** #127; MVP §11, *How a request is built* */
+const READ_FROM = "Read from";
+const FORCE = "Force";
+
+const cellsOf = (line: string) => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|");
+
+function withoutCitations(cell: string): string {
+  let words = cell;
+  for (let before = ""; before !== words;) {
+    before = words;
+    words = words.replace(/\s*\([^()]*\)/g, "");
+  }
+  return ` ${words
+    .replace(/\bown,\s*/g, "")
+    .replace(/\s+/g, " ")
+    .trim()} `;
+}
+
+export function modelText(text: string, readFrom: "kept" | "removed" = "kept"): string {
+  const lines = text.split("\n");
+  let columns: string[] = [];
+  return lines
+    .map((line, i) => {
+      if (!line.trimStart().startsWith("|")) return line;
+      if (!(lines[i - 1] ?? "").trimStart().startsWith("|")) columns = cellsOf(line).map((c) => c.trim());
+      if (!columns.includes(READ_FROM) && !columns.includes(FORCE)) return line;
+      const isSeparator = /^\s*\|[\s:|-]+\|\s*$/.test(line);
+      const cells = cellsOf(line).flatMap((cell, at) => {
+        const column = columns[at];
+        if (column === READ_FROM && readFrom === "removed") return [];
+        const isCited = column === FORCE || column === READ_FROM;
+        if (isCited && !isSeparator && cell.trim() !== column) return [withoutCitations(cell)];
+        return [cell];
+      });
+      return `|${cells.join("|")}|`;
+    })
+    .join("\n");
+}

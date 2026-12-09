@@ -1,9 +1,7 @@
-import { z } from "zod/v4";
-import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import { EVALUATION_REPORT_SCHEMA_VERSION, EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import { EVALUATOR_DEBRIEF_INPUT_CONTRACT } from "@/authored/evaluator-input-contract";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
-import { constitutionSections, ROLE_CONTRACT_FILES, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
+import { constitutionSections, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { checkEvaluationReport, pilotView, type PilotView, type ReportSources } from "./evaluation-report-checks";
@@ -19,11 +17,12 @@ import { generate, type GenerateServices } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import type { Models } from "./models";
 import { declaredRoute } from "./post-flight-views";
-import { file } from "./preparation-sources";
+import { file, roleContract } from "./preparation-sources";
 import { notOk, ok, reasonsOf, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, nextRequest, retried } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 import { compareWhenBothExist } from "./session-analyzer";
+import { SCHEMA_SOURCES } from "./schema-sources";
 
 export interface DebriefServices extends GenerateServices {
   texts: AuthoredTexts;
@@ -37,7 +36,7 @@ interface PilotActServices {
 
 type EvaluatorEvent = Extract<FlightEvent, { step: "evaluator" }>;
 
-const CONSTITUTION_SECTIONS = {
+export const CONSTITUTION_SECTIONS = {
   "evaluation-authority-text": [
     "PC §12.8",
     "PC §13.1",
@@ -74,7 +73,8 @@ export function debriefSources(texts: AuthoredTexts, record: FlightRecord): Sour
     throw new Error("the debrief finds no flown package, bundle or end flight in the record");
   const asRecorded = keyOf(end);
   return present({
-    "role-contract": file(texts, ROLE_CONTRACT_FILES.Evaluator),
+    "role-contract": roleContract(texts, "Evaluator"),
+    "force-words": file(texts, "force-words.md"),
     "flight-package": { version: pkg.id, content: pkg },
     "capability-text": constitution(texts, [pkg.references.capability]),
     "scaffold-ladder-text": constitution(texts, SCAFFOLD_LADDER),
@@ -87,10 +87,7 @@ export function debriefSources(texts: AuthoredTexts, record: FlightRecord): Sour
       content: declaredRoute(runtimeMoves(record), pilotReplyCount(record), pkg),
     },
     "collins-grounding-policy": file(texts, "collins-grounding-policy.md"),
-    "evaluation-report-schema": {
-      version: `evaluation-report.schema ${EVALUATION_REPORT_SCHEMA_VERSION}, collins-response.schema ${COLLINS_RESPONSE_SCHEMA_VERSION}`,
-      content: z.toJSONSchema(EvaluatorOutput),
-    },
+    "evaluation-report-schema": SCHEMA_SOURCES["evaluation-report-schema"],
   });
 }
 

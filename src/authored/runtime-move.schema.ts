@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 
-export const RUNTIME_MOVE_SCHEMA_VERSION = "0.5";
+export const RUNTIME_MOVE_SCHEMA_VERSION = "0.6";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -33,10 +33,13 @@ export const TEACHING_RUNGS: readonly z.infer<typeof Rung>[] = [
 
 const Scaffold = z
   .object({
-    rung: Rung.describe("PC §14.2."),
-    gap: text.describe("The gap the scaffold states or implies. PC §14.3."),
+    // PC §14.2
+    rung: Rung,
+    // PC §14.3
+    gap: text.describe("The gap the scaffold states or implies."),
+    // SC §8.15; PC P23
     reason: text.describe(
-      "Why this scaffold now. SC §8.15. Names a gap in the scene or in the pilot's response, never a claim about the pilot as a person (RC-17; PC P23).",
+      "Why this scaffold now. Names a gap in the scene or in the pilot's response, never a claim about the pilot as a person (RC-17).",
     ),
   })
   .strict();
@@ -52,11 +55,16 @@ const EndGround = z.enum([
 
 export const RuntimeMove = z
   .object({
-    behavior: Behavior.describe("SC §13.4."),
-    voice: Voice.describe("SC §13.4; RC-02."),
-    scaffold: Scaffold.nullable().describe("Null: the turn is not a scaffold. MVP §4; PC §14.3."),
-    revealedFactIds: z.array(id).describe("The Scenario World facts this turn gave the pilot. MVP §4; SC §8.8."),
-    perturbationId: id.optional().describe("The valid perturbation this turn introduced. SC §8.4, §8.8."),
+    // SC §13.4
+    behavior: Behavior,
+    // SC §13.4
+    voice: Voice.describe("RC-02."),
+    // MVP §4; PC §14.3
+    scaffold: Scaffold.nullable().describe("Null: the turn is not a scaffold."),
+    // MVP §4; SC §8.8
+    revealedFactIds: z.array(id).describe("The Scenario World facts this turn gave the pilot."),
+    // SC §8.4, §8.8
+    perturbationId: id.optional().describe("The valid perturbation this turn introduced."),
     collinsResponses: z
       .array(CollinsResponse)
       .describe("Each Collins concept the bundle is silent on that this turn withheld or qualified. CG-24; RC-13."),
@@ -67,9 +75,8 @@ export const RuntimeMove = z
       })
       .strict()
       .optional()
-      .describe(
-        "The Runtime proposes that the flight end; the pilot decides, and only End flight ends it. SC §14.1; RC-16.",
-      ),
+      // SC §14.1
+      .describe("The Runtime proposes that the flight end; the pilot decides, and only End flight ends it. RC-16."),
   })
   .strict()
   .check(

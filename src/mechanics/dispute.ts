@@ -2,9 +2,8 @@ import { createHash } from "node:crypto";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { Pool } from "pg";
 import { z } from "zod/v4";
-import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
 import { CollinsNode } from "@/authored/collins.schema";
-import { EVALUATION_REPORT_SCHEMA_VERSION, type EvaluationReport } from "@/authored/evaluation-report.schema";
+import { type EvaluationReport } from "@/authored/evaluation-report.schema";
 import {
   EVALUATOR_DISPUTE_DECISION_INPUT_CONTRACT,
   EVALUATOR_DISPUTE_TALK_INPUT_CONTRACT,
@@ -12,7 +11,6 @@ import {
 } from "@/authored/evaluator-input-contract";
 import {
   DebriefAbout,
-  DECISION_OUTCOMES,
   DisputeDecisionOutput,
   DisputeTalkOutput,
   FEEDBACK_RECORD_SCHEMA_VERSION,
@@ -37,6 +35,7 @@ import { notOk, ok, reasonsOf, notOkWith, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, nextRequest, retried } from "./retry";
 import { holdsSection } from "./session-evidence-checks";
 import { isTalking, type ThreadStands } from "./thread-stands";
+import { SCHEMA_SOURCES } from "./schema-sources";
 
 export interface DisputeServices extends GenerateServices {
   texts: AuthoredTexts;
@@ -353,14 +352,7 @@ function disputeSources(record: FlightRecord, feedbackId: string): Sources {
       version: keyOf(last),
       content: feedbackRecord(record).filter((p) => p.feedbackId === feedbackId),
     },
-    "feedback-record-schema": {
-      version: `feedback-record.schema ${FEEDBACK_RECORD_SCHEMA_VERSION}, evaluation-report.schema ${EVALUATION_REPORT_SCHEMA_VERSION}, collins-response.schema ${COLLINS_RESPONSE_SCHEMA_VERSION}`,
-      content: {
-        disputeTalkOutput: z.toJSONSchema(DisputeTalkOutput),
-        disputeDecisionOutput: z.toJSONSchema(DisputeDecisionOutput),
-        decisionOutcomes: DECISION_OUTCOMES,
-      },
-    },
+    "feedback-record-schema": SCHEMA_SOURCES["feedback-record-schema"],
   };
 }
 

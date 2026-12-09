@@ -1,7 +1,15 @@
 import { keyOf, type FlightEvent, type Step } from "@/authored/flight-record.schema";
 import type { RoleInputContract } from "@/authored/role-input-contract.schema";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS, VARIATION_POLICY_VERSION } from "@/authored/variation-policy";
-import { authoredText, constitutionText, type AuthoredTexts } from "./authored-texts";
+import type { LlmComponent } from "@/authored/stamp.schema";
+import {
+  authoredText,
+  constitutionText,
+  modelText,
+  partOf,
+  ROLE_CONTRACT_FILES,
+  type AuthoredTexts,
+} from "./authored-texts";
 import type { Source, Sources } from "./context-assembler";
 import type { FlightRecordStore } from "./flight-record-store";
 import { lastFlownPackageOnAim } from "./flight-record-views";
@@ -23,15 +31,25 @@ function constitution(texts: AuthoredTexts, reference: string): Source | undefin
 
 export const file = (texts: AuthoredTexts, name: string): Source | undefined => {
   const found = authoredText(texts, name);
-  return found === undefined ? undefined : { version: found.version, content: found.text };
+  return found === undefined ? undefined : { version: found.version, content: modelText(found.text) };
 };
 
-function variationPolicy(texts: AuthoredTexts): Source | undefined {
+export const roleContract = (texts: AuthoredTexts, role: LlmComponent): Source | undefined => {
+  const found = authoredText(texts, ROLE_CONTRACT_FILES[role]);
+  return found === undefined ? undefined : { version: found.version, content: modelText(found.text, "removed") };
+};
+
+export function variationPolicy(texts: AuthoredTexts): Source | undefined {
   const policy = authoredText(texts, "variation-policy.md");
   if (policy === undefined) return undefined;
+  const text = modelText(policy.text);
+  const parts = [...text.matchAll(/^## (Part \d+)\./gm)].flatMap(([, part = ""]) => {
+    const found = partOf(text, part);
+    return found.ok ? [[part, found.value] as const] : [];
+  });
   return {
     version: policy.version === VARIATION_POLICY_VERSION ? policy.version : undefined,
-    content: { text: policy.text, industries: INDUSTRIES, organizationalForms: ORGANIZATIONAL_FORMS },
+    content: { ...Object.fromEntries(parts), industries: INDUSTRIES, organizationalForms: ORGANIZATIONAL_FORMS },
   };
 }
 
@@ -43,6 +61,7 @@ export function briefSources(
 ): Sources {
   const formatWhen = contract.required.find((r) => r.artifact === "flight-format-text")?.when ?? "";
   const sources: Partial<Record<keyof Sources, Source | undefined>> = {
+    "force-words": file(texts, "force-words.md"),
     "scenario-grammar": file(texts, "scenario-grammar.md"),
     "variation-policy": variationPolicy(texts),
     "collins-grounding-policy": file(texts, "collins-grounding-policy.md"),
