@@ -891,10 +891,10 @@ describe("K18 Each of the Evaluator's three assemblies forbids the Runtime's con
   });
 });
 
-describe("K19 The Evaluator Role Contract defines EV-01 to EV-19, each once, and every EV rule a file cites is defined there.", () => {
+describe("K19 The Evaluator Role Contract defines EV-01 to EV-20, each once, and every EV rule a file cites is defined there.", () => {
   test("K19 EV rules", () => {
     const ev = [...read("evaluator-role-contract.md").matchAll(/^\| (EV-\d\d) \|/gm)].map((m) => defined(m[1]));
-    expect([...ev].sort()).toEqual(Array.from({ length: 19 }, (_, i) => `EV-${String(i + 1).padStart(2, "0")}`));
+    expect([...ev].sort()).toEqual(Array.from({ length: 20 }, (_, i) => `EV-${String(i + 1).padStart(2, "0")}`));
   });
 });
 
@@ -2343,6 +2343,7 @@ describe("K41 Every definition GLOSSARY.md quotes is word for word in the sectio
     SC: "docs/governance/system-constitution.md",
     MVP: "docs/mvp.md",
     "Collins grounding policy": "src/authored/collins-grounding-policy.md",
+    "Evaluator Role Contract": "src/authored/evaluator-role-contract.md",
   };
   const flat = (t: string) => t.replace(/[*`]/g, "").replace(/\\\./g, ".").replace(/\s+/g, " ").trim();
   const sectionText = (doc: string, where: string): string | undefined => {
@@ -2362,7 +2363,7 @@ describe("K41 Every definition GLOSSARY.md quotes is word for word in the sectio
     return lines.slice(start, end < 0 ? undefined : end).join("\n");
   };
   const verify = (quote: string, source: string): string | undefined => {
-    const m = /^(PC|SC|MVP|Collins grounding policy)(?:,)? (.+)$/.exec(source);
+    const m = new RegExp(`^(${Object.keys(SOURCES).join("|")}),? (.+)$`).exec(source);
     if (!m) return `unknown source "${source}"`;
     const text = sectionText(root(defined(SOURCES[defined(m[1])])), defined(m[2]));
     if (text === undefined) return `no section ${String(m[2])} in ${String(m[1])}`;

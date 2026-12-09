@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { EvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.6";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.7";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -100,7 +100,9 @@ export const Acknowledgment = z.object({ text }).strict();
 /** EV-15, EV-16; MVP §5 */
 export const DisputeTalkOutput = z
   .object({
-    text,
+    text: text.describe(
+      "One turn to the pilot: one point, the point first, answering what the pilot raised at the length of the pilot's message, never repeating what the pilot just said. EV-15, EV-20.",
+    ),
     typeReading: z
       .object({ readAs: DisputeType, why: text })
       .strict()
@@ -135,7 +137,9 @@ export const DECISION_OUTCOMES: Record<z.infer<typeof DisputeType>, z.infer<type
 
 const decisionFields = {
   outcome: DecisionOutcome,
-  reason: text.describe("What the pilot is told, and why. PC §20.2: explain, neither surrender nor insist."),
+  reason: text.describe(
+    "All the pilot reads of the decision: the outcome in words, never its label; why, from the flight record; and what follows — for contested, both readings, each stated once, and what a retest would test; for a corrected report, what changed. Never repeats a quote or an argument the dispute talk gave. PC §20.2: explain, neither surrender nor insist. EV-17, EV-20; IF-25.",
+  ),
   citation: z
     .object({ nodeId: id, section: text })
     .strict()
@@ -145,11 +149,13 @@ const decisionFields = {
     .object({ evaluator: text, pilot: text })
     .strict()
     .optional()
-    .describe("Required for a contested judgment: both rationales kept. SC §16.6."),
+    .describe(
+      "Required for a contested judgment: both rationales kept for the record, each stated once, as the reason gives them. SC §16.6; EV-17, EV-20.",
+    ),
   retestWouldTest: text
     .optional()
     .describe(
-      "Required for a contested judgment: what a retest would test. Nothing acts on it in the MVP (EV-17; decided in #37, Q9).",
+      "Required for a contested judgment: what a retest would test, kept for the record as the reason gives it. Nothing acts on it in the MVP (EV-17, EV-20; decided in #37, Q9).",
     ),
 };
 
