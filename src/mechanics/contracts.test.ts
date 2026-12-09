@@ -37,7 +37,7 @@ import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import { loadCollins } from "./collins";
 import { loadAuthoredTexts } from "./authored-texts";
 import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
-import { checkEvaluationReport, decisionIds, pilotView, type ReportSources } from "./evaluation-report-checks";
+import { checkEvaluationReport, decisionIdReasons, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { field } from "./field";
 import { LLM_OUTPUT_SCHEMAS } from "./output-schemas";
@@ -64,6 +64,7 @@ import {
   waits,
 } from "./flight-record-views";
 import { CODE_CHECKS, runCodeChecks } from "./gate-code-checks";
+import { RULE_PREFIXES } from "./pilot-screen-ids";
 import { assembleReport, gateVerdictOf, parseRubric, versionOf, wordsOf } from "./gate-verdict";
 import { declaredRoute, movesView } from "./post-flight-views";
 import { checkRuntimeMove, checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
@@ -398,7 +399,7 @@ describe("K6b The Package Designer writes the Designer Output in two turns (#106
   });
 });
 
-describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, and the Package Designer Role Contract defines its 22 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
+describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, the ID matcher knows every prefix, and the Package Designer Role Contract defines its 22 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
   const files: Record<string, string> = {
     SG: "scenario-grammar.md",
     CG: "collins-grounding-policy.md",
@@ -410,6 +411,7 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
     RC: "runtime-role-contract.md",
     EV: "evaluator-role-contract.md",
     SA: "session-analyzer-role-contract.md",
+    IF: "interface-specification.md",
   };
   const idsDefinedIn = (prefix: string) =>
     [...read(defined(files[prefix])).matchAll(new RegExp(`^\\| (${prefix}-\\d\\d) \\|`, "gm"))].map((m) =>
@@ -442,10 +444,14 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
     "session-evidence-checks.ts",
   ];
 
+  test("K7 the ID matcher's rule prefixes are the prefixes defined here", () => {
+    expect([...RULE_PREFIXES].sort()).toEqual(Object.keys(files).sort());
+  });
+
   test("K7 cited rule IDs", () => {
     const cited = new Set(
       citing.flatMap((file) =>
-        [...read(file).matchAll(/\b(SG|CG|VP|PS|DC|RB|GC|RC|EV|SA)-(\d\d)\b/g)].map((m) => m[0]),
+        [...read(file).matchAll(new RegExp(`\\b(${RULE_PREFIXES.join("|")})-(\\d\\d)\\b`, "g"))].map((m) => m[0]),
       ),
     );
     expect(cited.size).toBeGreaterThan(0);
@@ -2582,16 +2588,20 @@ describe("K45 No ID the package or the report defines, and no rule ID, reaches t
     ["the reason, by a rule ID", { reason: "This falls under ev-17." }],
     ["the retest line", { reason: "Both readings stand.", retestWouldTest: "Whether you reach F06 unaided." }],
   ])("K45 fails on a planted decision that names an ID in %s", (_where, decision) => {
-    expectFails(decisionIds(decision, { ...src01, earlierJudgmentIds: ["j4"] }, []), "EV-21");
+    expectFails(decisionIdReasons(decision, { ...src01, earlierJudgmentIds: ["j4"] }, []), "EV-21");
   });
 
   test("K45 fails on a decision that names a judgment of the report it corrects", () => {
-    expectFails(decisionIds({ reason: "The new jc2 now reads your reply fairly." }, src01, ["jc2"]), "EV-21");
+    expectFails(decisionIdReasons({ reason: "The new jc2 now reads your reply fairly." }, src01, ["jc2"]), "EV-21");
   });
 
   test("K45 passes a decision in plain words", () => {
     expect(
-      decisionIds({ reason: "The judgment that your claim ran ahead of the evidence stays as written." }, src01, []),
+      decisionIdReasons(
+        { reason: "The judgment that your claim ran ahead of the evidence stays as written." },
+        src01,
+        [],
+      ),
     ).toEqual([]);
   });
 });

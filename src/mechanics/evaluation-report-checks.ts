@@ -1,8 +1,7 @@
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { EvaluationReport, type Evidence } from "@/authored/evaluation-report.schema";
-import { packageIds } from "./check-package-ids";
-import { idsOnThePilotScreen } from "./pilot-screen-ids";
+import { idReasons, packageIds } from "./pilot-screen-ids";
 import type { DeclaredRoute } from "./post-flight-views";
 import { checked, notOkWith, type Result } from "./result";
 
@@ -79,14 +78,14 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
       v.push(`EV-09: attractive failure "${f.failureId}" is not in the package`);
     quoteOk({ from: "pilot", quote: f.quote }, `attractive failure ${f.failureId}`);
   }
-  v.push(...reportIds(r, s));
+  v.push(...reportIdReasons(r, s));
   return checked(r, v);
 }
 
-// EV-21; §1.1. The quotes are exempt: EV-03 holds them to the words said.
-function reportIds(r: EvaluationReport, s: ReportSources): string[] {
+// EV-21; §1.1
+function reportIdReasons(r: EvaluationReport, s: ReportSources): string[] {
   const copied = new Set(s.pkg.evaluationContract.observableEvidenceOfArrival);
-  return idsOnThePilotScreen(
+  return idReasons(
     "EV-21",
     [
       ["the first layer", r.debrief.firstLayer],
@@ -108,12 +107,12 @@ function reportIds(r: EvaluationReport, s: ReportSources): string[] {
 }
 
 // EV-21; §1.1
-export function decisionIds(
+export function decisionIdReasons(
   d: { reason: string; retestWouldTest?: string | undefined },
   s: ReportSources,
   correctedJudgmentIds: readonly string[],
 ): string[] {
-  return idsOnThePilotScreen(
+  return idReasons(
     "EV-21",
     [
       ["the decision's reason", d.reason],

@@ -1,5 +1,7 @@
 // §1.1; DC-22; EV-21; #117
-const RULE_PREFIXES = ["SG", "EV", "DC", "RB", "VP", "CG", "RC", "GC", "SA", "PS", "IF"];
+import type { FlightPackageContent } from "@/authored/flight-package.schema";
+
+export const RULE_PREFIXES = ["SG", "EV", "DC", "RB", "VP", "CG", "RC", "GC", "SA", "PS", "IF"];
 
 const word = (pattern: string) => new RegExp(`(?<![\\p{L}\\p{N}_])(?:${pattern})(?![\\p{L}\\p{N}_])`, "giu");
 
@@ -13,7 +15,7 @@ export function idsIn(text: string, defined: Iterable<string>): string[] {
   return [...text.matchAll(pattern)].map((m) => m[0]);
 }
 
-export function idsOnThePilotScreen(
+export function idReasons(
   rule: "DC-22" | "EV-21",
   texts: readonly (readonly [where: string, text: string | undefined])[],
   defined: Iterable<string>,
@@ -26,3 +28,9 @@ export function idsOnThePilotScreen(
       : [`${rule}: ${where} names ${found.map((f) => `"${f}"`).join(", ")}; say what each names, in plain words`];
   });
 }
+
+export const packageIds = (pkg: FlightPackageContent): string[] => [
+  ...pkg.scenarioWorld.facts.map((f) => f.id),
+  ...pkg.validPerturbations.map((p) => p.id),
+  ...pkg.evaluationContract.attractiveFailures.map((f) => f.id),
+];

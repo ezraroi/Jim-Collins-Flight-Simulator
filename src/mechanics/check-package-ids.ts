@@ -1,21 +1,15 @@
 import type { FlightPackageContent } from "@/authored/flight-package.schema";
 import { openingCard } from "./opening-card";
-import { idsOnThePilotScreen } from "./pilot-screen-ids";
+import { idReasons, packageIds } from "./pilot-screen-ids";
 import { checked, type Result } from "./result";
 
-export const packageIds = (pkg: FlightPackageContent): string[] => [
-  ...pkg.scenarioWorld.facts.map((f) => f.id),
-  ...pkg.validPerturbations.map((p) => p.id),
-  ...pkg.evaluationContract.attractiveFailures.map((f) => f.id),
-];
-
 // DC-22; IF-07; §1.1
-export function checkPackageIds(pkg: FlightPackageContent): Result<FlightPackageContent> {
+export function checkPackageForIds(pkg: FlightPackageContent): Result<FlightPackageContent> {
   const card = openingCard(pkg);
   const contract = pkg.evaluationContract;
   return checked(
     pkg,
-    idsOnThePilotScreen(
+    idReasons(
       "DC-22",
       [
         ["the initial scene", card.scene],
