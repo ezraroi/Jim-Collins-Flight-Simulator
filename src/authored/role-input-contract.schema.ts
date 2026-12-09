@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.9";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.10";
 
 const text = z.string().min(1);
 

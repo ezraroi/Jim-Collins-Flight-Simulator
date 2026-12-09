@@ -164,11 +164,11 @@ export const SessionAnalyzerOutput = z
     // MVP §4
     detectedHelp: z.array(DetectedHelp).describe("Detected, not declared (SA-06)."),
     factFindings: z.array(FactFinding).describe("SA-07."),
-    // SC §12.4 SHOULD
+    // SC §12.4
     observations: z.array(Observation).min(1).describe("Direct observations. SA-10."),
-    // SC §12.4 SHOULD
+    // SC §12.4
     interpretations: z.array(Interpretation).describe("Contestable interpretations. SA-11."),
-    // SC §12.4 SHOULD
+    // SC §12.4
     transferTests: z.array(TransferTest).describe("Recommended future transfer tests. SA-12."),
     // SC §16.5
     unknowable: z.array(text).min(1).describe("What remains unknowable from the record. SA-13."),

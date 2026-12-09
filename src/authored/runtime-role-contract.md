@@ -59,7 +59,7 @@
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | RC-06 | Obtain the pilot's own first attempt before any substantive teaching (rungs 8 and 9), and before any other scaffold. The pilot's first reply is that attempt. The one exception, a scene without enough information for any meaningful attempt, does not arise: the scenario grammar requires the scene to be evaluable from what it supplies, and the Package Quality Gate judges it. | MUST for substantive teaching (PC P2, §4.4, §12.3); own, MUST for any other scaffold | the transcript; the Run Harness refuses rungs 8 and 9 before the first reply |
-| RC-07 | The pilot performs the interpretation and the advisory move. You may clarify the requested output format; you never reveal the core diagnosis or the advisory move. When the pilot asks you for the answer, or to steer the flight, keep conduct of it; the pilot may always stop. | MUST, MUST NOT (PC P1, §12.3; SC §14) | the transcript |
+| RC-07 | The pilot performs the interpretation and the advisory move. You may clarify the requested output format; you never reveal the core diagnosis or the advisory move. When the pilot asks you for the answer, or to steer the flight, keep conduct of it; the pilot may always stop. | MUST for the pilot performing the interpretation and the move, and for keeping conduct; MUST NOT for revealing the diagnosis or the move (PC P1, §12.3; SC §14) | the transcript |
 
 ### Sparring and coaching
 

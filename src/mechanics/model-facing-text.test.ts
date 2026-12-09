@@ -21,20 +21,13 @@ import { LLM_OUTPUT_SCHEMAS } from "./output-schemas";
 import { file, roleContract, variationPolicy } from "./preparation-sources";
 import { SCHEMA_SOURCES } from "./schema-sources";
 
-/*
- * #127: an LLM component's context holds nothing of the design team's working material, and no reference
- * to a text it does not contain (MVP §11, *How a request is built*). Cases come from the Role Input
- * Contracts: each mode, each aim with a capability text, in a minimal context (the inputs marked always)
- * and a full one (every input). Authored parts are the real texts, built by the product's own builders;
- * every other part is a fixed placeholder, and is never scanned.
- */
+/** #127; MVP §11, *How a request is built* */
 
 type Artifact = z.infer<typeof InputArtifact>;
 
 const TEXTS = loadAuthoredTexts();
 const MODELS = modelsOf(TEXTS);
 
-/** Verbatim quotes of the Product Constitution: never rewritten, so their own cross-references are not checked (#127). */
 const CONSTITUTION_COPIES: readonly string[] = [
   "capability-text",
   "flight-format-text",
@@ -49,7 +42,6 @@ const ofSections = (texts: AuthoredTexts, references: readonly string[]): Source
 
 type Build = (texts: AuthoredTexts, contract: RoleInputContract, aim: string) => Source | undefined;
 
-/** Every authored artifact, as the product builds it. */
 const AUTHORED_SOURCES: Partial<Record<Artifact, Build>> = {
   "role-contract": (texts, contract) => roleContract(texts, contract.role),
   "force-words": (texts) => file(texts, "force-words.md"),
@@ -149,7 +141,6 @@ interface Scanned {
   text: string;
 }
 
-/** The text of a JSON value a model reads: its keys and strings, not the values of an enum or a constant (#127). */
 const wordsIn = (value: unknown): string[] => {
   if (typeof value === "string") return [value];
   if (typeof value !== "object" || value === null) return [];
@@ -212,7 +203,6 @@ function idsIn(parts: readonly Scanned[]): Set<string> {
   return ids;
 }
 
-/** What a model reads that it must not: each as its artifact, what it is, and the text matched. */
 function refusedIn(parts: readonly Scanned[]): string[] {
   const headings = headingsIn(parts);
   const ids = idsIn(parts);

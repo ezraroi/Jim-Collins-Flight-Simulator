@@ -75,12 +75,7 @@ function sectionOf(text: string, heading: RegExp, missing: string): Result<strin
   return ok([lines[start], ...(end === -1 ? rest : rest.slice(0, end))].join("\n").trim());
 }
 
-/**
- * #127: what a model reads of an authored text's rule tables. Each Force cell keeps its force words only,
- * without the citations in parentheses and the *own* marker, which hold the rule's warrant for people. A
- * Read from cell loses its citations the same way; a Role Contract's Read from, which says where people check
- * a rule, is removed whole.
- */
+/** #127; MVP §11, *How a request is built* */
 const READ_FROM = "Read from";
 const FORCE = "Force";
 

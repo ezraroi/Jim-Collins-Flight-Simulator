@@ -208,6 +208,7 @@ const TALK_TURNS: RequiredInput = {
 /** MVP §11 */
 export const TALK_TEXTS: RequiredInput["artifact"][] = [
   "role-contract",
+  "force-words",
   "capability-text",
   "scaffold-ladder-text",
   "evaluation-authority-text",

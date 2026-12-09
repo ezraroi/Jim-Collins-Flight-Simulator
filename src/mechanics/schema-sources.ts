@@ -27,7 +27,6 @@ const COLLINS = `collins-response.schema ${COLLINS_RESPONSE_SCHEMA_VERSION}`;
 const EVALUATION = `evaluation-report.schema ${EVALUATION_REPORT_SCHEMA_VERSION}`;
 const DESIGNER = `designer-output.schema ${DESIGNER_OUTPUT_SCHEMA_VERSION}, ${COLLINS}`;
 
-/** Each schema an LLM component reads as a context part, as code sends it. */
 export const SCHEMA_SOURCES = {
   "flight-package-schema": { version: FLIGHT_PACKAGE_SCHEMA_VERSION, content: z.toJSONSchema(FlightPackage) },
   "designer-output-schema": { version: DESIGNER, content: z.toJSONSchema(DesignerOutput) },

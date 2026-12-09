@@ -20,8 +20,8 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
     {
       artifact: "force-words",
       fields: ["Part 1"],
-      version: "current",
-      when: "always",
+      version: "as recorded",
+      when: `always: ${KEPT}`,
       neededFor:
         "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
     },

@@ -28,7 +28,13 @@ export interface TurnSink {
 }
 
 // MVP §11, *How the application runs*
-const KEPT_TEXTS = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"] as const;
+const KEPT_TEXTS = [
+  "role-contract",
+  "force-words",
+  "capability-text",
+  "scaffold-ladder-text",
+  "collins-grounding-policy",
+] as const;
 
 // MVP §11, *The model*
 const EACH_TURN = ["run-state", "refused-runtime-turn"] as const;
@@ -101,13 +107,15 @@ function runtimeSources(
   const first = firstCall(record);
   const current: Sources = present({
     "role-contract": roleContract(texts, "Runtime"),
+    "force-words": file(texts, "force-words.md"),
     "capability-text": capabilityText(texts, pkg.references.capability),
     "scaffold-ladder-text": ladderText(texts),
     "collins-grounding-policy": file(texts, "collins-grounding-policy.md"),
   });
   const sources = present({
+    // #127
+    "force-words": current["force-words"],
     ...(first?.kept ?? current),
-    "force-words": file(texts, "force-words.md"),
     "flight-package": { version: pkg.id, content: pkg },
     "collins-evidence-bundle": { version: keyOf(bundle), content: bundle.data },
     "runtime-move-schema": SCHEMA_SOURCES["runtime-move-schema"],

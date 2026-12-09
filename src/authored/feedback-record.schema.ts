@@ -157,7 +157,7 @@ const decisionFields = {
     ),
   retestWouldTest: text
     .optional()
-    // decided in #37, Q9
+    // #37
     .describe(
       "Required for a contested judgment: what a retest would test, kept for the record as the reason gives it. Nothing in the product acts on it (EV-17, EV-20).",
     ),
