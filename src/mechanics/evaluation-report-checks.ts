@@ -1,6 +1,8 @@
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { EvaluationReport, type Evidence } from "@/authored/evaluation-report.schema";
+import { packageIds } from "./check-package-ids";
+import { idsOnThePilotScreen } from "./pilot-screen-ids";
 import type { DeclaredRoute } from "./post-flight-views";
 import { checked, notOkWith, type Result } from "./result";
 
@@ -10,6 +12,7 @@ export interface ReportSources {
   runtimeText: string;
   bundle: CollinsEvidenceBundle;
   route: DeclaredRoute;
+  earlierJudgmentIds: readonly string[];
 }
 
 export const norm = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -76,7 +79,48 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
       v.push(`EV-09: attractive failure "${f.failureId}" is not in the package`);
     quoteOk({ from: "pilot", quote: f.quote }, `attractive failure ${f.failureId}`);
   }
+  v.push(...reportIds(r, s));
   return checked(r, v);
+}
+
+// EV-21; §1.1. The quotes are exempt: EV-03 holds them to the words said.
+function reportIds(r: EvaluationReport, s: ReportSources): string[] {
+  const copied = new Set(s.pkg.evaluationContract.observableEvidenceOfArrival);
+  return idsOnThePilotScreen(
+    "EV-21",
+    [
+      ["the first layer", r.debrief.firstLayer],
+      ["the detail", r.debrief.detail],
+      ["the route", r.classification.route],
+      ...r.criteriaStated.evidenceOfArrival
+        .filter((item) => !copied.has(item))
+        .map((item, i) => [`evidence of arrival ${String(i + 1)}`, item] as const),
+      ...r.criteriaStated.attractiveFailuresFallenInto.map(
+        (f) => [`the statement of attractive failure ${f.failureId}`, f.statement] as const,
+      ),
+      ...r.judgments.flatMap((j) => [
+        [`judgment ${j.id}'s claim`, j.claim] as const,
+        [`judgment ${j.id}'s rationale`, j.rationale] as const,
+      ]),
+    ],
+    [...packageIds(s.pkg), ...r.judgments.map((j) => j.id), ...s.earlierJudgmentIds],
+  );
+}
+
+// EV-21; §1.1
+export function decisionIds(
+  d: { reason: string; retestWouldTest?: string | undefined },
+  s: ReportSources,
+  correctedJudgmentIds: readonly string[],
+): string[] {
+  return idsOnThePilotScreen(
+    "EV-21",
+    [
+      ["the decision's reason", d.reason],
+      ["what a retest would test", d.retestWouldTest],
+    ],
+    [...packageIds(s.pkg), ...s.earlierJudgmentIds, ...correctedJudgmentIds],
+  );
 }
 
 export interface PilotView {

@@ -37,7 +37,7 @@ import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import { loadCollins } from "./collins";
 import { loadAuthoredTexts } from "./authored-texts";
 import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
-import { checkEvaluationReport, pilotView, type ReportSources } from "./evaluation-report-checks";
+import { checkEvaluationReport, decisionIds, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { field } from "./field";
 import { LLM_OUTPUT_SCHEMAS } from "./output-schemas";
@@ -181,6 +181,7 @@ const sourcesFor = (pkg: FlightPackage, file: string): ReportSources => {
     runtimeText: f.turns.map((t) => RuntimeTurn.parse(t).message).join("\n\n"),
     bundle: reportBundle,
     route: declaredRoute(moves, f.pilotReplies, pkg),
+    earlierJudgmentIds: [],
   };
 };
 const src01 = sourcesFor(flight01, "fixtures/flight-01-turns.json");
@@ -397,7 +398,7 @@ describe("K6b The Package Designer writes the Designer Output in two turns (#106
   });
 });
 
-describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, and the Package Designer Role Contract defines its 21 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
+describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, and the Package Designer Role Contract defines its 22 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
   const files: Record<string, string> = {
     SG: "scenario-grammar.md",
     CG: "collins-grounding-policy.md",
@@ -454,7 +455,7 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
   test("K7 DC and GC rules are each defined once", () => {
     const dc = defined(definedIds["DC"]);
     const gc = defined(definedIds["GC"]);
-    expect(dc.length).toBe(21);
+    expect(dc.length).toBe(22);
     expect(new Set(dc).size).toBe(dc.length);
     expect(gc.length).toBe(10);
     expect(new Set(gc).size).toBe(gc.length);
@@ -714,7 +715,7 @@ describe("K13 Quotations are checked: words copied exactly from the package pass
   });
 });
 
-describe("K14 The three code checks run, are named in order and pass on a fixture package; a package whose industry is on the avoid list fails VP-02 alone; an output that does not conform to the schema fails all three.", () => {
+describe("K14 The four code checks run, are named in order and pass on a fixture package; a package whose industry is on the avoid list fails VP-02 alone; a package that names one of its IDs where the pilot reads fails DC-22 alone, an ordinary word that holds an ID does not; an output that does not conform to the schema fails all four.", () => {
   const bundle = composeBundle(collins, GROUNDING_POLICY_VERSION, drawable.id, "k14");
   const { id: _id, references: _references, ...own } = flight01;
   const brief = PracticeBrief.parse({
@@ -739,9 +740,48 @@ describe("K14 The three code checks run, are named in order and pass on a fixtur
     expect(avoided.filter((c) => !c.passed).map((c) => c.check)).toEqual(["VP-02"]);
   });
 
-  test("K14 fails on a planted output that does not conform to the schema, at all three", () => {
+  const failedWith = (edit: (pkg: unknown) => void) => {
+    const pkg = structuredClone(own);
+    edit(pkg);
+    return runCodeChecks({ package: pkg, collinsResponses: [] }, brief, bundle).filter((c) => !c.passed);
+  };
+
+  test.each<[string, Path, string]>([
+    [
+      "the evidence of arrival",
+      ["evaluationContract", "observableEvidenceOfArrival", 0],
+      "Recognise f06 or f08 first.",
+    ],
+    ["the initial scene", ["initialScene"], "Daniel walks in. F06 is on the table."],
+    ["the pilot's role", ["pilotRole"], "An adviser who knows SG-20."],
+    ["the client's name", ["scenarioWorld", "simulatedClient", "name"], "Daniel af1"],
+    ["the client's role", ["scenarioWorld", "simulatedClient", "role"], "CEO, see f01"],
+    ["the requested response", ["requestedResponse", "request"], "Tell him about f02."],
+    ["the requested response's constraint", ["requestedResponse", "constraint"], "Do not use rc-13."],
+    [
+      "an attractive failure's description",
+      ["evaluationContract", "attractiveFailures", 0, "description"],
+      "Treats f03 as settled.",
+    ],
+  ])("K14 fails on a planted package that names an ID in %s, at DC-22 alone", (_where, path, text) => {
+    const failed = failedWith((pkg) => {
+      put(pkg, path, text);
+    });
+    expect(failed.map((c) => c.check)).toEqual(["DC-22"]);
+    expect(failed[0]?.detail).toMatch(/^DC-22: /);
+  });
+
+  test("K14 passes a package whose ordinary word holds an ID, since matching is by whole word", () => {
+    expect(
+      failedWith((pkg) => {
+        put(pkg, ["evaluationContract", "observableEvidenceOfArrival", 0], "The OF06X line and the af10 project.");
+      }),
+    ).toEqual([]);
+  });
+
+  test("K14 fails on a planted output that does not conform to the schema, at all four", () => {
     const broken = runCodeChecks({ package: { not: "a package" }, collinsResponses: [] }, brief, bundle);
-    expect(broken.length).toBe(3);
+    expect(broken.length).toBe(4);
     expect(broken.filter((c) => c.passed)).toEqual([]);
   });
 });
@@ -891,10 +931,10 @@ describe("K18 Each of the Evaluator's three assemblies forbids the Runtime's con
   });
 });
 
-describe("K19 The Evaluator Role Contract defines EV-01 to EV-20, each once, and every EV rule a file cites is defined there.", () => {
+describe("K19 The Evaluator Role Contract defines EV-01 to EV-21, each once, and every EV rule a file cites is defined there.", () => {
   test("K19 EV rules", () => {
     const ev = [...read("evaluator-role-contract.md").matchAll(/^\| (EV-\d\d) \|/gm)].map((m) => defined(m[1]));
-    expect([...ev].sort()).toEqual(Array.from({ length: 20 }, (_, i) => `EV-${String(i + 1).padStart(2, "0")}`));
+    expect([...ev].sort()).toEqual(Array.from({ length: 21 }, (_, i) => `EV-${String(i + 1).padStart(2, "0")}`));
   });
 });
 
@@ -2469,5 +2509,89 @@ describe("K43 *Session Analyzer failed* and *Session Analyzer reopened* (MVP §9
     ["a reopening after the Session Evidence Package", () => [...record01, reopened]],
   ])("K43 fails on a planted record with %s", (_name, events) => {
     expect(parses(events())).toBe(false);
+  });
+});
+
+describe("K45 No ID the package or the report defines, and no rule ID, reaches the pilot from the Evaluator (EV-21; §1.1). A report naming one in its first layer, detail, route, an attractive-failure statement, a claim or a rationale fails EV-21 alone; an evidence-of-arrival item copied exactly from the package, and a quote of the pilot's words, are exempt; a decision whose reason or retest line names one fails EV-21.", () => {
+  const withEdit = (edit: (r: unknown) => void, s: ReportSources = src01) => {
+    const r = structuredClone(report01);
+    edit(r);
+    return reasonsOf(checkEvaluationReport(r, s));
+  };
+
+  test.each<[string, Path, string]>([
+    ["the first layer", ["debrief", "firstLayer"], "J2 is the one thing to take from this flight."],
+    ["the detail", ["debrief", "detail"], "What f06 would have shown is open."],
+    ["the route", ["classification", "route"], "This counts as a scaffolded arrival, by SG-20."],
+    [
+      "an attractive-failure statement",
+      ["criteriaStated", "attractiveFailuresFallenInto", 0, "statement"],
+      "af5: a solution first.",
+    ],
+    ["a claim", ["judgments", 0, "claim"], "Your first reply reached j3's point."],
+    ["a rationale", ["judgments", 2, "rationale"], "It answers what j1 left open."],
+  ])("K45 fails on a planted report that names an ID in %s, at EV-21 alone", (_where, path, text) => {
+    expectFails(
+      withEdit((r) => {
+        put(r, path, text);
+      }),
+      "EV-21",
+    );
+  });
+
+  test("K45 passes an evidence-of-arrival item copied exactly from a package that names an ID", () => {
+    const item = "The pilot reaches f06 before recommending.";
+    const pkg = structuredClone(flight01);
+    pkg.evaluationContract.observableEvidenceOfArrival.push(item);
+    expect(
+      withEdit(
+        (r) => {
+          put(r, ["criteriaStated", "evidenceOfArrival"], [item]);
+        },
+        { ...src01, pkg },
+      ),
+    ).toEqual([]);
+  });
+
+  test("K45 passes a quote of the pilot's words that holds an ID", () => {
+    const quote = "what about F06 then";
+    expect(
+      withEdit(
+        (r) => {
+          put(r, ["judgments", 0, "evidence", 0, "quote"], quote);
+        },
+        { ...src01, pilotText: `${src01.pilotText}\n\n${quote}` },
+      ),
+    ).toEqual([]);
+  });
+
+  test("K45 fails on a judgment ID of an earlier report, in a corrected report", () => {
+    expectFails(
+      withEdit(
+        (r) => {
+          put(r, ["judgments", 0, "claim"], "As jx1 said, your first reply reached the point.");
+        },
+        { ...src01, earlierJudgmentIds: ["jx1"] },
+      ),
+      "EV-21",
+    );
+  });
+
+  test.each<[string, { reason: string; retestWouldTest?: string }]>([
+    ["the reason", { reason: "j4 stays as written." }],
+    ["the reason, by a rule ID", { reason: "This falls under ev-17." }],
+    ["the retest line", { reason: "Both readings stand.", retestWouldTest: "Whether you reach F06 unaided." }],
+  ])("K45 fails on a planted decision that names an ID in %s", (_where, decision) => {
+    expectFails(decisionIds(decision, { ...src01, earlierJudgmentIds: ["j4"] }, []), "EV-21");
+  });
+
+  test("K45 fails on a decision that names a judgment of the report it corrects", () => {
+    expectFails(decisionIds({ reason: "The new jc2 now reads your reply fairly." }, src01, ["jc2"]), "EV-21");
+  });
+
+  test("K45 passes a decision in plain words", () => {
+    expect(
+      decisionIds({ reason: "The judgment that your claim ran ahead of the evidence stays as written." }, src01, []),
+    ).toEqual([]);
   });
 });

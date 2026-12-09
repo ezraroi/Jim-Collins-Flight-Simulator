@@ -3,10 +3,11 @@ import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.s
 import type { PracticeBrief } from "@/authored/practice-brief.schema";
 import { checkPackageAgainstBrief } from "./check-package-against-brief";
 import { checkPackageAgainstBundle } from "./check-package-against-bundle";
+import { checkPackageIds } from "./check-package-ids";
 import { reasonsOf } from "./result";
 import type { CodeCheck } from "@/authored/quality-gate-report.schema";
 
-export const CODE_CHECKS = ["schema", "VP-02", "CG-20"] as const;
+export const CODE_CHECKS = ["schema", "VP-02", "CG-20", "DC-22"] as const;
 
 export function runCodeChecks(output: unknown, brief: PracticeBrief, bundle: CollinsEvidenceBundle): CodeCheck[] {
   const parsed = DesignerOutput.safeParse(output);
@@ -31,5 +32,6 @@ export function runCodeChecks(output: unknown, brief: PracticeBrief, bundle: Col
     { check: "schema", passed: true },
     result("VP-02", reasonsOf(checkPackageAgainstBrief(pkg, brief))),
     result("CG-20", reasonsOf(checkPackageAgainstBundle(pkg, bundle))),
+    result("DC-22", reasonsOf(checkPackageIds(pkg))),
   ];
 }

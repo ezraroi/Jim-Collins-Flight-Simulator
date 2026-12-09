@@ -1,6 +1,6 @@
 import { RoleInputContract, type ForbiddenInput, type RequiredInput } from "./role-input-contract.schema";
 
-export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.5";
+export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.6";
 
 const FIRST_TURN: RequiredInput[] = [
   {
@@ -8,7 +8,7 @@ const FIRST_TURN: RequiredInput[] = [
     fields: ["Part 2"],
     version: "current",
     when: "always",
-    neededFor: "the Package Designer's stable prompt (SC §6.5); DC-01 to DC-20",
+    neededFor: "the Package Designer's stable prompt (SC §6.5); DC-01 to DC-22",
   },
   {
     artifact: "force-words",

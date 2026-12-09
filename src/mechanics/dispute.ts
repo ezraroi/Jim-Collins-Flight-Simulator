@@ -24,7 +24,7 @@ import type { ClockAndIds } from "./clock-and-ids";
 import type { Collins } from "./collins";
 import { assembleContext, producedWithOf, type Context, type Sources } from "./context-assembler";
 import { closeDebrief, debriefOf, debriefSources, reportSources } from "./debrief";
-import { checkEvaluationReport, pilotView, type PilotView } from "./evaluation-report-checks";
+import { checkEvaluationReport, decisionIds, pilotView, type PilotView } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { flightOf, flightRecordStore, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { evaluationReports, feedbackRecord, talkConversation } from "./flight-record-views";
@@ -535,6 +535,8 @@ function decisionReasons(
     else if (!holdsSection(entry.sections, citation.section))
       reasons.push(`EV-18: the cited entry holds no section "${citation.section}" (CG-12, CG-19)`);
   }
+  const sources = reportSources(record);
+  reasons.push(...decisionIds(decided, sources, correctedReport?.judgments.map((j) => j.id) ?? []));
   if (correctedReport !== undefined) {
     const report = {
       id: at.key,
@@ -542,7 +544,7 @@ function decisionReasons(
       corrects: { evaluationReportId: answeredBy(opened), feedbackId },
       ...correctedReport,
     };
-    const checked = checkEvaluationReport(report, reportSources(record));
+    const checked = checkEvaluationReport(report, sources);
     reasons.push(...reasonsOf(checked));
     if (checked.ok) reports.push(checked.value);
   }

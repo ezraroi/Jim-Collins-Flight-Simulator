@@ -111,6 +111,9 @@ export function reportSources(record: FlightRecord): ReportSources {
     runtimeText: textsFrom("runtime"),
     bundle: bundle.data,
     route: declaredRoute(runtimeMoves(record), pilotReplyCount(record), pkg),
+    earlierJudgmentIds: evaluatorCalls(record).some(isUsed)
+      ? evaluationReports(record).flatMap((r) => r.judgments.map((j) => j.id))
+      : [],
   };
 }
 

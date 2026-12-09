@@ -1,6 +1,6 @@
 # Package Quality Gate Role Contract
 
-**Version:** 0.6 **Date:** 9 December 2026 **Owner:** Roi
+**Version:** 0.7 **Date:** 9 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `20000`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Quality Gate Report and each flight-record event the Gate produces records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Gate LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*). SC §12 has no subsection for this role, so this contract supplies the purpose, inputs, outputs and authority limits SC §4.3 requires.
@@ -12,7 +12,7 @@
 **What it leaves to other artifacts.**
 
 - **How each rule is judged, and which failures block,** is the Package Quality Rubric's. It is the Gate's standard.
-- **What code checks** is `check-package-against-brief.ts` (VP-02), `check-package-against-bundle.ts` (CG-20) and the Designer Output schema. The Gate's LLM does not repeat those checks and does not receive their results.
+- **What code checks** is `check-package-against-brief.ts` (VP-02), `check-package-against-bundle.ts` (CG-20), `check-package-ids.ts` (DC-22: no ID of the package, and no rule ID, where the pilot reads) and the Designer Output schema. The Gate's LLM does not repeat those checks and does not receive their results.
 - **The shape** of what the LLM produces and of the report is `quality-gate-report.schema.ts`. **The verdict** is derived by `gate-verdict.ts`.
 
 **Citation convention.** `PC` is the Product Constitution, `SC` the System Constitution, `MVP` the MVP Definition. **Force** is the force the source clause carries; *own* marks a rule no source clause states, at the force this contract gives it. **Read from** says where a reader checks the rule.
@@ -55,7 +55,7 @@
 | ID | Rule | Force | Read from |
 |---|---|---|---|
 | GC-09 | The Gate's LLM does not edit or rewrite the package, and does not write a replacement. A package it sends back is regenerated, not hand-edited. | own, MUST NOT (SC §15.2) | the findings, which hold quotations and changes and no replacement package |
-| GC-10 | The Gate's LLM does not judge a pilot, infer anything about a pilot, or judge a rule code has already decided: the schema, VP-01, VP-02 and CG-20. | own, MUST NOT (SC §15.3 places the schema, reference and source checks with code; the rest is this contract's own; PC P23) | the findings |
+| GC-10 | The Gate's LLM does not judge a pilot, infer anything about a pilot, or judge a rule code has already decided: the schema, VP-01, VP-02, CG-20, and whether a text the pilot reads names an ID. | own, MUST NOT (SC §15.3 places the schema, reference and source checks with code; the rest is this contract's own; PC P23) | the findings |
 
 ---
 
