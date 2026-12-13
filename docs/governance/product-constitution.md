@@ -1,9 +1,9 @@
 # Collins Strategic Flight Simulator
 
-## Product Constitution v1.0
+## Product Constitution v1.1
 
 **Status:** Pre-implementation product constitution  
-**Date:** 1 September 2026  
+**Date:** 13 December 2026  
 **Primary user and product owner:** the pilot  
 **Document purpose:** Single, self-contained source of truth for product intent, behavior, boundaries, learning model, and future implementation derivation.  
 **Technical status:** Implementation-neutral. This document does not select tools, models, platforms, storage, agents, runtimes, or interfaces.
@@ -98,9 +98,11 @@ Relevance is inspectable on the scene: whether it connects to a concrete strateg
 
 The canonical lifecycle is:
 
-> **Scene \-\> independent attempt \-\> gap diagnosis \-\> minimum scaffold \-\> new attempt \-\> demonstrated arrival or productive stopping \-\> debrief \-\> later transfer**
+> **Scene \-\> independent attempt \-\> gap diagnosis \-\> minimum scaffold \-\> new attempt \-\> demonstrated arrival or productive stopping \-\> consolidation and debrief \-\> later transfer**
 
 The number of interaction turns is not fixed. The loop is governed by demonstrated capability and productive struggle, not by a predetermined count.
+
+The consolidation (§12.10) and the debrief (§12.8) are one step of the loop, and this document fixes no order between them.
 
 ## 1.5 Critical epistemic distinction
 
@@ -277,7 +279,7 @@ A provisional picture of the pilot's current capability, recurring gaps, and sup
 
 ## 4.14 Simulator
 
-The product as the pilot meets it: everything that creates the scene, shapes the flight, withholds, conducts, and judges, taken as one.
+The product as the pilot meets it: everything that creates the scene, shapes the flight, withholds, conducts, discloses, and judges, taken as one.
 
 **Simulator is the whole, not a part.** A rule addressed to the simulator binds the product; it names no component and requires none. How the work is divided inside is decided below this document — except where a division is itself a product outcome, as in P22, which separates judging what a flight demonstrated from conducting it.
 
@@ -310,6 +312,8 @@ The prohibition above is checkable on the scaffold itself, before it is delivere
 **Invariant.** A coaching explanation MUST be followed by another attempt, unless the flight is ending in arrival or productive stopping. Teaching MUST NOT become the default final activity.
 
 Two claims on different time scales. That an attempt followed a given coaching explanation is visible in a single flight record; that teaching has not become the *default* final activity is a pattern claim, readable only across repeated flights.
+
+The consolidation (§12.10) is neither a coaching explanation nor the flight's final activity: it comes after the flight has ended (§12.9), and it takes the place of no attempt.
 
 ### P5. Eloquence is not competence
 
@@ -361,7 +365,7 @@ Compliance is read by checking a claim against the scene's stated facts. Whether
 - scenario facts;  
 - pilot hypotheses.
 
-Compliance is read from the artifact: whether a scene or debrief lets a reader tell which kind each statement is. §12.2 surfaces one of these distinctions at MUST — whether a scene is simulated or sourced — and §8.4's fuller labelling is a `SHOULD`. Above that floor, where status is not made visible, preservation is not recoverable from the record, and the difference may have been kept with no way to confirm it.
+Compliance is read from the artifact: whether a scene, consolidation or debrief lets a reader tell which kind each statement is. §12.2 surfaces one of these distinctions at MUST — whether a scene is simulated or sourced — and §8.4's fuller labelling is a `SHOULD`. Above that floor, where status is not made visible, preservation is not recoverable from the record, and the difference may have been kept with no way to confirm it.
 
 ### P14. Collins is not universal
 
@@ -454,6 +458,7 @@ Compliance is a condition of writing or amending a governing document, not somet
 - Collins-informed recognition, conceptual accuracy, discrimination, investigation, translation, intervention, adaptation, and transfer.  
 - Adaptive scaffolding until arrival or productive stopping.  
 - Detailed performance debriefs.  
+- A consolidation of each flight's Collins concept.  
 - Session analysis and longitudinal evidence.  
 - Synthetic, Collins-derived, and unfamiliar transfer scenarios.  
 - User feedback and factual correction.  
@@ -521,7 +526,7 @@ Three of the five are read from what the simulator produced: whether a concept w
 
 ## 8.4 Knowledge-status labels
 
-Every scene or debrief SHOULD make relevant status visible through labels such as:
+Every scene, consolidation or debrief SHOULD make relevant status visible through labels such as:
 
 - **Verified source fact**  
 - **Collins claim**  
@@ -534,7 +539,7 @@ A scene derived from a Collins case or contrast SHOULD retain which case or cont
 
 The exact user-interface representation is deferred.
 
-Whether status was made visible, and whether a derived scene names the source it came from, are both inspectable on the scene or debrief itself. Whether the status shown is the *right* one is a judgment about the statement it labels, and no clause places it with an actor. **The floor under both is §12.2's MUST that a scene be explicit about whether it is simulated or sourced** — a binary that the labels above refine and the source rule makes specific. So a scene carrying that flag and nothing further violates neither of these, and what they add is expected rather than guaranteed. The six labels are P13's five kinds with *Unknown / evidence needed* added, and they are examples of the distinction rather than a required vocabulary.
+Whether status was made visible, and whether a derived scene names the source it came from, are both inspectable on the scene, consolidation or debrief itself. Whether the status shown is the *right* one is a judgment about the statement it labels, and no clause places it with an actor. **The floor under both is §12.2's MUST that a scene be explicit about whether it is simulated or sourced** — a binary that the labels above refine and the source rule makes specific. So a scene carrying that flag and nothing further violates neither of these, and what they add is expected rather than guaranteed. The six labels are P13's five kinds with *Unknown / evidence needed* added, and they are examples of the distinction rather than a required vocabulary.
 
 ---
 
@@ -789,7 +794,7 @@ Develop fast but disciplined movement from situation to strategic interpretation
 3. Gap diagnosis.  
 4. Adaptive scaffolding and new attempts.  
 5. Arrival or productive stopping.  
-6. Detailed debrief.
+6. Consolidation and detailed debrief.
 
 ### Expected burden
 
@@ -831,7 +836,7 @@ Train live advisory sequencing: grounding, investigation, hypothesis formation, 
 4. The system diagnoses the current gap and minimally scaffolds.  
 5. The pilot makes another move.  
 6. The interaction continues until arrival or productive stopping.  
-7. Detailed debrief.
+7. Consolidation and detailed debrief.
 
 ### Expected burden
 
@@ -923,6 +928,27 @@ Productive stopping is a valid learning result.
 
 Whether a stop was honest is read from the flight record against the condition claimed for it, where §12.6's SHOULD supplies one. Two of §4.7's conditions are contestable judgments — whether interaction is still producing useful struggle, and whether teaching would dominate — and how the first is distinguished from diminishing returns remains an open question (§30). An excessive session burden is the pilot's to declare, §20.2 making them the final authority on sustainability; the choice to stop is theirs by §4.7's own terms, and no clause places it with anyone else.
 
+## 12.10 Consolidation
+
+**Decision.** After the flight, the simulator discloses the Collins concept the flight was built on: it shows the pilot the concept, and where it lived in the conversation they just had. The consolidation discloses; it does not judge.
+
+After every flight, whatever its ending, the pilot MUST be shown:
+
+- the flight's Collins concept, and what Collins means by it;  
+- where the concept appeared in the conversation, each where the flight holds it: where a move of the pilot's followed its mechanism, whether or not the move named it; where the conversation held it and the pilot passed it by; and where the conversation showed its limit.
+
+The consolidation MUST NOT judge the pilot: it states no verdict on how well a response did and no claim about the pilot's capability, and that it named the concept is not evidence of capability. Each move of the pilot's it locates MUST be quoted in the pilot's own words and stated as simulator inference, in calibrated language.
+
+It MUST speak only of the scene as the pilot could meet it. It MUST NOT disclose how the scene was built to test or tempt the pilot: what the flight is judged against, its attractive failures, or a rival reading as designed.
+
+It MUST NOT ask the pilot for a response.
+
+Which concept the flight was built on is fixed before the flight begins, below this document. Other concepts the scene holds appear in the consolidation only as contrast, so a scene aimed at a concept neighbourhood (§30's OQ-12) is not narrowed to one label. The consolidation comes after the pilot's work is complete in the record, so it does nothing in the pilot's place (P1, §4.1); and it requires nothing of the pilot, so §12.9's bar on requiring anything after a flight is not engaged.
+
+That a consolidation followed a given flight is read from what that flight showed the pilot; that one followed every flight is read across the record. Whether it asked for anything, and whether it judged, are readings of what it says: setting a quoted move beside a concept is not weighing the move, and where a sentence crosses into a verdict is a judgment. **Locating a move is itself a contestable reading** — a keyword match is not proof that a move follows the mechanism (§8.1) — which is why each located move is held to the pilot's own words, as P10 holds an evaluation, and stated as inference kept apart from the Collins claim about what the concept holds (P13, P15). Whether it disclosed how the scene was built is read against the scene's design; the facts a question would have opened are facts of the scene, not of its design. That naming the concept was not taken as evidence of capability is read from the judgments made afterward, against what they cite. No clause places any of these readings with an actor.
+
+**Nothing here establishes that the consolidation builds capability.** The clause is a design choice; that disclosing the concept after the struggle helps the pilot learn rests on §2.3's Hypothesis, and this clause does not validate it.
+
 ## 12.8 Debrief
 
 The debrief SHOULD include:
@@ -931,9 +957,10 @@ The debrief SHOULD include:
 - what improved through scaffolding;  
 - the final arrival and why it was defensible;  
 - the most important developmental edge;  
-- relevant Collins distinctions;  
 - what should be transfer-tested later;  
 - confidence and uncertainty.
+
+The flight's Collins concept, with where it lived in the conversation, is shown in the consolidation (§12.10); the debrief still judges how the pilot used Collins ideas (§15.2).
 
 Whether each item is present is read from the debrief itself. Whether what it says is warranted is not this clause's question — P10, P15 and P17 govern that. This list is where a claim about the pilot enters a recorded flight, and it is a `SHOULD`: a debrief omitting the developmental edge complies, and what P20 binds is the case where one does not.
 
