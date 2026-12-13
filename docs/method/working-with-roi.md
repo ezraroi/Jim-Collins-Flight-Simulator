@@ -91,6 +91,10 @@ A version stamp is a fact about a document, not its identity.
 
 **Why:** the brief is written before the work, so it cannot ask about what the work turns up. Findings about the material, about your own constraints, and about the cost of the method itself are frequently the most valuable output of a task, and they are exactly the ones that fit nowhere in the answer being requested. Buried in a caveat list, they read as hedging and get skipped.
 
+## Trace what a rule protects before raising it as an obstacle
+
+**Why:** a rule whose words match a proposal looks like a collision, and a rule raised as an obstacle can end a good idea before anyone asks what the rule is for. It is the error PC §8.1 bars for Collins, applied to our own rules: a keyword match is not proof that a rule applies. In the debrief's consolidation work (#121) three rules were raised against naming a flight's Collins concept after the flight, on their wording — *"never describe how the scene was built"*. Traced to the tickets that made them, they protected other things: the design that makes later flights tempting, package defects kept internal, and no evidence disclaimers. Roi: if he had not asked why the rules exist, the idea might have been dropped as not allowed. Ask *"rule X protects Y; does this touch Y?"*, never *"rule X says no"*.
+
 ## Never fabricate facts, quotes, or findings
 
 **Why:** every other rule assumes the reports are true. A fabricated citation is worse than a missing one, because it survives review — it looks checked. And here the artifact *is* claims about documents, so a single invented quote corrupts the thing being built rather than merely describing it wrongly.
