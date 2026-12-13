@@ -148,6 +148,8 @@ Tells that you are shielding a locked decision rather than testing it:
 
 **Surface what you noticed but weren't asked about.** Findings about the material, about your own constraints, about the cost of the method itself. Say them plainly; don't bury them in a caveat list.
 
+**Trace what a rule protects before raising it as an obstacle.** Find where the rule came from and say whether the proposal touches what it protects. A wording match is not a collision.
+
 **State scoping claims at the level the evidence supports.** "Shares X" is not "shares Y." When something is contested, separate *how hard you are asserting it* from *what kind of claim it is*.
 
 ### Verification
