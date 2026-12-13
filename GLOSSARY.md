@@ -87,7 +87,7 @@ _See_: PC §9.5
 _See_: PC §9.7, §10.6
 
 **Simulator**:
-"The product as the pilot meets it: everything that creates the scene, shapes the flight, withholds, conducts, and judges, taken as one." — PC §4.14
+"The product as the pilot meets it: everything that creates the scene, shapes the flight, withholds, conducts, discloses, and judges, taken as one." — PC §4.14
 _See_: PC §4.14
 
 **Flight Format**:

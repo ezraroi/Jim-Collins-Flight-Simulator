@@ -18,7 +18,7 @@ This file and `CLAUDE.md` are the **only always-loaded documents** — by conven
 
 The product's governing documents, in authority order. **The rule the order runs on is [Product Constitution §6](governance/product-constitution.md)** — a lower document may specialize what sits above it, never weaken or contradict it — which is also where `governing document` is defined and where the Product Constitution states that nothing governs it. **Which documents fill the order is derived**, not quoted: the System Constitution validates against the Product Constitution (§23), and the Capability Model Design Foundation defers to the Product Constitution (§2.1, §14.2) and to the System Constitution (§7.1, §14.3).
 
-**Two of the three are `Constitution`s** — §6's property: a governing document that decisions are tested against, rather than one read and applied inside one area. The Capability Model Design Foundation is governing and is not one. Nothing below this folder carries the word: the six per-role artifacts are `Contract`s (System Constitution §6.5).
+**Two of the three are `Constitution`s** — §6's property: a governing document that decisions are tested against, rather than one read and applied inside one area. The Capability Model Design Foundation is governing and is not one. Nothing below this folder carries the word: the seven per-role artifacts are `Contract`s (System Constitution §6.5).
 
 System Constitution §7.1 is the same shape over **runtime artifacts** — Capability Definition → Practice Family → Flight Package → Evaluator — and neither it nor §6 derives from the other. For documents, cite §6.
 
@@ -121,6 +121,8 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0021 — A Collins dispute is answered at the debrief](decisions/0021-a-collins-dispute-is-answered-at-the-debrief.md)** — why the pilot picks the disputed Collins entry and the Evaluator answers on the spot, what stays read by hand, and how DR-0020's constraint survives it.
 
 - **[DR-0022 — The glossary holds the terms; each definition stays where it is stated](decisions/0022-the-glossary-quotes-the-definitions.md)** — why the definitions stayed in the Constitutions and the glossary quotes them, why the first arrangement was retired after two cold reads, when a glossary change takes a DecisionRecord, and the two names it settled: the Pilot Model LLM, and the Evaluation Report beside the debrief.
+
+- **[DR-0023 — The consolidation discloses; it does not judge](decisions/0023-the-consolidation-discloses-it-does-not-judge.md)** — why every flight ends with the Collins concept shown beside the pilot's own moves, why a role of its own writes it and never judges, which rules that looked like obstacles were traced and found untouched, and the risks accepted.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 
