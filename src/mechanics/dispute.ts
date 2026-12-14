@@ -617,8 +617,10 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
   );
 }
 
-export const decisionFailed = (services: PilotActServices, data: unknown): Promise<void> =>
-  writeJobFailed(DECISION, services, data);
+export const decisionFailed = (
+  services: Pick<GenerateServices, "store" | "clockAndIds">,
+  data: unknown,
+): Promise<void> => writeJobFailed(DECISION, services, data);
 
 export async function tryAgainDecision(
   { store, queue }: { store: FlightRecordStore; queue: JobQueue },

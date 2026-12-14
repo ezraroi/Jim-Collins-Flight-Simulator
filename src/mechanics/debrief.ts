@@ -2,11 +2,12 @@ import { EVALUATION_REPORT_SCHEMA_VERSION, EvaluatorOutput } from "@/authored/ev
 import { EVALUATOR_DEBRIEF_INPUT_CONTRACT } from "@/authored/evaluator-input-contract";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import { constitutionSections, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
-import { owesConsolidationClosed, recordSharedQuotes } from "./consolidation";
-import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
+import { assembleContext, present, type Context, type Source, type Sources } from "./context-assembler";
+import { endedFlight } from "./conversation";
 import { checkEvaluationReport, pilotView, type PilotView, type ReportSources } from "./evaluation-report-checks";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import {
+  ended,
   evaluationReports,
   flightTranscript,
   flownPackage,
@@ -17,16 +18,14 @@ import { generate, type GenerateServices } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import type { Models } from "./models";
 import {
-  acceptedCall,
-  ended,
-  endedFlight,
+  DEBRIEF,
+  hasUsedReport,
   jobStands,
   nextRetry,
-  present,
+  owesConsolidationClosed,
   queueAgain,
   writeJobFailed,
   type PilotActServices,
-  type PostFlightJob,
 } from "./post-flight-job";
 import { declaredRoute } from "./post-flight-views";
 import { file, roleContract } from "./preparation-sources";
@@ -34,18 +33,12 @@ import { notOk, ok, reasonsOf, type Result } from "./result";
 import { retried } from "./retry";
 import { compareWhenBothExist } from "./session-analyzer";
 import { SCHEMA_SOURCES } from "./schema-sources";
+import { recordSharedQuotes } from "./shared-quotes";
 
 export interface DebriefServices extends GenerateServices {
   texts: AuthoredTexts;
   models: Models;
 }
-
-const DEBRIEF: PostFlightJob = {
-  job: "debrief",
-  step: "evaluator",
-  failed: "debrief failed",
-  movedOn: "debrief shown",
-};
 
 export const CONSTITUTION_SECTIONS = {
   "evaluation-authority-text": [
@@ -121,8 +114,6 @@ export function reportSources(record: FlightRecord): ReportSources {
   };
 }
 
-export const hasUsedReport = (record: FlightRecord) => acceptedCall(DEBRIEF, record) !== undefined;
-
 export async function writeDebrief(services: DebriefServices, data: unknown): Promise<void> {
   const { flightId, retry: first } = jobDataOf("debrief", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "debrief");
@@ -136,7 +127,7 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
     (retry) =>
       generate(services, {
         pilotId,
-        key: keyAt(flightId, "evaluator", { retry }),
+        key: keyAt(flightId, DEBRIEF.step, { retry }),
         component: "Evaluator",
         contract: EVALUATOR_DEBRIEF_INPUT_CONTRACT,
         context,
@@ -148,7 +139,7 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
           check: (output) =>
             reasonsOf(
               checkEvaluationReport(
-                { id: keyOf(keyAt(flightId, "evaluator", { retry })), flightId, ...output },
+                { id: keyOf(keyAt(flightId, DEBRIEF.step, { retry })), flightId, ...output },
                 sources,
               ),
             ),
@@ -160,15 +151,20 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
   await recordSharedQuotes(services, pilotId, flightId);
 }
 
-export const debriefFailed = (services: PilotActServices, data: unknown): Promise<void> =>
-  writeJobFailed(DEBRIEF, services, data);
+export const debriefFailed = (
+  services: Pick<GenerateServices, "store" | "clockAndIds">,
+  data: unknown,
+): Promise<void> => writeJobFailed(DEBRIEF, services, data);
 
+// IF-17, IF-29
 export type DebriefView =
-  | { flightId: string; stands: "writing" | "failed" | "cannot" }
+  | { flightId: string; stands: "writing" | "cannot" }
+  | { flightId: string; stands: "failed"; nextRetry: number }
   | { flightId: string; stands: "shown"; view: PilotView };
 
 function debriefStands(flightId: string, record: FlightRecord): DebriefView {
   const stands = jobStands(DEBRIEF, record);
+  if (stands === "failed") return { flightId, stands, nextRetry: nextRetry(DEBRIEF, record) };
   if (stands !== "shown") return { flightId, stands };
   const [report] = evaluationReports(record);
   if (report === undefined) throw new Error("a used Evaluator call gives no report");
@@ -178,12 +174,6 @@ function debriefStands(flightId: string, record: FlightRecord): DebriefView {
 export async function debriefOf(store: FlightRecordStore, pilotId: string): Promise<DebriefView | undefined> {
   const flight = await endedFlight(store, pilotId);
   return flight === undefined ? undefined : debriefStands(flight.flightId, flight.record);
-}
-
-// IF-17, IF-29
-export async function debriefNextRetryOf(store: FlightRecordStore, pilotId: string): Promise<number | undefined> {
-  const flight = await endedFlight(store, pilotId);
-  return flight === undefined ? undefined : nextRetry(DEBRIEF, flight.record);
 }
 
 export async function recordDebriefShown(
@@ -198,7 +188,7 @@ export async function recordDebriefShown(
   return flightOf(
     await written(
       store,
-      FlightEvent.parse({ ...keyAt(debrief.flightId, "debrief shown"), pilotId, at: clockAndIds.now(), data: {} }),
+      FlightEvent.parse({ ...keyAt(debrief.flightId, DEBRIEF.movedOn), pilotId, at: clockAndIds.now(), data: {} }),
     ),
   );
 }

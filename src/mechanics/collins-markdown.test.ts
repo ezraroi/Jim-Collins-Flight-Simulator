@@ -10,26 +10,32 @@ const SECTIONS = [...collins.list({ type: "Concept" }), ...collins.list({ type: 
 const letters = (text: string) => text.replace(/[^\p{L}\p{N}]/gu, "");
 
 // IF-34
+const TARGET = String.raw`\((?:[^()\\]|\\.|\((?:[^()\\]|\\.)*\))*\)`;
+const IMAGE = new RegExp(String.raw`!\[[^\]]*\]${TARGET}`, "g");
+const LINK_TARGET = new RegExp(String.raw`\]${TARGET}`, "g");
+const withoutTargets = (text: string) => text.replace(IMAGE, " ").replace(LINK_TARGET, "] ");
+
+// IF-34
 const lettersOfTheSource = (text: string) =>
   letters(
-    text
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-      .replace(/\]\([^)]*\)/g, "] ")
+    withoutTargets(text)
       .replace(/<br\s*\/?>/gi, " ")
       .replace(/^\s*([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?/gm, " "),
   );
+
+const parentheses = (text: string) => text.replace(/[^()]/g, "");
 
 describe("the Collins text a name opens is rendered from its Markdown, and the words do not change (IF-34)", () => {
   test("the product's copy holds concept and case sections to render", () => {
     expect(SECTIONS.length).toBeGreaterThan(1000);
   });
 
-  test("no section of a concept or a case shows a .md file name, a link's target or a raw <br>, in its heading or its text", () => {
+  test("no section of a concept or a case shows a .md file name or any piece of one, a link's target or a raw <br>, in its heading or its text", () => {
     const shown = SECTIONS.map(({ where, section }) => ({
       where,
       text: `${collinsPlainHeading(section.heading ?? "")}\n${collinsPlainText(section.text)}`,
     }));
-    expect(shown.filter(({ text }) => /[\w-]+\.md\b/.test(text)).map((s) => s.where)).toEqual([]);
+    expect(shown.filter(({ text }) => /\.md\b/i.test(text)).map((s) => s.where)).toEqual([]);
     expect(shown.filter(({ text }) => text.includes("](")).map((s) => s.where)).toEqual([]);
     expect(shown.filter(({ text }) => /<br/i.test(text)).map((s) => s.where)).toEqual([]);
   });
@@ -37,6 +43,13 @@ describe("the Collins text a name opens is rendered from its Markdown, and the w
   test("every section shows the letters and digits its source holds, in order, and no others", () => {
     const changed = SECTIONS.filter(
       ({ section }) => letters(collinsPlainText(section.text)) !== lettersOfTheSource(section.text),
+    );
+    expect(changed.map((s) => s.where)).toEqual([]);
+  });
+
+  test("every section shows the parentheses its source holds outside its links' and images' targets, in order, and no others", () => {
+    const changed = SECTIONS.filter(
+      ({ section }) => parentheses(collinsPlainText(section.text)) !== parentheses(withoutTargets(section.text)),
     );
     expect(changed.map((s) => s.where)).toEqual([]);
   });
@@ -56,6 +69,20 @@ describe("each Markdown construct the copy holds, as the pilot reads it (IF-34)"
       { kind: "text", text: "See " },
       { kind: "text", text: "Level 5 Leadership" },
       { kind: "text", text: " and [Bill] Gates." },
+    ]);
+  });
+
+  test("a link or an image whose target holds parentheses is read whole, and a parenthesis around a link stays", () => {
+    expect(inline("See [Wal-Mart](wal-mart-(us).md) now.")).toEqual([
+      { kind: "text", text: "See " },
+      { kind: "text", text: "Wal-Mart" },
+      { kind: "text", text: " now." },
+    ]);
+    expect(inline("Before ![flywheel](files/fly(wheel).svg) after")).toEqual([{ kind: "text", text: "Before  after" }]);
+    expect(inline("(see [GE](general-electric-ge.md)).")).toEqual([
+      { kind: "text", text: "(see " },
+      { kind: "text", text: "GE" },
+      { kind: "text", text: ")." },
     ]);
   });
 

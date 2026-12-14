@@ -7,7 +7,7 @@ import { ConsolidatorOutput } from "@/authored/consolidator-output.schema";
 import type { Evidence } from "@/authored/evaluation-report.schema";
 import { DesignerTurn1Output } from "@/authored/designer-output.schema";
 import { DesignerPackageContent } from "@/authored/flight-package.schema";
-import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
+import { FlightEvent, keyOf, type FlightRecord, type Step } from "@/authored/flight-record.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { askForFlight } from "./ask-for-flight";
 import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
@@ -17,12 +17,12 @@ import { recordedContext } from "./context-assembler";
 import {
   closeConsolidation,
   consolidationFailed,
-  consolidationOf,
   consolidationScreenOf,
+  consolidationStands,
   tryAgainConsolidation,
   writeConsolidation,
 } from "./consolidation";
-import { beginConversation, sendPilotMessage } from "./conversation";
+import { beginConversation, endedFlight, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
 import { debriefOf, recordDebriefShown, writeDebrief } from "./debrief";
 import { endFlight } from "./end-flight";
@@ -34,7 +34,7 @@ import {
   type FakeAnthropic,
   type ScriptedReply,
 } from "./fake-anthropic";
-import { flightRecordStore } from "./flight-record-store";
+import { flightRecordStore, type FlightRecordStore } from "./flight-record-store";
 import { evaluationReports, flightTranscript, flownPackage } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData, type JobName } from "./jobs";
 import { modelsOf, type Models } from "./models";
@@ -42,6 +42,7 @@ import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { briefFor, contextPartsOf, editedTexts, flownBy, insertAfter, runPreparation } from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
 import { analyzeSession } from "./session-analyzer";
+import { OWES_SHARED_QUOTES_STEPS, owesSharedQuotes } from "./shared-quotes";
 import { sweep } from "./sweep";
 
 const database = migratedTestDatabase();
@@ -72,6 +73,10 @@ const clockAndIds: ClockAndIds = {
 let pilots = 0;
 const newPilot = () => `d1000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
 const store = () => flightRecordStore(database().application);
+const consolidationOf = async (from: FlightRecordStore, pilotId: string) => {
+  const flight = await endedFlight(from, pilotId);
+  return flight === undefined ? undefined : consolidationStands(flight.flightId, flight.record);
+};
 const now = () => clockAndIds.now();
 
 const TURNS = FLIGHT_01_TURNS.map((t) => RuntimeTurn.parse(t));
@@ -982,6 +987,136 @@ describe("the sweep reads a flight whose consolidation can never give *shared qu
       expect(await queued("consolidation", flightId)).toEqual([]);
     },
   );
+});
+
+describe("whether a flight owes *shared quotes* is read from OWES_SHARED_QUOTES_STEPS alone, so the sweep's read of those steps answers as the whole record does (MVP §11, *The Run Harness*; MVP §9)", () => {
+  test("a flight that owes it, one that holds it, one with no accepted report, and one closed before its consolidation was accepted each answer the same from those steps as from the whole record", async () => {
+    const crashesBeforeSharedQuotes = {
+      ...store(),
+      append: async (event: FlightEvent) => {
+        if (event.step === "shared quotes") throw new Error("planted crash");
+        return store().append(event);
+      },
+    };
+    const owes = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), owes.job);
+    await expect(
+      writeDebrief({ ...servicesWith(fakeAnthropic()), store: crashesBeforeSharedQuotes }, owes.debrief),
+    ).rejects.toThrow("planted crash");
+    const holds = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), holds.job);
+    await writeDebrief(servicesWith(fakeAnthropic()), holds.debrief);
+    const noReport = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), noReport.job);
+    const closedFirst = await flownAndEnded();
+    await writeDebrief(servicesWith(fakeAnthropic()), closedFirst.debrief);
+    const notJson: ScriptedReply = { text: "not a consolidation" };
+    await writeConsolidation(
+      servicesWith(fakeAnthropic({ consolidator: [notJson, notJson, notJson] })),
+      closedFirst.job,
+    );
+    expect((await tryAgainConsolidation(pilotActs(), closedFirst.pilotId)).ok).toBe(true);
+    const closesWhileTheCallRuns = {
+      ...store(),
+      append: async (event: FlightEvent) => {
+        if (event.step === "consolidator")
+          expect((await closeConsolidation(pilotActs(), closedFirst.pilotId)).ok).toBe(true);
+        return store().append(event);
+      },
+    };
+    await writeConsolidation(
+      { ...servicesWith(fakeAnthropic()), store: closesWhileTheCallRuns },
+      {
+        flightId: closedFirst.flightId,
+        retry: 3,
+      },
+    );
+    const steps: readonly string[] = OWES_SHARED_QUOTES_STEPS;
+    const records = await Promise.all(
+      [owes, holds, noReport, closedFirst].map((f) => store().flight(f.pilotId, f.flightId)),
+    );
+    const [, , , closed] = records;
+    expect(closed?.findLastIndex((e) => e.step === "consolidator" && e.data.outcome === "accepted")).toBeGreaterThan(
+      closed?.findIndex((e) => e.step === "consolidation closed") ?? Infinity,
+    );
+    expect(records.map(owesSharedQuotes)).toEqual([true, false, false, false]);
+    expect(records.map((r) => owesSharedQuotes(r.filter((e) => steps.includes(e.step))))).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+});
+
+describe("the sweep reads the light steps of every flight first, and a flight's Consolidator and Evaluator calls only where it might owe *shared quotes*; it loads no flight twice (MVP §11, *The Run Harness*; MVP §9)", () => {
+  const reading = () => {
+    const reads: (readonly Step[] | undefined)[] = [];
+    const loaded: string[] = [];
+    const counting: FlightRecordStore = {
+      ...store(),
+      pilotFlights: (p: string, steps?: readonly Step[]) => {
+        reads.push(steps);
+        return store().pilotFlights(p, steps);
+      },
+      flight: (p: string, f: string) => {
+        loaded.push(f);
+        return store().flight(p, f);
+      },
+    };
+    return { reads, loaded, counting };
+  };
+
+  const sweptWith = async (counting: FlightRecordStore, pilotId: string) => {
+    await sweep(
+      {
+        ...servicesWith(fakeAnthropic()),
+        store: counting,
+        queue: jobQueue(queue()),
+        pilots: { pilotIds: () => Promise.resolve([pilotId]) },
+      },
+      () => undefined,
+    );
+  };
+
+  const CALLS: readonly Step[] = ["consolidator", "evaluator"];
+
+  test("a flight that owes nothing is read for its light steps only: one read, holding no Consolidator or Evaluator call, and no record loaded", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    await analyzeSession(servicesWith(fakeAnthropic()), { flightId, retry: 0 });
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    expect((await store().flight(pilotId, flightId)).some((e) => e.step === "shared quotes")).toBe(true);
+    const { reads, loaded, counting } = reading();
+    await sweptWith(counting, pilotId);
+    expect(reads).toHaveLength(1);
+    expect(reads[0]).toBeDefined();
+    expect(reads[0]?.filter((step) => CALLS.includes(step))).toEqual([]);
+    expect(loaded).toEqual([]);
+  });
+
+  test("a flight that owes *shared quotes* has its Consolidator and Evaluator calls read once, after the light steps, and no record loaded whole; the sweep queues its consolidation job", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    const crashesBeforeSharedQuotes = {
+      ...store(),
+      append: async (event: FlightEvent) => {
+        if (event.step === "shared quotes") throw new Error("planted crash");
+        return store().append(event);
+      },
+    };
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    await analyzeSession(servicesWith(fakeAnthropic()), { flightId, retry: 0 });
+    await expect(
+      writeDebrief({ ...servicesWith(fakeAnthropic()), store: crashesBeforeSharedQuotes }, debrief),
+    ).rejects.toThrow("planted crash");
+    const { reads, loaded, counting } = reading();
+    await sweptWith(counting, pilotId);
+    expect(reads).toHaveLength(2);
+    expect(reads[0]?.filter((step) => CALLS.includes(step))).toEqual([]);
+    expect(reads[1]).toEqual(expect.arrayContaining([...CALLS]));
+    expect(loaded).toEqual([]);
+    expect(await queued("consolidation", flightId)).toEqual([{ flightId, retry: 0 }]);
+  });
 });
 
 describe("the consolidation's checks refuse an output before the pilot sees any of it, keep it whole with its reasons, and retry; the pilot sees only an output that passed (CO-03, CO-06 to CO-09, CO-12; CG-12; MVP §11, *The Run Harness*)", () => {

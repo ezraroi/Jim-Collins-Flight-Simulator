@@ -76,6 +76,11 @@ export interface Source {
 
 export type Sources = Partial<Record<z.infer<typeof InputArtifact>, Source>>;
 
+export const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): Sources => {
+  const loaded: [string, Source | undefined][] = Object.entries(sources);
+  return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
+};
+
 const isAlways = (when: string) => when.startsWith("always");
 
 function permitted(content: unknown, fields: readonly string[] | undefined): Result<unknown> {
