@@ -145,11 +145,13 @@ export const PREPARATION = [
 ];
 export const AFTER_END = [
   "consolidator",
+  "consolidation failed",
   "evaluator",
   "debrief failed",
   "session analyzer",
   "session evidence package",
   "undeclared-help comparison",
   "dropped declarations",
+  "shared quotes",
 ];
 export const DECIDING = ["dispute decision", "decision failed"];
