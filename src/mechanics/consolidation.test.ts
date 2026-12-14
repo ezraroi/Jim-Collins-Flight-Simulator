@@ -24,7 +24,7 @@ import {
 } from "./consolidation";
 import { beginConversation, endedFlight, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
-import { debriefOf, recordDebriefShown, writeDebrief } from "./debrief";
+import { closeDebrief, debriefOf, recordDebriefShown, writeDebrief } from "./debrief";
 import { endFlight } from "./end-flight";
 import {
   designerTurnTexts,
@@ -945,30 +945,34 @@ describe("code records each pilot quote the consolidation and the debrief both c
   });
 });
 
-describe("the sweep reads a flight whose consolidation can never give *shared quotes* as owing nothing, and loads no record for it (MVP §11, *The Run Harness*; MVP §9)", () => {
+describe("the sweep reads a flight that can never get *shared quotes* as owing nothing, and loads no record for it whole (MVP §11, *The Run Harness*; MVP §9)", () => {
+  const notJson: ScriptedReply = { text: "not a consolidation" };
   test.each([
-    ["a consolidation that fails for good", [{ status: 400 }]],
+    ["a consolidation that stands cannot", { consolidator: [{ status: 400 }] }],
+    ["a consolidation refused on every try", { consolidator: [notJson, notJson, notJson] }],
     [
-      "a consolidation refused on every try",
-      [{ text: "not a consolidation" }, { text: "not a consolidation" }, { text: "not a consolidation" }],
+      "a consolidation the pilot moved on from before an output was accepted",
+      { consolidator: [notJson, notJson, notJson], movedOn: true },
     ],
   ] as const)(
-    "%s, its Session Analyzer work done and its debrief accepted: the sweep queues nothing, counts no flight and loads no record",
-    async (_, replies) => {
+    "%s, its Session Analyzer work done: the sweep queues nothing, counts no flight and loads no record whole",
+    async (_, { consolidator, movedOn = false }: { consolidator: readonly ScriptedReply[]; movedOn?: boolean }) => {
       const { pilotId, flightId, job, debrief } = await flownAndEnded();
-      await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [...replies] })), job);
+      await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [...consolidator] })), job);
+      if (movedOn) expect((await closeConsolidation(pilotActs(), pilotId)).ok).toBe(true);
       await analyzeSession(servicesWith(fakeAnthropic()), { flightId, retry: 0 });
       await writeDebrief(servicesWith(fakeAnthropic()), debrief);
       const steps = (await store().flight(pilotId, flightId)).map((e) => e.step);
       expect(steps).toEqual(
         expect.arrayContaining(["session evidence package", "dropped declarations", "undeclared-help comparison"]),
       );
+      expect(steps).not.toContain("shared quotes");
       const loaded: string[] = [];
       const counting = {
         ...store(),
-        flight: (p: string, f: string) => {
-          loaded.push(f);
-          return store().flight(p, f);
+        flight: (p: string, f: string, chosen?: readonly Step[]) => {
+          if (chosen === undefined) loaded.push(f);
+          return store().flight(p, f, chosen);
         },
       };
       const lines: string[] = [];
@@ -987,6 +991,33 @@ describe("the sweep reads a flight whose consolidation can never give *shared qu
       expect(await queued("consolidation", flightId)).toEqual([]);
     },
   );
+
+  test("a debrief that stands cannot, beside an accepted consolidation: the sweep queues no consolidation job and loads no record whole", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    await analyzeSession(servicesWith(fakeAnthropic()), { flightId, retry: 0 });
+    await writeDebrief(servicesWith(fakeAnthropic({ evaluator: [{ status: 400 }] })), debrief);
+    expect((await debriefOf(store(), pilotId))?.stands).toBe("cannot");
+    const loaded: string[] = [];
+    const counting = {
+      ...store(),
+      flight: (p: string, f: string, chosen?: readonly Step[]) => {
+        if (chosen === undefined) loaded.push(f);
+        return store().flight(p, f, chosen);
+      },
+    };
+    await sweep(
+      {
+        ...servicesWith(fakeAnthropic()),
+        store: counting,
+        queue: jobQueue(queue()),
+        pilots: { pilotIds: () => Promise.resolve([pilotId]) },
+      },
+      () => undefined,
+    );
+    expect(loaded).toEqual([]);
+    expect(await queued("consolidation", flightId)).toEqual([]);
+  });
 });
 
 describe("whether a flight owes *shared quotes* is read from OWES_SHARED_QUOTES_STEPS alone, so the sweep's read of those steps answers as the whole record does (MVP §11, *The Run Harness*; MVP §9)", () => {
@@ -1049,28 +1080,28 @@ describe("whether a flight owes *shared quotes* is read from OWES_SHARED_QUOTES_
   });
 });
 
-describe("the sweep reads the light steps of every flight first, and a flight's Consolidator and Evaluator calls only where it might owe *shared quotes*; it loads no flight twice (MVP §11, *The Run Harness*; MVP §9)", () => {
+describe("the sweep reads the light steps of every flight first, and a flight's Consolidator and Evaluator calls, for that flight only, only where it might owe *shared quotes*; it reads no flight twice (MVP §11, *The Run Harness*; MVP §9)", () => {
   const reading = () => {
     const reads: (readonly Step[] | undefined)[] = [];
-    const loaded: string[] = [];
+    const flightReads: [string, readonly Step[] | undefined][] = [];
     const counting: FlightRecordStore = {
       ...store(),
       pilotFlights: (p: string, steps?: readonly Step[]) => {
         reads.push(steps);
         return store().pilotFlights(p, steps);
       },
-      flight: (p: string, f: string) => {
-        loaded.push(f);
-        return store().flight(p, f);
+      flight: (p: string, f: string, steps?: readonly Step[]) => {
+        flightReads.push([f, steps]);
+        return store().flight(p, f, steps);
       },
     };
-    return { reads, loaded, counting };
+    return { reads, flightReads, counting };
   };
 
-  const sweptWith = async (counting: FlightRecordStore, pilotId: string) => {
+  const sweptWith = async (counting: FlightRecordStore, pilotId: string, fake = fakeAnthropic()) => {
     await sweep(
       {
-        ...servicesWith(fakeAnthropic()),
+        ...servicesWith(fake),
         store: counting,
         queue: jobQueue(queue()),
         pilots: { pilotIds: () => Promise.resolve([pilotId]) },
@@ -1081,40 +1112,79 @@ describe("the sweep reads the light steps of every flight first, and a flight's 
 
   const CALLS: readonly Step[] = ["consolidator", "evaluator"];
 
-  test("a flight that owes nothing is read for its light steps only: one read, holding no Consolidator or Evaluator call, and no record loaded", async () => {
+  const crashesBeforeSharedQuotes = () => ({
+    ...store(),
+    append: async (event: FlightEvent) => {
+      if (event.step === "shared quotes") throw new Error("planted crash");
+      return store().append(event);
+    },
+  });
+
+  test("a flight that owes nothing is read for its light steps only: one read, holding no Consolidator or Evaluator call, and no flight read", async () => {
     const { pilotId, flightId, job, debrief } = await flownAndEnded();
     await writeConsolidation(servicesWith(fakeAnthropic()), job);
     await analyzeSession(servicesWith(fakeAnthropic()), { flightId, retry: 0 });
     await writeDebrief(servicesWith(fakeAnthropic()), debrief);
     expect((await store().flight(pilotId, flightId)).some((e) => e.step === "shared quotes")).toBe(true);
-    const { reads, loaded, counting } = reading();
+    const { reads, flightReads, counting } = reading();
     await sweptWith(counting, pilotId);
     expect(reads).toHaveLength(1);
     expect(reads[0]).toBeDefined();
     expect(reads[0]?.filter((step) => CALLS.includes(step))).toEqual([]);
-    expect(loaded).toEqual([]);
+    expect(flightReads).toEqual([]);
   });
 
-  test("a flight that owes *shared quotes* has its Consolidator and Evaluator calls read once, after the light steps, and no record loaded whole; the sweep queues its consolidation job", async () => {
+  test("a flight that owes *shared quotes* has its Consolidator and Evaluator calls read once, for that flight alone, after the light steps, and no record loaded whole; the sweep queues its consolidation job", async () => {
     const { pilotId, flightId, job, debrief } = await flownAndEnded();
-    const crashesBeforeSharedQuotes = {
-      ...store(),
-      append: async (event: FlightEvent) => {
-        if (event.step === "shared quotes") throw new Error("planted crash");
-        return store().append(event);
-      },
-    };
     await writeConsolidation(servicesWith(fakeAnthropic()), job);
     await analyzeSession(servicesWith(fakeAnthropic()), { flightId, retry: 0 });
     await expect(
-      writeDebrief({ ...servicesWith(fakeAnthropic()), store: crashesBeforeSharedQuotes }, debrief),
+      writeDebrief({ ...servicesWith(fakeAnthropic()), store: crashesBeforeSharedQuotes() }, debrief),
     ).rejects.toThrow("planted crash");
-    const { reads, loaded, counting } = reading();
+    const { reads, flightReads, counting } = reading();
     await sweptWith(counting, pilotId);
-    expect(reads).toHaveLength(2);
+    expect(reads).toHaveLength(1);
     expect(reads[0]?.filter((step) => CALLS.includes(step))).toEqual([]);
-    expect(reads[1]).toEqual(expect.arrayContaining([...CALLS]));
-    expect(loaded).toEqual([]);
+    expect(flightReads).toEqual([[flightId, expect.arrayContaining([...CALLS])]]);
+    expect(await queued("consolidation", flightId)).toEqual([{ flightId, retry: 0 }]);
+  });
+
+  test("of a pilot's two ended flights, one holding *shared quotes* and one owing it, only the second has its calls read", async () => {
+    const holds = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), holds.job);
+    await analyzeSession(servicesWith(fakeAnthropic()), { flightId: holds.flightId, retry: 0 });
+    await writeDebrief(servicesWith(fakeAnthropic()), holds.debrief);
+    expect((await closeConsolidation(pilotActs(), holds.pilotId)).ok).toBe(true);
+    expect((await recordDebriefShown(pilotActs(), holds.pilotId)).ok).toBe(true);
+    expect((await closeDebrief(pilotActs(), holds.pilotId)).ok).toBe(true);
+    const owes = await flownAndEnded(holds.pilotId);
+    await writeConsolidation(servicesWith(fakeAnthropic()), owes.job);
+    await analyzeSession(servicesWith(fakeAnthropic()), { flightId: owes.flightId, retry: 0 });
+    await expect(
+      writeDebrief({ ...servicesWith(fakeAnthropic()), store: crashesBeforeSharedQuotes() }, owes.debrief),
+    ).rejects.toThrow("planted crash");
+    const { reads, flightReads, counting } = reading();
+    await sweptWith(counting, holds.pilotId);
+    expect(reads).toHaveLength(1);
+    expect(flightReads).toEqual([[owes.flightId, expect.arrayContaining([...CALLS])]]);
+    expect(await queued("consolidation", owes.flightId)).toEqual([{ flightId: owes.flightId, retry: 0 }]);
+  });
+
+  test("a flight whose Session Analyzer work stands failed for good, and which might owe *shared quotes*, is read once, whole, and its calls are not read apart", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    const cutOff: ScriptedReply = { text: '{"declaredScaffolds": [', stopReason: "max_tokens" };
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [cutOff, cutOff, cutOff] })), {
+      flightId,
+      retry: 0,
+    });
+    await expect(
+      writeDebrief({ ...servicesWith(fakeAnthropic()), store: crashesBeforeSharedQuotes() }, debrief),
+    ).rejects.toThrow("planted crash");
+    const { reads, flightReads, counting } = reading();
+    await sweptWith(counting, pilotId);
+    expect(reads).toHaveLength(1);
+    expect(flightReads).toEqual([[flightId, undefined]]);
     expect(await queued("consolidation", flightId)).toEqual([{ flightId, retry: 0 }]);
   });
 });
