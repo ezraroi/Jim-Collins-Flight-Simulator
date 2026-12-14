@@ -34,6 +34,7 @@ import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { briefFor, contextPartsOf, editedTexts, flownBy, insertAfter, runPreparation } from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
 import { analyzeSession } from "./session-analyzer";
+import { sweep } from "./session-analyzer-owed";
 
 const database = migratedTestDatabase();
 const collins = loadCollins();
@@ -528,5 +529,123 @@ describe("SC AT-32 on the assembled contexts: the Consolidator's holds exactly w
       ...judged.map((e) => ("context" in e.data ? e.data.context : null)),
     ]);
     expect(sent).not.toContain(CONSOLIDATION_MARKER);
+  });
+});
+
+describe("code records each pilot quote the consolidation and the debrief both cite, once both exist, and the sweep owes it (#121's forks; MVP §5, row 6a; MVP §9, §11)", () => {
+  const sharedQuotesOf = (record: FlightRecord) => record.filter((e) => e.step === "shared quotes");
+  // fake-anthropic.ts: both fakes quote the first 30 characters of the pilot's first message
+  const FIRST_PILOT_QUOTE = "What changed in the last two y";
+
+  test("with the consolidation accepted first and the debrief second, *shared quotes* is written once, holding each pilot quote both cite with the appearances' indexes and the judgments' IDs", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    expect(sharedQuotesOf(await store().flight(pilotId, flightId))).toEqual([]);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    const [written, ...more] = sharedQuotesOf(await store().flight(pilotId, flightId));
+    expect(more).toEqual([]);
+    expect(written).toMatchObject({
+      attempt: "",
+      retry: 0,
+      turnIndex: 0,
+      data: { shared: [{ quote: FIRST_PILOT_QUOTE, appearanceIndexes: [0], judgmentIds: ["j1", "j2"] }] },
+    });
+  });
+
+  test("with the debrief accepted first and the consolidation second, *shared quotes* is written once; a re-run of either job adds nothing", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    expect(sharedQuotesOf(await store().flight(pilotId, flightId))).toEqual([]);
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    const record = await store().flight(pilotId, flightId);
+    expect(sharedQuotesOf(record).map((e) => e.data)).toMatchObject([
+      { shared: [{ quote: FIRST_PILOT_QUOTE, appearanceIndexes: [0], judgmentIds: ["j1", "j2"] }] },
+    ]);
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+  });
+
+  test("where the two cite no pilot quote in common, *shared quotes* is still written, with an empty list", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    const otherSpan: ScriptedReply = {
+      report: (o) => ({
+        ...o,
+        appearances: [
+          {
+            kind: "followed",
+            part: "its mechanism",
+            statement: "Your question reads as close to the concept's mechanism.",
+            evidence: [{ from: "pilot", quote: "changed in the last two years" }],
+          },
+        ],
+      }),
+    };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [otherSpan] })), job);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    expect(sharedQuotesOf(await store().flight(pilotId, flightId)).map((e) => e.data.shared)).toEqual([[]]);
+  });
+
+  test("with either output missing, nothing is written: the consolidation alone, the debrief alone, or a debrief beside a consolidation refused on every try", async () => {
+    const alone = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), alone.job);
+    expect(sharedQuotesOf(await store().flight(alone.pilotId, alone.flightId))).toEqual([]);
+    const debriefAlone = await flownAndEnded();
+    await writeDebrief(servicesWith(fakeAnthropic()), debriefAlone.debrief);
+    expect(sharedQuotesOf(await store().flight(debriefAlone.pilotId, debriefAlone.flightId))).toEqual([]);
+    const refusedEveryTry = await flownAndEnded();
+    const refused: ScriptedReply = { text: JSON.stringify({ concept: "PLANTED-REFUSED-OUTPUT" }) };
+    await writeConsolidation(
+      servicesWith(fakeAnthropic({ consolidator: [refused, refused, refused] })),
+      refusedEveryTry.job,
+    );
+    await writeDebrief(servicesWith(fakeAnthropic()), refusedEveryTry.debrief);
+    const record = await store().flight(refusedEveryTry.pilotId, refusedEveryTry.flightId);
+    expect(consolidatorCalls(record).map((c) => c.data.outcome)).toEqual(["refused", "refused", "refused"]);
+    expect(sharedQuotesOf(record)).toEqual([]);
+  });
+
+  const swept = async (fake: FakeAnthropic, ...pilotIds: string[]) => {
+    await sweep(
+      { ...servicesWith(fake), queue: jobQueue(queue()), pilots: { pilotIds: () => Promise.resolve(pilotIds) } },
+      () => undefined,
+    );
+  };
+
+  test("a flight whose *shared quotes* was lost in a crash owes it: the sweep queues the consolidation job, whose re-run writes it and calls no model, and the next sweep queues nothing", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    const crashesBeforeSharedQuotes = {
+      ...store(),
+      append: async (event: FlightEvent) => {
+        if (event.step === "shared quotes") throw new Error("planted crash");
+        return store().append(event);
+      },
+    };
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    await expect(
+      writeDebrief({ ...servicesWith(fakeAnthropic()), store: crashesBeforeSharedQuotes }, debrief),
+    ).rejects.toThrow("planted crash");
+    expect(sharedQuotesOf(await store().flight(pilotId, flightId))).toEqual([]);
+    await swept(fakeAnthropic(), pilotId);
+    const [owed, ...more] = await queued("consolidation", flightId);
+    expect(more).toEqual([]);
+    expect(owed).toEqual({ flightId, retry: 0 });
+    if (owed === undefined) throw new Error("the sweep queues the consolidation job");
+    const fake = fakeAnthropic();
+    await writeConsolidation(servicesWith(fake), owed);
+    expect(fake.requests).toEqual([]);
+    expect(sharedQuotesOf(await store().flight(pilotId, flightId))).toHaveLength(1);
+    await swept(fakeAnthropic(), pilotId);
+    expect(await queued("consolidation", flightId)).toEqual([]);
+  });
+
+  test("the sweep queues no consolidation job for a flight that owes no *shared quotes*: one without an accepted Consolidator output, or without an accepted Evaluator output", async () => {
+    const debriefOnly = await flownAndEnded();
+    await writeDebrief(servicesWith(fakeAnthropic()), debriefOnly.debrief);
+    const consolidationOnly = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), consolidationOnly.job);
+    await swept(fakeAnthropic(), debriefOnly.pilotId, consolidationOnly.pilotId);
+    expect(await queued("consolidation", debriefOnly.flightId)).toEqual([]);
+    expect(await queued("consolidation", consolidationOnly.flightId)).toEqual([]);
   });
 });
