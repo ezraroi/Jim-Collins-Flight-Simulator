@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { z } from "zod/v4";
 import { CollinsEvidenceBundle } from "./collins-evidence-bundle.schema";
+import { SharedQuotes } from "./consolidator-output.schema";
 import { Acknowledgment, FeedbackOpened, PilotDisputeTurn } from "./feedback-record.schema";
 import { PracticeBrief } from "./practice-brief.schema";
 import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.6";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.7";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -28,6 +29,9 @@ export const Step = z.enum([
   "pilot message",
   "runtime",
   "end flight",
+  "consolidator",
+  "consolidation failed",
+  "consolidation closed",
   "evaluator",
   "debrief failed",
   "debrief shown",
@@ -45,6 +49,7 @@ export const Step = z.enum([
   "session evidence package",
   "undeclared-help comparison",
   "dropped declarations",
+  "shared quotes",
   "design-team read",
 ]);
 
@@ -67,6 +72,9 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   "pilot message": { attempt: "none", turnIndex: true, retry: false },
   runtime: { attempt: "none", turnIndex: true, retry: true },
   "end flight": { attempt: "none", turnIndex: false, retry: false },
+  consolidator: { attempt: "none", turnIndex: false, retry: true },
+  "consolidation failed": { attempt: "none", turnIndex: false, retry: true },
+  "consolidation closed": { attempt: "none", turnIndex: false, retry: false },
   evaluator: { attempt: "none", turnIndex: false, retry: true },
   "debrief failed": { attempt: "none", turnIndex: false, retry: true },
   "debrief shown": { attempt: "dispute or first debrief", turnIndex: false, retry: false },
@@ -84,6 +92,7 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   "session evidence package": { attempt: "none", turnIndex: false, retry: false },
   "undeclared-help comparison": { attempt: "none", turnIndex: false, retry: false },
   "dropped declarations": { attempt: "none", turnIndex: false, retry: false },
+  "shared quotes": { attempt: "none", turnIndex: false, retry: false },
   "design-team read": { attempt: "read", turnIndex: false, retry: false },
 };
 
@@ -91,6 +100,7 @@ export const MODEL_CALL_STEPS = {
   "package designer": "Package Designer",
   "package quality gate": "Package Quality Gate",
   runtime: "Runtime",
+  consolidator: "Consolidator",
   evaluator: "Evaluator",
   "dispute talk": "Evaluator",
   "dispute decision": "Evaluator",
@@ -267,6 +277,13 @@ const DATA = {
   "pilot message": z.object({ text }).strict().describe("Pilot message k answers Runtime turn k."),
   runtime: modelCall("Runtime", true),
   "end flight": nothing.describe("The pilot pressed End flight; only the pilot ends a flight (MVP §8, §11)."),
+  consolidator: modelCall("Consolidator"),
+  "consolidation failed": nothing.describe(
+    "A consolidation job failed for good: the queue retries it no more, or it expired, or its context could not be assembled. Written once for each job, its retry that of the job's first attempt, and never after a Consolidator output was accepted or the pilot moved on (interface specification, IF-36).",
+  ),
+  "consolidation closed": nothing.describe(
+    "The pilot moved on from the consolidation's screen to the debrief, once. A consolidation was shown when a Consolidator output was accepted before it (PC §12.10; interface specification, IF-35, IF-36).",
+  ),
   evaluator: modelCall("Evaluator"),
   "debrief failed": nothing.describe(
     "A debrief job failed for good: the queue retries it no more, or it expired, or its context could not be assembled. Written once for each job, its retry that of the job's first attempt, and never after a report was accepted or the debrief shown (MVP §11; interface specification, IF-17).",
@@ -314,6 +331,17 @@ const DATA = {
       "Code's comparison, kept as it was made. Whether it calls for the design-team read is read from its lists.",
     ),
   "dropped declarations": z.object({ producedWith, dropped: z.array(DroppedDeclaration) }).strict(),
+  "shared quotes": SharedQuotes.omit({
+    flightId: true,
+    consolidationId: true,
+    evaluationReportId: true,
+    callsForDesignTeamRead: true,
+  })
+    .extend({ producedWith })
+    .strict()
+    .describe(
+      "Code's record of the pilot quotes the consolidation and the debrief both cite, kept as it was made (#121's forks). Whether it calls for the design-team read is read from its list.",
+    ),
   "design-team read": z
     .object({
       readBy: text,
@@ -358,6 +386,9 @@ const EVENT_SCHEMAS = {
   "pilot message": eventFor("pilot message"),
   runtime: eventFor("runtime"),
   "end flight": eventFor("end flight"),
+  consolidator: eventFor("consolidator"),
+  "consolidation failed": eventFor("consolidation failed"),
+  "consolidation closed": eventFor("consolidation closed"),
   evaluator: eventFor("evaluator"),
   "debrief failed": eventFor("debrief failed"),
   "debrief shown": eventFor("debrief shown"),
@@ -375,6 +406,7 @@ const EVENT_SCHEMAS = {
   "session evidence package": eventFor("session evidence package"),
   "undeclared-help comparison": eventFor("undeclared-help comparison"),
   "dropped declarations": eventFor("dropped declarations"),
+  "shared quotes": eventFor("shared quotes"),
   "design-team read": eventFor("design-team read"),
 } satisfies { [S in z.infer<typeof Step>]: ReturnType<typeof eventFor<S>> };
 const [firstEventSchema, ...otherEventSchemas] = Object.values(EVENT_SCHEMAS);
@@ -437,7 +469,7 @@ export const ENDINGS = [
 export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">) =>
   [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
-/** MVP §11, *The Run Harness*; IF-14, IF-17, IF-19, IF-25 */
+/** MVP §11, *The Run Harness*; IF-14, IF-17, IF-19, IF-25, IF-35, IF-36 */
 export const FlightRecord = z.array(FlightEvent).check(
   z.superRefine((events, ctx) => {
     const seen = new Set<string>();
@@ -451,6 +483,11 @@ export const FlightRecord = z.array(FlightEvent).check(
     let ended = false;
     let flightEnded = false;
     let joined = false;
+    let consolidatorSeen = false;
+    let consolidatorUsed = false;
+    let consolidatorUnused = false;
+    let consolidationFailed = false;
+    let consolidationClosed = false;
     const [first] = events;
     if (first === undefined) return;
     events.forEach((e, i) => {
@@ -481,6 +518,37 @@ export const FlightRecord = z.array(FlightEvent).check(
           code: "custom",
           path: [i],
           message: `"${e.step}" after the Session Evidence Package (MVP §9)`,
+        });
+      if (e.step === "consolidator") {
+        consolidatorSeen = true;
+        if (e.data.outcome === "accepted") consolidatorUsed = true;
+        else consolidatorUnused = true;
+      }
+      if (e.step === "consolidation failed") {
+        if (consolidationClosed || consolidatorUsed)
+          ctx.addIssue({
+            code: "custom",
+            path: [i],
+            message: "the consolidation failed after its output was accepted or the pilot moved on (IF-36)",
+          });
+        consolidatorSeen = true;
+        consolidationFailed = true;
+      }
+      if (e.step === "consolidation closed") {
+        if (!consolidatorUsed && !(consolidatorUnused || consolidationFailed))
+          ctx.addIssue({
+            code: "custom",
+            path: [i],
+            message:
+              "the pilot moved on from the consolidation before it was shown, and no Consolidator call failed or was refused, nor its job failed (IF-35, IF-36)",
+          });
+        consolidationClosed = true;
+      }
+      if (e.step === "debrief shown" && e.attempt === "" && consolidatorSeen && !consolidationClosed)
+        ctx.addIssue({
+          code: "custom",
+          path: [i],
+          message: "the debrief is shown before the pilot moved on from the consolidation (IF-35)",
         });
       if (e.step === "debrief shown") shown = true;
       if (e.step === "debrief failed") {

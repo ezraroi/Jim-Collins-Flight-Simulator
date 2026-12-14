@@ -1,6 +1,6 @@
 # Collins grounding policy
 
-**Version:** 0.8 **Date:** 9 December 2026 **Owner:** Roi
+**Version:** 0.9 **Date:** 14 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Collins Evidence Bundle records the version it was composed under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to. A model reads only the Parts its Role Input Contract names, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
@@ -8,7 +8,7 @@
 
 **The constraint every rule here follows from.** For each LLM component, the Collins Evidence Bundle it received is the whole of the Collins world, and that bundle is fixed before the component runs (MVP §6). So choosing what goes into a bundle decides what can be claimed in that flight. A Collins dispute after the flight is the one case where a context receives more: the bundle and one entry the pilot picked, fixed before that context starts (CG-27).
 
-**Who receives it.** `compose-bundle.ts` implements Part 2. The Role Contracts of the five LLM components state Parts 3 to 5 for their own role (SC §6.5), and the Context Assembler loads the bundle, and for a Collins dispute the entry the pilot picked (SC §11.4).
+**Who receives it.** `compose-bundle.ts` implements Part 2. The Role Contracts of the six LLM components state Parts 3 to 5 for their own role (SC §6.5), and the Context Assembler loads the bundle, and for a Collins dispute the entry the pilot picked (SC §11.4).
 
 **What it leaves to other artifacts.**
 
@@ -64,7 +64,7 @@ The name in `code font` is a field of the Collins Evidence Bundle schema.
 
 ## Part 3. How a component grounds a claim
 
-These rules bind the Package Designer, the Package Quality Gate, the Runtime, the Evaluator and the Session Analyzer. The Package Quality Gate judges a Flight Package's Collins grounding, and it cannot do that without the bundle.
+These rules bind the Package Designer, the Package Quality Gate, the Runtime, the Evaluator, the Session Analyzer and the Consolidator. The Package Quality Gate judges a Flight Package's Collins grounding, and it cannot do that without the bundle.
 
 | ID | Rule | Force | Read from |
 |---|---|---|---|
@@ -102,7 +102,7 @@ When sufficient support is unavailable, a component MUST qualify, defer, or with
 | CG-24 | Each such response is recorded in the component's own output: the concept named, which of the three it was, and where in the flight. | own, MUST | the flight record (MVP §5, row 8) |
 | CG-25 | The Evaluator still judges the pilot's reasoning against the scenario's facts. Only the judgment of what the concept holds is deferred. | own, MUST | the Evaluation Report |
 
-The typical cases: the Runtime withholds mid-flight; the Evaluator defers in the debrief; any component qualifies where the bundle holds an adjacent concept's two sections and the claim would need more.
+The typical cases: the Runtime withholds mid-flight; the Evaluator defers in the debrief; the Consolidator, which judges nothing, withholds or qualifies in the consolidation; any component qualifies where the bundle holds an adjacent concept's two sections and the claim would need more.
 
 ---
 

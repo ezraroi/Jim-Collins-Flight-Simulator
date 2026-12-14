@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.6";
+export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.7";
 
 export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Session Analyzer",
@@ -132,6 +132,10 @@ export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
     {
       artifact: "pilot-model-hypothesis",
       reason: "MVP §3: the MVP has no Pilot Model LLM; SC §12.4: no durable trait from one session",
+    },
+    {
+      artifact: "consolidation",
+      reason: "SC §12.4, AT-32: the Session Analyzer MUST NOT receive the consolidation",
     },
   ],
   overlayFields: [],

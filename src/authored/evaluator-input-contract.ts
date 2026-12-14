@@ -1,6 +1,6 @@
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
-export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.7";
+export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.8";
 
 /** EV-02 */
 const FLIGHT_AND_STANDARDS: RequiredInput[] = [
@@ -113,6 +113,10 @@ const NEVER: ForbiddenInput[] = [
   {
     artifact: "pilot-model-hypothesis",
     reason: "MVP §3: the MVP has no Pilot Model LLM; PC P17, SC §7.3: no trait from one flight",
+  },
+  {
+    artifact: "consolidation",
+    reason: "SC §12.3, AT-32: the Evaluator MUST NOT receive the consolidation",
   },
 ];
 

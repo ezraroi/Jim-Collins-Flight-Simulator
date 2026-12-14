@@ -1,7 +1,7 @@
 // §1.1; DC-22; EV-21; #117
 import type { DesignerPackageContent } from "@/authored/flight-package.schema";
 
-export const RULE_PREFIXES = ["SG", "EV", "DC", "RB", "VP", "CG", "RC", "GC", "SA", "PS", "IF"];
+export const RULE_PREFIXES = ["SG", "EV", "DC", "RB", "VP", "CG", "RC", "GC", "SA", "PS", "IF", "CO"];
 
 const word = (pattern: string) => new RegExp(`(?<![\\p{L}\\p{N}_])(?:${pattern})(?![\\p{L}\\p{N}_])`, "giu");
 

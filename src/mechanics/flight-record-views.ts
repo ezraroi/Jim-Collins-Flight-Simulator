@@ -199,6 +199,9 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
       case "runtime":
       case "pilot message":
       case "end flight":
+      case "consolidator":
+      case "consolidation failed":
+      case "consolidation closed":
       case "evaluator":
       case "debrief failed":
       case "decision failed":
@@ -210,6 +213,7 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
       case "session evidence package":
       case "undeclared-help comparison":
       case "dropped declarations":
+      case "shared quotes":
       case "design-team read":
         return [];
     }

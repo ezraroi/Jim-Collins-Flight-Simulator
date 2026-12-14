@@ -95,6 +95,7 @@ const OUTPUTS: Readonly<Record<string, string>> = {
   "Evaluator, dispute talk": "DisputeTalkOutput",
   "Evaluator, dispute decision": "DisputeDecisionOutput",
   "Session Analyzer": "SessionAnalyzerOutput",
+  Consolidator: "ConsolidatorOutput",
 };
 
 async function everyContract(): Promise<RoleInputContract[]> {

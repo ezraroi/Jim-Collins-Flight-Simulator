@@ -1,5 +1,6 @@
 import type { z } from "zod/v4";
 import { DesignerTurn1Output, DesignerTurn2Output } from "@/authored/designer-output.schema";
+import { ConsolidatorOutput } from "@/authored/consolidator-output.schema";
 import { EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import { DisputeDecisionOutput, DisputeTalkOutput } from "@/authored/feedback-record.schema";
 import { GateFindings } from "@/authored/quality-gate-report.schema";
@@ -17,6 +18,7 @@ export const LLM_OUTPUT_SCHEMAS = [
   { name: "DisputeTalkOutput", component: "Evaluator", schema: DisputeTalkOutput },
   { name: "DisputeDecisionOutput", component: "Evaluator", schema: DisputeDecisionOutput },
   { name: "SessionAnalyzerOutput", component: "Session Analyzer", schema: SessionAnalyzerOutput },
+  { name: "ConsolidatorOutput", component: "Consolidator", schema: ConsolidatorOutput },
 ] as const satisfies readonly { name: string; component: LlmComponent; schema: z.ZodType }[];
 
 /** Anthropic's API documentation, structured outputs; #106 */
