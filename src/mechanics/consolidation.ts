@@ -32,7 +32,7 @@ interface PilotActServices {
 }
 
 // MVP §11, *The Run Harness*; IF-35, IF-36
-export const CONSOLIDATION: PostFlightJob = {
+const CONSOLIDATION: PostFlightJob = {
   job: "consolidation",
   step: "consolidator",
   failed: "consolidation failed",
@@ -167,4 +167,49 @@ export async function closeConsolidation(
       }),
     ),
   );
+}
+
+// IF-34; CO-12: the pilot reads the Consolidation without its IDs, its kinds or its grounding record
+export interface ConsolidationPilotView {
+  conceptName: string;
+  meaning: string;
+  appearances: { part: string; statement: string; quotes: string[] }[];
+  modelledOn: string | null;
+  contrasts: { conceptNamed: string; statement: string }[];
+}
+
+function consolidationPilotView({ output, concept }: Consolidation): ConsolidationPilotView {
+  return {
+    conceptName: concept.name,
+    meaning: output.concept.meaning,
+    appearances: output.appearances.map((a) => ({
+      part: a.part,
+      statement: a.statement,
+      quotes: a.evidence.map((e) => e.quote),
+    })),
+    modelledOn: output.modelledOn?.statement ?? null,
+    contrasts: output.contrasts.map((c) => ({ conceptNamed: c.conceptNamed, statement: c.statement })),
+  };
+}
+
+export interface ConsolidationScreen {
+  movedOn: boolean;
+  stands: JobStands;
+  view: ConsolidationPilotView | null;
+}
+
+// IF-15, IF-35
+export async function consolidationScreenOf(
+  store: FlightRecordStore,
+  pilotId: string,
+): Promise<ConsolidationScreen | undefined> {
+  const record = await endedFlight(store, pilotId);
+  const first = record?.[0];
+  if (record === undefined || first === undefined) return undefined;
+  const consolidation = consolidationStands(first.flightId, record);
+  return {
+    movedOn: record.some((e) => e.step === "consolidation closed"),
+    stands: consolidation.stands,
+    view: consolidation.stands === "shown" ? consolidationPilotView(consolidation.consolidation) : null,
+  };
 }

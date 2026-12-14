@@ -1,7 +1,7 @@
 # Product Constitution texts for the roles
 
-**Version:** 0.1 **Date:** 7 December 2026 **Owner:** Roi
-**Copied from:** Product Constitution v1.0
+**Version:** 0.2 **Date:** 14 December 2026 **Owner:** Roi
+**Copied from:** Product Constitution v1.1
 **Status:** First version. The sections below are verbatim copies of the Product Constitution's; nothing in them is reworded. When a copied section changes in the Product Constitution, it is copied here again, as a new version of this file.
 **Kind:** An authored artifact (MVP §12). The Role Input Contracts load from it the capability text — the section of PC §9 for a flight's aim, one for each aim the Practice Selection Strategy can draw (PS-05) — the flight-format text, PC §11.2, the scaffold-ladder text, PC §14.2 and §14.3, and the evaluation-authority text, PC §12.8, §13 and §15 (`INPUT_ARTIFACT_SOURCES` in `role-input-contract.schema.ts`). It stands alone, so that no role's context is read from `docs/governance/`, and the MVP has no check that it still matches the Product Constitution (MVP §11, *How the application runs*). Decided jointly with Roi on 7 December 2026 (#89); the scaffold-ladder text joined it for the Runtime (#91), and the evaluation-authority text for the Evaluator (#94). PC §13 has no §13.2, so the copy has none.
 
@@ -163,7 +163,7 @@ Train live advisory sequencing: grounding, investigation, hypothesis formation, 
 4. The system diagnoses the current gap and minimally scaffolds.  
 5. The pilot makes another move.  
 6. The interaction continues until arrival or productive stopping.  
-7. Detailed debrief.
+7. Consolidation and detailed debrief.
 
 ### Expected burden
 
@@ -187,9 +187,10 @@ The debrief SHOULD include:
 - what improved through scaffolding;  
 - the final arrival and why it was defensible;  
 - the most important developmental edge;  
-- relevant Collins distinctions;  
 - what should be transfer-tested later;  
 - confidence and uncertainty.
+
+The flight's Collins concept, with where it lived in the conversation, is shown in the consolidation (§12.10); the debrief still judges how the pilot used Collins ideas (§15.2).
 
 Whether each item is present is read from the debrief itself. Whether what it says is warranted is not this clause's question — P10, P15 and P17 govern that. This list is where a claim about the pilot enters a recorded flight, and it is a `SHOULD`: a debrief omitting the developmental edge complies, and what P20 binds is the case where one does not.
 

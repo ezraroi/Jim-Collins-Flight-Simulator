@@ -4,12 +4,14 @@ import { Suspense } from "react";
 import { WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import { collinsNames } from "@/mechanics/collins-names";
+import { consolidationScreenOf } from "@/mechanics/consolidation";
 import { conversationOf } from "@/mechanics/conversation";
 import { debriefOf } from "@/mechanics/debrief";
 import { disputesOf } from "@/mechanics/dispute";
 import { EXPERIENCE_OPTIONS, experienceFeedbackOf } from "@/mechanics/experience-feedback";
 import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
 import { services } from "../services";
+import { ConsolidationPanel } from "./consolidation-panel";
 import { DebriefPanel } from "./debrief-panel";
 import { LiveTurn } from "./live-turn";
 import { OpeningCardView } from "./opening-card-view";
@@ -29,7 +31,8 @@ async function Flight() {
     const conversation = await conversationOf(store, pilotId, { now: clockAndIds.now(), replyTimeoutMilliseconds });
     if (conversation === undefined) redirect("/");
     const { card, turns, awaiting } = conversation;
-    const debrief = awaiting === "ended" ? await debriefOf(store, pilotId) : undefined;
+    const consolidation = awaiting === "ended" ? await consolidationScreenOf(store, pilotId) : undefined;
+    const debrief = consolidation?.movedOn === true ? await debriefOf(store, pilotId) : undefined;
     const moment = { now: clockAndIds.now(), replyTimeoutMilliseconds };
     const disputes = debrief?.stands === "shown" ? await disputesOf(store, pilotId, moment) : undefined;
     const given = debrief?.stands === "shown" ? await experienceFeedbackOf(store, pilotId) : [];
@@ -48,11 +51,14 @@ async function Flight() {
           ))}
           {awaiting === "ended" ? <Ended /> : <LiveTurn awaiting={awaiting} client={card.client} />}
         </div>
-        {debrief === undefined ? null : (
+        {consolidation === undefined ? null : debrief === undefined ? (
+          <ConsolidationPanel screen={consolidation} />
+        ) : (
           <DebriefPanel
             debrief={debrief}
             feedback={feedback}
             names={disputes === undefined ? [] : collinsNames(collins)}
+            consolidation={consolidation.view}
             {...(disputes === undefined ? {} : { disputes })}
           />
         )}

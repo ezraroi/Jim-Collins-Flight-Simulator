@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
 
-export const EVALUATION_REPORT_SCHEMA_VERSION = "0.7";
+export const EVALUATION_REPORT_SCHEMA_VERSION = "0.8";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -138,7 +138,7 @@ export const EvaluatorOutput = z
         ),
         // PC §12.8, §21.3
         detail: text.describe(
-          "Only what no other part holds: the relevant Collins distinctions, what should be transfer-tested later, and confidence and uncertainty, each stated once, plainly. Never restates a judgment, quotes what a judgment quotes, or repeats the route. EV-08, EV-20.",
+          "Only what no other part holds: what should be transfer-tested later, and confidence and uncertainty, each stated once, plainly. Never restates a judgment, quotes what a judgment quotes, or repeats the route. EV-08, EV-20.",
         ),
       })
       .strict(),

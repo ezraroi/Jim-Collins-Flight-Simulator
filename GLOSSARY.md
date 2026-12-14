@@ -67,7 +67,7 @@ Which of the pilot's replies followed a scaffold a Runtime Move declared, as cod
 _See_: Evaluator Role Contract, EV-05; Session Analyzer Role Contract, SA-06
 
 **Detail**:
-"The detail holds only what no other part holds: the relevant Collins distinctions, what should be transfer-tested later, and your confidence and uncertainty" — Evaluator Role Contract, Part 2
+"The detail holds only what no other part holds: what should be transfer-tested later, and your confidence and uncertainty" — Evaluator Role Contract, Part 2
 _See_: Evaluator Role Contract, EV-08; PC §21.3
 
 **Dispute**:
