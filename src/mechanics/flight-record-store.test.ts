@@ -174,4 +174,15 @@ describe("the record writer adds an event only where the whole flight still pass
     await store().append(request(flightId));
     expect(await store().flight(OTHER_PILOT, flightId)).toEqual([]);
   });
+
+  test("a read of chosen steps of one flight holds only those steps of that flight, and is scoped by pilotId", async () => {
+    const flightId = newFlight();
+    const another = newFlight();
+    await store().append(request(flightId));
+    await store().append(pilotMessage(flightId, "first"));
+    await store().append(request(another));
+    await store().append(pilotMessage(another, "elsewhere"));
+    expect(await store().flight(PILOT, flightId, ["pilot message"])).toEqual([pilotMessage(flightId, "first")]);
+    expect(await store().flight(OTHER_PILOT, flightId, ["pilot message"])).toEqual([]);
+  });
 });

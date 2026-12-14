@@ -3,7 +3,7 @@ import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema"
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import type { ClockAndIds } from "./clock-and-ids";
 import { keyAt, written, type FlightRecordStore } from "./flight-record-store";
-import { flownPackage } from "./flight-record-views";
+import { ended, flownPackage } from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
 import { notOk, ok, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, nextRequest } from "./retry";
@@ -99,6 +99,16 @@ export async function conversationOf(
     turns: shownTurns(record),
     awaiting: awaitingOf(record, moment),
   };
+}
+
+export async function endedFlight(
+  store: FlightRecordStore,
+  pilotId: string,
+): Promise<{ flightId: string; record: FlightRecord } | undefined> {
+  const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
+  if (current === null) return undefined;
+  const record = await store.flight(pilotId, current.flightId);
+  return ended(record) === undefined ? undefined : { flightId: current.flightId, record };
 }
 
 export async function beginConversation(

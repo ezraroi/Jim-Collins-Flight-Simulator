@@ -26,7 +26,7 @@ export type AndThen = (connection: Connection) => Promise<void>;
 
 export interface FlightRecordStore {
   append(event: FlightEvent, andThen?: AndThen): Promise<Result<FlightEvent>>;
-  flight(pilotId: string, flightId: string): Promise<FlightRecord>;
+  flight(pilotId: string, flightId: string, steps?: readonly Step[]): Promise<FlightRecord>;
   pilotFlights(pilotId: string, steps?: readonly Step[]): Promise<FlightRecord[]>;
   eventAt(pilotId: string, key: Key): Promise<FlightEvent | undefined>;
   // SC §16.8
@@ -88,12 +88,18 @@ export function flightRecordStore(database: Database): FlightRecordStore {
       return ok(parsed.data);
     });
 
-  const flight = async (pilotId: string, flightId: string) =>
+  const flight = async (pilotId: string, flightId: string, steps?: readonly Step[]) =>
     (
       await database
         .select()
         .from(flightEvents)
-        .where(and(eq(flightEvents.pilotId, pilotId), eq(flightEvents.flightId, flightId)))
+        .where(
+          and(
+            eq(flightEvents.pilotId, pilotId),
+            eq(flightEvents.flightId, flightId),
+            steps === undefined ? undefined : inArray(flightEvents.step, [...steps]),
+          ),
+        )
         .orderBy(asc(flightEvents.sequence))
     ).map(eventOf);
 

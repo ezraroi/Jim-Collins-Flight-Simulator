@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { createServer, type ServerResponse } from "node:http";
+import { createServer, type Server, type ServerResponse } from "node:http";
 import { setTimeout } from "node:timers/promises";
 
-const PORT = 8080;
+const PORT = Number(process.argv[4] ?? 8080);
 const REPLY_DELAY_MILLISECONDS = 1500;
 const CHUNK = 8;
 const CHUNK_EVERY_MILLISECONDS = 25;
@@ -11,6 +11,10 @@ const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
+const REFUSED_CONSOLIDATION = "PLANTED-CONSOLIDATION-REFUSAL";
+const REFUSED_AGAIN = "PLANTED-CONSOLIDATION-REFUSAL-AGAIN";
+const REFUSED_DECISION = "PLANTED-DECISION-REFUSAL";
+const ROUND = 3;
 const REQUEST_ID = "req_fake";
 const USAGE = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
 const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "evaluationContract", "runtimeBoundaries"];
@@ -73,7 +77,14 @@ function designerOutput(parts: Map<string, unknown>): string {
     industry === undefined || organizationalForm === undefined
       ? get(content, "organization")
       : { industry, organizationalForm };
-  const pkg: Record<string, unknown> = { ...content, organization };
+  // SG §1.8; CG-20; IF-34
+  const firstCase: unknown = [get(parts.get("collins-evidence-bundle"), "entries")]
+    .flat()
+    .find((e) => get(e, "nodeType") === "Case Study");
+  const caseId = get(firstCase, "nodeId");
+  const sceneSource =
+    typeof caseId === "string" ? { kind: "simulated", modelledOn: [caseId] } : get(content, "sceneSource");
+  const pkg: Record<string, unknown> = { ...content, organization, sceneSource };
   const second = parts.has("designer-turn-2-schema");
   const half = Object.fromEntries(Object.entries(pkg).filter(([key]) => SECOND_TURN_FIELDS.includes(key) === second));
   return JSON.stringify({ package: half, collinsResponses: [] });
@@ -130,9 +141,12 @@ function evaluatorOutput(parts: Map<string, unknown>): string {
   });
 }
 
-function decisionOutput(parts: Map<string, unknown>): string {
-  const conversation = [parts.get("dispute-conversation")].flat();
-  const opened: unknown = conversation.find((p) => get(p, "kind") === "opened");
+const openedOf = (parts: Map<string, unknown>): unknown =>
+  [parts.get("dispute-conversation")].flat().find((p) => get(p, "kind") === "opened");
+
+function decisionOutput(parts: Map<string, unknown>, refused: boolean): string {
+  if (refused) return JSON.stringify({ outcome: REFUSED_DECISION });
+  const opened = openedOf(parts);
   const type = get(opened, "disputeType");
   const reason = DECISION_REASON;
   const decision =
@@ -193,6 +207,79 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
     transferTests: [],
     unknowable: ["What the pilot weighed between turns."],
     collinsClaims: [],
+    collinsResponses: [],
+  });
+}
+
+const pilotTextsOf = (parts: Map<string, unknown>): string[] =>
+  [parts.get("flight-transcript")].flat().flatMap((e) => (get(e, "from") === "pilot" ? [String(get(e, "text"))] : []));
+
+// IF-25, IF-36
+function plantedOf(parts: Map<string, unknown>): { key: string; rounds: number } | undefined {
+  if (parts.has("consolidator-output-schema")) {
+    const pilotTexts = pilotTextsOf(parts);
+    if (!pilotTexts.some((t) => t.includes(REFUSED_CONSOLIDATION))) return undefined;
+    const rounds = pilotTexts.some((t) => t.includes(REFUSED_AGAIN)) ? 2 : 1;
+    return { key: `consolidator ${String(get(parts.get("collins-evidence-bundle"), "id"))}`, rounds };
+  }
+  const opened = openedOf(parts);
+  if (!parts.has("dispute-conversation") || !String(get(opened, "pilotText")).includes(REFUSED_DECISION))
+    return undefined;
+  return { key: `decision ${String(get(opened, "feedbackId"))}`, rounds: 2 };
+}
+
+const plantedCalls = new Map<string, number>();
+
+// IF-29
+function plantedRefusal(parts: Map<string, unknown>): { refused: boolean; atOnce: boolean } {
+  const planted = plantedOf(parts);
+  if (planted === undefined) return { refused: false, atOnce: false };
+  const calls = (plantedCalls.get(planted.key) ?? 0) + 1;
+  plantedCalls.set(planted.key, calls);
+  const refused = calls <= planted.rounds * ROUND;
+  return { refused, atOnce: refused && calls > ROUND };
+}
+
+// consolidator-output.schema.ts; CO-03, CO-04, CO-06, CO-08
+function consolidatorOutput(parts: Map<string, unknown>, refused: boolean): string {
+  if (refused) return JSON.stringify({ concept: REFUSED_CONSOLIDATION });
+  const said = [parts.get("flight-transcript")].flat();
+  const bundle = parts.get("collins-evidence-bundle");
+  const pilotTexts = pilotTextsOf(parts);
+  const entries = [get(bundle, "entries")].flat();
+  const restsOn = (nodeId: unknown) => {
+    const entry: unknown = entries.find((e) => get(e, "nodeId") === nodeId);
+    const heading = get([get(entry, "sections")].flat()[0], "heading");
+    return { nodeId, section: typeof heading === "string" ? heading : "position 1" };
+  };
+  const modelledOn = [get(get(parts.get("flight-package"), "sceneSource"), "modelledOn")]
+    .flat()
+    .filter((id) => entries.some((e) => get(e, "nodeId") === id));
+  const runtime = said.find((e) => get(e, "from") === "runtime");
+  const appearance =
+    pilotTexts[0] === undefined
+      ? {
+          kind: "limit",
+          part: "where it stops",
+          statement: "The conversation showed where the concept stops.",
+          evidence: [{ from: "runtime", quote: String(get(runtime, "text")).slice(0, 30) }],
+        }
+      : {
+          kind: "followed",
+          part: "its mechanism",
+          statement: "Your question reads as close to the concept's mechanism.",
+          evidence: [{ from: "pilot", quote: pilotTexts[0].slice(0, 30) }],
+        };
+  return JSON.stringify({
+    concept: {
+      meaning: "What Collins means by the concept, briefly.",
+      restsOn: [restsOn(get(bundle, "drawnConceptId"))],
+    },
+    appearances: [appearance],
+    ...(modelledOn.length === 0
+      ? {}
+      : { modelledOn: { statement: "Collins saw the same structure in a case.", restsOn: modelledOn.map(restsOn) } }),
+    contrasts: [],
     collinsResponses: [],
   });
 }
@@ -263,18 +350,22 @@ createServer((request, response) => {
       "dispute-conversation",
       "evaluation-report-schema",
       "session-analyzer-output-schema",
+      "consolidator-output-schema",
       "gate-findings-schema",
     ].some((artifact) => parts.has(artifact));
+    const { refused, atOnce } = plantedRefusal(parts);
     const text = parts.has("dispute-conversation")
-      ? decisionOutput(parts)
+      ? decisionOutput(parts, refused)
       : parts.has("evaluation-report-schema")
         ? evaluatorOutput(parts)
         : parts.has("session-analyzer-output-schema")
           ? sessionAnalyzerOutput(parts)
-          : parts.has("gate-findings-schema")
-            ? passingFindings(parts)
-            : designerOutput(parts);
-    void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
+          : parts.has("consolidator-output-schema")
+            ? consolidatorOutput(parts, refused)
+            : parts.has("gate-findings-schema")
+              ? passingFindings(parts)
+              : designerOutput(parts);
+    void setTimeout(atOnce ? 0 : REPLY_DELAY_MILLISECONDS).then(() => {
       response.writeHead(200, { "content-type": "application/json", "request-id": REQUEST_ID });
       response.end(
         JSON.stringify({
@@ -290,4 +381,7 @@ createServer((request, response) => {
       );
     });
   });
-}).listen(PORT);
+}).listen(PORT, function (this: Server) {
+  const address = this.address();
+  process.stdout.write(`listening on ${String(typeof address === "object" ? address?.port : address)}\n`);
+});

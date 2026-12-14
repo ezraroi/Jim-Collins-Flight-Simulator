@@ -5,7 +5,7 @@ import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
 import { RUNTIME_MOVE_SCHEMA_VERSION, RuntimeMove, RuntimeTurn } from "@/authored/runtime-move.schema";
 import { hasEnded } from "./end-flight";
 import { constitutionSections, constitutionText, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
-import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
+import { assembleContext, present, type Context, type Source, type Sources } from "./context-assembler";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { flownPackage, runtimeConversation } from "./flight-record-views";
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
@@ -85,11 +85,6 @@ function refusedTurns(record: FlightRecord, turnIndex: number, retry: number): S
     content: refused.map((e) => ({ turn: e.data.output, reasons: e.data.reasons })),
   };
 }
-
-const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): Sources => {
-  const loaded: [string, Source | undefined][] = Object.entries(sources);
-  return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
-};
 
 function runtimeSources(
   texts: AuthoredTexts,

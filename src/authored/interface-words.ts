@@ -1,7 +1,7 @@
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.6";
+export const INTERFACE_SPECIFICATION_VERSION = "0.7";
 
 export const WORDS = {
   "app.title": "Flight Simulator",
@@ -15,7 +15,8 @@ export const WORDS = {
   "sign-in.not-matched": "That address and password don't match.",
 
   "entry.start": "Start a flight",
-  "entry.about": "A conversation with a simulated client, then a debrief. Roughly 5 to 10 minutes of conversation.",
+  "entry.about":
+    "A conversation with a simulated client, then the Collins idea in it and a debrief. Roughly 5 to 10 minutes of conversation.",
   "entry.continue": "Continue your flight",
   "entry.ready": "Your flight is ready",
 
@@ -36,9 +37,10 @@ export const WORDS = {
   "chat.end-flight": "End flight",
   "failure.could-not-answer": "No answer came just now.",
   "failure.try-again": "Try again",
-  "failure.cannot-continue": "This conversation can't continue from here. End the flight to go to the debrief.",
+  "failure.cannot-continue":
+    "This conversation can't continue from here. End the flight to see the Collins idea in it and your debrief.",
 
-  "end.confirm": "End the flight and go to the debrief?",
+  "end.confirm": "End the flight?",
   "end.keep-going": "Keep going",
   "end.divider": "Flight ended",
 
@@ -46,14 +48,16 @@ export const WORDS = {
   "consolidation.writing": "Writing…",
   "consolidation.to-debrief": "Go to the debrief",
   "consolidation.back": "Back to the Collins idea",
-  "consolidation.failed": "This couldn't be written just now.",
-  "consolidation.cannot": "This can't be written for this flight.",
+  "consolidation.failed":
+    "The Collins idea in this flight couldn't be written just now. Your flight is saved. Try again, or go on to your debrief.",
+  "consolidation.cannot":
+    "The Collins idea in this flight can't be written. Your flight is saved, and you can go on to your debrief.",
   "collins-text.source": "Collins's words",
   "collins-text.generated": "Written by a model from Collins's published work; not his words",
 
   "debrief.writing": "Writing your debrief…",
-  "debrief.failed": "The debrief couldn't be written just now.",
-  "debrief.cannot": "The debrief can't be written for this flight.",
+  "debrief.failed": "The debrief couldn't be written just now. Your flight is saved. Try again.",
+  "debrief.cannot": "The debrief can't be written for this flight. Your flight is saved.",
   "judgment.direct": "From the transcript",
   "judgment.contestable": "A judgment call",
   "debrief.judged-against": "What this flight was judged against",
@@ -83,6 +87,8 @@ export const WORDS = {
   "dispute.deciding": "Deciding…",
   "dispute.decision": "Decision",
   "dispute.decision-failed": "The decision couldn't be made just now.",
+  "dispute.decision-cannot":
+    "The decision on this dispute can't be made. What you said is saved, and the rest of your debrief is still here.",
 
   "optional-sentence": "Add a sentence (optional)",
 

@@ -1,0 +1,19 @@
+import type { ReactNode } from "react";
+import { WORDS } from "@/authored/interface-words";
+
+// IF-15
+export function FlightEndedPanel({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-foreground/20 px-4 py-[5vh] backdrop-blur-md">
+      <section
+        aria-labelledby="debrief-heading"
+        className="w-full max-w-3xl rounded-overlay bg-overlay p-8 shadow-lg ring-1 ring-border"
+      >
+        <h2 id="debrief-heading" className="mb-6 text-xs font-semibold text-muted-foreground">
+          {WORDS["end.divider"]}
+        </h2>
+        {children}
+      </section>
+    </div>
+  );
+}

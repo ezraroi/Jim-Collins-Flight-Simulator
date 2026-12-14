@@ -33,6 +33,7 @@ export async function endFlight(
       const stands = await written(store, event);
       if (!stands.ok || !stands.value.added) return flightOf(stands);
       const inTransaction = { executeSql: (text: string, values?: unknown[]) => client.query(text, values) };
+      await queue.send("consolidation", { flightId: view.flightId, retry: 0 }, inTransaction);
       await queue.send("debrief", { flightId: view.flightId, retry: 0 }, inTransaction);
       await queue.send("session-analyzer", { flightId: view.flightId, retry: 0 }, inTransaction);
       return ok({ flightId: view.flightId });

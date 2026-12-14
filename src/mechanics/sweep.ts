@@ -6,6 +6,8 @@ import type { PilotDirectory } from "./pilot-directory";
 import { notOk, ok, type Result } from "./result";
 import { stampNow, type SessionAnalyzerServices } from "./session-analyzer";
 import { nextRunRetry, sessionAnalyzerStands, type SessionAnalyzerStands } from "./session-analyzer-stands";
+import { hasUsedReport } from "./post-flight-job";
+import { OWES_SHARED_QUOTES_STEPS, owesSharedQuotes, SHARED_QUOTES } from "./shared-quotes";
 
 export interface SweepServices extends SessionAnalyzerServices {
   queue: JobQueue;
@@ -21,34 +23,74 @@ const OWED_AFTER_THE_FLIGHT = [
   "undeclared-help comparison",
 ] as const satisfies readonly Step[];
 
-const owesWork = (steps: FlightRecord) =>
-  steps.some((e) => e.step === "end flight") &&
-  OWED_AFTER_THE_FLIGHT.some((step) => !steps.some((e) => e.step === step));
+// MVP §11, *The Run Harness*
+const LIGHT_STEPS = [
+  "end flight",
+  SHARED_QUOTES,
+  ...OWED_AFTER_THE_FLIGHT,
+  "session analyzer",
+  "session analyzer failed",
+  "session analyzer reopened",
+] as const satisfies readonly Step[];
 
-const lacksCodeWork = (record: FlightRecord) =>
-  !record.some((e) => e.step === "dropped declarations") ||
-  (record.some((e) => e.step === "evaluator" && e.data.outcome === "accepted") &&
-    !record.some((e) => e.step === "undeclared-help comparison"));
+const has = (steps: FlightRecord, step: Step) => steps.some((e) => e.step === step);
 
-function owedJob(record: FlightRecord, stands: SessionAnalyzerStands, now: string): number | undefined {
+const readsCalls = (steps: FlightRecord) =>
+  !has(steps, SHARED_QUOTES) || (has(steps, "dropped declarations") && !has(steps, "undeclared-help comparison"));
+
+const byFlight = (flights: readonly FlightRecord[]) =>
+  new Map(flights.flatMap((events) => (events[0] === undefined ? [] : [[events[0].flightId, events] as const])));
+
+interface Standing {
+  flightId: string;
+  stands: SessionAnalyzerStands;
+  owesSharedQuotes: boolean;
+  lacksCodeWork: boolean;
+}
+
+function owedJob({ stands, lacksCodeWork }: Standing, now: string): number | undefined {
   if (stands.stands === "owed") return Date.parse(stands.due) <= Date.parse(now) ? stands.retry : undefined;
-  return stands.stands === "done" && lacksCodeWork(record) ? 0 : undefined;
+  return stands.stands === "done" && lacksCodeWork ? 0 : undefined;
+}
+
+// MVP §9; MVP §11, *The Run Harness*
+async function flightStanding(
+  services: ReadServices,
+  pilotId: string,
+  flightId: string,
+  steps: FlightRecord,
+  now: string,
+): Promise<Standing | undefined> {
+  const light = sessionAnalyzerStands(steps, now, () => undefined);
+  const record = light.stands === "failed for good" ? await services.store.flight(pilotId, flightId) : undefined;
+  const read =
+    record ?? (readsCalls(steps) ? await services.store.flight(pilotId, flightId, OWES_SHARED_QUOTES_STEPS) : []);
+  const owes = owesSharedQuotes(read);
+  if (!owes && OWED_AFTER_THE_FLIGHT.every((step) => has(steps, step))) return undefined;
+  return {
+    flightId,
+    stands: record === undefined ? light : sessionAnalyzerStands(record, now, () => stampNow(services, record)),
+    owesSharedQuotes: owes,
+    lacksCodeWork:
+      !has(steps, "dropped declarations") || (hasUsedReport(read) && !has(steps, "undeclared-help comparison")),
+  };
+}
+
+async function pilotStanding(services: ReadServices, pilotId: string, now: string): Promise<Standing[]> {
+  const standing: Standing[] = [];
+  for (const [flightId, steps] of byFlight(await services.store.pilotFlights(pilotId, LIGHT_STEPS))) {
+    if (!has(steps, "end flight")) continue;
+    const flight = await flightStanding(services, pilotId, flightId, steps, now);
+    if (flight !== undefined) standing.push(flight);
+  }
+  return standing;
 }
 
 async function endedFlightsStanding(services: ReadServices) {
   const now = services.clockAndIds.now();
-  const standing = [];
+  const standing: Standing[] = [];
   for (const pilotId of await services.pilots.pilotIds())
-    for (const steps of await services.store.pilotFlights(pilotId, ["end flight", ...OWED_AFTER_THE_FLIGHT])) {
-      const [first] = steps;
-      if (first === undefined || !owesWork(steps)) continue;
-      const record = await services.store.flight(pilotId, first.flightId);
-      standing.push({
-        flightId: first.flightId,
-        record,
-        stands: sessionAnalyzerStands(record, now, () => stampNow(services, record)),
-      });
-    }
+    standing.push(...(await pilotStanding(services, pilotId, now)));
   return { now, standing };
 }
 
@@ -56,10 +98,15 @@ async function endedFlightsStanding(services: ReadServices) {
 export async function sweep(services: SweepServices, write?: WriteLine): Promise<void> {
   const { now, standing } = await endedFlightsStanding(services);
   let due = 0;
-  for (const { flightId, record, stands } of standing) {
-    const retry = owedJob(record, stands, now);
+  for (const flight of standing) {
+    // MVP §11, *The Run Harness*
+    if (flight.owesSharedQuotes) {
+      await services.queue.send("consolidation", { flightId: flight.flightId, retry: 0 });
+      due++;
+    }
+    const retry = owedJob(flight, now);
     if (retry === undefined) continue;
-    await services.queue.send("session-analyzer", { flightId, retry });
+    await services.queue.send("session-analyzer", { flightId: flight.flightId, retry });
     due++;
   }
   log({ level: "info", event: "sweep", flights: standing.length, due }, write);

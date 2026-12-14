@@ -456,3 +456,5 @@ export function lastFlownPackageOnAim(
     .sort((a, b) => a.at - b.at);
   return flown.at(-1)?.pkg ?? null;
 }
+
+export const ended = (record: FlightRecord) => record.find((e) => e.step === "end flight");

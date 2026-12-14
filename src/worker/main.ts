@@ -5,11 +5,13 @@ import { loadAuthoredTexts } from "@/mechanics/authored-texts";
 import { systemClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadCollins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
+import { consolidationFailed, writeConsolidation } from "@/mechanics/consolidation";
 import { debriefFailed, writeDebrief } from "@/mechanics/debrief";
 import { decideDispute, decisionFailed } from "@/mechanics/dispute";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient } from "@/mechanics/generate";
 import {
+  consolidationExpiry,
   debriefExpiry,
   disputeDecisionExpiry,
   jobQueue,
@@ -24,7 +26,7 @@ import { pilotDirectory } from "@/mechanics/pilot-directory";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
 import { packageAttempt, preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
 import { analyzeSession, sessionAnalyzerFailed } from "@/mechanics/session-analyzer";
-import { sweep } from "@/mechanics/session-analyzer-owed";
+import { sweep } from "@/mechanics/sweep";
 import { jobHandler } from "./job-handler";
 
 const config = loadConfig();
@@ -45,6 +47,7 @@ const services = {
   pilots: pilotDirectory(database, systemClockAndIds, config.signIn.pilotAddresses),
   queue: jobQueue(boss, {
     "package-attempt": packageAttemptExpiry(config.model),
+    consolidation: consolidationExpiry(config.model),
     debrief: debriefExpiry(config.model),
     "dispute-decision": disputeDecisionExpiry(config.model),
     "session-analyzer": sessionAnalyzerExpiry(config.model),
@@ -66,6 +69,14 @@ await boss.work(
 await boss.work(
   "preparation-failed",
   jobHandler("preparation-failed", (data) => preparationFailed(services, data)),
+);
+await boss.work(
+  "consolidation",
+  jobHandler("consolidation", (data) => writeConsolidation(services, data)),
+);
+await boss.work(
+  "consolidation-failed",
+  jobHandler("consolidation-failed", (data) => consolidationFailed(services, data)),
 );
 await boss.work(
   "debrief",
@@ -92,11 +103,11 @@ await boss.work(
   jobHandler("session-analyzer-failed", (data) => sessionAnalyzerFailed(services, data)),
 );
 await boss.work(
-  "session-analyzer-sweep",
-  jobHandler("session-analyzer-sweep", () => sweep(services)),
+  "sweep",
+  jobHandler("sweep", () => sweep(services)),
 );
-await boss.schedule("session-analyzer-sweep", SWEEP_SCHEDULE, {});
-await services.queue.send("session-analyzer-sweep", {});
+await boss.schedule("sweep", SWEEP_SCHEDULE, {});
+await services.queue.send("sweep", {});
 log({ level: "info", event: "worker-started" });
 
 for (const signal of ["SIGTERM", "SIGINT"] as const)
