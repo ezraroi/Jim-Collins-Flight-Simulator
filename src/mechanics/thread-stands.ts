@@ -11,7 +11,12 @@ export type ThreadStands =
 export const isTalking = (t: { stands: ThreadStands }) =>
   t.stands === "evaluator" || t.stands === "pilot" || t.stands === "talk failed" || t.stands === "talk cannot continue";
 
-export const undecided = (threads: readonly { feedbackId: string; stands: ThreadStands }[]): string | null => {
-  const waiting = threads.filter((t) => t.stands !== "decided").map((t) => `${t.feedbackId} ${t.stands}`);
+// IF-25, IF-29
+export const undecided = (
+  threads: readonly { feedbackId: string; stands: ThreadStands; nextRetry?: number }[],
+): string | null => {
+  const waiting = threads
+    .filter((t) => t.stands !== "decided")
+    .map((t) => [t.feedbackId, t.stands, ...(t.nextRetry === undefined ? [] : [String(t.nextRetry)])].join(" "));
   return waiting.length === 0 ? null : waiting.join(", ");
 };

@@ -34,6 +34,7 @@ import { firstCallChoice, type ModelChoice, type Models } from "./models";
 import {
   acceptedCall,
   jobStands,
+  nextRetry,
   queueAgain,
   writeJobFailed,
   type JobStands,
@@ -94,6 +95,7 @@ export interface Thread {
   turns: { speaker: "pilot" | "evaluator"; turnIndex: number; text: string }[];
   stands: ThreadStands;
   decision?: string;
+  nextRetry?: number;
 }
 
 export interface DisputesView {
@@ -190,8 +192,12 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
   const used = acceptedCall(DECISION, record, { feedbackId });
   if (used !== undefined)
     return { ...thread, stands: "decided", decision: DisputeDecisionOutput.parse(used.data.output).reason };
-  if (talkEnded(record, feedbackId))
-    return { ...thread, stands: DECISION_STANDS[jobStands(DECISION, record, { feedbackId })] };
+  if (talkEnded(record, feedbackId)) {
+    const stands = DECISION_STANDS[jobStands(DECISION, record, { feedbackId })];
+    return stands === "decision failed"
+      ? { ...thread, stands, nextRetry: nextRetry(DECISION, record, { feedbackId }) }
+      : { ...thread, stands };
+  }
   const last = turns.at(-1);
   if (last?.speaker === "evaluator") return { ...thread, stands: "pilot" };
   const next = (last?.turnIndex ?? 0) + 1;

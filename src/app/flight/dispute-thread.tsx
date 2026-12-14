@@ -446,7 +446,7 @@ function ThreadView({ thread }: { thread: Thread }) {
           <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute={waiting} />
         </>
       ) : thread.stands === "decision failed" ? (
-        <DecisionFailed />
+        <DecisionFailed key={thread.nextRetry} />
       ) : thread.stands === "decision cannot" ? (
         <p role="alert" className="text-sm text-muted-foreground">
           {WORDS["dispute.decision-cannot"]}

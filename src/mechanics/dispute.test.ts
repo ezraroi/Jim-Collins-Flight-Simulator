@@ -70,6 +70,7 @@ import {
 import { reasonsOf } from "./result";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
 import { analyzeSession } from "./session-analyzer";
+import { undecided } from "./thread-stands";
 
 const database = migratedTestDatabase();
 
@@ -654,6 +655,28 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
     await decideDispute(servicesWith(fakeAnthropic()), third);
     expect((await threadOf(pilotId)).stands).toBe("decided");
     expect(await doneAtTheDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId, left: true } });
+  });
+
+  test("a try again that fails again reads as a change on the screen, so the decision's failure and its controls return without a reload: before any call, its job's death moves the next retry from 3 to 6, and so do three more failed calls (IF-25, IF-29)", async () => {
+    const { pilotId, flightId, feedbackId } = await talkedAndEnded();
+    const waiting = async () => undecided((await disputesOf(store(), pilotId))?.threads ?? []);
+    await decisionFailed(pilotActs(), await decisionFailedForGood(flightId, feedbackId));
+    expect(await threadOf(pilotId)).toMatchObject({ stands: "decision failed", nextRetry: 3 });
+    expect((await tryAgainDecision(pilotActs(), pilotId)).ok).toBe(true);
+    const [again] = await queuedDecisions(flightId);
+    expect(await threadOf(pilotId)).toMatchObject({ stands: "decision failed", nextRetry: 3 });
+    const beforeTheDeath = await waiting();
+    await decisionFailed(pilotActs(), await decisionFailedForGood(flightId, feedbackId, again?.retry));
+    expect(await threadOf(pilotId)).toMatchObject({ stands: "decision failed", nextRetry: 6 });
+    expect(await waiting()).not.toBe(beforeTheDeath);
+    expect((await tryAgainDecision(pilotActs(), pilotId)).ok).toBe(true);
+    const [third] = await queuedDecisions(flightId);
+    if (third === undefined) throw new Error("try again queues the job");
+    const beforeTheCalls = await waiting();
+    const failing = { status: 500 };
+    await decideDispute(servicesWith(fakeAnthropic({ decision: [failing, failing, failing] })), third);
+    expect(await threadOf(pilotId)).toMatchObject({ stands: "decision failed", nextRetry: 9 });
+    expect(await waiting()).not.toBe(beforeTheCalls);
   });
 
   test("a decision job that dies after its call at retry 3 is written stands decision failed, not deciding", async () => {
