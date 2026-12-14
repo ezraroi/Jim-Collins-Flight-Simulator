@@ -1,9 +1,11 @@
 import { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
+import { EVALUATION_REPORT_SCHEMA_VERSION, type EvaluationReport } from "@/authored/evaluation-report.schema";
 import { CONSOLIDATOR_INPUT_CONTRACT } from "@/authored/consolidator-input-contract";
 import {
   CONSOLIDATOR_OUTPUT_SCHEMA_VERSION,
   Consolidation,
   ConsolidatorOutput,
+  type SharedQuotes,
 } from "@/authored/consolidator-output.schema";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import type { AuthoredTexts } from "./authored-texts";
@@ -11,7 +13,7 @@ import type { ClockAndIds } from "./clock-and-ids";
 import { checkConsolidatorOutput, consolidationCheckSources } from "./consolidation-checks";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
-import { flightTranscript, flownPackage } from "./flight-record-views";
+import { evaluationReports, flightTranscript, flownPackage } from "./flight-record-views";
 import { generate, type GenerateServices } from "./generate";
 import { jobDataOf } from "./jobs";
 import type { Models } from "./models";
@@ -74,7 +76,7 @@ function consolidationContext(texts: AuthoredTexts, record: FlightRecord): Conte
 export async function writeConsolidation(services: ConsolidationServices, data: unknown): Promise<void> {
   const { flightId, retry: first } = jobDataOf("consolidation", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "consolidation");
-  if (acceptedCall(CONSOLIDATION, record) !== undefined) return;
+  if (acceptedCall(CONSOLIDATION, record) !== undefined) return recordSharedQuotes(services, pilotId, flightId);
   const context = consolidationContext(services.texts, record);
   const sources = consolidationCheckSources(record, context);
   await retried(
@@ -95,6 +97,7 @@ export async function writeConsolidation(services: ConsolidationServices, data: 
       }),
     first,
   );
+  await recordSharedQuotes(services, pilotId, flightId);
 }
 
 // SC §8.18; MVP §5; IF-34
@@ -235,4 +238,63 @@ export async function consolidationScreenOf(
     stands: consolidation.stands,
     view: consolidation.stands === "shown" ? consolidationPilotView(consolidation.consolidation) : null,
   };
+}
+
+// #121's forks; consolidator-output.schema.ts, `SharedQuotes`
+function quotesBothCite(output: ConsolidatorOutput, report: EvaluationReport): SharedQuotes["shared"] {
+  const shared = new Map<string, { appearanceIndexes: Set<number>; judgmentIds: Set<string> }>();
+  output.appearances.forEach((appearance, index) => {
+    for (const { from, quote } of appearance.evidence) {
+      if (from !== "pilot") continue;
+      const found = shared.get(quote) ?? { appearanceIndexes: new Set(), judgmentIds: new Set() };
+      found.appearanceIndexes.add(index);
+      shared.set(quote, found);
+    }
+  });
+  for (const judgment of report.judgments)
+    for (const { from, quote } of judgment.evidence)
+      if (from === "pilot") shared.get(quote)?.judgmentIds.add(judgment.id);
+  return [...shared].flatMap(([quote, { appearanceIndexes, judgmentIds }]) =>
+    judgmentIds.size === 0
+      ? []
+      : [{ quote, appearanceIndexes: [...appearanceIndexes].sort((a, b) => a - b), judgmentIds: [...judgmentIds] }],
+  );
+}
+
+const debriefAccepted = (e: FlightEvent) => e.step === "evaluator" && e.attempt === "" && e.data.outcome === "accepted";
+
+// MVP §9; MVP §11, *The Run Harness*
+export const owesSharedQuotes = (record: FlightRecord): boolean =>
+  ended(record) !== undefined &&
+  acceptedCall(CONSOLIDATION, record) !== undefined &&
+  record.some(debriefAccepted) &&
+  !record.some((e) => e.step === "shared quotes");
+
+// #121's forks; MVP §5, row 6a: written once both outputs are accepted, against the first Evaluation Report only
+export async function recordSharedQuotes(
+  { store, clockAndIds }: PilotActServices,
+  pilotId: string,
+  flightId: string,
+): Promise<void> {
+  const record = await store.flight(pilotId, flightId);
+  const consolidated = acceptedCall(CONSOLIDATION, record);
+  if (consolidated === undefined || !owesSharedQuotes(record)) return;
+  const [report] = evaluationReports(record);
+  if (report === undefined) throw new Error("an accepted Evaluator call gives no report");
+  const stands = await written(
+    store,
+    FlightEvent.parse({
+      ...keyAt(flightId, "shared quotes"),
+      pilotId,
+      at: clockAndIds.now(),
+      data: {
+        producedWith: {
+          consolidatorOutputSchema: CONSOLIDATOR_OUTPUT_SCHEMA_VERSION,
+          evaluationReportSchema: EVALUATION_REPORT_SCHEMA_VERSION,
+        },
+        shared: quotesBothCite(ConsolidatorOutput.parse(consolidated.data.output), report),
+      },
+    }),
+  );
+  if (!stands.ok) throw new Error(`the record refused "shared quotes": ${stands.reasons.join("; ")}`);
 }

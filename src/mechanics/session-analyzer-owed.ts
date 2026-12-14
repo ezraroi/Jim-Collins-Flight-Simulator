@@ -1,4 +1,5 @@
 import { FlightEvent, type FlightRecord, type Step } from "@/authored/flight-record.schema";
+import { owesSharedQuotes } from "./consolidation";
 import { jobFlight, keyAt, written } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
 import { log, type WriteLine } from "./log";
@@ -19,6 +20,7 @@ const OWED_AFTER_THE_FLIGHT = [
   "session evidence package",
   "dropped declarations",
   "undeclared-help comparison",
+  "shared quotes",
 ] as const satisfies readonly Step[];
 
 const owesWork = (steps: FlightRecord) =>
@@ -57,6 +59,11 @@ export async function sweep(services: SweepServices, write?: WriteLine): Promise
   const { now, standing } = await endedFlightsStanding(services);
   let due = 0;
   for (const { flightId, record, stands } of standing) {
+    // MVP §11, *The Run Harness*: the consolidation job's re-run, its output accepted, writes only what is owed
+    if (owesSharedQuotes(record)) {
+      await services.queue.send("consolidation", { flightId, retry: 0 });
+      due++;
+    }
     const retry = owedJob(record, stands, now);
     if (retry === undefined) continue;
     await services.queue.send("session-analyzer", { flightId, retry });
