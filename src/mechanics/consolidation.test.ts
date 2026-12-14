@@ -322,7 +322,7 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
 });
 
 describe("the pilot moves on from the consolidation to the debrief, and only then is the debrief shown (IF-35, IF-16; the flight-record schema)", () => {
-  test("to-debrief is refused while the consolidation is written, and records nothing", async () => {
+  test("to-debrief is not allowed while the consolidation is written, and records nothing", async () => {
     const { pilotId, flightId } = await flownAndEnded();
     expect((await closeConsolidation(pilotActs(), pilotId)).ok).toBe(false);
     expect((await store().flight(pilotId, flightId)).some((e) => e.step === "consolidation closed")).toBe(false);
@@ -379,7 +379,7 @@ describe("a consolidation that cannot be written never locks the pilot in (IF-36
     expect(await consolidationOf(store(), pilotId)).toMatchObject({ stands: "shown" });
   });
 
-  test("try again is refused while the consolidation is written, and once it is shown", async () => {
+  test("try again is not allowed while the consolidation is written, and once it is shown", async () => {
     const { pilotId, flightId, job } = await flownAndEnded();
     expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(false);
     await writeConsolidation(servicesWith(fakeAnthropic()), job);
@@ -400,7 +400,7 @@ describe("a consolidation that cannot be written never locks the pilot in (IF-36
     expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
   });
 
-  test("a call the API refuses outright is not retried: the consolidation stands cannot, and try again is refused", async () => {
+  test("a call the API refuses outright is not retried: the consolidation stands cannot, and try again is not allowed", async () => {
     const { pilotId, flightId, job } = await flownAndEnded();
     const fake = fakeAnthropic({ consolidator: [{ status: 400 }] });
     await writeConsolidation(servicesWith(fake), job);
@@ -414,7 +414,7 @@ describe("a consolidation that cannot be written never locks the pilot in (IF-36
     ["failed", [failing, failing, failing]],
     ["cannot", [{ status: 400 }]],
   ] as const)(
-    "to-debrief from %s records *consolidation closed* once, *debrief shown* then follows, and that flight has no consolidation: try again is refused",
+    "to-debrief from %s records *consolidation closed* once, *debrief shown* then follows, and that flight has no consolidation: try again is not allowed",
     async (stands, replies) => {
       const { pilotId, flightId, job, debrief } = await flownAndEnded();
       await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [...replies] })), job);
