@@ -3,7 +3,7 @@ import { EVALUATOR_DEBRIEF_INPUT_CONTRACT } from "@/authored/evaluator-input-con
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import { constitutionSections, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
-import { owesConsolidationClosed } from "./consolidation";
+import { owesConsolidationClosed, recordSharedQuotes } from "./consolidation";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { checkEvaluationReport, pilotView, type PilotView, type ReportSources } from "./evaluation-report-checks";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
@@ -129,7 +129,10 @@ const hasUsedReport = (record: FlightRecord) => acceptedCall(DEBRIEF, record) !=
 export async function writeDebrief(services: DebriefServices, data: unknown): Promise<void> {
   const { flightId, retry: first } = jobDataOf("debrief", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "debrief");
-  if (hasUsedReport(record)) return compareWhenBothExist(services, pilotId, flightId);
+  if (hasUsedReport(record)) {
+    await compareWhenBothExist(services, pilotId, flightId);
+    return recordSharedQuotes(services, pilotId, flightId);
+  }
   const context = debriefContext(services.texts, record);
   const sources = reportSources(record);
   await retried(
@@ -157,6 +160,7 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
     first,
   );
   await compareWhenBothExist(services, pilotId, flightId);
+  await recordSharedQuotes(services, pilotId, flightId);
 }
 
 export const debriefFailed = (services: PilotActServices, data: unknown): Promise<void> =>
