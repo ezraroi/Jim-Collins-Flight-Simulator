@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { AIM_WORDS, PILOT_OPTION_WORDS, WORDS } from "../src/authored/interface-words";
+import { collinsPlainHeading, collinsPlainText } from "../src/mechanics/collins-markdown";
 import {
   AFTER_END,
   DECIDING,
@@ -325,12 +326,14 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
         const opened = flat(await panel.getByRole("group", { name: entry.nodeName }).innerText());
         let from = 0;
         for (const section of entry.sections) {
-          for (const part of [KIND_WORDS[section.kind], section.heading ?? "", flat(section.text).slice(0, 60)]) {
+          const shown = [collinsPlainHeading(section.heading ?? ""), flat(collinsPlainText(section.text)).slice(0, 60)];
+          for (const part of [KIND_WORDS[section.kind], ...shown]) {
             const found = opened.indexOf(part, from);
             expect(found, `${entry.nodeName}: "${part}" in its place`).toBeGreaterThanOrEqual(from);
             from = found + part.length;
           }
         }
+        expect(opened).not.toMatch(/\]\(|<br|[\w-]+\.md\b/i);
       }
       expect(page.url()).toBe(url);
     });
@@ -342,7 +345,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       kinds.filter((k) => k === "generated report").length,
     );
     const around = [concept, modelledOn]
-      .flatMap((e) => e.sections.flatMap((s) => [flat(s.text), s.heading ?? ""]))
+      .flatMap((e) => e.sections.flatMap((s) => [flat(collinsPlainText(s.text)), collinsPlainHeading(s.heading ?? "")]))
       .filter((part) => part !== "")
       .sort((a, b) => b.length - a.length)
       .reduce((text, part) => text.split(part).join(" "), flat(await panel.innerText()));

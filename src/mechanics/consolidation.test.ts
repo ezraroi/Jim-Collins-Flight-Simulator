@@ -255,7 +255,7 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
     expect(shown.consolidation.cases[0]?.sections.map((s) => s.kind).length).toBeGreaterThan(0);
   });
 
-  test("the concept's name and each case's open, on the pilot's screen, the text the bundle holds for it, each section with its heading, its kind and its text exactly as the bundle holds them; a flight with no case opens the concept's only (IF-34)", async () => {
+  test("the concept's name and each case's open, on the pilot's screen, the text the bundle holds for it: each section's heading, kind and text reach the screen as the bundle holds them, for the screen to render their Markdown (collins-markdown.ts); a flight with no case opens the concept's only (IF-34)", async () => {
     const textOf = (record: FlightRecord, nodeId: string) => {
       const found = CollinsEvidenceBundle.parse(record.find((e) => e.step === "bundle")?.data).entries.find(
         (e) => e.nodeId === nodeId,
