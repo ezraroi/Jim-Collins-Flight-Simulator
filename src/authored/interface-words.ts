@@ -87,7 +87,8 @@ export const WORDS = {
   "dispute.deciding": "Deciding…",
   "dispute.decision": "Decision",
   "dispute.decision-failed": "The decision couldn't be made just now.",
-  "dispute.decision-cannot": "The decision on this dispute can't be made.",
+  "dispute.decision-cannot":
+    "The decision on this dispute can't be made. What you said is saved, and the rest of your debrief is still here.",
 
   "optional-sentence": "Add a sentence (optional)",
 
