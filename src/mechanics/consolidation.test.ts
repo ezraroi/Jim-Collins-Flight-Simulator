@@ -426,6 +426,21 @@ describe("a consolidation that cannot be written never locks the pilot in (IF-36
       expect(await queued("consolidation", flightId)).toEqual([]);
     },
   );
+
+  test("a job try again queued, run after the pilot moved on, calls no model and adds nothing: that flight has no consolidation", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [failing, failing, failing] })), job);
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    const [again] = await queued("consolidation", flightId);
+    if (again === undefined) throw new Error("try again queues the job");
+    expect((await closeConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    const before = await store().flight(pilotId, flightId);
+    const fake = fakeAnthropic();
+    await writeConsolidation(servicesWith(fake), again);
+    expect(consolidatorRequests(fake)).toEqual([]);
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
+    expect(await consolidationScreenOf(store(), pilotId)).toMatchObject({ movedOn: true, view: null });
+  });
 });
 
 describe("*consolidation failed*: each consolidation job that fails for good is recorded once, at the retry of its first attempt, and leaves the pilot free to try again or go on to the debrief (IF-36; MVP §11, *The Run Harness*)", () => {

@@ -84,6 +84,8 @@ export async function writeConsolidation(services: ConsolidationServices, data: 
   const { flightId, retry: first } = jobDataOf("consolidation", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "consolidation");
   if (acceptedCall(CONSOLIDATION, record) !== undefined) return recordSharedQuotes(services, pilotId, flightId);
+  // IF-36: once the pilot moved on, that flight has no consolidation
+  if (record.some((e) => e.step === CONSOLIDATION.movedOn)) return;
   const context = consolidationContext(services.texts, record);
   const sources = consolidationCheckSources(record, context);
   await retried(
