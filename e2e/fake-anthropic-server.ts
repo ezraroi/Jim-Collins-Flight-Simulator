@@ -209,6 +209,17 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
 
 const consolidatorCalls = new Map<unknown, number>();
 
+// IF-29
+function refusedAgain(parts: Map<string, unknown>): boolean {
+  const said = [parts.get("flight-transcript")].flat();
+  const calls = consolidatorCalls.get(get(parts.get("collins-evidence-bundle"), "id")) ?? 0;
+  return (
+    said.some((e) => get(e, "from") === "pilot" && String(get(e, "text")).includes(REFUSED_AGAIN)) &&
+    calls > REFUSED_CONSOLIDATIONS &&
+    calls <= 2 * REFUSED_CONSOLIDATIONS
+  );
+}
+
 // consolidator-output.schema.ts; CO-03, CO-04, CO-06, CO-08
 function consolidatorOutput(parts: Map<string, unknown>): string {
   const said = [parts.get("flight-transcript")].flat();
@@ -340,7 +351,8 @@ createServer((request, response) => {
             : parts.has("gate-findings-schema")
               ? passingFindings(parts)
               : designerOutput(parts);
-    void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
+    const delay = parts.has("consolidator-output-schema") && refusedAgain(parts) ? 0 : REPLY_DELAY_MILLISECONDS;
+    void setTimeout(delay).then(() => {
       response.writeHead(200, { "content-type": "application/json", "request-id": REQUEST_ID });
       response.end(
         JSON.stringify({
