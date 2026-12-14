@@ -2,3 +2,7 @@ services:
   web:
     ports:
       - "127.0.0.1::3000"
+
+  fake-anthropic:
+    ports:
+      - "127.0.0.1::8080"

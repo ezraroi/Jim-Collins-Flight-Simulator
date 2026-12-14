@@ -21,6 +21,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the check stack's image alongside the install (local-stack.ts, FILES.check)
+        run: |
+          name="$(docker compose --env-file /dev/null config --format json | jq -r .name)-check"
+          (
+            status=0
+            docker compose --env-file /dev/null --file compose.yaml --file compose.check.yaml --file compose.fake-model.yaml \
+              --project-name "$name" build > "$RUNNER_TEMP/check-stack-build.log" 2>&1 || status=$?
+            echo "$status" > "$RUNNER_TEMP/check-stack-build.status"
+          ) < /dev/null > /dev/null 2>&1 &
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -43,6 +52,11 @@ jobs:
             echo "::add-mask::$value"
             echo "$name=$value" >> "$GITHUB_ENV"
           done
+      - name: Wait for the check stack's image
+        run: |
+          while [ ! -f "$RUNNER_TEMP/check-stack-build.status" ]; do sleep 1; done
+          cat "$RUNNER_TEMP/check-stack-build.log"
+          exit "$(cat "$RUNNER_TEMP/check-stack-build.status")"
       - run: npm run e2e
       - if: failure()
         run: cat test-results/check-stack.log || true

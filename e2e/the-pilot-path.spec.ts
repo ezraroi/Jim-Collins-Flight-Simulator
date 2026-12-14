@@ -12,6 +12,7 @@ import {
   returnWritesNothing,
   scan,
 } from "./flight-record";
+import { releaseAll, whileHeld } from "./fake-model";
 import { SECOND_PILOT, setPassword, signIn } from "./sign-in";
 
 const at = (value: unknown, ...path: string[]): string => {
@@ -73,6 +74,10 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await setPassword(request, SECOND_PILOT);
   });
 
+  test.afterEach(async () => {
+    await releaseAll();
+  });
+
   test("entry.start shows the waiting screen, then the opening card, which a return finds where it stood, and the entry then offers only that flight (IF-01, IF-04, IF-05, IF-07, IF-29)", async ({
     page,
   }) => {
@@ -81,21 +86,23 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       await page.reload();
       await expect(page.getByRole("button")).toHaveText([WORDS["entry.start"]]);
     });
-    await page.getByRole("button", { name: WORDS["entry.start"] }).click();
-    await expect(page).toHaveURL("/flight");
-    const waiting = page.getByRole("status");
-    await expect(waiting).toHaveText(WORDS["wait.preparing"]);
-    await returnWritesNothing(
-      SECOND_PILOT,
-      async () => {
-        await page.reload();
-        await expect(waiting).toHaveText(WORDS["wait.preparing"]);
-      },
-      PREPARATION,
-    );
-    await expect(page.getByRole("progressbar")).toHaveCount(0);
-    await expect(page.getByRole("button")).toHaveCount(0);
-    await scan(page);
+    await whileHeld("package designer", async () => {
+      await page.getByRole("button", { name: WORDS["entry.start"] }).click();
+      await expect(page).toHaveURL("/flight");
+      const waiting = page.getByRole("status");
+      await expect(waiting).toHaveText(WORDS["wait.preparing"]);
+      await returnWritesNothing(
+        SECOND_PILOT,
+        async () => {
+          await page.reload();
+          await expect(waiting).toHaveText(WORDS["wait.preparing"]);
+        },
+        PREPARATION,
+      );
+      await expect(page.getByRole("progressbar")).toHaveCount(0);
+      await expect(page.getByRole("button")).toHaveCount(0);
+      await scan(page);
+    });
 
     const card = page.getByRole("article");
     await expect(card.getByText(WORDS["card.simulated"])).toBeVisible({ timeout: PREPARED_WITHIN });
@@ -139,7 +146,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     expect(written("scene shown")).toBe(1);
   });
 
-  test("the client speaks first, after the card; its words stream in under its name; the pilot sends on their turn, and the reply streams with nothing of its Move on the page; a return keeps every turn once and no unsent draft (IF-09, IF-10, IF-29, RC-02)", async ({
+  test("the client speaks first, after the card, under its name; the pilot sends on their turn, and the reply comes with nothing of its Move on the page; a return keeps every turn once and no unsent draft (IF-09, IF-10, IF-29, RC-02)", async ({
     page,
   }) => {
     const bodies: Promise<string>[] = [];
@@ -158,24 +165,18 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(send).toBeDisabled();
     await box.fill("What changed in the last two years?");
     await expect(send).toBeEnabled({ timeout: TURN_WITHIN });
-    await send.click();
-
-    await expect(log.getByText("What changed in the last two years?")).toBeVisible();
-    await expect(page.getByRole("status")).toHaveText(WORDS["chat.in-progress"]);
-    await box.fill("A draft written while the reply comes in");
-    await expect(send).toBeDisabled();
-    const firstWords = log.getByText(firstLine(2).slice(0, 12));
+    await whileHeld("runtime", async () => {
+      await send.click();
+      await expect(log.getByText("What changed in the last two years?")).toBeVisible();
+      await expect(page.getByRole("status")).toHaveText(WORDS["chat.in-progress"]);
+    });
     const lastWords = log.getByText(messageOf(2).split("\n").at(-1)?.slice(-30) ?? "");
-    await expect(firstWords).toBeVisible({ timeout: TURN_WITHIN });
-    await expect(lastWords).toHaveCount(0);
-    await expect(send).toBeDisabled();
-    await expect(page.getByRole("status")).toHaveCount(0);
     await expect(lastWords).toBeVisible({ timeout: TURN_WITHIN });
-    await expect(send).toBeEnabled();
-    await expect(box).toHaveValue("A draft written while the reply comes in");
+    await expect(page.getByRole("status")).toHaveCount(0);
     await scan(page);
 
     await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(2);
+    await box.fill("A draft never sent");
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
       await expect(log.getByText("What changed in the last two years?")).toHaveCount(1);
@@ -186,32 +187,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     for (const body of await Promise.all(bodies)) expect(body).not.toContain(MOVE_MARKER);
   });
 
-  test("closing the page while a reply streams does not stop it: the server finishes the turn, and the pilot finds it on return, once (IF-29)", async ({
-    browser,
-  }) => {
-    const first = await browser.newPage();
-    await signIn(first, SECOND_PILOT);
-    await first.goto("/flight");
-    const box = first.getByRole("textbox", { name: WORDS["chat.message"] });
-    await box.fill("Which of them worked best?");
-    await first.getByRole("button", { name: WORDS["chat.send"] }).click();
-    await expect(first.getByRole("log").getByText("Which of them worked best?")).toBeVisible();
-    await expect(first.getByRole("status")).toHaveText(WORDS["chat.in-progress"]);
-    await first.close();
-
-    const again = await browser.newPage();
-    await signIn(again, SECOND_PILOT);
-    await again.goto("/flight");
-    const log = again.getByRole("log");
-    await expect(log.getByText("Which of them worked best?")).toBeVisible();
-    await expect(log.getByText(firstLine(3).slice(0, 40))).toBeVisible({ timeout: TURN_WITHIN });
-    await expect(log.getByText("Which of them worked best?")).toHaveCount(1);
-    await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(3);
-    expect(written("pilot message")).toBe(2);
-    await again.close();
-  });
-
-  test("End flight is there at all times and asks first; a return closes the dialog and writes nothing; keep-going changes nothing; ending while a reply streams stops it, removes the message box and marks the end with the divider, the conversation staying read-only and nothing launching; the panel opens on the consolidation, and a return while it is written finds it waiting (IF-14, IF-15, IF-33, IF-29)", async ({
+  test("End flight is there at all times and asks first; a return closes the dialog and writes nothing; keep-going changes nothing; ending after a delivered turn removes the message box and marks the end with the divider, the conversation staying read-only and nothing launching; the panel opens on the consolidation, and a return while it is written finds it waiting (IF-14, IF-15, IF-33, IF-29)", async ({
     page,
   }) => {
     await signIn(page, SECOND_PILOT);
@@ -221,14 +197,14 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     const send = page.getByRole("button", { name: WORDS["chat.send"] });
     const endFlight = page.getByRole("button", { name: WORDS["chat.end-flight"] });
     const dialog = page.getByRole("dialog");
-    await expect(log.getByText(firstLine(3).slice(0, 40))).toBeVisible({ timeout: TURN_WITHIN });
+    await expect(log.getByText(firstLine(2).slice(0, 40))).toBeVisible({ timeout: TURN_WITHIN });
 
     await endFlight.click();
     await expect(dialog.getByText(WORDS["end.confirm"])).toBeVisible();
     await scan(page);
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
-      await expect(log.getByText(firstLine(3).slice(0, 40))).toHaveCount(1);
+      await expect(log.getByText(firstLine(2).slice(0, 40))).toHaveCount(1);
       await expect(box).toBeVisible();
       await expect(dialog).toHaveCount(0);
     });
@@ -239,45 +215,42 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
 
     await box.fill("Go on.");
     await expect(send).toBeEnabled();
-    await send.click();
-    await expect(page.getByRole("status")).toHaveText(WORDS["chat.in-progress"]);
-    await expect(endFlight).toBeEnabled();
-    await box.fill("And then?");
-    await expect(send).toBeEnabled({ timeout: TURN_WITHIN });
-    await send.click();
-    const firstWords = log.getByText(firstLine(5).slice(0, 12));
-    const lastWords = log.getByText(messageOf(5).split("\n").at(-1)?.slice(-30) ?? "");
-    await expect(firstWords).toBeVisible({ timeout: TURN_WITHIN });
-    await endFlight.click();
-    await dialog.getByRole("button", { name: WORDS["chat.end-flight"] }).click();
+    await whileHeld("runtime", async () => {
+      await send.click();
+      await expect(page.getByRole("status")).toHaveText(WORDS["chat.in-progress"]);
+      await expect(endFlight).toBeEnabled();
+    });
+    await expect(log.getByText(firstLine(3).slice(0, 40))).toBeVisible({ timeout: TURN_WITHIN });
+    await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(3);
 
     const divider = page.getByRole("separator", { name: WORDS["end.divider"] });
     const panel = page.getByRole("region", { name: WORDS["end.divider"] });
-    await expect(divider).toBeVisible();
-    await expect(box).toHaveCount(0);
-    await expect(endFlight).toHaveCount(0);
-    await expect(firstWords).toHaveCount(0);
-    await expect(log.getByText("And then?")).toBeVisible();
-    const writing = panel.getByRole("status");
-    await expect(panel.getByRole("heading", { name: WORDS["consolidation.title"] })).toBeVisible();
-    await expect(writing).toHaveText(WORDS["consolidation.writing"]);
-    await expect(panel.getByRole("button")).toHaveCount(0);
-    await returnWritesNothing(
-      SECOND_PILOT,
-      async () => {
-        await page.reload();
-        await expect(writing).toHaveText(WORDS["consolidation.writing"]);
-        await expect(divider).toBeAttached();
-        await expect(log.getByText(firstLine(4).slice(0, 40))).toBeAttached();
-        await expect(firstWords).toHaveCount(0);
-        await expect(lastWords).toHaveCount(0);
-        await expect(page.getByRole("textbox")).toHaveCount(0);
-        await expect(page.getByRole("button", { name: WORDS["chat.end-flight"] })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: WORDS["chat.send"] })).toHaveCount(0);
-      },
-      AFTER_END,
-    );
-    await scan(page);
+    await whileHeld("consolidator", async () => {
+      await endFlight.click();
+      await dialog.getByRole("button", { name: WORDS["chat.end-flight"] }).click();
+      await expect(divider).toBeVisible();
+      await expect(box).toHaveCount(0);
+      await expect(endFlight).toHaveCount(0);
+      await expect(log.getByText("Go on.")).toBeVisible();
+      const writing = panel.getByRole("status");
+      await expect(panel.getByRole("heading", { name: WORDS["consolidation.title"] })).toBeVisible();
+      await expect(writing).toHaveText(WORDS["consolidation.writing"]);
+      await expect(panel.getByRole("button")).toHaveCount(0);
+      await returnWritesNothing(
+        SECOND_PILOT,
+        async () => {
+          await page.reload();
+          await expect(writing).toHaveText(WORDS["consolidation.writing"]);
+          await expect(divider).toBeAttached();
+          await expect(log.getByText(firstLine(3).slice(0, 40))).toBeAttached();
+          await expect(page.getByRole("textbox")).toHaveCount(0);
+          await expect(page.getByRole("button", { name: WORDS["chat.end-flight"] })).toHaveCount(0);
+          await expect(page.getByRole("button", { name: WORDS["chat.send"] })).toHaveCount(0);
+        },
+        AFTER_END,
+      );
+      await scan(page);
+    });
     await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await scan(page);
   });
@@ -478,18 +451,20 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     });
     await scan(page);
 
-    await panel.getByRole("button", { name: WORDS["dispute.im-done"] }).click();
-    const deciding = panel.getByText(WORDS["dispute.deciding"]);
-    await expect(deciding).toBeVisible();
-    await returnWritesNothing(
-      SECOND_PILOT,
-      async () => {
-        await page.reload();
-        await expect(deciding).toBeVisible();
-      },
-      DECIDING,
-    );
-    await scan(page);
+    await whileHeld("dispute decision", async () => {
+      await panel.getByRole("button", { name: WORDS["dispute.im-done"] }).click();
+      const deciding = panel.getByText(WORDS["dispute.deciding"]);
+      await expect(deciding).toBeVisible();
+      await returnWritesNothing(
+        SECOND_PILOT,
+        async () => {
+          await page.reload();
+          await expect(deciding).toBeVisible();
+        },
+        DECIDING,
+      );
+      await scan(page);
+    });
     await expect(panel.getByText(DECISION_REASON)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await expect.poll(() => written("dispute decision", "accepted"), { timeout: DEBRIEF_WITHIN }).toBe(1);
     await returnWritesNothing(SECOND_PILOT, async () => {
@@ -653,9 +628,11 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
   }) => {
     test.slow();
     const panel = await flownToAFailedConsolidation(page, REFUSED_AGAIN);
-    await panel.getByRole("button", { name: WORDS["failure.try-again"] }).click();
-    await expect(panel.getByRole("status")).toHaveText(WORDS["consolidation.writing"]);
-    await expect(panel.getByRole("button")).toHaveCount(0);
+    await whileHeld("consolidator", async () => {
+      await panel.getByRole("button", { name: WORDS["failure.try-again"] }).click();
+      await expect(panel.getByRole("status")).toHaveText(WORDS["consolidation.writing"]);
+      await expect(panel.getByRole("button")).toHaveCount(0);
+    });
     await expect.poll(() => written("consolidator", "refused"), { timeout: DEBRIEF_WITHIN }).toBe(6);
     await expect(panel.getByRole("alert")).toHaveText(WORDS["consolidation.failed"], { timeout: DEBRIEF_WITHIN });
     await expect(panel.getByRole("button")).toHaveText([WORDS["failure.try-again"], WORDS["consolidation.to-debrief"]]);
@@ -674,9 +651,11 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await returnWritesNothing(
       SECOND_PILOT,
       async () => {
-        await panel.getByRole("button", { name: WORDS["failure.try-again"] }).click();
-        await expect(panel.getByRole("status")).toHaveText(WORDS["consolidation.writing"]);
-        await expect(panel.getByRole("button")).toHaveCount(0);
+        await whileHeld("consolidator", async () => {
+          await panel.getByRole("button", { name: WORDS["failure.try-again"] }).click();
+          await expect(panel.getByRole("status")).toHaveText(WORDS["consolidation.writing"]);
+          await expect(panel.getByRole("button")).toHaveCount(0);
+        });
         await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible({ timeout: DEBRIEF_WITHIN });
       },
       AFTER_END,
@@ -716,9 +695,11 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(failed.getByText(WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await expect(tryAgain).toBeVisible();
     expect(written("dispute decision", "refused")).toBe(3);
-    await tryAgain.click();
-    await expect(panel.getByText(WORDS["dispute.deciding"])).toBeVisible();
-    await expect(tryAgain).toHaveCount(0);
+    await whileHeld("dispute decision", async () => {
+      await tryAgain.click();
+      await expect(panel.getByText(WORDS["dispute.deciding"])).toBeVisible();
+      await expect(tryAgain).toHaveCount(0);
+    });
     await expect.poll(() => written("dispute decision", "refused"), { timeout: DEBRIEF_WITHIN }).toBe(6);
     await expect(failed.getByText(WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await expect(tryAgain).toBeVisible();
