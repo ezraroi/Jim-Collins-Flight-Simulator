@@ -127,9 +127,14 @@ describe("the unit fake plays the Consolidator, as it does the Evaluator and the
   });
 });
 
-describe("the e2e fake server plays the Consolidator (#137)", () => {
+describe("the e2e fake server plays the Consolidator (#137), and holds a role's replies while a test holds them (#145)", () => {
   let server: ChildProcess | undefined;
   let client: ModelClient | undefined;
+  let origin = "";
+  const control = async (method: "GET" | "POST", path: string) => {
+    const response = await fetch(`${origin}${path}`, { method });
+    return { status: response.status, text: await response.text() };
+  };
   const served = () => {
     if (client === undefined) throw new Error("the fake server is not started");
     return client;
@@ -156,7 +161,8 @@ describe("the e2e fake server plays the Consolidator (#137)", () => {
         if (listening?.[1] !== undefined) resolve(listening[1]);
       });
     });
-    client = modelClient({ ...FAKE_SETTINGS, baseUrl: `http://127.0.0.1:${port}`, timeoutMilliseconds: 10_000 });
+    origin = `http://127.0.0.1:${port}`;
+    client = modelClient({ ...FAKE_SETTINGS, baseUrl: origin, timeoutMilliseconds: 10_000 });
   });
 
   afterAll(() => {
@@ -182,5 +188,33 @@ describe("the e2e fake server plays the Consolidator (#137)", () => {
     const replies = [];
     for (let call = 0; call < 4; call++) replies.push(ConsolidatorOutput.safeParse(await replyOf(served(), request)));
     expect(replies.map((r) => r.success)).toEqual([false, false, false, true]);
+  });
+
+  test("a held role's call is answered only when the test releases it, and a call of a role not held is answered at once", async () => {
+    const { request } = consolidatorRequest(FLIGHT_01);
+    expect(await control("POST", "/hold/runtime")).toEqual({ status: 204, text: "" });
+    ConsolidatorOutput.parse(await replyOf(served(), request));
+    expect(await control("POST", "/hold/consolidator")).toEqual({ status: 204, text: "" });
+    let answered = false;
+    const reply = replyOf(served(), request).then((parsed) => {
+      answered = true;
+      return parsed;
+    });
+    await expect.poll(async () => (await control("GET", "/parked/consolidator")).text).toBe("1");
+    expect(answered).toBe(false);
+    expect(await control("POST", "/release/consolidator")).toEqual({ status: 204, text: "" });
+    ConsolidatorOutput.parse(await reply);
+    expect(await control("GET", "/parked/consolidator")).toEqual({ status: 200, text: "0" });
+    ConsolidatorOutput.parse(await replyOf(served(), request));
+  });
+
+  test("release with no role releases every held role, and a role the server does not play is refused", async () => {
+    const { request } = consolidatorRequest(FLIGHT_01);
+    await control("POST", "/hold/consolidator");
+    const reply = replyOf(served(), request);
+    await expect.poll(async () => (await control("GET", "/parked/consolidator")).text).toBe("1");
+    expect(await control("POST", "/release")).toEqual({ status: 204, text: "" });
+    ConsolidatorOutput.parse(await reply);
+    expect((await control("POST", "/hold/pilot")).status).toBe(404);
   });
 });

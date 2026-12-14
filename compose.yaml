@@ -3,8 +3,8 @@ x-passwords:
   application: &application-url postgres://application_login:${APPLICATION_DATABASE_PASSWORD:-throwaway-application-password}@postgres:5432/flight
 
 x-application: &application
-  build: .
   image: ${COMPOSE_PROJECT_NAME}-application
+  pull_policy: never
   environment:
     APPLICATION_DATABASE_URL: *application-url
     SIGN_IN_SECRET: ${SIGN_IN_SECRET:-throwaway-sign-in-secret-for-the-local-stack}

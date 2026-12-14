@@ -1,11 +1,8 @@
 import { readFileSync } from "node:fs";
-import { createServer, type Server, type ServerResponse } from "node:http";
-import { setTimeout } from "node:timers/promises";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 
 const PORT = Number(process.argv[4] ?? 8080);
-const REPLY_DELAY_MILLISECONDS = 1500;
 const CHUNK = 8;
-const CHUNK_EVERY_MILLISECONDS = 25;
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
@@ -231,13 +228,12 @@ function plantedOf(parts: Map<string, unknown>): { key: string; rounds: number }
 const plantedCalls = new Map<string, number>();
 
 // IF-29
-function plantedRefusal(parts: Map<string, unknown>): { refused: boolean; atOnce: boolean } {
+function plantedRefusal(parts: Map<string, unknown>): boolean {
   const planted = plantedOf(parts);
-  if (planted === undefined) return { refused: false, atOnce: false };
+  if (planted === undefined) return false;
   const calls = (plantedCalls.get(planted.key) ?? 0) + 1;
   plantedCalls.set(planted.key, calls);
-  const refused = calls <= planted.rounds * ROUND;
-  return { refused, atOnce: refused && calls > ROUND };
+  return calls <= planted.rounds * ROUND;
 }
 
 // consolidator-output.schema.ts; CO-03, CO-04, CO-06, CO-08
@@ -284,7 +280,7 @@ function consolidatorOutput(parts: Map<string, unknown>, refused: boolean): stri
   });
 }
 
-async function stream(response: ServerResponse, text: string, model: unknown): Promise<void> {
+function stream(response: ServerResponse, text: string, model: unknown): void {
   const send = (type: string, data: object) => {
     response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
   };
@@ -304,7 +300,6 @@ async function stream(response: ServerResponse, text: string, model: unknown): P
   send("content_block_start", { index: 0, content_block: { type: "text", text: "" } });
   for (let at = 0; at < text.length; at += CHUNK) {
     send("content_block_delta", { index: 0, delta: { type: "text_delta", text: text.slice(at, at + CHUNK) } });
-    await setTimeout(CHUNK_EVERY_MILLISECONDS);
   }
   send("content_block_stop", { index: 0 });
   send("message_delta", { delta: { stop_reason: "end_turn", stop_sequence: null }, usage: { output_tokens: 1 } });
@@ -330,56 +325,119 @@ function passingFindings(parts: Map<string, unknown>): string {
   return JSON.stringify({ findings });
 }
 
+const ROLES = [
+  "package designer",
+  "package quality gate",
+  "runtime",
+  "evaluator",
+  "session analyzer",
+  "consolidator",
+  "dispute talk",
+  "dispute decision",
+] as const;
+export type Role = (typeof ROLES)[number];
+
+function roleOf(parts: Map<string, unknown>): Role {
+  if (parts.has("evaluation-report") && !parts.has("evaluation-report-schema")) return "dispute talk";
+  if (parts.has("runtime-move-schema")) return "runtime";
+  if (parts.has("dispute-conversation")) return "dispute decision";
+  if (parts.has("evaluation-report-schema")) return "evaluator";
+  if (parts.has("session-analyzer-output-schema")) return "session analyzer";
+  if (parts.has("consolidator-output-schema")) return "consolidator";
+  if (parts.has("gate-findings-schema")) return "package quality gate";
+  return "package designer";
+}
+
+const held = new Set<Role>();
+const parked = new Map<Role, (() => void)[]>();
+
+function whenReleased(role: Role, send: () => void): void {
+  if (held.has(role)) parked.set(role, [...(parked.get(role) ?? []), send]);
+  else send();
+}
+
+function release(role: Role): void {
+  held.delete(role);
+  const waiting = parked.get(role) ?? [];
+  parked.delete(role);
+  for (const send of waiting) send();
+}
+
+function control(request: IncomingMessage, response: ServerResponse): boolean {
+  const [, action, named] = /^\/(hold|release|parked)(?:\/([^/]+))?$/.exec(request.url ?? "") ?? [];
+  if (action === undefined) return false;
+  const role = ROLES.find((r) => r === decodeURIComponent(named ?? ""));
+  if (action === "release" && named === undefined) ROLES.forEach(release);
+  else if (role === undefined) {
+    response.writeHead(404).end();
+    return true;
+  } else if (action === "hold") held.add(role);
+  else if (action === "release") release(role);
+  else {
+    response.writeHead(200, { "content-type": "text/plain" }).end(String(parked.get(role)?.length ?? 0));
+    return true;
+  }
+  response.writeHead(204).end();
+  return true;
+}
+
+function answer(response: ServerResponse, body: unknown, role: Role, text: string): void {
+  response.writeHead(200, { "content-type": "application/json", "request-id": REQUEST_ID });
+  response.end(
+    JSON.stringify({
+      id: "msg_fake",
+      type: "message",
+      role: "assistant",
+      model: get(body, "model"),
+      content: role === "package designer" ? [THINKING, { type: "text", text }] : [{ type: "text", text }],
+      stop_reason: "end_turn",
+      stop_sequence: null,
+      usage: USAGE,
+    }),
+  );
+}
+
+function reply(parts: Map<string, unknown>, role: Role, response: ServerResponse, body: unknown): () => void {
+  const model = get(body, "model");
+  if (role === "dispute talk") {
+    const text = JSON.stringify({ text: TALK_TEXT });
+    return () => {
+      stream(response, text, model);
+    };
+  }
+  if (role === "runtime") {
+    const text = runtimeTurn(parts);
+    return () => {
+      stream(response, text, model);
+    };
+  }
+  const refused = plantedRefusal(parts);
+  const text =
+    role === "dispute decision"
+      ? decisionOutput(parts, refused)
+      : role === "evaluator"
+        ? evaluatorOutput(parts)
+        : role === "session analyzer"
+          ? sessionAnalyzerOutput(parts)
+          : role === "consolidator"
+            ? consolidatorOutput(parts, refused)
+            : role === "package quality gate"
+              ? passingFindings(parts)
+              : designerOutput(parts);
+  return () => {
+    answer(response, body, role, text);
+  };
+}
+
 createServer((request, response) => {
+  if (control(request, response)) return;
   const chunks: Buffer[] = [];
   request.on("data", (chunk: Buffer) => chunks.push(chunk));
   request.on("end", () => {
     const body: unknown = chunks.length > 0 ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : null;
     const parts = partsOf(body);
-    if (parts.has("evaluation-report") && !parts.has("evaluation-report-schema")) {
-      void setTimeout(REPLY_DELAY_MILLISECONDS).then(() =>
-        stream(response, JSON.stringify({ text: TALK_TEXT }), get(body, "model")),
-      );
-      return;
-    }
-    if (parts.has("runtime-move-schema")) {
-      void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => stream(response, runtimeTurn(parts), get(body, "model")));
-      return;
-    }
-    const designing = ![
-      "dispute-conversation",
-      "evaluation-report-schema",
-      "session-analyzer-output-schema",
-      "consolidator-output-schema",
-      "gate-findings-schema",
-    ].some((artifact) => parts.has(artifact));
-    const { refused, atOnce } = plantedRefusal(parts);
-    const text = parts.has("dispute-conversation")
-      ? decisionOutput(parts, refused)
-      : parts.has("evaluation-report-schema")
-        ? evaluatorOutput(parts)
-        : parts.has("session-analyzer-output-schema")
-          ? sessionAnalyzerOutput(parts)
-          : parts.has("consolidator-output-schema")
-            ? consolidatorOutput(parts, refused)
-            : parts.has("gate-findings-schema")
-              ? passingFindings(parts)
-              : designerOutput(parts);
-    void setTimeout(atOnce ? 0 : REPLY_DELAY_MILLISECONDS).then(() => {
-      response.writeHead(200, { "content-type": "application/json", "request-id": REQUEST_ID });
-      response.end(
-        JSON.stringify({
-          id: "msg_fake",
-          type: "message",
-          role: "assistant",
-          model: get(body, "model"),
-          content: designing ? [THINKING, { type: "text", text }] : [{ type: "text", text }],
-          stop_reason: "end_turn",
-          stop_sequence: null,
-          usage: USAGE,
-        }),
-      );
-    });
+    const role = roleOf(parts);
+    whenReleased(role, reply(parts, role, response, body));
   });
 }).listen(PORT, function (this: Server) {
   const address = this.address();
