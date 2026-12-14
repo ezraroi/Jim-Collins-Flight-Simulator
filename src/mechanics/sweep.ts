@@ -1,5 +1,4 @@
 import { FlightEvent, type FlightRecord, type Step } from "@/authored/flight-record.schema";
-import { OWES_SHARED_QUOTES_STEPS, owesSharedQuotes } from "./consolidation";
 import { jobFlight, keyAt, written } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
 import { log, type WriteLine } from "./log";
@@ -7,6 +6,7 @@ import type { PilotDirectory } from "./pilot-directory";
 import { notOk, ok, type Result } from "./result";
 import { stampNow, type SessionAnalyzerServices } from "./session-analyzer";
 import { nextRunRetry, sessionAnalyzerStands, type SessionAnalyzerStands } from "./session-analyzer-stands";
+import { OWES_SHARED_QUOTES_STEPS, owesSharedQuotes } from "./shared-quotes";
 
 export interface SweepServices extends SessionAnalyzerServices {
   queue: JobQueue;

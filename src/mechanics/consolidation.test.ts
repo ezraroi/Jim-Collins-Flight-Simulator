@@ -17,12 +17,12 @@ import { recordedContext } from "./context-assembler";
 import {
   closeConsolidation,
   consolidationFailed,
-  consolidationOf,
   consolidationScreenOf,
+  consolidationStands,
   tryAgainConsolidation,
   writeConsolidation,
 } from "./consolidation";
-import { beginConversation, sendPilotMessage } from "./conversation";
+import { beginConversation, endedFlight, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
 import { debriefOf, recordDebriefShown, writeDebrief } from "./debrief";
 import { endFlight } from "./end-flight";
@@ -34,7 +34,7 @@ import {
   type FakeAnthropic,
   type ScriptedReply,
 } from "./fake-anthropic";
-import { flightRecordStore } from "./flight-record-store";
+import { flightRecordStore, type FlightRecordStore } from "./flight-record-store";
 import { evaluationReports, flightTranscript, flownPackage } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData, type JobName } from "./jobs";
 import { modelsOf, type Models } from "./models";
@@ -72,6 +72,10 @@ const clockAndIds: ClockAndIds = {
 let pilots = 0;
 const newPilot = () => `d1000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
 const store = () => flightRecordStore(database().application);
+const consolidationOf = async (from: FlightRecordStore, pilotId: string) => {
+  const flight = await endedFlight(from, pilotId);
+  return flight === undefined ? undefined : consolidationStands(flight.flightId, flight.record);
+};
 const now = () => clockAndIds.now();
 
 const TURNS = FLIGHT_01_TURNS.map((t) => RuntimeTurn.parse(t));

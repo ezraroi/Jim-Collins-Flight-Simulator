@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
+import { standsAndRetry } from "@/mechanics/thread-stands";
 import { ConsolidationView } from "./consolidation-view";
 import { WaitForChange } from "./wait-for-change";
 
@@ -34,7 +35,11 @@ export function ConsolidationFailed({ nextRetry }: { nextRetry: number }) {
   if (tried)
     return (
       <ConsolidationView view={null}>
-        <WaitForChange stands="begun" awaiting="ended" consolidation="failed" nextRetry={nextRetry} />
+        <WaitForChange
+          stands="begun"
+          awaiting="ended"
+          consolidation={standsAndRetry({ stands: "failed", nextRetry })}
+        />
       </ConsolidationView>
     );
   return (

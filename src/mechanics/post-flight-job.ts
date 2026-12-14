@@ -1,10 +1,9 @@
 import { FlightEvent, type FlightRecord, type MODEL_CALL_STEPS, type Step } from "@/authored/flight-record.schema";
 import type { ClockAndIds } from "./clock-and-ids";
-import type { Source, Sources } from "./context-assembler";
 import { jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
+import type { GenerateServices } from "./generate";
 import { jobDataOf, POST_FLIGHT_DEAD_LETTERS, type JobQueue, type PostFlightJobName } from "./jobs";
 import { MODEL_CALL_ATTEMPTS, nextRequest } from "./retry";
-import { SCREEN_STEPS, screenState } from "./screen-state";
 
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
 type CallEvent = Extract<FlightEvent, { step: ModelStep }>;
@@ -31,6 +30,22 @@ export interface PilotActServices {
 }
 
 export type JobStands = "writing" | "shown" | "failed" | "cannot";
+
+// MVP §11, *The Run Harness*; IF-17
+export const DEBRIEF = {
+  job: "debrief",
+  step: "evaluator",
+  failed: "debrief failed",
+  movedOn: "debrief shown",
+} as const satisfies PostFlightJob;
+
+// MVP §11, *The Run Harness*; IF-35, IF-36
+export const CONSOLIDATION = {
+  job: "consolidation",
+  step: "consolidator",
+  failed: "consolidation failed",
+  movedOn: "consolidation closed",
+} as const satisfies PostFlightJob;
 
 // flight-record.schema.ts, `KEY_PARTS`
 const keyAttempt = ({ feedbackId = "" }: DisputeKey) => feedbackId;
@@ -59,7 +74,7 @@ export function jobStands(form: PostFlightJob, record: FlightRecord, at: Dispute
 // MVP §11, *The Run Harness*
 export async function writeJobFailed(
   form: PostFlightJob,
-  { store, clockAndIds }: PilotActServices,
+  { store, clockAndIds }: Pick<GenerateServices, "store" | "clockAndIds">,
   data: unknown,
 ): Promise<void> {
   const parsed = jobDataOf(POST_FLIGHT_DEAD_LETTERS[form.job], data);
@@ -86,19 +101,15 @@ export async function queueAgain(form: PostFlightJob, queue: JobQueue, record: F
   await queue.send(form.job, jobDataOf(form.job, { ...at, retry: nextRetry(form, record, at) }));
 }
 
-export const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): Sources => {
-  const loaded: [string, Source | undefined][] = Object.entries(sources);
-  return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
-};
+export const hasUsedReport = (record: FlightRecord): boolean => acceptedCall(DEBRIEF, record) !== undefined;
 
-export const ended = (record: FlightRecord) => record.find((e) => e.step === "end flight");
-
-export async function endedFlight(
-  store: FlightRecordStore,
-  pilotId: string,
-): Promise<{ flightId: string; record: FlightRecord } | undefined> {
-  const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (current === null) return undefined;
-  const record = await store.flight(pilotId, current.flightId);
-  return ended(record) === undefined ? undefined : { flightId: current.flightId, record };
+// IF-35, IF-36
+export function asMovedOn(record: FlightRecord): FlightRecord {
+  const closed = record.findIndex((e) => e.step === CONSOLIDATION.movedOn);
+  return closed === -1 ? record : record.slice(0, closed + 1);
 }
+
+// IF-35; the flight-record schema
+export const owesConsolidationClosed = (record: FlightRecord): boolean =>
+  !record.some((e) => e.step === CONSOLIDATION.movedOn) &&
+  record.some((e) => e.step === CONSOLIDATION.step || e.step === CONSOLIDATION.failed);

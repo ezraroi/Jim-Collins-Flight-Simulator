@@ -8,6 +8,7 @@ import type { ConsolidationPilotView } from "@/mechanics/consolidation";
 import type { DebriefView } from "@/mechanics/debrief";
 import type { DisputesView } from "@/mechanics/dispute";
 import type { PilotView } from "@/mechanics/evaluation-report-checks";
+import { standsAndRetry } from "@/mechanics/thread-stands";
 import { ConsolidationView } from "./consolidation-view";
 import { TalkAbout, TalkProvider, Threads } from "./dispute-thread";
 import { ExperienceFeedback, type ExperienceFeedbackView } from "./experience-feedback";
@@ -172,7 +173,7 @@ function Failed({ nextRetry }: { nextRetry: number }) {
           </p>
           <PulsingDots />
         </div>
-        <WaitForChange stands="begun" awaiting="ended" debrief="failed" nextRetry={nextRetry} />
+        <WaitForChange stands="begun" awaiting="ended" debrief={standsAndRetry({ stands: "failed", nextRetry })} />
       </>
     );
   return (
@@ -200,13 +201,11 @@ function Failed({ nextRetry }: { nextRetry: number }) {
 
 function Content({
   debrief,
-  nextRetry,
   disputes,
   names,
   feedback,
 }: {
   debrief: DebriefView;
-  nextRetry: number;
   disputes: DisputesView | undefined;
   names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
@@ -225,7 +224,7 @@ function Content({
         </>
       );
     case "failed":
-      return <Failed key={nextRetry} nextRetry={nextRetry} />;
+      return <Failed key={debrief.nextRetry} nextRetry={debrief.nextRetry} />;
     case "cannot":
       return (
         <div className="flex flex-col gap-6">
@@ -242,14 +241,12 @@ function Content({
 
 export function DebriefPanel({
   debrief,
-  nextRetry,
   disputes,
   names,
   feedback,
   consolidation,
 }: {
   debrief: DebriefView;
-  nextRetry: number;
   disputes?: DisputesView;
   names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
@@ -288,7 +285,7 @@ export function DebriefPanel({
             </Button>
           </div>
         )}
-        <Content debrief={debrief} nextRetry={nextRetry} disputes={disputes} names={names} feedback={feedback} />
+        <Content debrief={debrief} disputes={disputes} names={names} feedback={feedback} />
       </div>
     </FlightEndedPanel>
   );

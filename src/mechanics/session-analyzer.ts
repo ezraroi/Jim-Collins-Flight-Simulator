@@ -10,7 +10,7 @@ import {
 } from "@/authored/session-analyzer-output.schema";
 import { SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION } from "@/authored/session-evidence-package.schema";
 import { constitutionSections, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
-import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
+import { assembleContext, present, type Context, type Source, type Sources } from "./context-assembler";
 import { jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import {
   deliveredTurns,
@@ -51,11 +51,6 @@ function constitution(texts: AuthoredTexts, references: readonly string[]): Sour
   const found = constitutionSections(texts, references);
   return found === undefined ? undefined : { version: found.version, content: found.text };
 }
-
-const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): Sources => {
-  const loaded: [string, Source | undefined][] = Object.entries(sources);
-  return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
-};
 
 // MVP §11, *The flight record*
 const pilotReplyCount = (record: FlightRecord) => record.filter((e) => e.step === "pilot message").length;

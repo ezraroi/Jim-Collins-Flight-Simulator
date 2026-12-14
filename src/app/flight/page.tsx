@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { collinsNames } from "@/mechanics/collins-names";
 import { consolidationScreenOf } from "@/mechanics/consolidation";
 import { conversationOf } from "@/mechanics/conversation";
-import { debriefNextRetryOf, debriefOf } from "@/mechanics/debrief";
+import { debriefOf } from "@/mechanics/debrief";
 import { disputesOf } from "@/mechanics/dispute";
 import { EXPERIENCE_OPTIONS, experienceFeedbackOf } from "@/mechanics/experience-feedback";
 import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
@@ -33,7 +33,6 @@ async function Flight() {
     const { card, turns, awaiting } = conversation;
     const consolidation = awaiting === "ended" ? await consolidationScreenOf(store, pilotId) : undefined;
     const debrief = consolidation?.movedOn === true ? await debriefOf(store, pilotId) : undefined;
-    const debriefNextRetry = debrief === undefined ? 0 : ((await debriefNextRetryOf(store, pilotId)) ?? 0);
     const moment = { now: clockAndIds.now(), replyTimeoutMilliseconds };
     const disputes = debrief?.stands === "shown" ? await disputesOf(store, pilotId, moment) : undefined;
     const given = debrief?.stands === "shown" ? await experienceFeedbackOf(store, pilotId) : [];
@@ -57,7 +56,6 @@ async function Flight() {
         ) : (
           <DebriefPanel
             debrief={debrief}
-            nextRetry={debriefNextRetry}
             feedback={feedback}
             names={disputes === undefined ? [] : collinsNames(collins)}
             consolidation={consolidation.view}
