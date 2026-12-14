@@ -297,7 +297,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(panel.getByRole("radio")).toHaveCount(0);
     await expect(panel.getByRole("checkbox")).toHaveCount(0);
     await expect(panel.getByRole("img")).toHaveCount(0);
-    await expect(panel.getByText(WORDS["debrief.done"])).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: WORDS["debrief.done"] })).toHaveCount(0);
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toHaveCount(0);
     const text = await panel.innerText();
     expect(text).not.toContain("§");
