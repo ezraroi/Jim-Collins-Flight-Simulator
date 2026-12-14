@@ -4,7 +4,7 @@ import type { CollinsTextView, ConsolidationPilotView } from "@/mechanics/consol
 import { PulsingDots } from "./pulsing-dots";
 import { Quote } from "./quote";
 
-// IF-34: the name opens, on the same screen, the text the flight's bundle holds for it, each section under the words for its kind
+// IF-34
 function CollinsText({ text, children }: { text: CollinsTextView; children: ReactNode }) {
   return (
     <details aria-label={text.name}>

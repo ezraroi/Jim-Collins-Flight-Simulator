@@ -2,7 +2,6 @@ import { EVALUATION_REPORT_SCHEMA_VERSION, EvaluatorOutput } from "@/authored/ev
 import { EVALUATOR_DEBRIEF_INPUT_CONTRACT } from "@/authored/evaluator-input-contract";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import { constitutionSections, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
-import type { ClockAndIds } from "./clock-and-ids";
 import { owesConsolidationClosed, recordSharedQuotes } from "./consolidation";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { checkEvaluationReport, pilotView, type PilotView, type ReportSources } from "./evaluation-report-checks";
@@ -17,23 +16,27 @@ import {
 import { generate, type GenerateServices } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import type { Models } from "./models";
-import { acceptedCall, jobStands, queueAgain, writeJobFailed, type PostFlightJob } from "./post-flight-job";
+import {
+  acceptedCall,
+  ended,
+  endedFlight,
+  jobStands,
+  present,
+  queueAgain,
+  writeJobFailed,
+  type PilotActServices,
+  type PostFlightJob,
+} from "./post-flight-job";
 import { declaredRoute } from "./post-flight-views";
 import { file, roleContract } from "./preparation-sources";
 import { notOk, ok, reasonsOf, type Result } from "./result";
 import { retried } from "./retry";
-import { SCREEN_STEPS, screenState } from "./screen-state";
 import { compareWhenBothExist } from "./session-analyzer";
 import { SCHEMA_SOURCES } from "./schema-sources";
 
 export interface DebriefServices extends GenerateServices {
   texts: AuthoredTexts;
   models: Models;
-}
-
-interface PilotActServices {
-  store: FlightRecordStore;
-  clockAndIds: ClockAndIds;
 }
 
 const DEBRIEF: PostFlightJob = {
@@ -61,13 +64,6 @@ function constitution(texts: AuthoredTexts, references: readonly string[]): Sour
   const found = constitutionSections(texts, references);
   return found === undefined ? undefined : { version: found.version, content: found.text };
 }
-
-const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): Sources => {
-  const loaded: [string, Source | undefined][] = Object.entries(sources);
-  return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
-};
-
-const ended = (record: FlightRecord) => record.find((e) => e.step === "end flight");
 
 // MVP §11, *The flight record*
 const pilotReplyCount = (record: FlightRecord) => record.filter((e) => e.step === "pilot message").length;
@@ -124,7 +120,7 @@ export function reportSources(record: FlightRecord): ReportSources {
   };
 }
 
-const hasUsedReport = (record: FlightRecord) => acceptedCall(DEBRIEF, record) !== undefined;
+export const hasUsedReport = (record: FlightRecord) => acceptedCall(DEBRIEF, record) !== undefined;
 
 export async function writeDebrief(services: DebriefServices, data: unknown): Promise<void> {
   const { flightId, retry: first } = jobDataOf("debrief", data);
@@ -178,29 +174,20 @@ function debriefStands(flightId: string, record: FlightRecord): DebriefView {
   return { flightId, stands: "shown", view: pilotView(report) };
 }
 
-async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<FlightRecord | undefined> {
-  const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (current === null) return undefined;
-  const record = await store.flight(pilotId, current.flightId);
-  return ended(record) === undefined ? undefined : record;
-}
-
 export async function debriefOf(store: FlightRecordStore, pilotId: string): Promise<DebriefView | undefined> {
-  const record = await endedFlight(store, pilotId);
-  const first = record?.[0];
-  return record === undefined || first === undefined ? undefined : debriefStands(first.flightId, record);
+  const flight = await endedFlight(store, pilotId);
+  return flight === undefined ? undefined : debriefStands(flight.flightId, flight.record);
 }
 
 export async function recordDebriefShown(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,
 ): Promise<Result<{ flightId: string }>> {
-  const record = await endedFlight(store, pilotId);
-  const first = record?.[0];
-  if (record === undefined || first === undefined) return notOk("no debrief stands ready to show");
-  const debrief = debriefStands(first.flightId, record);
+  const flight = await endedFlight(store, pilotId);
+  if (flight === undefined) return notOk("no debrief stands ready to show");
+  const debrief = debriefStands(flight.flightId, flight.record);
   if (debrief.stands !== "shown") return notOk("no debrief stands ready to show");
-  if (owesConsolidationClosed(record)) return notOk("the pilot has not moved on from the consolidation");
+  if (owesConsolidationClosed(flight.record)) return notOk("the pilot has not moved on from the consolidation");
   return flightOf(
     await written(
       store,
@@ -227,10 +214,10 @@ export async function tryAgainDebrief(
   { store, queue }: { store: FlightRecordStore; queue: JobQueue },
   pilotId: string,
 ): Promise<Result<{ flightId: string }>> {
-  const record = await endedFlight(store, pilotId);
-  const first = record?.[0];
-  if (record === undefined || first === undefined) return notOk("no debrief is open");
-  if (debriefStands(first.flightId, record).stands !== "failed") return notOk("the debrief has not failed");
-  await queueAgain(DEBRIEF, queue, record, { flightId: first.flightId });
-  return ok({ flightId: first.flightId });
+  const flight = await endedFlight(store, pilotId);
+  if (flight === undefined) return notOk("no debrief is open");
+  const { flightId, record } = flight;
+  if (debriefStands(flightId, record).stands !== "failed") return notOk("the debrief has not failed");
+  await queueAgain(DEBRIEF, queue, record, { flightId });
+  return ok({ flightId });
 }

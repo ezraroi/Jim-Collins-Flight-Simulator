@@ -28,7 +28,7 @@ function Unwritten({ word, children }: { word: "consolidation.failed" | "consoli
   );
 }
 
-// IF-36: no failure locks the pilot in
+// IF-36
 export function ConsolidationFailed() {
   const [tried, setTried] = useState(false);
   if (tried)

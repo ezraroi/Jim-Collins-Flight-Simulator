@@ -26,7 +26,7 @@ import { pilotDirectory } from "@/mechanics/pilot-directory";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
 import { packageAttempt, preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
 import { analyzeSession, sessionAnalyzerFailed } from "@/mechanics/session-analyzer";
-import { sweep } from "@/mechanics/session-analyzer-owed";
+import { sweep } from "@/mechanics/sweep";
 import { jobHandler } from "./job-handler";
 
 const config = loadConfig();
@@ -103,11 +103,11 @@ await boss.work(
   jobHandler("session-analyzer-failed", (data) => sessionAnalyzerFailed(services, data)),
 );
 await boss.work(
-  "session-analyzer-sweep",
-  jobHandler("session-analyzer-sweep", () => sweep(services)),
+  "sweep",
+  jobHandler("sweep", () => sweep(services)),
 );
-await boss.schedule("session-analyzer-sweep", SWEEP_SCHEDULE, {});
-await services.queue.send("session-analyzer-sweep", {});
+await boss.schedule("sweep", SWEEP_SCHEDULE, {});
+await services.queue.send("sweep", {});
 log({ level: "info", event: "worker-started" });
 
 for (const signal of ["SIGTERM", "SIGINT"] as const)

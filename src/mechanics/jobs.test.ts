@@ -2,7 +2,15 @@ import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { migrateDatabase } from "./database/migrate";
 import { migratedTestDatabase } from "./database/test-database";
-import { jobDataOf, jobQueue, packageAttemptExpiry, queueOwnerSettings, queueSettings } from "./jobs";
+import {
+  jobDataOf,
+  jobQueue,
+  packageAttemptExpiry,
+  queueOwnerSettings,
+  queueSettings,
+  RETIRED_QUEUES,
+  SWEEP_SCHEDULE,
+} from "./jobs";
 
 const database = migratedTestDatabase();
 let boss: PgBoss | undefined;
@@ -121,5 +129,24 @@ describe("the Session Analyzer's queue holds at most one job for a flight, queue
       policy: "exclusive",
       deadLetter: "session-analyzer-failed",
     });
+  });
+});
+
+describe("the migration leaves no queue or schedule under a retired job name (MVP §11, *How the application runs*; pg-boss's documentation)", () => {
+  test("the sweep's queue and schedule under its retired name are removed once the migration runs again; the sweep's own stays", async () => {
+    const { ownerPool, applicationUrl } = database();
+    const owner = new PgBoss(queueOwnerSettings(ownerPool));
+    await owner.start();
+    for (const name of RETIRED_QUEUES) {
+      await owner.createQueue(name);
+      await owner.schedule(name, SWEEP_SCHEDULE, {});
+    }
+    await owner.stop({ graceful: false });
+    await migrateDatabase(ownerPool, applicationUrl, new PgBoss(queueOwnerSettings(ownerPool)));
+    for (const name of RETIRED_QUEUES) expect(await started().getQueue(name)).toBeNull();
+    const retired = new Set<string>(RETIRED_QUEUES);
+    const { rows } = await ownerPool.query<{ name: string }>("SELECT name FROM pgboss.schedule");
+    expect(rows.filter((r) => retired.has(r.name))).toEqual([]);
+    expect(await started().getQueue("sweep")).not.toBeNull();
   });
 });

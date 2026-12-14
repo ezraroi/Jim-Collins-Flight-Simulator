@@ -42,7 +42,7 @@ import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { briefFor, contextPartsOf, editedTexts, flownBy, insertAfter, runPreparation } from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
 import { analyzeSession } from "./session-analyzer";
-import { sweep } from "./session-analyzer-owed";
+import { sweep } from "./sweep";
 
 const database = migratedTestDatabase();
 const collins = loadCollins();
@@ -586,7 +586,7 @@ describe("SC AT-32 on the assembled contexts: the Consolidator's holds exactly w
       "practice-selection-strategy.md": (t) => `${t}\n${MARKER}\n`,
     });
 
-  // consolidator-input-contract.ts, `forbidden`: the package's fields
+  // consolidator-input-contract.ts, `forbidden`
   const inForbiddenFields = (p: Record<string, unknown>): Record<string, unknown> => {
     const pkg = DesignerPackageContent.parse(p);
     return {
@@ -774,7 +774,7 @@ describe("SC AT-32 on the assembled contexts: the Consolidator's holds exactly w
 
 describe("code records each pilot quote the consolidation and the debrief both cite, once both exist, and the sweep owes it (#121's forks; MVP §5, row 6a; MVP §9, §11)", () => {
   const sharedQuotesOf = (record: FlightRecord) => record.filter((e) => e.step === "shared quotes");
-  // fake-anthropic.ts: both fakes quote the first 30 characters of the pilot's first message
+  // fake-anthropic.ts
   const FIRST_PILOT_QUOTE = "What changed in the last two y";
 
   test("with the consolidation accepted first and the debrief second, *shared quotes* is written once, holding each pilot quote both cite with the appearances' indexes and the judgments' IDs", async () => {

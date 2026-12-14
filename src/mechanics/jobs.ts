@@ -21,8 +21,11 @@ const SCHEMAS = {
   "session-analyzer-failed": z.object({ flightId: id, retry: firstRetry.default(0) }).strict(),
   // L8
   "session-analyzer": z.object({ flightId: id, retry: firstRetry.default(0) }).strict(),
-  "session-analyzer-sweep": z.object({}).strict(),
+  sweep: z.object({}).strict(),
 } as const;
+
+// MVP §11, *How the application runs*; pg-boss's documentation
+export const RETIRED_QUEUES = ["session-analyzer-sweep"] as const;
 
 export type JobName = keyof typeof SCHEMAS;
 export type JobData<N extends JobName> = z.infer<(typeof SCHEMAS)[N]>;
@@ -54,7 +57,7 @@ export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobNa
   "session-analyzer-failed": QUEUE_OPTIONS,
   // MVP §11, *The Run Harness*
   "session-analyzer": { ...QUEUE_OPTIONS, policy: "exclusive", deadLetter: "session-analyzer-failed" },
-  "session-analyzer-sweep": QUEUE_OPTIONS,
+  sweep: QUEUE_OPTIONS,
 };
 
 const SINGLETON_KEYS: { [N in JobName]?: (data: JobData<N>) => string } = {

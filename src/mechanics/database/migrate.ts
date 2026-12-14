@@ -5,7 +5,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import type { PgBoss } from "pg-boss";
 import type { Pool } from "pg";
 import { z } from "zod/v4";
-import { JOB_NAMES, QUEUES, QUEUE_SCHEMA } from "../jobs";
+import { JOB_NAMES, QUEUES, QUEUE_SCHEMA, RETIRED_QUEUES } from "../jobs";
 
 const MIGRATIONS = join(process.cwd(), "src", "mechanics", "database", "migrations");
 
@@ -46,6 +46,8 @@ async function installQueue(boss: PgBoss, owner: NodePgDatabase): Promise<void> 
     if (existing === null || existing.policy !== policy) await boss.createQueue(name, { ...options, policy });
     else await boss.updateQueue(name, options);
   }
+  // pg-boss's documentation
+  for (const name of RETIRED_QUEUES) if ((await boss.getQueue(name)) !== null) await boss.deleteQueue(name);
   await boss.stop({ graceful: false });
   for (const statement of [
     `GRANT USAGE ON SCHEMA ${QUEUE_SCHEMA} TO application`,

@@ -75,7 +75,7 @@ function designerOutput(parts: Map<string, unknown>): string {
     industry === undefined || organizationalForm === undefined
       ? get(content, "organization")
       : { industry, organizationalForm };
-  // SG §1.8; CG-20: the scene is modelled on the bundle's first case, so the consolidation names a case (IF-34)
+  // SG §1.8; CG-20; IF-34
   const firstCase: unknown = [get(parts.get("collins-evidence-bundle"), "entries")]
     .flat()
     .find((e) => get(e, "nodeType") === "Case Study");

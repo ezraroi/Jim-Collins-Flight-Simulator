@@ -59,7 +59,7 @@ export async function sweep(services: SweepServices, write?: WriteLine): Promise
   const { now, standing } = await endedFlightsStanding(services);
   let due = 0;
   for (const { flightId, record, stands } of standing) {
-    // MVP §11, *The Run Harness*: the consolidation job's re-run, its output accepted, writes only what is owed
+    // MVP §11, *The Run Harness*
     if (owesSharedQuotes(record)) {
       await services.queue.send("consolidation", { flightId, retry: 0 });
       due++;

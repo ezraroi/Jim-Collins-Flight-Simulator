@@ -11,11 +11,11 @@ import { holdsSection } from "./session-evidence-checks";
 export interface ConsolidationCheckSources {
   pkg: FlightPackage;
   bundle: CollinsEvidenceBundle;
-  // CO-06: each quote sits in one message, one turn or one text of the package
+  // CO-06
   said: Record<"pilot" | "runtime" | "flight-package", readonly string[]>;
 }
 
-// CO-06, CO-07: the pilot's messages, the delivered Runtime turns, and the package fields the Consolidator was given
+// CO-06, CO-07
 export function consolidationCheckSources(record: FlightRecord, context: Context): ConsolidationCheckSources {
   const pkg = flownPackage(record);
   const bundle = record.find((e) => e.step === "bundle");
@@ -82,7 +82,7 @@ function modelledOnReasons(o: ConsolidatorOutput, s: ConsolidationCheckSources):
   });
 }
 
-// CO-12; §1.1: what the pilot reads, its quotes aside
+// CO-12
 function idsReasons(o: ConsolidatorOutput, s: ConsolidationCheckSources): string[] {
   return idReasons(
     "CO-12",
