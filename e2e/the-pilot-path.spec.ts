@@ -44,6 +44,7 @@ const CONSOLIDATION_STATEMENT = "Your question reads as close to the concept's m
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
+const REFUSED_DECISION = "PLANTED-DECISION-REFUSAL";
 const DISPUTE_OPTION_WORDS = {
   factual: PILOT_OPTION_WORDS.factual,
   collins: PILOT_OPTION_WORDS.collins,
@@ -587,18 +588,22 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     });
   });
 
-  async function flownToAFailedConsolidation(page: Page, marker = REFUSED_CONSOLIDATION) {
+  async function flownAndEnded(page: Page, message: string) {
     await signIn(page, SECOND_PILOT);
     await page.getByRole("button", { name: WORDS["entry.start"] }).click();
     await expect(page).toHaveURL("/flight");
     const log = page.getByRole("log");
     await expect(log.getByText(firstLine(1).slice(0, 40))).toBeVisible({ timeout: PREPARED_WITHIN + TURN_WITHIN });
-    await page.getByRole("textbox", { name: WORDS["chat.message"] }).fill(`${marker} What changed?`);
+    await page.getByRole("textbox", { name: WORDS["chat.message"] }).fill(message);
     await page.getByRole("button", { name: WORDS["chat.send"] }).click();
     await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(2);
     await page.getByRole("button", { name: WORDS["chat.end-flight"] }).click();
     await page.getByRole("dialog").getByRole("button", { name: WORDS["chat.end-flight"] }).click();
-    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    return page.getByRole("region", { name: WORDS["end.divider"] });
+  }
+
+  async function flownToAFailedConsolidation(page: Page, marker = REFUSED_CONSOLIDATION) {
+    const panel = await flownAndEnded(page, `${marker} What changed?`);
     await expect(panel.getByRole("alert")).toHaveText(WORDS["consolidation.failed"], { timeout: DEBRIEF_WITHIN });
     expect(written("consolidator", "refused")).toBe(3);
     expect(written("consolidator", "accepted")).toBe(0);
@@ -687,6 +692,38 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
     await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
+    await expect(page).toHaveURL("/");
+  });
+
+  test("a decision whose calls are refused shows dispute.decision-failed with try again; a try again whose calls are refused again shows them again, with no reload, and done still leaves (IF-25, IF-29, IF-19)", async ({
+    page,
+  }) => {
+    test.slow();
+    const panel = await flownAndEnded(page, "What changed?");
+    await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await panel.getByRole("button", { name: WORDS["dispute.talk-about-this"] }).first().click();
+    await panel.getByRole("button", { name: PILOT_OPTION_WORDS.judgment }).click();
+    await panel.getByLabel(WORDS["optional-sentence"]).first().fill(`${REFUSED_DECISION} It went to the mechanism.`);
+    await panel.getByRole("button", { name: WORDS["dispute.start"] }).click();
+    await expect(panel.getByText(TALK_TEXT)).toBeVisible({ timeout: TURN_WITHIN });
+    await panel.getByRole("button", { name: WORDS["dispute.im-done"] }).click();
+
+    const failed = panel.getByRole("alert");
+    const tryAgain = failed.getByRole("button", { name: WORDS["failure.try-again"] });
+    await expect(failed.getByText(WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await expect(tryAgain).toBeVisible();
+    expect(written("dispute decision", "refused")).toBe(3);
+    await tryAgain.click();
+    await expect(panel.getByText(WORDS["dispute.deciding"])).toBeVisible();
+    await expect(tryAgain).toHaveCount(0);
+    await expect.poll(() => written("dispute decision", "refused"), { timeout: DEBRIEF_WITHIN }).toBe(6);
+    await expect(failed.getByText(WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await expect(tryAgain).toBeVisible();
+    await expect(panel.getByText(WORDS["dispute.deciding"])).toHaveCount(0);
+    expect(written("dispute decision", "accepted")).toBe(0);
     await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
   });
