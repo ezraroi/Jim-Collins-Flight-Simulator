@@ -38,10 +38,20 @@ function closing(text: string, marker: string, at: number): number {
   return -1;
 }
 
+function targetEnd(text: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === "\\") i++;
+    else if (text[i] === "(") depth++;
+    else if (text[i] === ")" && --depth === 0) return i;
+  }
+  return -1;
+}
+
 function bracketed(text: string, at: number): { inner: string; end: number } | undefined {
   const close = closing(text, "]", at + 1);
   if (close === -1 || text[close + 1] !== "(") return undefined;
-  const end = text.indexOf(")", close + 2);
+  const end = targetEnd(text, close + 1);
   return end === -1 ? undefined : { inner: text.slice(at + 1, close), end: end + 1 };
 }
 
