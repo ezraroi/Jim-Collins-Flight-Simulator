@@ -31,6 +31,7 @@ import { evaluationReports, feedbackRecord, talkConversation } from "./flight-re
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
+import { acceptedCall, jobStands, queueAgain, writeJobFailed, type PostFlightJob } from "./post-flight-job";
 import { notOk, ok, reasonsOf, notOkWith, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, nextRequest, retried } from "./retry";
 import { holdsSection } from "./session-evidence-checks";
@@ -106,9 +107,10 @@ interface Moment {
 
 type OpenedEvent = Extract<FlightEvent, { step: "feedback opened" }>;
 type TalkEvent = Extract<FlightEvent, { step: "dispute talk" }>;
-type DecisionEvent = Extract<FlightEvent, { step: "dispute decision" }>;
 
 const SECOND_USED_OUTPUT = "a second used output at this turn";
+
+const DECISION: PostFlightJob = { job: "dispute-decision", step: "dispute decision", failed: "decision failed" };
 
 function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId): string {
   const about = target.kind === "judgment" ? ["judgment", target.judgmentId] : ["debrief", target.about];
@@ -130,10 +132,6 @@ const openings = (record: FlightRecord) =>
   record.filter((e): e is OpenedEvent => e.step === "feedback opened" && e.data.disputeType !== "experience authority");
 const talkCalls = (record: FlightRecord, feedbackId: string) =>
   record.filter((e): e is TalkEvent => e.step === "dispute talk" && e.attempt === feedbackId);
-const decisionCalls = (record: FlightRecord, feedbackId: string) =>
-  record
-    .filter((e): e is DecisionEvent => e.step === "dispute decision" && e.attempt === feedbackId)
-    .sort((a, b) => a.retry - b.retry);
 
 const cannotSucceed = (last: { data: { outcome: string; error?: { retryable: boolean } } } | undefined) =>
   last?.data.outcome === "failed" && last.data.error?.retryable === false;
@@ -146,14 +144,6 @@ const ranOut = (last: { retry: number; data: { outcome: string; error?: { retrya
 const talkEnded = (record: FlightRecord, feedbackId: string) =>
   record.some((e) => e.step === "talk ended" && e.attempt === feedbackId) ||
   talkCalls(record, feedbackId).some((e) => isUsed(e) && DisputeTalkOutput.parse(e.data.output).endsTalk === true);
-
-const decisionsMade = (record: FlightRecord, feedbackId: string) =>
-  record.filter((e) => (e.step === "dispute decision" || e.step === "decision failed") && e.attempt === feedbackId);
-
-const decisionJobFailedSinceLastCall = (record: FlightRecord, feedbackId: string) => {
-  const made = decisionsMade(record, feedbackId);
-  return made.at(-1)?.step === "decision failed";
-};
 
 function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | undefined): Thread {
   const feedbackId = opened.attempt;
@@ -182,15 +172,13 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
     ...(pilotText === undefined ? {} : { pilotText }),
     turns,
   };
-  const decided = decisionCalls(record, feedbackId);
-  const used = decided.find(isUsed);
+  const used = acceptedCall(DECISION, record, { feedbackId });
   if (used !== undefined)
     return { ...thread, stands: "decided", decision: DisputeDecisionOutput.parse(used.data.output).reason };
   if (talkEnded(record, feedbackId))
     return {
       ...thread,
-      stands:
-        ranOut(decided.at(-1)) || decisionJobFailedSinceLastCall(record, feedbackId) ? "decision failed" : "deciding",
+      stands: jobStands(DECISION, record, { feedbackId }) === "writing" ? "deciding" : "decision failed",
     };
   const last = turns.at(-1);
   if (last?.speaker === "evaluator") return { ...thread, stands: "pilot" };
@@ -563,7 +551,7 @@ function decisionReasons(
 export async function decideDispute(services: DisputeServices, data: unknown): Promise<void> {
   const { flightId, feedbackId, retry: first } = jobDataOf("dispute-decision", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "dispute-decision");
-  if (decisionCalls(record, feedbackId).some(isUsed)) return;
+  if (acceptedCall(DECISION, record, { feedbackId }) !== undefined) return;
   if (!talkEnded(record, feedbackId)) throw new Error("a dispute-decision job points at a talk that has not ended");
   const context = decisionContext(services, record, feedbackId);
   const bundle = record.find((e) => e.step === "bundle");
@@ -611,19 +599,8 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
   );
 }
 
-export async function decisionFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
-  const { flightId, feedbackId, retry = 0 } = jobDataOf("decision-failed", data);
-  const { pilotId, record } = await jobFlight(store, flightId, "failed dispute-decision");
-  if (decisionCalls(record, feedbackId).some(isUsed)) return;
-  const event = FlightEvent.parse({
-    ...keyAt(flightId, "decision failed", { attempt: feedbackId, retry }),
-    pilotId,
-    at: clockAndIds.now(),
-    data: {},
-  });
-  const stands = await written(store, event);
-  if (!stands.ok) throw new Error(`*decision failed* was not written: ${stands.reasons.join("; ")}`);
-}
+export const decisionFailed = (services: PilotActServices, data: unknown): Promise<void> =>
+  writeJobFailed(DECISION, services, data);
 
 export async function tryAgainDecision(
   { store, queue }: { store: FlightRecordStore; queue: JobQueue },
@@ -633,8 +610,7 @@ export async function tryAgainDecision(
   if (shown === undefined) return notOk("no debrief stands shown");
   const thread = threadsOf(shown.record).find((t) => t.stands === "decision failed");
   if (thread === undefined) return notOk("no decision has failed");
-  const retry = nextRequest(decisionsMade(shown.record, thread.feedbackId));
-  await queue.send("dispute-decision", { flightId: shown.flightId, feedbackId: thread.feedbackId, retry });
+  await queueAgain(DECISION, queue, shown.record, { flightId: shown.flightId, feedbackId: thread.feedbackId });
   return ok({ flightId: shown.flightId, feedbackId: thread.feedbackId });
 }
 
