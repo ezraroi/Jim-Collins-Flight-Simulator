@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod/v4";
+import { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { DisputeType } from "@/authored/feedback-record.schema";
 import { DesignerTurn2Output } from "@/authored/designer-output.schema";
 import { FlightPackage, type DesignerPackageContent } from "@/authored/flight-package.schema";
@@ -33,7 +34,15 @@ interface Pause {
 }
 
 type Role =
-  "designer turn 1" | "designer turn 2" | "gate" | "runtime" | "evaluator" | "session analyzer" | "talk" | "decision";
+  | "designer turn 1"
+  | "designer turn 2"
+  | "gate"
+  | "runtime"
+  | "consolidator"
+  | "evaluator"
+  | "session analyzer"
+  | "talk"
+  | "decision";
 
 export type Script = Partial<Record<Role, ScriptedReply[]>>;
 
@@ -147,11 +156,13 @@ const roleOf = (body: unknown): Role =>
       ? "evaluator"
       : contentOf(body, "session-analyzer-output-schema") !== undefined
         ? "session analyzer"
-        : contentOf(body, "gate-findings-schema") !== undefined
-          ? "gate"
-          : contentOf(body, "designer-turn-2-schema") === undefined
-            ? "designer turn 1"
-            : "designer turn 2");
+        : contentOf(body, "consolidator-output-schema") !== undefined
+          ? "consolidator"
+          : contentOf(body, "gate-findings-schema") !== undefined
+            ? "gate"
+            : contentOf(body, "designer-turn-2-schema") === undefined
+              ? "designer turn 1"
+              : "designer turn 2");
 
 const TranscriptEntry = z.object({ from: z.enum(["pilot", "runtime"]), turnIndex: z.number(), text: z.string() });
 
@@ -200,6 +211,60 @@ function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknow
       ],
       undeclaredHelp: [],
       packageProblems: [],
+      collinsResponses: [],
+    }),
+  );
+}
+
+// CG-12; session-evidence-checks.ts, `holdsSection`
+const restsOn = ({ nodeId, sections }: CollinsEvidenceBundle["entries"][number]) => ({
+  nodeId,
+  section: sections[0]?.heading ?? "position 1",
+});
+
+const SceneSource = z.object({ sceneSource: z.object({ modelledOn: z.array(z.string()).optional() }) });
+
+// consolidator-output.schema.ts; CO-03, CO-04, CO-06, CO-08
+function consolidatorOutputOf(body: unknown, change: (output: Record<string, unknown>) => object = (o) => o): string {
+  const said = z
+    .array(z.unknown())
+    .parse(contentOf(body, "flight-transcript"))
+    .flatMap((entry) => {
+      const parsed = TranscriptEntry.safeParse(entry);
+      return parsed.success ? [parsed.data] : [];
+    });
+  const pilot = said.find((e) => e.from === "pilot");
+  const bundle = CollinsEvidenceBundle.parse(contentOf(body, "collins-evidence-bundle"));
+  const entry = (nodeId: string) => bundle.entries.find((e) => e.nodeId === nodeId);
+  const concept = entry(bundle.drawnConceptId);
+  if (concept === undefined) throw new Error("the bundle holds no entry for its drawn concept");
+  const cases = (SceneSource.parse(contentOf(body, "flight-package")).sceneSource.modelledOn ?? []).flatMap((id) => {
+    const found = entry(id);
+    return found === undefined ? [] : [found];
+  });
+  const quote = (text: string) => text.slice(0, 30);
+  return JSON.stringify(
+    change({
+      concept: { meaning: "What Collins means by the concept, briefly.", restsOn: [restsOn(concept)] },
+      appearances: [
+        pilot === undefined
+          ? {
+              kind: "limit",
+              part: "where it stops",
+              statement: "The conversation showed where the concept stops.",
+              evidence: [{ from: "runtime", quote: quote(said.find((e) => e.from === "runtime")?.text ?? "") }],
+            }
+          : {
+              kind: "followed",
+              part: "its mechanism",
+              statement: "Your question reads as close to the concept's mechanism.",
+              evidence: [{ from: "pilot", quote: quote(pilot.text) }],
+            },
+      ],
+      ...(cases.length === 0
+        ? {}
+        : { modelledOn: { statement: "Collins saw the same structure in a case.", restsOn: cases.map(restsOn) } }),
+      contrasts: [],
       collinsResponses: [],
     }),
   );
@@ -414,7 +479,9 @@ const replyOf = (
         : "report" in scripted
           ? role === "session analyzer"
             ? sessionAnalyzerOutputOf(body, scripted.report)
-            : evaluatorOutputOf(body, scripted.report)
+            : role === "consolidator"
+              ? consolidatorOutputOf(body, scripted.report)
+              : evaluatorOutputOf(body, scripted.report)
           : "decision" in scripted
             ? JSON.stringify(scripted.decision(body))
             : gateFindingsText(body, scripted.findings);
@@ -478,7 +545,9 @@ const defaultReply = (role: Role, body: unknown): ScriptedReply =>
               ? { text: evaluatorOutputOf(body) }
               : role === "session analyzer"
                 ? { text: sessionAnalyzerOutputOf(body) }
-                : { text: runtimeTurnText(body) };
+                : role === "consolidator"
+                  ? { text: consolidatorOutputOf(body) }
+                  : { text: runtimeTurnText(body) };
 
 export function fakeAnthropic(script: Script = {}, settings: Partial<ModelSettings> = {}): FakeAnthropic {
   const requests: FakeAnthropic["requests"] = [];
