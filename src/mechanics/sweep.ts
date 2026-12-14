@@ -53,35 +53,35 @@ function owedJob({ stands, lacksCodeWork }: Standing, now: string): number | und
   return stands.stands === "done" && lacksCodeWork ? 0 : undefined;
 }
 
-// MVP §9
-async function standsOf(services: ReadServices, pilotId: string, steps: FlightRecord, now: string) {
+// MVP §9; MVP §11, *The Run Harness*
+async function flightStanding(
+  services: ReadServices,
+  pilotId: string,
+  flightId: string,
+  steps: FlightRecord,
+  now: string,
+): Promise<Standing | undefined> {
   const light = sessionAnalyzerStands(steps, now, () => undefined);
-  if (light.stands !== "failed for good") return light;
-  const [first] = steps;
-  if (first === undefined) throw new Error("a flight's light steps hold no event");
-  const record = await services.store.flight(pilotId, first.flightId);
-  return sessionAnalyzerStands(record, now, () => stampNow(services, record));
+  const record = light.stands === "failed for good" ? await services.store.flight(pilotId, flightId) : undefined;
+  const read =
+    record ?? (readsCalls(steps) ? await services.store.flight(pilotId, flightId, OWES_SHARED_QUOTES_STEPS) : []);
+  const owes = owesSharedQuotes(read);
+  if (!owes && OWED_AFTER_THE_FLIGHT.every((step) => has(steps, step))) return undefined;
+  return {
+    flightId,
+    stands: record === undefined ? light : sessionAnalyzerStands(record, now, () => stampNow(services, record)),
+    owesSharedQuotes: owes,
+    lacksCodeWork:
+      !has(steps, "dropped declarations") || (hasUsedReport(read) && !has(steps, "undeclared-help comparison")),
+  };
 }
 
 async function pilotStanding(services: ReadServices, pilotId: string, now: string): Promise<Standing[]> {
-  const ended = [...byFlight(await services.store.pilotFlights(pilotId, LIGHT_STEPS))].filter(([, steps]) =>
-    has(steps, "end flight"),
-  );
-  const calls = ended.some(([, steps]) => readsCalls(steps))
-    ? byFlight(await services.store.pilotFlights(pilotId, OWES_SHARED_QUOTES_STEPS))
-    : new Map<string, FlightRecord>();
   const standing: Standing[] = [];
-  for (const [flightId, steps] of ended) {
-    const read = readsCalls(steps) ? (calls.get(flightId) ?? []) : [];
-    const owes = owesSharedQuotes(read);
-    if (!owes && OWED_AFTER_THE_FLIGHT.every((step) => has(steps, step))) continue;
-    standing.push({
-      flightId,
-      stands: await standsOf(services, pilotId, steps, now),
-      owesSharedQuotes: owes,
-      lacksCodeWork:
-        !has(steps, "dropped declarations") || (hasUsedReport(read) && !has(steps, "undeclared-help comparison")),
-    });
+  for (const [flightId, steps] of byFlight(await services.store.pilotFlights(pilotId, LIGHT_STEPS))) {
+    if (!has(steps, "end flight")) continue;
+    const flight = await flightStanding(services, pilotId, flightId, steps, now);
+    if (flight !== undefined) standing.push(flight);
   }
   return standing;
 }
