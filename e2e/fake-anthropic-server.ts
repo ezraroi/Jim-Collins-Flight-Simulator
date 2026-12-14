@@ -335,7 +335,7 @@ const ROLES = [
   "dispute talk",
   "dispute decision",
 ] as const;
-type Role = (typeof ROLES)[number];
+export type Role = (typeof ROLES)[number];
 
 function roleOf(parts: Map<string, unknown>): Role {
   if (parts.has("evaluation-report") && !parts.has("evaluation-report-schema")) return "dispute talk";

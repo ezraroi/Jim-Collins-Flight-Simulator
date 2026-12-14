@@ -53,6 +53,7 @@ jobs:
             echo "$name=$value" >> "$GITHUB_ENV"
           done
       - name: Wait for the check stack's image
+        timeout-minutes: 10
         run: |
           while [ ! -f "$RUNNER_TEMP/check-stack-build.status" ]; do sleep 1; done
           cat "$RUNNER_TEMP/check-stack-build.log"

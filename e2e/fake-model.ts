@@ -1,7 +1,6 @@
 import { run } from "../local-stack";
 import { CHECK_STACK } from "./check-stack";
-
-type Role = "package designer" | "runtime" | "consolidator" | "dispute decision";
+import type { Role } from "./fake-anthropic-server";
 
 let origin: string | undefined;
 
