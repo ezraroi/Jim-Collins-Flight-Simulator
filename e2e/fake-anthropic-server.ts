@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { createServer, type ServerResponse } from "node:http";
+import { createServer, type Server, type ServerResponse } from "node:http";
 import { setTimeout } from "node:timers/promises";
 
-const PORT = 8080;
+const PORT = Number(process.argv[4] ?? 8080);
 const REPLY_DELAY_MILLISECONDS = 1500;
 const CHUNK = 8;
 const CHUNK_EVERY_MILLISECONDS = 25;
@@ -11,6 +11,8 @@ const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
+const REFUSED_CONSOLIDATION = "PLANTED-CONSOLIDATION-REFUSAL";
+const REFUSED_CONSOLIDATIONS = 3;
 const REQUEST_ID = "req_fake";
 const USAGE = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
 const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "evaluationContract", "runtimeBoundaries"];
@@ -197,6 +199,56 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
   });
 }
 
+const consolidatorCalls = new Map<unknown, number>();
+
+// consolidator-output.schema.ts; CO-03, CO-04, CO-06, CO-08
+function consolidatorOutput(parts: Map<string, unknown>): string {
+  const said = [parts.get("flight-transcript")].flat();
+  const bundle = parts.get("collins-evidence-bundle");
+  const pilotTexts = said.flatMap((e) => (get(e, "from") === "pilot" ? [String(get(e, "text"))] : []));
+  if (pilotTexts.some((t) => t.includes(REFUSED_CONSOLIDATION))) {
+    const refused = consolidatorCalls.get(get(bundle, "id")) ?? 0;
+    consolidatorCalls.set(get(bundle, "id"), refused + 1);
+    if (refused < REFUSED_CONSOLIDATIONS) return JSON.stringify({ concept: REFUSED_CONSOLIDATION });
+  }
+  const entries = [get(bundle, "entries")].flat();
+  const restsOn = (nodeId: unknown) => {
+    const entry: unknown = entries.find((e) => get(e, "nodeId") === nodeId);
+    const heading = get([get(entry, "sections")].flat()[0], "heading");
+    return { nodeId, section: typeof heading === "string" ? heading : "position 1" };
+  };
+  const modelledOn = [get(get(parts.get("flight-package"), "sceneSource"), "modelledOn")]
+    .flat()
+    .filter((id) => entries.some((e) => get(e, "nodeId") === id));
+  const runtime = said.find((e) => get(e, "from") === "runtime");
+  const appearance =
+    pilotTexts[0] === undefined
+      ? {
+          kind: "limit",
+          part: "where it stops",
+          statement: "The conversation showed where the concept stops.",
+          evidence: [{ from: "runtime", quote: String(get(runtime, "text")).slice(0, 30) }],
+        }
+      : {
+          kind: "followed",
+          part: "its mechanism",
+          statement: "Your question reads as close to the concept's mechanism.",
+          evidence: [{ from: "pilot", quote: pilotTexts[0].slice(0, 30) }],
+        };
+  return JSON.stringify({
+    concept: {
+      meaning: "What Collins means by the concept, briefly.",
+      restsOn: [restsOn(get(bundle, "drawnConceptId"))],
+    },
+    appearances: [appearance],
+    ...(modelledOn.length === 0
+      ? {}
+      : { modelledOn: { statement: "Collins saw the same structure in a case.", restsOn: modelledOn.map(restsOn) } }),
+    contrasts: [],
+    collinsResponses: [],
+  });
+}
+
 async function stream(response: ServerResponse, text: string, model: unknown): Promise<void> {
   const send = (type: string, data: object) => {
     response.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`);
@@ -263,6 +315,7 @@ createServer((request, response) => {
       "dispute-conversation",
       "evaluation-report-schema",
       "session-analyzer-output-schema",
+      "consolidator-output-schema",
       "gate-findings-schema",
     ].some((artifact) => parts.has(artifact));
     const text = parts.has("dispute-conversation")
@@ -271,9 +324,11 @@ createServer((request, response) => {
         ? evaluatorOutput(parts)
         : parts.has("session-analyzer-output-schema")
           ? sessionAnalyzerOutput(parts)
-          : parts.has("gate-findings-schema")
-            ? passingFindings(parts)
-            : designerOutput(parts);
+          : parts.has("consolidator-output-schema")
+            ? consolidatorOutput(parts)
+            : parts.has("gate-findings-schema")
+              ? passingFindings(parts)
+              : designerOutput(parts);
     void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
       response.writeHead(200, { "content-type": "application/json", "request-id": REQUEST_ID });
       response.end(
@@ -290,4 +345,7 @@ createServer((request, response) => {
       );
     });
   });
-}).listen(PORT);
+}).listen(PORT, function (this: Server) {
+  const address = this.address();
+  process.stdout.write(`listening on ${String(typeof address === "object" ? address?.port : address)}\n`);
+});

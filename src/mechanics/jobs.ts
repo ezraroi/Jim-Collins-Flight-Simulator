@@ -26,6 +26,14 @@ export type JobName = keyof typeof SCHEMAS;
 export type JobData<N extends JobName> = z.infer<(typeof SCHEMAS)[N]>;
 const JOBS: { [N in JobName]: z.ZodType<JobData<N>> } = SCHEMAS;
 
+// MVP §11, *The Run Harness*; #137
+export const POST_FLIGHT_DEAD_LETTERS = {
+  debrief: "debrief-failed",
+  "dispute-decision": "decision-failed",
+} as const satisfies Partial<Record<JobName, JobName>>;
+
+export type PostFlightJobName = keyof typeof POST_FLIGHT_DEAD_LETTERS;
+
 export const JOB_NAMES = Object.keys(JOBS).filter((name): name is JobName => name in JOBS);
 
 const QUEUE_OPTIONS = { retryLimit: 2, retryDelay: 5, retryBackoff: true, expireInSeconds: 900 } as const;
@@ -35,9 +43,9 @@ export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobNa
   "prepare-flight": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   "package-attempt": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   "debrief-failed": QUEUE_OPTIONS,
-  debrief: { ...QUEUE_OPTIONS, deadLetter: "debrief-failed" },
+  debrief: { ...QUEUE_OPTIONS, deadLetter: POST_FLIGHT_DEAD_LETTERS.debrief },
   "decision-failed": QUEUE_OPTIONS,
-  "dispute-decision": { ...QUEUE_OPTIONS, deadLetter: "decision-failed" },
+  "dispute-decision": { ...QUEUE_OPTIONS, deadLetter: POST_FLIGHT_DEAD_LETTERS["dispute-decision"] },
   "session-analyzer-failed": QUEUE_OPTIONS,
   // MVP §11, *The Run Harness*
   "session-analyzer": { ...QUEUE_OPTIONS, policy: "exclusive", deadLetter: "session-analyzer-failed" },
