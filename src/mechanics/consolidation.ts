@@ -8,6 +8,7 @@ import {
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import type { AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
+import { checkConsolidatorOutput, consolidationCheckSources } from "./consolidation-checks";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { flightTranscript, flownPackage } from "./flight-record-views";
@@ -75,6 +76,7 @@ export async function writeConsolidation(services: ConsolidationServices, data: 
   const { pilotId, record } = await jobFlight(services.store, flightId, "consolidation");
   if (acceptedCall(CONSOLIDATION, record) !== undefined) return;
   const context = consolidationContext(services.texts, record);
+  const sources = consolidationCheckSources(record, context);
   await retried(
     (retry) =>
       generate(services, {
@@ -88,6 +90,7 @@ export async function writeConsolidation(services: ConsolidationServices, data: 
           name: "ConsolidatorOutput",
           version: CONSOLIDATOR_OUTPUT_SCHEMA_VERSION,
           schema: ConsolidatorOutput,
+          check: (output) => checkConsolidatorOutput(output, sources),
         },
       }),
     first,
