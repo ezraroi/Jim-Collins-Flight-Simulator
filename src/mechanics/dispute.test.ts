@@ -715,7 +715,7 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
     expect((await threadOf(pilotId)).stands).toBe("decided");
   });
 
-  test("a decision the API refuses outright is not retried: it stands cannot, try again is refused, and done still leaves (IF-25, IF-19)", async () => {
+  test("a decision the API refuses outright is not retried: it stands cannot, try again is not allowed, and done still leaves (IF-25, IF-19)", async () => {
     const { pilotId, flightId, job } = await talkedAndEnded();
     const fake = fakeAnthropic({ decision: [{ status: 400 }] });
     await decideDispute(servicesWith(fake), job);

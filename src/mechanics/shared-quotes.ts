@@ -31,7 +31,7 @@ function quotesBothCite(output: ConsolidatorOutput, report: EvaluationReport): S
   );
 }
 
-const SHARED_QUOTES = "shared quotes" as const satisfies Step;
+export const SHARED_QUOTES = "shared quotes" as const satisfies Step;
 
 // MVP §9; MVP §11, *The Run Harness*
 export const OWES_SHARED_QUOTES_STEPS = [

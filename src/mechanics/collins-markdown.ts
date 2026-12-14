@@ -27,13 +27,13 @@ export type Block =
 const PUNCTUATION = /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/;
 const BREAK = /^<br\s*\/?>/i;
 
-function closing(text: string, from: string, at: number): number {
-  for (let i = at; i <= text.length - from.length; i++) {
+function closing(text: string, marker: string, at: number): number {
+  for (let i = at; i <= text.length - marker.length; i++) {
     if (text[i] === "\\") {
       i++;
       continue;
     }
-    if (text.startsWith(from, i)) return i;
+    if (text.startsWith(marker, i)) return i;
   }
   return -1;
 }
