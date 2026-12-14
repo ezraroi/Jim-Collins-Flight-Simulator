@@ -72,6 +72,24 @@ const pilotEvents = (address: string): Event[] => z.array(Event).parse(query(add
 
 export const flownPackage = (address: string): unknown => query(address, FLOWN);
 
+const BUNDLE = `
+SELECT coalesce((
+  SELECT b.data
+  FROM flight_events b JOIN pilots p ON p.pilot_id::text = b.pilot_id
+  WHERE p.address = :'address' AND b.step = 'bundle'
+  ORDER BY b.sequence DESC
+  LIMIT 1
+), 'null')
+`;
+
+const Bundle = z.object({
+  id: z.string(),
+  drawnConceptId: z.string(),
+  entries: z.array(z.object({ nodeId: z.string(), nodeName: z.string() })),
+});
+
+export const flightBundle = (address: string): z.infer<typeof Bundle> => Bundle.parse(query(address, BUNDLE));
+
 const keyOf = (e: Event) => [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
 export function currentFlight(address: string): Event[] {
@@ -114,6 +132,7 @@ export const PREPARATION = [
   "package flown",
 ];
 export const AFTER_END = [
+  "consolidator",
   "evaluator",
   "debrief failed",
   "session analyzer",

@@ -1,0 +1,532 @@
+import { PgBoss } from "pg-boss";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { z } from "zod/v4";
+import { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
+import { CONSOLIDATOR_INPUT_CONTRACT } from "@/authored/consolidator-input-contract";
+import { ConsolidatorOutput } from "@/authored/consolidator-output.schema";
+import { DesignerTurn1Output } from "@/authored/designer-output.schema";
+import { DesignerPackageContent } from "@/authored/flight-package.schema";
+import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
+import { RuntimeTurn } from "@/authored/runtime-move.schema";
+import { askForFlight } from "./ask-for-flight";
+import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
+import type { ClockAndIds } from "./clock-and-ids";
+import { loadCollins } from "./collins";
+import { recordedContext } from "./context-assembler";
+import { closeConsolidation, consolidationOf, writeConsolidation } from "./consolidation";
+import { beginConversation, sendPilotMessage } from "./conversation";
+import { migratedTestDatabase } from "./database/test-database";
+import { debriefOf, recordDebriefShown, writeDebrief } from "./debrief";
+import { endFlight } from "./end-flight";
+import {
+  designerTurnTexts,
+  fakeAnthropic,
+  FLIGHT_01_TURNS,
+  partsOf,
+  type FakeAnthropic,
+  type ScriptedReply,
+} from "./fake-anthropic";
+import { flightRecordStore } from "./flight-record-store";
+import { evaluationReports, flownPackage } from "./flight-record-views";
+import { jobDataOf, jobQueue, queueSettings, type JobData, type JobName } from "./jobs";
+import { modelsOf, type Models } from "./models";
+import { practiceSelectionPolicy } from "./practice-selection-policy";
+import { briefFor, contextPartsOf, editedTexts, flownBy, insertAfter, runPreparation } from "./preparation-test-kit";
+import { runtimeTurn, type TurnSink } from "./runtime-turn";
+import { analyzeSession } from "./session-analyzer";
+
+const database = migratedTestDatabase();
+const collins = loadCollins();
+const TEXTS = loadAuthoredTexts();
+const MODELS = modelsOf(TEXTS);
+let boss: PgBoss | undefined;
+const queue = () => {
+  if (boss === undefined) throw new Error("the queue is not started");
+  return boss;
+};
+
+beforeAll(async () => {
+  boss = new PgBoss(queueSettings(database().applicationUrl, false));
+  await boss.start();
+});
+
+afterAll(async () => {
+  await boss?.stop({ graceful: false });
+});
+
+let ids = 0;
+let milliseconds = 0;
+const clockAndIds: ClockAndIds = {
+  now: () => new Date(Date.UTC(2026, 11, 14, 16, 0, 0, ++milliseconds)).toISOString(),
+  newId: () => `c1000000-0000-4000-8000-${String(++ids).padStart(12, "0")}`,
+};
+let pilots = 0;
+const newPilot = () => `d1000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
+const store = () => flightRecordStore(database().application);
+const now = () => clockAndIds.now();
+
+const TURNS = FLIGHT_01_TURNS.map((t) => RuntimeTurn.parse(t));
+const turn = (k: number): RuntimeTurn => {
+  const found = TURNS[k - 1];
+  if (found === undefined) throw new Error(`flight 01 has no turn ${String(k)}`);
+  return found;
+};
+
+const silent: TurnSink = { voice: () => undefined, words: () => undefined, restart: () => undefined };
+
+const pilotActs = () => ({
+  store: store(),
+  clockAndIds,
+  pool: database().applicationPool,
+  queue: jobQueue(queue()),
+});
+
+const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS, models: Models = MODELS) => ({
+  store: store(),
+  clockAndIds,
+  client: fake.client,
+  texts,
+  models,
+});
+
+async function queued<N extends JobName>(name: N, flightId: string): Promise<JobData<N>[]> {
+  const jobs = await queue().fetch<unknown>(name, { batchSize: 50 });
+  return jobs.map((j) => jobDataOf(name, j.data)).filter((d) => "flightId" in d && d.flightId === flightId);
+}
+
+interface Flown {
+  pilotId: string;
+  flightId: string;
+  job: JobData<"consolidation">;
+  debrief: JobData<"debrief">;
+}
+
+// SG §1.8; CG-20
+const modelledOnACase: ScriptedReply = {
+  decision: (body) => {
+    const bundle = CollinsEvidenceBundle.parse(
+      partsOf(body).find((p) => p.artifact === "collins-evidence-bundle")?.content,
+    );
+    const found = bundle.entries.find((e) => e.nodeType === "Case Study");
+    if (found === undefined) throw new Error("the bundle holds no case");
+    const sceneSource = { kind: "simulated", modelledOn: [found.nodeId] };
+    return z.record(z.string(), z.unknown()).parse(JSON.parse(designerTurnTexts((p) => ({ ...p, sceneSource })).first));
+  },
+};
+
+async function flownAndEnded(
+  pilotId = newPilot(),
+  {
+    messages = ["What changed in the last two years?"],
+    designer = [],
+    designerTwo = [],
+    gate = [],
+    texts = TEXTS,
+    runtime = [],
+    marker = "PLANTED-BRIEF-MARKER",
+  }: {
+    messages?: string[];
+    designer?: ScriptedReply[];
+    designerTwo?: ScriptedReply[];
+    gate?: ScriptedReply[];
+    texts?: AuthoredTexts;
+    runtime?: ScriptedReply[];
+    marker?: string;
+  } = {},
+): Promise<Flown> {
+  const asked = await askForFlight(
+    { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+    pilotId,
+  );
+  const [prepare] = await queue().fetch<unknown>("prepare-flight");
+  if (prepare === undefined) throw new Error("no prepare-flight job was queued");
+  const event: FlightEvent = briefFor(collins, pilotId, asked.flightId, now(), marker);
+  expect(await store().append(event)).toMatchObject({ ok: true });
+  const fake = fakeAnthropic({ "designer turn 1": designer, "designer turn 2": designerTwo, gate, runtime });
+  await runPreparation(
+    {
+      store: store(),
+      policy: practiceSelectionPolicy(store(), collins, TEXTS),
+      collins,
+      clockAndIds,
+      client: fake.client,
+      texts,
+      models: modelsOf(texts),
+    },
+    prepare.data,
+  );
+  const begun = await beginConversation(pilotActs(), pilotId);
+  if (!begun.ok) throw new Error(begun.reasons.join("; "));
+  const services = servicesWith(fake, texts);
+  await runtimeTurn(services, pilotId, asked.flightId, 1, silent);
+  for (const [i, message] of messages.entries()) {
+    const sent = await sendPilotMessage(pilotActs(), pilotId, message);
+    if (!sent.ok) throw new Error(sent.reasons.join("; "));
+    await runtimeTurn(services, pilotId, asked.flightId, i + 2, silent);
+  }
+  const ended = await endFlight(pilotActs(), pilotId);
+  if (!ended.ok) throw new Error(ended.reasons.join("; "));
+  const [job, ...more] = await queued("consolidation", asked.flightId);
+  if (job === undefined || more.length > 0) throw new Error("End flight queues one consolidation job");
+  const [debrief] = await queued("debrief", asked.flightId);
+  if (debrief === undefined) throw new Error("End flight queues the debrief job");
+  return { pilotId, flightId: asked.flightId, job, debrief };
+}
+
+type ConsolidatorEvent = Extract<FlightEvent, { step: "consolidator" }>;
+const consolidatorCalls = (record: FlightRecord) =>
+  record.filter((e): e is ConsolidatorEvent => e.step === "consolidator").sort((a, b) => a.retry - b.retry);
+const consolidatorRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "consolidator");
+
+describe("End flight queues the consolidation, and its job writes a Consolidator Output the pilot is shown as a Consolidation (PC §12.10; SC §12.6, §8.18; IF-33, IF-34; MVP §11, *The Run Harness*)", () => {
+  test("End flight queues one consolidation job for the flight, at retry 0, beside the debrief's; while it is written the consolidation stands writing", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    expect(job).toEqual({ flightId, retry: 0 });
+    expect(debrief).toEqual({ flightId, retry: 0 });
+    expect(await consolidationOf(store(), pilotId)).toEqual({ flightId, stands: "writing" });
+  });
+
+  test("the job's output is accepted under the Consolidator's model, effort and maximum output length, its event keeping the full assembled context and the stamp; it stands shown as a Consolidation built from that event, the drawn concept and each case the scene was modelled on, with the bundle's sections and their kinds", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const fake = fakeAnthropic();
+    await writeConsolidation(servicesWith(fake), job);
+    const record = await store().flight(pilotId, flightId);
+    const [call, ...more] = consolidatorCalls(record);
+    expect(more).toEqual([]);
+    expect(call).toMatchObject({ retry: 0, attempt: "", turnIndex: 0, data: { outcome: "accepted" } });
+    expect(call?.data.stamp).toMatchObject({
+      component: "Consolidator",
+      model: MODELS.Consolidator.model,
+      effort: MODELS.Consolidator.effort,
+    });
+    const [request, ...moreRequests] = consolidatorRequests(fake);
+    expect(moreRequests).toEqual([]);
+    expect(request?.body).toMatchObject({
+      model: MODELS.Consolidator.model,
+      output_config: { effort: MODELS.Consolidator.effort },
+      max_tokens: MODELS.Consolidator.maxOutputTokens,
+    });
+    if (call === undefined) throw new Error("a Consolidator call was expected");
+    expect(request?.body).toMatchObject(recordedContext(call.data.context).request);
+
+    const bundleEvent = record.find((e) => e.step === "bundle");
+    const bundle = CollinsEvidenceBundle.parse(bundleEvent?.data);
+    const entry = (nodeId: string) => {
+      const found = bundle.entries.find((e) => e.nodeId === nodeId);
+      if (found === undefined) throw new Error(`the bundle holds no ${nodeId}`);
+      return { nodeId, name: found.nodeName, sections: found.sections };
+    };
+    const modelledOn = flownPackage(record)?.sceneSource.modelledOn ?? [];
+    expect(await consolidationOf(store(), pilotId)).toEqual({
+      flightId,
+      stands: "shown",
+      consolidation: {
+        id: keyOf(call),
+        flightId,
+        output: ConsolidatorOutput.parse(call.data.output),
+        concept: entry(bundle.drawnConceptId),
+        cases: modelledOn.map(entry),
+      },
+    });
+  });
+
+  test("a scene modelled on a case shows that case beside the drawn concept, each with the bundle's sections and their kinds (CO-08; IF-34)", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded(newPilot(), { designer: [modelledOnACase] });
+    const record = await store().flight(pilotId, flightId);
+    const [caseId, ...moreCases] = flownPackage(record)?.sceneSource.modelledOn ?? [];
+    expect(caseId).toBeDefined();
+    expect(moreCases).toEqual([]);
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    const bundle = CollinsEvidenceBundle.parse(record.find((e) => e.step === "bundle")?.data);
+    const entry = bundle.entries.find((e) => e.nodeId === caseId);
+    const shown = await consolidationOf(store(), pilotId);
+    if (shown?.stands !== "shown") throw new Error("the consolidation was expected to stand shown");
+    expect(shown.consolidation.cases).toEqual([{ nodeId: caseId, name: entry?.nodeName, sections: entry?.sections }]);
+    expect(shown.consolidation.output.modelledOn?.restsOn.map((r) => r.nodeId)).toEqual([caseId]);
+    expect(shown.consolidation.cases[0]?.sections.map((s) => s.kind).length).toBeGreaterThan(0);
+  });
+
+  test("the job run again adds nothing and calls no model", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const fake = fakeAnthropic();
+    await writeConsolidation(servicesWith(fake), job);
+    const record = await store().flight(pilotId, flightId);
+    await writeConsolidation(servicesWith(fake), job);
+    expect(consolidatorRequests(fake)).toHaveLength(1);
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+  });
+
+  test("an output its schema refuses is kept whole with its reasons and retried; the pilot is shown only the output that passed", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const refused: ScriptedReply = { text: JSON.stringify({ concept: "PLANTED-REFUSED-OUTPUT" }) };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [refused] })), job);
+    const calls = consolidatorCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "refused"],
+      [1, "accepted"],
+    ]);
+    expect(calls[0]?.data.reasons?.length).toBeGreaterThan(0);
+    expect(JSON.stringify(calls[0]?.data.output)).toContain("PLANTED-REFUSED-OUTPUT");
+    const shown = await consolidationOf(store(), pilotId);
+    expect(shown).toMatchObject({ stands: "shown" });
+    expect(JSON.stringify(shown)).not.toContain("PLANTED-REFUSED-OUTPUT");
+  });
+});
+
+describe("the pilot moves on from the consolidation to the debrief, and only then is the debrief shown (IF-35, IF-16; the flight-record schema)", () => {
+  test("to-debrief is refused while the consolidation is written, and records nothing", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    expect((await closeConsolidation(pilotActs(), pilotId)).ok).toBe(false);
+    expect((await store().flight(pilotId, flightId)).some((e) => e.step === "consolidation closed")).toBe(false);
+  });
+
+  test("once it is shown, to-debrief records *consolidation closed* once, a second press writing nothing", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    expect(await closeConsolidation(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    const record = await store().flight(pilotId, flightId);
+    expect(await closeConsolidation(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    expect(await store().flight(pilotId, flightId)).toEqual(record);
+    expect(record.filter((e) => e.step === "consolidation closed")).toEqual([
+      expect.objectContaining({ attempt: "", turnIndex: 0, retry: 0, data: {} }),
+    ]);
+  });
+
+  test("*debrief shown* is refused before *consolidation closed*, though the debrief stands shown, and recorded after it", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    expect(await debriefOf(store(), pilotId)).toMatchObject({ stands: "shown" });
+    expect((await recordDebriefShown(pilotActs(), pilotId)).ok).toBe(false);
+    expect((await store().flight(pilotId, flightId)).some((e) => e.step === "debrief shown")).toBe(false);
+    expect((await closeConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    expect(await recordDebriefShown(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    const steps = (await store().flight(pilotId, flightId)).map((e) => e.step);
+    expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
+  });
+});
+
+describe("SC AT-32 on the assembled contexts: the Consolidator's holds exactly what its Role Input Contract requires, in its order, and nothing it forbids; and no Evaluator or Session Analyzer context holds the consolidation (SC §6.9, §12.3, §12.4, §12.6; consolidator-input-contract.ts)", () => {
+  const MARKER = "PLANTED-FORBIDDEN-MARKER";
+  const REASON = "PLANTED-SCAFFOLD-REASON";
+  const GAP = "PLANTED-SCAFFOLD-GAP";
+  const STATEMENT = "PLANTED-END-STATEMENT";
+  const REFUSED = "PLANTED-REFUSED-TURN";
+  const PLANTED = [MARKER, REASON, GAP, STATEMENT, REFUSED];
+
+  const markedTexts = (): AuthoredTexts =>
+    editedTexts(TEXTS, {
+      "consolidator-role-contract.md": (t) =>
+        insertAfter(insertAfter(t, /^## Part 1\. /, MARKER), /^## Part 3\. /, MARKER),
+      "force-words.md": (t) => `${t}\n## Part 9. Planted\n\n${MARKER}\n`,
+      "collins-grounding-policy.md": (t) =>
+        insertAfter(insertAfter(t, /^## Part 2\. /, MARKER), /^## Part 5\. /, MARKER),
+      "constitution-texts.md": (t) =>
+        [
+          /^## 9\.2 /,
+          /^## 9\.3 /,
+          /^## 9\.4 /,
+          /^## 9\.5 /,
+          /^## 9\.6 /,
+          /^## 11\.2 /,
+          /^## 12\.8 /,
+          /^## 13\.1 /,
+          /^## 14\.2 /,
+          /^## 15\.1 /,
+        ].reduce((text, heading) => insertAfter(text, heading, MARKER), t),
+      "evaluator-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "runtime-role-contract.md": (t) => insertAfter(t, /^## Part 2\. /, MARKER),
+      "package-designer-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "package-quality-gate-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "session-analyzer-role-contract.md": (t) => `${t}\n${MARKER}\n`,
+      "package-quality-rubric.md": (t) => `${t}\n${MARKER}\n`,
+      "scenario-grammar.md": (t) => `${t}\n${MARKER}\n`,
+      "variation-policy.md": (t) => `${t}\n${MARKER}\n`,
+      "practice-selection-strategy.md": (t) => `${t}\n${MARKER}\n`,
+    });
+
+  // consolidator-input-contract.ts, `forbidden`: the package's fields
+  const inForbiddenFields = (p: Record<string, unknown>): Record<string, unknown> => {
+    const pkg = DesignerPackageContent.parse(p);
+    return {
+      ...p,
+      strategicStructure: { ...pkg.strategicStructure, intended: `${pkg.strategicStructure.intended} ${MARKER}` },
+      validPerturbations: [...pkg.validPerturbations, { id: "p-planted", kind: "pressure", description: MARKER }],
+      interactionRequirements: { ...pkg.interactionRequirements, requiredReperformance: MARKER },
+      runtimeBoundaries: [...pkg.runtimeBoundaries, MARKER],
+      evaluationContract: {
+        ...pkg.evaluationContract,
+        observableEvidenceOfArrival: [...pkg.evaluationContract.observableEvidenceOfArrival, MARKER],
+      },
+    };
+  };
+  const withResponses = (text: string) =>
+    JSON.stringify({
+      ...z.record(z.string(), z.unknown()).parse(JSON.parse(text)),
+      collinsResponses: [{ conceptNamed: MARKER, response: "withhold", where: MARKER }],
+    });
+  const rejected = designerTurnTexts((p) => ({ ...p, initialScene: `${String(p.initialScene)} ${MARKER}` }));
+  const flown = designerTurnTexts(inForbiddenFields);
+  const designer: ScriptedReply[] = [{ text: rejected.first }, { text: withResponses(flown.first) }];
+  const designerTwo: ScriptedReply[] = [{ text: rejected.second }, { text: flown.second }];
+  const gate: ScriptedReply[] = [{ findings: { "SG-01": { result: "fail", change: MARKER } } }];
+
+  const scaffolded = {
+    move: {
+      ...turn(2).move,
+      behavior: "coaching",
+      voice: "simulator",
+      scaffold: { rung: "2 point to the gap", gap: GAP, reason: REASON },
+      endProposal: { ground: "the remaining gap is better tested later", statement: STATEMENT },
+    },
+    message: turn(2).message,
+  };
+  const refusedOnItsMove = { move: { ...turn(2).move, revealedFactIds: ["no-such-fact"] }, message: REFUSED };
+  const runtime: ScriptedReply[] = [
+    { text: JSON.stringify(turn(1)) },
+    { text: JSON.stringify(refusedOnItsMove) },
+    { text: JSON.stringify(scaffolded) },
+    { text: JSON.stringify(turn(3)) },
+  ];
+
+  const write = async (events: FlightEvent[]) => {
+    for (const event of events) expect(await store().append(event)).toMatchObject({ ok: true });
+  };
+
+  const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
+    events.map((e) => {
+      if (e.step !== "package designer" || e.turnIndex !== 1) return e;
+      const { package: pkg, ...rest } = DesignerTurn1Output.parse(e.data.output);
+      return FlightEvent.parse({
+        ...e,
+        data: { ...e.data, output: { ...rest, package: { ...pkg, initialScene: `${pkg.initialScene} ${MARKER}` } } },
+      });
+    });
+
+  const markedReport: ScriptedReply = {
+    report: (o) => ({ ...o, debrief: { firstLayer: "You asked before you advised.", detail: MARKER } }),
+  };
+
+  const run = async () => {
+    const pilotId = newPilot();
+    const other = newPilot();
+    const texts = markedTexts();
+    await write([
+      ...lastFlownMarked(flownBy(pilotId, clockAndIds.newId(), now, MARKER, false)),
+      ...flownBy(other, clockAndIds.newId(), now, MARKER, true),
+    ]);
+    const flight = await flownAndEnded(pilotId, {
+      messages: ["First reply.", "Second reply."],
+      designer,
+      designerTwo,
+      gate,
+      runtime,
+      texts,
+      marker: MARKER,
+    });
+    await writeDebrief(servicesWith(fakeAnthropic({ evaluator: [markedReport] }), texts), flight.debrief);
+    await write([
+      ...flownBy(pilotId, flight.flightId, now, MARKER, true).filter((e) => e.step === "session analyzer"),
+      ...flownBy(other, clockAndIds.newId(), now, MARKER, true),
+    ]);
+    const record = await store().flight(pilotId, flight.flightId);
+    expect(record.some((e) => e.step === "package flown" && e.data.packageAttempt === "2")).toBe(true);
+    expect(record.some((e) => e.step === "runtime" && e.data.outcome === "refused")).toBe(true);
+    expect(JSON.stringify(evaluationReports(record))).toContain(MARKER);
+    expect(JSON.stringify(flownPackage(record))).toContain(MARKER);
+    const fake = fakeAnthropic({ consolidator: [{ status: 500 }] });
+    await writeConsolidation(servicesWith(fake, texts), flight.job);
+    const calls = consolidatorCalls(await store().flight(pilotId, flight.flightId));
+    return { ...flight, fake, calls, record };
+  };
+
+  const part = (e: ConsolidatorEvent, artifact: string) =>
+    contextPartsOf(e).find((p) => p.artifact === artifact)?.content;
+
+  test("exactly the required parts are present, in the contract's order, each its permitted fields only: the package by its allowlist, the bundle unchanged", async () => {
+    const { calls, record } = await run();
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "failed"],
+      [1, "accepted"],
+    ]);
+    const [first] = calls;
+    if (first === undefined) throw new Error("a Consolidator call was expected");
+    expect(contextPartsOf(first).map((p) => p.artifact)).toEqual(
+      CONSOLIDATOR_INPUT_CONTRACT.required.map((r) => r.artifact),
+    );
+    const prompt = String(part(first, "role-contract"));
+    expect(prompt).toMatch(/^## Part 2\. /);
+    expect(prompt).not.toMatch(/^## Part [13]\. /m);
+    const force = String(part(first, "force-words"));
+    expect(force).toMatch(/^## Part 1\. /);
+    expect(force).not.toMatch(/^## Part [2-9]\. /m);
+    const policy = String(part(first, "collins-grounding-policy"));
+    expect(policy).toMatch(/^## Part 1\. [\s\S]*\n## Part 3\. [\s\S]*\n## Part 4\. /);
+    expect(policy).not.toMatch(/^## Part [25]\. /m);
+    const allowed = CONSOLIDATOR_INPUT_CONTRACT.required.find((r) => r.artifact === "flight-package")?.fields;
+    expect(Object.keys(z.record(z.string(), z.unknown()).parse(part(first, "flight-package")))).toEqual(allowed);
+    const bundle = record.find((e) => e.step === "bundle");
+    expect(contextPartsOf(first).find((p) => p.artifact === "collins-evidence-bundle")).toEqual({
+      artifact: "collins-evidence-bundle",
+      version: bundle === undefined ? null : keyOf(bundle),
+      content: bundle?.data,
+    });
+    expect(part(first, "consolidator-output-schema")).toEqual(z.toJSONSchema(ConsolidatorOutput));
+    const end = record.find((e) => e.step === "end flight");
+    expect(contextPartsOf(first).find((p) => p.artifact === "flight-transcript")?.version).toBe(
+      end === undefined ? null : keyOf(end),
+    );
+    expect(first.data.stamp.producedWith).toMatchObject(
+      Object.fromEntries(contextPartsOf(first).map((p) => [p.artifact, p.version])),
+    );
+    expect(calls[1]?.data.context).toEqual(first.data.context);
+  });
+
+  test("a marker planted in every input the contract forbids — the Evaluation Report, the package's Evaluation Contract, strategic structure, perturbations, Interaction Requirements and runtime boundaries, the Runtime's contexts, private reasons and Moves, a turn refused on its Move, the brief, the Gate's report, the rejected package, the Designer's record, the Session Analyzer's output, the Constitution's texts, and other flights' records — appears nowhere in any request or recorded context", async () => {
+    const { fake, calls } = await run();
+    expect(consolidatorRequests(fake)).toHaveLength(2);
+    const sent = JSON.stringify([
+      ...consolidatorRequests(fake).map((r) => r.body),
+      ...calls.map((c) => c.data.context),
+    ]);
+    for (const planted of PLANTED) expect(sent).not.toContain(planted);
+  });
+
+  test("the transcript holds the delivered turns and the pilot's replies in order, up to end flight", async () => {
+    const { calls } = await run();
+    const [first] = calls;
+    if (first === undefined) throw new Error("a Consolidator call was expected");
+    const transcript = JSON.stringify(part(first, "flight-transcript"));
+    const order = [turn(1).message, "First reply.", turn(2).message, "Second reply.", turn(3).message].map((t) =>
+      transcript.indexOf(JSON.stringify(t).slice(1, -1)),
+    );
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(transcript).toContain('"event":"end flight"');
+  });
+
+  test("a marker planted in an accepted Consolidator Output appears in neither the Evaluator's debrief context nor the Session Analyzer's context", async () => {
+    const CONSOLIDATION_MARKER = "PLANTED-CONSOLIDATION-MARKER";
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    const marked: ScriptedReply = {
+      report: (o) => ({
+        ...o,
+        concept: { ...z.record(z.string(), z.unknown()).parse(o.concept), meaning: CONSOLIDATION_MARKER },
+      }),
+    };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [marked] })), job);
+    expect(JSON.stringify(await consolidationOf(store(), pilotId))).toContain(CONSOLIDATION_MARKER);
+    const fake = fakeAnthropic();
+    await writeDebrief(servicesWith(fake), debrief);
+    await analyzeSession(servicesWith(fake), { flightId, retry: 0 });
+    const record = await store().flight(pilotId, flightId);
+    const judged = record.filter((e) => e.step === "evaluator" || e.step === "session analyzer");
+    expect(judged.map((e) => e.step).sort()).toEqual(["evaluator", "session analyzer"]);
+    expect(fake.requests.map((r) => r.role).sort()).toEqual(["evaluator", "session analyzer"]);
+    const sent = JSON.stringify([
+      ...fake.requests.map((r) => r.body),
+      ...judged.map((e) => ("context" in e.data ? e.data.context : null)),
+    ]);
+    expect(sent).not.toContain(CONSOLIDATION_MARKER);
+  });
+});

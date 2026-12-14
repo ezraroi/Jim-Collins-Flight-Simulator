@@ -3,6 +3,7 @@ import { EVALUATOR_DEBRIEF_INPUT_CONTRACT } from "@/authored/evaluator-input-con
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import { constitutionSections, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
+import { owesConsolidationClosed } from "./consolidation";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { checkEvaluationReport, pilotView, type PilotView, type ReportSources } from "./evaluation-report-checks";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
@@ -190,8 +191,12 @@ export async function recordDebriefShown(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,
 ): Promise<Result<{ flightId: string }>> {
-  const debrief = await debriefOf(store, pilotId);
-  if (debrief?.stands !== "shown") return notOk("no debrief stands ready to show");
+  const record = await endedFlight(store, pilotId);
+  const first = record?.[0];
+  if (record === undefined || first === undefined) return notOk("no debrief stands ready to show");
+  const debrief = debriefStands(first.flightId, record);
+  if (debrief.stands !== "shown") return notOk("no debrief stands ready to show");
+  if (owesConsolidationClosed(record)) return notOk("the pilot has not moved on from the consolidation");
   return flightOf(
     await written(
       store,

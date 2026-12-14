@@ -958,10 +958,10 @@ describe("K18 Each of the Evaluator's three assemblies forbids the Runtime's con
   });
 });
 
-describe("K19 The Evaluator Role Contract defines EV-01 to EV-21, each once, and every EV rule a file cites is defined there.", () => {
+describe("K19 The Evaluator Role Contract defines EV-01 to EV-22, each once, and every EV rule a file cites is defined there.", () => {
   test("K19 EV rules", () => {
     const ev = [...read("evaluator-role-contract.md").matchAll(/^\| (EV-\d\d) \|/gm)].map((m) => defined(m[1]));
-    expect([...ev].sort()).toEqual(Array.from({ length: 21 }, (_, i) => `EV-${String(i + 1).padStart(2, "0")}`));
+    expect([...ev].sort()).toEqual(Array.from({ length: 22 }, (_, i) => `EV-${String(i + 1).padStart(2, "0")}`));
   });
 });
 

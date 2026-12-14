@@ -8,6 +8,7 @@ import { loadConfig } from "@/mechanics/config";
 import { flightRecordStore, type FlightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient, type ModelClient } from "@/mechanics/generate";
 import {
+  consolidationExpiry,
   debriefExpiry,
   disputeDecisionExpiry,
   jobQueue,
@@ -66,6 +67,7 @@ export function services(): Services {
           });
           await boss.start();
           return jobQueue(boss, {
+            consolidation: consolidationExpiry(config.model),
             debrief: debriefExpiry(config.model),
             "dispute-decision": disputeDecisionExpiry(config.model),
             "session-analyzer": sessionAnalyzerExpiry(config.model),

@@ -6,6 +6,7 @@ import {
   DECIDING,
   PREPARATION,
   currentFlight,
+  flightBundle,
   flownPackage,
   returnWritesNothing,
   scan,
@@ -35,6 +36,8 @@ const TURN_WITHIN = 20_000;
 const DEBRIEF_FIRST_LAYER = "You asked before you advised.";
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const DEBRIEF_WITHIN = 30_000;
+const CONSOLIDATION_MEANING = "What Collins means by the concept, briefly.";
+const CONSOLIDATION_STATEMENT = "Your question reads as close to the concept's mechanism.";
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
@@ -193,7 +196,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await again.close();
   });
 
-  test("End flight is there at all times and asks first; a return closes the dialog and writes nothing; keep-going changes nothing; ending while a reply streams stops it, removes the message box and marks the end with the divider, the conversation staying read-only and nothing launching; a return while the debrief is written finds it waiting (IF-14, IF-15, IF-16, IF-29)", async ({
+  test("End flight is there at all times and asks first; a return closes the dialog and writes nothing; keep-going changes nothing; ending while a reply streams stops it, removes the message box and marks the end with the divider, the conversation staying read-only and nothing launching; the panel opens on the consolidation, and a return while it is written finds it waiting (IF-14, IF-15, IF-33, IF-29)", async ({
     page,
   }) => {
     await signIn(page, SECOND_PILOT);
@@ -241,12 +244,14 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(firstWords).toHaveCount(0);
     await expect(log.getByText("And then?")).toBeVisible();
     const writing = panel.getByRole("status");
-    await expect(writing).toHaveText(WORDS["debrief.writing"]);
+    await expect(panel.getByRole("heading", { name: WORDS["consolidation.title"] })).toBeVisible();
+    await expect(writing).toHaveText(WORDS["consolidation.writing"]);
+    await expect(panel.getByRole("button")).toHaveCount(0);
     await returnWritesNothing(
       SECOND_PILOT,
       async () => {
         await page.reload();
-        await expect(writing).toHaveText(WORDS["debrief.writing"]);
+        await expect(writing).toHaveText(WORDS["consolidation.writing"]);
         await expect(divider).toBeAttached();
         await expect(log.getByText(firstLine(4).slice(0, 40))).toBeAttached();
         await expect(firstWords).toHaveCount(0);
@@ -258,7 +263,72 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       AFTER_END,
     );
     await scan(page);
+    await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await scan(page);
+  });
+
+  test("the consolidation shows the Consolidation and nothing else, with one control and no grade, option or text box; a return before moving on finds it; to-debrief shows the debrief, records consolidation closed once, and only then debrief shown; back shows the consolidation again and writes nothing; a return after moving on finds the debrief (IF-15, IF-33 to IF-35, IF-37, IF-16, IF-29; CO-12; §1.1)", async ({
+    page,
+  }) => {
+    await signIn(page, SECOND_PILOT);
+    await page.goto("/flight");
+    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    const bundle = flightBundle(SECOND_PILOT);
+    const drawn = bundle.entries.find((e) => e.nodeId === bundle.drawnConceptId);
+    await expect(panel.getByRole("heading", { name: WORDS["consolidation.title"] })).toBeVisible();
+    await expect(panel.getByText(drawn?.nodeName ?? "the drawn concept's name", { exact: true })).toBeVisible();
+    await expect(panel.getByText(CONSOLIDATION_STATEMENT)).toBeVisible();
+    await expect(panel.getByText("What changed in the last two y")).toBeVisible();
+    await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
+    await expect(panel.getByRole("textbox")).toHaveCount(0);
+    await expect(panel.getByRole("radio")).toHaveCount(0);
+    await expect(panel.getByRole("checkbox")).toHaveCount(0);
+    await expect(panel.getByRole("img")).toHaveCount(0);
+    await expect(panel.getByText(WORDS["debrief.done"])).toHaveCount(0);
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toHaveCount(0);
+    const text = await panel.innerText();
+    expect(text).not.toContain("§");
+    expect(text).not.toMatch(/\b(followed|passed by)\b/);
+    expect(text).not.toMatch(/\.(md|ts|json)\b/);
+    const content = await page.content();
+    expect(content).not.toContain(bundle.drawnConceptId);
+    expect(content).not.toContain(bundle.id);
+    expect(written("consolidator", "accepted")).toBe(1);
+    await scan(page);
+    await returnWritesNothing(SECOND_PILOT, async () => {
+      await page.reload();
+      await expect(panel.getByText(CONSOLIDATION_MEANING)).toHaveCount(1);
+      await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
+    });
+    expect(written("debrief shown")).toBe(0);
+
+    await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await expect(panel.getByText(CONSOLIDATION_MEANING)).toHaveCount(0);
+    expect(written("consolidation closed")).toBe(1);
+    await expect.poll(() => written("debrief shown"), { timeout: DEBRIEF_WITHIN }).toBe(1);
+    const steps = currentFlight(SECOND_PILOT).map((e) => e.step);
+    expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
+
+    await returnWritesNothing(SECOND_PILOT, async () => {
+      await panel.getByRole("button", { name: WORDS["consolidation.back"] }).click();
+      await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible();
+      await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeHidden();
+      await expect(panel.getByRole("button", { name: WORDS["debrief.done"] })).toHaveCount(0);
+      await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
+      await scan(page);
+      await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+      await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible();
+      await expect(panel.getByText(CONSOLIDATION_MEANING)).toHaveCount(0);
+    });
+    await returnWritesNothing(SECOND_PILOT, async () => {
+      await page.reload();
+      await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible();
+      await expect(panel.getByText(CONSOLIDATION_MEANING)).toHaveCount(0);
+    });
+    expect(written("consolidation closed")).toBe(1);
+    expect(written("debrief shown")).toBe(1);
     await scan(page);
   });
 

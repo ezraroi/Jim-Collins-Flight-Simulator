@@ -8,6 +8,7 @@ const EVERY_MILLISECONDS = 3000;
 const ScreenState = z.object({
   stands: z.string().nullable(),
   awaiting: z.string().nullable(),
+  consolidation: z.string().nullable(),
   debrief: z.string().nullable(),
   dispute: z.string().nullable(),
 });
@@ -15,11 +16,13 @@ const ScreenState = z.object({
 export function WaitForChange({
   stands,
   awaiting = null,
+  consolidation = null,
   debrief = null,
   dispute = null,
 }: {
   stands: string;
   awaiting?: string | null;
+  consolidation?: string | null;
   debrief?: string | null;
   dispute?: string | null;
 }) {
@@ -34,6 +37,7 @@ export function WaitForChange({
             state.success &&
             (state.data.stands !== stands ||
               state.data.awaiting !== awaiting ||
+              state.data.consolidation !== consolidation ||
               state.data.debrief !== debrief ||
               state.data.dispute !== dispute)
           )
@@ -43,6 +47,6 @@ export function WaitForChange({
     return () => {
       clearInterval(timer);
     };
-  }, [router, stands, awaiting, debrief, dispute]);
+  }, [router, stands, awaiting, consolidation, debrief, dispute]);
   return null;
 }

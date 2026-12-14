@@ -12,6 +12,8 @@ const SCHEMAS = {
   "preparation-failed": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS).optional() }).strict(),
   "prepare-flight": z.object({ flightId: id }).strict(),
   "package-attempt": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS) }).strict(),
+  "consolidation-failed": z.object({ flightId: id, retry: firstRetry.optional() }).strict(),
+  consolidation: z.object({ flightId: id, retry: firstRetry }).strict(),
   "debrief-failed": z.object({ flightId: id, retry: firstRetry.optional() }).strict(),
   debrief: z.object({ flightId: id, retry: firstRetry }).strict(),
   "decision-failed": z.object({ flightId: id, feedbackId: id, retry: firstRetry.optional() }).strict(),
@@ -28,6 +30,7 @@ const JOBS: { [N in JobName]: z.ZodType<JobData<N>> } = SCHEMAS;
 
 // MVP §11, *The Run Harness*; #137
 export const POST_FLIGHT_DEAD_LETTERS = {
+  consolidation: "consolidation-failed",
   debrief: "debrief-failed",
   "dispute-decision": "decision-failed",
 } as const satisfies Partial<Record<JobName, JobName>>;
@@ -42,6 +45,8 @@ export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobNa
   "preparation-failed": QUEUE_OPTIONS,
   "prepare-flight": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   "package-attempt": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
+  "consolidation-failed": QUEUE_OPTIONS,
+  consolidation: { ...QUEUE_OPTIONS, deadLetter: POST_FLIGHT_DEAD_LETTERS.consolidation },
   "debrief-failed": QUEUE_OPTIONS,
   debrief: { ...QUEUE_OPTIONS, deadLetter: POST_FLIGHT_DEAD_LETTERS.debrief },
   "decision-failed": QUEUE_OPTIONS,
@@ -58,6 +63,7 @@ const SINGLETON_KEYS: { [N in JobName]?: (data: JobData<N>) => string } = {
 
 // #106
 const MODEL_STEPS_IN_A_PACKAGE_ATTEMPT = 3;
+const MODEL_STEPS_IN_A_CONSOLIDATION = 1;
 const MODEL_STEPS_IN_A_DEBRIEF = 1;
 const MODEL_STEPS_IN_A_DISPUTE_DECISION = 1;
 const MODEL_STEPS_IN_A_SESSION_ANALYSIS = 1;
@@ -72,6 +78,8 @@ function expiry(modelSteps: number, { timeoutMilliseconds, transportRetries }: M
 }
 
 export const packageAttemptExpiry = (settings: ModelSettings) => expiry(MODEL_STEPS_IN_A_PACKAGE_ATTEMPT, settings);
+
+export const consolidationExpiry = (settings: ModelSettings) => expiry(MODEL_STEPS_IN_A_CONSOLIDATION, settings);
 
 export const debriefExpiry = (settings: ModelSettings) => expiry(MODEL_STEPS_IN_A_DEBRIEF, settings);
 

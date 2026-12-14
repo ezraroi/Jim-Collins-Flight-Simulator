@@ -4,23 +4,19 @@ import { Capability } from "@/authored/flight-package.schema";
 import { AIM_WORDS, WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import type { CollinsName } from "@/mechanics/collins-names";
+import type { ConsolidationPilotView } from "@/mechanics/consolidation";
 import type { DebriefView } from "@/mechanics/debrief";
 import type { DisputesView } from "@/mechanics/dispute";
 import type { PilotView } from "@/mechanics/evaluation-report-checks";
+import { ConsolidationView } from "./consolidation-view";
 import { TalkAbout, TalkProvider, Threads } from "./dispute-thread";
 import { ExperienceFeedback, type ExperienceFeedbackView } from "./experience-feedback";
+import { FlightEndedPanel } from "./flight-ended-panel";
 import { PulsingDots } from "./pulsing-dots";
+import { Quote } from "./quote";
 import { WaitForChange } from "./wait-for-change";
 
 const aimOnScreen = (aim: string): string => WORDS[AIM_WORDS[Capability.parse(aim)]];
-
-function Quote({ text }: { text: string }) {
-  return (
-    <blockquote className="border-l-2 border-border pl-4 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-      {text}
-    </blockquote>
-  );
-}
 
 function Done() {
   return (
@@ -247,23 +243,49 @@ export function DebriefPanel({
   disputes,
   names,
   feedback,
+  consolidation,
 }: {
   debrief: DebriefView;
   disputes?: DisputesView;
   names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
+  consolidation: ConsolidationPilotView | null;
 }) {
+  const [back, setBack] = useState(false);
+  const showing = back && consolidation !== null;
   return (
-    <div className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-foreground/20 px-4 py-[5vh] backdrop-blur-md">
-      <section
-        aria-labelledby="debrief-heading"
-        className="w-full max-w-3xl rounded-overlay bg-overlay p-8 shadow-lg ring-1 ring-border"
-      >
-        <h2 id="debrief-heading" className="mb-6 text-xs font-semibold text-muted-foreground">
-          {WORDS["end.divider"]}
-        </h2>
+    <FlightEndedPanel>
+      {showing ? (
+        <ConsolidationView view={consolidation}>
+          <div className="flex justify-end">
+            <Button
+              size="lg"
+              className="rounded-xl"
+              onClick={() => {
+                setBack(false);
+              }}
+            >
+              {WORDS["consolidation.to-debrief"]}
+            </Button>
+          </div>
+        </ConsolidationView>
+      ) : null}
+      <div hidden={showing} className="flex flex-col gap-5">
+        {consolidation === null ? null : (
+          <div>
+            <Button
+              variant="link"
+              className="px-0"
+              onClick={() => {
+                setBack(true);
+              }}
+            >
+              {WORDS["consolidation.back"]}
+            </Button>
+          </div>
+        )}
         <Content debrief={debrief} disputes={disputes} names={names} feedback={feedback} />
-      </section>
-    </div>
+      </div>
+    </FlightEndedPanel>
   );
 }
