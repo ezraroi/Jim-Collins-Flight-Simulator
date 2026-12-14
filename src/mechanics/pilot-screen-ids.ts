@@ -16,7 +16,7 @@ export function idsIn(text: string, defined: Iterable<string>): string[] {
 }
 
 export function idReasons(
-  rule: "DC-22" | "EV-21",
+  rule: "DC-22" | "EV-21" | "CO-12",
   texts: readonly (readonly [where: string, text: string | undefined])[],
   defined: Iterable<string>,
 ): string[] {
