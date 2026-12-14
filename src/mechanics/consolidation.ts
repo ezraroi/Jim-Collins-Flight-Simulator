@@ -1,0 +1,170 @@
+import { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
+import { CONSOLIDATOR_INPUT_CONTRACT } from "@/authored/consolidator-input-contract";
+import {
+  CONSOLIDATOR_OUTPUT_SCHEMA_VERSION,
+  Consolidation,
+  ConsolidatorOutput,
+} from "@/authored/consolidator-output.schema";
+import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
+import type { AuthoredTexts } from "./authored-texts";
+import type { ClockAndIds } from "./clock-and-ids";
+import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
+import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
+import { flightTranscript, flownPackage } from "./flight-record-views";
+import { generate, type GenerateServices } from "./generate";
+import { jobDataOf } from "./jobs";
+import type { Models } from "./models";
+import { acceptedCall, jobStands, type JobStands, type PostFlightJob } from "./post-flight-job";
+import { file, roleContract } from "./preparation-sources";
+import { notOk, type Result } from "./result";
+import { retried } from "./retry";
+import { SCHEMA_SOURCES } from "./schema-sources";
+import { SCREEN_STEPS, screenState } from "./screen-state";
+
+export interface ConsolidationServices extends GenerateServices {
+  texts: AuthoredTexts;
+  models: Models;
+}
+
+interface PilotActServices {
+  store: FlightRecordStore;
+  clockAndIds: ClockAndIds;
+}
+
+// MVP §11, *The Run Harness*; IF-35, IF-36
+export const CONSOLIDATION: PostFlightJob = {
+  job: "consolidation",
+  step: "consolidator",
+  failed: "consolidation failed",
+  movedOn: "consolidation closed",
+};
+
+const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): Sources => {
+  const loaded: [string, Source | undefined][] = Object.entries(sources);
+  return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
+};
+
+const ended = (record: FlightRecord) => record.find((e) => e.step === "end flight");
+
+// consolidator-input-contract.ts
+function consolidationSources(texts: AuthoredTexts, record: FlightRecord): Sources {
+  const pkg = flownPackage(record);
+  const bundle = record.find((e) => e.step === "bundle");
+  const end = ended(record);
+  if (pkg === null || bundle === undefined || end === undefined)
+    throw new Error("the consolidation finds no flown package, bundle or end flight in the record");
+  return present({
+    "role-contract": roleContract(texts, "Consolidator"),
+    "force-words": file(texts, "force-words.md"),
+    "flight-package": { version: pkg.id, content: pkg },
+    "collins-evidence-bundle": { version: keyOf(bundle), content: bundle.data },
+    "collins-grounding-policy": file(texts, "collins-grounding-policy.md"),
+    "flight-transcript": { version: keyOf(end), content: flightTranscript(record) },
+    "consolidator-output-schema": SCHEMA_SOURCES["consolidator-output-schema"],
+  });
+}
+
+function consolidationContext(texts: AuthoredTexts, record: FlightRecord): Context {
+  const context = assembleContext(CONSOLIDATOR_INPUT_CONTRACT, consolidationSources(texts, record));
+  if (!context.ok) throw new Error(`the Consolidator's context cannot be assembled: ${context.reasons.join("; ")}`);
+  return context.value;
+}
+
+export async function writeConsolidation(services: ConsolidationServices, data: unknown): Promise<void> {
+  const { flightId, retry: first } = jobDataOf("consolidation", data);
+  const { pilotId, record } = await jobFlight(services.store, flightId, "consolidation");
+  if (acceptedCall(CONSOLIDATION, record) !== undefined) return;
+  const context = consolidationContext(services.texts, record);
+  await retried(
+    (retry) =>
+      generate(services, {
+        pilotId,
+        key: keyAt(flightId, "consolidator", { retry }),
+        component: "Consolidator",
+        contract: CONSOLIDATOR_INPUT_CONTRACT,
+        context,
+        model: services.models.Consolidator,
+        output: {
+          name: "ConsolidatorOutput",
+          version: CONSOLIDATOR_OUTPUT_SCHEMA_VERSION,
+          schema: ConsolidatorOutput,
+        },
+      }),
+    first,
+  );
+}
+
+// SC §8.18; MVP §5; IF-34
+function consolidationIn(flightId: string, record: FlightRecord): Consolidation {
+  const call = acceptedCall(CONSOLIDATION, record);
+  const pkg = flownPackage(record);
+  const bundleEvent = record.find((e) => e.step === "bundle");
+  if (call === undefined || pkg === null || bundleEvent === undefined)
+    throw new Error("the Consolidation finds no accepted Consolidator output, flown package or bundle");
+  const bundle = CollinsEvidenceBundle.parse(bundleEvent.data);
+  const link = (nodeId: string) => {
+    const entry = bundle.entries.find((e) => e.nodeId === nodeId);
+    if (entry === undefined) throw new Error(`the flight's bundle holds no entry for ${nodeId}`);
+    return { nodeId, name: entry.nodeName, sections: entry.sections };
+  };
+  return Consolidation.parse({
+    id: keyOf(call),
+    flightId,
+    output: call.data.output,
+    concept: link(bundle.drawnConceptId),
+    cases: (pkg.sceneSource.modelledOn ?? []).map(link),
+  });
+}
+
+export type ConsolidationView =
+  | { flightId: string; stands: Exclude<JobStands, "shown"> }
+  | { flightId: string; stands: "shown"; consolidation: Consolidation };
+
+function consolidationStands(flightId: string, record: FlightRecord): ConsolidationView {
+  const stands = jobStands(CONSOLIDATION, record);
+  return stands === "shown"
+    ? { flightId, stands, consolidation: consolidationIn(flightId, record) }
+    : { flightId, stands };
+}
+
+async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<FlightRecord | undefined> {
+  const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
+  if (current === null) return undefined;
+  const record = await store.flight(pilotId, current.flightId);
+  return ended(record) === undefined ? undefined : record;
+}
+
+export async function consolidationOf(
+  store: FlightRecordStore,
+  pilotId: string,
+): Promise<ConsolidationView | undefined> {
+  const record = await endedFlight(store, pilotId);
+  const first = record?.[0];
+  return record === undefined || first === undefined ? undefined : consolidationStands(first.flightId, record);
+}
+
+// IF-35; the flight-record schema
+export const owesConsolidationClosed = (record: FlightRecord): boolean =>
+  !record.some((e) => e.step === "consolidation closed") &&
+  record.some((e) => e.step === "consolidator" || e.step === "consolidation failed");
+
+// IF-35, IF-36
+export async function closeConsolidation(
+  { store, clockAndIds }: PilotActServices,
+  pilotId: string,
+): Promise<Result<{ flightId: string }>> {
+  const consolidation = await consolidationOf(store, pilotId);
+  if (consolidation === undefined) return notOk("no consolidation is open");
+  if (consolidation.stands === "writing") return notOk("the consolidation is still being written");
+  return flightOf(
+    await written(
+      store,
+      FlightEvent.parse({
+        ...keyAt(consolidation.flightId, "consolidation closed"),
+        pilotId,
+        at: clockAndIds.now(),
+        data: {},
+      }),
+    ),
+  );
+}

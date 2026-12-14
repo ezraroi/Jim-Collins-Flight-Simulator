@@ -5,11 +5,13 @@ import { loadAuthoredTexts } from "@/mechanics/authored-texts";
 import { systemClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadCollins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
+import { writeConsolidation } from "@/mechanics/consolidation";
 import { debriefFailed, writeDebrief } from "@/mechanics/debrief";
 import { decideDispute, decisionFailed } from "@/mechanics/dispute";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
 import { modelClient } from "@/mechanics/generate";
 import {
+  consolidationExpiry,
   debriefExpiry,
   disputeDecisionExpiry,
   jobQueue,
@@ -45,6 +47,7 @@ const services = {
   pilots: pilotDirectory(database, systemClockAndIds, config.signIn.pilotAddresses),
   queue: jobQueue(boss, {
     "package-attempt": packageAttemptExpiry(config.model),
+    consolidation: consolidationExpiry(config.model),
     debrief: debriefExpiry(config.model),
     "dispute-decision": disputeDecisionExpiry(config.model),
     "session-analyzer": sessionAnalyzerExpiry(config.model),
@@ -66,6 +69,10 @@ await boss.work(
 await boss.work(
   "preparation-failed",
   jobHandler("preparation-failed", (data) => preparationFailed(services, data)),
+);
+await boss.work(
+  "consolidation",
+  jobHandler("consolidation", (data) => writeConsolidation(services, data)),
 );
 await boss.work(
   "debrief",
