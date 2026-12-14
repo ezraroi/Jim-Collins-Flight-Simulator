@@ -536,6 +536,23 @@ describe("*consolidation failed*: each consolidation job that fails for good is 
     expect(await failedRetries(pilotId, flightId)).toEqual([0]);
   });
 
+  test("a try again that fails again reads as a change on the screen, so the failure and its controls return without a reload: before any call, its job's death moves the next retry from 3 to 6, and so do three more failed calls (IF-36, IF-29)", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    await consolidationFailed(pilotActs(), await failedForGood(flightId));
+    expect(await consolidationScreenOf(store(), pilotId)).toMatchObject({ stands: "failed", nextRetry: 3 });
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    const [again] = await queued("consolidation", flightId);
+    expect(await consolidationScreenOf(store(), pilotId)).toMatchObject({ stands: "failed", nextRetry: 3 });
+    await consolidationFailed(pilotActs(), await failedForGood(flightId, again?.retry));
+    expect(await consolidationScreenOf(store(), pilotId)).toMatchObject({ stands: "failed", nextRetry: 6 });
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    const [third] = await queued("consolidation", flightId);
+    if (third === undefined) throw new Error("try again queues the job");
+    const failing: ScriptedReply = { status: 500 };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [failing, failing, failing] })), third);
+    expect(await consolidationScreenOf(store(), pilotId)).toMatchObject({ stands: "failed", nextRetry: 9 });
+  });
+
   test("a job that dies again after try again, before any call, records its own *consolidation failed* at its retry, and the consolidation stands failed again", async () => {
     const { pilotId, flightId } = await flownAndEnded();
     await consolidationFailed(pilotActs(), await failedForGood(flightId));

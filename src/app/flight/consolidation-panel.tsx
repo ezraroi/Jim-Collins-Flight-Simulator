@@ -7,7 +7,7 @@ import { WaitForChange } from "./wait-for-change";
 function Content({ screen }: { screen: ConsolidationScreen }) {
   switch (screen.stands) {
     case "failed":
-      return <ConsolidationFailed />;
+      return <ConsolidationFailed key={screen.nextRetry} nextRetry={screen.nextRetry} />;
     case "cannot":
       return <ConsolidationCannot />;
     case "writing":

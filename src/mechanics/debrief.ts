@@ -21,6 +21,7 @@ import {
   ended,
   endedFlight,
   jobStands,
+  nextRetry,
   present,
   queueAgain,
   writeJobFailed,
@@ -177,6 +178,12 @@ function debriefStands(flightId: string, record: FlightRecord): DebriefView {
 export async function debriefOf(store: FlightRecordStore, pilotId: string): Promise<DebriefView | undefined> {
   const flight = await endedFlight(store, pilotId);
   return flight === undefined ? undefined : debriefStands(flight.flightId, flight.record);
+}
+
+// IF-17, IF-29
+export async function debriefNextRetryOf(store: FlightRecordStore, pilotId: string): Promise<number | undefined> {
+  const flight = await endedFlight(store, pilotId);
+  return flight === undefined ? undefined : nextRetry(DEBRIEF, flight.record);
 }
 
 export async function recordDebriefShown(

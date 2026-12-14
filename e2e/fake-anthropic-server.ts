@@ -13,6 +13,7 @@ const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
 const REFUSED_CONSOLIDATION = "PLANTED-CONSOLIDATION-REFUSAL";
 const REFUSED_CONSOLIDATIONS = 3;
+const REFUSED_AGAIN = "PLANTED-CONSOLIDATION-REFUSAL-AGAIN";
 const REQUEST_ID = "req_fake";
 const USAGE = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
 const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "evaluationContract", "runtimeBoundaries"];
@@ -216,7 +217,10 @@ function consolidatorOutput(parts: Map<string, unknown>): string {
   if (pilotTexts.some((t) => t.includes(REFUSED_CONSOLIDATION))) {
     const refused = consolidatorCalls.get(get(bundle, "id")) ?? 0;
     consolidatorCalls.set(get(bundle, "id"), refused + 1);
-    if (refused < REFUSED_CONSOLIDATIONS) return JSON.stringify({ concept: REFUSED_CONSOLIDATION });
+    const refusals = pilotTexts.some((t) => t.includes(REFUSED_AGAIN))
+      ? 2 * REFUSED_CONSOLIDATIONS
+      : REFUSED_CONSOLIDATIONS;
+    if (refused < refusals) return JSON.stringify({ concept: REFUSED_CONSOLIDATION });
   }
   const entries = [get(bundle, "entries")].flat();
   const restsOn = (nodeId: unknown) => {

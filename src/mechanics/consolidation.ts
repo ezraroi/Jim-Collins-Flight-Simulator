@@ -22,6 +22,7 @@ import {
   ended,
   endedFlight,
   jobStands,
+  nextRetry,
   present,
   queueAgain,
   writeJobFailed,
@@ -219,6 +220,7 @@ function consolidationPilotView({ output, concept, cases }: Consolidation): Cons
 export interface ConsolidationScreen {
   movedOn: boolean;
   stands: JobStands;
+  nextRetry: number;
   view: ConsolidationPilotView | null;
 }
 
@@ -233,6 +235,7 @@ export async function consolidationScreenOf(
   return {
     movedOn: flight.record.some((e) => e.step === CONSOLIDATION.movedOn),
     stands: consolidation.stands,
+    nextRetry: nextRetry(CONSOLIDATION, asMovedOn(flight.record)),
     view: consolidation.stands === "shown" ? consolidationPilotView(consolidation.consolidation) : null,
   };
 }

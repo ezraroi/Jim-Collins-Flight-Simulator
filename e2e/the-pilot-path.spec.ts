@@ -38,6 +38,7 @@ const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const DEBRIEF_WITHIN = 30_000;
 const CONSOLIDATION_MEANING = "What Collins means by the concept, briefly.";
 const REFUSED_CONSOLIDATION = "PLANTED-CONSOLIDATION-REFUSAL";
+const REFUSED_AGAIN = "PLANTED-CONSOLIDATION-REFUSAL-AGAIN";
 const CONSOLIDATION_STATEMENT = "Your question reads as close to the concept's mechanism.";
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
@@ -581,13 +582,13 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     });
   });
 
-  async function flownToAFailedConsolidation(page: Page) {
+  async function flownToAFailedConsolidation(page: Page, marker = REFUSED_CONSOLIDATION) {
     await signIn(page, SECOND_PILOT);
     await page.getByRole("button", { name: WORDS["entry.start"] }).click();
     await expect(page).toHaveURL("/flight");
     const log = page.getByRole("log");
     await expect(log.getByText(firstLine(1).slice(0, 40))).toBeVisible({ timeout: PREPARED_WITHIN + TURN_WITHIN });
-    await page.getByRole("textbox", { name: WORDS["chat.message"] }).fill(`${REFUSED_CONSOLIDATION} What changed?`);
+    await page.getByRole("textbox", { name: WORDS["chat.message"] }).fill(`${marker} What changed?`);
     await page.getByRole("button", { name: WORDS["chat.send"] }).click();
     await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(2);
     await page.getByRole("button", { name: WORDS["chat.end-flight"] }).click();
@@ -633,6 +634,24 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
     expect(written("consolidator")).toBe(3);
     await scan(page);
+    await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
+    await expect(page).toHaveURL("/");
+  });
+
+  test("a try again whose calls are refused again shows consolidation.failed with try again and to-debrief again, with no reload (IF-36, IF-29)", async ({
+    page,
+  }) => {
+    test.slow();
+    const panel = await flownToAFailedConsolidation(page, REFUSED_AGAIN);
+    await panel.getByRole("button", { name: WORDS["failure.try-again"] }).click();
+    await expect(panel.getByRole("status")).toHaveText(WORDS["consolidation.writing"]);
+    await expect(panel.getByRole("button")).toHaveCount(0);
+    await expect.poll(() => written("consolidator", "refused"), { timeout: DEBRIEF_WITHIN }).toBe(6);
+    await expect(panel.getByRole("alert")).toHaveText(WORDS["consolidation.failed"], { timeout: DEBRIEF_WITHIN });
+    await expect(panel.getByRole("button")).toHaveText([WORDS["failure.try-again"], WORDS["consolidation.to-debrief"]]);
+    await expect(panel.getByRole("status")).toHaveCount(0);
+    await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
   });

@@ -77,9 +77,13 @@ export async function writeJobFailed(
   if (!stands.ok) throw new Error(`*${form.failed}* was not written: ${stands.reasons.join("; ")}`);
 }
 
+// MVP §11, *The Run Harness*; IF-29
+export const nextRetry = (form: PostFlightJob, record: FlightRecord, at: DisputeKey = {}): number =>
+  nextRequest(callsAndFailures(form, record, at));
+
 // MVP §11, *The Run Harness*
 export async function queueAgain(form: PostFlightJob, queue: JobQueue, record: FlightRecord, at: JobAt): Promise<void> {
-  await queue.send(form.job, jobDataOf(form.job, { ...at, retry: nextRequest(callsAndFailures(form, record, at)) }));
+  await queue.send(form.job, jobDataOf(form.job, { ...at, retry: nextRetry(form, record, at) }));
 }
 
 export const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): Sources => {
