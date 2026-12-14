@@ -1,5 +1,12 @@
 export type ThreadStands =
-  "evaluator" | "pilot" | "talk failed" | "talk cannot continue" | "deciding" | "decision failed" | "decided";
+  | "evaluator"
+  | "pilot"
+  | "talk failed"
+  | "talk cannot continue"
+  | "deciding"
+  | "decision failed"
+  | "decision cannot"
+  | "decided";
 
 export const isTalking = (t: { stands: ThreadStands }) =>
   t.stands === "evaluator" || t.stands === "pilot" || t.stands === "talk failed" || t.stands === "talk cannot continue";
