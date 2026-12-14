@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { CONSOLIDATOR_INPUT_CONTRACT } from "@/authored/consolidator-input-contract";
 import { ConsolidatorOutput } from "@/authored/consolidator-output.schema";
+import type { Evidence } from "@/authored/evaluation-report.schema";
 import { DesignerTurn1Output } from "@/authored/designer-output.schema";
 import { DesignerPackageContent } from "@/authored/flight-package.schema";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
@@ -17,6 +18,7 @@ import {
   closeConsolidation,
   consolidationFailed,
   consolidationOf,
+  consolidationScreenOf,
   tryAgainConsolidation,
   writeConsolidation,
 } from "./consolidation";
@@ -33,7 +35,7 @@ import {
   type ScriptedReply,
 } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
-import { evaluationReports, flownPackage } from "./flight-record-views";
+import { evaluationReports, flightTranscript, flownPackage } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData, type JobName } from "./jobs";
 import { modelsOf, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
@@ -250,6 +252,40 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
     expect(shown.consolidation.cases).toEqual([{ nodeId: caseId, name: entry?.nodeName, sections: entry?.sections }]);
     expect(shown.consolidation.output.modelledOn?.restsOn.map((r) => r.nodeId)).toEqual([caseId]);
     expect(shown.consolidation.cases[0]?.sections.map((s) => s.kind).length).toBeGreaterThan(0);
+  });
+
+  test("the concept's name and each case's open, on the pilot's screen, the text the bundle holds for it, each section with its heading, its kind and its text exactly as the bundle holds them; a flight with no case opens the concept's only (IF-34)", async () => {
+    const textOf = (record: FlightRecord, nodeId: string) => {
+      const found = CollinsEvidenceBundle.parse(record.find((e) => e.step === "bundle")?.data).entries.find(
+        (e) => e.nodeId === nodeId,
+      );
+      if (found === undefined) throw new Error(`the bundle holds no ${nodeId}`);
+      return {
+        name: found.nodeName,
+        sections: found.sections.map(({ heading, kind, text }) => ({ heading, kind, text })),
+      };
+    };
+    const modelled = await flownAndEnded(newPilot(), { designer: [modelledOnACase] });
+    await writeConsolidation(servicesWith(fakeAnthropic()), modelled.job);
+    const record = await store().flight(modelled.pilotId, modelled.flightId);
+    const bundle = CollinsEvidenceBundle.parse(record.find((e) => e.step === "bundle")?.data);
+    const [caseId] = flownPackage(record)?.sceneSource.modelledOn ?? [];
+    if (caseId === undefined) throw new Error("the scene was expected to be modelled on a case");
+    const screen = await consolidationScreenOf(store(), modelled.pilotId);
+    expect(screen?.view?.concept).toEqual(textOf(record, bundle.drawnConceptId));
+    expect(screen?.view?.cases).toEqual([textOf(record, caseId)]);
+    expect(screen?.view?.concept.sections.length).toBeGreaterThan(0);
+
+    const plain = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), plain.job);
+    const plainRecord = await store().flight(plain.pilotId, plain.flightId);
+    expect(flownPackage(plainRecord)?.sceneSource.modelledOn).toBeUndefined();
+    const plainScreen = await consolidationScreenOf(store(), plain.pilotId);
+    const plainBundle = CollinsEvidenceBundle.parse(plainRecord.find((e) => e.step === "bundle")?.data);
+    expect(plainScreen?.view?.concept).toEqual(textOf(plainRecord, plainBundle.drawnConceptId));
+    expect(plainScreen?.view?.cases).toEqual([]);
+    const shown = await consolidationOf(store(), plain.pilotId);
+    expect(shown).toMatchObject({ stands: "shown", consolidation: { cases: [] } });
   });
 
   test("the job run again adds nothing and calls no model", async () => {
@@ -717,5 +753,176 @@ describe("SC AT-32 on the assembled contexts: the Consolidator's holds exactly w
       ...judged.map((e) => ("context" in e.data ? e.data.context : null)),
     ]);
     expect(sent).not.toContain(CONSOLIDATION_MARKER);
+  });
+});
+
+describe("the consolidation's checks refuse an output before the pilot sees any of it, keep it whole with its reasons, and retry; the pilot sees only an output that passed (CO-03, CO-06 to CO-09, CO-12; CG-12; MVP §11, *The Run Harness*)", () => {
+  type Change = (output: ConsolidatorOutput) => object;
+
+  async function refusedThenShown(change: Change, rule: string, planted: string, flight?: Flown): Promise<void> {
+    const { pilotId, flightId, job } = flight ?? (await flownAndEnded());
+    const scripted: ScriptedReply = { report: (o) => change(ConsolidatorOutput.parse(o)) };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [scripted] })), job);
+    const calls = consolidatorCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "refused"],
+      [1, "accepted"],
+    ]);
+    expect(calls[0]?.data.reasons).toEqual([expect.stringMatching(new RegExp(`^${rule}: `))]);
+    expect(JSON.stringify(calls[0]?.data.output)).toContain(planted);
+    const shown = await consolidationOf(store(), pilotId);
+    expect(shown).toMatchObject({ stands: "shown" });
+    expect(JSON.stringify(shown)).not.toContain(planted);
+  }
+
+  const PLANTED = "PLANTED-CHECKED-OUTPUT";
+
+  test("an entry the bundle does not hold, in the concept, is refused (CO-03; CG-12)", async () => {
+    await refusedThenShown(
+      (o) => ({ ...o, concept: { ...o.concept, restsOn: [{ nodeId: PLANTED, section: "position 1" }] } }),
+      "CO-03",
+      PLANTED,
+    );
+  });
+
+  test("a section the bundle's entry does not hold, in a contrast, is refused (CO-09; CG-12)", async () => {
+    await refusedThenShown(
+      (o) => ({
+        ...o,
+        contrasts: [
+          {
+            conceptNamed: "Another concept",
+            statement: "It differs from the flight's concept.",
+            restsOn: [{ nodeId: o.concept.restsOn[0]?.nodeId, section: PLANTED }],
+          },
+        ],
+      }),
+      "CO-09",
+      PLANTED,
+    );
+  });
+
+  const said = async ({ pilotId, flightId }: Flown, from: "pilot" | "runtime") =>
+    flightTranscript(await store().flight(pilotId, flightId)).flatMap((e) =>
+      "from" in e && e.from === from && !("replaced" in e) ? [e.text] : [],
+    );
+
+  const withQuote = (o: ConsolidatorOutput, from: Evidence["from"], quote: string) => ({
+    ...o,
+    appearances: [
+      ...o.appearances,
+      { kind: "passed by", part: "its mechanism", statement: "The conversation held it.", evidence: [{ from, quote }] },
+    ],
+  });
+
+  test("a quote that occurs nowhere in its source is refused (CO-06)", async () => {
+    await refusedThenShown((o) => withQuote(o, "runtime", PLANTED), "CO-06", PLANTED);
+  });
+
+  test("a pilot quote outside the pilot's messages is refused, though the words were said in a Runtime turn (CO-06)", async () => {
+    const flight = await flownAndEnded();
+    const [runtime] = await said(flight, "runtime");
+    if (runtime === undefined) throw new Error("the flight holds no delivered Runtime turn");
+    const quote = runtime.slice(0, 40);
+    await refusedThenShown((o) => withQuote(o, "pilot", quote), "CO-06", quote, flight);
+  });
+
+  test("a pilot quote that runs across two of the pilot's messages is refused: each quote sits in one message (CO-06)", async () => {
+    const flight = await flownAndEnded(newPilot(), {
+      messages: ["The first reply ends here.", "Second reply starts here."],
+    });
+    const quote = "ends here. Second reply";
+    await refusedThenShown((o) => withQuote(o, "pilot", quote), "CO-06", quote, flight);
+  });
+
+  const FORBIDDEN_QUOTE = "PLANTED-FORBIDDEN-FIELD-QUOTE";
+  // consolidator-input-contract.ts, `forbidden`
+  const inStrategicStructure = designerTurnTexts((p) => {
+    const pkg = DesignerPackageContent.parse(p);
+    return {
+      ...p,
+      strategicStructure: {
+        ...pkg.strategicStructure,
+        intended: `${pkg.strategicStructure.intended} ${FORBIDDEN_QUOTE}`,
+      },
+    };
+  });
+
+  test("a package quote from a field the Role Input Contract forbids is refused, though the text occurs in the flown package (CO-07)", async () => {
+    const flight = await flownAndEnded(newPilot(), {
+      designer: [{ text: inStrategicStructure.first }],
+      designerTwo: [{ text: inStrategicStructure.second }],
+    });
+    expect(JSON.stringify(flownPackage(await store().flight(flight.pilotId, flight.flightId)))).toContain(
+      FORBIDDEN_QUOTE,
+    );
+    await refusedThenShown((o) => withQuote(o, "flight-package", FORBIDDEN_QUOTE), "CO-07", FORBIDDEN_QUOTE, flight);
+  });
+
+  test("a package quote from a field the Consolidator was given passes, a fact a question would have opened (CO-07)", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const fact = flownPackage(await store().flight(pilotId, flightId))?.scenarioWorld.facts.find(
+      (f) => f.status === "revealable",
+    )?.statement;
+    if (fact === undefined) throw new Error("the flown package holds no fact");
+    const quote = fact.slice(0, 40);
+    const scripted: ScriptedReply = {
+      report: (o) => withQuote(ConsolidatorOutput.parse(o), "flight-package", quote),
+    };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [scripted] })), job);
+    const calls = consolidatorCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([[0, "accepted"]]);
+  });
+
+  test("modelledOn missing where the scene names a case is refused (CO-08)", async () => {
+    const flight = await flownAndEnded(newPilot(), { designer: [modelledOnACase] });
+    await refusedThenShown(
+      ({ modelledOn: _dropped, ...o }) => ({ ...o, concept: { ...o.concept, meaning: PLANTED } }),
+      "CO-08",
+      PLANTED,
+      flight,
+    );
+  });
+
+  test("modelledOn present where the scene names no case is refused (CO-08)", async () => {
+    await refusedThenShown(
+      (o) => ({ ...o, modelledOn: { statement: PLANTED, restsOn: o.concept.restsOn } }),
+      "CO-08",
+      PLANTED,
+    );
+  });
+
+  test("modelledOn that does not rest on each case the scene names is refused (CO-08)", async () => {
+    const flight = await flownAndEnded(newPilot(), { designer: [modelledOnACase] });
+    await refusedThenShown(
+      (o) => ({ ...o, modelledOn: { statement: PLANTED, restsOn: o.concept.restsOn } }),
+      "CO-08",
+      PLANTED,
+      flight,
+    );
+  });
+
+  test("an ID the package defines, in text the pilot reads, is refused (CO-12)", async () => {
+    const flight = await flownAndEnded();
+    const factId = flownPackage(await store().flight(flight.pilotId, flight.flightId))?.scenarioWorld.facts[0]?.id;
+    if (factId === undefined) throw new Error("the flown package holds no fact");
+    const statement = `${PLANTED}: the client named it in ${factId}.`;
+    await refusedThenShown(
+      (o) => ({ ...o, appearances: o.appearances.map((a) => ({ ...a, statement })) }),
+      "CO-12",
+      PLANTED,
+      flight,
+    );
+  });
+
+  test("an ID the bundle defines or a rule's ID, in text the pilot reads, is refused (CO-12)", async () => {
+    await refusedThenShown(
+      (o) => ({
+        ...o,
+        concept: { ...o.concept, meaning: `${PLANTED}, as ${o.concept.restsOn[0]?.nodeId ?? ""} and CO-05 hold.` },
+      }),
+      "CO-12",
+      PLANTED,
+    );
   });
 });

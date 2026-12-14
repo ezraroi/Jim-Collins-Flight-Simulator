@@ -75,7 +75,14 @@ function designerOutput(parts: Map<string, unknown>): string {
     industry === undefined || organizationalForm === undefined
       ? get(content, "organization")
       : { industry, organizationalForm };
-  const pkg: Record<string, unknown> = { ...content, organization };
+  // SG §1.8; CG-20: the scene is modelled on the bundle's first case, so the consolidation names a case (IF-34)
+  const firstCase: unknown = [get(parts.get("collins-evidence-bundle"), "entries")]
+    .flat()
+    .find((e) => get(e, "nodeType") === "Case Study");
+  const caseId = get(firstCase, "nodeId");
+  const sceneSource =
+    typeof caseId === "string" ? { kind: "simulated", modelledOn: [caseId] } : get(content, "sceneSource");
+  const pkg: Record<string, unknown> = { ...content, organization, sceneSource };
   const second = parts.has("designer-turn-2-schema");
   const half = Object.fromEntries(Object.entries(pkg).filter(([key]) => SECOND_TURN_FIELDS.includes(key) === second));
   return JSON.stringify({ package: half, collinsResponses: [] });

@@ -8,6 +8,7 @@ import {
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import type { AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
+import { checkConsolidatorOutput, consolidationCheckSources } from "./consolidation-checks";
 import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { flightTranscript, flownPackage } from "./flight-record-views";
@@ -82,6 +83,7 @@ export async function writeConsolidation(services: ConsolidationServices, data: 
   const { pilotId, record } = await jobFlight(services.store, flightId, "consolidation");
   if (acceptedCall(CONSOLIDATION, record) !== undefined) return;
   const context = consolidationContext(services.texts, record);
+  const sources = consolidationCheckSources(record, context);
   await retried(
     (retry) =>
       generate(services, {
@@ -95,6 +97,7 @@ export async function writeConsolidation(services: ConsolidationServices, data: 
           name: "ConsolidatorOutput",
           version: CONSOLIDATOR_OUTPUT_SCHEMA_VERSION,
           schema: ConsolidatorOutput,
+          check: (output) => checkConsolidatorOutput(output, sources),
         },
       }),
     first,
@@ -176,18 +179,37 @@ export async function closeConsolidation(
   );
 }
 
-// IF-34; CO-12: the pilot reads the Consolidation without its IDs, its kinds or its grounding record
+// IF-34: the text a name opens, each section under the words for its kind
+export interface CollinsTextView {
+  name: string;
+  sections: { heading: string | null; kind: "source text" | "generated report"; text: string }[];
+}
+
+// IF-34; CO-12: the pilot reads the Consolidation without its IDs, its appearances' kinds or its grounding record
 export interface ConsolidationPilotView {
-  conceptName: string;
+  concept: CollinsTextView;
   meaning: string;
   appearances: { part: string; statement: string; quotes: string[] }[];
   modelledOn: string | null;
+  cases: CollinsTextView[];
   contrasts: { conceptNamed: string; statement: string }[];
 }
 
-function consolidationPilotView({ output, concept }: Consolidation): ConsolidationPilotView {
+// IF-34 has words for two kinds only; a bundle holds no article (CG-08), and only articles hold a section not classified
+function collinsTextView({ name, sections }: Consolidation["concept"]): CollinsTextView {
   return {
-    conceptName: concept.name,
+    name,
+    sections: sections.map(({ heading, kind, text }) => {
+      if (kind === "not classified")
+        throw new Error(`${name} opens a section not classified, which IF-34 has no words for`);
+      return { heading, kind, text };
+    }),
+  };
+}
+
+function consolidationPilotView({ output, concept, cases }: Consolidation): ConsolidationPilotView {
+  return {
+    concept: collinsTextView(concept),
     meaning: output.concept.meaning,
     appearances: output.appearances.map((a) => ({
       part: a.part,
@@ -195,6 +217,7 @@ function consolidationPilotView({ output, concept }: Consolidation): Consolidati
       quotes: a.evidence.map((e) => e.quote),
     })),
     modelledOn: output.modelledOn?.statement ?? null,
+    cases: cases.map(collinsTextView),
     contrasts: output.contrasts.map((c) => ({ conceptNamed: c.conceptNamed, statement: c.statement })),
   };
 }

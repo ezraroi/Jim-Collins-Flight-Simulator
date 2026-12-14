@@ -49,6 +49,17 @@ const DISPUTE_OPTION_WORDS = {
   criterion: PILOT_OPTION_WORDS.criterion,
 };
 
+// IF-34
+const KIND_WORDS = {
+  "source text": WORDS["collins-text.source"],
+  "generated report": WORDS["collins-text.generated"],
+} as const;
+const entryOf = (bundle: ReturnType<typeof flightBundle>, nodeId: string) => {
+  const found = bundle.entries.find((e) => e.nodeId === nodeId);
+  if (found === undefined) throw new Error(`the flight's bundle holds no entry for ${nodeId}`);
+  return found;
+};
+
 const written = (step: string, outcome?: string) =>
   currentFlight(SECOND_PILOT).filter((e) => e.step === step && (outcome === undefined || e.outcome === outcome)).length;
 
@@ -297,6 +308,47 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     expect(content).not.toContain(bundle.id);
     expect(written("consolidator", "accepted")).toBe(1);
     await scan(page);
+
+    const caseId = at(flownPackage(SECOND_PILOT), "sceneSource", "modelledOn", "0");
+    const concept = entryOf(bundle, bundle.drawnConceptId);
+    const modelledOn = entryOf(bundle, caseId);
+    await expect(panel.getByText(modelledOn.nodeName, { exact: true })).toBeVisible();
+    const flat = (text: string) => text.replace(/\s+/g, " ").trim();
+    const closed = await panel.innerText();
+    expect(closed).not.toContain(WORDS["collins-text.source"]);
+    expect(closed).not.toContain(WORDS["collins-text.generated"]);
+    const url = page.url();
+    await returnWritesNothing(SECOND_PILOT, async () => {
+      for (const entry of [concept, modelledOn]) {
+        await panel.getByText(entry.nodeName, { exact: true }).click();
+        const opened = flat(await panel.getByRole("group", { name: entry.nodeName }).innerText());
+        let from = 0;
+        for (const section of entry.sections) {
+          for (const part of [KIND_WORDS[section.kind], section.heading ?? "", flat(section.text).slice(0, 60)]) {
+            const found = opened.indexOf(part, from);
+            expect(found, `${entry.nodeName}: "${part}" in its place`).toBeGreaterThanOrEqual(from);
+            from = found + part.length;
+          }
+        }
+      }
+      expect(page.url()).toBe(url);
+    });
+    const kinds = [concept, modelledOn].flatMap((e) => e.sections.map((s) => s.kind));
+    await expect(panel.getByText(WORDS["collins-text.source"], { exact: true })).toHaveCount(
+      kinds.filter((k) => k === "source text").length,
+    );
+    await expect(panel.getByText(WORDS["collins-text.generated"], { exact: true })).toHaveCount(
+      kinds.filter((k) => k === "generated report").length,
+    );
+    const around = [concept, modelledOn]
+      .flatMap((e) => e.sections.flatMap((s) => [flat(s.text), s.heading ?? ""]))
+      .filter((part) => part !== "")
+      .sort((a, b) => b.length - a.length)
+      .reduce((text, part) => text.split(part).join(" "), flat(await panel.innerText()));
+    expect(around).not.toMatch(/bundle|evidence/i);
+    await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
+    await scan(page);
+
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
       await expect(panel.getByText(CONSOLIDATION_MEANING)).toHaveCount(1);
