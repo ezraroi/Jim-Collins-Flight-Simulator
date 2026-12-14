@@ -150,7 +150,7 @@ function table(lines: string[]): Block {
   return {
     kind: "table",
     align: separated ? second.map(alignOf) : [],
-    head: separated && first !== undefined ? first.map(inline) : null,
+    head: separated && first !== undefined && first.some((c) => c !== "") ? first.map(inline) : null,
     rows: body.map((row) => row.map(inline)),
   };
 }

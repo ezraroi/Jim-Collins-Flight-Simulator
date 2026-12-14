@@ -151,6 +151,17 @@ describe("each Markdown construct the copy holds, as the pilot reads it (IF-34)"
     ]);
   });
 
+  test("a table whose header cells are all empty has no header", () => {
+    expect(collinsMarkdown("|   |   |\n|:---|:---|\n| Growth <br> | Steady |")).toEqual([
+      {
+        kind: "table",
+        align: ["left", "left"],
+        head: null,
+        rows: [[[{ kind: "text", text: "Growth " }, { kind: "break" }], [{ kind: "text", text: "Steady" }]]],
+      },
+    ]);
+  });
+
   test("a table with its header, its alignment and its rows, and a rule", () => {
     expect(
       collinsMarkdown("| The Concept <br> | Counter |\n|:---|---:|\n| **Facing reality** | Lurching |\n --- "),

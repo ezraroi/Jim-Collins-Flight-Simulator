@@ -74,14 +74,18 @@ function Blocks({ blocks }: { blocks: readonly Block[] }) {
               {block.head === null ? null : (
                 <thead>
                   <tr>
-                    {block.head.map((cell, c) => (
-                      <th
-                        key={c}
-                        className={`border-b border-border p-2 align-top font-semibold ${alignOf(block.align, c)}`}
-                      >
-                        <Inlines nodes={cell} />
-                      </th>
-                    ))}
+                    {block.head.map((cell, c) =>
+                      cell.length === 0 ? (
+                        <td key={c} className="border-b border-border p-2" />
+                      ) : (
+                        <th
+                          key={c}
+                          className={`border-b border-border p-2 align-top font-semibold ${alignOf(block.align, c)}`}
+                        >
+                          <Inlines nodes={cell} />
+                        </th>
+                      ),
+                    )}
                   </tr>
                 </thead>
               )}
