@@ -1,5 +1,5 @@
 import { FlightEvent, type FlightRecord, type Step } from "@/authored/flight-record.schema";
-import { owesSharedQuotes } from "./consolidation";
+import { OWES_SHARED_QUOTES_STEPS, owesSharedQuotes } from "./consolidation";
 import { jobFlight, keyAt, written } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
 import { log, type WriteLine } from "./log";
@@ -20,12 +20,13 @@ const OWED_AFTER_THE_FLIGHT = [
   "session evidence package",
   "dropped declarations",
   "undeclared-help comparison",
-  "shared quotes",
 ] as const satisfies readonly Step[];
+
+const SWEEP_READS: readonly Step[] = [...new Set<Step>([...OWED_AFTER_THE_FLIGHT, ...OWES_SHARED_QUOTES_STEPS])];
 
 const owesWork = (steps: FlightRecord) =>
   steps.some((e) => e.step === "end flight") &&
-  OWED_AFTER_THE_FLIGHT.some((step) => !steps.some((e) => e.step === step));
+  (OWED_AFTER_THE_FLIGHT.some((step) => !steps.some((e) => e.step === step)) || owesSharedQuotes(steps));
 
 const lacksCodeWork = (record: FlightRecord) =>
   !record.some((e) => e.step === "dropped declarations") ||
@@ -41,7 +42,7 @@ async function endedFlightsStanding(services: ReadServices) {
   const now = services.clockAndIds.now();
   const standing = [];
   for (const pilotId of await services.pilots.pilotIds())
-    for (const steps of await services.store.pilotFlights(pilotId, ["end flight", ...OWED_AFTER_THE_FLIGHT])) {
+    for (const steps of await services.store.pilotFlights(pilotId, SWEEP_READS)) {
       const [first] = steps;
       if (first === undefined || !owesWork(steps)) continue;
       const record = await services.store.flight(pilotId, first.flightId);

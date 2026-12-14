@@ -24,7 +24,7 @@ export function consolidationCheckSources(record: FlightRecord, context: Context
     throw new Error("the consolidation's checks find no flown package, bundle or package part in the context");
   const transcript = flightTranscript(record);
   const textsFrom = (from: "pilot" | "runtime") =>
-    transcript.flatMap((e) => ("from" in e && e.from === from && !("replaced" in e) ? [e.text] : []));
+    transcript.flatMap((e) => ("from" in e && e.from === from ? [e.text] : []));
   return {
     pkg,
     bundle: CollinsEvidenceBundle.parse(bundle.data),
@@ -50,7 +50,7 @@ function restsOnReasons(rule: string, where: string, restsOn: readonly RestsOn[]
 
 const NOT_SAID = {
   pilot: "occurs in no pilot message",
-  runtime: "occurs in no delivered Runtime turn",
+  runtime: "occurs in no Runtime turn the pilot read",
   "flight-package": "occurs in none of the package fields the Consolidator was given",
 } as const;
 

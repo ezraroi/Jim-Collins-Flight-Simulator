@@ -443,6 +443,39 @@ describe("a consolidation that cannot be written never locks the pilot in (IF-36
   });
 });
 
+describe("an output accepted after the pilot moved on from the consolidation is never shown and gives no *shared quotes* (IF-35, IF-36; MVP §5, row 6a)", () => {
+  test("a Consolidator call that returns accepted after *consolidation closed* is written, but the screen shows no consolidation, the debrief offers none to go back to, and no *shared quotes* is recorded from it", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    const notJson: ScriptedReply = { text: "not a consolidation" };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [notJson, notJson, notJson] })), job);
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    const [again] = await queued("consolidation", flightId);
+    if (again === undefined) throw new Error("try again queues the job");
+    let closed = false;
+    const closesWhileTheCallRuns = {
+      ...store(),
+      append: async (event: FlightEvent) => {
+        if (event.step === "consolidator" && !closed) {
+          closed = true;
+          expect((await closeConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+        }
+        return store().append(event);
+      },
+    };
+    await writeConsolidation({ ...servicesWith(fakeAnthropic()), store: closesWhileTheCallRuns }, again);
+    const record = await store().flight(pilotId, flightId);
+    const steps = record.map((e) => e.step);
+    expect(consolidatorCalls(record).at(-1)?.data.outcome).toBe("accepted");
+    expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.lastIndexOf("consolidator"));
+    expect(await consolidationScreenOf(store(), pilotId)).toMatchObject({ movedOn: true, view: null });
+    expect(steps).not.toContain("shared quotes");
+    await writeConsolidation(servicesWith(fakeAnthropic()), again);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    expect((await store().flight(pilotId, flightId)).map((e) => e.step)).not.toContain("shared quotes");
+  });
+});
+
 describe("*consolidation failed*: each consolidation job that fails for good is recorded once, at the retry of its first attempt, and leaves the pilot free to try again or go on to the debrief (IF-36; MVP §11, *The Run Harness*)", () => {
   async function failedForGood(flightId: string, retry = 0): Promise<unknown> {
     await queue().send("consolidation", { flightId, retry }, { retryLimit: 0 });
@@ -890,6 +923,50 @@ describe("code records each pilot quote the consolidation and the debrief both c
   });
 });
 
+describe("the sweep reads a flight whose consolidation can never give *shared quotes* as owing nothing, and loads no record for it (MVP §11, *The Run Harness*; MVP §9)", () => {
+  test.each([
+    ["a consolidation that fails for good", [{ status: 400 }]],
+    [
+      "a consolidation refused on every try",
+      [{ text: "not a consolidation" }, { text: "not a consolidation" }, { text: "not a consolidation" }],
+    ],
+  ] as const)(
+    "%s, its Session Analyzer work done and its debrief accepted: the sweep queues nothing, counts no flight and loads no record",
+    async (_, replies) => {
+      const { pilotId, flightId, job, debrief } = await flownAndEnded();
+      await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [...replies] })), job);
+      await analyzeSession(servicesWith(fakeAnthropic()), { flightId, retry: 0 });
+      await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+      const steps = (await store().flight(pilotId, flightId)).map((e) => e.step);
+      expect(steps).toEqual(
+        expect.arrayContaining(["session evidence package", "dropped declarations", "undeclared-help comparison"]),
+      );
+      const loaded: string[] = [];
+      const counting = {
+        ...store(),
+        flight: (p: string, f: string) => {
+          loaded.push(f);
+          return store().flight(p, f);
+        },
+      };
+      const lines: string[] = [];
+      await sweep(
+        {
+          ...servicesWith(fakeAnthropic()),
+          store: counting,
+          queue: jobQueue(queue()),
+          pilots: { pilotIds: () => Promise.resolve([pilotId]) },
+        },
+        (line) => lines.push(line),
+      );
+      expect(loaded).toEqual([]);
+      const SweepLine = z.object({ event: z.literal("sweep"), flights: z.number(), due: z.number() });
+      expect(lines.map((l) => SweepLine.parse(JSON.parse(l)))).toEqual([{ event: "sweep", flights: 0, due: 0 }]);
+      expect(await queued("consolidation", flightId)).toEqual([]);
+    },
+  );
+});
+
 describe("the consolidation's checks refuse an output before the pilot sees any of it, keep it whole with its reasons, and retry; the pilot sees only an output that passed (CO-03, CO-06 to CO-09, CO-12; CG-12; MVP §11, *The Run Harness*)", () => {
   type Change = (output: ConsolidatorOutput) => object;
 
@@ -951,6 +1028,21 @@ describe("the consolidation's checks refuse an output before the pilot sees any 
 
   test("a quote that occurs nowhere in its source is refused (CO-06)", async () => {
     await refusedThenShown((o) => withQuote(o, "runtime", PLANTED), "CO-06", PLANTED);
+  });
+
+  test("a runtime quote from a Runtime turn refused after its words reached the pilot is accepted, as EV-03 accepts it (CO-06; MVP §11)", async () => {
+    const REPLACED = "PLANTED-REPLACED-RUNTIME-WORDS reached the pilot before the turn was refused.";
+    const refused = JSON.stringify({ ...turn(1), message: REPLACED, extra: "not in the schema" });
+    const { pilotId, flightId, job } = await flownAndEnded(newPilot(), { runtime: [{ text: refused }] });
+    expect(flightTranscript(await store().flight(pilotId, flightId))).toContainEqual(
+      expect.objectContaining({ from: "runtime", text: REPLACED, replaced: true }),
+    );
+    const quoted: ScriptedReply = {
+      report: (o) => withQuote(ConsolidatorOutput.parse(o), "runtime", REPLACED.slice(0, 40)),
+    };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [quoted] })), job);
+    const calls = consolidatorCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome, c.data.reasons])).toEqual([[0, "accepted", undefined]]);
   });
 
   test("a pilot quote outside the pilot's messages is refused, though the words were said in a Runtime turn (CO-06)", async () => {

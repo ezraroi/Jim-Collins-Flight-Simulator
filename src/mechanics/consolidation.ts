@@ -7,7 +7,7 @@ import {
   ConsolidatorOutput,
   type SharedQuotes,
 } from "@/authored/consolidator-output.schema";
-import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
+import { FlightEvent, keyOf, type FlightRecord, type Step } from "@/authored/flight-record.schema";
 import type { AuthoredTexts } from "./authored-texts";
 import { checkConsolidatorOutput, consolidationCheckSources } from "./consolidation-checks";
 import { assembleContext, type Context, type Sources } from "./context-assembler";
@@ -46,6 +46,12 @@ const CONSOLIDATION = {
   failed: "consolidation failed",
   movedOn: "consolidation closed",
 } as const satisfies PostFlightJob;
+
+// IF-35, IF-36
+function asMovedOn(record: FlightRecord): FlightRecord {
+  const closed = record.findIndex((e) => e.step === CONSOLIDATION.movedOn);
+  return closed === -1 ? record : record.slice(0, closed + 1);
+}
 
 // consolidator-input-contract.ts
 function consolidationSources(texts: AuthoredTexts, record: FlightRecord): Sources {
@@ -102,7 +108,7 @@ export async function writeConsolidation(services: ConsolidationServices, data: 
 
 // SC §8.18; MVP §5; IF-34
 function consolidationIn(flightId: string, record: FlightRecord): Consolidation {
-  const call = acceptedCall(CONSOLIDATION, record);
+  const call = acceptedCall(CONSOLIDATION, asMovedOn(record));
   const pkg = flownPackage(record);
   const bundleEvent = record.find((e) => e.step === "bundle");
   if (call === undefined || pkg === null || bundleEvent === undefined)
@@ -127,7 +133,7 @@ type ConsolidationStands =
   | { flightId: string; stands: "shown"; consolidation: Consolidation };
 
 function consolidationStands(flightId: string, record: FlightRecord): ConsolidationStands {
-  const stands = jobStands(CONSOLIDATION, record);
+  const stands = jobStands(CONSOLIDATION, asMovedOn(record));
   return stands === "shown"
     ? { flightId, stands, consolidation: consolidationIn(flightId, record) }
     : { flightId, stands };
@@ -253,9 +259,18 @@ function quotesBothCite(output: ConsolidatorOutput, report: EvaluationReport): S
 }
 
 // MVP §9; MVP §11, *The Run Harness*
+export const OWES_SHARED_QUOTES_STEPS = [
+  "end flight",
+  "consolidator",
+  "evaluator",
+  "consolidation closed",
+  "shared quotes",
+] as const satisfies readonly Step[];
+
+// MVP §9; MVP §11, *The Run Harness*
 export const owesSharedQuotes = (record: FlightRecord): boolean =>
   ended(record) !== undefined &&
-  acceptedCall(CONSOLIDATION, record) !== undefined &&
+  acceptedCall(CONSOLIDATION, asMovedOn(record)) !== undefined &&
   hasUsedReport(record) &&
   !record.some((e) => e.step === "shared quotes");
 
@@ -266,7 +281,7 @@ export async function recordSharedQuotes(
   flightId: string,
 ): Promise<void> {
   const record = await store.flight(pilotId, flightId);
-  const consolidated = acceptedCall(CONSOLIDATION, record);
+  const consolidated = acceptedCall(CONSOLIDATION, asMovedOn(record));
   if (consolidated === undefined || !owesSharedQuotes(record)) return;
   const [report] = evaluationReports(record);
   if (report === undefined) throw new Error("an accepted Evaluator call gives no report");
