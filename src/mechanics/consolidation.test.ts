@@ -13,7 +13,7 @@ import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
 import { loadCollins } from "./collins";
 import { recordedContext } from "./context-assembler";
-import { closeConsolidation, consolidationOf, writeConsolidation } from "./consolidation";
+import { closeConsolidation, consolidationOf, consolidationScreenOf, writeConsolidation } from "./consolidation";
 import { beginConversation, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
 import { debriefOf, recordDebriefShown, writeDebrief } from "./debrief";
@@ -245,6 +245,40 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
     expect(shown.consolidation.cases).toEqual([{ nodeId: caseId, name: entry?.nodeName, sections: entry?.sections }]);
     expect(shown.consolidation.output.modelledOn?.restsOn.map((r) => r.nodeId)).toEqual([caseId]);
     expect(shown.consolidation.cases[0]?.sections.map((s) => s.kind).length).toBeGreaterThan(0);
+  });
+
+  test("the concept's name and each case's open, on the pilot's screen, the text the bundle holds for it, each section with its heading, its kind and its text exactly as the bundle holds them; a flight with no case opens the concept's only (IF-34)", async () => {
+    const textOf = (record: FlightRecord, nodeId: string) => {
+      const found = CollinsEvidenceBundle.parse(record.find((e) => e.step === "bundle")?.data).entries.find(
+        (e) => e.nodeId === nodeId,
+      );
+      if (found === undefined) throw new Error(`the bundle holds no ${nodeId}`);
+      return {
+        name: found.nodeName,
+        sections: found.sections.map(({ heading, kind, text }) => ({ heading, kind, text })),
+      };
+    };
+    const modelled = await flownAndEnded(newPilot(), { designer: [modelledOnACase] });
+    await writeConsolidation(servicesWith(fakeAnthropic()), modelled.job);
+    const record = await store().flight(modelled.pilotId, modelled.flightId);
+    const bundle = CollinsEvidenceBundle.parse(record.find((e) => e.step === "bundle")?.data);
+    const [caseId] = flownPackage(record)?.sceneSource.modelledOn ?? [];
+    if (caseId === undefined) throw new Error("the scene was expected to be modelled on a case");
+    const screen = await consolidationScreenOf(store(), modelled.pilotId);
+    expect(screen?.view?.concept).toEqual(textOf(record, bundle.drawnConceptId));
+    expect(screen?.view?.cases).toEqual([textOf(record, caseId)]);
+    expect(screen?.view?.concept.sections.length).toBeGreaterThan(0);
+
+    const plain = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), plain.job);
+    const plainRecord = await store().flight(plain.pilotId, plain.flightId);
+    expect(flownPackage(plainRecord)?.sceneSource.modelledOn).toBeUndefined();
+    const plainScreen = await consolidationScreenOf(store(), plain.pilotId);
+    const plainBundle = CollinsEvidenceBundle.parse(plainRecord.find((e) => e.step === "bundle")?.data);
+    expect(plainScreen?.view?.concept).toEqual(textOf(plainRecord, plainBundle.drawnConceptId));
+    expect(plainScreen?.view?.cases).toEqual([]);
+    const shown = await consolidationOf(store(), plain.pilotId);
+    expect(shown).toMatchObject({ stands: "shown", consolidation: { cases: [] } });
   });
 
   test("the job run again adds nothing and calls no model", async () => {

@@ -172,18 +172,37 @@ export async function closeConsolidation(
   );
 }
 
-// IF-34; CO-12: the pilot reads the Consolidation without its IDs, its kinds or its grounding record
+// IF-34: the text a name opens, each section under the words for its kind
+export interface CollinsTextView {
+  name: string;
+  sections: { heading: string | null; kind: "source text" | "generated report"; text: string }[];
+}
+
+// IF-34; CO-12: the pilot reads the Consolidation without its IDs, its appearances' kinds or its grounding record
 export interface ConsolidationPilotView {
-  conceptName: string;
+  concept: CollinsTextView;
   meaning: string;
   appearances: { part: string; statement: string; quotes: string[] }[];
   modelledOn: string | null;
+  cases: CollinsTextView[];
   contrasts: { conceptNamed: string; statement: string }[];
 }
 
-function consolidationPilotView({ output, concept }: Consolidation): ConsolidationPilotView {
+// IF-34 has words for two kinds only; a bundle holds no article (CG-08), and only articles hold a section not classified
+function collinsTextView({ name, sections }: Consolidation["concept"]): CollinsTextView {
   return {
-    conceptName: concept.name,
+    name,
+    sections: sections.map(({ heading, kind, text }) => {
+      if (kind === "not classified")
+        throw new Error(`${name} opens a section not classified, which IF-34 has no words for`);
+      return { heading, kind, text };
+    }),
+  };
+}
+
+function consolidationPilotView({ output, concept, cases }: Consolidation): ConsolidationPilotView {
+  return {
+    concept: collinsTextView(concept),
     meaning: output.concept.meaning,
     appearances: output.appearances.map((a) => ({
       part: a.part,
@@ -191,6 +210,7 @@ function consolidationPilotView({ output, concept }: Consolidation): Consolidati
       quotes: a.evidence.map((e) => e.quote),
     })),
     modelledOn: output.modelledOn?.statement ?? null,
+    cases: cases.map(collinsTextView),
     contrasts: output.contrasts.map((c) => ({ conceptNamed: c.conceptNamed, statement: c.statement })),
   };
 }
