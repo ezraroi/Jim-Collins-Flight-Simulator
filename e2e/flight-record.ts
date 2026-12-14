@@ -85,7 +85,19 @@ SELECT coalesce((
 const Bundle = z.object({
   id: z.string(),
   drawnConceptId: z.string(),
-  entries: z.array(z.object({ nodeId: z.string(), nodeName: z.string() })),
+  entries: z.array(
+    z.object({
+      nodeId: z.string(),
+      nodeName: z.string(),
+      sections: z.array(
+        z.object({
+          heading: z.string().nullable(),
+          kind: z.enum(["source text", "generated report"]),
+          text: z.string(),
+        }),
+      ),
+    }),
+  ),
 });
 
 export const flightBundle = (address: string): z.infer<typeof Bundle> => Bundle.parse(query(address, BUNDLE));

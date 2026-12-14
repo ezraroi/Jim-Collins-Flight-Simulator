@@ -33,6 +33,11 @@ describe("a bundle composes for every drawable concept, three seeds each, within
       expect(bundle.entries.filter((e) => e.nodeType === "Article")).toEqual([]);
     });
 
+    test("every section the bundle holds is source text or a generated report, the two kinds IF-34 has words for", () => {
+      const kinds = bundle.entries.flatMap((e) => e.sections.map((s) => s.kind));
+      expect(kinds.filter((k) => k !== "source text" && k !== "generated report")).toEqual([]);
+    });
+
     test("the bundle holds two to four cases (CG-06)", () => {
       const count = bundle.entries.filter((e) => e.nodeType === "Case Study").length;
       expect(count).toBeGreaterThanOrEqual(2);
