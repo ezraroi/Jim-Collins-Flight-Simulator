@@ -8,7 +8,7 @@ import { FlightEvent, type FlightRecord, type Step } from "@/authored/flight-rec
 import { keyAt, written } from "./flight-record-store";
 import { ended, evaluationReports } from "./flight-record-views";
 import type { GenerateServices } from "./generate";
-import { acceptedCall, asMovedOn, CONSOLIDATION, DEBRIEF, hasUsedReport } from "./post-flight-job";
+import { acceptedCall, CONSOLIDATION, DEBRIEF, hasUsedReport } from "./post-flight-job";
 
 // #121; consolidator-output.schema.ts, `SharedQuotes`
 function quotesBothCite(output: ConsolidatorOutput, report: EvaluationReport): SharedQuotes["shared"] {
@@ -45,7 +45,7 @@ export const OWES_SHARED_QUOTES_STEPS = [
 // MVP §9; MVP §11, *The Run Harness*
 export const owesSharedQuotes = (record: FlightRecord): boolean =>
   ended(record) !== undefined &&
-  acceptedCall(CONSOLIDATION, asMovedOn(record)) !== undefined &&
+  acceptedCall(CONSOLIDATION, record) !== undefined &&
   hasUsedReport(record) &&
   !record.some((e) => e.step === SHARED_QUOTES);
 
@@ -56,7 +56,7 @@ export async function recordSharedQuotes(
   flightId: string,
 ): Promise<void> {
   const record = await store.flight(pilotId, flightId);
-  const consolidated = acceptedCall(CONSOLIDATION, asMovedOn(record));
+  const consolidated = acceptedCall(CONSOLIDATION, record);
   if (consolidated === undefined || !owesSharedQuotes(record)) return;
   const [report] = evaluationReports(record);
   if (report === undefined) throw new Error("an accepted Evaluator call gives no report");

@@ -448,8 +448,8 @@ describe("a consolidation that cannot be written never locks the pilot in (IF-36
   });
 });
 
-describe("an output accepted after the pilot moved on from the consolidation is never shown and gives no *shared quotes* (IF-35, IF-36; MVP §5, row 6a)", () => {
-  test("a Consolidator call that returns accepted after *consolidation closed* is written, but the screen shows no consolidation, the debrief offers none to go back to, and no *shared quotes* is recorded from it", async () => {
+describe("an output accepted after the pilot moved on from the consolidation is never shown, and still counts in *shared quotes* (IF-35, IF-36; MVP §5, row 6a)", () => {
+  test("a Consolidator call that returns accepted after *consolidation closed* is written, but the screen shows no consolidation, the debrief offers none to go back to, and *shared quotes* is recorded from it once", async () => {
     const { pilotId, flightId, job, debrief } = await flownAndEnded();
     await writeDebrief(servicesWith(fakeAnthropic()), debrief);
     const notJson: ScriptedReply = { text: "not a consolidation" };
@@ -474,10 +474,10 @@ describe("an output accepted after the pilot moved on from the consolidation is 
     expect(consolidatorCalls(record).at(-1)?.data.outcome).toBe("accepted");
     expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.lastIndexOf("consolidator"));
     expect(await consolidationScreenOf(store(), pilotId)).toMatchObject({ movedOn: true, view: null });
-    expect(steps).not.toContain("shared quotes");
+    expect(steps.filter((s) => s === "shared quotes")).toHaveLength(1);
     await writeConsolidation(servicesWith(fakeAnthropic()), again);
     await writeDebrief(servicesWith(fakeAnthropic()), debrief);
-    expect((await store().flight(pilotId, flightId)).map((e) => e.step)).not.toContain("shared quotes");
+    expect((await store().flight(pilotId, flightId)).filter((e) => e.step === "shared quotes")).toHaveLength(1);
   });
 });
 
