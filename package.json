@@ -6,7 +6,8 @@
     "node": ">=26 <27"
   },
   "scripts": {
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm test && npm run e2e",
+    "check": "npm run check:without-e2e && npm run e2e",
+    "check:without-e2e": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm test",
     "typecheck": "next typegen && tsc --noEmit",
     "dev": "next dev",
     "build": "next build",
