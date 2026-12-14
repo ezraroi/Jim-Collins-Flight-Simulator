@@ -5,7 +5,7 @@ import { loadAuthoredTexts } from "@/mechanics/authored-texts";
 import { systemClockAndIds } from "@/mechanics/clock-and-ids";
 import { loadCollins } from "@/mechanics/collins";
 import { loadConfig } from "@/mechanics/config";
-import { writeConsolidation } from "@/mechanics/consolidation";
+import { consolidationFailed, writeConsolidation } from "@/mechanics/consolidation";
 import { debriefFailed, writeDebrief } from "@/mechanics/debrief";
 import { decideDispute, decisionFailed } from "@/mechanics/dispute";
 import { flightRecordStore } from "@/mechanics/flight-record-store";
@@ -73,6 +73,10 @@ await boss.work(
 await boss.work(
   "consolidation",
   jobHandler("consolidation", (data) => writeConsolidation(services, data)),
+);
+await boss.work(
+  "consolidation-failed",
+  jobHandler("consolidation-failed", (data) => consolidationFailed(services, data)),
 );
 await boss.work(
   "debrief",

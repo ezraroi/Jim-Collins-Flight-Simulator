@@ -1,25 +1,34 @@
-import { WORDS } from "@/authored/interface-words";
-import { Button } from "@/components/ui/button";
 import type { ConsolidationScreen } from "@/mechanics/consolidation";
+import { ConsolidationCannot, ConsolidationFailed, ToDebrief } from "./consolidation-failure";
 import { ConsolidationView } from "./consolidation-view";
 import { FlightEndedPanel } from "./flight-ended-panel";
 import { WaitForChange } from "./wait-for-change";
 
-// IF-33 to IF-35, IF-37
+function Content({ screen }: { screen: ConsolidationScreen }) {
+  switch (screen.stands) {
+    case "failed":
+      return <ConsolidationFailed />;
+    case "cannot":
+      return <ConsolidationCannot />;
+    case "writing":
+    case "shown":
+      return (
+        <ConsolidationView view={screen.view}>
+          {screen.view === null ? (
+            <WaitForChange stands="begun" awaiting="ended" consolidation={screen.stands} />
+          ) : (
+            <ToDebrief />
+          )}
+        </ConsolidationView>
+      );
+  }
+}
+
+// IF-33 to IF-37
 export function ConsolidationPanel({ screen }: { screen: ConsolidationScreen }) {
   return (
     <FlightEndedPanel>
-      <ConsolidationView view={screen.view}>
-        {screen.view === null ? (
-          <WaitForChange stands="begun" awaiting="ended" consolidation={screen.stands} />
-        ) : (
-          <form method="post" action="/flight/consolidation/to-debrief" className="flex justify-end">
-            <Button type="submit" size="lg" className="rounded-xl">
-              {WORDS["consolidation.to-debrief"]}
-            </Button>
-          </form>
-        )}
-      </ConsolidationView>
+      <Content screen={screen} />
     </FlightEndedPanel>
   );
 }

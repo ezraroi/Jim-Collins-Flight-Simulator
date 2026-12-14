@@ -13,7 +13,13 @@ import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
 import { loadCollins } from "./collins";
 import { recordedContext } from "./context-assembler";
-import { closeConsolidation, consolidationOf, writeConsolidation } from "./consolidation";
+import {
+  closeConsolidation,
+  consolidationFailed,
+  consolidationOf,
+  tryAgainConsolidation,
+  writeConsolidation,
+} from "./consolidation";
 import { beginConversation, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
 import { debriefOf, recordDebriefShown, writeDebrief } from "./debrief";
@@ -303,6 +309,189 @@ describe("the pilot moves on from the consolidation to the debrief, and only the
     expect(await recordDebriefShown(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
     const steps = (await store().flight(pilotId, flightId)).map((e) => e.step);
     expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
+  });
+});
+
+describe("a consolidation that cannot be written never locks the pilot in (IF-36, IF-35; MVP §11, *The Run Harness*)", () => {
+  const failing: ScriptedReply = { status: 500 };
+
+  test("after a call and its two retries fail, the consolidation stands failed; try again writes no event and queues the job at retry 3, whose output is shown", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [failing, failing, failing] })), job);
+    const before = await store().flight(pilotId, flightId);
+    expect(consolidatorCalls(before).map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "failed"],
+      [1, "failed"],
+      [2, "failed"],
+    ]);
+    expect(await consolidationOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
+    expect(await tryAgainConsolidation(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
+    const [again, ...more] = await queued("consolidation", flightId);
+    expect(more).toEqual([]);
+    expect(again).toEqual({ flightId, retry: 3 });
+    if (again === undefined) throw new Error("try again queues the job");
+    await writeConsolidation(servicesWith(fakeAnthropic()), again);
+    const calls = consolidatorCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome]).slice(3)).toEqual([[3, "accepted"]]);
+    expect(await consolidationOf(store(), pilotId)).toMatchObject({ stands: "shown" });
+  });
+
+  test("try again is refused while the consolidation is written, and once it is shown", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(false);
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(false);
+    expect(await queued("consolidation", flightId)).toEqual([]);
+  });
+
+  test("three outputs the schema refuses stand failed too, and try again is allowed", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const notJson: ScriptedReply = { text: "not a consolidation" };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [notJson, notJson, notJson] })), job);
+    expect(consolidatorCalls(await store().flight(pilotId, flightId)).map((c) => c.data.outcome)).toEqual([
+      "refused",
+      "refused",
+      "refused",
+    ]);
+    expect(await consolidationOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+  });
+
+  test("a call the API refuses outright is not retried: the consolidation stands cannot, and try again is refused", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const fake = fakeAnthropic({ consolidator: [{ status: 400 }] });
+    await writeConsolidation(servicesWith(fake), job);
+    expect(consolidatorRequests(fake)).toHaveLength(1);
+    expect(await consolidationOf(store(), pilotId)).toEqual({ flightId, stands: "cannot" });
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(false);
+    expect(await queued("consolidation", flightId)).toEqual([]);
+  });
+
+  test.each([
+    ["failed", [failing, failing, failing]],
+    ["cannot", [{ status: 400 }]],
+  ] as const)(
+    "to-debrief from %s records *consolidation closed* once, *debrief shown* then follows, and that flight has no consolidation: try again is refused",
+    async (stands, replies) => {
+      const { pilotId, flightId, job, debrief } = await flownAndEnded();
+      await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [...replies] })), job);
+      await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+      expect(await consolidationOf(store(), pilotId)).toEqual({ flightId, stands });
+      expect((await recordDebriefShown(pilotActs(), pilotId)).ok).toBe(false);
+      expect(await closeConsolidation(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+      expect(await closeConsolidation(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+      expect(await recordDebriefShown(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+      const steps = (await store().flight(pilotId, flightId)).map((e) => e.step);
+      expect(steps.filter((s) => s === "consolidation closed")).toHaveLength(1);
+      expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
+      expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(false);
+      expect(await queued("consolidation", flightId)).toEqual([]);
+    },
+  );
+});
+
+describe("*consolidation failed*: each consolidation job that fails for good is recorded once, at the retry of its first attempt, and leaves the pilot free to try again or go on to the debrief (IF-36; MVP §11, *The Run Harness*)", () => {
+  async function failedForGood(flightId: string, retry = 0): Promise<unknown> {
+    await queue().send("consolidation", { flightId, retry }, { retryLimit: 0 });
+    const jobs = await queue().fetch<unknown>("consolidation", { batchSize: 50 });
+    const mine = jobs.find((j) => jobDataOf("consolidation", j.data).flightId === flightId);
+    if (mine === undefined) throw new Error("no consolidation job was queued");
+    await queue().fail("consolidation", mine.id);
+    const dead = await queue().fetch<unknown>("consolidation-failed", { batchSize: 50 });
+    const found = dead.find((j) => jobDataOf("consolidation-failed", j.data).flightId === flightId);
+    if (found === undefined) throw new Error("the failed consolidation job reached no dead-letter queue");
+    return found.data;
+  }
+
+  const failedRetries = async (pilotId: string, flightId: string) =>
+    (await store().flight(pilotId, flightId)).filter((e) => e.step === "consolidation failed").map((e) => e.retry);
+
+  test("the queue passes a consolidation that fails for good to *consolidation-failed*", async () => {
+    expect(await queue().getQueue("consolidation")).toMatchObject({ deadLetter: "consolidation-failed" });
+  });
+
+  test("a consolidation job the queue fails for good reaches *consolidation-failed* with its key fields, which writes *consolidation failed* once, with no attempt or turn index, at its job's retry; the consolidation stands failed", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    const data = await failedForGood(flightId);
+    expect(data).toEqual({ flightId, retry: 0 });
+    await consolidationFailed(pilotActs(), data);
+    await consolidationFailed(pilotActs(), data);
+    const record = await store().flight(pilotId, flightId);
+    expect(record.filter((e) => e.step === "consolidation failed")).toEqual([
+      expect.objectContaining({ attempt: "", turnIndex: 0, retry: 0, data: {} }),
+    ]);
+    expect(await consolidationOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
+  });
+
+  test("to-debrief from *consolidation failed* records *consolidation closed*, and *debrief shown* follows", async () => {
+    const { pilotId, flightId, debrief } = await flownAndEnded();
+    await consolidationFailed(pilotActs(), await failedForGood(flightId));
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    expect((await recordDebriefShown(pilotActs(), pilotId)).ok).toBe(false);
+    expect(await closeConsolidation(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    expect(await recordDebriefShown(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    const steps = (await store().flight(pilotId, flightId)).map((e) => e.step);
+    expect(steps.indexOf("consolidation failed")).toBeLessThan(steps.indexOf("consolidation closed"));
+    expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
+  });
+
+  test("try again after *consolidation failed* writes no event and queues a new consolidation job at the next retry, whose output is shown", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    await consolidationFailed(pilotActs(), await failedForGood(flightId));
+    const before = await store().flight(pilotId, flightId);
+    expect(await tryAgainConsolidation(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
+    const [again, ...more] = await queued("consolidation", flightId);
+    expect(more).toEqual([]);
+    expect(again).toEqual({ flightId, retry: 3 });
+    if (again === undefined) throw new Error("try again queues the job");
+    await writeConsolidation(servicesWith(fakeAnthropic()), again);
+    expect(await consolidationOf(store(), pilotId)).toMatchObject({ stands: "shown" });
+    expect(await failedRetries(pilotId, flightId)).toEqual([0]);
+  });
+
+  test("a job that dies again after try again, before any call, records its own *consolidation failed* at its retry, and the consolidation stands failed again", async () => {
+    const { pilotId, flightId } = await flownAndEnded();
+    await consolidationFailed(pilotActs(), await failedForGood(flightId));
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    const [again] = await queued("consolidation", flightId);
+    expect(again).toEqual({ flightId, retry: 3 });
+    await consolidationFailed(pilotActs(), await failedForGood(flightId, again?.retry));
+    expect(await failedRetries(pilotId, flightId)).toEqual([0, 3]);
+    expect(await consolidationOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    expect(await queued("consolidation", flightId)).toEqual([{ flightId, retry: 6 }]);
+  });
+
+  test("a job that dies after its calls failed records *consolidation failed* after them, and try again continues the retry count", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const failing: ScriptedReply = { status: 500 };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [failing, failing, failing] })), job);
+    await consolidationFailed(pilotActs(), await failedForGood(flightId));
+    expect((await store().flight(pilotId, flightId)).at(-1)).toMatchObject({ step: "consolidation failed" });
+    expect(await consolidationOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    expect(await queued("consolidation", flightId)).toEqual([{ flightId, retry: 3 }]);
+  });
+
+  test("*consolidation failed* is never written once a Consolidator output was accepted", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    const before = await store().flight(pilotId, flightId);
+    await consolidationFailed(pilotActs(), { flightId, retry: 0 });
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
+    expect(await consolidationOf(store(), pilotId)).toMatchObject({ stands: "shown" });
+  });
+
+  test("*consolidation failed* is never written once the pilot moved on", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const failing: ScriptedReply = { status: 500 };
+    await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [failing, failing, failing] })), job);
+    expect((await closeConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    const before = await store().flight(pilotId, flightId);
+    await consolidationFailed(pilotActs(), { flightId, retry: 0 });
+    expect(await store().flight(pilotId, flightId)).toEqual(before);
   });
 });
 

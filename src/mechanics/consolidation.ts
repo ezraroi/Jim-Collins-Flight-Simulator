@@ -12,11 +12,18 @@ import { assembleContext, type Context, type Source, type Sources } from "./cont
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { flightTranscript, flownPackage } from "./flight-record-views";
 import { generate, type GenerateServices } from "./generate";
-import { jobDataOf } from "./jobs";
+import { jobDataOf, type JobQueue } from "./jobs";
 import type { Models } from "./models";
-import { acceptedCall, jobStands, type JobStands, type PostFlightJob } from "./post-flight-job";
+import {
+  acceptedCall,
+  jobStands,
+  queueAgain,
+  writeJobFailed,
+  type JobStands,
+  type PostFlightJob,
+} from "./post-flight-job";
 import { file, roleContract } from "./preparation-sources";
-import { notOk, type Result } from "./result";
+import { notOk, ok, type Result } from "./result";
 import { retried } from "./retry";
 import { SCHEMA_SOURCES } from "./schema-sources";
 import { SCREEN_STEPS, screenState } from "./screen-state";
@@ -212,4 +219,23 @@ export async function consolidationScreenOf(
     stands: consolidation.stands,
     view: consolidation.stands === "shown" ? consolidationPilotView(consolidation.consolidation) : null,
   };
+}
+
+// IF-36; MVP §11, *The Run Harness*
+export const consolidationFailed = (services: PilotActServices, data: unknown): Promise<void> =>
+  writeJobFailed(CONSOLIDATION, services, data);
+
+// IF-36: once the pilot moved on, that flight has no consolidation
+export async function tryAgainConsolidation(
+  { store, queue }: { store: FlightRecordStore; queue: JobQueue },
+  pilotId: string,
+): Promise<Result<{ flightId: string }>> {
+  const record = await endedFlight(store, pilotId);
+  const first = record?.[0];
+  if (record === undefined || first === undefined) return notOk("no consolidation is open");
+  if (record.some((e) => e.step === CONSOLIDATION.movedOn))
+    return notOk("the pilot has moved on from the consolidation");
+  if (jobStands(CONSOLIDATION, record) !== "failed") return notOk("the consolidation has not failed");
+  await queueAgain(CONSOLIDATION, queue, record, { flightId: first.flightId });
+  return ok({ flightId: first.flightId });
 }
