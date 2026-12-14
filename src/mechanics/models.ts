@@ -28,6 +28,7 @@ export function modelsOf(texts: AuthoredTexts): Models {
     Runtime: choiceOf("Runtime"),
     Evaluator: choiceOf("Evaluator"),
     "Session Analyzer": choiceOf("Session Analyzer"),
+    Consolidator: choiceOf("Consolidator"),
   };
 }
 

@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.10";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.11";
 
 const text = z.string().min(1);
 
@@ -50,6 +50,8 @@ export const InputArtifact = z.enum([
   "runtime-moves",
   "runtime-conversation-turns",
   "talk-conversation-turns",
+  "consolidation",
+  "consolidator-output-schema",
 ]);
 
 export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, string> = {
@@ -113,6 +115,9 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
     "one dispute's talk so far as real turns, as code builds them from the flight record (flight-record-views.ts): its opening as the Feedback Record holds it, and each pilot turn, as user turns; each used Evaluator talk output whole as the Evaluator's own turn, with the text of any attempt at that turn refused after it streamed to the pilot, marked as replaced, just before it; on a retry, what streamed of a refused attempt at this turn index, marked as replaced, after the latest user turn",
   "session-analyzer-output-schema":
     "session-analyzer-output.schema.ts, the Evidence shape it reuses from evaluation-report.schema.ts and no other part of that file, and collins-response.schema.ts",
+  consolidation: "a Consolidation (consolidator-output.schema.ts)",
+  "consolidator-output-schema":
+    "ConsolidatorOutput in consolidator-output.schema.ts, the Evidence shape it reuses from evaluation-report.schema.ts and no other part of that file, and collins-response.schema.ts",
 };
 
 export const RequiredInput = z

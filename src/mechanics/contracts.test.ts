@@ -9,6 +9,8 @@ import {
   DesignerTurn2Output,
   joinedDesignerOutput,
 } from "@/authored/designer-output.schema";
+import { CONSOLIDATOR_INPUT_CONTRACT } from "@/authored/consolidator-input-contract";
+import { Consolidation, ConsolidatorOutput } from "@/authored/consolidator-output.schema";
 import { EvaluationReport } from "@/authored/evaluation-report.schema";
 import { EVALUATOR_INPUT_CONTRACTS } from "@/authored/evaluator-input-contract";
 import {
@@ -137,10 +139,16 @@ const contracts: [string, RoleInputContract][] = [
   ["Runtime", RUNTIME_INPUT_CONTRACT],
   ...EVALUATOR_INPUT_CONTRACTS.map((c): [string, RoleInputContract] => [`Evaluator (${String(c.assembly)})`, c]),
   ["Session Analyzer", SESSION_ANALYZER_INPUT_CONTRACT],
+  ["Consolidator", CONSOLIDATOR_INPUT_CONTRACT],
 ];
-const ROLE_CONTRACTS = ["package-designer", "package-quality-gate", "runtime", "evaluator", "session-analyzer"].map(
-  (r) => `${r}-role-contract.md`,
-);
+const ROLE_CONTRACTS = [
+  "package-designer",
+  "package-quality-gate",
+  "runtime",
+  "evaluator",
+  "session-analyzer",
+  "consolidator",
+].map((r) => `${r}-role-contract.md`);
 const rubric = read("package-quality-rubric.md");
 const gateRoleContract = read("package-quality-gate-role-contract.md");
 const collins = loadCollins();
@@ -261,8 +269,8 @@ describe("K2 Every field a contract names for the Practice Brief is a field of t
   });
 });
 
-describe("K3 Every required input names what needs it: its `neededFor` cites a rule ID or a clause (SG, CG, VP, PS, DC, RB, GC, RC, EV, SA, SC, PC, MVP).", () => {
-  const cites = /\b(SG|CG|VP|PS|DC|RB|GC|RC|EV|SA|SC|PC|MVP)\b/;
+describe("K3 Every required input names what needs it: its `neededFor` cites a rule ID or a clause (SG, CG, VP, PS, DC, RB, GC, RC, EV, SA, CO, SC, PC, MVP).", () => {
+  const cites = /\b(SG|CG|VP|PS|DC|RB|GC|RC|EV|SA|CO|SC|PC|MVP)\b/;
   test.each(contracts)("K3 needed-for in the %s contract", (_name, c) => {
     expect(c.required.filter((r) => !cites.test(r.neededFor)).map((r) => r.artifact)).toEqual([]);
   });
@@ -422,6 +430,7 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
     EV: "evaluator-role-contract.md",
     SA: "session-analyzer-role-contract.md",
     IF: "interface-specification.md",
+    CO: "consolidator-role-contract.md",
   };
   const idsDefinedIn = (prefix: string) =>
     [...read(defined(files[prefix])).matchAll(new RegExp(`^\\| (${prefix}-\\d\\d) \\|`, "gm"))].map((m) =>
@@ -452,6 +461,9 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
     "session-analyzer-output.schema.ts",
     "session-evidence-package.schema.ts",
     "session-evidence-checks.ts",
+    "consolidator-role-contract.md",
+    "consolidator-input-contract.ts",
+    "consolidator-output.schema.ts",
   ];
 
   test("K7 the ID matcher's rule prefixes are the prefixes defined here", () => {
@@ -1290,6 +1302,80 @@ describe("K24 The Session Analyzer's Role Input Contract forbids the Runtime's c
     expect(INPUT_ARTIFACT_SOURCES["flight-transcript"]).toContain(
       "without the Runtime Moves and refused Runtime turns",
     );
+  });
+});
+
+describe("K46 SC AT-32: the Consolidator's Role Input Contract forbids the Evaluation Report, the package's Evaluation Contract, its references (the aim), its strategic structure, the Runtime's context and every view of the Runtime Moves, and receives the package only through an allowlist without them, each field of which a flown package holds; every Evaluator assembly and the Session Analyzer's forbid the consolidation; the Consolidator Output refuses a pilot's move without the pilot's words and an appearance quoted from the bundle, and a Consolidation holds the bundle's text with each section's kind; the Consolidator Role Contract defines CO-01 to CO-15, each once. K1, K3, K4 and K7 cover it.", () => {
+  const c = CONSOLIDATOR_INPUT_CONTRACT;
+  const withheld = ["evaluationContract", "references", "strategicStructure"];
+
+  test("K46 Consolidator assembly", () => {
+    const forbidden = [
+      "evaluation-report",
+      "runtime-context",
+      "runtime-moves",
+      "runtime-moves-view",
+      "declared-route",
+      "capability-text",
+      "session-evidence-package",
+      "feedback-record",
+    ];
+    expect(forbidden.filter((a) => !c.forbidden.some((f) => f.artifact === a && !f.fields))).toEqual([]);
+    const pkg = c.required.find((r) => r.artifact === "flight-package");
+    expect(pkg?.fields).toBeDefined();
+    expect(withheld.filter((f) => pkg?.fields?.includes(f))).toEqual([]);
+    const forbiddenFields = c.forbidden.filter((f) => f.artifact === "flight-package").flatMap((f) => f.fields ?? []);
+    expect(withheld.filter((f) => !forbiddenFields.includes(f))).toEqual([]);
+    expect(c.required.some((r) => r.priorRoleOutput)).toBe(false);
+  });
+
+  test("K46 every field the allowlist names is a field of flight 01's package", () => {
+    const fields = c.required.find((r) => r.artifact === "flight-package")?.fields ?? [];
+    const pkg = defined(flownPackage(record01));
+    expect(fields.length).toBeGreaterThan(0);
+    expect(fields.filter((f) => !(f in pkg))).toEqual([]);
+  });
+
+  test.each([
+    ...EVALUATOR_INPUT_CONTRACTS.map((e) => [`Evaluator, ${String(e.assembly)}`, e] as const),
+    ["Session Analyzer", SESSION_ANALYZER_INPUT_CONTRACT] as const,
+  ])("K46 the %s assembly forbids the consolidation", (_mode, contract) => {
+    expect(contract.forbidden.some((f) => f.artifact === "consolidation" && !f.fields)).toBe(true);
+  });
+
+  const drawn = defined(reportBundle.entries.find((e) => e.role === "drawn concept"));
+  const restsOn = [{ nodeId: drawn.nodeId, section: drawn.sections[0]?.heading ?? "position 1" }];
+  const output = (appearance: object) => ({
+    concept: { meaning: "What the concept holds.", restsOn },
+    appearances: [appearance],
+    contrasts: [],
+    collinsResponses: [],
+  });
+  const followed = {
+    kind: "followed",
+    part: "the mechanism",
+    statement: "Your question reads as close to it.",
+    evidence: [{ from: "pilot", quote: "What changed first?" }],
+  };
+
+  test("K46 the Consolidator Output refuses a pilot's move without the pilot's words, and an appearance quoted from the bundle", () => {
+    expect(ConsolidatorOutput.safeParse(output(followed)).success).toBe(true);
+    const runtimeOnly = { ...followed, evidence: [{ from: "runtime", quote: "Tell me more." }] };
+    expect(ConsolidatorOutput.safeParse(output(runtimeOnly)).success).toBe(false);
+    const fromBundle = { ...followed, kind: "limit", evidence: [{ from: "bundle", quote: "A text." }] };
+    expect(ConsolidatorOutput.safeParse(output(fromBundle)).success).toBe(false);
+  });
+
+  test("K46 a Consolidation holds the output and the drawn concept's text from the bundle, each section with its kind", () => {
+    const link = { nodeId: drawn.nodeId, name: drawn.nodeName, sections: drawn.sections };
+    const built = { id: "c1", flightId: "f1", output: output(followed), concept: link, cases: [] };
+    expect(Consolidation.safeParse(built).success).toBe(true);
+    expect(Consolidation.safeParse({ ...built, concept: { ...link, sections: [] } }).success).toBe(false);
+  });
+
+  test("K46 CO rules", () => {
+    const co = [...read("consolidator-role-contract.md").matchAll(/^\| (CO-\d\d) \|/gm)].map((m) => defined(m[1]));
+    expect([...co].sort()).toEqual(Array.from({ length: 15 }, (_, i) => `CO-${String(i + 1).padStart(2, "0")}`));
   });
 });
 

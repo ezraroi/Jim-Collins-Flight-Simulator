@@ -1,16 +1,17 @@
 import { z } from "zod/v4";
 
-export const STAMP_SCHEMA_VERSION = "0.3";
+export const STAMP_SCHEMA_VERSION = "0.4";
 
 const text = z.string().min(1);
 
-/** MVP §3 */
+/** MVP §3; SC §12.6 */
 export const LlmComponent = z.enum([
   "Package Designer",
   "Package Quality Gate",
   "Runtime",
   "Evaluator",
   "Session Analyzer",
+  "Consolidator",
 ]);
 
 export const Stamp = z

@@ -223,6 +223,14 @@ _See_: MVP §5
 "The record of the immediate assessment an independent Evaluator context produces after the Flight Run." — SC §8.9
 _See_: SC §8.9, §12.3
 
+**Consolidation**:
+"The record of what an independent Consolidator context writes after the Flight Run: the flight's Collins concept — the concept its Collins Evidence Bundle was composed for — and where it appeared in the conversation." — SC §8.18
+_See_: PC §12.10, SC §8.18
+
+**Consolidator Output**:
+What the Consolidator writes about one ended flight. Code checks it and builds the Consolidation from it.
+_See_: SC §12.6
+
 **Session Analyzer Output**:
 What the Session Analyzer writes about one completed flight: judgments only. Code joins it with the flight record into the Session Evidence Package.
 _See_: SC §12.4
@@ -299,6 +307,10 @@ _See_: SC §12.3, §7.3
 **Session Analyzer**:
 The LLM component that turns a completed Flight Run into longitudinal evidence.
 _See_: SC §12.4
+
+**Consolidator**:
+The LLM component that shows the pilot, after the flight, the flight's Collins concept and where it appeared in the conversation.
+_See_: SC §12.6
 
 **Pilot Model LLM**:
 The LLM component that synthesizes accumulated evidence into the pilot model.

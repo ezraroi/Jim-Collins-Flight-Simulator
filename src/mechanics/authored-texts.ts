@@ -22,6 +22,7 @@ export const ROLE_CONTRACT_FILES = {
   Runtime: "runtime-role-contract.md",
   Evaluator: "evaluator-role-contract.md",
   "Session Analyzer": "session-analyzer-role-contract.md",
+  Consolidator: "consolidator-role-contract.md",
 } as const satisfies Record<LlmComponent, string>;
 
 export interface AuthoredText {

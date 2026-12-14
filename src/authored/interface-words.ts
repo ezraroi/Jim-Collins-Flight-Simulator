@@ -1,7 +1,7 @@
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.5";
+export const INTERFACE_SPECIFICATION_VERSION = "0.6";
 
 export const WORDS = {
   "app.title": "Flight Simulator",
@@ -41,6 +41,15 @@ export const WORDS = {
   "end.confirm": "End the flight and go to the debrief?",
   "end.keep-going": "Keep going",
   "end.divider": "Flight ended",
+
+  "consolidation.title": "The Collins idea in this flight",
+  "consolidation.writing": "Writing…",
+  "consolidation.to-debrief": "Go to the debrief",
+  "consolidation.back": "Back to the Collins idea",
+  "consolidation.failed": "This couldn't be written just now.",
+  "consolidation.cannot": "This can't be written for this flight.",
+  "collins-text.source": "Collins's words",
+  "collins-text.generated": "Written by a model from Collins's published work; not his words",
 
   "debrief.writing": "Writing your debrief…",
   "debrief.failed": "The debrief couldn't be written just now.",

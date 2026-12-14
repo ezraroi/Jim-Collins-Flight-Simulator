@@ -1,5 +1,6 @@
 import { z } from "zod/v4";
 import { COLLINS_RESPONSE_SCHEMA_VERSION } from "@/authored/collins-response.schema";
+import { CONSOLIDATOR_OUTPUT_SCHEMA_VERSION, ConsolidatorOutput } from "@/authored/consolidator-output.schema";
 import {
   DESIGNER_OUTPUT_SCHEMA_VERSION,
   DesignerOutput,
@@ -52,5 +53,9 @@ export const SCHEMA_SOURCES = {
   "session-analyzer-output-schema": {
     version: `session-analyzer-output.schema ${SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION}, ${EVALUATION}, ${COLLINS}`,
     content: z.toJSONSchema(SessionAnalyzerOutput),
+  },
+  "consolidator-output-schema": {
+    version: `consolidator-output.schema ${CONSOLIDATOR_OUTPUT_SCHEMA_VERSION}, ${EVALUATION}, ${COLLINS}`,
+    content: z.toJSONSchema(ConsolidatorOutput),
   },
 } as const satisfies Partial<Record<z.infer<typeof InputArtifact>, Source>>;
