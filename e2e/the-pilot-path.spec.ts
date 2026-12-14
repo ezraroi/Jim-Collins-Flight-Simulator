@@ -291,7 +291,9 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     const bundle = flightBundle(SECOND_PILOT);
     const drawn = bundle.entries.find((e) => e.nodeId === bundle.drawnConceptId);
     await expect(panel.getByRole("heading", { name: WORDS["consolidation.title"] })).toBeVisible();
-    await expect(panel.getByText(drawn?.nodeName ?? "the drawn concept's name", { exact: true })).toBeVisible();
+    const named = (name: string) =>
+      panel.getByRole("group", { name, exact: true }).getByText(name, { exact: true }).first();
+    await expect(named(drawn?.nodeName ?? "the drawn concept's name")).toBeVisible();
     await expect(panel.getByText(CONSOLIDATION_STATEMENT)).toBeVisible();
     await expect(panel.getByText("What changed in the last two y")).toBeVisible();
     await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
@@ -314,7 +316,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     const caseId = at(flownPackage(SECOND_PILOT), "sceneSource", "modelledOn", "0");
     const concept = entryOf(bundle, bundle.drawnConceptId);
     const modelledOn = entryOf(bundle, caseId);
-    await expect(panel.getByText(modelledOn.nodeName, { exact: true })).toBeVisible();
+    await expect(named(modelledOn.nodeName)).toBeVisible();
     const flat = (text: string) => text.replace(/\s+/g, " ").trim();
     const closed = await panel.innerText();
     expect(closed).not.toContain(WORDS["collins-text.source"]);
@@ -322,7 +324,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     const url = page.url();
     await returnWritesNothing(SECOND_PILOT, async () => {
       for (const entry of [concept, modelledOn]) {
-        await panel.getByText(entry.nodeName, { exact: true }).click();
+        await named(entry.nodeName).click();
         const opened = flat(await panel.getByRole("group", { name: entry.nodeName }).innerText());
         let from = 0;
         for (const section of entry.sections) {
