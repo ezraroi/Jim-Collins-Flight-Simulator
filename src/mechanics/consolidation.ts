@@ -7,11 +7,11 @@ import {
   ConsolidatorOutput,
   type SharedQuotes,
 } from "@/authored/consolidator-output.schema";
-import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
+import { FlightEvent, keyOf, type FlightRecord, type Step } from "@/authored/flight-record.schema";
 import type { AuthoredTexts } from "./authored-texts";
-import type { ClockAndIds } from "./clock-and-ids";
 import { checkConsolidatorOutput, consolidationCheckSources } from "./consolidation-checks";
-import { assembleContext, type Context, type Source, type Sources } from "./context-assembler";
+import { assembleContext, type Context, type Sources } from "./context-assembler";
+import { hasUsedReport } from "./debrief";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { evaluationReports, flightTranscript, flownPackage } from "./flight-record-views";
 import { generate, type GenerateServices } from "./generate";
@@ -19,42 +19,40 @@ import { jobDataOf, type JobQueue } from "./jobs";
 import type { Models } from "./models";
 import {
   acceptedCall,
+  ended,
+  endedFlight,
   jobStands,
+  nextRetry,
+  present,
   queueAgain,
   writeJobFailed,
   type JobStands,
+  type PilotActServices,
   type PostFlightJob,
 } from "./post-flight-job";
 import { file, roleContract } from "./preparation-sources";
 import { notOk, ok, type Result } from "./result";
 import { retried } from "./retry";
 import { SCHEMA_SOURCES } from "./schema-sources";
-import { SCREEN_STEPS, screenState } from "./screen-state";
 
 export interface ConsolidationServices extends GenerateServices {
   texts: AuthoredTexts;
   models: Models;
 }
 
-interface PilotActServices {
-  store: FlightRecordStore;
-  clockAndIds: ClockAndIds;
-}
-
 // MVP §11, *The Run Harness*; IF-35, IF-36
-const CONSOLIDATION: PostFlightJob = {
+const CONSOLIDATION = {
   job: "consolidation",
   step: "consolidator",
   failed: "consolidation failed",
   movedOn: "consolidation closed",
-};
+} as const satisfies PostFlightJob;
 
-const present = (sources: Partial<Record<keyof Sources, Source | undefined>>): Sources => {
-  const loaded: [string, Source | undefined][] = Object.entries(sources);
-  return Object.fromEntries(loaded.filter(([, source]) => source !== undefined));
-};
-
-const ended = (record: FlightRecord) => record.find((e) => e.step === "end flight");
+// IF-35, IF-36
+function asMovedOn(record: FlightRecord): FlightRecord {
+  const closed = record.findIndex((e) => e.step === CONSOLIDATION.movedOn);
+  return closed === -1 ? record : record.slice(0, closed + 1);
+}
 
 // consolidator-input-contract.ts
 function consolidationSources(texts: AuthoredTexts, record: FlightRecord): Sources {
@@ -84,7 +82,7 @@ export async function writeConsolidation(services: ConsolidationServices, data: 
   const { flightId, retry: first } = jobDataOf("consolidation", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "consolidation");
   if (acceptedCall(CONSOLIDATION, record) !== undefined) return recordSharedQuotes(services, pilotId, flightId);
-  // IF-36: once the pilot moved on, that flight has no consolidation
+  // IF-36
   if (record.some((e) => e.step === CONSOLIDATION.movedOn)) return;
   const context = consolidationContext(services.texts, record);
   const sources = consolidationCheckSources(record, context);
@@ -111,7 +109,7 @@ export async function writeConsolidation(services: ConsolidationServices, data: 
 
 // SC §8.18; MVP §5; IF-34
 function consolidationIn(flightId: string, record: FlightRecord): Consolidation {
-  const call = acceptedCall(CONSOLIDATION, record);
+  const call = acceptedCall(CONSOLIDATION, asMovedOn(record));
   const pkg = flownPackage(record);
   const bundleEvent = record.find((e) => e.step === "bundle");
   if (call === undefined || pkg === null || bundleEvent === undefined)
@@ -131,36 +129,28 @@ function consolidationIn(flightId: string, record: FlightRecord): Consolidation 
   });
 }
 
-export type ConsolidationView =
+type ConsolidationStands =
   | { flightId: string; stands: Exclude<JobStands, "shown"> }
   | { flightId: string; stands: "shown"; consolidation: Consolidation };
 
-function consolidationStands(flightId: string, record: FlightRecord): ConsolidationView {
-  const stands = jobStands(CONSOLIDATION, record);
+function consolidationStands(flightId: string, record: FlightRecord): ConsolidationStands {
+  const stands = jobStands(CONSOLIDATION, asMovedOn(record));
   return stands === "shown"
     ? { flightId, stands, consolidation: consolidationIn(flightId, record) }
     : { flightId, stands };
 }
 
-async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<FlightRecord | undefined> {
-  const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (current === null) return undefined;
-  const record = await store.flight(pilotId, current.flightId);
-  return ended(record) === undefined ? undefined : record;
-}
-
 export async function consolidationOf(
   store: FlightRecordStore,
   pilotId: string,
-): Promise<ConsolidationView | undefined> {
-  const record = await endedFlight(store, pilotId);
-  const first = record?.[0];
-  return record === undefined || first === undefined ? undefined : consolidationStands(first.flightId, record);
+): Promise<ConsolidationStands | undefined> {
+  const flight = await endedFlight(store, pilotId);
+  return flight === undefined ? undefined : consolidationStands(flight.flightId, flight.record);
 }
 
 // IF-35; the flight-record schema
 export const owesConsolidationClosed = (record: FlightRecord): boolean =>
-  !record.some((e) => e.step === "consolidation closed") &&
+  !record.some((e) => e.step === CONSOLIDATION.movedOn) &&
   record.some((e) => e.step === "consolidator" || e.step === "consolidation failed");
 
 // IF-35, IF-36
@@ -175,7 +165,7 @@ export async function closeConsolidation(
     await written(
       store,
       FlightEvent.parse({
-        ...keyAt(consolidation.flightId, "consolidation closed"),
+        ...keyAt(consolidation.flightId, CONSOLIDATION.movedOn),
         pilotId,
         at: clockAndIds.now(),
         data: {},
@@ -184,13 +174,13 @@ export async function closeConsolidation(
   );
 }
 
-// IF-34: the text a name opens, each section under the words for its kind
+// IF-34
 export interface CollinsTextView {
   name: string;
   sections: { heading: string | null; kind: "source text" | "generated report"; text: string }[];
 }
 
-// IF-34; CO-12: the pilot reads the Consolidation without its IDs, its appearances' kinds or its grounding record
+// IF-34; CO-12
 export interface ConsolidationPilotView {
   concept: CollinsTextView;
   meaning: string;
@@ -200,7 +190,7 @@ export interface ConsolidationPilotView {
   contrasts: { conceptNamed: string; statement: string }[];
 }
 
-// IF-34 has words for two kinds only; a bundle holds no article (CG-08), and only articles hold a section not classified
+// IF-34; CG-08
 function collinsTextView({ name, sections }: Consolidation["concept"]): CollinsTextView {
   return {
     name,
@@ -230,6 +220,7 @@ function consolidationPilotView({ output, concept, cases }: Consolidation): Cons
 export interface ConsolidationScreen {
   movedOn: boolean;
   stands: JobStands;
+  nextRetry: number;
   view: ConsolidationPilotView | null;
 }
 
@@ -238,18 +229,18 @@ export async function consolidationScreenOf(
   store: FlightRecordStore,
   pilotId: string,
 ): Promise<ConsolidationScreen | undefined> {
-  const record = await endedFlight(store, pilotId);
-  const first = record?.[0];
-  if (record === undefined || first === undefined) return undefined;
-  const consolidation = consolidationStands(first.flightId, record);
+  const flight = await endedFlight(store, pilotId);
+  if (flight === undefined) return undefined;
+  const consolidation = consolidationStands(flight.flightId, flight.record);
   return {
-    movedOn: record.some((e) => e.step === "consolidation closed"),
+    movedOn: flight.record.some((e) => e.step === CONSOLIDATION.movedOn),
     stands: consolidation.stands,
+    nextRetry: nextRetry(CONSOLIDATION, asMovedOn(flight.record)),
     view: consolidation.stands === "shown" ? consolidationPilotView(consolidation.consolidation) : null,
   };
 }
 
-// #121's forks; consolidator-output.schema.ts, `SharedQuotes`
+// #121; consolidator-output.schema.ts, `SharedQuotes`
 function quotesBothCite(output: ConsolidatorOutput, report: EvaluationReport): SharedQuotes["shared"] {
   const shared = new Map<string, { appearanceIndexes: Set<number>; judgmentIds: Set<string> }>();
   output.appearances.forEach((appearance, index) => {
@@ -270,23 +261,30 @@ function quotesBothCite(output: ConsolidatorOutput, report: EvaluationReport): S
   );
 }
 
-const debriefAccepted = (e: FlightEvent) => e.step === "evaluator" && e.attempt === "" && e.data.outcome === "accepted";
+// MVP §9; MVP §11, *The Run Harness*
+export const OWES_SHARED_QUOTES_STEPS = [
+  "end flight",
+  "consolidator",
+  "evaluator",
+  "consolidation closed",
+  "shared quotes",
+] as const satisfies readonly Step[];
 
 // MVP §9; MVP §11, *The Run Harness*
 export const owesSharedQuotes = (record: FlightRecord): boolean =>
   ended(record) !== undefined &&
-  acceptedCall(CONSOLIDATION, record) !== undefined &&
-  record.some(debriefAccepted) &&
+  acceptedCall(CONSOLIDATION, asMovedOn(record)) !== undefined &&
+  hasUsedReport(record) &&
   !record.some((e) => e.step === "shared quotes");
 
-// #121's forks; MVP §5, row 6a: written once both outputs are accepted, against the first Evaluation Report only
+// #121; MVP §5, row 6a
 export async function recordSharedQuotes(
   { store, clockAndIds }: PilotActServices,
   pilotId: string,
   flightId: string,
 ): Promise<void> {
   const record = await store.flight(pilotId, flightId);
-  const consolidated = acceptedCall(CONSOLIDATION, record);
+  const consolidated = acceptedCall(CONSOLIDATION, asMovedOn(record));
   if (consolidated === undefined || !owesSharedQuotes(record)) return;
   const [report] = evaluationReports(record);
   if (report === undefined) throw new Error("an accepted Evaluator call gives no report");
@@ -312,17 +310,17 @@ export async function recordSharedQuotes(
 export const consolidationFailed = (services: PilotActServices, data: unknown): Promise<void> =>
   writeJobFailed(CONSOLIDATION, services, data);
 
-// IF-36: once the pilot moved on, that flight has no consolidation
+// IF-36
 export async function tryAgainConsolidation(
   { store, queue }: { store: FlightRecordStore; queue: JobQueue },
   pilotId: string,
 ): Promise<Result<{ flightId: string }>> {
-  const record = await endedFlight(store, pilotId);
-  const first = record?.[0];
-  if (record === undefined || first === undefined) return notOk("no consolidation is open");
+  const flight = await endedFlight(store, pilotId);
+  if (flight === undefined) return notOk("no consolidation is open");
+  const { flightId, record } = flight;
   if (record.some((e) => e.step === CONSOLIDATION.movedOn))
     return notOk("the pilot has moved on from the consolidation");
   if (jobStands(CONSOLIDATION, record) !== "failed") return notOk("the consolidation has not failed");
-  await queueAgain(CONSOLIDATION, queue, record, { flightId: first.flightId });
-  return ok({ flightId: first.flightId });
+  await queueAgain(CONSOLIDATION, queue, record, { flightId });
+  return ok({ flightId });
 }

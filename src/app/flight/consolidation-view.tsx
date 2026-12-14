@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { WORDS } from "@/authored/interface-words";
 import type { CollinsTextView, ConsolidationPilotView } from "@/mechanics/consolidation";
+import { CollinsHeading, CollinsMarkdown } from "./collins-markdown";
 import { PulsingDots } from "./pulsing-dots";
 import { Quote } from "./quote";
 
-// IF-34: the name opens, on the same screen, the text the flight's bundle holds for it, each section under the words for its kind
+// IF-34
 function CollinsText({ text, children }: { text: CollinsTextView; children: ReactNode }) {
   return (
     <details aria-label={text.name}>
@@ -15,8 +16,12 @@ function CollinsText({ text, children }: { text: CollinsTextView; children: Reac
             <p className="text-xs text-muted-foreground">
               {WORDS[section.kind === "source text" ? "collins-text.source" : "collins-text.generated"]}
             </p>
-            {section.heading === null ? null : <p className="text-sm font-semibold">{section.heading}</p>}
-            <p className="text-sm leading-relaxed whitespace-pre-line">{section.text}</p>
+            {section.heading === null ? null : (
+              <p className="text-sm font-semibold">
+                <CollinsHeading text={section.heading} />
+              </p>
+            )}
+            <CollinsMarkdown text={section.text} />
           </div>
         ))}
       </div>

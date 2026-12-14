@@ -1,6 +1,6 @@
 import { consolidationScreenOf } from "@/mechanics/consolidation";
 import { conversationOf } from "@/mechanics/conversation";
-import { debriefOf } from "@/mechanics/debrief";
+import { debriefNextRetryOf, debriefOf } from "@/mechanics/debrief";
 import { disputesOf } from "@/mechanics/dispute";
 import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
 import { routeHandler } from "../../route-handler";
@@ -20,6 +20,14 @@ export const GET = routeHandler(async (request) => {
   const screen = awaiting === "ended" ? await consolidationScreenOf(store, pilotId) : undefined;
   const consolidation = screen?.movedOn === false ? screen.stands : undefined;
   const debrief = screen?.movedOn === true ? (await debriefOf(store, pilotId))?.stands : undefined;
+  const nextRetry =
+    screen === undefined
+      ? undefined
+      : screen.movedOn
+        ? debrief === undefined
+          ? undefined
+          : await debriefNextRetryOf(store, pilotId)
+        : screen.nextRetry;
   const threads = debrief === "shown" ? (await disputesOf(store, pilotId, moment))?.threads : undefined;
   return Response.json({
     stands: current?.stands ?? null,
@@ -27,5 +35,6 @@ export const GET = routeHandler(async (request) => {
     consolidation: consolidation ?? null,
     debrief: debrief ?? null,
     dispute: threads === undefined ? null : undecided(threads),
+    nextRetry: nextRetry ?? null,
   });
 });

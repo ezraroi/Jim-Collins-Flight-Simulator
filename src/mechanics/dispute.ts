@@ -31,7 +31,14 @@ import { evaluationReports, feedbackRecord, talkConversation } from "./flight-re
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
-import { acceptedCall, jobStands, queueAgain, writeJobFailed, type PostFlightJob } from "./post-flight-job";
+import {
+  acceptedCall,
+  jobStands,
+  queueAgain,
+  writeJobFailed,
+  type JobStands,
+  type PostFlightJob,
+} from "./post-flight-job";
 import { notOk, ok, reasonsOf, notOkWith, type Result } from "./result";
 import { MODEL_CALL_ATTEMPTS, nextRequest, retried } from "./retry";
 import { holdsSection } from "./session-evidence-checks";
@@ -112,6 +119,14 @@ const SECOND_USED_OUTPUT = "a second used output at this turn";
 
 const DECISION: PostFlightJob = { job: "dispute-decision", step: "dispute decision", failed: "decision failed" };
 
+// IF-25
+const DECISION_STANDS = {
+  writing: "deciding",
+  failed: "decision failed",
+  cannot: "decision cannot",
+  shown: "decided",
+} as const satisfies Record<JobStands, ThreadStands>;
+
 function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId): string {
   const about = target.kind === "judgment" ? ["judgment", target.judgmentId] : ["debrief", target.about];
   const hex = createHash("sha256")
@@ -176,10 +191,7 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
   if (used !== undefined)
     return { ...thread, stands: "decided", decision: DisputeDecisionOutput.parse(used.data.output).reason };
   if (talkEnded(record, feedbackId))
-    return {
-      ...thread,
-      stands: jobStands(DECISION, record, { feedbackId }) === "writing" ? "deciding" : "decision failed",
-    };
+    return { ...thread, stands: DECISION_STANDS[jobStands(DECISION, record, { feedbackId })] };
   const last = turns.at(-1);
   if (last?.speaker === "evaluator") return { ...thread, stands: "pilot" };
   const next = (last?.turnIndex ?? 0) + 1;

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { AIM_WORDS, PILOT_OPTION_WORDS, WORDS } from "../src/authored/interface-words";
+import { collinsPlainHeading, collinsPlainText } from "../src/mechanics/collins-markdown";
 import {
   AFTER_END,
   DECIDING,
@@ -38,6 +39,7 @@ const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const DEBRIEF_WITHIN = 30_000;
 const CONSOLIDATION_MEANING = "What Collins means by the concept, briefly.";
 const REFUSED_CONSOLIDATION = "PLANTED-CONSOLIDATION-REFUSAL";
+const REFUSED_AGAIN = "PLANTED-CONSOLIDATION-REFUSAL-AGAIN";
 const CONSOLIDATION_STATEMENT = "Your question reads as close to the concept's mechanism.";
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
@@ -289,7 +291,9 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     const bundle = flightBundle(SECOND_PILOT);
     const drawn = bundle.entries.find((e) => e.nodeId === bundle.drawnConceptId);
     await expect(panel.getByRole("heading", { name: WORDS["consolidation.title"] })).toBeVisible();
-    await expect(panel.getByText(drawn?.nodeName ?? "the drawn concept's name", { exact: true })).toBeVisible();
+    const named = (name: string) =>
+      panel.getByRole("group", { name, exact: true }).getByText(name, { exact: true }).first();
+    await expect(named(drawn?.nodeName ?? "the drawn concept's name")).toBeVisible();
     await expect(panel.getByText(CONSOLIDATION_STATEMENT)).toBeVisible();
     await expect(panel.getByText("What changed in the last two y")).toBeVisible();
     await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
@@ -312,7 +316,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     const caseId = at(flownPackage(SECOND_PILOT), "sceneSource", "modelledOn", "0");
     const concept = entryOf(bundle, bundle.drawnConceptId);
     const modelledOn = entryOf(bundle, caseId);
-    await expect(panel.getByText(modelledOn.nodeName, { exact: true })).toBeVisible();
+    await expect(named(modelledOn.nodeName)).toBeVisible();
     const flat = (text: string) => text.replace(/\s+/g, " ").trim();
     const closed = await panel.innerText();
     expect(closed).not.toContain(WORDS["collins-text.source"]);
@@ -320,16 +324,18 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     const url = page.url();
     await returnWritesNothing(SECOND_PILOT, async () => {
       for (const entry of [concept, modelledOn]) {
-        await panel.getByText(entry.nodeName, { exact: true }).click();
+        await named(entry.nodeName).click();
         const opened = flat(await panel.getByRole("group", { name: entry.nodeName }).innerText());
         let from = 0;
         for (const section of entry.sections) {
-          for (const part of [KIND_WORDS[section.kind], section.heading ?? "", flat(section.text).slice(0, 60)]) {
+          const shown = [collinsPlainHeading(section.heading ?? ""), flat(collinsPlainText(section.text)).slice(0, 60)];
+          for (const part of [KIND_WORDS[section.kind], ...shown]) {
             const found = opened.indexOf(part, from);
             expect(found, `${entry.nodeName}: "${part}" in its place`).toBeGreaterThanOrEqual(from);
             from = found + part.length;
           }
         }
+        expect(opened).not.toMatch(/\]\(|<br|[\w-]+\.md\b/i);
       }
       expect(page.url()).toBe(url);
     });
@@ -341,7 +347,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       kinds.filter((k) => k === "generated report").length,
     );
     const around = [concept, modelledOn]
-      .flatMap((e) => e.sections.flatMap((s) => [flat(s.text), s.heading ?? ""]))
+      .flatMap((e) => e.sections.flatMap((s) => [flat(collinsPlainText(s.text)), collinsPlainHeading(s.heading ?? "")]))
       .filter((part) => part !== "")
       .sort((a, b) => b.length - a.length)
       .reduce((text, part) => text.split(part).join(" "), flat(await panel.innerText()));
@@ -581,13 +587,13 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     });
   });
 
-  async function flownToAFailedConsolidation(page: Page) {
+  async function flownToAFailedConsolidation(page: Page, marker = REFUSED_CONSOLIDATION) {
     await signIn(page, SECOND_PILOT);
     await page.getByRole("button", { name: WORDS["entry.start"] }).click();
     await expect(page).toHaveURL("/flight");
     const log = page.getByRole("log");
     await expect(log.getByText(firstLine(1).slice(0, 40))).toBeVisible({ timeout: PREPARED_WITHIN + TURN_WITHIN });
-    await page.getByRole("textbox", { name: WORDS["chat.message"] }).fill(`${REFUSED_CONSOLIDATION} What changed?`);
+    await page.getByRole("textbox", { name: WORDS["chat.message"] }).fill(`${marker} What changed?`);
     await page.getByRole("button", { name: WORDS["chat.send"] }).click();
     await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(2);
     await page.getByRole("button", { name: WORDS["chat.end-flight"] }).click();
@@ -633,6 +639,24 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
     expect(written("consolidator")).toBe(3);
     await scan(page);
+    await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
+    await expect(page).toHaveURL("/");
+  });
+
+  test("a try again whose calls are refused again shows consolidation.failed with try again and to-debrief again, with no reload (IF-36, IF-29)", async ({
+    page,
+  }) => {
+    test.slow();
+    const panel = await flownToAFailedConsolidation(page, REFUSED_AGAIN);
+    await panel.getByRole("button", { name: WORDS["failure.try-again"] }).click();
+    await expect(panel.getByRole("status")).toHaveText(WORDS["consolidation.writing"]);
+    await expect(panel.getByRole("button")).toHaveCount(0);
+    await expect.poll(() => written("consolidator", "refused"), { timeout: DEBRIEF_WITHIN }).toBe(6);
+    await expect(panel.getByRole("alert")).toHaveText(WORDS["consolidation.failed"], { timeout: DEBRIEF_WITHIN });
+    await expect(panel.getByRole("button")).toHaveText([WORDS["failure.try-again"], WORDS["consolidation.to-debrief"]]);
+    await expect(panel.getByRole("status")).toHaveCount(0);
+    await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
   });

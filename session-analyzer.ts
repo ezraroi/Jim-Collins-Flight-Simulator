@@ -9,7 +9,7 @@ import { flightRecordStore } from "./src/mechanics/flight-record-store";
 import { jobQueue, queueSettings, sessionAnalyzerExpiry } from "./src/mechanics/jobs";
 import { modelsOf } from "./src/mechanics/models";
 import { pilotDirectory } from "./src/mechanics/pilot-directory";
-import { reopenSessionAnalyzer, sessionAnalyzerOwing } from "./src/mechanics/session-analyzer-owed";
+import { reopenSessionAnalyzer, sessionAnalyzerOwing } from "./src/mechanics/sweep";
 
 const USAGE = [
   "usage: npm run session-analyzer                                   lists every ended flight whose Session Analyzer work is owed or failed for good",

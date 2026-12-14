@@ -11,6 +11,7 @@ const ScreenState = z.object({
   consolidation: z.string().nullable(),
   debrief: z.string().nullable(),
   dispute: z.string().nullable(),
+  nextRetry: z.number().nullable(),
 });
 
 export function WaitForChange({
@@ -19,12 +20,14 @@ export function WaitForChange({
   consolidation = null,
   debrief = null,
   dispute = null,
+  nextRetry,
 }: {
   stands: string;
   awaiting?: string | null;
   consolidation?: string | null;
   debrief?: string | null;
   dispute?: string | null;
+  nextRetry?: number;
 }) {
   const router = useRouter();
   useEffect(() => {
@@ -39,7 +42,8 @@ export function WaitForChange({
               state.data.awaiting !== awaiting ||
               state.data.consolidation !== consolidation ||
               state.data.debrief !== debrief ||
-              state.data.dispute !== dispute)
+              state.data.dispute !== dispute ||
+              (nextRetry !== undefined && state.data.nextRetry !== nextRetry))
           )
             router.refresh();
         });
@@ -47,6 +51,6 @@ export function WaitForChange({
     return () => {
       clearInterval(timer);
     };
-  }, [router, stands, awaiting, consolidation, debrief, dispute]);
+  }, [router, stands, awaiting, consolidation, debrief, dispute, nextRetry]);
   return null;
 }

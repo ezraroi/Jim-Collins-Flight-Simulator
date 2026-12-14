@@ -1,6 +1,6 @@
 # Consolidator Role Contract
 
-**Version:** 0.2 **Date:** 14 December 2026 **Owner:** Roi
+**Version:** 0.3 **Date:** 14 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `40000`
 **Status:** First version, written before any consolidation was generated. Revised from real flights; every revision is a new version, and each Consolidation records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Consolidator LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
@@ -89,7 +89,7 @@
 - **A consolidation weighs a move, or says anything of the pilot's capability**, in any flight: revise CO-05.
 - **A consolidation names a mistake the scene invited, or a reading it was built around**, in any flight: revise CO-07, and the design-team read checks whether the scene's own text carried it.
 - **More than 1 in 10 Consolidator Outputs fail their schema or code's checks at the first attempt**: revise this contract's wording first; if the failures persist, the model.
-- **The consolidation and the debrief contradict each other on a pilot quote both cite**, in any flight: code's shared-quote record shows where; the design-team read decides whether CO-05 or the Evaluator's contract failed.
+- **The consolidation and the debrief contradict each other on a pilot quote both cite**, in any flight: code's shared-quote record shows where, for a quote both cite in the same words in the first debrief; the design-team read decides whether CO-05 or the Evaluator's contract failed.
 - **An appearance states a Collins claim the concept's meaning does not hold**, in any flight: revise CO-04; if it persists, give each appearance its own grounding in the bundle, checked by code.
 - **A pilot reads the consolidation as a grade**: revise CO-05 and CO-11, and the interface specification's IF-34.
 

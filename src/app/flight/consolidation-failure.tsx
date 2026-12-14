@@ -28,13 +28,13 @@ function Unwritten({ word, children }: { word: "consolidation.failed" | "consoli
   );
 }
 
-// IF-36: no failure locks the pilot in
-export function ConsolidationFailed() {
+// IF-36
+export function ConsolidationFailed({ nextRetry }: { nextRetry: number }) {
   const [tried, setTried] = useState(false);
   if (tried)
     return (
       <ConsolidationView view={null}>
-        <WaitForChange stands="begun" awaiting="ended" consolidation="failed" />
+        <WaitForChange stands="begun" awaiting="ended" consolidation="failed" nextRetry={nextRetry} />
       </ConsolidationView>
     );
   return (

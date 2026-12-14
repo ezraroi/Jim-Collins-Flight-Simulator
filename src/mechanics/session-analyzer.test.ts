@@ -40,7 +40,7 @@ import {
 } from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
 import { analyzeSession, sessionAnalyzerFailed } from "./session-analyzer";
-import { reopenSessionAnalyzer, sessionAnalyzerOwing, sweep } from "./session-analyzer-owed";
+import { reopenSessionAnalyzer, sessionAnalyzerOwing, sweep } from "./sweep";
 import { SESSION_ANALYZER_LIMITS } from "./session-analyzer-stands";
 import { compareUndeclaredHelp } from "./session-evidence-checks";
 

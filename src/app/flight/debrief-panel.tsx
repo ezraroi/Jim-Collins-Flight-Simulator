@@ -161,7 +161,7 @@ function Debrief({
   );
 }
 
-function Failed() {
+function Failed({ nextRetry }: { nextRetry: number }) {
   const [tried, setTried] = useState(false);
   if (tried)
     return (
@@ -172,7 +172,7 @@ function Failed() {
           </p>
           <PulsingDots />
         </div>
-        <WaitForChange stands="begun" awaiting="ended" debrief="failed" />
+        <WaitForChange stands="begun" awaiting="ended" debrief="failed" nextRetry={nextRetry} />
       </>
     );
   return (
@@ -200,11 +200,13 @@ function Failed() {
 
 function Content({
   debrief,
+  nextRetry,
   disputes,
   names,
   feedback,
 }: {
   debrief: DebriefView;
+  nextRetry: number;
   disputes: DisputesView | undefined;
   names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
@@ -223,7 +225,7 @@ function Content({
         </>
       );
     case "failed":
-      return <Failed />;
+      return <Failed key={nextRetry} nextRetry={nextRetry} />;
     case "cannot":
       return (
         <div className="flex flex-col gap-6">
@@ -240,12 +242,14 @@ function Content({
 
 export function DebriefPanel({
   debrief,
+  nextRetry,
   disputes,
   names,
   feedback,
   consolidation,
 }: {
   debrief: DebriefView;
+  nextRetry: number;
   disputes?: DisputesView;
   names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
@@ -284,7 +288,7 @@ export function DebriefPanel({
             </Button>
           </div>
         )}
-        <Content debrief={debrief} disputes={disputes} names={names} feedback={feedback} />
+        <Content debrief={debrief} nextRetry={nextRetry} disputes={disputes} names={names} feedback={feedback} />
       </div>
     </FlightEndedPanel>
   );

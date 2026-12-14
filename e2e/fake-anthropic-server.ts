@@ -13,6 +13,7 @@ const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
 const REFUSED_CONSOLIDATION = "PLANTED-CONSOLIDATION-REFUSAL";
 const REFUSED_CONSOLIDATIONS = 3;
+const REFUSED_AGAIN = "PLANTED-CONSOLIDATION-REFUSAL-AGAIN";
 const REQUEST_ID = "req_fake";
 const USAGE = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
 const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "evaluationContract", "runtimeBoundaries"];
@@ -75,7 +76,7 @@ function designerOutput(parts: Map<string, unknown>): string {
     industry === undefined || organizationalForm === undefined
       ? get(content, "organization")
       : { industry, organizationalForm };
-  // SG §1.8; CG-20: the scene is modelled on the bundle's first case, so the consolidation names a case (IF-34)
+  // SG §1.8; CG-20; IF-34
   const firstCase: unknown = [get(parts.get("collins-evidence-bundle"), "entries")]
     .flat()
     .find((e) => get(e, "nodeType") === "Case Study");
@@ -208,6 +209,17 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
 
 const consolidatorCalls = new Map<unknown, number>();
 
+// IF-29
+function refusedAgain(parts: Map<string, unknown>): boolean {
+  const said = [parts.get("flight-transcript")].flat();
+  const calls = consolidatorCalls.get(get(parts.get("collins-evidence-bundle"), "id")) ?? 0;
+  return (
+    said.some((e) => get(e, "from") === "pilot" && String(get(e, "text")).includes(REFUSED_AGAIN)) &&
+    calls > REFUSED_CONSOLIDATIONS &&
+    calls <= 2 * REFUSED_CONSOLIDATIONS
+  );
+}
+
 // consolidator-output.schema.ts; CO-03, CO-04, CO-06, CO-08
 function consolidatorOutput(parts: Map<string, unknown>): string {
   const said = [parts.get("flight-transcript")].flat();
@@ -216,7 +228,10 @@ function consolidatorOutput(parts: Map<string, unknown>): string {
   if (pilotTexts.some((t) => t.includes(REFUSED_CONSOLIDATION))) {
     const refused = consolidatorCalls.get(get(bundle, "id")) ?? 0;
     consolidatorCalls.set(get(bundle, "id"), refused + 1);
-    if (refused < REFUSED_CONSOLIDATIONS) return JSON.stringify({ concept: REFUSED_CONSOLIDATION });
+    const refusals = pilotTexts.some((t) => t.includes(REFUSED_AGAIN))
+      ? 2 * REFUSED_CONSOLIDATIONS
+      : REFUSED_CONSOLIDATIONS;
+    if (refused < refusals) return JSON.stringify({ concept: REFUSED_CONSOLIDATION });
   }
   const entries = [get(bundle, "entries")].flat();
   const restsOn = (nodeId: unknown) => {
@@ -336,7 +351,8 @@ createServer((request, response) => {
             : parts.has("gate-findings-schema")
               ? passingFindings(parts)
               : designerOutput(parts);
-    void setTimeout(REPLY_DELAY_MILLISECONDS).then(() => {
+    const delay = parts.has("consolidator-output-schema") && refusedAgain(parts) ? 0 : REPLY_DELAY_MILLISECONDS;
+    void setTimeout(delay).then(() => {
       response.writeHead(200, { "content-type": "application/json", "request-id": REQUEST_ID });
       response.end(
         JSON.stringify({
