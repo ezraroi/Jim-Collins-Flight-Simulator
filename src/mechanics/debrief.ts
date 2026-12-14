@@ -16,10 +16,11 @@ import {
 import { generate, type GenerateServices } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import type { Models } from "./models";
+import { acceptedCall, jobStands, queueAgain, writeJobFailed, type PostFlightJob } from "./post-flight-job";
 import { declaredRoute } from "./post-flight-views";
 import { file, roleContract } from "./preparation-sources";
 import { notOk, ok, reasonsOf, type Result } from "./result";
-import { MODEL_CALL_ATTEMPTS, nextRequest, retried } from "./retry";
+import { retried } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 import { compareWhenBothExist } from "./session-analyzer";
 import { SCHEMA_SOURCES } from "./schema-sources";
@@ -34,7 +35,12 @@ interface PilotActServices {
   clockAndIds: ClockAndIds;
 }
 
-type EvaluatorEvent = Extract<FlightEvent, { step: "evaluator" }>;
+const DEBRIEF: PostFlightJob = {
+  job: "debrief",
+  step: "evaluator",
+  failed: "debrief failed",
+  movedOn: "debrief shown",
+};
 
 export const CONSTITUTION_SECTIONS = {
   "evaluation-authority-text": [
@@ -117,10 +123,7 @@ export function reportSources(record: FlightRecord): ReportSources {
   };
 }
 
-const isUsed = (e: EvaluatorEvent) => e.data.outcome === "accepted";
-const evaluatorCalls = (record: FlightRecord) =>
-  record.filter((e): e is EvaluatorEvent => e.step === "evaluator").sort((a, b) => a.retry - b.retry);
-const hasUsedReport = (record: FlightRecord) => evaluatorCalls(record).some(isUsed);
+const hasUsedReport = (record: FlightRecord) => acceptedCall(DEBRIEF, record) !== undefined;
 
 export async function writeDebrief(services: DebriefServices, data: unknown): Promise<void> {
   const { flightId, retry: first } = jobDataOf("debrief", data);
@@ -155,41 +158,19 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
   await compareWhenBothExist(services, pilotId, flightId);
 }
 
-export async function debriefFailed({ store, clockAndIds }: PilotActServices, data: unknown): Promise<void> {
-  const { flightId, retry = 0 } = jobDataOf("debrief-failed", data);
-  const { pilotId, record } = await jobFlight(store, flightId, "failed debrief");
-  if (hasUsedReport(record) || record.some((e) => e.step === "debrief shown")) return;
-  const event = FlightEvent.parse({
-    ...keyAt(flightId, "debrief failed", { retry }),
-    pilotId,
-    at: clockAndIds.now(),
-    data: {},
-  });
-  const stands = await written(store, event);
-  if (!stands.ok) throw new Error(`*debrief failed* was not written: ${stands.reasons.join("; ")}`);
-}
+export const debriefFailed = (services: PilotActServices, data: unknown): Promise<void> =>
+  writeJobFailed(DEBRIEF, services, data);
 
 export type DebriefView =
   | { flightId: string; stands: "writing" | "failed" | "cannot" }
   | { flightId: string; stands: "shown"; view: PilotView };
 
-const jobFailedSinceLastCall = (record: FlightRecord) => {
-  const failed = record.findLastIndex((e) => e.step === "debrief failed");
-  return failed !== -1 && !record.slice(failed).some((e) => e.step === "evaluator");
-};
-
 function debriefStands(flightId: string, record: FlightRecord): DebriefView {
-  const calls = evaluatorCalls(record);
-  if (calls.some(isUsed)) {
-    const [report] = evaluationReports(record);
-    if (report === undefined) throw new Error("a used Evaluator call gives no report");
-    return { flightId, stands: "shown", view: pilotView(report) };
-  }
-  const last = calls.at(-1);
-  if (last?.data.outcome === "failed" && last.data.error?.retryable === false) return { flightId, stands: "cannot" };
-  if (jobFailedSinceLastCall(record)) return { flightId, stands: "failed" };
-  if (last !== undefined && (last.retry + 1) % MODEL_CALL_ATTEMPTS === 0) return { flightId, stands: "failed" };
-  return { flightId, stands: "writing" };
+  const stands = jobStands(DEBRIEF, record);
+  if (stands !== "shown") return { flightId, stands };
+  const [report] = evaluationReports(record);
+  if (report === undefined) throw new Error("a used Evaluator call gives no report");
+  return { flightId, stands: "shown", view: pilotView(report) };
 }
 
 async function endedFlight(store: FlightRecordStore, pilotId: string): Promise<FlightRecord | undefined> {
@@ -241,9 +222,6 @@ export async function tryAgainDebrief(
   const first = record?.[0];
   if (record === undefined || first === undefined) return notOk("no debrief is open");
   if (debriefStands(first.flightId, record).stands !== "failed") return notOk("the debrief has not failed");
-  await queue.send("debrief", {
-    flightId: first.flightId,
-    retry: nextRequest(record.filter((e) => e.step === "evaluator" || e.step === "debrief failed")),
-  });
+  await queueAgain(DEBRIEF, queue, record, { flightId: first.flightId });
   return ok({ flightId: first.flightId });
 }
