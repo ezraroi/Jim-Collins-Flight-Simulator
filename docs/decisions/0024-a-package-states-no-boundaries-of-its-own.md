@@ -10,7 +10,7 @@
 
 ## Decision
 
-**A Flight Package no longer holds package-specific runtime boundaries** (System Constitution §8.2). What they protected binds the Runtime in every scene instead, as one rule of its Role Contract, RC-22: the client never says that the decision the scene turns on is already made, and never proposes an option of its own beyond those the scene and the facts state; the simulator never says that the pilot's reading is right or wrong.
+**A Flight Package no longer holds package-specific runtime boundaries** (System Constitution §8.2). What they protected binds the Runtime in every scene instead, as one rule of its Role Contract, RC-22: the client never says that the decision the scene turns on is already made, and never proposes an option of its own beyond those the scene and the facts state; the simulator never says that the pilot's reading is right or wrong, though it may still point to an assumption the pilot has not supported, and correct a conceptual distortion.
 
 ## Rationale
 
