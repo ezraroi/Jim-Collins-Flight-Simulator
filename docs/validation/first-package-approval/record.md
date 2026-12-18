@@ -35,4 +35,14 @@ The tenth at `high` gave no package: its first turn reached the maximum output l
 - **What still fails** is mostly a sentence outside the facts that contradicts one, usually a date.
 - **The design built differs from the one tried in two ways**: the maximum output length is 50,000, where the trial's was 32,000 and one package in ten did not fit, and the Runtime's RC-22, which stands in for the boundaries, has been in no flight.
 
+## Two trial packages in a real flight record
+
+Two approved packages of the `high` run were loaded into the first pilot's flight record on the local stack, on 18 December 2026, as flights `7cfa276b` and `20da1202`, so that the pilot flies them instead of waiting for new ones (decided with Roi). Our own code wrote their events from the replies the trial kept, with no model call. Five things in those two records differ from a flight prepared as usual:
+
+- **The Practice Briefs were drawn from the coding agent's flights.** Their patterns to avoid and their selection rationale count four flights met; the first pilot had met none. Neither brief asked for structural differences from an earlier package.
+- **The model calls carry the time of the replay, and a sentence about the trial in place of a request ID.** Their usage is the trial's.
+- **The Package Designer ran at `high`**, set by the trial's runner, while the header of the contract they are stamped with, 0.11.7, says `medium`. That version is only on the trial's branch.
+- **A first Gate reply that code refused, one in each, is left out.** It is in the trial's raw results.
+- **The wait before each flight is the replay's**, so it says nothing about how long preparation takes.
+
 The trial's code and raw results are on the local branch `114-trial-whole-kinds`, which is not for merging.
