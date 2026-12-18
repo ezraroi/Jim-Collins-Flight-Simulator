@@ -1,6 +1,6 @@
 # Consolidator Role Contract
 
-**Version:** 0.3 **Date:** 14 December 2026 **Owner:** Roi
+**Version:** 0.4 **Date:** 18 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `40000`
 **Status:** First version, written before any consolidation was generated. Revised from real flights; every revision is a new version, and each Consolidation records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Consolidator LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
@@ -26,7 +26,7 @@
 
 **The governing constraint** (#121). The consolidation discloses; it does not judge. It **locates** — it quotes a move and names the part of the concept the move follows — and never **weighs**: how well a move did is the Evaluator's (SC §12.3). No other component's conclusion reaches it: it reads the conversation, not what the Runtime declared about it, and never the debrief.
 
-**Inputs.** Exactly the ones the Role Input Contract lists: the conversation, the parts of the Flight Package a pilot could meet in the scene, and the flight's Collins Evidence Bundle. The package's Evaluation Contract, with its attractive failures, is withheld by assembly (SC §12.6); so are its aim, its strategic structure, its perturbations, its Interaction Requirements and its runtime boundaries, which SC §12.6 leaves to the Role Input Contract and which it withholds (#121's forks, decided jointly with Roi on 14 December 2026). So the bar on disclosing how the scene was built does not rest on the role ignoring them (SC §6.9).
+**Inputs.** Exactly the ones the Role Input Contract lists: the conversation, the parts of the Flight Package a pilot could meet in the scene, and the flight's Collins Evidence Bundle. The package's Evaluation Contract, with its attractive failures, is withheld by assembly (SC §12.6); so are its aim, its strategic structure, its perturbations and its Interaction Requirements, which SC §12.6 leaves to the Role Input Contract and which it withholds (#121's forks, decided jointly with Roi on 14 December 2026). So the bar on disclosing how the scene was built does not rest on the role ignoring them (SC §6.9).
 
 **Outputs.** One Consolidator Output. Code checks it, then builds the Consolidation the pilot is shown (SC §8.18): the output, the drawn concept and any case the scene was modelled on, and the bundle text each name opens, with each section's kind (interface specification, IF-34).
 

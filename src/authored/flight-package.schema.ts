@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.12";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.13";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -112,7 +112,10 @@ const StrategicStructure = z
   .object({
     intended: text,
     rivalReadings: z.array(text).min(1),
-    separatingFactIds: z.array(id).min(1),
+    separatingFactIds: z
+      .array(id)
+      .min(1)
+      .describe("Facts a pilot can reach: each is initially visible or revealable, never explicitly unknown. DC-25."),
   })
   .strict()
   // SG §1.5; SC §8.2
@@ -133,18 +136,27 @@ const SceneSource = z
 
 /** SG §1.7; SC §8.4 */
 const perturbationBase = { id, description: text };
+const introducesFactIds = z.array(id);
+const PRESSES_ONLY =
+  "Every fact the client states in it that the opening does not show, by ID, each already in the Scenario World. Empty when the client states none and only presses, objects, asks, or limits this conversation.";
 const PerturbationInstance = z.discriminatedUnion("kind", [
-  z.object({ ...perturbationBase, kind: z.literal("pressure") }).strict(),
+  z
+    .object({
+      ...perturbationBase,
+      kind: z.literal("pressure"),
+      introducesFactIds: introducesFactIds.describe(PRESSES_ONLY),
+    })
+    .strict(),
   z
     .object({
       ...perturbationBase,
       kind: z.literal("fact"),
       // SG §1.7
-      introducesFactIds: z.array(id).min(1),
+      introducesFactIds: introducesFactIds.min(1),
     })
     .strict(),
-  z.object({ ...perturbationBase, kind: z.literal("resistance") }).strict(),
-  z.object({ ...perturbationBase, kind: z.literal("constraint") }).strict(),
+  z.object({ ...perturbationBase, kind: z.literal("resistance"), introducesFactIds }).strict(),
+  z.object({ ...perturbationBase, kind: z.literal("constraint"), introducesFactIds }).strict(),
 ]);
 
 /** SC §8.5 */
@@ -205,13 +217,6 @@ const contentFields = {
   validPerturbations: z.array(PerturbationInstance),
   interactionRequirements: InteractionRequirements,
   evaluationContract: EvaluationContract,
-  runtimeBoundaries: z
-    .array(text)
-    .min(1)
-    // SC §8.2; RB-07; RC-04
-    .describe(
-      "Package-specific runtime boundaries: each names one thing the Runtime must not say or do in this scene, which would not hold for any other scene.",
-    ),
 };
 
 /** PS-13 */
@@ -270,7 +275,6 @@ export const designRules = (
 const seamRules = (pkg: Pick<ContentShape, "scenarioWorld" | "validPerturbations">, ctx: z.RefinementCtx) => {
   const factIds = new Set(pkg.scenarioWorld.facts.map((f) => f.id));
   pkg.validPerturbations.forEach((perturbation, i) => {
-    if (perturbation.kind !== "fact") return;
     perturbation.introducesFactIds.forEach((factId, j) => {
       if (!factIds.has(factId)) {
         ctx.addIssue({
@@ -281,7 +285,7 @@ const seamRules = (pkg: Pick<ContentShape, "scenarioWorld" | "validPerturbations
       }
     });
   });
-  const introduced = new Set(pkg.validPerturbations.flatMap((p) => (p.kind === "fact" ? p.introducesFactIds : [])));
+  const introduced = new Set(pkg.validPerturbations.flatMap((p) => p.introducesFactIds));
   pkg.scenarioWorld.facts.forEach((fact, i) => {
     if (fact.status === "revealable" && !fact.revealCondition && !introduced.has(fact.id)) {
       ctx.addIssue({

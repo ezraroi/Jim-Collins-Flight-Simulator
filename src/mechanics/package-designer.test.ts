@@ -24,7 +24,7 @@ import {
 } from "./fake-anthropic";
 import { field } from "./field";
 import { flightRecordStore } from "./flight-record-store";
-import { designerOutput } from "./flight-record-views";
+import { builtPackage, designerOutput } from "./flight-record-views";
 import { modelClient, outputFormatOf } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf } from "./models";
@@ -328,6 +328,47 @@ describe("the Package Designer writes one package in two turns of one conversati
     );
     expect(accepted?.data.outcome).toBe("accepted");
     expect(turnCalls(record, 1)).toHaveLength(1);
+  });
+
+  test("a separating fact no question reaches is the first turn's refusal, and the second turn is not asked (DC-25)", async () => {
+    const unreachable = designerTurnTexts((pkg) => ({
+      ...pkg,
+      strategicStructure: { ...Object(pkg["strategicStructure"]), separatingFactIds: ["f14"] },
+    })).first;
+    const { record, fake } = await prepared([{ text: unreachable }]);
+    expect(turnCalls(record, 1).map((c) => c.data.outcome)).toEqual(["refused", "accepted"]);
+    expect(turnCalls(record, 1)[0]?.data.reasons).toEqual([
+      'separating fact "f14" is unavailable-to-client, so no question reaches it',
+    ]);
+    expect(secondTurnRequests(fake)).toHaveLength(1);
+  });
+
+  test("a package recorded with runtime boundaries, and with perturbations that name no facts, is still read (MVP §11, L8; DR-0024)", async () => {
+    const { record } = await prepared();
+    const written = z.object({ package: z.looseObject({}) });
+    const older = record.map((e) =>
+      e.step === "package designer" && e.turnIndex === 2
+        ? {
+            ...e,
+            data: {
+              ...e.data,
+              output: {
+                package: {
+                  ...written.parse(e.data.output).package,
+                  validPerturbations: [{ id: "p1", kind: "pressure", description: "The client presses." }],
+                  runtimeBoundaries: ["The client never names the buyer."],
+                },
+                collinsResponses: [],
+              },
+            },
+          }
+        : e,
+    );
+    const pkg = builtPackage(older, "1");
+    expect(pkg.validPerturbations).toEqual([
+      { id: "p1", kind: "pressure", description: "The client presses.", introducesFactIds: [] },
+    ]);
+    expect(pkg).not.toHaveProperty("runtimeBoundaries");
   });
 
   test("a second turn with no usable output after its two retries writes *preparation failed*", async () => {

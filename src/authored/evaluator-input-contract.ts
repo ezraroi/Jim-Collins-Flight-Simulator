@@ -1,6 +1,6 @@
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
-export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.9";
+export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.10";
 
 /** EV-02 */
 const FLIGHT_AND_STANDARDS: RequiredInput[] = [
@@ -24,7 +24,7 @@ const FLIGHT_AND_STANDARDS: RequiredInput[] = [
     version: "as recorded",
     when: "always: the package this flight flew",
     neededFor:
-      "EV-05, EV-06, EV-09, EV-10, EV-12: the Evaluation Contract it applies (SC §7.1, §7.3, §12.3), and the Scenario World and runtime boundaries the transcript is read against for undeclared help",
+      "EV-05, EV-06, EV-09, EV-10, EV-12: the Evaluation Contract it applies (SC §7.1, §7.3, §12.3), and the Scenario World the transcript is read against for undeclared help",
   },
   {
     artifact: "capability-text",

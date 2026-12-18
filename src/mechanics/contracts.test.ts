@@ -357,8 +357,8 @@ describe("K6 The Designer Output parses with a package's content and an empty re
 
 describe("K6b The Package Designer writes the Designer Output in two turns (#106). Flight 01's package split at the seam passes each turn's schema, and the two joined, both turns' Collins responses kept, pass the Designer Output. A turn holding a field of the other turn fails. Turn 1 refuses a duplicate fact and a separating fact not in its Scenario World. A rule that crosses the seam passes the turn alone and fails the join: a perturbation introducing a fact not in turn 1's Scenario World, and a revealable fact with no reveal condition that no perturbation introduces, which a perturbation in turn 2 then introduces.", () => {
   const pkg = designerContentOf(flight01);
-  const { validPerturbations, interactionRequirements, evaluationContract, runtimeBoundaries, ...firstHalf } = pkg;
-  const secondHalf = { validPerturbations, interactionRequirements, evaluationContract, runtimeBoundaries };
+  const { validPerturbations, interactionRequirements, evaluationContract, ...firstHalf } = pkg;
+  const secondHalf = { validPerturbations, interactionRequirements, evaluationContract };
   const qualify = { conceptNamed: "Flywheel Effect", response: "qualify", where: "scenarioWorld.facts[3]" };
   const withhold = { conceptNamed: "Hedgehog Concept", response: "withhold", where: "evaluationContract" };
   const turn1 = (p: object = firstHalf) => ({ package: p, collinsResponses: [qualify] });
@@ -384,7 +384,7 @@ describe("K6b The Package Designer writes the Designer Output in two turns (#106
   });
 
   test("K6b fails on a planted field of the other turn", () => {
-    expect(DesignerTurn1Output.safeParse(turn1({ ...firstHalf, runtimeBoundaries })).success).toBe(false);
+    expect(DesignerTurn1Output.safeParse(turn1({ ...firstHalf, evaluationContract })).success).toBe(false);
     expect(DesignerTurn2Output.safeParse(turn2({ ...secondHalf, pilotRole: firstHalf.pilotRole })).success).toBe(false);
   });
 
@@ -417,7 +417,7 @@ describe("K6b The Package Designer writes the Designer Output in two turns (#106
   });
 });
 
-describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, the ID matcher knows every prefix, and the Package Designer Role Contract defines its 22 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
+describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, the ID matcher knows every prefix, and the Package Designer Role Contract defines its 26 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
   const files: Record<string, string> = {
     SG: "scenario-grammar.md",
     CG: "collins-grounding-policy.md",
@@ -483,19 +483,19 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
   test("K7 DC and GC rules are each defined once", () => {
     const dc = defined(definedIds["DC"]);
     const gc = defined(definedIds["GC"]);
-    expect(dc.length).toBe(22);
+    expect(dc.length).toBe(26);
     expect(new Set(dc).size).toBe(dc.length);
     expect(gc.length).toBe(10);
     expect(new Set(gc).size).toBe(gc.length);
   });
 });
 
-describe("K8 The Rubric holds a how-to-judge row for every rule the Gate's LLM judges: SG-01 to SG-25, VP-03 to VP-05, CG-12, CG-13, CG-15 to CG-18, CG-21 and CG-23, and its own RB-01 to RB-07.", () => {
+describe("K8 The Rubric holds a how-to-judge row for every rule the Gate's LLM judges: SG-01 to SG-25, VP-03 to VP-05, CG-12, CG-13, CG-15 to CG-18, CG-21 and CG-23, and its own RB-01 to RB-06.", () => {
   test("K8 Rubric rows", () => {
     const need = [
       ...Array.from({ length: 25 }, (_, i) => `SG-${String(i + 1).padStart(2, "0")}`),
       ...["VP-03", "VP-04", "VP-05", "CG-12", "CG-13", "CG-15", "CG-16", "CG-17", "CG-18"],
-      ...Array.from({ length: 7 }, (_, i) => `RB-0${String(i + 1)}`),
+      ...Array.from({ length: 6 }, (_, i) => `RB-0${String(i + 1)}`),
     ];
     expect(need.filter((id) => !new RegExp(`^\\| ${id} \\|`, "m").test(rubric))).toEqual([]);
     expect(rubric).toMatch(/^\| CG-21, CG-23 \|/m);
@@ -604,8 +604,8 @@ describe("K11 The verdict is derived by code. From the Rubric alone, the parser 
   });
 
   test("K11 the parser finds every rule with its Blocks value", () => {
-    expect(ids.length).toBe(43);
-    expect([blocks.get("RB-07"), blocks.get("CG-21"), blocks.get("CG-23"), blocks.get("SG-01")]).toEqual([
+    expect(ids.length).toBe(42);
+    expect([blocks.get("RB-05"), blocks.get("CG-21"), blocks.get("CG-23"), blocks.get("SG-01")]).toEqual([
       true,
       true,
       true,
@@ -813,7 +813,7 @@ describe("K14 The four code checks run, are named in order and pass on a fixture
   });
 });
 
-describe("K15 The Runtime's Role Input Contract requires the flown package, the bundle, the ladder text, the Move schema, the run state and the conversation's turns, and forbids the Practice Brief, the Designer Output, the Gate Report, the Rubric, other flights' packages and every artifact that holds a pilot's performance. K1, K3, K4 and K7 cover it; K2 applies to a contract that receives Brief fields, and the Runtime receives none. The Runtime Role Contract defines RC-01 to RC-21, each once.", () => {
+describe("K15 The Runtime's Role Input Contract requires the flown package, the bundle, the ladder text, the Move schema, the run state and the conversation's turns, and forbids the Practice Brief, the Designer Output, the Gate Report, the Rubric, other flights' packages and every artifact that holds a pilot's performance. K1, K3, K4 and K7 cover it; K2 applies to a contract that receives Brief fields, and the Runtime receives none. The Runtime Role Contract defines RC-01 to RC-22 but the retired RC-04, each once.", () => {
   const c = RUNTIME_INPUT_CONTRACT;
 
   test("K15 Runtime allowlist and denylist", () => {
@@ -844,7 +844,9 @@ describe("K15 The Runtime's Role Input Contract requires the flown package, the 
 
   test("K15 RC rules", () => {
     const rc = [...read("runtime-role-contract.md").matchAll(/^\| (RC-\d\d) \|/gm)].map((m) => defined(m[1]));
-    expect([...rc].sort()).toEqual(Array.from({ length: 21 }, (_, i) => `RC-${String(i + 1).padStart(2, "0")}`));
+    expect([...rc].sort()).toEqual(
+      Array.from({ length: 22 }, (_, i) => `RC-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "RC-04"),
+    );
   });
 });
 
@@ -914,6 +916,32 @@ describe("K17 Bad turns fail, each for its own rule: a scaffold in client voice 
     ["a classification field", { classification: "independent arrival" }, "schema"],
   ])("K17 fails on a planted turn with %s", (_name, move, rule) => {
     expectFails(at(move), rule);
+  });
+});
+
+describe("K17b A perturbation of any kind brings in the facts it names, and no other (DC-23; RC-03)", () => {
+  const pressing = {
+    ...flight01,
+    validPerturbations: [
+      { id: "p1", kind: "pressure" as const, description: "The client presses.", introducesFactIds: ["f14"] },
+    ],
+  };
+  const turn = (perturbationId: string | undefined) => ({
+    move: {
+      behavior: "sparring",
+      voice: "client",
+      scaffold: null,
+      revealedFactIds: ["f14"],
+      collinsResponses: [],
+      ...(perturbationId === undefined ? {} : { perturbationId }),
+    },
+    message: "m",
+  });
+  const state = { nextTurnIndex: 2, pilotRepliesSoFar: 1 };
+
+  test("K17b passes when the perturbation names the fact, and fails when none is introduced", () => {
+    expect(reasonsOf(checkRuntimeTurn(turn("p1"), pressing, state))).toEqual([]);
+    expect(reasonsOf(checkRuntimeTurn(turn(undefined), pressing, state)).join()).toContain("RC-03");
   });
 });
 

@@ -48,7 +48,7 @@ function checkMove(move: RuntimeMove, pkg: FlightPackage, state: RunState): stri
 
 function introducedBy(move: RuntimeMove, pkg: FlightPackage, factId: string): boolean {
   const p = pkg.validPerturbations.find((x) => x.id === move.perturbationId);
-  return p?.kind === "fact" && p.introducesFactIds.includes(factId);
+  return p !== undefined && p.introducesFactIds.includes(factId);
 }
 
 export interface DerivedRun {

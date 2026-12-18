@@ -647,9 +647,11 @@ describe("SC AT-32 on the assembled contexts: the Consolidator's holds exactly w
     return {
       ...p,
       strategicStructure: { ...pkg.strategicStructure, intended: `${pkg.strategicStructure.intended} ${MARKER}` },
-      validPerturbations: [...pkg.validPerturbations, { id: "p-planted", kind: "pressure", description: MARKER }],
+      validPerturbations: [
+        ...pkg.validPerturbations,
+        { id: "p-planted", kind: "pressure", description: MARKER, introducesFactIds: [] },
+      ],
       interactionRequirements: { ...pkg.interactionRequirements, requiredReperformance: MARKER },
-      runtimeBoundaries: [...pkg.runtimeBoundaries, MARKER],
       evaluationContract: {
         ...pkg.evaluationContract,
         observableEvidenceOfArrival: [...pkg.evaluationContract.observableEvidenceOfArrival, MARKER],
@@ -778,7 +780,7 @@ describe("SC AT-32 on the assembled contexts: the Consolidator's holds exactly w
     expect(calls[1]?.data.context).toEqual(first.data.context);
   });
 
-  test("a marker planted in every input the contract forbids — the Evaluation Report, the package's Evaluation Contract, strategic structure, perturbations, Interaction Requirements and runtime boundaries, the Runtime's contexts, private reasons and Moves, a turn refused on its Move, the brief, the Gate's report, the rejected package, the Designer's record, the Session Analyzer's output, the Constitution's texts, and other flights' records — appears nowhere in any request or recorded context", async () => {
+  test("a marker planted in every input the contract forbids — the Evaluation Report, the package's Evaluation Contract, strategic structure, perturbations and Interaction Requirements, the Runtime's contexts, private reasons and Moves, a turn refused on its Move, the brief, the Gate's report, the rejected package, the Designer's record, the Session Analyzer's output, the Constitution's texts, and other flights' records — appears nowhere in any request or recorded context", async () => {
     const { fake, calls } = await run();
     expect(consolidatorRequests(fake)).toHaveLength(2);
     const sent = JSON.stringify([
