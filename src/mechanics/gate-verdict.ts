@@ -48,7 +48,10 @@ export function wordsOf(value: unknown): string {
   return out.join("\n");
 }
 
-const normalize = (t: string) => t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
+const JSON_PUNCTUATION_SPACING = / ?([[\]{},:]) ?/g;
+
+const normalize = (t: string) =>
+  t.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").replace(JSON_PUNCTUATION_SPACING, "$1").trim();
 
 export type ReportInput = {
   id: string;
