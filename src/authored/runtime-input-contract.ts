@@ -15,7 +15,7 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
       fields: ["Part 2"],
       version: "as recorded",
       when: `always: ${KEPT}`,
-      neededFor: "the Runtime's stable prompt (SC §6.5, §12.2); RC-01 to RC-21",
+      neededFor: "the Runtime's stable prompt (SC §6.5, §12.2); RC-01 to RC-22",
     },
     {
       artifact: "force-words",

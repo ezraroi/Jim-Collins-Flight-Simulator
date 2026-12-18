@@ -115,7 +115,9 @@ const StrategicStructure = z
     separatingFactIds: z
       .array(id)
       .min(1)
-      .describe("Facts a pilot can reach: each is initially visible or revealable, never explicitly unknown. DC-25."),
+      .describe(
+        "Facts a pilot can reach: each is initially visible or revealable, never explicitly unknown or unavailable to the client. DC-25.",
+      ),
   })
   .strict()
   // SG §1.5; SC §8.2

@@ -31,6 +31,7 @@ The tenth at `high` gave no package: its first turn reached the maximum output l
 - **Writing the facts first made packages worse**, and was dropped.
 - **Runtime boundaries.** A reading of 17 recorded boundaries found 4 that protected something, 3 distinct things, and nearly all the others in conflict with their own package.
 - **Ten packages cannot tell 80% from 90%.** The development briefs shaped the design, so their results are no evidence for it.
+- **High effort makes the wait longer.** The model calls of one preparation, the Gate's among them, took 2 to 3 minutes at `medium`, and 4.7 to 6.4 at `high`, where 7 of 9 passed 5 minutes.
 - **What still fails** is mostly a sentence outside the facts that contradicts one, usually a date.
 - **The design built differs from the one tried in two ways**: the maximum output length is 50,000, where the trial's was 32,000 and one package in ten did not fit, and the Runtime's RC-22, which stands in for the boundaries, has been in no flight.
 
