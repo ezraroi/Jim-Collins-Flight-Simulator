@@ -18,7 +18,7 @@ export type FlightLanguage = z.infer<typeof FlightLanguage>;
 /** IF-38 */
 export const FIRST_PICKED_LANGUAGE: FlightLanguage = "english";
 
-/** IF-38 */
+/** IF-38; ADR 0001 */
 export const LANGUAGE_BEFORE_THE_CHOICE: FlightLanguage = "english";
 
 interface LanguageData {
