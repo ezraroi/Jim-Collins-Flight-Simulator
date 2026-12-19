@@ -141,7 +141,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     ]);
     await expect(card.getByRole("definition")).toHaveText([
       at(flown, "pilotRole"),
-      at(flown, "scenarioWorld", "simulatedClient", "name") + at(flown, "scenarioWorld", "simulatedClient", "role"),
+      `${at(flown, "scenarioWorld", "simulatedClient", "name")}${at(flown, "scenarioWorld", "simulatedClient", "jobTitle")}, ${at(flown, "organization", "name")}`,
       at(flown, "requestedResponse", "request"),
     ]);
     await expect(card.getByText(ENGLISH_WORDS["card.step-in"])).toBeVisible();

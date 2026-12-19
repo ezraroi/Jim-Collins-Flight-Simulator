@@ -1,11 +1,9 @@
 "use client";
 import type { ShownTurn } from "@/mechanics/conversation";
+import type { OpeningCard } from "@/mechanics/opening-card";
 import { useWords } from "../language";
 
-export interface Client {
-  name: string;
-  role: string;
-}
+export type Client = OpeningCard["client"];
 
 function Paragraphs({ text }: { text: string }) {
   return (
@@ -38,7 +36,7 @@ export function TurnView({ from, text, client }: { from: ShownTurn["from"]; text
       <div className="flex flex-col gap-1">
         <h2 className="flex gap-1.5 text-xs">
           <span className="font-semibold">{client.name}</span>
-          <span className="text-muted-foreground">{client.role}</span>
+          <span className="text-muted-foreground">{client.label}</span>
         </h2>
         <div className="max-w-[34rem] rounded-2xl rounded-ss-md bg-card px-4 py-3 leading-relaxed shadow-sm">
           <Paragraphs text={text} />

@@ -70,10 +70,11 @@ function designerOutput(parts: Map<string, unknown>): string {
   };
   const industry = first(get(lists, "industries"), get(avoid, "industries"));
   const organizationalForm = first(get(lists, "organizationalForms"), get(avoid, "organizationalForms"));
+  const named = get(content, "organization");
   const organization =
     industry === undefined || organizationalForm === undefined
-      ? get(content, "organization")
-      : { industry, organizationalForm };
+      ? named
+      : { ...without(named, []), industry, organizationalForm };
   // SG §1.8; CG-20; IF-34
   const firstCase: unknown = [get(parts.get("collins-evidence-bundle"), "entries")]
     .flat()

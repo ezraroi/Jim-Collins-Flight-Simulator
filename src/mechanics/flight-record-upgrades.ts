@@ -20,6 +20,10 @@ const SecondTurn = z.looseObject({
   package: z.looseObject({ validPerturbations: z.array(z.looseObject({})), runtimeBoundaries: z.unknown().optional() }),
 });
 
+const FirstTurn = z.looseObject({
+  package: z.looseObject({ scenarioWorld: z.looseObject({ simulatedClient: z.looseObject({ role: z.unknown() }) }) }),
+});
+
 /** MVP §11, *The flight record*; ADR 0001 */
 export const UPGRADES: readonly Upgrade[] = [
   // #114; DR-0024
@@ -41,6 +45,21 @@ export const UPGRADES: readonly Upgrade[] = [
     to: "0.9",
     step: "request",
     data: (data) => ({ language: LANGUAGE_BEFORE_THE_CHOICE, ...Data.parse(data) }),
+  },
+  // #157; IF-07
+  {
+    to: "0.10",
+    step: "package designer",
+    turnIndex: 1,
+    output: (output) => {
+      const first = FirstTurn.safeParse(output);
+      if (!first.success) return output;
+      const { package: pkg, ...rest } = first.data;
+      const { role, ...client } = pkg.scenarioWorld.simulatedClient;
+      if (role === undefined) return output;
+      const scenarioWorld = { ...pkg.scenarioWorld, simulatedClient: { jobTitle: role, ...client } };
+      return { ...rest, package: { ...pkg, scenarioWorld } };
+    },
   },
 ];
 

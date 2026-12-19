@@ -12,7 +12,8 @@ export function checkPackageForIds(pkg: DesignerPackageContent): Result<Designer
       [
         ["the initial scene", pkg.initialScene],
         ["the pilot's role", pkg.pilotRole],
-        ["the simulated client's role", pkg.scenarioWorld.simulatedClient.role],
+        ["the simulated client's job title", pkg.scenarioWorld.simulatedClient.jobTitle],
+        ["the organization's name", pkg.organization.name],
         ["the requested response", pkg.requestedResponse.request],
         ["the requested response's constraint", pkg.requestedResponse.constraint],
         ...contract.observableEvidenceOfArrival.map(

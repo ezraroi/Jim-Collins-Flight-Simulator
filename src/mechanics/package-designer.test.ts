@@ -29,6 +29,7 @@ import { builtPackage, designerOutput } from "./flight-record-views";
 import { modelClient, outputFormatOf } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf } from "./models";
+import { openingCard } from "./opening-card";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { packageAttempt, preparationFailed } from "./prepare-flight";
 import { screenState } from "./screen-state";
@@ -374,6 +375,47 @@ describe("the Package Designer writes one package in two turns of one conversati
       { id: "p1", kind: "pressure", description: "The client presses.", introducesFactIds: [] },
     ]);
     expect(pkg).not.toHaveProperty("runtimeBoundaries");
+  });
+
+  test("a flight recorded with the client's role and no organization's name shows the recorded text as its label, and its pilot is prepared a new flight (IF-07; #157)", async () => {
+    const RECORDED = "Founder and CEO, fifties, warm but guarded, who built the firm from one van.";
+    const FirstTurn = z.looseObject({
+      output: z.looseObject({
+        package: z.looseObject({
+          organization: z.looseObject({ name: z.string() }),
+          scenarioWorld: z.looseObject({ simulatedClient: z.looseObject({ jobTitle: z.string() }) }),
+        }),
+      }),
+    });
+    const asRecordedBefore = (data: unknown) => {
+      const { output, ...call } = FirstTurn.parse(data);
+      const { name: _, ...organization } = output.package.organization;
+      const { jobTitle: __, ...client } = output.package.scenarioWorld.simulatedClient;
+      const scenarioWorld = { ...output.package.scenarioWorld, simulatedClient: { ...client, role: RECORDED } };
+      return { ...call, output: { ...output, package: { ...output.package, organization, scenarioWorld } } };
+    };
+    const pilotId = newPilot();
+    const flown = clockAndIds.newId();
+    for (const e of flownBy(pilotId, flown, () => clockAndIds.now(), "", false)) {
+      const data = e.step === "package designer" && e.turnIndex === 1 ? asRecordedBefore(e.data) : e.data;
+      await database().applicationPool.query(
+        "INSERT INTO flight_events (flight_id, step, attempt, turn_index, retry, pilot_id, at, data, schema_version) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '0.9')",
+        [flown, e.step, e.attempt, e.turnIndex, e.retry, pilotId, e.at, JSON.stringify(data)],
+      );
+    }
+    expect(openingCard(builtPackage(await store().flight(pilotId, flown), "1")).client.label).toBe(RECORDED);
+
+    // VP-02
+    const another = {
+      name: "Lind & Co",
+      industry: "professional services",
+      organizationalForm: "professional partnership",
+    };
+    const { record } = await prepared(
+      [{ text: designerTurnTexts((p) => ({ ...p, organization: another })).first }],
+      pilotId,
+    );
+    expect(record.at(-1)?.step).toBe("package flown");
   });
 
   test("a second turn with no usable output after its two retries writes *preparation failed*", async () => {

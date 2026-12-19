@@ -59,3 +59,5 @@ The packages carry no version stamp: no model writes its own, and code records a
 **Changed on 18 December 2026** (#114): with the Flight Package schema at version 0.13, the two packages hold no runtime boundaries (DR-0024), and every perturbation names the facts it introduces, none for the kinds that named none before.
 
 **Changed on 19 December 2026** (#163): with the flight-record schema at version 0.9, each record's request names its language, English, since a request holds one. The events carry no `schemaVersion`: the store writes it, and no store wrote these.
+
+**Changed on 19 December 2026** (#157): with the Flight Package schema at version 0.14, the client's role in each package and record is split into a job title and the organization's name: *CEO* and *Brookline Provisions* in flight 01, *Managing partner* and *Merrow & Vance* in flight 02. Both names were in the role's own words and in the scene; *second-generation* is left to flight 01's scene, which also says it.

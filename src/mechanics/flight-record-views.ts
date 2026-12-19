@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { z } from "zod/v4";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { CollinsResponse } from "@/authored/collins-response.schema";
 import {
@@ -10,7 +11,7 @@ import {
 import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "@/authored/feedback-record.schema";
 import type { FlightLanguage } from "@/authored/flight-languages";
-import { FlightPackage } from "@/authored/flight-package.schema";
+import { FlightPackage, RecordedPackageContent } from "@/authored/flight-package.schema";
 import {
   keyOf,
   MODEL_CALL_STEPS,
@@ -72,12 +73,18 @@ export function designerOutput(record: FlightRecord, attempt: string): { key: st
   };
 }
 
+const WrittenPart = z.object({ package: z.record(z.string(), z.unknown()) });
+
 export function builtPackage(record: FlightRecord, attempt: string): FlightPackage {
-  const designed = designerOutput(record, attempt);
+  const first = usedDesignerTurn(record, attempt, 1);
+  const second = usedDesignerTurn(record, attempt, 2);
   const b = brief(record);
-  const content = designed.output.package;
+  const content = RecordedPackageContent.parse({
+    ...WrittenPart.parse(first.data.output).package,
+    ...WrittenPart.parse(second.data.output).package,
+  });
   return FlightPackage.parse({
-    id: designed.key,
+    id: keyOf(second),
     references: {
       capability: b.aim,
       flightFormat: b.flightFormat,
