@@ -16,11 +16,13 @@ import { loadCollins } from "./collins";
 import { recordedContext } from "./context-assembler";
 import {
   closeConsolidation,
+  collinsTextView,
   consolidationFailed,
   consolidationScreenOf,
   consolidationStands,
   tryAgainConsolidation,
   writeConsolidation,
+  type CollinsTextView,
 } from "./consolidation";
 import { beginConversation, endedFlight, sendPilotMessage } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
@@ -245,7 +247,7 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
     });
   });
 
-  test("a scene modelled on a case shows that case beside the drawn concept, each with the bundle's sections and their kinds (CO-08; IF-34)", async () => {
+  test("a scene modelled on a case shows that case beside the drawn concept, each with the bundle's sections and their kinds (CO-08; SC §8.18)", async () => {
     const { pilotId, flightId, job } = await flownAndEnded(newPilot(), { designer: [modelledOnACase] });
     const record = await store().flight(pilotId, flightId);
     const [caseId, ...moreCases] = flownPackage(record)?.sceneSource.modelledOn ?? [];
@@ -261,7 +263,7 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
     expect(shown.consolidation.cases[0]?.sections.map((s) => s.kind).length).toBeGreaterThan(0);
   });
 
-  test("the concept's name and each case's open, on the pilot's screen, the text the bundle holds for it: each section's heading, kind and text reach the screen as the bundle holds them, for the screen to render their Markdown (collins-markdown.ts); a flight with no case opens the concept's only (IF-34)", async () => {
+  test("the concept's name and each case's open, on the pilot's screen, the text the bundle holds for it: each section's heading and text reach the screen as the bundle holds them, for the screen to render their Markdown (collins-markdown.ts), and its kind does not; a flight with no case opens the concept's only (IF-34)", async () => {
     const textOf = (record: FlightRecord, nodeId: string) => {
       const found = CollinsEvidenceBundle.parse(record.find((e) => e.step === "bundle")?.data).entries.find(
         (e) => e.nodeId === nodeId,
@@ -269,9 +271,14 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
       if (found === undefined) throw new Error(`the bundle holds no ${nodeId}`);
       return {
         name: found.nodeName,
-        sections: found.sections.map(({ heading, kind, text }) => ({ heading, kind, text })),
+        sections: found.sections.map(({ heading, text }) => ({ heading, text })),
       };
     };
+    const opened = (view: CollinsTextView | undefined) =>
+      view && {
+        name: view.name,
+        sections: view.sections.map((section) => ({ ...section, heading: section.heading?.text ?? null })),
+      };
     const modelled = await flownAndEnded(newPilot(), { designer: [modelledOnACase] });
     await writeConsolidation(servicesWith(fakeAnthropic()), modelled.job);
     const record = await store().flight(modelled.pilotId, modelled.flightId);
@@ -279,8 +286,8 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
     const [caseId] = flownPackage(record)?.sceneSource.modelledOn ?? [];
     if (caseId === undefined) throw new Error("the scene was expected to be modelled on a case");
     const screen = await consolidationScreenOf(store(), modelled.pilotId);
-    expect(screen?.view?.concept).toEqual(textOf(record, bundle.drawnConceptId));
-    expect(screen?.view?.cases).toEqual([textOf(record, caseId)]);
+    expect(opened(screen?.view?.concept)).toEqual(textOf(record, bundle.drawnConceptId));
+    expect(screen?.view?.cases.map(opened)).toEqual([textOf(record, caseId)]);
     expect(screen?.view?.concept.sections.length).toBeGreaterThan(0);
 
     const plain = await flownAndEnded();
@@ -289,10 +296,35 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
     expect(flownPackage(plainRecord)?.sceneSource.modelledOn).toBeUndefined();
     const plainScreen = await consolidationScreenOf(store(), plain.pilotId);
     const plainBundle = CollinsEvidenceBundle.parse(plainRecord.find((e) => e.step === "bundle")?.data);
-    expect(plainScreen?.view?.concept).toEqual(textOf(plainRecord, plainBundle.drawnConceptId));
+    expect(opened(plainScreen?.view?.concept)).toEqual(textOf(plainRecord, plainBundle.drawnConceptId));
     expect(plainScreen?.view?.cases).toEqual([]);
     const shown = await consolidationOf(store(), plain.pilotId);
     expect(shown).toMatchObject({ stands: "shown", consolidation: { cases: [] } });
+  });
+
+  describe("a heading is a main heading where its level is the highest its own text uses (IF-34)", () => {
+    const headingsOf = (name: string) => {
+      const node = [...collins.list({ type: "Concept" }), ...collins.list({ type: "Case Study" })].find(
+        (n) => n.name === name,
+      );
+      if (node === undefined) throw new Error(`the copy holds no ${name}`);
+      return collinsTextView(node).sections.flatMap((s) => (s.heading === null ? [] : [s.heading]));
+    };
+    const mains = (name: string) => headingsOf(name).map((h) => h.main);
+
+    test("in a text with two levels, the headings over the others are main and the rest are not", () => {
+      const main = (text: string) => headingsOf("The Stockdale Paradox").find((h) => h.text.includes(text))?.main;
+      expect(main("Anatomy")).toBe(true);
+      expect(main("The Two Pillars")).toBe(false);
+    });
+
+    test("in a text whose headings are all at level 3, every heading is main", () => {
+      expect(mains("Wal-Mart")).toEqual(Array(12).fill(true));
+    });
+
+    test("a text that skips a level has main headings and others", () => {
+      expect(new Set(mains("BHAG"))).toEqual(new Set([true, false]));
+    });
   });
 
   test("the job run again adds nothing and calls no model", async () => {
