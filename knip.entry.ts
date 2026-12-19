@@ -8,6 +8,7 @@ export {
   EVALUATOR_INPUT_CONTRACT_VERSION,
 } from "./src/authored/evaluator-input-contract";
 export { FEEDBACK_RECORD_SCHEMA_VERSION } from "./src/authored/feedback-record.schema";
+export { FLIGHT_LANGUAGES_VERSION } from "./src/authored/flight-languages";
 export { FLIGHT_PACKAGE_SCHEMA_VERSION } from "./src/authored/flight-package.schema";
 export { FLIGHT_RECORD_SCHEMA_VERSION, KEY_PARTS } from "./src/authored/flight-record.schema";
 export type { WordId } from "./src/authored/interface-words";

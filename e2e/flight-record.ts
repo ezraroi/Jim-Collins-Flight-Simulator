@@ -155,3 +155,27 @@ export const AFTER_END = [
   "shared quotes",
 ];
 export const DECIDING = ["dispute decision", "decision failed"];
+
+const LANGUAGE = `
+SELECT coalesce(json_agg(json_build_object(
+  'step', e.step,
+  'chosen', e.data->>'language',
+  'received', e.data->'stamp'->'producedWith'->>'flight-language-text',
+  'text', (
+    SELECT p->>'content' FROM json_array_elements((e.data->'context'->'parts')::json) p
+    WHERE p->>'artifact' = 'flight-language-text'
+  )
+) ORDER BY e.sequence), '[]')
+FROM flight_events e JOIN pilots p ON p.pilot_id::text = e.pilot_id
+WHERE p.address = :'address' AND (e.step = 'request' OR e.data->'stamp' IS NOT NULL);
+`;
+
+const LanguageEvent = z.object({
+  step: z.string(),
+  chosen: z.string().nullable(),
+  received: z.string().nullable(),
+  text: z.string().nullable(),
+});
+
+export const languageEvents = (address: string): z.infer<typeof LanguageEvent>[] =>
+  z.array(LanguageEvent).parse(query(address, LANGUAGE));

@@ -4,7 +4,7 @@ import { FlightEvent, FlightRecord, keyOf } from "@/authored/flight-record.schem
 import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { askForFlight } from "./ask-for-flight";
-import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
+import { authoredText, loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
 import { loadCollins } from "./collins";
 import { assembleContext } from "./context-assembler";
@@ -35,7 +35,7 @@ import {
   markOtherAims,
   runPreparation,
 } from "./preparation-test-kit";
-import { runtimeTurn, type TurnSink } from "./runtime-turn";
+import { runtimeContext, runtimeTurn, type TurnSink } from "./runtime-turn";
 import { streamedFields } from "./streamed-fields";
 
 const database = migratedTestDatabase();
@@ -97,6 +97,7 @@ const flown = async (
   const asked = await askForFlight(
     { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
     pilotId,
+    "english",
   );
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");
@@ -392,6 +393,7 @@ describe("an open flight keeps the texts, model, effort and maximum output lengt
     const changed = editedTexts(TEXTS, {
       "runtime-role-contract.md": (t) => insertAfter(t, /^## Part 2\. /, "A CHANGED PROMPT"),
       "collins-grounding-policy.md": (t) => insertAfter(t, /^## Part 1\. /, "A CHANGED POLICY"),
+      "flight-language-english.md": (t) => insertAfter(t, /^## Part 1\. /, "A CHANGED LANGUAGE"),
       "constitution-texts.md": (t) =>
         insertAfter(insertAfter(t, /^## 14\.2 /, "A CHANGED LADDER"), /^## 9\.4 /, "A CHANGED AIM"),
     });
@@ -400,15 +402,36 @@ describe("an open flight keeps the texts, model, effort and maximum output lengt
     await runtimeTurn(servicesWith(fake, changed, other), pilotId, flightId, 2, recording().sink);
     const [first, second] = runtimeCalls(await store().flight(pilotId, flightId));
     if (first === undefined || second === undefined) throw new Error("two Runtime calls were expected");
-    const kept = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"];
+    const kept = [
+      "role-contract",
+      "flight-language-text",
+      "capability-text",
+      "scaffold-ladder-text",
+      "collins-grounding-policy",
+    ];
     const keptOf = (e: RuntimeEvent) => contextPartsOf(e).filter((p) => kept.includes(p.artifact));
     expect(keptOf(second)).toEqual(keptOf(first));
-    expect(keptOf(first)).toHaveLength(4);
+    expect(keptOf(first)).toHaveLength(5);
     expect(JSON.stringify(second.data.context)).not.toContain("A CHANGED");
     expect(second.data.stamp).toMatchObject({ model: first.data.stamp.model, effort: first.data.stamp.effort });
     expect(runtimeRequests(fake)[0]?.body).toMatchObject({
       model: MODELS.Runtime.model,
       max_tokens: MODELS.Runtime.maxOutputTokens,
+    });
+  });
+
+  test("a flight begun before the choice of language existed goes on: its next turn gets the English text, which its first call never held (IF-38)", async () => {
+    const { pilotId, flightId } = await throughTurnOne();
+    await sendPilotMessage({ store: store(), clockAndIds }, pilotId, "Go on.");
+    const older = (await store().flight(pilotId, flightId)).map((e) => {
+      if (e.step === "request") return { ...e, data: {} };
+      if (e.step !== "runtime") return e;
+      const parts = contextPartsOf(e).filter((p) => p.artifact !== "flight-language-text");
+      return { ...e, data: { ...e.data, context: { parts, request: { max_tokens: MODELS.Runtime.maxOutputTokens } } } };
+    });
+    const { context } = runtimeContext(TEXTS, MODELS, older, 2, 0);
+    expect(context.parts.find((p) => p.artifact === "flight-language-text")).toMatchObject({
+      version: authoredText(TEXTS, "flight-language-english.md")?.version,
     });
   });
 });

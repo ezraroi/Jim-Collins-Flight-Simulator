@@ -17,6 +17,7 @@ import {
   evaluationReports,
   flightTranscript,
   flownPackage,
+  languageOf,
   pilotMessages,
   runtimeAttempts,
   runtimeMoves,
@@ -27,7 +28,7 @@ import { generate, stampOf, type GenerateServices } from "./generate";
 import { jobDataOf } from "./jobs";
 import type { Models } from "./models";
 import { declaredRoute } from "./post-flight-views";
-import { file, roleContract } from "./preparation-sources";
+import { file, flightLanguageText, roleContract } from "./preparation-sources";
 import { notOk, ok, reasonsOf, type Result } from "./result";
 import { retried } from "./retry";
 import {
@@ -81,6 +82,7 @@ function analyzerSources(texts: AuthoredTexts, { pkg, bundle, end }: FlownParts,
   return present({
     "role-contract": roleContract(texts, "Session Analyzer"),
     "force-words": file(texts, "force-words.md"),
+    "flight-language-text": flightLanguageText(texts, languageOf(record)),
     "flight-package": { version: pkg.id, content: pkg },
     "capability-text": constitution(texts, [pkg.references.capability]),
     "scaffold-ladder-text": constitution(texts, SCAFFOLD_LADDER),

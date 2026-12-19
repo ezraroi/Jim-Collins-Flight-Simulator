@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { AIM_WORDS, PILOT_OPTION_WORDS, WORDS } from "../src/authored/interface-words";
+import { AIM_WORDS, ENGLISH_PILOT_OPTION_WORDS, ENGLISH_WORDS } from "../src/authored/interface-words";
 import { collinsPlainHeading, collinsPlainText } from "../src/mechanics/collins-markdown";
 import {
   AFTER_END,
@@ -47,16 +47,16 @@ const DECISION_REASON = "Your reading and mine are both kept.";
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
 const REFUSED_DECISION = "PLANTED-DECISION-REFUSAL";
 const DISPUTE_OPTION_WORDS = {
-  factual: PILOT_OPTION_WORDS.factual,
-  collins: PILOT_OPTION_WORDS.collins,
-  judgment: PILOT_OPTION_WORDS.judgment,
-  criterion: PILOT_OPTION_WORDS.criterion,
+  factual: ENGLISH_PILOT_OPTION_WORDS.factual,
+  collins: ENGLISH_PILOT_OPTION_WORDS.collins,
+  judgment: ENGLISH_PILOT_OPTION_WORDS.judgment,
+  criterion: ENGLISH_PILOT_OPTION_WORDS.criterion,
 };
 
 // IF-34
 const KIND_WORDS = {
-  "source text": WORDS["collins-text.source"],
-  "generated report": WORDS["collins-text.generated"],
+  "source text": ENGLISH_WORDS["collins-text.source"],
+  "generated report": ENGLISH_WORDS["collins-text.generated"],
 } as const;
 const entryOf = (bundle: ReturnType<typeof flightBundle>, nodeId: string) => {
   const found = bundle.entries.find((e) => e.nodeId === nodeId);
@@ -84,18 +84,18 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await signIn(page, SECOND_PILOT);
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
-      await expect(page.getByRole("button")).toHaveText([WORDS["entry.start"]]);
+      await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
     });
     await whileHeld("package designer", async () => {
-      await page.getByRole("button", { name: WORDS["entry.start"] }).click();
+      await page.getByRole("button", { name: ENGLISH_WORDS["entry.start"] }).click();
       await expect(page).toHaveURL("/flight");
       const waiting = page.getByRole("status");
-      await expect(waiting).toHaveText(WORDS["wait.preparing"]);
+      await expect(waiting).toHaveText(ENGLISH_WORDS["wait.preparing"]);
       await returnWritesNothing(
         SECOND_PILOT,
         async () => {
           await page.reload();
-          await expect(waiting).toHaveText(WORDS["wait.preparing"]);
+          await expect(waiting).toHaveText(ENGLISH_WORDS["wait.preparing"]);
         },
         PREPARATION,
       );
@@ -105,20 +105,20 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     });
 
     const card = page.getByRole("article");
-    await expect(card.getByText(WORDS["card.simulated"])).toBeVisible({ timeout: PREPARED_WITHIN });
+    await expect(card.getByText(ENGLISH_WORDS["card.simulated"])).toBeVisible({ timeout: PREPARED_WITHIN });
     const flown = flownPackage(SECOND_PILOT);
     await expect(card.getByText(at(flown, "initialScene"))).toBeVisible();
     await expect(card.getByRole("term")).toHaveText([
-      WORDS["card.your-role"],
-      WORDS["card.client"],
-      WORDS["card.requested"],
+      ENGLISH_WORDS["card.your-role"],
+      ENGLISH_WORDS["card.client"],
+      ENGLISH_WORDS["card.requested"],
     ]);
     await expect(card.getByRole("definition")).toHaveText([
       at(flown, "pilotRole"),
       at(flown, "scenarioWorld", "simulatedClient", "name") + at(flown, "scenarioWorld", "simulatedClient", "role"),
       at(flown, "requestedResponse", "request"),
     ]);
-    await expect(card.getByText(WORDS["card.step-in"])).toBeVisible();
+    await expect(card.getByText(ENGLISH_WORDS["card.step-in"])).toBeVisible();
     for (const barred of [
       at(flown, "scenarioWorld", "simulatedClient", "permissibleBehavior"),
       at(flown, "strategicStructure", "intended"),
@@ -138,9 +138,9 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     });
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.goto("/");
-      await expect(page.getByRole("button")).toHaveText([WORDS["entry.continue"]]);
-      await page.getByRole("button", { name: WORDS["entry.continue"] }).click();
-      await expect(card.getByText(WORDS["card.simulated"])).toBeVisible();
+      await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.continue"]]);
+      await page.getByRole("button", { name: ENGLISH_WORDS["entry.continue"] }).click();
+      await expect(card.getByText(ENGLISH_WORDS["card.simulated"])).toBeVisible();
       await expect(firstTurn).toHaveCount(1);
     });
     expect(written("scene shown")).toBe(1);
@@ -160,15 +160,15 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(
       log.getByRole("heading", { name: at(flownPackage(SECOND_PILOT), "scenarioWorld", "simulatedClient", "name") }),
     ).toBeVisible();
-    const send = page.getByRole("button", { name: WORDS["chat.send"] });
-    const box = page.getByRole("textbox", { name: WORDS["chat.message"] });
+    const send = page.getByRole("button", { name: ENGLISH_WORDS["chat.send"] });
+    const box = page.getByRole("textbox", { name: ENGLISH_WORDS["chat.message"] });
     await expect(send).toBeDisabled();
     await box.fill("What changed in the last two years?");
     await expect(send).toBeEnabled({ timeout: TURN_WITHIN });
     await whileHeld("runtime", async () => {
       await send.click();
       await expect(log.getByText("What changed in the last two years?")).toBeVisible();
-      await expect(page.getByRole("status")).toHaveText(WORDS["chat.in-progress"]);
+      await expect(page.getByRole("status")).toHaveText(ENGLISH_WORDS["chat.in-progress"]);
     });
     const lastWords = log.getByText(messageOf(2).split("\n").at(-1)?.slice(-30) ?? "");
     await expect(lastWords).toBeVisible({ timeout: TURN_WITHIN });
@@ -193,14 +193,14 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await signIn(page, SECOND_PILOT);
     await page.goto("/flight");
     const log = page.getByRole("log");
-    const box = page.getByRole("textbox", { name: WORDS["chat.message"] });
-    const send = page.getByRole("button", { name: WORDS["chat.send"] });
-    const endFlight = page.getByRole("button", { name: WORDS["chat.end-flight"] });
+    const box = page.getByRole("textbox", { name: ENGLISH_WORDS["chat.message"] });
+    const send = page.getByRole("button", { name: ENGLISH_WORDS["chat.send"] });
+    const endFlight = page.getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] });
     const dialog = page.getByRole("dialog");
     await expect(log.getByText(firstLine(2).slice(0, 40))).toBeVisible({ timeout: TURN_WITHIN });
 
     await endFlight.click();
-    await expect(dialog.getByText(WORDS["end.confirm"])).toBeVisible();
+    await expect(dialog.getByText(ENGLISH_WORDS["end.confirm"])).toBeVisible();
     await scan(page);
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
@@ -209,7 +209,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       await expect(dialog).toHaveCount(0);
     });
     await endFlight.click();
-    await dialog.getByRole("button", { name: WORDS["end.keep-going"] }).click();
+    await dialog.getByRole("button", { name: ENGLISH_WORDS["end.keep-going"] }).click();
     await expect(dialog).toHaveCount(0);
     await expect(box).toBeVisible();
 
@@ -217,35 +217,35 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(send).toBeEnabled();
     await whileHeld("runtime", async () => {
       await send.click();
-      await expect(page.getByRole("status")).toHaveText(WORDS["chat.in-progress"]);
+      await expect(page.getByRole("status")).toHaveText(ENGLISH_WORDS["chat.in-progress"]);
       await expect(endFlight).toBeEnabled();
     });
     await expect(log.getByText(firstLine(3).slice(0, 40))).toBeVisible({ timeout: TURN_WITHIN });
     await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(3);
 
-    const divider = page.getByRole("separator", { name: WORDS["end.divider"] });
-    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    const divider = page.getByRole("separator", { name: ENGLISH_WORDS["end.divider"] });
+    const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
     await whileHeld("consolidator", async () => {
       await endFlight.click();
-      await dialog.getByRole("button", { name: WORDS["chat.end-flight"] }).click();
+      await dialog.getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
       await expect(divider).toBeVisible();
       await expect(box).toHaveCount(0);
       await expect(endFlight).toHaveCount(0);
       await expect(log.getByText("Go on.")).toBeVisible();
       const writing = panel.getByRole("status");
-      await expect(panel.getByRole("heading", { name: WORDS["consolidation.title"] })).toBeVisible();
-      await expect(writing).toHaveText(WORDS["consolidation.writing"]);
+      await expect(panel.getByRole("heading", { name: ENGLISH_WORDS["consolidation.title"] })).toBeVisible();
+      await expect(writing).toHaveText(ENGLISH_WORDS["consolidation.writing"]);
       await expect(panel.getByRole("button")).toHaveCount(0);
       await returnWritesNothing(
         SECOND_PILOT,
         async () => {
           await page.reload();
-          await expect(writing).toHaveText(WORDS["consolidation.writing"]);
+          await expect(writing).toHaveText(ENGLISH_WORDS["consolidation.writing"]);
           await expect(divider).toBeAttached();
           await expect(log.getByText(firstLine(3).slice(0, 40))).toBeAttached();
           await expect(page.getByRole("textbox")).toHaveCount(0);
-          await expect(page.getByRole("button", { name: WORDS["chat.end-flight"] })).toHaveCount(0);
-          await expect(page.getByRole("button", { name: WORDS["chat.send"] })).toHaveCount(0);
+          await expect(page.getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] })).toHaveCount(0);
+          await expect(page.getByRole("button", { name: ENGLISH_WORDS["chat.send"] })).toHaveCount(0);
         },
         AFTER_END,
       );
@@ -260,22 +260,22 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
   }) => {
     await signIn(page, SECOND_PILOT);
     await page.goto("/flight");
-    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
     await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     const bundle = flightBundle(SECOND_PILOT);
     const drawn = bundle.entries.find((e) => e.nodeId === bundle.drawnConceptId);
-    await expect(panel.getByRole("heading", { name: WORDS["consolidation.title"] })).toBeVisible();
+    await expect(panel.getByRole("heading", { name: ENGLISH_WORDS["consolidation.title"] })).toBeVisible();
     const named = (name: string) =>
       panel.getByRole("group", { name, exact: true }).getByText(name, { exact: true }).first();
     await expect(named(drawn?.nodeName ?? "the drawn concept's name")).toBeVisible();
     await expect(panel.getByText(CONSOLIDATION_STATEMENT)).toBeVisible();
     await expect(panel.getByText("What changed in the last two y")).toBeVisible();
-    await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
+    await expect(panel.getByRole("button")).toHaveText([ENGLISH_WORDS["consolidation.to-debrief"]]);
     await expect(panel.getByRole("textbox")).toHaveCount(0);
     await expect(panel.getByRole("radio")).toHaveCount(0);
     await expect(panel.getByRole("checkbox")).toHaveCount(0);
     await expect(panel.getByRole("img")).toHaveCount(0);
-    await expect(panel.getByRole("button", { name: WORDS["debrief.done"] })).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] })).toHaveCount(0);
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toHaveCount(0);
     const text = await panel.innerText();
     expect(text).not.toContain("§");
@@ -293,8 +293,8 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(named(modelledOn.nodeName)).toBeVisible();
     const flat = (text: string) => text.replace(/\s+/g, " ").trim();
     const closed = await panel.innerText();
-    expect(closed).not.toContain(WORDS["collins-text.source"]);
-    expect(closed).not.toContain(WORDS["collins-text.generated"]);
+    expect(closed).not.toContain(ENGLISH_WORDS["collins-text.source"]);
+    expect(closed).not.toContain(ENGLISH_WORDS["collins-text.generated"]);
     const url = page.url();
     await returnWritesNothing(SECOND_PILOT, async () => {
       for (const entry of [concept, modelledOn]) {
@@ -314,10 +314,10 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       expect(page.url()).toBe(url);
     });
     const kinds = [concept, modelledOn].flatMap((e) => e.sections.map((s) => s.kind));
-    await expect(panel.getByText(WORDS["collins-text.source"], { exact: true })).toHaveCount(
+    await expect(panel.getByText(ENGLISH_WORDS["collins-text.source"], { exact: true })).toHaveCount(
       kinds.filter((k) => k === "source text").length,
     );
-    await expect(panel.getByText(WORDS["collins-text.generated"], { exact: true })).toHaveCount(
+    await expect(panel.getByText(ENGLISH_WORDS["collins-text.generated"], { exact: true })).toHaveCount(
       kinds.filter((k) => k === "generated report").length,
     );
     const around = [concept, modelledOn]
@@ -326,17 +326,17 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       .sort((a, b) => b.length - a.length)
       .reduce((text, part) => text.split(part).join(" "), flat(await panel.innerText()));
     expect(around).not.toMatch(/bundle|evidence/i);
-    await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
+    await expect(panel.getByRole("button")).toHaveText([ENGLISH_WORDS["consolidation.to-debrief"]]);
     await scan(page);
 
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
       await expect(panel.getByText(CONSOLIDATION_MEANING)).toHaveCount(1);
-      await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
+      await expect(panel.getByRole("button")).toHaveText([ENGLISH_WORDS["consolidation.to-debrief"]]);
     });
     expect(written("debrief shown")).toBe(0);
 
-    await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.to-debrief"] }).click();
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await expect(panel.getByText(CONSOLIDATION_MEANING)).toHaveCount(0);
     expect(written("consolidation closed")).toBe(1);
@@ -345,13 +345,13 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
 
     await returnWritesNothing(SECOND_PILOT, async () => {
-      await panel.getByRole("button", { name: WORDS["consolidation.back"] }).click();
+      await panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.back"] }).click();
       await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible();
       await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeHidden();
-      await expect(panel.getByRole("button", { name: WORDS["debrief.done"] })).toHaveCount(0);
-      await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
+      await expect(panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] })).toHaveCount(0);
+      await expect(panel.getByRole("button")).toHaveText([ENGLISH_WORDS["consolidation.to-debrief"]]);
       await scan(page);
-      await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+      await panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.to-debrief"] }).click();
       await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible();
       await expect(panel.getByText(CONSOLIDATION_MEANING)).toHaveCount(0);
     });
@@ -370,41 +370,41 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
   }) => {
     await signIn(page, SECOND_PILOT);
     await page.goto("/flight");
-    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await expect
       .poll(() => written("debrief shown") + written("undeclared-help comparison"), { timeout: DEBRIEF_WITHIN })
       .toBe(2);
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.goto("/");
-      await page.getByRole("button", { name: WORDS["entry.continue"] }).click();
+      await page.getByRole("button", { name: ENGLISH_WORDS["entry.continue"] }).click();
       await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toHaveCount(1);
     });
     const text = await panel.innerText();
     const at = (shown: string) => text.indexOf(shown);
     const order = [
       DEBRIEF_FIRST_LAYER,
-      WORDS["judgment.contestable"],
+      ENGLISH_WORDS["judgment.contestable"],
       "Your first question went to what changed.",
       "What changed in the last two",
       "so this counts as not yet arrived",
-      WORDS["debrief.judged-against"],
-      WORDS["debrief.aim"],
-      WORDS["debrief.evidence-of-arrival"],
-      WORDS["debrief.more-detail"],
-      WORDS["debrief.done"],
+      ENGLISH_WORDS["debrief.judged-against"],
+      ENGLISH_WORDS["debrief.aim"],
+      ENGLISH_WORDS["debrief.evidence-of-arrival"],
+      ENGLISH_WORDS["debrief.more-detail"],
+      ENGLISH_WORDS["debrief.done"],
     ].map(at);
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    const aimWords = Object.values(AIM_WORDS).map((id) => WORDS[id]);
+    const aimWords = Object.values(AIM_WORDS).map((id) => ENGLISH_WORDS[id]);
     const aim = panel.getByRole("definition").first();
     expect(aimWords).toContain(await aim.innerText());
     expect(text).not.toContain("§");
     expect(text).not.toMatch(/\b\d+\.\d+\b/);
     expect(text).not.toMatch(/\.(md|ts|json)\b/);
     expect(await page.content()).not.toContain(REPORT_MARKER);
-    expect(text).not.toContain(WORDS["debrief.attractive-failures"]);
-    await panel.getByText(WORDS["debrief.more-detail"]).click();
+    expect(text).not.toContain(ENGLISH_WORDS["debrief.attractive-failures"]);
+    await panel.getByText(ENGLISH_WORDS["debrief.more-detail"]).click();
     await expect(panel.getByText("What the flight showed, at more length.")).toBeVisible();
     await scan(page);
   });
@@ -414,18 +414,18 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
   }) => {
     await signIn(page, SECOND_PILOT);
     await page.goto("/flight");
-    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     expect((await panel.innerText()).toLowerCase()).not.toContain("dispute");
-    const talks = panel.getByRole("button", { name: WORDS["dispute.talk-about-this"] });
+    const talks = panel.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-this"] });
     await expect(talks).toHaveCount(3);
-    await expect(panel.getByRole("button", { name: WORDS["dispute.talk-about-missed"] })).toBeEnabled();
+    await expect(panel.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-missed"] })).toBeEnabled();
 
     await talks.first().click();
     const options = Object.values(DISPUTE_OPTION_WORDS).map((words) => panel.getByRole("button", { name: words }));
     for (const option of options) await expect(option).toHaveAttribute("aria-pressed", "false");
-    const start = panel.getByRole("button", { name: WORDS["dispute.start"] });
-    const judgment = panel.getByRole("button", { name: PILOT_OPTION_WORDS.judgment });
+    const start = panel.getByRole("button", { name: ENGLISH_WORDS["dispute.start"] });
+    const judgment = panel.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.judgment });
     await expect(start).toBeDisabled();
     await judgment.click();
     await expect(start).toBeEnabled();
@@ -437,11 +437,11 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await talks.first().click();
     await expect(judgment).toHaveAttribute("aria-pressed", "false");
     await judgment.click();
-    await panel.getByLabel(WORDS["optional-sentence"]).first().fill("It went to the mechanism.");
+    await panel.getByLabel(ENGLISH_WORDS["optional-sentence"]).first().fill("It went to the mechanism.");
     await start.dblclick();
 
     await expect(panel.getByText(TALK_TEXT)).toBeVisible({ timeout: TURN_WITHIN });
-    await expect(panel.getByRole("heading", { name: WORDS["voice.evaluator"] })).toBeVisible();
+    await expect(panel.getByRole("heading", { name: ENGLISH_WORDS["voice.evaluator"] })).toBeVisible();
     for (const talk of await talks.all()) await expect(talk).toBeDisabled();
     await expect.poll(() => written("dispute talk", "accepted"), { timeout: TURN_WITHIN }).toBe(1);
     await returnWritesNothing(SECOND_PILOT, async () => {
@@ -452,8 +452,8 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await scan(page);
 
     await whileHeld("dispute decision", async () => {
-      await panel.getByRole("button", { name: WORDS["dispute.im-done"] }).click();
-      const deciding = panel.getByText(WORDS["dispute.deciding"]);
+      await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.im-done"] }).click();
+      const deciding = panel.getByText(ENGLISH_WORDS["dispute.deciding"]);
       await expect(deciding).toBeVisible();
       await returnWritesNothing(
         SECOND_PILOT,
@@ -472,7 +472,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       await expect(panel.getByText(DECISION_REASON)).toHaveCount(1);
       await expect(panel.getByText(TALK_TEXT)).toHaveCount(1);
     });
-    await expect(panel.getByRole("group", { name: WORDS["dispute.decision"] })).toBeVisible();
+    await expect(panel.getByRole("group", { name: ENGLISH_WORDS["dispute.decision"] })).toBeVisible();
     const text = await panel.innerText();
     expect(text.toLowerCase()).not.toContain("dispute");
     expect(text).not.toContain("contested");
@@ -483,7 +483,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
 
     await talks.first().click();
     await expect(judgment).toBeDisabled();
-    await expect(panel.getByRole("button", { name: PILOT_OPTION_WORDS.criterion })).toBeEnabled();
+    await expect(panel.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.criterion })).toBeEnabled();
   });
 
   test("talking about the standard: picking the Collins option offers a type-ahead over the copy's names, which matches what the pilot types; the thread opens under the judged-against block and stays there after a return; I'm done brings the decision (IF-20, IF-22, IF-24, IF-29)", async ({
@@ -491,22 +491,22 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
   }) => {
     await signIn(page, SECOND_PILOT);
     await page.goto("/flight");
-    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
-    const standard = panel.getByRole("region", { name: WORDS["debrief.judged-against"] });
+    const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
+    const standard = panel.getByRole("region", { name: ENGLISH_WORDS["debrief.judged-against"] });
     await expect(standard).toBeVisible({ timeout: DEBRIEF_WITHIN });
-    await standard.getByRole("button", { name: WORDS["dispute.talk-about-this"] }).click();
-    const pick = standard.getByRole("textbox", { name: WORDS["dispute.collins-pick"] });
+    await standard.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-this"] }).click();
+    const pick = standard.getByRole("textbox", { name: ENGLISH_WORDS["dispute.collins-pick"] });
     await expect(pick).toHaveCount(0);
-    await standard.getByRole("button", { name: PILOT_OPTION_WORDS.collins }).click();
+    await standard.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.collins }).click();
     await pick.fill("flywheel");
-    const names = standard.getByRole("list", { name: WORDS["dispute.collins-pick"] });
+    const names = standard.getByRole("list", { name: ENGLISH_WORDS["dispute.collins-pick"] });
     await expect(names.getByRole("button", { name: "The Flywheel Effect" }).first()).toBeVisible();
     for (const name of await names.getByRole("button").allInnerTexts())
       expect(name.toLowerCase()).toContain("flywheel");
     await scan(page);
     await names.getByRole("button", { name: "The Flywheel Effect" }).first().click();
     await expect(pick).toHaveValue("The Flywheel Effect");
-    await standard.getByRole("button", { name: WORDS["dispute.start"] }).click();
+    await standard.getByRole("button", { name: ENGLISH_WORDS["dispute.start"] }).click();
 
     await expect(standard.getByText(TALK_TEXT)).toBeVisible({ timeout: TURN_WITHIN });
     await expect.poll(() => written("dispute talk", "accepted"), { timeout: TURN_WITHIN }).toBe(2);
@@ -514,7 +514,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       await page.reload();
       await expect(standard.getByText(TALK_TEXT)).toHaveCount(1);
     });
-    await standard.getByRole("button", { name: WORDS["dispute.im-done"] }).click();
+    await standard.getByRole("button", { name: ENGLISH_WORDS["dispute.im-done"] }).click();
     await expect(standard.getByText(DECISION_REASON)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     const text = await panel.innerText();
     expect(text).not.toMatch(/bafy|\.(md|ts|json)\b/);
@@ -525,22 +525,24 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
   }) => {
     await signIn(page, SECOND_PILOT);
     await page.goto("/flight");
-    const panel = page.getByRole("region", { name: WORDS["end.divider"] });
+    const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
-    const feedback = panel.getByRole("region", { name: WORDS["feedback.prompt"] });
-    const useful = feedback.getByRole("button", { name: PILOT_OPTION_WORDS.useful, exact: true });
+    const feedback = panel.getByRole("region", { name: ENGLISH_WORDS["feedback.prompt"] });
+    const useful = feedback.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.useful, exact: true });
     await expect(feedback.getByRole("button")).toHaveText([
-      PILOT_OPTION_WORDS["too-heavy"],
-      PILOT_OPTION_WORDS["too-light"],
-      PILOT_OPTION_WORDS.useful,
-      PILOT_OPTION_WORDS["not-useful"],
+      ENGLISH_PILOT_OPTION_WORDS["too-heavy"],
+      ENGLISH_PILOT_OPTION_WORDS["too-light"],
+      ENGLISH_PILOT_OPTION_WORDS.useful,
+      ENGLISH_PILOT_OPTION_WORDS["not-useful"],
     ]);
-    await expect(feedback.getByText(WORDS["feedback.acknowledgment"])).toHaveCount(0);
-    await feedback.getByRole("textbox", { name: WORDS["optional-sentence"] }).fill("Close to my week.");
+    await expect(feedback.getByText(ENGLISH_WORDS["feedback.acknowledgment"])).toHaveCount(0);
+    await feedback.getByRole("textbox", { name: ENGLISH_WORDS["optional-sentence"] }).fill("Close to my week.");
     await useful.click();
-    await expect(feedback.getByRole("status")).toHaveText(WORDS["feedback.acknowledgment"]);
+    await expect(feedback.getByRole("status")).toHaveText(ENGLISH_WORDS["feedback.acknowledgment"]);
     await expect(useful).toBeDisabled();
-    await expect(feedback.getByRole("button", { name: PILOT_OPTION_WORDS["too-heavy"], exact: true })).toBeEnabled();
+    await expect(
+      feedback.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS["too-heavy"], exact: true }),
+    ).toBeEnabled();
     await scan(page);
 
     await expect.poll(() => written("acknowledgment")).toBe(1);
@@ -548,16 +550,16 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
       await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible();
-      await expect(feedback.getByRole("status")).toHaveText(WORDS["feedback.acknowledgment"]);
+      await expect(feedback.getByRole("status")).toHaveText(ENGLISH_WORDS["feedback.acknowledgment"]);
       await expect(useful).toBeDisabled();
     });
-    await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("button")).toHaveText([WORDS["entry.start"]]);
+    await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
     expect(written("debrief closed")).toBe(1);
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
-      await expect(page.getByRole("button")).toHaveText([WORDS["entry.start"]]);
+      await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
       await page.goto("/flight");
       await expect(page).toHaveURL("/");
     });
@@ -565,25 +567,30 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
 
   async function flownAndEnded(page: Page, message: string) {
     await signIn(page, SECOND_PILOT);
-    await page.getByRole("button", { name: WORDS["entry.start"] }).click();
+    await page.getByRole("button", { name: ENGLISH_WORDS["entry.start"] }).click();
     await expect(page).toHaveURL("/flight");
     const log = page.getByRole("log");
     await expect(log.getByText(firstLine(1).slice(0, 40))).toBeVisible({ timeout: PREPARED_WITHIN + TURN_WITHIN });
-    await page.getByRole("textbox", { name: WORDS["chat.message"] }).fill(message);
-    await page.getByRole("button", { name: WORDS["chat.send"] }).click();
+    await page.getByRole("textbox", { name: ENGLISH_WORDS["chat.message"] }).fill(message);
+    await page.getByRole("button", { name: ENGLISH_WORDS["chat.send"] }).click();
     await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(2);
-    await page.getByRole("button", { name: WORDS["chat.end-flight"] }).click();
-    await page.getByRole("dialog").getByRole("button", { name: WORDS["chat.end-flight"] }).click();
-    return page.getByRole("region", { name: WORDS["end.divider"] });
+    await page.getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
+    await page.getByRole("dialog").getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
+    return page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
   }
 
   async function flownToAFailedConsolidation(page: Page, marker = REFUSED_CONSOLIDATION) {
     const panel = await flownAndEnded(page, `${marker} What changed?`);
-    await expect(panel.getByRole("alert")).toHaveText(WORDS["consolidation.failed"], { timeout: DEBRIEF_WITHIN });
+    await expect(panel.getByRole("alert")).toHaveText(ENGLISH_WORDS["consolidation.failed"], {
+      timeout: DEBRIEF_WITHIN,
+    });
     expect(written("consolidator", "refused")).toBe(3);
     expect(written("consolidator", "accepted")).toBe(0);
-    await expect(panel.getByRole("heading", { name: WORDS["consolidation.title"] })).toBeVisible();
-    await expect(panel.getByRole("button")).toHaveText([WORDS["failure.try-again"], WORDS["consolidation.to-debrief"]]);
+    await expect(panel.getByRole("heading", { name: ENGLISH_WORDS["consolidation.title"] })).toBeVisible();
+    await expect(panel.getByRole("button")).toHaveText([
+      ENGLISH_WORDS["failure.try-again"],
+      ENGLISH_WORDS["consolidation.to-debrief"],
+    ]);
     await expect(panel.getByRole("status")).toHaveCount(0);
     await expect(panel.getByRole("textbox")).toHaveCount(0);
     return panel;
@@ -599,27 +606,27 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       SECOND_PILOT,
       async () => {
         await page.reload();
-        await expect(panel.getByRole("alert")).toHaveText(WORDS["consolidation.failed"]);
+        await expect(panel.getByRole("alert")).toHaveText(ENGLISH_WORDS["consolidation.failed"]);
         await expect(panel.getByRole("button")).toHaveText([
-          WORDS["failure.try-again"],
-          WORDS["consolidation.to-debrief"],
+          ENGLISH_WORDS["failure.try-again"],
+          ENGLISH_WORDS["consolidation.to-debrief"],
         ]);
       },
       AFTER_END,
     );
     expect(written("consolidation closed")).toBe(0);
 
-    await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.to-debrief"] }).click();
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
-    await expect(panel.getByText(WORDS["consolidation.failed"])).toHaveCount(0);
-    await expect(panel.getByRole("button", { name: WORDS["consolidation.back"] })).toHaveCount(0);
+    await expect(panel.getByText(ENGLISH_WORDS["consolidation.failed"])).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.back"] })).toHaveCount(0);
     expect(written("consolidation closed")).toBe(1);
     await expect.poll(() => written("debrief shown"), { timeout: DEBRIEF_WITHIN }).toBe(1);
     const steps = currentFlight(SECOND_PILOT).map((e) => e.step);
     expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
     expect(written("consolidator")).toBe(3);
     await scan(page);
-    await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
   });
 
@@ -629,17 +636,22 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     test.slow();
     const panel = await flownToAFailedConsolidation(page, REFUSED_AGAIN);
     await whileHeld("consolidator", async () => {
-      await panel.getByRole("button", { name: WORDS["failure.try-again"] }).click();
-      await expect(panel.getByRole("status")).toHaveText(WORDS["consolidation.writing"]);
+      await panel.getByRole("button", { name: ENGLISH_WORDS["failure.try-again"] }).click();
+      await expect(panel.getByRole("status")).toHaveText(ENGLISH_WORDS["consolidation.writing"]);
       await expect(panel.getByRole("button")).toHaveCount(0);
     });
     await expect.poll(() => written("consolidator", "refused"), { timeout: DEBRIEF_WITHIN }).toBe(6);
-    await expect(panel.getByRole("alert")).toHaveText(WORDS["consolidation.failed"], { timeout: DEBRIEF_WITHIN });
-    await expect(panel.getByRole("button")).toHaveText([WORDS["failure.try-again"], WORDS["consolidation.to-debrief"]]);
+    await expect(panel.getByRole("alert")).toHaveText(ENGLISH_WORDS["consolidation.failed"], {
+      timeout: DEBRIEF_WITHIN,
+    });
+    await expect(panel.getByRole("button")).toHaveText([
+      ENGLISH_WORDS["failure.try-again"],
+      ENGLISH_WORDS["consolidation.to-debrief"],
+    ]);
     await expect(panel.getByRole("status")).toHaveCount(0);
-    await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.to-debrief"] }).click();
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
-    await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
   });
 
@@ -652,8 +664,8 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       SECOND_PILOT,
       async () => {
         await whileHeld("consolidator", async () => {
-          await panel.getByRole("button", { name: WORDS["failure.try-again"] }).click();
-          await expect(panel.getByRole("status")).toHaveText(WORDS["consolidation.writing"]);
+          await panel.getByRole("button", { name: ENGLISH_WORDS["failure.try-again"] }).click();
+          await expect(panel.getByRole("status")).toHaveText(ENGLISH_WORDS["consolidation.writing"]);
           await expect(panel.getByRole("button")).toHaveCount(0);
         });
         await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible({ timeout: DEBRIEF_WITHIN });
@@ -668,10 +680,10 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       [3, "accepted"],
     ]);
     await scan(page);
-    await expect(panel.getByRole("button")).toHaveText([WORDS["consolidation.to-debrief"]]);
-    await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+    await expect(panel.getByRole("button")).toHaveText([ENGLISH_WORDS["consolidation.to-debrief"]]);
+    await panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.to-debrief"] }).click();
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
-    await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
   });
 
@@ -681,31 +693,34 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     test.slow();
     const panel = await flownAndEnded(page, "What changed?");
     await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible({ timeout: DEBRIEF_WITHIN });
-    await panel.getByRole("button", { name: WORDS["consolidation.to-debrief"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.to-debrief"] }).click();
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
-    await panel.getByRole("button", { name: WORDS["dispute.talk-about-this"] }).first().click();
-    await panel.getByRole("button", { name: PILOT_OPTION_WORDS.judgment }).click();
-    await panel.getByLabel(WORDS["optional-sentence"]).first().fill(`${REFUSED_DECISION} It went to the mechanism.`);
-    await panel.getByRole("button", { name: WORDS["dispute.start"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-this"] }).first().click();
+    await panel.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.judgment }).click();
+    await panel
+      .getByLabel(ENGLISH_WORDS["optional-sentence"])
+      .first()
+      .fill(`${REFUSED_DECISION} It went to the mechanism.`);
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.start"] }).click();
     await expect(panel.getByText(TALK_TEXT)).toBeVisible({ timeout: TURN_WITHIN });
-    await panel.getByRole("button", { name: WORDS["dispute.im-done"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.im-done"] }).click();
 
     const failed = panel.getByRole("alert");
-    const tryAgain = failed.getByRole("button", { name: WORDS["failure.try-again"] });
-    await expect(failed.getByText(WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    const tryAgain = failed.getByRole("button", { name: ENGLISH_WORDS["failure.try-again"] });
+    await expect(failed.getByText(ENGLISH_WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await expect(tryAgain).toBeVisible();
     expect(written("dispute decision", "refused")).toBe(3);
     await whileHeld("dispute decision", async () => {
       await tryAgain.click();
-      await expect(panel.getByText(WORDS["dispute.deciding"])).toBeVisible();
+      await expect(panel.getByText(ENGLISH_WORDS["dispute.deciding"])).toBeVisible();
       await expect(tryAgain).toHaveCount(0);
     });
     await expect.poll(() => written("dispute decision", "refused"), { timeout: DEBRIEF_WITHIN }).toBe(6);
-    await expect(failed.getByText(WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await expect(failed.getByText(ENGLISH_WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await expect(tryAgain).toBeVisible();
-    await expect(panel.getByText(WORDS["dispute.deciding"])).toHaveCount(0);
+    await expect(panel.getByText(ENGLISH_WORDS["dispute.deciding"])).toHaveCount(0);
     expect(written("dispute decision", "accepted")).toBe(0);
-    await panel.getByRole("button", { name: WORDS["debrief.done"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
   });
 });

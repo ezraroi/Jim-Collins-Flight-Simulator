@@ -57,6 +57,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
     const texts = message?.content.map(textIn) ?? [];
     expect(texts.map((t) => /^<artifact name="([^"]+)"/.exec(t)?.[1])).toEqual([
       "force-words",
+      "flight-language-text",
       "scenario-grammar",
       "variation-policy",
       "collins-grounding-policy",
@@ -68,14 +69,14 @@ describe("the Context Assembler builds each context under its Role Input Contrac
       "collins-evidence-bundle",
       "designer-turn-1-schema",
     ]);
-    expect(texts[1]).toBe(
+    expect(texts[2]).toBe(
       '<artifact name="scenario-grammar" version="0.5">\n## Part 1. A "quoted" rule\nwith <b>markup</b> & more\n\n## Part 2. b\n</artifact>',
     );
-    expect(texts[3]).toBe(
+    expect(texts[4]).toBe(
       '<artifact name="collins-grounding-policy" version="1">\n## Part 1. a\n\n## Part 3. c\n\n## Part 4. d\n</artifact>',
     );
-    expect(texts[8]).toMatch(/^<artifact name="practice-brief" version="1">\n\{\n {2}"id": "id",\n {2}"aim": "aim",\n/);
-    expect(texts[8]).toMatch(/\n\}\n<\/artifact>$/);
+    expect(texts[9]).toMatch(/^<artifact name="practice-brief" version="1">\n\{\n {2}"id": "id",\n {2}"aim": "aim",\n/);
+    expect(texts[9]).toMatch(/\n\}\n<\/artifact>$/);
     expect(message?.content.some((b) => markIn(b) !== undefined)).toBe(false);
   });
 
@@ -83,6 +84,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
     const runtimeSources: Sources = {
       "role-contract": { version: "0.7", content: "## Part 2. The contract\n\nYou are the Runtime." },
       "force-words": { version: "0.1", content: "## Part 1. Force" },
+      "flight-language-text": { version: "0.1", content: "## Part 1. The language" },
       "flight-package": { version: "pkg", content: { id: "pkg" } },
       "capability-text": { version: "0.1", content: "## 9.4 Investigation" },
       "scaffold-ladder-text": { version: "0.1", content: "## 14.2 Scaffold ladder" },
@@ -127,6 +129,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
           "user",
           [
             "force-words",
+            "flight-language-text",
             "flight-package",
             "capability-text",
             "scaffold-ladder-text",
@@ -155,7 +158,7 @@ describe("the Context Assembler builds each context under its Role Input Contrac
         "refused-runtime-turn",
       ]);
       expect(message?.content.filter((b) => markIn(b) !== undefined).map(textIn)).toHaveLength(1);
-      expect(markIn(message?.content[6])).toEqual({ type: "ephemeral", ttl: "1h" });
+      expect(markIn(message?.content[7])).toEqual({ type: "ephemeral", ttl: "1h" });
     });
 
     test("a conversation that ends on the role's own turn is not ok: the model is never handed its own last word", () => {

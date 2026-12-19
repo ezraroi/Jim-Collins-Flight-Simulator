@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
-import { WORDS } from "@/authored/interface-words";
+import { Heebo, Manrope } from "next/font/google";
 import "./globals.css";
 
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
-
-export const metadata: Metadata = { title: WORDS["app.title"] };
+const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew"] });
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={manrope.variable}>
+    <html lang="en" dir="ltr" className={`${manrope.variable} ${heebo.variable}`}>
       <body className="min-h-svh">{children}</body>
     </html>
   );

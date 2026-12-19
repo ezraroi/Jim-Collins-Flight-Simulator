@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Capability } from "@/authored/flight-package.schema";
-import { AIM_WORDS, WORDS } from "@/authored/interface-words";
+import { AIM_WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import type { CollinsName } from "@/mechanics/collins-names";
 import type { ConsolidationPilotView } from "@/mechanics/consolidation";
@@ -9,6 +9,7 @@ import type { DebriefView } from "@/mechanics/debrief";
 import type { DisputesView } from "@/mechanics/dispute";
 import type { PilotView } from "@/mechanics/evaluation-report-checks";
 import { standsAndRetry } from "@/mechanics/thread-stands";
+import { useWords } from "../language";
 import { ConsolidationView } from "./consolidation-view";
 import { TalkAbout, TalkProvider, Threads } from "./dispute-thread";
 import { ExperienceFeedback, type ExperienceFeedbackView } from "./experience-feedback";
@@ -17,13 +18,12 @@ import { PulsingDots } from "./pulsing-dots";
 import { Quote } from "./quote";
 import { WaitForChange } from "./wait-for-change";
 
-const aimOnScreen = (aim: string): string => WORDS[AIM_WORDS[Capability.parse(aim)]];
-
 function Done() {
+  const { words } = useWords();
   return (
     <form method="post" action="/flight/debrief/done" className="flex justify-end">
       <Button type="submit" size="lg" className="rounded-xl">
-        {WORDS["debrief.done"]}
+        {words["debrief.done"]}
       </Button>
     </form>
   );
@@ -35,6 +35,7 @@ function Talk(props: Parameters<typeof TalkAbout>[0] & { talk: boolean }) {
 }
 
 function Report({ view, talk }: { view: PilotView; talk: boolean }) {
+  const { words } = useWords();
   const { criteria } = view;
   return (
     <>
@@ -45,7 +46,7 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
         <div key={j.id} className="flex flex-col gap-3 rounded-2xl bg-card p-6 shadow-sm">
           <p className="leading-relaxed">
             <span className="me-1.5 font-semibold">
-              {WORDS[j.kind === "direct" ? "judgment.direct" : "judgment.contestable"]}
+              {words[j.kind === "direct" ? "judgment.direct" : "judgment.contestable"]}
             </span>
             {j.claim}
           </p>
@@ -73,15 +74,15 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
       </div>
       <section aria-labelledby="judged-against" className="rounded-2xl bg-card p-6 shadow-sm">
         <h3 id="judged-against" className="text-sm font-semibold">
-          {WORDS["debrief.judged-against"]}
+          {words["debrief.judged-against"]}
         </h3>
         <dl className="mt-4 grid gap-4 text-sm leading-relaxed">
           <div>
-            <dt className="text-xs font-semibold text-muted-foreground">{WORDS["debrief.aim"]}</dt>
-            <dd className="mt-1">{aimOnScreen(criteria.aim)}</dd>
+            <dt className="text-xs font-semibold text-muted-foreground">{words["debrief.aim"]}</dt>
+            <dd className="mt-1">{words[AIM_WORDS[Capability.parse(criteria.aim)]]}</dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold text-muted-foreground">{WORDS["debrief.evidence-of-arrival"]}</dt>
+            <dt className="text-xs font-semibold text-muted-foreground">{words["debrief.evidence-of-arrival"]}</dt>
             {criteria.evidenceOfArrival.map((item, i) => (
               <dd key={i} className="mt-1">
                 {item}
@@ -90,7 +91,7 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
           </div>
           {criteria.attractiveFailuresFallenInto.length === 0 ? null : (
             <div>
-              <dt className="text-xs font-semibold text-muted-foreground">{WORDS["debrief.attractive-failures"]}</dt>
+              <dt className="text-xs font-semibold text-muted-foreground">{words["debrief.attractive-failures"]}</dt>
               {criteria.attractiveFailuresFallenInto.map((f, i) => (
                 <dd key={i} className="mt-1 flex flex-col gap-2">
                   {f.statement}
@@ -104,7 +105,7 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
         {talk ? <Threads about={{ kind: "debrief", about: "standard" }} /> : null}
       </section>
       <details className="rounded-2xl bg-card p-6 shadow-sm">
-        <summary className="cursor-pointer text-sm font-semibold text-primary">{WORDS["debrief.more-detail"]}</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-primary">{words["debrief.more-detail"]}</summary>
         <p className="mt-3 text-sm leading-relaxed whitespace-pre-line">{view.debrief.detail}</p>
       </details>
     </>
@@ -122,6 +123,7 @@ function Debrief({
   names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
 }) {
+  const { words } = useWords();
   const corrected = disputes?.corrected;
   const recorded = useRef<string | null>(null);
   useEffect(() => {
@@ -136,7 +138,7 @@ function Debrief({
     <div className="flex flex-col gap-5">
       {corrected === undefined ? null : (
         <p role="note" className="text-sm font-semibold text-primary">
-          {WORDS["debrief.corrected"]}
+          {words["debrief.corrected"]}
         </p>
       )}
       {disputes === undefined ? (
@@ -149,7 +151,7 @@ function Debrief({
       {corrected === undefined ? null : (
         <details className="rounded-2xl bg-card p-6 shadow-sm">
           <summary className="cursor-pointer text-sm font-semibold text-primary">
-            {WORDS["debrief.see-original"]}
+            {words["debrief.see-original"]}
           </summary>
           <div className="mt-4 flex flex-col gap-5">
             <Report view={view} talk={false} />
@@ -163,13 +165,14 @@ function Debrief({
 }
 
 function Failed({ nextRetry }: { nextRetry: number }) {
+  const { words } = useWords();
   const [tried, setTried] = useState(false);
   if (tried)
     return (
       <>
         <div className="flex flex-col gap-6 py-16">
           <p role="status" className="text-center text-lg font-semibold">
-            {WORDS["debrief.writing"]}
+            {words["debrief.writing"]}
           </p>
           <PulsingDots />
         </div>
@@ -179,7 +182,7 @@ function Failed({ nextRetry }: { nextRetry: number }) {
   return (
     <div className="flex flex-col gap-6">
       <p role="alert" className="text-lg">
-        {WORDS["debrief.failed"]}
+        {words["debrief.failed"]}
       </p>
       <div className="flex justify-end gap-2">
         <Button
@@ -191,7 +194,7 @@ function Failed({ nextRetry }: { nextRetry: number }) {
             void fetch("/flight/debrief/try-again", { method: "POST" });
           }}
         >
-          {WORDS["failure.try-again"]}
+          {words["failure.try-again"]}
         </Button>
         <Done />
       </div>
@@ -210,13 +213,14 @@ function Content({
   names: readonly CollinsName[];
   feedback: ExperienceFeedbackView;
 }) {
+  const { words } = useWords();
   switch (debrief.stands) {
     case "writing":
       return (
         <>
           <div className="flex flex-col gap-6 py-16">
             <p role="status" className="text-center text-lg font-semibold">
-              {WORDS["debrief.writing"]}
+              {words["debrief.writing"]}
             </p>
             <PulsingDots />
           </div>
@@ -229,7 +233,7 @@ function Content({
       return (
         <div className="flex flex-col gap-6">
           <p role="alert" className="text-lg">
-            {WORDS["debrief.cannot"]}
+            {words["debrief.cannot"]}
           </p>
           <Done />
         </div>
@@ -252,6 +256,7 @@ export function DebriefPanel({
   feedback: ExperienceFeedbackView;
   consolidation: ConsolidationPilotView | null;
 }) {
+  const { words } = useWords();
   const [back, setBack] = useState(false);
   const showing = back && consolidation !== null;
   return (
@@ -266,7 +271,7 @@ export function DebriefPanel({
                 setBack(false);
               }}
             >
-              {WORDS["consolidation.to-debrief"]}
+              {words["consolidation.to-debrief"]}
             </Button>
           </div>
         </ConsolidationView>
@@ -281,7 +286,7 @@ export function DebriefPanel({
                 setBack(true);
               }}
             >
-              {WORDS["consolidation.back"]}
+              {words["consolidation.back"]}
             </Button>
           </div>
         )}

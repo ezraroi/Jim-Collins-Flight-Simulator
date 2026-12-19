@@ -4,13 +4,20 @@ import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.
 import { constitutionSections, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import { assembleContext, present, type Context, type Source, type Sources } from "./context-assembler";
 import { endedFlight } from "./conversation";
-import { checkEvaluationReport, pilotView, type PilotView, type ReportSources } from "./evaluation-report-checks";
+import {
+  checkEvaluationReport,
+  labelWordsIn,
+  pilotView,
+  type PilotView,
+  type ReportSources,
+} from "./evaluation-report-checks";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import {
   ended,
   evaluationReports,
   flightTranscript,
   flownPackage,
+  languageOf,
   runtimeMoves,
   runtimeMovesView,
 } from "./flight-record-views";
@@ -28,7 +35,7 @@ import {
   type PilotActServices,
 } from "./post-flight-job";
 import { declaredRoute } from "./post-flight-views";
-import { file, roleContract } from "./preparation-sources";
+import { file, flightLanguageText, roleContract } from "./preparation-sources";
 import { notOk, ok, reasonsOf, type Result } from "./result";
 import { retried } from "./retry";
 import { compareWhenBothExist } from "./session-analyzer";
@@ -72,6 +79,7 @@ export function debriefSources(texts: AuthoredTexts, record: FlightRecord): Sour
   return present({
     "role-contract": roleContract(texts, "Evaluator"),
     "force-words": file(texts, "force-words.md"),
+    "flight-language-text": flightLanguageText(texts, languageOf(record)),
     "flight-package": { version: pkg.id, content: pkg },
     "capability-text": constitution(texts, [pkg.references.capability]),
     "scaffold-ladder-text": constitution(texts, SCAFFOLD_LADDER),
@@ -95,7 +103,7 @@ function debriefContext(texts: AuthoredTexts, record: FlightRecord): Context {
   return context.value;
 }
 
-export function reportSources(record: FlightRecord): ReportSources {
+export function reportSources(texts: AuthoredTexts, record: FlightRecord): ReportSources {
   const pkg = flownPackage(record);
   const bundle = record.find((e) => e.step === "bundle");
   if (pkg === null || bundle?.step !== "bundle") throw new Error("the debrief finds no flown package or bundle");
@@ -108,6 +116,7 @@ export function reportSources(record: FlightRecord): ReportSources {
     runtimeText: textsFrom("runtime"),
     bundle: bundle.data,
     route: declaredRoute(runtimeMoves(record), pilotReplyCount(record), pkg),
+    labelWords: labelWordsIn(String(flightLanguageText(texts, languageOf(record))?.content)),
     earlierJudgmentIds: hasUsedReport(record)
       ? evaluationReports(record).flatMap((r) => r.judgments.map((j) => j.id))
       : [],
@@ -122,7 +131,7 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
     return recordSharedQuotes(services, pilotId, flightId);
   }
   const context = debriefContext(services.texts, record);
-  const sources = reportSources(record);
+  const sources = reportSources(services.texts, record);
   await retried(
     (retry) =>
       generate(services, {

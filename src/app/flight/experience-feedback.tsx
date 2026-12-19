@@ -1,16 +1,17 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { PILOT_OPTION_WORDS, WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import type { ExperienceOption } from "@/mechanics/experience-feedback";
 
+import { useWords } from "../language";
 export interface ExperienceFeedbackView {
   options: readonly ExperienceOption[];
   given: readonly ExperienceOption[];
 }
 
 export function ExperienceFeedback({ options, given }: ExperienceFeedbackView) {
+  const { words, pilotOptionWords } = useWords();
   const router = useRouter();
   const [sentence, setSentence] = useState("");
   const [sending, setSending] = useState(false);
@@ -33,12 +34,12 @@ export function ExperienceFeedback({ options, given }: ExperienceFeedbackView) {
   return (
     <section aria-labelledby="experience-feedback" className="flex flex-col gap-3 rounded-2xl bg-card p-6 shadow-sm">
       <h3 id="experience-feedback" className="text-sm font-semibold">
-        {WORDS["feedback.prompt"]}
+        {words["feedback.prompt"]}
       </h3>
       {open.length === 0 ? null : (
         <textarea
-          aria-label={WORDS["optional-sentence"]}
-          placeholder={WORDS["optional-sentence"]}
+          aria-label={words["optional-sentence"]}
+          placeholder={words["optional-sentence"]}
           value={sentence}
           onChange={(event) => {
             setSentence(event.target.value);
@@ -60,13 +61,13 @@ export function ExperienceFeedback({ options, given }: ExperienceFeedbackView) {
               give(option);
             }}
           >
-            {PILOT_OPTION_WORDS[option]}
+            {pilotOptionWords[option]}
           </Button>
         ))}
       </div>
       {given.length === 0 ? null : (
         <p role="status" className="text-sm text-muted-foreground">
-          {WORDS["feedback.acknowledgment"]}
+          {words["feedback.acknowledgment"]}
         </p>
       )}
     </section>

@@ -2,10 +2,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { z } from "zod/v4";
-import { WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import type { Awaiting } from "@/mechanics/conversation";
+import { useWords } from "../language";
 import { TurnView, type Client } from "./turn-view";
 import { WaitForChange } from "./wait-for-change";
 
@@ -41,6 +41,7 @@ async function read(response: Response, onLine: (line: z.infer<typeof Line>) => 
 }
 
 export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Client }) {
+  const { words } = useWords();
   const router = useRouter();
   const [streaming, setStreaming] = useState<Streaming | null>(null);
   const [draft, setDraft] = useState("");
@@ -117,12 +118,12 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
       )}
       {failure === null ? null : (
         <p role="alert" className="text-muted-foreground">
-          {WORDS[failure]}
+          {words[failure]}
         </p>
       )}
       {streaming === null && awaiting === "could-not-answer" ? (
         <div role="alert" className="flex flex-col items-start gap-3 text-muted-foreground">
-          <p>{WORDS["failure.could-not-answer"]}</p>
+          <p>{words["failure.could-not-answer"]}</p>
           <Button
             variant="outline"
             className="rounded-xl"
@@ -130,18 +131,18 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
               run(fetch("/flight/try-again", { method: "POST" }));
             }}
           >
-            {WORDS["failure.try-again"]}
+            {words["failure.try-again"]}
           </Button>
         </div>
       ) : null}
       {streaming === null && awaiting === "cannot-continue" ? (
         <p role="alert" className="text-muted-foreground">
-          {WORDS["failure.cannot-continue"]}
+          {words["failure.cannot-continue"]}
         </p>
       ) : null}
       {inProgress ? (
         <p role="status" className="inline-flex w-fit rounded-full bg-card px-4 py-2 text-lg leading-none shadow-sm">
-          {WORDS["chat.in-progress"]}
+          {words["chat.in-progress"]}
         </p>
       ) : null}
       {streaming === null && awaiting === "runtime" ? <WaitForChange stands="begun" awaiting={awaiting} /> : null}
@@ -161,10 +162,10 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
               setConfirming(true);
             }}
           >
-            {WORDS["chat.end-flight"]}
+            {words["chat.end-flight"]}
           </Button>
           <textarea
-            aria-label={WORDS["chat.message"]}
+            aria-label={words["chat.message"]}
             value={draft}
             onChange={(event) => {
               setDraft(event.target.value);
@@ -177,13 +178,13 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
             className="h-12 rounded-xl transition-none disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
             disabled={!pilotsTurn || draft.trim() === ""}
           >
-            {WORDS["chat.send"]}
+            {words["chat.send"]}
           </Button>
         </div>
       </form>
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent>
-          <DialogTitle>{WORDS["end.confirm"]}</DialogTitle>
+          <DialogTitle>{words["end.confirm"]}</DialogTitle>
           <DialogFooter>
             <Button
               variant="outline"
@@ -191,9 +192,9 @@ export function LiveTurn({ awaiting, client }: { awaiting: Awaiting; client: Cli
                 setConfirming(false);
               }}
             >
-              {WORDS["end.keep-going"]}
+              {words["end.keep-going"]}
             </Button>
-            <Button onClick={end}>{WORDS["chat.end-flight"]}</Button>
+            <Button onClick={end}>{words["chat.end-flight"]}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

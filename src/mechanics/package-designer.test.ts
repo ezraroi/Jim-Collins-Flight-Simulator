@@ -85,6 +85,7 @@ const ask = async (pilotId: string) => {
   const asked = await askForFlight(
     { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
     pilotId,
+    "english",
   );
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");
@@ -441,6 +442,7 @@ describe("the retry function: two retries for a call that fails or an output tha
       current: null,
       entry: "entry.start",
       noFlight: true,
+      language: "english",
     });
     const again = await ask(pilotId);
     expect(again.flightId).not.toBe(flightId);

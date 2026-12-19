@@ -11,7 +11,7 @@ import {
 } from "@/authored/designer-output.schema";
 import { CONSOLIDATOR_INPUT_CONTRACT } from "@/authored/consolidator-input-contract";
 import { Consolidation, ConsolidatorOutput } from "@/authored/consolidator-output.schema";
-import { EvaluationReport } from "@/authored/evaluation-report.schema";
+import { EvaluationReport, OutcomeLabel } from "@/authored/evaluation-report.schema";
 import { EVALUATOR_INPUT_CONTRACTS } from "@/authored/evaluator-input-contract";
 import {
   DisputeDecisionOutput,
@@ -20,8 +20,14 @@ import {
   PILOT_OPTIONS,
 } from "@/authored/feedback-record.schema";
 import { Capability, FlightPackage } from "@/authored/flight-package.schema";
-import { FlightRecord, keyOf, type FlightEvent } from "@/authored/flight-record.schema";
-import { AIM_WORDS, INTERFACE_SPECIFICATION_VERSION, PILOT_OPTION_WORDS, WORDS } from "@/authored/interface-words";
+import { FlightEvent, FlightRecord, keyOf } from "@/authored/flight-record.schema";
+import { FLIGHT_LANGUAGES, FlightLanguage } from "@/authored/flight-languages";
+import {
+  AIM_WORDS,
+  INTERFACE_SPECIFICATION_VERSION,
+  ENGLISH_PILOT_OPTION_WORDS,
+  ENGLISH_WORDS,
+} from "@/authored/interface-words";
 import {
   PACKAGE_DESIGNER_INPUT_CONTRACTS,
   PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT,
@@ -39,7 +45,13 @@ import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import { loadCollins } from "./collins";
 import { loadAuthoredTexts } from "./authored-texts";
 import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
-import { checkEvaluationReport, decisionIdReasons, pilotView, type ReportSources } from "./evaluation-report-checks";
+import {
+  checkEvaluationReport,
+  decisionIdReasons,
+  labelWordsIn,
+  pilotView,
+  type ReportSources,
+} from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { designerContentOf } from "./fake-anthropic";
 import { field } from "./field";
@@ -55,6 +67,7 @@ import {
   flightTranscript,
   flownPackage,
   isOpen,
+  languageOf,
   lastFlownPackageOnAim,
   pilotMessages,
   qualityGateReport,
@@ -182,6 +195,8 @@ const reportBundle = (() => {
       .find((b) => !b.entries.some((e) => e.nodeId === fireBulletsThenCannonballs)),
   );
 })();
+const labelWordsOf = (language: FlightLanguage) =>
+  labelWordsIn(defined(AUTHORED_TEXTS.get(FLIGHT_LANGUAGES[language].text)));
 const sourcesFor = (pkg: FlightPackage, file: string): ReportSources => {
   const f = turnsFixture(file);
   const moves = f.turns.map((t) => RuntimeTurn.parse(t).move);
@@ -191,6 +206,7 @@ const sourcesFor = (pkg: FlightPackage, file: string): ReportSources => {
     runtimeText: f.turns.map((t) => RuntimeTurn.parse(t).message).join("\n\n"),
     bundle: reportBundle,
     route: declaredRoute(moves, f.pilotReplies, pkg),
+    labelWords: labelWordsOf("english"),
     earlierJudgmentIds: [],
   };
 };
@@ -2270,12 +2286,12 @@ describe("K37 The interface specification's words (IF-nn): every word ID and opt
         .map((m) => defined(m[1]))
         .filter((c) => !/\.(ts|md)$/.test(c)),
     );
-    const known = new Set<string>([...Object.keys(WORDS), ...Object.keys(PILOT_OPTION_WORDS)]);
+    const known = new Set<string>([...Object.keys(ENGLISH_WORDS), ...Object.keys(ENGLISH_PILOT_OPTION_WORDS)]);
     return [
       ...[...cited].filter((c) => !known.has(c)).map((c) => `cited but not a word: ${c}`),
       ...[...known].filter((k) => !cited.has(k)).map((k) => `never cited: ${k}`),
       ...Object.keys(PILOT_OPTIONS)
-        .filter((o) => !(o in PILOT_OPTION_WORDS))
+        .filter((o) => !(o in ENGLISH_PILOT_OPTION_WORDS))
         .map((o) => `no words: ${o}`),
       ...(spec.includes(`**Version:** ${INTERFACE_SPECIFICATION_VERSION} `)
         ? []
@@ -2293,11 +2309,76 @@ describe("K37 The interface specification's words (IF-nn): every word ID and opt
   });
 
   test("K37 every aim the Capability enum holds has its own word, which cites nothing (IF-18; §1.1)", () => {
-    const words = Capability.options.map((aim) => WORDS[AIM_WORDS[aim]]);
+    const words = Capability.options.map((aim) => ENGLISH_WORDS[AIM_WORDS[aim]]);
     expect(Object.keys(AIM_WORDS).sort()).toEqual([...Capability.options].sort());
     expect(new Set(words).size).toBe(Capability.options.length);
     for (const word of words) expect(word).not.toMatch(/§|PC|\d/);
-    expect(WORDS[AIM_WORDS["PC §9.4 Investigation"]]).toBe("Investigation");
+    expect(ENGLISH_WORDS[AIM_WORDS["PC §9.4 Investigation"]]).toBe("Investigation");
+  });
+});
+
+describe("K47 The flight's language (IF-38). Every choice has a language text, whose Part 1 gives words for every outcome label; the two Hebrew texts differ only in the form of address; every word of a Hebrew screen is written in Hebrew but the languages' own names; a Hebrew route passes EV-07 when it names its label in Hebrew and fails when it does not; and the route's English stays refused in Hebrew.", () => {
+  const textOf = (language: FlightLanguage) => defined(AUTHORED_TEXTS.get(FLIGHT_LANGUAGES[language].text));
+  const routed = (route: string, language: FlightLanguage) => {
+    const report = structuredClone(report01);
+    merge(report, ["classification"], { route });
+    return reasonsOf(checkEvaluationReport(report, { ...src01, labelWords: labelWordsOf(language) })).filter((r) =>
+      r.startsWith("EV-07"),
+    );
+  };
+  const { label } = EvaluationReport.parse(report01).classification;
+
+  test.each(FlightLanguage.options)("K47 the %s text gives every label its own words, and a version", (language) => {
+    const words = Object.values(labelWordsOf(language));
+    expect(words).toHaveLength(OutcomeLabel.options.length);
+    expect(new Set(words).size).toBe(words.length);
+    expect(textOf(language)).toMatch(/^\*\*Version:\*\* \d/m);
+  });
+
+  test("K47 a text with no words for a label is refused", () => {
+    expect(() => labelWordsIn(textOf("english").replace(/^\| not yet arrived.*$/m, ""))).toThrow("not yet arrived");
+  });
+
+  test("K47 in English each label is its own words", () => {
+    expect(Object.entries(labelWordsOf("english")).filter(([value, words]) => value !== words)).toEqual([]);
+  });
+
+  test("K47 the two Hebrew texts differ only in the form of address", () => {
+    const masculine = textOf("hebrew-masculine").split("\n");
+    const feminine = textOf("hebrew-feminine").split("\n");
+    const differing = masculine.flatMap((line, i) => (line === feminine[i] ? [] : [[line, feminine[i]]]));
+    expect(masculine).toHaveLength(feminine.length);
+    for (const [his, hers] of differing)
+      expect(defined(his).replaceAll("masculine", "feminine").replace("*אתה*", "*את*")).toBe(hers);
+  });
+
+  test("K47 every Hebrew word is Hebrew", () => {
+    const { words, pilotOptionWords } = FLIGHT_LANGUAGES["hebrew-masculine"];
+    const notHebrew = Object.entries({ ...words, ...pilotOptionWords })
+      .filter(([, text]) => !/\p{Script=Hebrew}/u.test(text))
+      .map(([id]) => id);
+    expect(notHebrew).toEqual(["language.english", "chat.in-progress"]);
+  });
+
+  test("K47 a Hebrew route names its label in Hebrew, and a route that does not is refused (EV-07)", () => {
+    const named = `הטיסה נגמרה כאן, ולכן זו ${labelWordsOf("hebrew-feminine")[label]}.`;
+    expect(routed(named, "hebrew-feminine")).toEqual([]);
+    expect(routed("הטיסה נגמרה כאן.", "hebrew-feminine")).toHaveLength(1);
+    expect(routed(`The flight ended here: ${label}.`, "hebrew-feminine")).toHaveLength(1);
+    expect(routed(named, "english")).toHaveLength(1);
+  });
+
+  test("K47 a request written before the choice existed reads as English, and one with an unknown language is refused", () => {
+    const request = (data: object) =>
+      FlightEvent.safeParse({
+        ...{ flightId: "f", step: "request", attempt: "", turnIndex: 0, retry: 0 },
+        ...{ pilotId: "p", at: "2026-12-19T10:00:00.000Z", data },
+      });
+    const old = request({});
+    expect(old.success && languageOf([old.data])).toBe("english");
+    const hebrew = request({ language: "hebrew-feminine" });
+    expect(hebrew.success && languageOf([hebrew.data])).toBe("hebrew-feminine");
+    expect(request({ language: "klingon" }).success).toBe(false);
   });
 });
 
@@ -2480,8 +2561,14 @@ describe("K39 Only whole outputs are stored, a stopped turn, and the first word.
   });
 });
 
-describe("K40 An open conversation keeps its texts. The Runtime's and the dispute talk's text inputs — the Role Contract, the capability text, the ladder text, the grounding policy, and for the talk the evaluation-authority text — are \"as recorded\", each `when` saying the first call reads the current version, and each Role Contract input also saying a later call runs on the model and effort the first call's stamp names; their schemas are current; and the debrief's and the dispute decision's texts are current.", () => {
-  const texts = ["role-contract", "capability-text", "scaffold-ladder-text", "collins-grounding-policy"];
+describe("K40 An open conversation keeps its texts. The Runtime's and the dispute talk's text inputs — the Role Contract, the flight language's text, the capability text, the ladder text, the grounding policy, and for the talk the evaluation-authority text — are \"as recorded\", each `when` saying the first call reads the current version, and each Role Contract input also saying a later call runs on the model and effort the first call's stamp names; their schemas are current; and the debrief's and the dispute decision's texts are current.", () => {
+  const texts = [
+    "role-contract",
+    "flight-language-text",
+    "capability-text",
+    "scaffold-ladder-text",
+    "collins-grounding-policy",
+  ];
   const debrief = defined(EVALUATOR_INPUT_CONTRACTS[0]);
   const talk = defined(EVALUATOR_INPUT_CONTRACTS[1]);
   const decision = defined(EVALUATOR_INPUT_CONTRACTS[2]);

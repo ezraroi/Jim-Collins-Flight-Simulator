@@ -1,7 +1,7 @@
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { FlightEvent } from "@/authored/flight-record.schema";
-import { WORDS } from "@/authored/interface-words";
+import { ENGLISH_WORDS } from "@/authored/interface-words";
 import { askForFlight } from "./ask-for-flight";
 import { loadAuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
@@ -53,7 +53,7 @@ const silent: TurnSink = { voice: () => undefined, words: () => undefined, resta
 
 async function flownTo(step: "end flight" | "debrief shown") {
   const pilotId = newPilot();
-  const { flightId } = await askForFlight(acts(), pilotId);
+  const { flightId } = await askForFlight(acts(), pilotId, "english");
   const [prepare] = await queue().fetch<unknown>("prepare-flight");
   if (prepare === undefined) throw new Error("no prepare-flight job was queued");
   expect(await store().append(briefFor(collins, pilotId, flightId, clockAndIds.now(), "BRIEF"))).toMatchObject({
@@ -108,7 +108,7 @@ describe("below the debrief, an experience option is one tap with an optional se
       expect.objectContaining({
         step: "acknowledgment",
         attempt: "fb-useful",
-        data: { text: WORDS["feedback.acknowledgment"] },
+        data: { text: ENGLISH_WORDS["feedback.acknowledgment"] },
       }),
     ]);
     expect(await experienceFeedbackOf(store(), pilotId)).toEqual(["useful"]);

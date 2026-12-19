@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-const CONSOLIDATOR_INPUT_CONTRACT_VERSION = "0.2";
+const CONSOLIDATOR_INPUT_CONTRACT_VERSION = "0.3";
 
 export const CONSOLIDATOR_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Consolidator",
@@ -20,6 +20,13 @@ export const CONSOLIDATOR_INPUT_CONTRACT = RoleInputContract.parse({
       when: "always",
       neededFor:
         "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
+    },
+    {
+      artifact: "flight-language-text",
+      fields: ["Part 1"],
+      version: "current",
+      when: "always",
+      neededFor: "the language the consolidation is written in, as the pilot chose it (MVP §8; IF-38)",
     },
     {
       artifact: "flight-package",

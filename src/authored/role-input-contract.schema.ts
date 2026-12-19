@@ -1,13 +1,14 @@
 import { z } from "zod/v4";
 import { LlmComponent } from "./stamp.schema";
 
-export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.11";
+export const ROLE_INPUT_CONTRACT_SCHEMA_VERSION = "0.12";
 
 const text = z.string().min(1);
 
 export const InputArtifact = z.enum([
   "role-contract",
   "force-words",
+  "flight-language-text",
   "scenario-grammar",
   "variation-policy",
   "collins-grounding-policy",
@@ -58,6 +59,8 @@ export const INPUT_ARTIFACT_SOURCES: Record<z.infer<typeof InputArtifact>, strin
   "role-contract":
     "the role's own Role Contract file; `fields` name its Parts, and an LLM receives Part 2, its stable prompt, as each contract's header says",
   "force-words": "force-words.md; `fields` name its Parts",
+  "flight-language-text":
+    "the text flight-languages.ts names for the language the flight's request event records; `fields` name its Parts",
   "scenario-grammar": "scenario-grammar.md; `fields` name its Parts",
   "variation-policy":
     "variation-policy.md, each of its Parts under its own name, and variation-policy.ts for the two closed lists as `industries` and `organizationalForms`; `fields` name them",

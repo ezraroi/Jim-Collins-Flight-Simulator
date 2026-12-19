@@ -1,6 +1,7 @@
 import { keyOf, type FlightEvent, type Step } from "@/authored/flight-record.schema";
 import type { RoleInputContract } from "@/authored/role-input-contract.schema";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS, VARIATION_POLICY_VERSION } from "@/authored/variation-policy";
+import { FLIGHT_LANGUAGES, type FlightLanguage } from "@/authored/flight-languages";
 import type { LlmComponent } from "@/authored/stamp.schema";
 import {
   authoredText,
@@ -34,6 +35,10 @@ export const file = (texts: AuthoredTexts, name: string): Source | undefined => 
   return found === undefined ? undefined : { version: found.version, content: modelText(found.text) };
 };
 
+/** IF-38 */
+export const flightLanguageText = (texts: AuthoredTexts, language: FlightLanguage): Source | undefined =>
+  file(texts, FLIGHT_LANGUAGES[language].text);
+
 export const roleContract = (texts: AuthoredTexts, role: LlmComponent): Source | undefined => {
   const found = authoredText(texts, ROLE_CONTRACT_FILES[role]);
   return found === undefined ? undefined : { version: found.version, content: modelText(found.text, "removed") };
@@ -58,10 +63,12 @@ export function briefSources(
   contract: RoleInputContract,
   brief: BriefEvent,
   bundle: BundleEvent,
+  language: FlightLanguage,
 ): Sources {
   const formatWhen = contract.required.find((r) => r.artifact === "flight-format-text")?.when ?? "";
   const sources: Partial<Record<keyof Sources, Source | undefined>> = {
     "force-words": file(texts, "force-words.md"),
+    "flight-language-text": flightLanguageText(texts, language),
     "scenario-grammar": file(texts, "scenario-grammar.md"),
     "variation-policy": variationPolicy(texts),
     "collins-grounding-policy": file(texts, "collins-grounding-policy.md"),

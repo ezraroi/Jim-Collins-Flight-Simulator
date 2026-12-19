@@ -3,7 +3,9 @@ import type { DesignerPackageContent } from "@/authored/flight-package.schema";
 
 export const RULE_PREFIXES = ["SG", "EV", "DC", "RB", "VP", "CG", "RC", "GC", "SA", "PS", "IF", "CO"];
 
-const word = (pattern: string) => new RegExp(`(?<![\\p{L}\\p{N}_])(?:${pattern})(?![\\p{L}\\p{N}_])`, "giu");
+const ID_CHARACTER = "[\\p{Script=Latin}\\p{N}_]";
+
+const word = (pattern: string) => new RegExp(`(?<!${ID_CHARACTER})(?:${pattern})(?!${ID_CHARACTER})`, "giu");
 
 const escaped = (id: string) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

@@ -3,12 +3,13 @@ import { z } from "zod/v4";
 import { CollinsEvidenceBundle } from "./collins-evidence-bundle.schema";
 import { SharedQuotes } from "./consolidator-output.schema";
 import { Acknowledgment, FeedbackOpened, PilotDisputeTurn } from "./feedback-record.schema";
+import { FlightLanguage } from "./flight-languages";
 import { PracticeBrief } from "./practice-brief.schema";
 import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.7";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.8";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -252,7 +253,14 @@ const producedWith = z
   .describe("The versions code made this decision under. SC §5.4.");
 
 const DATA = {
-  request: nothing.describe("The pilot asked for a flight. Each request is its own flight (PS-03)."),
+  request: z
+    .object({
+      language: FlightLanguage.optional().describe(
+        "The language the pilot chose for this flight, held to its end (IF-38). A request written before the choice existed has none, and reads as DEFAULT_FLIGHT_LANGUAGE.",
+      ),
+    })
+    .strict()
+    .describe("The pilot asked for a flight. Each request is its own flight (PS-03)."),
   "practice brief": PracticeBrief,
   bundle: CollinsEvidenceBundle.describe("Stored whole, once (CG-10, CG-11)."),
   "package designer": modelCall("Package Designer"),

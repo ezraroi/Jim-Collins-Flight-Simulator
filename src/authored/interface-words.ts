@@ -1,9 +1,9 @@
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.7";
+export const INTERFACE_SPECIFICATION_VERSION = "0.8";
 
-export const WORDS = {
+export const ENGLISH_WORDS = {
   "app.title": "Flight Simulator",
 
   "sign-in": "Sign in with Google",
@@ -19,6 +19,13 @@ export const WORDS = {
     "A conversation with a simulated client, then the Collins idea in it and a debrief. Roughly 5 to 10 minutes of conversation.",
   "entry.continue": "Continue your flight",
   "entry.ready": "Your flight is ready",
+
+  "language.prompt": "The language of this flight",
+  "language.english": "English",
+  "language.hebrew": "עברית",
+  "language.form-of-address": "Form of address",
+  "language.masculine": "Masculine",
+  "language.feminine": "Feminine",
 
   "wait.preparing": "Preparing your flight…",
   "wait.no-flight": "No flight could be prepared this time.",
@@ -98,9 +105,10 @@ export const WORDS = {
   "failure.unexpected": "Something went wrong just now.",
 } as const;
 
-export type WordId = keyof typeof WORDS;
+export type WordId = keyof typeof ENGLISH_WORDS;
+export type Words = Readonly<Record<WordId, string>>;
 
-export const PILOT_OPTION_WORDS = {
+export const ENGLISH_PILOT_OPTION_WORDS = {
   factual: "That's not what happened",
   collins: "The Collins point doesn't hold",
   judgment: "I read it differently",
@@ -110,6 +118,117 @@ export const PILOT_OPTION_WORDS = {
   useful: "Useful",
   "not-useful": "Not useful",
 } as const satisfies Record<keyof typeof PILOT_OPTIONS, string>;
+
+export type PilotOptionWords = Readonly<Record<keyof typeof PILOT_OPTIONS, string>>;
+
+export const HEBREW_WORDS: Words = {
+  "app.title": "סימולטור טיסה",
+
+  "sign-in": "כניסה עם Google",
+  "sign-in.refused": "אי אפשר להיכנס לכאן עם החשבון הזה.",
+  "sign-in.address": "כתובת אימייל",
+  "sign-in.password": "סיסמה",
+  "sign-in.local": "כניסה",
+  "sign-in.set-password": "קביעת סיסמה וכניסה",
+  "sign-in.not-matched": "הכתובת והסיסמה לא תואמות.",
+
+  "entry.start": "התחלת טיסה",
+  "entry.about": "שיחה עם לקוח מדומה, ואחריה הרעיון של קולינס שבה ותחקיר. השיחה נמשכת בערך 5 עד 10 דקות.",
+  "entry.continue": "המשך הטיסה",
+  "entry.ready": "הטיסה מוכנה",
+
+  "language.prompt": "השפה של הטיסה הזאת",
+  "language.english": "English",
+  "language.hebrew": "עברית",
+  "language.form-of-address": "לשון הפנייה",
+  "language.masculine": "זכר",
+  "language.feminine": "נקבה",
+
+  "wait.preparing": "הטיסה בהכנה…",
+  "wait.no-flight": "הפעם לא הצלחנו להכין טיסה.",
+
+  "card.your-role": "התפקיד שלך",
+  "card.client": "השיחה שלך עם",
+  "card.requested": "מה מבקשים ממך",
+  "card.constraint": "מגבלה",
+  "card.simulated": "סצנה מדומה",
+  "card.step-in": "ייתכן שבמהלך השיחה ישתלב קול של הסימולטור.",
+
+  "voice.simulator": "סימולטור",
+  "chat.message": "ההודעה שלך",
+  "chat.send": "שליחה",
+  "chat.in-progress": "…",
+  "chat.end-flight": "סיום הטיסה",
+  "failure.could-not-answer": "לא הגיעה תשובה כרגע.",
+  "failure.try-again": "ניסיון נוסף",
+  "failure.cannot-continue": "אי אפשר להמשיך את השיחה מכאן. אחרי סיום הטיסה יופיעו הרעיון של קולינס שבה והתחקיר שלך.",
+
+  "end.confirm": "לסיים את הטיסה?",
+  "end.keep-going": "להמשיך",
+  "end.divider": "הטיסה הסתיימה",
+
+  "consolidation.title": "הרעיון של קולינס בטיסה הזאת",
+  "consolidation.writing": "בכתיבה…",
+  "consolidation.to-debrief": "מעבר לתחקיר",
+  "consolidation.back": "חזרה לרעיון של קולינס",
+  "consolidation.failed":
+    "לא הצלחנו לכתוב כרגע את הרעיון של קולינס בטיסה הזאת. הטיסה שלך שמורה. אפשר לנסות שוב או לעבור לתחקיר.",
+  "consolidation.cannot": "אי אפשר לכתוב את הרעיון של קולינס בטיסה הזאת. הטיסה שלך שמורה, ואפשר לעבור לתחקיר.",
+  "collins-text.source": "המילים של קולינס",
+  "collins-text.generated": "נכתב על ידי מודל מתוך מה שקולינס פרסם; אלה לא המילים שלו",
+
+  "debrief.writing": "התחקיר שלך בכתיבה…",
+  "debrief.failed": "לא הצלחנו לכתוב את התחקיר כרגע. הטיסה שלך שמורה. אפשר לנסות שוב.",
+  "debrief.cannot": "אי אפשר לכתוב תחקיר לטיסה הזאת. הטיסה שלך שמורה.",
+  "judgment.direct": "מתוך השיחה",
+  "judgment.contestable": "עניין של שיקול דעת",
+  "debrief.judged-against": "מול מה נבחנה הטיסה הזאת",
+  "debrief.aim": "מטרה",
+  "debrief.evidence-of-arrival": "מה מראה על הגעה",
+  "debrief.attractive-failures": "כשלים מפתים בטיסה הזאת",
+  "debrief.more-detail": "פירוט נוסף",
+  "debrief.corrected": "תוקן בעקבות השאלה שלך",
+  "debrief.see-original": "הצגת המקור",
+  "debrief.done": "סיום",
+
+  "aim.recognition": "זיהוי",
+  "aim.conceptual-accuracy": "דיוק מושגי",
+  "aim.discrimination": "הבחנה",
+  "aim.investigation": "בירור",
+  "aim.advisory-intervention-craft": "אומנות ההתערבות בייעוץ",
+  "aim.adaptive-response": "תגובה מסתגלת",
+  "aim.transfer": "העברה להקשר חדש",
+
+  "dispute.talk-about-this": "לדבר על זה",
+  "dispute.talk-about-missed": "לדבר על משהו שחסר בתחקיר",
+  "dispute.start": "התחלה",
+  "dispute.collins-pick": "לאיזה רעיון של קולינס הכוונה? (לא חובה)",
+  "voice.evaluator": "מעריך",
+  "dispute.im-done": "סיימתי",
+  "dispute.cannot-continue": "אי אפשר להמשיך את השיחה מכאן.",
+  "dispute.deciding": "בשלבי החלטה…",
+  "dispute.decision": "החלטה",
+  "dispute.decision-failed": "לא הצלחנו להגיע להחלטה כרגע.",
+  "dispute.decision-cannot": "אי אפשר להגיע להחלטה בעניין הזה. מה שאמרת שמור, ושאר התחקיר עדיין כאן.",
+
+  "optional-sentence": "הוספת משפט (לא חובה)",
+
+  "feedback.prompt": "יש לך משהו לומר על הטיסה הזאת?",
+  "feedback.acknowledgment": "רשמנו, תודה.",
+
+  "failure.unexpected": "משהו השתבש כרגע.",
+};
+
+export const HEBREW_PILOT_OPTION_WORDS: PilotOptionWords = {
+  factual: "זה לא מה שקרה",
+  collins: "הטענה בשם קולינס לא מחזיקה",
+  judgment: "אני רואה את זה אחרת",
+  criterion: "אמת המידה הזאת לא מתאימה לסצנה",
+  "too-heavy": "כבד מדי",
+  "too-light": "קל מדי",
+  useful: "מועיל",
+  "not-useful": "לא מועיל",
+};
 
 export const AIM_WORDS = {
   "PC §9.1 Recognition": "aim.recognition",

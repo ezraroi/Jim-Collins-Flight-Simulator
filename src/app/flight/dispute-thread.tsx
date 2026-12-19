@@ -3,11 +3,12 @@ import { useRouter } from "next/navigation";
 import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from "react";
 import { z } from "zod/v4";
 import { PILOT_OPTIONS } from "@/authored/feedback-record.schema";
-import { PILOT_OPTION_WORDS, WORDS, type WordId } from "@/authored/interface-words";
+import type { WordId } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import { namesMatching, type CollinsName } from "@/mechanics/collins-names";
 import type { DisputeTarget, DisputesView, Thread } from "@/mechanics/dispute";
 import { isTalking, undecided } from "@/mechanics/thread-stands";
+import { useWords } from "../language";
 import { WaitForChange } from "./wait-for-change";
 
 type OptionId = keyof typeof PILOT_OPTIONS;
@@ -114,10 +115,11 @@ export function TalkProvider({
 }
 
 function EvaluatorTurn({ text }: { text: string }) {
+  const { words } = useWords();
   return (
     <div className="flex flex-col gap-1">
-      <h3 className="text-xs font-semibold">{WORDS["voice.evaluator"]}</h3>
-      <div className="max-w-[90%] rounded-2xl rounded-tl-md bg-card px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line shadow-sm">
+      <h3 className="text-xs font-semibold">{words["voice.evaluator"]}</h3>
+      <div className="max-w-[90%] rounded-2xl rounded-ss-md bg-card px-4 py-2.5 text-sm leading-relaxed whitespace-pre-line shadow-sm">
         {text}
       </div>
     </div>
@@ -129,7 +131,7 @@ function PilotTurn({ text, label }: { text?: string; label?: string }) {
     <div className="flex flex-col items-end gap-1">
       {label === undefined ? null : <p className="text-xs text-muted-foreground">{label}</p>}
       {text === undefined ? null : (
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm whitespace-pre-line text-primary-foreground">
+        <div className="max-w-[85%] rounded-2xl rounded-ee-md bg-primary px-4 py-2.5 text-sm whitespace-pre-line text-primary-foreground">
           {text}
         </div>
       )}
@@ -138,25 +140,24 @@ function PilotTurn({ text, label }: { text?: string; label?: string }) {
 }
 
 function InProgress() {
+  const { words } = useWords();
   return (
     <p role="status" className="inline-flex w-fit rounded-full bg-card px-4 py-1.5 text-lg leading-none shadow-sm">
-      {WORDS["chat.in-progress"]}
+      {words["chat.in-progress"]}
     </p>
   );
 }
 
 function Streaming({ live }: { live: Live }) {
+  const { words, pilotOptionWords } = useWords();
   return (
     <>
       {live.pilot === undefined && live.option === undefined ? null : (
-        <PilotTurn
-          text={live.pilot}
-          {...(live.option === undefined ? {} : { label: PILOT_OPTION_WORDS[live.option] })}
-        />
+        <PilotTurn text={live.pilot} {...(live.option === undefined ? {} : { label: pilotOptionWords[live.option] })} />
       )}
       {live.failed === true ? (
         <p role="alert" className="text-sm text-muted-foreground">
-          {WORDS["failure.unexpected"]}
+          {words["failure.unexpected"]}
         </p>
       ) : live.words === "" ? (
         <InProgress />
@@ -173,6 +174,7 @@ const sameTarget = (a: DisputeTarget, b: DisputeTarget) =>
     : b.kind === "debrief" && a.about === b.about;
 
 function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry: CollinsName | null) => void }) {
+  const { words } = useWords();
   const { names } = useTalk();
   const [typed, setTyped] = useState("");
   const matching = entry === null ? namesMatching(names, typed) : [];
@@ -180,8 +182,8 @@ function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry:
     <div className="flex flex-col gap-1">
       <input
         type="text"
-        aria-label={WORDS["dispute.collins-pick"]}
-        placeholder={WORDS["dispute.collins-pick"]}
+        aria-label={words["dispute.collins-pick"]}
+        placeholder={words["dispute.collins-pick"]}
         value={entry?.name ?? typed}
         onChange={(event) => {
           pick(null);
@@ -191,7 +193,7 @@ function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry:
       />
       {matching.length === 0 ? null : (
         <ul
-          aria-label={WORDS["dispute.collins-pick"]}
+          aria-label={words["dispute.collins-pick"]}
           className="max-h-48 overflow-y-auto rounded-xl bg-card shadow-sm"
         >
           {matching.map((n) => (
@@ -201,9 +203,9 @@ function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry:
                 onClick={() => {
                   pick(n);
                 }}
-                className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
+                className="w-full px-3 py-2 text-start text-sm hover:bg-muted"
               >
-                {n.name}
+                <bdi lang="en">{n.name}</bdi>
               </button>
             </li>
           ))}
@@ -214,6 +216,7 @@ function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry:
 }
 
 function Options({ place, target }: { place: string; target: DisputeTarget }) {
+  const { words, pilotOptionWords } = useWords();
   const { disputes, stream } = useTalk();
   const [picked, setPicked] = useState<OptionId | null>(null);
   const [entry, setEntry] = useState<CollinsName | null>(null);
@@ -232,16 +235,16 @@ function Options({ place, target }: { place: string; target: DisputeTarget }) {
             onClick={() => {
               setPicked(o);
             }}
-            className="rounded-xl border border-border bg-card px-3 py-2.5 text-left text-sm shadow-sm disabled:opacity-50 aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary/30"
+            className="rounded-xl border border-border bg-card px-3 py-2.5 text-start text-sm shadow-sm disabled:opacity-50 aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary/30"
           >
-            {PILOT_OPTION_WORDS[o]}
+            {pilotOptionWords[o]}
           </button>
         ))}
       </div>
       {picked === "collins" ? <CollinsPick entry={entry} pick={setEntry} /> : null}
       <textarea
-        aria-label={WORDS["optional-sentence"]}
-        placeholder={WORDS["optional-sentence"]}
+        aria-label={words["optional-sentence"]}
+        placeholder={words["optional-sentence"]}
         value={sentence}
         onChange={(event) => {
           setSentence(event.target.value);
@@ -265,7 +268,7 @@ function Options({ place, target }: { place: string; target: DisputeTarget }) {
             );
           }}
         >
-          {WORDS["dispute.start"]}
+          {words["dispute.start"]}
         </Button>
       </div>
     </div>
@@ -281,10 +284,11 @@ export function TalkAbout({
   target: DisputeTarget;
   word?: Extract<WordId, "dispute.talk-about-this" | "dispute.talk-about-missed">;
 }) {
+  const { words } = useWords();
   const { choosing, choose, locked, live } = useTalk();
   return (
     <div>
-      <div className="-ml-3">
+      <div className="-ms-3">
         <Button
           variant="ghost"
           className="rounded-lg text-primary"
@@ -294,7 +298,7 @@ export function TalkAbout({
             choose(choosing === place ? null : place);
           }}
         >
-          {WORDS[word]}
+          {words[word]}
         </Button>
       </div>
       {choosing === place ? <Options place={place} target={target} /> : null}
@@ -308,6 +312,7 @@ export function TalkAbout({
 }
 
 function Composer({ feedbackId, canSend }: { feedbackId: string; canSend: boolean }) {
+  const { words } = useWords();
   const { stream } = useTalk();
   const router = useRouter();
   const [draft, setDraft] = useState("");
@@ -315,7 +320,7 @@ function Composer({ feedbackId, canSend }: { feedbackId: string; canSend: boolea
   return (
     <div className="flex items-end gap-2 rounded-xl bg-card p-1.5 shadow-sm">
       <textarea
-        aria-label={WORDS["chat.message"]}
+        aria-label={words["chat.message"]}
         value={draft}
         onChange={(event) => {
           setDraft(event.target.value);
@@ -333,7 +338,7 @@ function Composer({ feedbackId, canSend }: { feedbackId: string; canSend: boolea
             stream("/flight/dispute/messages", { text }, { feedbackId, pilot: text });
           }}
         >
-          {WORDS["chat.send"]}
+          {words["chat.send"]}
         </Button>
       ) : null}
       <Button
@@ -347,17 +352,18 @@ function Composer({ feedbackId, canSend }: { feedbackId: string; canSend: boolea
           });
         }}
       >
-        {WORDS["dispute.im-done"]}
+        {words["dispute.im-done"]}
       </Button>
     </div>
   );
 }
 
 function TalkFailed({ feedbackId }: { feedbackId: string }) {
+  const { words } = useWords();
   const { stream } = useTalk();
   return (
     <div role="alert" className="flex flex-col items-start gap-2 text-sm text-muted-foreground">
-      <p>{WORDS["failure.could-not-answer"]}</p>
+      <p>{words["failure.could-not-answer"]}</p>
       <Button
         variant="outline"
         className="rounded-lg"
@@ -365,27 +371,28 @@ function TalkFailed({ feedbackId }: { feedbackId: string }) {
           stream("/flight/dispute/talk-try-again", {}, { feedbackId });
         }}
       >
-        {WORDS["failure.try-again"]}
+        {words["failure.try-again"]}
       </Button>
     </div>
   );
 }
 
 function DecisionFailed() {
+  const { words } = useWords();
   const { disputes } = useTalk();
   const [tried, setTried] = useState(false);
   if (tried)
     return (
       <>
         <p role="status" className="text-sm text-muted-foreground">
-          {WORDS["dispute.deciding"]}
+          {words["dispute.deciding"]}
         </p>
         <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute={undecided(disputes.threads)} />
       </>
     );
   return (
     <div role="alert" className="flex flex-col items-start gap-2 text-sm text-muted-foreground">
-      <p>{WORDS["dispute.decision-failed"]}</p>
+      <p>{words["dispute.decision-failed"]}</p>
       <Button
         variant="outline"
         className="rounded-lg"
@@ -394,20 +401,21 @@ function DecisionFailed() {
           void fetch("/flight/dispute/try-again", { method: "POST" });
         }}
       >
-        {WORDS["failure.try-again"]}
+        {words["failure.try-again"]}
       </Button>
     </div>
   );
 }
 
 function ThreadView({ thread }: { thread: Thread }) {
+  const { words, pilotOptionWords } = useWords();
   const { live, disputes } = useTalk();
   const waiting = undecided(disputes.threads);
   const streaming = live !== null && live.feedbackId === thread.feedbackId ? live : null;
   return (
     <div className="mt-2 flex flex-col gap-3 rounded-2xl bg-muted/60 p-4">
       <PilotTurn
-        label={PILOT_OPTION_WORDS[thread.option]}
+        label={pilotOptionWords[thread.option]}
         {...(thread.pilotText === undefined ? {} : { text: thread.pilotText })}
       />
       {thread.turns.map((t) =>
@@ -434,14 +442,14 @@ function ThreadView({ thread }: { thread: Thread }) {
       ) : thread.stands === "talk cannot continue" ? (
         <>
           <p role="alert" className="text-sm text-muted-foreground">
-            {WORDS["dispute.cannot-continue"]}
+            {words["dispute.cannot-continue"]}
           </p>
           <Composer feedbackId={thread.feedbackId} canSend={false} />
         </>
       ) : thread.stands === "deciding" ? (
         <>
           <p role="status" className="text-sm text-muted-foreground">
-            {WORDS["dispute.deciding"]}
+            {words["dispute.deciding"]}
           </p>
           <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute={waiting} />
         </>
@@ -449,11 +457,11 @@ function ThreadView({ thread }: { thread: Thread }) {
         <DecisionFailed key={thread.nextRetry} />
       ) : thread.stands === "decision cannot" ? (
         <p role="alert" className="text-sm text-muted-foreground">
-          {WORDS["dispute.decision-cannot"]}
+          {words["dispute.decision-cannot"]}
         </p>
       ) : (
-        <div role="group" aria-label={WORDS["dispute.decision"]} className="rounded-xl bg-card p-4 shadow-sm">
-          <h3 className="text-xs font-semibold text-muted-foreground">{WORDS["dispute.decision"]}</h3>
+        <div role="group" aria-label={words["dispute.decision"]} className="rounded-xl bg-card p-4 shadow-sm">
+          <h3 className="text-xs font-semibold text-muted-foreground">{words["dispute.decision"]}</h3>
           <p className="mt-1 text-sm leading-relaxed whitespace-pre-line">{thread.decision}</p>
         </div>
       )}

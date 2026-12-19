@@ -76,6 +76,7 @@ const ask = async (pilotId: string) => {
   const asked = await askForFlight(
     { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
     pilotId,
+    "english",
   );
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");
@@ -294,6 +295,7 @@ describe("the package loop: three Flight Packages at most for one request (MVP Â
       current: null,
       entry: "entry.start",
       noFlight: true,
+      language: "english",
     });
   });
 

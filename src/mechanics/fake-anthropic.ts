@@ -5,6 +5,7 @@ import { DisputeType } from "@/authored/feedback-record.schema";
 import { DesignerTurn2Output } from "@/authored/designer-output.schema";
 import { FlightPackage, type DesignerPackageContent } from "@/authored/flight-package.schema";
 import type { ModelSettings } from "./config";
+import { labelWordsIn } from "./evaluation-report-checks";
 import { field } from "./field";
 import { parseRubric } from "./gate-verdict";
 import { modelClient, type ModelClient } from "./generate";
@@ -177,13 +178,14 @@ function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknow
   const pilot = said.find((e) => e.from === "pilot")?.text ?? "";
   const runtime = said.find((e) => e.from === "runtime")?.text ?? "";
   const pkg = FlightPackage.parse(contentOf(body, "flight-package"));
+  const words = labelWordsIn(z.string().parse(contentOf(body, "flight-language-text")));
   const quote = (text: string) => text.slice(0, 30);
   return JSON.stringify(
     change({
       debrief: { firstLayer: "You asked before you advised.", detail: "The rest of the debrief." },
       classification: {
         label: "not yet arrived",
-        route: "The flight ended before a defensible move, so this counts as not yet arrived.",
+        route: `The flight ended before a defensible move, so this counts as ${words["not yet arrived"]}.`,
         judgmentIds: ["j1", "j2"],
       },
       criteriaStated: {

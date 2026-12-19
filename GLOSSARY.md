@@ -18,6 +18,10 @@ _See_: PC §30 OQ-13
 **Flight**:
 "A bounded deliberate-practice session in which the pilot performs a target strategic capability." — PC §4.2
 
+**Flight language**:
+The language the pilot chose for a flight, with the form of address where that language needs one. It sets the words the pilot reads and writes, never what the flight demands or how it is judged.
+_See_: MVP §8; IF-38
+
 **Scene**:
 "A concrete strategic situation presented to the pilot." — PC §4.3
 _See_: PC §12.2

@@ -6,6 +6,7 @@ import {
   DesignerTurn2Output,
   joinedDesignerOutput,
 } from "@/authored/designer-output.schema";
+import type { FlightLanguage } from "@/authored/flight-languages";
 import { keyOf } from "@/authored/flight-record.schema";
 import {
   PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT,
@@ -44,11 +45,12 @@ async function firstTurnSources(
   services: DesignServices,
   brief: BriefEvent,
   bundle: BundleEvent,
+  language: FlightLanguage,
   sentBack: SentBack | undefined,
 ): Promise<Sources> {
   const { texts, store } = services;
   return {
-    ...briefSources(texts, PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT, brief, bundle),
+    ...briefSources(texts, PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT, brief, bundle, language),
     "role-contract": roleContract(texts, "Package Designer"),
     "designer-output-schema": SCHEMA_SOURCES["designer-output-schema"],
     "flight-package-schema": SCHEMA_SOURCES["flight-package-schema"],
@@ -80,6 +82,7 @@ export async function designPackage(
   services: DesignServices,
   brief: BriefEvent,
   bundle: BundleEvent,
+  language: FlightLanguage,
   attempt: string,
   sentBack?: SentBack,
 ): Promise<Result<DesignedPackage>> {
@@ -87,7 +90,7 @@ export async function designPackage(
   const first = await retried(async (retry) => {
     const context = assembleContext(
       PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT,
-      await firstTurnSources(services, brief, bundle, sentBack),
+      await firstTurnSources(services, brief, bundle, language, sentBack),
     );
     if (!context.ok)
       throw new Error(`the Package Designer's context cannot be assembled: ${context.reasons.join("; ")}`);

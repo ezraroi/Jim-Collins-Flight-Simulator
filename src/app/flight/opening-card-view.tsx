@@ -1,6 +1,7 @@
-import { WORDS } from "@/authored/interface-words";
+"use client";
 import type { OpeningCard } from "@/mechanics/opening-card";
 
+import { useWords } from "../language";
 function Item({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
     <div className={`rounded-2xl bg-hero-foreground/10 p-4 ${wide === true ? "sm:col-span-2" : ""}`}>
@@ -11,28 +12,29 @@ function Item({ label, children, wide }: { label: string; children: React.ReactN
 }
 
 export function OpeningCardView({ card }: { card: OpeningCard }) {
+  const { words } = useWords();
   return (
     <article className="flex w-full flex-col gap-5 rounded-3xl bg-hero p-8 text-hero-foreground shadow-lg">
       <p className="w-fit rounded-full bg-hero-foreground/15 px-3 py-1 text-xs font-semibold">
-        {WORDS["card.simulated"]}
+        {words["card.simulated"]}
       </p>
       <p className="text-lg leading-relaxed whitespace-pre-line">{card.scene}</p>
       <dl className="grid gap-3 sm:grid-cols-2">
-        <Item label={WORDS["card.your-role"]}>{card.pilotRole}</Item>
-        <Item label={WORDS["card.client"]}>
+        <Item label={words["card.your-role"]}>{card.pilotRole}</Item>
+        <Item label={words["card.client"]}>
           <span className="block font-medium">{card.client.name}</span>
           <span className="block opacity-80">{card.client.role}</span>
         </Item>
-        <Item label={WORDS["card.requested"]} wide>
+        <Item label={words["card.requested"]} wide>
           {card.requested}
         </Item>
         {card.constraint === undefined ? null : (
-          <Item label={WORDS["card.constraint"]} wide>
+          <Item label={words["card.constraint"]} wide>
             {card.constraint}
           </Item>
         )}
       </dl>
-      <p className="text-xs opacity-80">{WORDS["card.step-in"]}</p>
+      <p className="text-xs opacity-80">{words["card.step-in"]}</p>
     </article>
   );
 }

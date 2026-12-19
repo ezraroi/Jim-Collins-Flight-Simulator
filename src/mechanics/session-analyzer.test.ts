@@ -146,6 +146,7 @@ async function flownAndEnded(
   const asked = await askForFlight(
     { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
     pilotId,
+    "english",
   );
   const [prepare] = await queue().fetch<unknown>("prepare-flight");
   if (prepare === undefined) throw new Error("no prepare-flight job was queued");
@@ -388,12 +389,12 @@ describe("code compares the two post-flight roles' undeclared help, once both ou
   test("nothing of the comparison or the Session Evidence Package reaches the pilot's debrief", async () => {
     const { pilotId, analysis, debrief } = await flownAndEnded();
     const marked: ScriptedReply = {
-      report: (o) => ({ ...o, unknowable: ["PLANTED-ANALYZER-WORDS"] }),
+      report: (o) => ({ ...o, unknowable: ["PLANTED-ANALYZER-ENGLISH_WORDS"] }),
     };
     await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [marked] })), analysis);
     await writeDebrief(servicesWith(fakeAnthropic()), debrief);
     const shown = JSON.stringify(await debriefOf(store(), pilotId));
-    expect(shown).not.toContain("PLANTED-ANALYZER-WORDS");
+    expect(shown).not.toContain("PLANTED-ANALYZER-ENGLISH_WORDS");
     expect(shown).not.toContain("evaluatorOnly");
   });
 });
