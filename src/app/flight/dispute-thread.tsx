@@ -9,6 +9,7 @@ import { namesMatching, type CollinsName } from "@/mechanics/collins-names";
 import type { DisputeTarget, DisputesView, Thread } from "@/mechanics/dispute";
 import { isTalking, undecided } from "@/mechanics/thread-stands";
 import { useWords } from "../language";
+import { PulsingDots } from "./pulsing-dots";
 import { WaitForChange } from "./wait-for-change";
 
 type OptionId = keyof typeof PILOT_OPTIONS;
@@ -377,19 +378,27 @@ function TalkFailed({ feedbackId }: { feedbackId: string }) {
   );
 }
 
-function DecisionFailed() {
+// IF-25
+function Deciding() {
   const { words } = useWords();
   const { disputes } = useTalk();
-  const [tried, setTried] = useState(false);
-  if (tried)
-    return (
-      <>
+  return (
+    <>
+      <div className="flex items-center gap-3">
         <p role="status" className="text-sm text-muted-foreground">
           {words["dispute.deciding"]}
         </p>
-        <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute={undecided(disputes.threads)} />
-      </>
-    );
+        <PulsingDots />
+      </div>
+      <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute={undecided(disputes.threads)} />
+    </>
+  );
+}
+
+function DecisionFailed() {
+  const { words } = useWords();
+  const [tried, setTried] = useState(false);
+  if (tried) return <Deciding />;
   return (
     <div role="alert" className="flex flex-col items-start gap-2 text-sm text-muted-foreground">
       <p>{words["dispute.decision-failed"]}</p>
@@ -447,12 +456,7 @@ function ThreadView({ thread }: { thread: Thread }) {
           <Composer feedbackId={thread.feedbackId} canSend={false} />
         </>
       ) : thread.stands === "deciding" ? (
-        <>
-          <p role="status" className="text-sm text-muted-foreground">
-            {words["dispute.deciding"]}
-          </p>
-          <WaitForChange stands="begun" awaiting="ended" debrief="shown" dispute={waiting} />
-        </>
+        <Deciding />
       ) : thread.stands === "decision failed" ? (
         <DecisionFailed key={thread.nextRetry} />
       ) : thread.stands === "decision cannot" ? (

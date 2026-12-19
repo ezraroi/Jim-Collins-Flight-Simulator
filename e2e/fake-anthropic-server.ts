@@ -61,7 +61,11 @@ function partsOf(body: unknown): Map<string, unknown> {
   return parts;
 }
 
+const refusedBundles = new Set<string>();
+
 function designerOutput(parts: Map<string, unknown>): string {
+  // IF-06
+  if (refusedBundles.has(String(get(parts.get("collins-evidence-bundle"), "id")))) return JSON.stringify({});
   const lists = parts.get("variation-policy");
   const avoid = get(parts.get("practice-brief"), "patternsToAvoid");
   const first = (list: unknown, avoided: unknown): unknown => {
@@ -372,6 +376,12 @@ function release(role: Role): void {
 }
 
 function control(request: IncomingMessage, response: ServerResponse): boolean {
+  const refused = /^\/refuse-packages\/([^/]+)$/.exec(request.url ?? "")?.[1];
+  if (refused !== undefined) {
+    refusedBundles.add(decodeURIComponent(refused));
+    response.writeHead(204).end();
+    return true;
+  }
   const [, action, named] = /^\/(hold|release|parked)(?:\/([^/]+))?$/.exec(request.url ?? "") ?? [];
   if (action === undefined) return false;
   const role = ROLES.find((r) => r === decodeURIComponent(named ?? ""));
@@ -419,6 +429,10 @@ function reply(parts: Map<string, unknown>, role: Role, response: ServerResponse
       stream(response, text, model);
     };
   }
+  if (role === "package designer")
+    return () => {
+      answer(response, body, role, designerOutput(parts));
+    };
   const refused = plantedRefusal(parts);
   const text =
     role === "dispute decision"
@@ -429,9 +443,7 @@ function reply(parts: Map<string, unknown>, role: Role, response: ServerResponse
           ? sessionAnalyzerOutput(parts)
           : role === "consolidator"
             ? consolidatorOutput(parts, refused)
-            : role === "package quality gate"
-              ? passingFindings(parts)
-              : designerOutput(parts);
+            : passingFindings(parts);
   return () => {
     answer(response, body, role, text);
   };

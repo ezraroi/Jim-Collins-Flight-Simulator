@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { z } from "zod/v4";
 import { CHECK_STACK } from "./check-stack";
 
@@ -130,6 +130,20 @@ export async function scan(page: Page): Promise<void> {
   );
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
+}
+
+// IF-05, IF-33
+export const pulsingIn = (region: Locator): Promise<number> =>
+  region.evaluate(
+    (element) =>
+      element.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations === Infinity).length,
+  );
+
+// IF-05, IF-33
+export async function holdsStillWhenAsked(page: Page, region: Locator): Promise<void> {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => pulsingIn(region)).toBe(0);
+  await page.emulateMedia({ reducedMotion: null });
 }
 
 export const PREPARATION = [
