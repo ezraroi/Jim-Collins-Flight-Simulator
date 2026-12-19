@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.13";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.14";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -200,7 +200,9 @@ const EvaluationContract = z
 
 const contentFields = {
   // SG §1.1
-  initialScene: text.describe("Initial scene."),
+  initialScene: text.describe(
+    "Initial scene: what the pilot reads before the client's first message. It gives every initially visible fact.",
+  ),
   organization: Organization,
   // SG §1.2
   pilotRole: text.describe("The pilot's role."),
