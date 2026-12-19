@@ -16,7 +16,9 @@ import {
   FEEDBACK_RECORD_SCHEMA_VERSION,
   FeedbackOpened,
   PILOT_OPTIONS,
+  RecordedDisputeDecisionOutput,
 } from "@/authored/feedback-record.schema";
+import { FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import type { Stamp } from "@/authored/stamp.schema";
 import type { AuthoredTexts } from "./authored-texts";
@@ -24,10 +26,11 @@ import type { ClockAndIds } from "./clock-and-ids";
 import type { Collins } from "./collins";
 import { assembleContext, producedWithOf, type Context, type Sources } from "./context-assembler";
 import { closeDebrief, debriefOf, debriefSources, reportSources } from "./debrief";
+import { DISPUTE_OPTIONS, offeredOptions, type DisputeOption } from "./dispute-options";
 import { checkEvaluationReport, decisionIdReasons, pilotView, type PilotView } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { flightOf, flightRecordStore, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
-import { evaluationReports, feedbackRecord, talkConversation } from "./flight-record-views";
+import { evaluationReports, feedbackRecord, languageOf, talkConversation } from "./flight-record-views";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
@@ -63,15 +66,6 @@ interface QueuedActServices {
   clockAndIds: ClockAndIds;
 }
 
-type OptionId = keyof typeof PILOT_OPTIONS;
-
-const isOption = (option: unknown): option is OptionId => typeof option === "string" && option in PILOT_OPTIONS;
-
-const DISPUTE_OPTIONS: OptionId[] = Object.keys(PILOT_OPTIONS)
-  .filter(isOption)
-  .filter((o) => PILOT_OPTIONS[o].disputeType !== "experience authority");
-const DisputeOption = z.custom<OptionId>((o) => isOption(o) && DISPUTE_OPTIONS.includes(o));
-
 export const DisputeTarget = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("judgment"), judgmentId: z.string().min(1) }).strict(),
   z.object({ kind: z.literal("debrief"), about: DebriefAbout }).strict(),
@@ -81,7 +75,7 @@ export type DisputeTarget = z.infer<typeof DisputeTarget>;
 export const DisputeOpening = z
   .object({
     target: DisputeTarget,
-    option: DisputeOption,
+    option: z.custom<DisputeOption>((o) => DISPUTE_OPTIONS.some((option) => option === o)),
     pilotText: z.string().optional(),
     collinsEntryNodeId: z.string().min(1).optional(),
   })
@@ -90,7 +84,7 @@ export const DisputeOpening = z
 export interface Thread {
   feedbackId: string;
   target: DisputeTarget;
-  option: OptionId;
+  option: DisputeOption;
   pilotText?: string;
   turns: { speaker: "pilot" | "evaluator"; turnIndex: number; text: string }[];
   stands: ThreadStands;
@@ -129,7 +123,7 @@ const DECISION_STANDS = {
   shown: "decided",
 } as const satisfies Record<JobStands, ThreadStands>;
 
-function feedbackIdOf(flightId: string, target: DisputeTarget, option: OptionId): string {
+function feedbackIdOf(flightId: string, target: DisputeTarget, option: DisputeOption): string {
   const about = target.kind === "judgment" ? ["judgment", target.judgmentId] : ["debrief", target.about];
   const hex = createHash("sha256")
     .update(JSON.stringify([flightId, ...about, PILOT_OPTIONS[option].disputeType]))
@@ -191,7 +185,7 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
   };
   const used = acceptedCall(DECISION, record, { feedbackId });
   if (used !== undefined)
-    return { ...thread, stands: "decided", decision: DisputeDecisionOutput.parse(used.data.output).reason };
+    return { ...thread, stands: "decided", decision: RecordedDisputeDecisionOutput.parse(used.data.output).reason };
   if (talkEnded(record, feedbackId)) {
     const stands = DECISION_STANDS[jobStands(DECISION, record, { feedbackId })];
     return stands === "decision failed"
@@ -218,6 +212,9 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
 }
 
 const threadsOf = (record: FlightRecord, moment?: Moment) => openings(record).map((o) => threadOf(record, o, moment));
+
+const viewOf = (record: FlightRecord, report: EvaluationReport): PilotView =>
+  pilotView(report, FLIGHT_LANGUAGES[languageOf(record)].words);
 
 // MVP §5; IF-18
 const currentReport = (record: FlightRecord): EvaluationReport => {
@@ -248,7 +245,7 @@ export async function disputesOf(
     flightId,
     ...(report.corrects === undefined
       ? {}
-      : { corrected: { feedbackId: report.corrects.feedbackId, view: pilotView(report) } }),
+      : { corrected: { feedbackId: report.corrects.feedbackId, view: viewOf(record, report) } }),
     threads: threadsOf(record, moment),
   };
 }
@@ -266,6 +263,8 @@ export async function openDispute(
   const { target, option, pilotText, collinsEntryNodeId } = opening;
   if (target.kind === "judgment" && !report.judgments.some((j) => j.id === target.judgmentId))
     return notOk(`judgment "${target.judgmentId}" is not in the debrief`);
+  if (!offeredOptions(target, viewOf(record, report).judgments).includes(option))
+    return notOk(`the debrief does not offer "${option}" here`);
   if (collinsEntryNodeId !== undefined && collins.node(collinsEntryNodeId) === undefined)
     return notOk(`the picked entry "${collinsEntryNodeId}" is not in the copy`);
   const feedbackId = feedbackIdOf(flightId, target, option);
@@ -542,7 +541,7 @@ function decisionReasons(
     else if (!holdsSection(entry.sections, citation.section))
       reasons.push(`EV-18: the cited entry holds no section "${citation.section}" (CG-12, CG-19)`);
   }
-  const sources = reportSources(texts, record);
+  const sources = reportSources(record);
   reasons.push(...decisionIdReasons(decided, sources, correctedReport?.judgments.map((j) => j.id) ?? []));
   if (correctedReport !== undefined) {
     const report = {

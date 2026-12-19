@@ -107,7 +107,7 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   await scan(page);
   await toDebrief.click();
 
-  const route = panel.getByText("עדיין לא הגעה");
+  const route = panel.getByText(words["classification.not-yet-arrived"]);
   await expect(route).toBeVisible({ timeout: WITHIN });
   await inHebrew();
   await panel.getByRole("button", { name: words["dispute.talk-about-this"] }).first().click();
@@ -124,6 +124,9 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   await expect(panel.getByRole("group", { name: words["dispute.decision"] })).toBeVisible({ timeout: WITHIN });
   await panel.getByRole("button", { name: pilotOptionWords.useful, exact: true }).click();
   await expect(panel.getByText(words["feedback.acknowledgment"])).toBeVisible();
+  await expect(panel.getByRole("listitem").filter({ hasText: pilotOptionWords.useful })).toHaveText([
+    pilotOptionWords.useful,
+  ]);
   await inHebrew();
   await expect
     .poll(() => languageEvents(THIRD_PILOT).map((e) => e.step), { timeout: WITHIN })

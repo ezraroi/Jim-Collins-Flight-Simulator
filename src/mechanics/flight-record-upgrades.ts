@@ -20,6 +20,15 @@ const SecondTurn = z.looseObject({
   package: z.looseObject({ validPerturbations: z.array(z.looseObject({})), runtimeBoundaries: z.unknown().optional() }),
 });
 
+const Classified = z.looseObject({ classification: z.looseObject({}) });
+const Corrected = z.looseObject({ correctedReport: Classified });
+
+function routeNamingItsLabel(output: unknown): unknown {
+  const report = Classified.safeParse(output);
+  if (!report.success) return output;
+  return { ...report.data, classification: { ...report.data.classification, routeNamesLabel: true } };
+}
+
 /** MVP §11, *The flight record*; ADR 0001 */
 export const UPGRADES: readonly Upgrade[] = [
   // #114; DR-0024
@@ -41,6 +50,17 @@ export const UPGRADES: readonly Upgrade[] = [
     to: "0.9",
     step: "request",
     data: (data) => ({ language: LANGUAGE_BEFORE_THE_CHOICE, ...Data.parse(data) }),
+  },
+  // #161; EV-07, IF-18
+  { to: "0.11", step: "evaluator", output: routeNamingItsLabel },
+  {
+    to: "0.11",
+    step: "dispute decision",
+    output: (output) => {
+      const decision = Corrected.safeParse(output);
+      if (!decision.success) return output;
+      return { ...decision.data, correctedReport: routeNamingItsLabel(decision.data.correctedReport) };
+    },
   },
 ];
 

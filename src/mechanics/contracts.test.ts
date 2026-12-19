@@ -23,7 +23,9 @@ import { Capability, FlightPackage } from "@/authored/flight-package.schema";
 import { FlightEvent, FlightRecord, keyOf } from "@/authored/flight-record.schema";
 import { FLIGHT_LANGUAGES, FlightLanguage } from "@/authored/flight-languages";
 import {
+  AIM_MEANING_WORDS,
   AIM_WORDS,
+  CLASSIFICATION_WORDS,
   INTERFACE_SPECIFICATION_VERSION,
   ENGLISH_PILOT_OPTION_WORDS,
   ENGLISH_WORDS,
@@ -45,13 +47,7 @@ import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import { loadCollins } from "./collins";
 import { loadAuthoredTexts } from "./authored-texts";
 import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
-import {
-  checkEvaluationReport,
-  decisionIdReasons,
-  labelWordsIn,
-  pilotView,
-  type ReportSources,
-} from "./evaluation-report-checks";
+import { checkEvaluationReport, decisionIdReasons, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { designerContentOf } from "./fake-anthropic";
 import { field } from "./field";
@@ -195,8 +191,6 @@ const reportBundle = (() => {
       .find((b) => !b.entries.some((e) => e.nodeId === fireBulletsThenCannonballs)),
   );
 })();
-const labelWordsOf = (language: FlightLanguage) =>
-  labelWordsIn(defined(AUTHORED_TEXTS.get(FLIGHT_LANGUAGES[language].text)));
 const sourcesFor = (pkg: FlightPackage, file: string): ReportSources => {
   const f = turnsFixture(file);
   const moves = f.turns.map((t) => RuntimeTurn.parse(t).move);
@@ -206,7 +200,6 @@ const sourcesFor = (pkg: FlightPackage, file: string): ReportSources => {
     runtimeText: f.turns.map((t) => RuntimeTurn.parse(t).message).join("\n\n"),
     bundle: reportBundle,
     route: declaredRoute(moves, f.pilotReplies, pkg),
-    labelWords: labelWordsOf("english"),
     earlierJudgmentIds: [],
   };
 };
@@ -1047,22 +1040,86 @@ describe("K20 The two hand-written Evaluation Reports pass every report check: f
 
   test("K20 the pilot view carries no internal material", () => {
     const pv =
-      JSON.stringify(pilotView(EvaluationReport.parse(report01))) +
-      JSON.stringify(pilotView(EvaluationReport.parse(report02)));
+      JSON.stringify(pilotView(EvaluationReport.parse(report01), ENGLISH_WORDS)) +
+      JSON.stringify(pilotView(EvaluationReport.parse(report02), ENGLISH_WORDS));
     expect(pv).not.toContain("could disconfirm Daniel's own framing\"");
     expect(pv).not.toMatch(/undeclaredHelp|packageProblems|"from"|"label"/);
   });
 
+  test.each<[FlightLanguage, OutcomeLabel, string]>([
+    [
+      "english",
+      "independent arrival",
+      "This counts as an independent arrival: you showed the skill this flight was testing, without help.",
+    ],
+    [
+      "english",
+      "scaffolded arrival",
+      "This counts as a scaffolded arrival: you showed the skill this flight was testing, after some help.",
+    ],
+    [
+      "english",
+      "not yet arrived",
+      "This counts as not yet arrived: you didn't show the skill this flight was testing this time.",
+    ],
+    [
+      "english",
+      "productive stopping",
+      "This counts as productive stopping: going on would have added little, and the skill this flight was testing is still open.",
+    ],
+    [
+      "english",
+      "pilot-ended session",
+      "This counts as a pilot-ended session: you ended the flight before the skill it was testing could be seen.",
+    ],
+    ["hebrew-feminine", "independent arrival", "זו הגעה עצמאית: הראית את המיומנות שהטיסה הזאת בחנה, בלי עזרה."],
+    ["hebrew-feminine", "scaffolded arrival", "זו הגעה נתמכת: הראית את המיומנות שהטיסה הזאת בחנה, אחרי קצת עזרה."],
+    ["hebrew-feminine", "not yet arrived", "זו עדיין לא הגעה: הפעם לא הראית את המיומנות שהטיסה הזאת בחנה."],
+    [
+      "hebrew-feminine",
+      "productive stopping",
+      "זו עצירה פורייה: המשך השיחה לא היה מוסיף הרבה, והמיומנות שהטיסה הזאת בחנה עדיין פתוחה.",
+    ],
+    [
+      "hebrew-feminine",
+      "pilot-ended session",
+      "זה סיום ביוזמתך: סיימת את הטיסה לפני שאפשר היה לראות את המיומנות שהיא בחנה.",
+    ],
+  ])(
+    "K20 in %s the pilot view ends the route of a report classified %s with its fixed sentence, once (EV-07, IF-18)",
+    (language, label, sentence) => {
+      const report = structuredClone(report01);
+      merge(report, ["classification"], { label, route: "The flight, in plain words." });
+      const { route } = pilotView(EvaluationReport.parse(report), FLIGHT_LANGUAGES[language].words);
+      expect(route).toBe(`The flight, in plain words. ${sentence}`);
+    },
+  );
+
+  test("K20 a route written when the Evaluator named the label itself is shown as it was written (EV-07; ADR 0001)", () => {
+    const report = structuredClone(report01);
+    const route = "You got there with help, so this counts as a scaffolded arrival.";
+    merge(report, ["classification"], { route, routeNamesLabel: true });
+    expect(pilotView(EvaluationReport.parse(report), ENGLISH_WORDS).route).toBe(route);
+  });
+
+  test("K20 the pilot view says which judgments quote the Collins material, and never the quote (IF-21)", () => {
+    const report = structuredClone(report01);
+    put(report, ["judgments", 0, "evidence", 1], { from: "bundle", quote: "PLANTED-COLLINS-QUOTE" });
+    const { judgments } = pilotView(EvaluationReport.parse(report), ENGLISH_WORDS);
+    expect(judgments.map((j) => j.quotesCollins)).toEqual(judgments.map((_, i) => i === 0));
+    expect(JSON.stringify(judgments)).not.toContain("PLANTED-COLLINS-QUOTE");
+  });
+
   test("K20 no field of the pilot view but the aim, which the screen shows in its own word, holds a section sign, a version or a file name (IF-11, IF-18; §1.1)", () => {
     const leaks = [report01, report02].flatMap((r) => {
-      const { criteria, ...rest } = pilotView(EvaluationReport.parse(r));
+      const { criteria, ...rest } = pilotView(EvaluationReport.parse(r), ENGLISH_WORDS);
       const { aim: _aim, ...otherCriteria } = criteria;
       return [JSON.stringify(rest), JSON.stringify(otherCriteria)].filter((s) =>
         /§|\b\d+\.\d+\b|\.(md|ts|json)\b/.test(s),
       );
     });
     expect(leaks).toEqual([]);
-    expect(pilotView(EvaluationReport.parse(report01)).criteria.aim).toMatch(/§/);
+    expect(pilotView(EvaluationReport.parse(report01), ENGLISH_WORDS).criteria.aim).toMatch(/§/);
   });
 
   test("K20 the flight-01 Feedback Record passes", () => {
@@ -1070,7 +1127,7 @@ describe("K20 The two hand-written Evaluation Reports pass every report check: f
   });
 });
 
-describe("K21 Bad reports fail, each for its own rule: a quote the transcript lacks, and a blank quote (EV-03); independent arrival over a declared scaffold, and over recorded undeclared help (EV-05); a criterion not in the Evaluation Contract, and an attractive failure not in the package (EV-09); a contestable judgment with no rationale (schema); a classification citing a missing judgment; a judgment that quotes no words of the pilot (PC P10); an attractive failure quoting the Runtime's words; a route that does not name its label (EV-07). The pilot view carries the route, not the bare label.", () => {
+describe("K21 Bad reports fail, each for its own rule: a quote the transcript lacks, and a blank quote (EV-03); independent arrival over a declared scaffold, and over recorded undeclared help (EV-05); a criterion not in the Evaluation Contract, and an attractive failure not in the package (EV-09); a contestable judgment with no rationale (schema); a classification citing a missing judgment; a judgment that quotes no words of the pilot (PC P10); an attractive failure quoting the Runtime's words. The pilot view carries the route, not the bare label.", () => {
   const bad = (edit: (r: unknown) => void, s: ReportSources = src01, base = report01) => {
     const r = structuredClone(base);
     edit(r);
@@ -1142,14 +1199,6 @@ describe("K21 Bad reports fail, each for its own rule: a quote the transcript la
           );
         }),
       "EV-03",
-    ],
-    [
-      "route that does not name its label",
-      () =>
-        bad((r) => {
-          put(r, ["classification", "route"], "You got there with help.");
-        }),
-      "EV-07",
     ],
   ])("K21 fails on a planted report with a %s", (_name, violations, rule) => {
     expectFails(violations(), rule);
@@ -2384,30 +2433,27 @@ describe("K37 The interface specification's words (IF-nn): every word ID and opt
     expect(new Set(words).size).toBe(Capability.options.length);
     for (const word of words) expect(word).not.toMatch(/§|PC|\d/);
     expect(ENGLISH_WORDS[AIM_WORDS["PC §9.4 Investigation"]]).toBe("Investigation");
+    expect(ENGLISH_WORDS[AIM_MEANING_WORDS[AIM_WORDS["PC §9.4 Investigation"]]]).toBe(
+      "Finding what you most need to know, and asking what could prove your first reading wrong.",
+    );
   });
 });
 
-describe("K47 The flight's language (IF-38). Every choice has a language text, whose Part 1 gives words for every outcome label; the two Hebrew texts differ only in the form of address; every word of a Hebrew screen is written in Hebrew but the languages' own names; a Hebrew route passes EV-07 when it names its label in Hebrew and fails when it does not; and the route's English stays refused in Hebrew.", () => {
+describe("K47 The flight's language (IF-38). Every choice has a language text, whose Part 1 gives words for every outcome label; the two Hebrew texts differ only in the form of address; every word of a Hebrew screen is written in Hebrew but the languages' own names; and the sentence code ends a route with holds the same words for its label as the text the components read.", () => {
   const textOf = (language: FlightLanguage) => defined(AUTHORED_TEXTS.get(FLIGHT_LANGUAGES[language].text));
-  const routed = (route: string, language: FlightLanguage) => {
-    const report = structuredClone(report01);
-    merge(report, ["classification"], { route });
-    return reasonsOf(checkEvaluationReport(report, { ...src01, labelWords: labelWordsOf(language) })).filter((r) =>
-      r.startsWith("EV-07"),
-    );
-  };
-  const { label } = EvaluationReport.parse(report01).classification;
+  const labelWordsOf = (language: FlightLanguage) => (label: OutcomeLabel) =>
+    defined(
+      textOf(language)
+        .split("\n")
+        .find((line) => line.startsWith(`| ${label} |`)),
+    )
+      .split("|")
+      .map((cell) => cell.trim())[2];
 
   test.each(FlightLanguage.options)("K47 the %s text gives every label its own words, and a version", (language) => {
     const words = OutcomeLabel.options.map(labelWordsOf(language));
     expect(new Set(words).size).toBe(words.length);
     expect(textOf(language)).toMatch(/^\*\*Version:\*\* \d/m);
-  });
-
-  test("K47 a text with no words for a label is refused", () => {
-    expect(() => labelWordsIn(textOf("english").replace(/^\| not yet arrived.*$/m, ""))("not yet arrived")).toThrow(
-      "not yet arrived",
-    );
   });
 
   test("K47 in English each label is its own words", () => {
@@ -2431,13 +2477,13 @@ describe("K47 The flight's language (IF-38). Every choice has a language text, w
     expect(notHebrew).toEqual(["language.english", "chat.in-progress"]);
   });
 
-  test("K47 a Hebrew route names its label in Hebrew, and a route that does not is refused (EV-07)", () => {
-    const named = `הטיסה נגמרה כאן, ולכן זו ${labelWordsOf("hebrew-feminine")(label)}.`;
-    expect(routed(named, "hebrew-feminine")).toEqual([]);
-    expect(routed("הטיסה נגמרה כאן.", "hebrew-feminine")).toHaveLength(1);
-    expect(routed(`The flight ended here: ${label}.`, "hebrew-feminine")).toHaveLength(1);
-    expect(routed(named, "english")).toHaveLength(1);
-  });
+  test.each(FlightLanguage.options)(
+    "K47 in %s the sentence that ends a route names its label in the words the language text gives (EV-07)",
+    (language) => {
+      for (const label of OutcomeLabel.options)
+        expect(FLIGHT_LANGUAGES[language].words[CLASSIFICATION_WORDS[label]]).toContain(labelWordsOf(language)(label));
+    },
+  );
 
   test("K47 a request names its language, and one with none or an unknown one is refused", () => {
     const request = (data: object) =>

@@ -2,6 +2,7 @@ import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
 import { EvaluatorOutput } from "@/authored/evaluation-report.schema";
+import { ENGLISH_WORDS } from "@/authored/interface-words";
 import { EVALUATOR_DEBRIEF_INPUT_CONTRACT } from "@/authored/evaluator-input-contract";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import { RuntimeMove, RuntimeTurn } from "@/authored/runtime-move.schema";
@@ -192,7 +193,11 @@ describe("End flight queues the debrief, and the job writes an Evaluation Report
     });
     const [report] = evaluationReports(record);
     if (report === undefined) throw new Error("a report was expected");
-    expect(await debriefOf(store(), pilotId)).toEqual({ flightId, stands: "shown", view: pilotView(report) });
+    expect(await debriefOf(store(), pilotId)).toEqual({
+      flightId,
+      stands: "shown",
+      view: pilotView(report, ENGLISH_WORDS),
+    });
   });
 
   test("the job run again adds nothing and calls no model", async () => {

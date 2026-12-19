@@ -1,8 +1,8 @@
 import { z } from "zod/v4";
-import { EvaluatorOutput } from "./evaluation-report.schema";
+import { EvaluatorOutput, RecordedEvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.8";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.9";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -181,28 +181,34 @@ const decisionRules = (d: DecisionLike, ctx: z.RefinementCtx) => {
   }
 };
 
+const decisionOutput = <Report extends z.ZodType>(report: Report) =>
+  z
+    .object({
+      ...decisionFields,
+      // MVP §5
+      correctedReport: report
+        .optional()
+        .describe("Required for, and only for, a corrected report: its content. EV-17."),
+    })
+    .strict()
+    .check(
+      z.superRefine((d, ctx) => {
+        decisionRules(d, ctx);
+        if ((d.outcome === "corrected report") !== (d.correctedReport !== undefined)) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["correctedReport"],
+            message: "a corrected report, and only one, carries the report's content (EV-17)",
+          });
+        }
+      }),
+    );
+
 /** EV-17; MVP §5 */
-export const DisputeDecisionOutput = z
-  .object({
-    ...decisionFields,
-    // MVP §5
-    correctedReport: EvaluatorOutput.optional().describe(
-      "Required for, and only for, a corrected report: its content. EV-17.",
-    ),
-  })
-  .strict()
-  .check(
-    z.superRefine((d, ctx) => {
-      decisionRules(d, ctx);
-      if ((d.outcome === "corrected report") !== (d.correctedReport !== undefined)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["correctedReport"],
-          message: "a corrected report, and only one, carries the report's content (EV-17)",
-        });
-      }
-    }),
-  );
+export const DisputeDecisionOutput = decisionOutput(EvaluatorOutput);
+
+/** ADR 0001; flight-record-upgrades.ts */
+export const RecordedDisputeDecisionOutput = decisionOutput(RecordedEvaluatorOutput);
 
 const Opened = FeedbackOpened.extend({
   kind: z.literal("opened"),

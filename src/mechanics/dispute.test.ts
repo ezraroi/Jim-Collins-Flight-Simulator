@@ -208,6 +208,7 @@ async function debriefed(
 }
 
 const J1: DisputeTarget = { kind: "judgment", judgmentId: "j1" };
+const J2: DisputeTarget = { kind: "judgment", judgmentId: "j2" };
 const ROUTE: DisputeTarget = { kind: "debrief", about: "classification" };
 const STANDARD: DisputeTarget = { kind: "debrief", about: "standard" };
 const MISSED: DisputeTarget = { kind: "debrief", about: "omission" };
@@ -313,7 +314,51 @@ describe("the pilot opens a conversation about a judgment, and the Evaluator's f
       ).ok,
     ).toBe(false);
     expect(DisputeOpening.safeParse({ target: J1, option: "useful" }).success).toBe(false);
-    expect(DisputeOpening.safeParse({ target: J1, option: "collins" }).success).toBe(true);
+    expect(DisputeOpening.safeParse({ target: J2, option: "collins" }).success).toBe(true);
+  });
+
+  test("the Collins option is taken on a judgment that quotes the Collins material and on what the debrief missed; on any other judgment, the route and the standard it is refused and writes nothing, while every other option is taken there (IF-21)", async () => {
+    const openedOn = async (target: DisputeTarget, option: "collins" | "factual") => {
+      const { pilotId, flightId } = await debriefed();
+      const { ok } = await openDispute(pilotActs(), pilotId, { target, option });
+      const record = await store().flight(pilotId, flightId);
+      expect(record.filter((e) => e.step === "feedback opened")).toHaveLength(ok ? 1 : 0);
+      return ok;
+    };
+    for (const target of [J2, MISSED]) expect(await openedOn(target, "collins")).toBe(true);
+    for (const target of [J1, ROUTE, STANDARD]) {
+      expect(await openedOn(target, "collins")).toBe(false);
+      expect(await openedOn(target, "factual")).toBe(true);
+    }
+  });
+
+  test("a Collins conversation opened on the standard under the older rule stays, and is talked through and decided (IF-21)", async () => {
+    const { pilotId, flightId } = await debriefed();
+    const [report] = evaluationReports(await store().flight(pilotId, flightId));
+    await write([
+      FlightEvent.parse({
+        ...{ flightId, pilotId, step: "feedback opened", attempt: "older", turnIndex: 0, retry: 0, at: now() },
+        data: {
+          option: "collins",
+          category: "Collins/content correction",
+          disputeType: "Collins/content correction",
+          target: { ...STANDARD, evaluationReportId: report?.id },
+        },
+      }),
+    ]);
+    const services = servicesWith(
+      fakeAnthropic({ decision: [{ decision: () => ({ outcome: "not judged", reason: "R." }) }] }),
+    );
+    await talkTurn(services, pilotId, flightId, "older", 1, heard());
+    expect((await endTalk(pilotActs(), pilotId)).ok).toBe(true);
+    const [job] = await queuedDecisions(flightId);
+    await decideDispute(services, job);
+    expect(await threadOf(pilotId)).toMatchObject({
+      target: STANDARD,
+      option: "collins",
+      stands: "decided",
+      decision: "R.",
+    });
   });
 
   test("no conversation opens before the debrief is shown", async () => {
@@ -1213,7 +1258,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     });
     expect(reasonsOf(factual).join(" ")).toContain("only a Collins dispute picks a Collins entry");
     const unknown = await openDispute(pilotActs(), flight.pilotId, {
-      target: J1,
+      target: J2,
       option: "collins",
       collinsEntryNodeId: "no-such-node",
     });
@@ -1226,7 +1271,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     const flight = await debriefed();
     const held = bundleOf(await store().flight(flight.pilotId, flight.flightId)).drawnConceptId;
     const { opened, talks, decisions } = await talkedThrough(flight, {
-      target: J1,
+      target: J2,
       option: "collins",
       collinsEntryNodeId: held,
     });
@@ -1246,7 +1291,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     const picked = article();
     const { talks, decisions } = await talkedThrough(
       flight,
-      { target: J1, option: "collins", collinsEntryNodeId: picked.id },
+      { target: J2, option: "collins", collinsEntryNodeId: picked.id },
       { fake: fakeAnthropic({ decision: [{ status: 500 }] }) },
     );
     expect(talks.map((t) => t.turnIndex)).toEqual([1, 3]);
@@ -1265,7 +1310,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     const CHANGED = "PLANTED-COPY-CHANGED-AFTER-THE-TALK-BEGAN";
     const { talks, decisions } = await talkedThrough(
       flight,
-      { target: J1, option: "collins", collinsEntryNodeId: picked.id },
+      { target: J2, option: "collins", collinsEntryNodeId: picked.id },
       { later: markedCopy(picked.id, CHANGED) },
     );
     for (const call of [...talks, ...decisions]) expect(entryPart(call)?.content).toEqual(collins.node(picked.id));
@@ -1278,7 +1323,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     const unpicked = await debriefed();
     await talkedThrough(
       unpicked,
-      { target: J1, option: "collins" },
+      { target: J2, option: "collins" },
       { fake: fakeAnthropic({ decision: [notJudged] }) },
     );
     expect(await threadOf(unpicked.pilotId)).toMatchObject({ stands: "decided", decision: judged });
@@ -1286,7 +1331,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     const picked = await debriefed();
     const { decisions } = await talkedThrough(
       picked,
-      { target: J1, option: "collins", collinsEntryNodeId: article().id },
+      { target: J2, option: "collins", collinsEntryNodeId: article().id },
       { fake: fakeAnthropic({ decision: [notJudged] }) },
     );
     expect(decisions.map((c) => [c.retry, "outcome" in c.data ? c.data.outcome : null])).toEqual([
@@ -1322,7 +1367,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     const unpicked = await debriefed();
     const { decisions } = await talkedThrough(
       unpicked,
-      { target: J1, option: "collins" },
+      { target: J2, option: "collins" },
       { fake: fakeAnthropic({ decision: [outside, { decision: inBundle }] }) },
     );
     expect(decisions.map((c) => [c.retry, "outcome" in c.data ? c.data.outcome : null])).toEqual([
@@ -1341,7 +1386,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     });
     const loaded = await talkedThrough(
       picked,
-      { target: J1, option: "collins", collinsEntryNodeId: article().id },
+      { target: J2, option: "collins", collinsEntryNodeId: article().id },
       { fake: fakeAnthropic({ decision: [{ decision: fromEntry }] }) },
     );
     expect(loaded.decisions.map((c) => [c.retry, "outcome" in c.data ? c.data.outcome : null])).toEqual([
@@ -1358,14 +1403,10 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     const flight = await debriefed(pilotId);
     const { feedbackId } = await talkedThrough(
       flight,
-      { target: J1, option: "collins", collinsEntryNodeId: picked.id },
+      { target: J2, option: "collins", collinsEntryNodeId: picked.id },
       { first: copy, fake },
     );
-    await talkedThrough(
-      flight,
-      { target: { kind: "judgment", judgmentId: "j2" }, option: "collins" },
-      { first: copy, fake },
-    );
+    await talkedThrough(flight, { target: MISSED, option: "collins" }, { first: copy, fake });
     await talkedThrough(flight, { target: J1, option: "factual" }, { first: copy, fake });
     expect(await doneAtTheDebrief(pilotActs(), pilotId)).toMatchObject({ ok: true, value: { left: true } });
     const analyzed = (await queue().fetch<unknown>("session-analyzer", { batchSize: 50 }))
@@ -1374,9 +1415,9 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     expect(analyzed).toHaveLength(1);
     for (const job of analyzed) await analyzeSession(servicesWith(fakeAnthropic(), TEXTS, MODELS, copy), job);
     const next = await debriefed(pilotId);
-    await talkedThrough(next, { target: J1, option: "collins" }, { first: copy, fake });
+    await talkedThrough(next, { target: J2, option: "collins" }, { first: copy, fake });
     const other = await debriefed();
-    await talkedThrough(other, { target: J1, option: "collins" }, { first: copy, fake });
+    await talkedThrough(other, { target: J2, option: "collins" }, { first: copy, fake });
 
     const records = [...(await store().pilotFlights(pilotId)), ...(await store().pilotFlights(other.pilotId))];
     const calls = records.flat().filter((e) => "context" in e.data);

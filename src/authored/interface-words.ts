@@ -1,7 +1,8 @@
+import type { OutcomeLabel } from "./evaluation-report.schema";
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.10";
+export const INTERFACE_SPECIFICATION_VERSION = "0.11";
 
 export const ENGLISH_WORDS = {
   "app.title": "Flight Simulator",
@@ -68,10 +69,20 @@ export const ENGLISH_WORDS = {
   "debrief.cannot": "The debrief can't be written for this flight. Your flight is saved.",
   "judgment.direct": "From the transcript",
   "judgment.contestable": "A judgment call",
+  "classification.independent-arrival":
+    "This counts as an independent arrival: you showed the skill this flight was testing, without help.",
+  "classification.scaffolded-arrival":
+    "This counts as a scaffolded arrival: you showed the skill this flight was testing, after some help.",
+  "classification.not-yet-arrived":
+    "This counts as not yet arrived: you didn't show the skill this flight was testing this time.",
+  "classification.productive-stopping":
+    "This counts as productive stopping: going on would have added little, and the skill this flight was testing is still open.",
+  "classification.pilot-ended-session":
+    "This counts as a pilot-ended session: you ended the flight before the skill it was testing could be seen.",
   "debrief.judged-against": "What this flight was judged against",
   "debrief.aim": "Aim",
-  "debrief.evidence-of-arrival": "Evidence of arrival",
-  "debrief.attractive-failures": "Attractive failures in this flight",
+  "debrief.evidence-of-arrival": "What would show it",
+  "debrief.attractive-failures": "Tempting mistakes you made",
   "debrief.more-detail": "More detail",
   "debrief.corrected": "Corrected after your question",
   "debrief.see-original": "See the original",
@@ -84,6 +95,15 @@ export const ENGLISH_WORDS = {
   "aim.advisory-intervention-craft": "Advisory intervention craft",
   "aim.adaptive-response": "Adaptive response",
   "aim.transfer": "Transfer",
+  "aim-meaning.recognition": "Seeing the strategic pattern beneath the story, before anyone names it.",
+  "aim-meaning.conceptual-accuracy":
+    "Using Collins's ideas faithfully: how they work, where they stop, and how they differ from each other.",
+  "aim-meaning.discrimination": "Choosing between several ideas that could fit, or seeing that none of them does.",
+  "aim-meaning.investigation":
+    "Finding what you most need to know, and asking what could prove your first reading wrong.",
+  "aim-meaning.advisory-intervention-craft": "Making the right move at the right moment, in words that fit the client.",
+  "aim-meaning.adaptive-response": "Changing your thinking and your next move when new facts or resistance appear.",
+  "aim-meaning.transfer": "Using the same skill in an unfamiliar situation.",
 
   "dispute.talk-about-this": "Talk about this",
   "dispute.talk-about-missed": "Talk about something the debrief missed",
@@ -114,8 +134,8 @@ export const ENGLISH_PILOT_OPTION_WORDS = {
   collins: "The Collins point doesn't hold",
   judgment: "I read it differently",
   criterion: "That standard doesn't fit this scene",
-  "too-heavy": "Too heavy",
-  "too-light": "Too light",
+  "too-heavy": "The conversation was too demanding",
+  "too-light": "The conversation was too easy",
   useful: "Useful",
   "not-useful": "Not useful",
 } as const satisfies Record<keyof typeof PILOT_OPTIONS, string>;
@@ -184,10 +204,16 @@ export const HEBREW_WORDS: Words = {
   "debrief.cannot": "אי אפשר לכתוב תחקיר לטיסה הזאת. הטיסה שלך שמורה.",
   "judgment.direct": "מתוך השיחה",
   "judgment.contestable": "עניין של שיקול דעת",
+  "classification.independent-arrival": "זו הגעה עצמאית: הראית את המיומנות שהטיסה הזאת בחנה, בלי עזרה.",
+  "classification.scaffolded-arrival": "זו הגעה נתמכת: הראית את המיומנות שהטיסה הזאת בחנה, אחרי קצת עזרה.",
+  "classification.not-yet-arrived": "זו עדיין לא הגעה: הפעם לא הראית את המיומנות שהטיסה הזאת בחנה.",
+  "classification.productive-stopping":
+    "זו עצירה פורייה: המשך השיחה לא היה מוסיף הרבה, והמיומנות שהטיסה הזאת בחנה עדיין פתוחה.",
+  "classification.pilot-ended-session": "זה סיום ביוזמתך: סיימת את הטיסה לפני שאפשר היה לראות את המיומנות שהיא בחנה.",
   "debrief.judged-against": "מול מה נבחנה הטיסה הזאת",
   "debrief.aim": "מטרה",
-  "debrief.evidence-of-arrival": "מה מראה על הגעה",
-  "debrief.attractive-failures": "כשלים מפתים בטיסה הזאת",
+  "debrief.evidence-of-arrival": "מה היה מראה את זה",
+  "debrief.attractive-failures": "טעויות מפתות שעשית",
   "debrief.more-detail": "פירוט נוסף",
   "debrief.corrected": "תוקן בעקבות השאלה שלך",
   "debrief.see-original": "הצגת הגרסה המקורית",
@@ -200,6 +226,14 @@ export const HEBREW_WORDS: Words = {
   "aim.advisory-intervention-craft": "אומנות ההתערבות בייעוץ",
   "aim.adaptive-response": "תגובה מסתגלת",
   "aim.transfer": "העברה להקשר חדש",
+  "aim-meaning.recognition": "לראות את הדפוס האסטרטגי שמתחת לסיפור, לפני שמישהו קורא לו בשם.",
+  "aim-meaning.conceptual-accuracy":
+    "להשתמש ברעיונות של קולינס בנאמנות: איך הם פועלים, איפה הם נעצרים ובמה הם שונים זה מזה.",
+  "aim-meaning.discrimination": "לבחור בין כמה רעיונות שיכולים להתאים, או לראות שאף אחד מהם לא מתאים.",
+  "aim-meaning.investigation": "למצוא מה הכי חשוב לך לדעת, ולשאול מה יכול להראות שהקריאה הראשונה שלך שגויה.",
+  "aim-meaning.advisory-intervention-craft": "לעשות את המהלך הנכון ברגע הנכון, במילים שמתאימות ללקוח.",
+  "aim-meaning.adaptive-response": "לשנות את החשיבה ואת המהלך הבא כשמופיעות עובדות חדשות או התנגדות.",
+  "aim-meaning.transfer": "להשתמש באותה מיומנות במצב לא מוכר.",
 
   "dispute.talk-about-this": "לדבר על זה",
   "dispute.talk-about-missed": "לדבר על משהו שחסר בתחקיר",
@@ -226,8 +260,8 @@ export const HEBREW_PILOT_OPTION_WORDS: PilotOptionWords = {
   collins: "הטענה בשם קולינס לא מחזיקה",
   judgment: "אני רואה את זה אחרת",
   criterion: "אמת המידה הזאת לא מתאימה לסצנה",
-  "too-heavy": "כבד מדי",
-  "too-light": "קל מדי",
+  "too-heavy": "השיחה הייתה תובענית מדי",
+  "too-light": "השיחה הייתה קלה מדי",
   useful: "מועיל",
   "not-useful": "לא מועיל",
 };
@@ -241,3 +275,24 @@ export const AIM_WORDS = {
   "PC §9.6 Adaptive response": "aim.adaptive-response",
   "PC §9.7 Transfer": "aim.transfer",
 } as const satisfies Record<(typeof Capability)["options"][number], WordId>;
+
+type AimWord = (typeof AIM_WORDS)[keyof typeof AIM_WORDS];
+
+export const AIM_MEANING_WORDS = {
+  "aim.recognition": "aim-meaning.recognition",
+  "aim.conceptual-accuracy": "aim-meaning.conceptual-accuracy",
+  "aim.discrimination": "aim-meaning.discrimination",
+  "aim.investigation": "aim-meaning.investigation",
+  "aim.advisory-intervention-craft": "aim-meaning.advisory-intervention-craft",
+  "aim.adaptive-response": "aim-meaning.adaptive-response",
+  "aim.transfer": "aim-meaning.transfer",
+} as const satisfies Record<AimWord, WordId>;
+
+/** IF-18 */
+export const CLASSIFICATION_WORDS = {
+  "independent arrival": "classification.independent-arrival",
+  "scaffolded arrival": "classification.scaffolded-arrival",
+  "not yet arrived": "classification.not-yet-arrived",
+  "productive stopping": "classification.productive-stopping",
+  "pilot-ended session": "classification.pilot-ended-session",
+} as const satisfies Record<OutcomeLabel, WordId>;

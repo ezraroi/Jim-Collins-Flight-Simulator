@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { FLIGHT_LANGUAGES } from "../src/authored/flight-languages";
-import { AIM_WORDS, ENGLISH_PILOT_OPTION_WORDS, ENGLISH_WORDS } from "../src/authored/interface-words";
+import {
+  AIM_MEANING_WORDS,
+  AIM_WORDS,
+  ENGLISH_PILOT_OPTION_WORDS,
+  ENGLISH_WORDS,
+} from "../src/authored/interface-words";
 import { collinsPlainHeading, collinsPlainText } from "../src/mechanics/collins-markdown";
 import {
   AFTER_END,
@@ -436,7 +441,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await scan(page);
   });
 
-  test("the debrief opens over the read-only conversation and shows only the pilot view, in IF-18's order, the aim in its own word and nothing of the system's own material; a return by the entry finds it where it stood (IF-15 to IF-18, IF-29; IF-11; §1.1)", async ({
+  test("the debrief opens over the read-only conversation and shows only the pilot view, in IF-18's order, the route ended by the one sentence that names its classification, the aim in its own word with its sentence, and nothing of the system's own material; a return by the entry finds it where it stood (IF-15 to IF-18, IF-29; IF-11; §1.1)", async ({
     page,
   }) => {
     await signIn(page, SECOND_PILOT);
@@ -458,7 +463,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       ENGLISH_WORDS["judgment.contestable"],
       "Your first question went to what changed.",
       "What changed in the last two",
-      "so this counts as not yet arrived",
+      `The flight ended before a defensible move. ${ENGLISH_WORDS["classification.not-yet-arrived"]}`,
       ENGLISH_WORDS["debrief.judged-against"],
       ENGLISH_WORDS["debrief.aim"],
       ENGLISH_WORDS["debrief.evidence-of-arrival"],
@@ -467,9 +472,10 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     ].map(at);
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    const aimWords = Object.values(AIM_WORDS).map((id) => ENGLISH_WORDS[id]);
-    const aim = panel.getByRole("definition").first();
-    expect(aimWords).toContain(await aim.innerText());
+    const aims = Object.values(AIM_WORDS).map((id) => [ENGLISH_WORDS[id], ENGLISH_WORDS[AIM_MEANING_WORDS[id]]]);
+    const aim = await panel.getByRole("definition").allInnerTexts();
+    expect(aims).toContainEqual(aim.slice(0, 2));
+    expect(text.split("This counts as")).toHaveLength(2);
     expect(text).not.toContain("§");
     expect(text).not.toMatch(/\b\d+\.\d+\b/);
     expect(text).not.toMatch(/\.(md|ts|json)\b/);
@@ -480,7 +486,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await scan(page);
   });
 
-  test("talking about a judgment: the four options, none picked, and a picked option a return does not keep; a double click on start opens one conversation, the Evaluator's turn streaming under its label; I'm done brings the decision's explanation and nothing else of it, a return finding each stage where it stood; the option used about that judgment is then disabled (IF-20, IF-21, IF-23 to IF-26, IF-29)", async ({
+  test("talking about a judgment: the options, none picked, the Collins one only on a judgment that quotes the Collins material and under something missed, and a picked option a return does not keep; a double click on start opens one conversation, the Evaluator's turn streaming under its label; I'm done brings the decision's explanation and nothing else of it, a return finding each stage where it stood; the option used about that judgment is then disabled (IF-20, IF-21, IF-23 to IF-26, IF-29)", async ({
     page,
   }) => {
     await signIn(page, SECOND_PILOT);
@@ -489,11 +495,27 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
     expect((await panel.innerText()).toLowerCase()).not.toContain("dispute");
     const talks = panel.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-this"] });
-    await expect(talks).toHaveCount(3);
+    await expect(talks).toHaveCount(4);
     await expect(panel.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-missed"] })).toBeEnabled();
 
-    await talks.first().click();
-    const options = Object.values(DISPUTE_OPTION_WORDS).map((words) => panel.getByRole("button", { name: words }));
+    const collins = panel.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.collins });
+    const criterion = panel.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.criterion });
+    const missed = panel.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-missed"] });
+    for (const [talk, offered] of [
+      [talks.nth(1), 1],
+      [missed, 1],
+      [talks.nth(2), 0],
+      [talks.nth(3), 0],
+      [talks.first(), 0],
+    ] as const) {
+      await talk.click();
+      await expect(talk).toHaveAttribute("aria-expanded", "true");
+      await expect(criterion).toHaveCount(1);
+      await expect(collins).toHaveCount(offered);
+    }
+    const options = Object.entries(DISPUTE_OPTION_WORDS)
+      .filter(([option]) => option !== "collins")
+      .map(([, words]) => panel.getByRole("button", { name: words }));
     for (const option of options) await expect(option).toHaveAttribute("aria-pressed", "false");
     const start = panel.getByRole("button", { name: ENGLISH_WORDS["dispute.start"] });
     const judgment = panel.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.judgment });
@@ -559,41 +581,77 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(panel.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.criterion })).toBeEnabled();
   });
 
-  test("talking about the standard: picking the Collins option offers a type-ahead over the copy's names, which matches what the pilot types; the thread opens under the judged-against block and stays there after a return; I'm done brings the decision (IF-20, IF-22, IF-24, IF-29)", async ({
+  test("talking about something the debrief missed: picking the Collins option offers a type-ahead over the copy's names, which matches what the pilot types; the thread opens there and stays there after a return; I'm done brings the decision (IF-20, IF-22, IF-24, IF-29)", async ({
     page,
   }) => {
     await signIn(page, SECOND_PILOT);
     await page.goto("/flight");
     const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
-    const standard = panel.getByRole("region", { name: ENGLISH_WORDS["debrief.judged-against"] });
-    await expect(standard).toBeVisible({ timeout: DEBRIEF_WITHIN });
-    await standard.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-this"] }).click();
-    const pick = standard.getByRole("textbox", { name: ENGLISH_WORDS["dispute.collins-pick"] });
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    const talksSoFar = await panel.getByText(TALK_TEXT).count();
+    const decisionsSoFar = await panel.getByText(DECISION_REASON).count();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-missed"] }).click();
+    const pick = panel.getByRole("textbox", { name: ENGLISH_WORDS["dispute.collins-pick"] });
     await expect(pick).toHaveCount(0);
-    await standard.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.collins }).click();
+    await panel.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.collins }).click();
     await pick.fill("flywheel");
-    const names = standard.getByRole("list", { name: ENGLISH_WORDS["dispute.collins-pick"] });
+    const names = panel.getByRole("list", { name: ENGLISH_WORDS["dispute.collins-pick"] });
     await expect(names.getByRole("button", { name: "The Flywheel Effect" }).first()).toBeVisible();
     for (const name of await names.getByRole("button").allInnerTexts())
       expect(name.toLowerCase()).toContain("flywheel");
     await scan(page);
     await names.getByRole("button", { name: "The Flywheel Effect" }).first().click();
     await expect(pick).toHaveValue("The Flywheel Effect");
-    await standard.getByRole("button", { name: ENGLISH_WORDS["dispute.start"] }).click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.start"] }).click();
 
-    await expect(standard.getByText(TALK_TEXT)).toBeVisible({ timeout: TURN_WITHIN });
+    await expect(panel.getByText(TALK_TEXT)).toHaveCount(talksSoFar + 1, { timeout: TURN_WITHIN });
     await expect.poll(() => written("dispute talk", "accepted"), { timeout: TURN_WITHIN }).toBe(2);
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
-      await expect(standard.getByText(TALK_TEXT)).toHaveCount(1);
+      await expect(panel.getByText(TALK_TEXT)).toHaveCount(talksSoFar + 1);
     });
-    await standard.getByRole("button", { name: ENGLISH_WORDS["dispute.im-done"] }).click();
-    await expect(standard.getByText(DECISION_REASON)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.im-done"] }).click();
+    await expect(panel.getByText(DECISION_REASON)).toHaveCount(decisionsSoFar + 1, { timeout: DEBRIEF_WITHIN });
     const text = await panel.innerText();
     expect(text).not.toMatch(/bafy|\.(md|ts|json)\b/);
   });
 
-  test("an experience tap with its sentence is acknowledged by code and not asked again, and a return finds it so; done records leaving and returns the pilot to the entry, which a return finds where it stood (IF-19, IF-27, IF-29)", async ({
+  test("a sentence about the flight that was not saved is not lost: after a refusal, a server failure and a network failure the screen shows failure.unexpected, keeps the sentence and lets the pilot try again, and the record holds nothing (IF-27, IF-31)", async ({
+    page,
+  }) => {
+    await signIn(page, SECOND_PILOT);
+    await page.goto("/flight");
+    const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
+    await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    const feedback = panel.getByRole("region", { name: ENGLISH_WORDS["feedback.prompt"] });
+    const sentence = feedback.getByRole("textbox", { name: ENGLISH_WORDS["optional-sentence"] });
+    const useful = feedback.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.useful, exact: true });
+    const url = "**/flight/debrief/feedback";
+    await sentence.fill("Close to my week.");
+    const failures: ((route: Route) => Promise<void>)[] = [
+      (route) => route.fulfill({ status: 409 }),
+      (route) => route.fulfill({ status: 500, json: { word: "failure.unexpected" } }),
+      (route) => route.abort(),
+    ];
+    for (const fail of failures) {
+      let asked = 0;
+      await page.route(url, async (route) => {
+        asked++;
+        await fail(route);
+      });
+      await useful.click();
+      await expect.poll(() => asked).toBe(1);
+      await expect(feedback.getByRole("alert")).toHaveText(ENGLISH_WORDS["failure.unexpected"]);
+      await expect(sentence).toHaveValue("Close to my week.");
+      await expect(useful).toBeEnabled();
+      await expect(feedback.getByText(ENGLISH_WORDS["feedback.acknowledgment"])).toHaveCount(0);
+      await page.unroute(url);
+    }
+    await scan(page);
+    expect(written("acknowledgment")).toBe(0);
+  });
+
+  test("an experience tap with its sentence is acknowledged by code, shown with the sentence saved, and not asked again, and a return finds it so; done records leaving and returns the pilot to the entry, which a return finds where it stood (IF-19, IF-27, IF-29)", async ({
     page,
   }) => {
     await signIn(page, SECOND_PILOT);
@@ -612,6 +670,10 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await feedback.getByRole("textbox", { name: ENGLISH_WORDS["optional-sentence"] }).fill("Close to my week.");
     await useful.click();
     await expect(feedback.getByRole("status")).toHaveText(ENGLISH_WORDS["feedback.acknowledgment"]);
+    await expect(feedback.getByRole("listitem")).toHaveText([
+      `${ENGLISH_PILOT_OPTION_WORDS.useful}: Close to my week.`,
+    ]);
+    await expect(feedback.getByRole("textbox")).toHaveValue("");
     await expect(useful).toBeDisabled();
     await expect(
       feedback.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS["too-heavy"], exact: true }),
@@ -624,6 +686,9 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       await page.reload();
       await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeVisible();
       await expect(feedback.getByRole("status")).toHaveText(ENGLISH_WORDS["feedback.acknowledgment"]);
+      await expect(feedback.getByRole("listitem")).toHaveText([
+        `${ENGLISH_PILOT_OPTION_WORDS.useful}: Close to my week.`,
+      ]);
       await expect(useful).toBeDisabled();
     });
     await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();

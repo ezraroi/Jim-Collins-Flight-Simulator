@@ -1,12 +1,11 @@
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
-import { EvaluationReport, OutcomeLabel, type Evidence } from "@/authored/evaluation-report.schema";
+import { EvaluationReport, type Evidence } from "@/authored/evaluation-report.schema";
+import { CLASSIFICATION_WORDS, type Words } from "@/authored/interface-words";
 import { idReasons, packageIds } from "./pilot-screen-ids";
 import type { DeclaredRoute } from "./post-flight-views";
-import { collapseSpaces, quoteOccursIn } from "./quote-occurs-in";
+import { quoteOccursIn } from "./quote-occurs-in";
 import { checked, notOkWith, type Result } from "./result";
-
-export type LabelWords = (label: OutcomeLabel) => string;
 
 export interface ReportSources {
   pkg: FlightPackage;
@@ -14,19 +13,7 @@ export interface ReportSources {
   runtimeText: string;
   bundle: CollinsEvidenceBundle;
   route: DeclaredRoute;
-  // EV-07
-  labelWords: LabelWords;
   earlierJudgmentIds: readonly string[];
-}
-
-// EV-07
-export function labelWordsIn(languageText: string): LabelWords {
-  return (label) => {
-    const row = languageText.split("\n").find((line) => line.startsWith(`| ${label} |`));
-    const words = collapseSpaces(row?.split("|")[2] ?? "");
-    if (words === "") throw new Error(`the flight's language text gives no words for the label "${label}"`);
-    return words;
-  };
 }
 
 export function allStrings(v: unknown, out: string[] = []): string[] {
@@ -60,9 +47,6 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
       quoteOk(e, `judgment ${j.id}`);
     });
   }
-  const label = s.labelWords(r.classification.label);
-  if (!collapseSpaces(r.classification.route).toLowerCase().includes(label.toLowerCase()))
-    v.push(`EV-07: the route does not name its label, "${label}"`);
   for (const jid of r.classification.judgmentIds) {
     if (!ids.has(jid)) v.push(`schema: the classification cites judgment "${jid}", which does not exist`);
   }
@@ -143,14 +127,22 @@ export interface PilotView {
     evidenceOfArrival: string[];
     attractiveFailuresFallenInto: { statement: string; quote: string }[];
   };
-  judgments: { id: string; kind: string; claim: string; rationale?: string; quotes: string[] }[];
+  judgments: {
+    id: string;
+    kind: string;
+    claim: string;
+    rationale?: string;
+    quotes: string[];
+    quotesCollins: boolean;
+  }[];
 }
 
 // EV-08; EV-09; IF-18
-export function pilotView(r: EvaluationReport): PilotView {
+export function pilotView(r: EvaluationReport, words: Words): PilotView {
+  const { label, route, routeNamesLabel } = r.classification;
   return {
     debrief: r.debrief,
-    route: r.classification.route,
+    route: routeNamesLabel === true ? route : `${route.trim()} ${words[CLASSIFICATION_WORDS[label]]}`,
     criteria: {
       aim: r.criteriaStated.aim,
       evidenceOfArrival: [...r.criteriaStated.evidenceOfArrival],
@@ -165,6 +157,7 @@ export function pilotView(r: EvaluationReport): PilotView {
       claim: j.claim,
       ...(j.rationale ? { rationale: j.rationale } : {}),
       quotes: j.evidence.filter((e) => e.from === "pilot" || e.from === "runtime").map((e) => e.quote),
+      quotesCollins: j.evidence.some((e) => e.from === "bundle"),
     })),
   };
 }

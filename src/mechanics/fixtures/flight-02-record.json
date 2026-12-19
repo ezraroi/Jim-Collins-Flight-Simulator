@@ -1212,7 +1212,7 @@
         },
         "classification": {
           "label": "scaffolded arrival",
-          "route": "You asked the separating question after Elena asked you to narrow to one thing, so this counts as a scaffolded arrival.",
+          "route": "You asked the separating question after Elena asked you to narrow to one thing.",
           "judgmentIds": [
             "j3",
             "j4"

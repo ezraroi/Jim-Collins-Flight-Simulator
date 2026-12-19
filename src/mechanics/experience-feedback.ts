@@ -16,6 +16,11 @@ export const EXPERIENCE_OPTIONS = Object.keys(PILOT_OPTIONS)
   .filter(isPilotOption)
   .filter((option) => PILOT_OPTIONS[option].disputeType === "experience authority");
 
+export interface GivenExperience {
+  option: ExperienceOption;
+  pilotText?: string;
+}
+
 export interface ExperienceTap {
   feedbackId: string;
   option: string;
@@ -79,12 +84,12 @@ export async function giveExperienceFeedback(
   );
 }
 
-export async function experienceFeedbackOf(store: FlightRecordStore, pilotId: string): Promise<PilotOption[]> {
+export async function experienceFeedbackOf(store: FlightRecordStore, pilotId: string): Promise<GivenExperience[]> {
   const debrief = await debriefOf(store, pilotId);
   if (debrief === undefined) return [];
   const record = await store.flight(pilotId, debrief.flightId);
   const acknowledged = new Set(record.filter((e) => e.step === "acknowledgment").map((e) => e.attempt));
   return experienceOpened(record)
     .filter((e) => acknowledged.has(e.attempt))
-    .map((e) => e.data.option);
+    .map(({ data: { option, pilotText } }) => ({ option, ...(pilotText === undefined ? {} : { pilotText }) }));
 }

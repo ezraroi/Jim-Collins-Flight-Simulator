@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Capability } from "./flight-package.schema";
 
-export const EVALUATION_REPORT_SCHEMA_VERSION = "0.8";
+export const EVALUATION_REPORT_SCHEMA_VERSION = "0.9";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -41,7 +41,7 @@ const Judgment = z
       .min(1)
       // PC P10, §18.2; SC §12.3
       .describe(
-        "The exact session evidence the judgment rests on, at least one quote of the pilot's own words among it. EV-03.",
+        "The exact session evidence the judgment rests on, at least one quote of the pilot's own words among it, and a quote of the bundle where the judgment makes a Collins point. EV-03, EV-13.",
       ),
   })
   .strict()
@@ -80,7 +80,7 @@ const Classification = z
     label: OutcomeLabel,
     // PC §13.3, §10.6
     route: text.describe(
-      "The route in plain words, naming the label in its sentence: the only part of the debrief that gives the classification, with why, pointing to the judgments by what they found and never quoting them again, and the final arrival and why it is defensible. A description, never a badge, colour or score. The pilot sees this and not the bare label (EV-07, EV-08, EV-20).",
+      "What happened and why, in plain words: the final arrival and why it is defensible, pointing to the judgments by what they found and never quoting them again. Never names the label: code ends this paragraph with a fixed sentence that names it and says what it means. A description, never a badge, colour or score (EV-07, EV-08, EV-20).",
     ),
     judgmentIds: z.array(id).min(1).describe("The judgments the classification rests on."),
   })
@@ -156,8 +156,18 @@ export const EvaluatorOutput = z
   })
   .strict();
 
+/** ADR 0001; flight-record-upgrades.ts */
+export const RecordedEvaluatorOutput = EvaluatorOutput.extend({
+  classification: Classification.extend({
+    routeNamesLabel: z
+      .literal(true)
+      .optional()
+      .describe("Code gives it, on reading, to a report written when the route itself named the label."),
+  }).strict(),
+}).strict();
+
 /** MVP §5 */
-export const EvaluationReport = EvaluatorOutput.extend({
+export const EvaluationReport = RecordedEvaluatorOutput.extend({
   id: id.describe("Code gives it from the event's key."),
   flightId: id,
   corrects: z

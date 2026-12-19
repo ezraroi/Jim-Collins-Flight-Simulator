@@ -111,7 +111,9 @@ describe("below the debrief, an experience option is one tap with an optional se
         data: { text: ENGLISH_WORDS["feedback.acknowledgment"] },
       }),
     ]);
-    expect(await experienceFeedbackOf(store(), pilotId)).toEqual(["useful"]);
+    expect(await experienceFeedbackOf(store(), pilotId)).toEqual([
+      { option: "useful", pilotText: "The pricing turn was close to my week." },
+    ]);
   });
 
   test("with no sentence, the tap records none", async () => {
@@ -130,7 +132,7 @@ describe("below the debrief, an experience option is one tap with an optional se
     const { pilotId, flightId } = await flownTo("debrief shown");
     await giveExperienceFeedback(acts(), pilotId, { feedbackId: "fb-a", option: "too-light" });
     await giveExperienceFeedback(acts(), pilotId, { feedbackId: "fb-b", option: "not-useful" });
-    expect(await experienceFeedbackOf(store(), pilotId)).toEqual(["too-light", "not-useful"]);
+    expect(await experienceFeedbackOf(store(), pilotId)).toEqual([{ option: "too-light" }, { option: "not-useful" }]);
     const parts = feedbackRecord(await store().flight(pilotId, flightId));
     expect(parts.map((p) => [p.kind, p.feedbackId])).toEqual([
       ["opened", "fb-a"],
@@ -179,7 +181,7 @@ describe("below the debrief, an experience option is one tap with an optional se
       ["feedback opened", "fb-lost"],
       ["acknowledgment", "fb-lost"],
     ]);
-    expect(await experienceFeedbackOf(store(), pilotId)).toEqual(["useful"]);
+    expect(await experienceFeedbackOf(store(), pilotId)).toEqual([{ option: "useful" }]);
   });
 
   test("a dispute option is not experience feedback, and is refused here", async () => {

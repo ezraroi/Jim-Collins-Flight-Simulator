@@ -7,6 +7,7 @@ import { isRecord, LLM_OUTPUT_SCHEMAS } from "./output-schemas";
 // MVP §11, *The flight record*; ADR 0001
 const SHAPES: Readonly<Record<string, string>> = {
   "0.9": "34ec2bb70b951568",
+  "0.11": "34ec2bb70b951568",
 };
 
 const ANY_ORDER = ["required", "enum"];
