@@ -181,7 +181,7 @@ Every Evaluator context is assembled under the Evaluator's Role Input Contract, 
 - **A bundle holds a concept only when the concept has its own entry, and is silent on any other.** A silent bundle has three responses, each recorded (MVP §5, row 8): withhold, defer — the pilot's use of the concept is neither credited nor counted against them — or qualify.
 - **A Collins dispute about a concept the bundle lacks is answered at the debrief** (DR-0021): the pilot picks the entry they mean from the copy's names, and code loads it before the Evaluator's dispute contexts start, so each context's material is still fixed before it runs. Only a claim that the copy itself is wrong is read by hand.
 
-**No scene depicts a real organization** (scenario grammar, SG-25): every case in the copy is a generated report, and a scene about a real organization would carry its figures as facts. A scene may be modelled on a case and then names it.
+**No scene depicts a real organization** (scenario grammar, SG-25): every case in the copy is a generated report, and a scene about a real organization would carry its figures as facts. A scene may be modelled on a case, and the package then names it in `sceneSource`.
 
 **The MVP starts with the pre-flight bundle only.** A pilot may reach for a concept the bundle did not anticipate — choosing among plausible lenses is itself PC §9.3's Discrimination — and is then met by SC §6.8's fallback: qualify, defer, or withhold. **Every such claim is recorded** (MVP §5, row 8).
 

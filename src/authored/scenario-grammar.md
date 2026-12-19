@@ -24,7 +24,7 @@ A scenario is the whole of these elements; the scene is what the pilot is shown 
 
 ### 1.1 Initial scene — `initialScene`
 
-The concrete strategic situation as the pilot first meets it.
+The concrete strategic situation as the pilot first meets it. The pilot reads it before the simulated client's first message. It gives the pilot every initially visible fact, including what the client believes or plans.
 
 ### 1.2 The pilot's role — `pilotRole`
 
@@ -68,7 +68,7 @@ The pressures, facts, resistances, or constraints that may be introduced during 
 
 ### 1.8 Source status of the scene — `sceneSource`
 
-That the scene is simulated. Every scene is simulated, because SG-25 bars a scene about a real organization and every case in the product's copy of the Collins graph is a real company's generated report. A scene modelled on a Collins case retains which case it came from (`modelledOn`); the pilot is not shown it before the flight. A second kind of source is added when one can exist.
+That the scene is simulated. Every scene is simulated, because SG-25 bars a scene about a real organization and every case in the product's copy of the Collins graph is a real company's generated report. A scene modelled on a Collins case retains which case it came from in this field (`modelledOn`), for the record; the pilot is not shown the case before the flight. A second kind of source is added when one can exist.
 
 ---
 

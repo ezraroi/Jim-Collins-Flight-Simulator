@@ -212,7 +212,9 @@ const EvaluationContract = z
 
 const contentFields = {
   // SG §1.1
-  initialScene: text.describe("Initial scene."),
+  initialScene: text.describe(
+    "Initial scene: what the pilot reads before the client's first message. It gives every initially visible fact.",
+  ),
   organization: Organization,
   // SG §1.2
   pilotRole: text.describe("The pilot's role."),
