@@ -45,7 +45,7 @@ import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema
 import { SessionEvidencePackage } from "@/authored/session-evidence-package.schema";
 import { checkPackageAgainstBundle } from "./check-package-against-bundle";
 import { loadCollins } from "./collins";
-import { loadAuthoredTexts } from "./authored-texts";
+import { loadAuthoredTexts, partOf } from "./authored-texts";
 import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
 import { checkEvaluationReport, decisionIdReasons, pilotView, type ReportSources } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
@@ -441,7 +441,7 @@ describe("K6b The Package Designer writes the Designer Output in two turns (#106
   });
 });
 
-describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, the ID matcher knows every prefix, and the Package Designer Role Contract defines its 26 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
+describe("K7 Every rule ID a contract file or the Rubric cites is defined in the file that holds that prefix, the ID matcher knows every prefix, and the Package Designer Role Contract defines its 27 DC rules and the Package Quality Gate Role Contract its 10 GC rules, each once.", () => {
   const files: Record<string, string> = {
     SG: "scenario-grammar.md",
     CG: "collins-grounding-policy.md",
@@ -507,7 +507,7 @@ describe("K7 Every rule ID a contract file or the Rubric cites is defined in the
   test("K7 DC and GC rules are each defined once", () => {
     const dc = defined(definedIds["DC"]);
     const gc = defined(definedIds["GC"]);
-    expect(dc.length).toBe(26);
+    expect(dc.length).toBe(27);
     expect(new Set(dc).size).toBe(dc.length);
     expect(gc.length).toBe(10);
     expect(new Set(gc).size).toBe(gc.length);
@@ -851,7 +851,7 @@ describe("K14 The four code checks run, are named in order and pass on a fixture
   });
 });
 
-describe("K15 The Runtime's Role Input Contract requires the flown package, the bundle, the ladder text, the Move schema, the run state and the conversation's turns, and forbids the Practice Brief, the Designer Output, the Gate Report, the Rubric, other flights' packages and every artifact that holds a pilot's performance. K1, K3, K4 and K7 cover it; K2 applies to a contract that receives Brief fields, and the Runtime receives none. The Runtime Role Contract defines RC-01 to RC-22 but the retired RC-04, each once.", () => {
+describe("K15 The Runtime's Role Input Contract requires the flown package, the bundle, the ladder text, the Move schema, the run state and the conversation's turns, and forbids the Practice Brief, the Designer Output, the Gate Report, the Rubric, other flights' packages and every artifact that holds a pilot's performance. K1, K3, K4 and K7 cover it; K2 applies to a contract that receives Brief fields, and the Runtime receives none. The Runtime Role Contract defines RC-01 to RC-23 but the retired RC-04, each once.", () => {
   const c = RUNTIME_INPUT_CONTRACT;
 
   test("K15 Runtime allowlist and denylist", () => {
@@ -883,7 +883,7 @@ describe("K15 The Runtime's Role Input Contract requires the flown package, the 
   test("K15 RC rules", () => {
     const rc = [...read("runtime-role-contract.md").matchAll(/^\| (RC-\d\d) \|/gm)].map((m) => defined(m[1]));
     expect([...rc].sort()).toEqual(
-      Array.from({ length: 22 }, (_, i) => `RC-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "RC-04"),
+      Array.from({ length: 23 }, (_, i) => `RC-${String(i + 1).padStart(2, "0")}`).filter((id) => id !== "RC-04"),
     );
   });
 });
@@ -1024,10 +1024,10 @@ describe("K18 Each of the Evaluator's three assemblies forbids the Runtime's con
   });
 });
 
-describe("K19 The Evaluator Role Contract defines EV-01 to EV-22, each once, and every EV rule a file cites is defined there.", () => {
+describe("K19 The Evaluator Role Contract defines EV-01 to EV-23, each once, and every EV rule a file cites is defined there.", () => {
   test("K19 EV rules", () => {
     const ev = [...read("evaluator-role-contract.md").matchAll(/^\| (EV-\d\d) \|/gm)].map((m) => defined(m[1]));
-    expect([...ev].sort()).toEqual(Array.from({ length: 22 }, (_, i) => `EV-${String(i + 1).padStart(2, "0")}`));
+    expect([...ev].sort()).toEqual(Array.from({ length: 23 }, (_, i) => `EV-${String(i + 1).padStart(2, "0")}`));
   });
 });
 
@@ -1458,7 +1458,7 @@ describe("K24 The Session Analyzer's Role Input Contract forbids the Runtime's c
   });
 });
 
-describe("K46 SC AT-32: the Consolidator's Role Input Contract forbids the Evaluation Report, the package's Evaluation Contract, its references (the aim), its strategic structure, the Runtime's context and every view of the Runtime Moves, and receives the package only through an allowlist without them, each field of which a flown package holds; every Evaluator assembly and the Session Analyzer's forbid the consolidation; the Consolidator Output refuses a pilot's move without the pilot's words and an appearance quoted from the bundle, and a Consolidation holds the bundle's text with each section's kind; the Consolidator Role Contract defines CO-01 to CO-15, each once. K1, K3, K4 and K7 cover it.", () => {
+describe("K46 SC AT-32: the Consolidator's Role Input Contract forbids the Evaluation Report, the package's Evaluation Contract, its references (the aim), its strategic structure, the Runtime's context and every view of the Runtime Moves, and receives the package only through an allowlist without them, each field of which a flown package holds; every Evaluator assembly and the Session Analyzer's forbid the consolidation; the Consolidator Output refuses a pilot's move without the pilot's words and an appearance quoted from the bundle, and a Consolidation holds the bundle's text with each section's kind; the Consolidator Role Contract defines CO-01 to CO-16, each once. K1, K3, K4 and K7 cover it.", () => {
   const c = CONSOLIDATOR_INPUT_CONTRACT;
   const withheld = ["evaluationContract", "references", "strategicStructure"];
 
@@ -1528,7 +1528,7 @@ describe("K46 SC AT-32: the Consolidator's Role Input Contract forbids the Evalu
 
   test("K46 CO rules", () => {
     const co = [...read("consolidator-role-contract.md").matchAll(/^\| (CO-\d\d) \|/gm)].map((m) => defined(m[1]));
-    expect([...co].sort()).toEqual(Array.from({ length: 15 }, (_, i) => `CO-${String(i + 1).padStart(2, "0")}`));
+    expect([...co].sort()).toEqual(Array.from({ length: 16 }, (_, i) => `CO-${String(i + 1).padStart(2, "0")}`));
   });
 });
 
@@ -2455,25 +2455,73 @@ describe("K37 The interface specification's words (IF-nn): every word ID and opt
   });
 });
 
-describe("K47 The flight's language (IF-38). Every choice has a language text, whose Part 1 gives words for every outcome label; the two Hebrew texts differ only in the form of address; every word of a Hebrew screen is written in Hebrew but the languages' own names; and the sentence code ends a route with holds the same words for its label as the text the components read.", () => {
+describe("K47 The flight's language (IF-38) and the pilot word list (DR-0025). Every choice has a language text, whose Part 1 holds the pilot word list: exactly the twelve terms, each with its words and its meaning, the same as the screen's; the two Hebrew texts differ only in the form of address; and every word of a Hebrew screen is written in Hebrew but the languages' own names.", () => {
   const textOf = (language: FlightLanguage) => defined(AUTHORED_TEXTS.get(FLIGHT_LANGUAGES[language].text));
-  const labelWordsOf = (language: FlightLanguage) => (label: OutcomeLabel) =>
-    defined(
-      textOf(language)
-        .split("\n")
-        .find((line) => line.startsWith(`| ${label} |`)),
-    )
-      .split("|")
-      .map((cell) => cell.trim())[2];
+  const pilotWordList = (text: string) => {
+    const part1 = partOf(text, "Part 1");
+    if (!part1.ok) throw new Error(part1.reasons.join("; "));
+    return part1.value
+      .split("\n")
+      .filter((line) => line.startsWith("|"))
+      .slice(2)
+      .map((line) => {
+        const [term = "", asRead = "", meaning = ""] = line
+          .slice(1, -1)
+          .split("|")
+          .map((cell) => cell.trim());
+        return { term, asRead, meaning };
+      });
+  };
+  const AIM_OF: Readonly<Record<string, (typeof AIM_WORDS)[keyof typeof AIM_WORDS]>> = Object.fromEntries(
+    Object.values(AIM_WORDS).map((word) => [ENGLISH_WORDS[word], word]),
+  );
+  const differences = (text: string, language: FlightLanguage) => {
+    const { words } = FLIGHT_LANGUAGES[language];
+    return pilotWordList(text).flatMap(({ term, asRead, meaning }) => {
+      const label = OutcomeLabel.safeParse(term);
+      const aim = AIM_OF[term];
+      const same = label.success
+        ? words[CLASSIFICATION_WORDS[label.data]].endsWith(` ${asRead}: ${meaning}`)
+        : aim !== undefined && words[aim] === asRead && words[AIM_MEANING_WORDS[aim]] === meaning;
+      return same && asRead !== "" && meaning !== "" ? [] : [term];
+    });
+  };
 
-  test.each(FlightLanguage.options)("K47 the %s text gives every label its own words, and a version", (language) => {
-    const words = OutcomeLabel.options.map(labelWordsOf(language));
-    expect(new Set(words).size).toBe(words.length);
+  test.each(FlightLanguage.options)("K47 the %s text holds exactly the twelve terms, and a version", (language) => {
+    expect(pilotWordList(textOf(language)).map(({ term }) => term)).toEqual([
+      "independent arrival",
+      "scaffolded arrival",
+      "not yet arrived",
+      "productive stopping",
+      "pilot-ended session",
+      "Recognition",
+      "Conceptual accuracy",
+      "Discrimination",
+      "Investigation",
+      "Advisory intervention craft",
+      "Adaptive response",
+      "Transfer",
+    ]);
     expect(textOf(language)).toMatch(/^\*\*Version:\*\* \d/m);
   });
 
-  test("K47 in English each label is its own words", () => {
-    expect(OutcomeLabel.options.map(labelWordsOf("english"))).toEqual(OutcomeLabel.options);
+  test.each(FlightLanguage.options)(
+    "K47 in %s each term and its meaning are the ones on the screen (EV-07, IF-18)",
+    (language) => {
+      expect(differences(textOf(language), language)).toEqual([]);
+    },
+  );
+
+  test("K47 fails on a planted meaning, and on planted words, that the screen does not show", () => {
+    const text = textOf("english");
+    expect(differences(text.replace("without help.", "with no help."), "english")).toEqual(["independent arrival"]);
+    expect(differences(text.replace("| Transfer | Transfer |", "| Transfer | Moving on |"), "english")).toEqual([
+      "Transfer",
+    ]);
+  });
+
+  test("K47 in English each term is its own words", () => {
+    for (const { term, asRead } of pilotWordList(textOf("english"))) expect(asRead).toBe(term);
   });
 
   test("K47 the two Hebrew texts differ only in the form of address", () => {
@@ -2492,14 +2540,6 @@ describe("K47 The flight's language (IF-38). Every choice has a language text, w
       .map(([id]) => id);
     expect(notHebrew).toEqual(["language.english", "chat.in-progress"]);
   });
-
-  test.each(FlightLanguage.options)(
-    "K47 in %s the sentence that ends a route names its label in the words the language text gives (EV-07)",
-    (language) => {
-      for (const label of OutcomeLabel.options)
-        expect(FLIGHT_LANGUAGES[language].words[CLASSIFICATION_WORDS[label]]).toContain(labelWordsOf(language)(label));
-    },
-  );
 
   test("K47 a request names its language, and one with none or an unknown one is refused", () => {
     const request = (data: object) =>

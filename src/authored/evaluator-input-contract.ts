@@ -1,6 +1,6 @@
 import { RoleInputContract, type RequiredInput, type ForbiddenInput } from "./role-input-contract.schema";
 
-export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.12";
+export const EVALUATOR_INPUT_CONTRACT_VERSION = "0.13";
 
 /** EV-02 */
 const FLIGHT_AND_STANDARDS: RequiredInput[] = [
@@ -9,7 +9,7 @@ const FLIGHT_AND_STANDARDS: RequiredInput[] = [
     fields: ["Part 2"],
     version: "current",
     when: "always",
-    neededFor: "the Evaluator's stable prompt (SC §6.5); EV-01 to EV-22",
+    neededFor: "the Evaluator's stable prompt (SC §6.5); EV-01 to EV-23",
   },
   {
     artifact: "force-words",
@@ -25,7 +25,7 @@ const FLIGHT_AND_STANDARDS: RequiredInput[] = [
     version: "current",
     when: "always",
     neededFor:
-      "the language the pilot reads the debrief, a talk and a decision in, and the words the pilot reads the classification's label in (MVP §8; IF-38; EV-15)",
+      "the language the pilot reads the debrief, a talk and a decision in, and the pilot word list with its rule (MVP §8; IF-38; EV-15, EV-23; DR-0025)",
   },
   {
     artifact: "flight-package",

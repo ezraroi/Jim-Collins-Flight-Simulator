@@ -286,6 +286,47 @@ describe("what a model reads holds no project history and no reference it cannot
     expect(refused, `\n${refused.join("\n")}\n`).toHaveLength(0);
   });
 
+  // DR-0025
+  const WRITES_FOR_THE_PILOT: Readonly<Record<string, string>> = {
+    "Package Designer, turn 1": "DC-27",
+    "Package Designer, turn 2": "DC-27",
+    Runtime: "RC-23",
+    "Evaluator, debrief": "EV-23",
+    "Evaluator, dispute talk": "EV-23",
+    "Evaluator, dispute decision": "EV-23",
+    Consolidator: "CO-16",
+  };
+  test.each(
+    FlightLanguage.options.flatMap((language) =>
+      Object.entries(WRITES_FOR_THE_PILOT).map(([mode, rule]) => ({ language, mode, rule })),
+    ),
+  )("$language, $mode: the context holds the pilot word list, its rule, and $rule, which binds it", (c) => {
+    const contract = contracts.find((found) => modeOf(found) === c.mode);
+    if (contract === undefined) throw new Error(`no contract for ${c.mode}`);
+    const texts = new Map([
+      ...TEXTS,
+      [FLIGHT_LANGUAGES.english.text, TEXTS.get(FLIGHT_LANGUAGES[c.language].text) ?? ""],
+    ]);
+    const request = requestFor(texts, contracts, { mode: c.mode, aim: aims[0] ?? "", context: "minimal", contract });
+    const sent = scanned(request);
+    const languageText = sent.find((p) => p.artifact === "flight-language-text")?.text ?? "";
+    expect(languageText.split("\n").filter((line) => line.startsWith("|"))).toHaveLength(2 + 12);
+    expect(languageText).toContain(
+      "use a term from the list with the meaning it has there, or say the thing in plain words. Never use another working term",
+    );
+    expect(sent.find((p) => p.artifact === "role-contract")?.text).toMatch(
+      new RegExp(`^\\| ${c.rule} \\|.*pilot word list`, "m"),
+    );
+  });
+
+  test("the rule of the pilot word list is the same in every language", () => {
+    const rules = FlightLanguage.options.map(
+      (language) => (TEXTS.get(FLIGHT_LANGUAGES[language].text) ?? "").split("**The rule of the pilot word list**")[1],
+    );
+    expect(rules[0]).toBeDefined();
+    expect(new Set(rules).size).toBe(1);
+  });
+
   test.each(Object.entries(ROLE_CONTRACT_FILES))(
     "the %s reads each rule's ID, text and force words, and not its Read from",
     (role, name) => {

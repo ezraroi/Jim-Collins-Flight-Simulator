@@ -22,6 +22,10 @@ _See_: PC §30 OQ-13
 The language the pilot chose for a flight, with the form of address where that language needs one. It sets the words the pilot reads and writes, never what the flight demands or how it is judged.
 _See_: MVP §8; IF-38
 
+**Pilot word list**:
+The terms we deliberately teach the pilot, each with its plain meaning.
+_See_: DR-0025; MVP §8
+
 **Scene**:
 "A concrete strategic situation presented to the pilot." — PC §4.3
 _See_: PC §12.2
@@ -71,7 +75,7 @@ Which of the pilot's replies followed a scaffold a Runtime Move declared, as cod
 _See_: Evaluator Role Contract, EV-05; Session Analyzer Role Contract, SA-06
 
 **Detail**:
-"The detail holds only what no other part holds: what should be transfer-tested later, and your confidence and uncertainty" — Evaluator Role Contract, Part 2
+"The detail holds only what no other part holds: what the pilot could try later in an unfamiliar situation, and your confidence and uncertainty" — Evaluator Role Contract, Part 2
 _See_: Evaluator Role Contract, EV-08; PC §21.3
 
 **Dispute**:
