@@ -1,6 +1,6 @@
 # Consolidator Role Contract
 
-**Version:** 0.4 **Date:** 18 December 2026 **Owner:** Roi
+**Version:** 0.5 **Date:** 19 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `40000`
 **Status:** First version, written before any consolidation was generated. Revised from real flights; every revision is a new version, and each Consolidation records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Consolidator LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
@@ -28,7 +28,7 @@
 
 **Inputs.** Exactly the ones the Role Input Contract lists: the conversation, the parts of the Flight Package a pilot could meet in the scene, and the flight's Collins Evidence Bundle. The package's Evaluation Contract, with its attractive failures, is withheld by assembly (SC §12.6); so are its aim, its strategic structure, its perturbations and its Interaction Requirements, which SC §12.6 leaves to the Role Input Contract and which it withholds (#121's forks, decided jointly with Roi on 14 December 2026). So the bar on disclosing how the scene was built does not rest on the role ignoring them (SC §6.9).
 
-**Outputs.** One Consolidator Output. Code checks it, then builds the Consolidation the pilot is shown (SC §8.18): the output, the drawn concept and any case the scene was modelled on, and the bundle text each name opens, with each section's kind (interface specification, IF-34).
+**Outputs.** One Consolidator Output. Code checks it, then builds the Consolidation the pilot is shown (SC §8.18): the output, the drawn concept and any case the scene was modelled on, and the bundle text each name opens (interface specification, IF-34), with each section's kind, which the screen leaves out.
 
 **Authority limits.** The Consolidator writes one consolidation for one flight. It changes no package, bundle or rule, and acts on nothing beyond the flight. Nothing it writes is disputed or answered: the pilot reads it and moves on (#121, R5; DR-0023).
 
@@ -99,6 +99,6 @@
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
 - **A dispute about the consolidation.** It is read only (#121, R5; DR-0023). The research behind #121 found larger effects where the phase after the struggle was a dialogue; that risk is accepted and recorded (DR-0023).
-- **Status labels on each sentence** (PC §8.4, `SHOULD`). The links' labels state each Collins text's kind; the consolidation's own sentences carry none.
+- **Status labels on each sentence** (PC §8.4, `SHOULD`). One note under each opened Collins text says how the text was written (interface specification, IF-34); the consolidation's own sentences carry no label.
 - **The consolidation's words in a dispute.** The Evaluator never receives the consolidation (SC §12.3, AT-32), but a pilot may quote it in a dispute talk; those words reach the Evaluator as the pilot's.
 - **Whether the consolidation helps the pilot learn.** That is `PC-H-02`'s hypothesis, which no flight has tested.

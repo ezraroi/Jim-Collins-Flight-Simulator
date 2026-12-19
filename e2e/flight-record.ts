@@ -92,7 +92,7 @@ const Bundle = z.object({
       sections: z.array(
         z.object({
           heading: z.string().nullable(),
-          kind: z.enum(["source text", "generated report"]),
+          level: z.number(),
           text: z.string(),
         }),
       ),
