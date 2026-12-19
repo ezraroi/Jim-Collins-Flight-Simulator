@@ -431,7 +431,7 @@ describe("an open flight keeps the texts, model, effort and maximum output lengt
     });
     const { context } = runtimeContext(TEXTS, MODELS, older, 2, 0);
     expect(context.parts.find((p) => p.artifact === "flight-language-text")).toMatchObject({
-      version: authoredText(TEXTS, "flight-language-english.md")?.version,
+      version: `${String(authoredText(TEXTS, "flight-language-english.md")?.version)} english`,
     });
   });
 });

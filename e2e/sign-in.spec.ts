@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { ENGLISH_WORDS } from "../src/authored/interface-words";
-import { ALLOWED_PILOT, THIRD_ADDRESS, fillSignIn, setPassword, signIn } from "./sign-in";
+import { ALLOWED_PILOT, UNLISTED_ADDRESS, fillSignIn, setPassword, signIn } from "./sign-in";
 
 test.describe("signing in", () => {
   test.beforeAll(async ({ request }) => {
@@ -15,8 +15,8 @@ test.describe("signing in", () => {
     await expect(page.getByRole("button", { name: ENGLISH_WORDS["sign-in.local"], exact: true })).toBeVisible();
   });
 
-  test("a third address is turned away, and sees only the words `sign-in.refused`", async ({ page }) => {
-    await fillSignIn(page, THIRD_ADDRESS);
+  test("an address off the list is turned away, and sees only the words `sign-in.refused`", async ({ page }) => {
+    await fillSignIn(page, UNLISTED_ADDRESS);
     await page.getByRole("button", { name: ENGLISH_WORDS["sign-in.set-password"] }).click();
     await expect(page.getByText(ENGLISH_WORDS["sign-in.refused"])).toBeVisible();
     await expect(page.getByRole("button")).toHaveCount(0);
@@ -24,8 +24,8 @@ test.describe("signing in", () => {
     await expect(page).toHaveURL("/sign-in");
   });
 
-  test("a third address signing in is turned away too", async ({ page }) => {
-    await fillSignIn(page, THIRD_ADDRESS);
+  test("an address off the list signing in is turned away too", async ({ page }) => {
+    await fillSignIn(page, UNLISTED_ADDRESS);
     await page.getByRole("button", { name: ENGLISH_WORDS["sign-in.local"], exact: true }).click();
     await expect(page.getByText(ENGLISH_WORDS["sign-in.refused"])).toBeVisible();
     await expect(page.getByRole("button")).toHaveCount(0);

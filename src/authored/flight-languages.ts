@@ -16,7 +16,10 @@ export const FlightLanguage = z.enum(["english", "hebrew-masculine", "hebrew-fem
 export type FlightLanguage = z.infer<typeof FlightLanguage>;
 
 /** IF-38 */
-export const DEFAULT_FLIGHT_LANGUAGE: FlightLanguage = "english";
+export const FIRST_PICKED_LANGUAGE: FlightLanguage = "english";
+
+/** IF-38 */
+export const LANGUAGE_BEFORE_THE_CHOICE: FlightLanguage = "english";
 
 interface LanguageData {
   text: string;

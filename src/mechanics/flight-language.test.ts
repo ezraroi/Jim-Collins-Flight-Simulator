@@ -10,9 +10,12 @@ const names = [...new Set(FlightLanguage.options.flatMap((language) => language.
 const pages = Object.values(FLIGHT_LANGUAGES).flatMap(({ page }) => [page.lang, page.dir]);
 const NAMES_A_LANGUAGE = new RegExp(`${names.join("|")}|["'\`](?:${[...new Set(pages)].join("|")})["'\`]`, "i");
 
+const COMPARES_A_LANGUAGE =
+  /[=!]==?\s*(?:FIRST_PICKED_LANGUAGE|LANGUAGE_BEFORE_THE_CHOICE)|(?:FIRST_PICKED_LANGUAGE|LANGUAGE_BEFORE_THE_CHOICE)\s*[=!]==?/;
+
 const problemsIn = (source: string) => [
   ...(/\p{Script=Hebrew}/u.test(source) ? ["holds Hebrew text"] : []),
-  ...(NAMES_A_LANGUAGE.test(source) ? ["names a particular language"] : []),
+  ...(NAMES_A_LANGUAGE.test(source) || COMPARES_A_LANGUAGE.test(source) ? ["names a particular language"] : []),
 ];
 
 describe("the core passes the flight's language on and never inspects it (IF-38; #154)", () => {
@@ -32,6 +35,7 @@ describe("the core passes the flight's language on and never inspects it (IF-38;
     `if (language === "hebrew-feminine") return;`,
     `if (language.startsWith("hebrew")) return;`,
     `if (language !== "english") return;`,
+    `if (language === FIRST_PICKED_LANGUAGE) return;`,
     `if (page.dir === "rtl") return;`,
     `if (page.lang === 'he') return;`,
   ])("the check fails on planted code: %s", (line) => {

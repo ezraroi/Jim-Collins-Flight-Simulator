@@ -10,7 +10,7 @@ import {
 } from "@/authored/designer-output.schema";
 import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "@/authored/feedback-record.schema";
-import { DEFAULT_FLIGHT_LANGUAGE, type FlightLanguage } from "@/authored/flight-languages";
+import { LANGUAGE_BEFORE_THE_CHOICE, type FlightLanguage } from "@/authored/flight-languages";
 import { FlightPackage } from "@/authored/flight-package.schema";
 import {
   keyOf,
@@ -56,7 +56,7 @@ function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = 
 
 /** IF-38 */
 export const languageOf = (record: FlightRecord): FlightLanguage =>
-  one(record, "request").data.language ?? DEFAULT_FLIGHT_LANGUAGE;
+  one(record, "request").data.language ?? LANGUAGE_BEFORE_THE_CHOICE;
 
 const brief = (record: FlightRecord): PracticeBrief => one(record, "practice brief").data;
 const bundle = (record: FlightRecord): CollinsEvidenceBundle => one(record, "bundle").data;

@@ -107,6 +107,8 @@ export function reportSources(texts: AuthoredTexts, record: FlightRecord): Repor
   const pkg = flownPackage(record);
   const bundle = record.find((e) => e.step === "bundle");
   if (pkg === null || bundle?.step !== "bundle") throw new Error("the debrief finds no flown package or bundle");
+  const languageText = flightLanguageText(texts, languageOf(record))?.content;
+  if (typeof languageText !== "string") throw new Error("the debrief finds no text for the flight's language");
   const said = flightTranscript(record);
   const textsFrom = (from: "pilot" | "runtime") =>
     said.flatMap((e) => ("from" in e && e.from === from ? [e.text] : [])).join("\n\n");
@@ -116,7 +118,7 @@ export function reportSources(texts: AuthoredTexts, record: FlightRecord): Repor
     runtimeText: textsFrom("runtime"),
     bundle: bundle.data,
     route: declaredRoute(runtimeMoves(record), pilotReplyCount(record), pkg),
-    labelWords: labelWordsIn(String(flightLanguageText(texts, languageOf(record))?.content)),
+    labelWords: labelWordsIn(languageText),
     earlierJudgmentIds: hasUsedReport(record)
       ? evaluationReports(record).flatMap((r) => r.judgments.map((j) => j.id))
       : [],

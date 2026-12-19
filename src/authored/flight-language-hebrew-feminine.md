@@ -11,7 +11,7 @@ The pilot reads and writes this flight in Hebrew. The language changes the words
 
 **Write in Hebrew** every text the pilot can read, or that a turn the pilot reads is drawn from:
 
-- in the Flight Package: the scene; the pilot's role; the simulated client's role, and what the client may say and do; the requested response and its constraint; every fact of the Scenario World, the hidden ones included; every perturbation; the evidence of arrival; and the attractive failures;
+- in the Flight Package: the scene; its consequential tension; the pilot's role; the simulated client's role, and what the client may say and do; the requested response and its constraint; every fact of the Scenario World, the hidden ones included; every perturbation; the evidence of arrival; and the attractive failures;
 - in the conversation: every message, the client's and the simulator's;
 - after the flight: the consolidation; the debrief, with its judgments, rationales and route, and the statement of each attractive failure; every turn of a talk about the debrief; and the reason a decision gives.
 

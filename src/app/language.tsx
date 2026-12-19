@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
-import { DEFAULT_FLIGHT_LANGUAGE, FLIGHT_LANGUAGES, type FlightLanguage } from "@/authored/flight-languages";
+import { FIRST_PICKED_LANGUAGE, FLIGHT_LANGUAGES, type FlightLanguage } from "@/authored/flight-languages";
 
 const LanguageContext = createContext<FlightLanguage | null>(null);
 
@@ -16,8 +16,14 @@ export function InLanguage({ language, children }: { language: FlightLanguage; c
   const { page, words } = FLIGHT_LANGUAGES[language];
   const title = words["app.title"];
   useLayoutEffect(() => {
-    document.documentElement.lang = page.lang;
-    document.documentElement.dir = page.dir;
+    const html = document.documentElement;
+    const { lang, dir } = html;
+    html.lang = page.lang;
+    html.dir = page.dir;
+    return () => {
+      html.lang = lang;
+      html.dir = dir;
+    };
   }, [page]);
   return (
     <LanguageContext value={language}>
@@ -31,7 +37,7 @@ export function InLanguage({ language, children }: { language: FlightLanguage; c
 }
 
 export function BeforeLanguage() {
-  const title = FLIGHT_LANGUAGES[DEFAULT_FLIGHT_LANGUAGE].words["app.title"];
+  const title = FLIGHT_LANGUAGES[FIRST_PICKED_LANGUAGE].words["app.title"];
   return (
     <>
       <title>{title}</title>

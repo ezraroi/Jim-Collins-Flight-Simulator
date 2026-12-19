@@ -389,12 +389,12 @@ describe("code compares the two post-flight roles' undeclared help, once both ou
   test("nothing of the comparison or the Session Evidence Package reaches the pilot's debrief", async () => {
     const { pilotId, analysis, debrief } = await flownAndEnded();
     const marked: ScriptedReply = {
-      report: (o) => ({ ...o, unknowable: ["PLANTED-ANALYZER-ENGLISH_WORDS"] }),
+      report: (o) => ({ ...o, unknowable: ["PLANTED-ANALYZER-WORDS"] }),
     };
     await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [marked] })), analysis);
     await writeDebrief(servicesWith(fakeAnthropic()), debrief);
     const shown = JSON.stringify(await debriefOf(store(), pilotId));
-    expect(shown).not.toContain("PLANTED-ANALYZER-ENGLISH_WORDS");
+    expect(shown).not.toContain("PLANTED-ANALYZER-WORDS");
     expect(shown).not.toContain("evaluatorOnly");
   });
 });

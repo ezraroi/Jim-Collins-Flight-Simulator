@@ -5,7 +5,7 @@ import { idReasons, packageIds } from "./pilot-screen-ids";
 import type { DeclaredRoute } from "./post-flight-views";
 import { checked, notOkWith, type Result } from "./result";
 
-export type LabelWords = Readonly<Record<OutcomeLabel, string>>;
+export type LabelWords = (label: OutcomeLabel) => string;
 
 export interface ReportSources {
   pkg: FlightPackage;
@@ -22,18 +22,11 @@ export const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
 // EV-07
 export function labelWordsIn(languageText: string): LabelWords {
-  const wordsFor = (label: OutcomeLabel) => {
+  return (label) => {
     const row = languageText.split("\n").find((line) => line.startsWith(`| ${label} |`));
     const words = norm(row?.split("|")[2] ?? "");
     if (words === "") throw new Error(`the flight's language text gives no words for the label "${label}"`);
     return words;
-  };
-  return {
-    "independent arrival": wordsFor("independent arrival"),
-    "scaffolded arrival": wordsFor("scaffolded arrival"),
-    "not yet arrived": wordsFor("not yet arrived"),
-    "productive stopping": wordsFor("productive stopping"),
-    "pilot-ended session": wordsFor("pilot-ended session"),
   };
 }
 
@@ -68,7 +61,7 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
       quoteOk(e, `judgment ${j.id}`);
     });
   }
-  const label = s.labelWords[r.classification.label];
+  const label = s.labelWords(r.classification.label);
   if (!norm(r.classification.route).toLowerCase().includes(label.toLowerCase()))
     v.push(`EV-07: the route does not name its label, "${label}"`);
   for (const jid of r.classification.judgmentIds) {

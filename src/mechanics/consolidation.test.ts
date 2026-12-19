@@ -1256,7 +1256,7 @@ describe("the consolidation's checks refuse an output before the pilot sees any 
   });
 
   test("a runtime quote from a Runtime turn refused after its words reached the pilot is accepted, as EV-03 accepts it (CO-06; MVP §11)", async () => {
-    const REPLACED = "PLANTED-REPLACED-RUNTIME-ENGLISH_WORDS reached the pilot before the turn was refused.";
+    const REPLACED = "PLANTED-REPLACED-RUNTIME-WORDS reached the pilot before the turn was refused.";
     const refused = JSON.stringify({ ...turn(1), message: REPLACED, extra: "not in the schema" });
     const { pilotId, flightId, job } = await flownAndEnded(newPilot(), { runtime: [{ text: refused }] });
     expect(flightTranscript(await store().flight(pilotId, flightId))).toContainEqual(

@@ -4,7 +4,7 @@ import { ENGLISH_WORDS } from "../src/authored/interface-words";
 export const ALLOWED_PILOT = "pilot-one@example.test";
 export const SECOND_PILOT = "pilot-two@example.test";
 export const THIRD_PILOT = "pilot-three@example.test";
-export const THIRD_ADDRESS = "third-address@example.test";
+export const UNLISTED_ADDRESS = "unlisted-address@example.test";
 const PASSWORD = "a-throwaway-password-for-the-local-stack";
 
 export async function setPassword(request: APIRequestContext, address = ALLOWED_PILOT): Promise<void> {

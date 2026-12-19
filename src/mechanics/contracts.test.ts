@@ -2329,18 +2329,19 @@ describe("K47 The flight's language (IF-38). Every choice has a language text, w
   const { label } = EvaluationReport.parse(report01).classification;
 
   test.each(FlightLanguage.options)("K47 the %s text gives every label its own words, and a version", (language) => {
-    const words = Object.values(labelWordsOf(language));
-    expect(words).toHaveLength(OutcomeLabel.options.length);
+    const words = OutcomeLabel.options.map(labelWordsOf(language));
     expect(new Set(words).size).toBe(words.length);
     expect(textOf(language)).toMatch(/^\*\*Version:\*\* \d/m);
   });
 
   test("K47 a text with no words for a label is refused", () => {
-    expect(() => labelWordsIn(textOf("english").replace(/^\| not yet arrived.*$/m, ""))).toThrow("not yet arrived");
+    expect(() => labelWordsIn(textOf("english").replace(/^\| not yet arrived.*$/m, ""))("not yet arrived")).toThrow(
+      "not yet arrived",
+    );
   });
 
   test("K47 in English each label is its own words", () => {
-    expect(Object.entries(labelWordsOf("english")).filter(([value, words]) => value !== words)).toEqual([]);
+    expect(OutcomeLabel.options.map(labelWordsOf("english"))).toEqual(OutcomeLabel.options);
   });
 
   test("K47 the two Hebrew texts differ only in the form of address", () => {
@@ -2361,7 +2362,7 @@ describe("K47 The flight's language (IF-38). Every choice has a language text, w
   });
 
   test("K47 a Hebrew route names its label in Hebrew, and a route that does not is refused (EV-07)", () => {
-    const named = `הטיסה נגמרה כאן, ולכן זו ${labelWordsOf("hebrew-feminine")[label]}.`;
+    const named = `הטיסה נגמרה כאן, ולכן זו ${labelWordsOf("hebrew-feminine")(label)}.`;
     expect(routed(named, "hebrew-feminine")).toEqual([]);
     expect(routed("הטיסה נגמרה כאן.", "hebrew-feminine")).toHaveLength(1);
     expect(routed(`The flight ended here: ${label}.`, "hebrew-feminine")).toHaveLength(1);

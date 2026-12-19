@@ -36,8 +36,10 @@ export const file = (texts: AuthoredTexts, name: string): Source | undefined => 
 };
 
 /** IF-38 */
-export const flightLanguageText = (texts: AuthoredTexts, language: FlightLanguage): Source | undefined =>
-  file(texts, FLIGHT_LANGUAGES[language].text);
+export const flightLanguageText = (texts: AuthoredTexts, language: FlightLanguage): Source | undefined => {
+  const found = file(texts, FLIGHT_LANGUAGES[language].text);
+  return found === undefined ? undefined : { ...found, version: [found.version, language].join(" ") };
+};
 
 export const roleContract = (texts: AuthoredTexts, role: LlmComponent): Source | undefined => {
   const found = authoredText(texts, ROLE_CONTRACT_FILES[role]);

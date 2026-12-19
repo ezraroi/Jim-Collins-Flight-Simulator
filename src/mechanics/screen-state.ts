@@ -1,4 +1,4 @@
-import { DEFAULT_FLIGHT_LANGUAGE, type FlightLanguage } from "@/authored/flight-languages";
+import { FIRST_PICKED_LANGUAGE, type FlightLanguage } from "@/authored/flight-languages";
 import type { FlightRecord, Step } from "@/authored/flight-record.schema";
 import type { WordId } from "@/authored/interface-words";
 import { languageOf } from "./flight-record-views";
@@ -37,7 +37,7 @@ export function screenState(pilotFlights: readonly FlightRecord[]): ScreenState 
   const last = pilotFlights.at(-1);
   const record = pilotFlights.filter(isCurrent).at(-1);
   const recorded = record ?? last;
-  const language = recorded === undefined ? DEFAULT_FLIGHT_LANGUAGE : languageOf(recorded);
+  const language = recorded === undefined ? FIRST_PICKED_LANGUAGE : languageOf(recorded);
   const first = record?.[0];
   if (record === undefined || first === undefined) {
     return {

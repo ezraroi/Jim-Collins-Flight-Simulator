@@ -185,7 +185,7 @@ function evaluatorOutputOf(body: unknown, change: (output: Record<string, unknow
       debrief: { firstLayer: "You asked before you advised.", detail: "The rest of the debrief." },
       classification: {
         label: "not yet arrived",
-        route: `The flight ended before a defensible move, so this counts as ${words["not yet arrived"]}.`,
+        route: `The flight ended before a defensible move, so this counts as ${words("not yet arrived")}.`,
         judgmentIds: ["j1", "j2"],
       },
       criteriaStated: {

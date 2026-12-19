@@ -111,6 +111,13 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   await expect(page.getByRole("button")).toHaveText([words["entry.start"]]);
   await inHebrew();
 
+  await page.context().clearCookies();
+  await page.reload();
+  await expect(page).toHaveURL("/sign-in");
+  await expect
+    .poll(() => page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]))
+    .toEqual(["en", "ltr"]);
+
   const [asked, ...calls] = languageEvents(THIRD_PILOT);
   expect(asked).toMatchObject({ step: "request", chosen: "hebrew-feminine" });
   expect([...new Set(calls.map((c) => c.step))].sort()).toEqual([
@@ -124,7 +131,7 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
     "session analyzer",
   ]);
   for (const call of calls) {
-    expect(call.received, call.step).toMatch(/^\d/);
+    expect(call.received, call.step).toMatch(/^\d\S* hebrew-feminine$/);
     expect(call.text, call.step).toContain("עדיין לא הגעה");
     expect(call.text, call.step).toContain("feminine singular");
   }

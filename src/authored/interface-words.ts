@@ -133,7 +133,7 @@ export const HEBREW_WORDS: Words = {
   "sign-in.not-matched": "הכתובת והסיסמה לא תואמות.",
 
   "entry.start": "התחלת טיסה",
-  "entry.about": "שיחה עם לקוח מדומה, ואחריה הרעיון של קולינס שבה ותחקיר. השיחה נמשכת בערך 5 עד 10 דקות.",
+  "entry.about": "שיחת ייעוץ מדומה, ואחריה הרעיון של קולינס שבה ותחקיר. השיחה נמשכת בערך 5 עד 10 דקות.",
   "entry.continue": "המשך הטיסה",
   "entry.ready": "הטיסה מוכנה",
 
@@ -188,7 +188,7 @@ export const HEBREW_WORDS: Words = {
   "debrief.attractive-failures": "כשלים מפתים בטיסה הזאת",
   "debrief.more-detail": "פירוט נוסף",
   "debrief.corrected": "תוקן בעקבות השאלה שלך",
-  "debrief.see-original": "הצגת המקור",
+  "debrief.see-original": "הצגת הגרסה המקורית",
   "debrief.done": "סיום",
 
   "aim.recognition": "זיהוי",
@@ -203,7 +203,7 @@ export const HEBREW_WORDS: Words = {
   "dispute.talk-about-missed": "לדבר על משהו שחסר בתחקיר",
   "dispute.start": "התחלה",
   "dispute.collins-pick": "לאיזה רעיון של קולינס הכוונה? (לא חובה)",
-  "voice.evaluator": "מעריך",
+  "voice.evaluator": "הערכה",
   "dispute.im-done": "סיימתי",
   "dispute.cannot-continue": "אי אפשר להמשיך את השיחה מכאן.",
   "dispute.deciding": "בשלבי החלטה…",

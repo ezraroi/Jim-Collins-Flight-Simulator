@@ -256,7 +256,7 @@ const DATA = {
   request: z
     .object({
       language: FlightLanguage.optional().describe(
-        "The language the pilot chose for this flight, held to its end (IF-38). A request written before the choice existed has none, and reads as DEFAULT_FLIGHT_LANGUAGE.",
+        "The language the pilot chose for this flight, held to its end (IF-38). A request written before the choice existed has none, and reads as LANGUAGE_BEFORE_THE_CHOICE.",
       ),
     })
     .strict()
