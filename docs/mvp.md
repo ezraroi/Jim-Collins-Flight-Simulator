@@ -1,6 +1,6 @@
 # Collins Strategic Flight Simulator — MVP Definition
 
-**Version:** 0.33 **Date:** 19 December 2026 **Owner:** Roi
+**Version:** 0.34 **Date:** 19 December 2026 **Owner:** Roi
 **Status:** Agreed design decisions for the MVP phase, before any build. Each decision was taken jointly with Roi, in sessions on 2 and 3 October 2026, and each section rests on the one before it.
 **Purpose:** What the MVP is for, what it contains, and what it deliberately holds open — derived from the Product Constitution (PC), the System Constitution (SC) and the Capability Model Design Foundation (CMDF).
 **Kind:** **Not a governing document** (PC §6). It records the design team's decisions for one phase. Where a decision implies a rule the product must satisfy, the rule is stated by the artifact MVP §10 names for it, and binds from there; until then the decision is a design commitment, not a product rule. **One decision conflicts with CMDF** — Moshiko flying, against CMDF §13.1, §16 item 7 and §17 (MVP §1) — until [#27](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/27) amends CMDF.
@@ -181,7 +181,7 @@ Every Evaluator context is assembled under the Evaluator's Role Input Contract, 
 - **A bundle holds a concept only when the concept has its own entry, and is silent on any other.** A silent bundle has three responses, each recorded (MVP §5, row 8): withhold, defer — the pilot's use of the concept is neither credited nor counted against them — or qualify.
 - **A Collins dispute about a concept the bundle lacks is answered at the debrief** (DR-0021): the pilot picks the entry they mean from the copy's names, and code loads it before the Evaluator's dispute contexts start, so each context's material is still fixed before it runs. Only a claim that the copy itself is wrong is read by hand.
 
-**No scene depicts a real organization** (scenario grammar, SG-25): every case in the copy is a generated report, and a scene about a real organization would carry its figures as facts. A scene may be modelled on a case and then names it.
+**No scene depicts a real organization** (scenario grammar, SG-25): every case in the copy is a generated report, and a scene about a real organization would carry its figures as facts. A scene may be modelled on a case, and the package then names it in `sceneSource`.
 
 **The MVP starts with the pre-flight bundle only.** A pilot may reach for a concept the bundle did not anticipate — choosing among plausible lenses is itself PC §9.3's Discrimination — and is then met by SC §6.8's fallback: qualify, defer, or withhold. **Every such claim is recorded** (MVP §5, row 8).
 
