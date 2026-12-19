@@ -1409,7 +1409,7 @@ describe("a Collins dispute's entry: the pilot may pick the entry they mean from
     await talkedThrough(flight, { target: MISSED, option: "collins" }, { first: copy, fake });
     await talkedThrough(flight, { target: J1, option: "factual" }, { first: copy, fake });
     expect(await doneAtTheDebrief(pilotActs(), pilotId)).toMatchObject({ ok: true, value: { left: true } });
-    const analyzed = (await queue().fetch<unknown>("session-analyzer", { batchSize: 50 }))
+    const analyzed = (await queue().fetch<unknown>("session-analyzer", { batchSize: 500 }))
       .map((j) => jobDataOf("session-analyzer", j.data))
       .filter((d) => d.flightId === flight.flightId);
     expect(analyzed).toHaveLength(1);
