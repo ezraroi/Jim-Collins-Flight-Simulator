@@ -1,0 +1,1 @@
+ALTER TABLE "flight_events" ADD COLUMN "schema_version" text;

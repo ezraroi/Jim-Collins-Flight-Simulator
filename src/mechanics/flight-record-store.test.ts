@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { ENDINGS, FlightEvent } from "@/authored/flight-record.schema";
+import { FLIGHT_RECORD_SCHEMA_VERSION, type ENDINGS, type FlightEvent } from "@/authored/flight-record.schema";
 import { migratedTestDatabase } from "./database/test-database";
 import { flightRecordStore } from "./flight-record-store";
 
@@ -20,7 +20,7 @@ const request = (flightId: string, pilotId = PILOT): FlightEvent => ({
   retry: 0,
   pilotId,
   at: AT,
-  data: {},
+  data: { language: "english" },
 });
 
 const pilotMessage = (flightId: string, text: string): FlightEvent => ({
@@ -33,6 +33,8 @@ const pilotMessage = (flightId: string, text: string): FlightEvent => ({
   at: AT,
   data: { text },
 });
+
+const recorded = (event: FlightEvent): FlightEvent => ({ ...event, schemaVersion: FLIGHT_RECORD_SCHEMA_VERSION });
 
 const PARTS = {
   parts: [
@@ -65,11 +67,12 @@ const evaluatorCall = (
 });
 
 describe("the record writer adds an event only where the whole flight still passes the flight-record schema (MVP §11, *The flight record*)", () => {
-  test("an event written is read back as written", async () => {
+  test("an event written is read back as written, with the flight-record schema's version, which the store writes whatever the caller says", async () => {
     const flightId = newFlight();
-    const written = await store().append(request(flightId));
-    expect(written.ok).toBe(true);
-    expect(await store().flight(PILOT, flightId)).toEqual([request(flightId)]);
+    const written = await store().append({ ...request(flightId), schemaVersion: "0.1" });
+    const stands = recorded(request(flightId));
+    expect(written).toEqual({ ok: true, value: stands });
+    expect(await store().flight(PILOT, flightId)).toEqual([stands]);
   });
 
   test("a write at a taken key is refused whatever it holds, and the first write stands", async () => {
@@ -78,7 +81,7 @@ describe("the record writer adds an event only where the whole flight still pass
     await store().append(pilotMessage(flightId, "first"));
     const second = await store().append(pilotMessage(flightId, "second"));
     expect(second.ok).toBe(false);
-    expect((await store().flight(PILOT, flightId)).at(-1)).toEqual(pilotMessage(flightId, "first"));
+    expect((await store().flight(PILOT, flightId)).at(-1)).toEqual(recorded(pilotMessage(flightId, "first")));
   });
 
   test("two simultaneous writes at one key are put in order: one stands, the other is refused", async () => {
@@ -182,7 +185,43 @@ describe("the record writer adds an event only where the whole flight still pass
     await store().append(pilotMessage(flightId, "first"));
     await store().append(request(another));
     await store().append(pilotMessage(another, "elsewhere"));
-    expect(await store().flight(PILOT, flightId, ["pilot message"])).toEqual([pilotMessage(flightId, "first")]);
+    expect(await store().flight(PILOT, flightId, ["pilot message"])).toEqual([
+      recorded(pilotMessage(flightId, "first")),
+    ]);
     expect(await store().flight(OTHER_PILOT, flightId, ["pilot message"])).toEqual([]);
+  });
+});
+
+describe("an event an older release wrote is read in the present shape, and its stored row never changes (MVP §11, *The flight record*; #163)", () => {
+  const rowsOf = async (flightId: string) =>
+    (
+      await database().applicationPool.query<Record<string, unknown>>(
+        "SELECT * FROM flight_events WHERE flight_id = $1",
+        [flightId],
+      )
+    ).rows;
+
+  const olderRequest = async (flightId: string) => {
+    await database().applicationPool.query(
+      "INSERT INTO flight_events (flight_id, step, attempt, turn_index, retry, pilot_id, at, data) VALUES ($1, 'request', '', 0, 0, $2, $3, '{}')",
+      [flightId, PILOT, AT],
+    );
+  };
+
+  test("every read of the store upgrades it, and an event is added beside it", async () => {
+    const flightId = newFlight();
+    await olderRequest(flightId);
+    const [row] = await rowsOf(flightId);
+    expect(row).toMatchObject({ data: {}, schema_version: null });
+
+    const upgraded = request(flightId);
+    expect(await store().flight(PILOT, flightId)).toEqual([upgraded]);
+    expect(await store().pilotFlights(PILOT, ["request"])).toContainEqual([upgraded]);
+    expect(await store().eventAt(PILOT, upgraded)).toEqual(upgraded);
+    expect(await store().requestOf(flightId)).toEqual(upgraded);
+
+    expect((await store().append(pilotMessage(flightId, "first"))).ok).toBe(true);
+    expect(await store().flight(PILOT, flightId)).toEqual([upgraded, recorded(pilotMessage(flightId, "first"))]);
+    expect((await rowsOf(flightId))[0]).toEqual(row);
   });
 });

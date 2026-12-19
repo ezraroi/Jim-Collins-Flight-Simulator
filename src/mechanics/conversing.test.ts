@@ -424,7 +424,6 @@ describe("an open flight keeps the texts, model, effort and maximum output lengt
     const { pilotId, flightId } = await throughTurnOne();
     await sendPilotMessage({ store: store(), clockAndIds }, pilotId, "Go on.");
     const older = (await store().flight(pilotId, flightId)).map((e) => {
-      if (e.step === "request") return { ...e, data: {} };
       if (e.step !== "runtime") return e;
       const parts = contextPartsOf(e).filter((p) => p.artifact !== "flight-language-text");
       return { ...e, data: { ...e.data, context: { parts, request: { max_tokens: MODELS.Runtime.maxOutputTokens } } } };

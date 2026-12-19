@@ -1,9 +1,10 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
-import { FlightEvent, FlightRecord, type Step } from "@/authored/flight-record.schema";
+import { FLIGHT_RECORD_SCHEMA_VERSION, FlightEvent, FlightRecord, type Step } from "@/authored/flight-record.schema";
 import { stampGaps } from "./context-assembler";
 import { flightEvents } from "./database/schema";
+import { upgraded } from "./flight-record-upgrades";
 import type { Connection } from "./jobs";
 import { ok, notOkWith, type Result } from "./result";
 
@@ -51,8 +52,8 @@ const connectionOf = (tx: Database): Connection => ({
 });
 
 const eventOf = (row: typeof flightEvents.$inferSelect): FlightEvent => {
-  const { sequence, ...event } = row;
-  return FlightEvent.parse(event);
+  const { sequence, schemaVersion, ...event } = row;
+  return FlightEvent.parse(upgraded({ ...event, ...(schemaVersion === null ? {} : { schemaVersion }) }));
 };
 
 const issuesOf = (error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] }) =>
@@ -77,7 +78,7 @@ export function flightRecordStore(database: Database): FlightRecordStore {
   const append = (event: FlightEvent, andThen?: AndThen): Promise<Result<FlightEvent>> =>
     database.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(${FLIGHT_LOCK}, hashtext(${event.flightId}))`);
-      const parsed = FlightEvent.safeParse(event);
+      const parsed = FlightEvent.safeParse({ ...event, schemaVersion: FLIGHT_RECORD_SCHEMA_VERSION });
       if (!parsed.success) return notOkWith(issuesOf(parsed.error));
       const gaps = stampGaps(parsed.data);
       if (gaps.length > 0) return notOkWith(gaps);

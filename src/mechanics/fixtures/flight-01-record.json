@@ -7,7 +7,9 @@
     "retry": 0,
     "pilotId": "pilot-1",
     "at": "2026-12-04T09:00:10Z",
-    "data": {}
+    "data": {
+      "language": "english"
+    }
   },
   {
     "flightId": "flight-01",

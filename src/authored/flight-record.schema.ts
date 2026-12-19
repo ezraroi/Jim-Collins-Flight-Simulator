@@ -9,7 +9,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.8";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.9";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -255,9 +255,7 @@ const producedWith = z
 const DATA = {
   request: z
     .object({
-      language: FlightLanguage.optional().describe(
-        "The language the pilot chose for this flight, held to its end (IF-38). A request written before the choice existed has none, and reads as LANGUAGE_BEFORE_THE_CHOICE.",
-      ),
+      language: FlightLanguage.describe("The language the pilot chose for this flight, held to its end (IF-38)."),
     })
     .strict()
     .describe("The pilot asked for a flight. Each request is its own flight (PS-03)."),
@@ -375,6 +373,13 @@ const base = {
   retry: z.number().int().min(0).describe("0 for the first try of a model call; 0 where the step has no retries."),
   pilotId: id.describe("On every event: each pilot's records stay separate. SC §16.8."),
   at: z.iso.datetime().describe("When code wrote the event."),
+  schemaVersion: z
+    .string()
+    .regex(/^\d+\.\d+$/)
+    .optional()
+    .describe(
+      "The version of this schema the event was written under, which covers the shape of everything the event holds. The store writes it. Absent on an event written before version 0.9. MVP §11, *The flight record*.",
+    ),
 };
 
 const eventFor = <S extends z.infer<typeof Step>>(step: S) =>
