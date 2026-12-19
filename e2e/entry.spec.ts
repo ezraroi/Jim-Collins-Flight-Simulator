@@ -12,9 +12,12 @@ test.describe("the entry screen", () => {
     await signIn(page);
   });
 
-  test("shows the flight's format and burden above its one control", async ({ page }) => {
+  test("shows the flight's format and burden, and how long it takes to prepare, above its one control (IF-02)", async ({
+    page,
+  }) => {
     await expect(page).toHaveTitle(ENGLISH_WORDS["app.title"]);
     await expect(page.getByText(ENGLISH_WORDS["entry.about"])).toBeVisible();
+    await expect(page.getByText(ENGLISH_WORDS["entry.preparation"])).toBeVisible();
     await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
   });
 

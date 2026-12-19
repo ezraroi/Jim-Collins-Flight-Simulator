@@ -29,29 +29,53 @@ function CollinsText({ text, children }: { text: CollinsTextView; children: Reac
   );
 }
 
+// IF-33
+function Outline({ lines }: { lines: readonly string[] }) {
+  return (
+    <div aria-hidden className="flex flex-col gap-3">
+      {lines.map((line, i) => (
+        <span key={i} className={`animate-pulse rounded-full bg-current/15 motion-reduce:animate-none ${line}`} />
+      ))}
+    </div>
+  );
+}
+
 // IF-33, IF-34, IF-37
 export function ConsolidationView({ view, children }: { view: ConsolidationPilotView | null; children?: ReactNode }) {
   const { words } = useWords();
   return (
     <div className="flex flex-col gap-5">
-      <h3 className="text-sm font-semibold">{words["consolidation.title"]}</h3>
-      {view === null ? (
-        <div className="flex flex-col gap-6 py-16">
-          <p role="status" className="text-center text-lg font-semibold">
-            {words["consolidation.writing"]}
-          </p>
-          <PulsingDots />
-        </div>
-      ) : (
-        <>
-          <div className="flex flex-col gap-3 rounded-3xl bg-card p-7 shadow-lg">
+      <section aria-labelledby="consolidation-title" className="on-hero flex flex-col gap-4 rounded-3xl p-7 shadow-lg">
+        <h3 id="consolidation-title" className="text-xs font-semibold text-muted-foreground">
+          {words["consolidation.title"]}
+        </h3>
+        {view === null ? (
+          <Outline lines={["mb-2 h-8 w-3/5", "h-4 w-full", "h-4 w-11/12", "h-4 w-2/3"]} />
+        ) : (
+          <>
             <CollinsText text={view.concept}>
-              <h4 lang="en" dir="ltr" className="inline text-xl leading-snug font-semibold">
+              <h4 lang="en" dir="ltr" className="inline text-2xl leading-snug font-semibold sm:text-3xl">
                 {view.concept.name}
               </h4>
             </CollinsText>
             <p className="leading-relaxed">{view.meaning}</p>
+          </>
+        )}
+      </section>
+      {view === null ? (
+        <>
+          <div className="rounded-2xl bg-card p-6 shadow-sm">
+            <Outline lines={["h-4 w-1/3", "h-4 w-full", "h-4 w-4/5"]} />
           </div>
+          <div className="flex flex-col gap-4 py-4">
+            <p role="status" className="text-center text-lg font-semibold">
+              {words["consolidation.writing"]}
+            </p>
+            <PulsingDots />
+          </div>
+        </>
+      ) : (
+        <>
           {view.appearances.map((a, i) => (
             <div key={i} className="flex flex-col gap-3 rounded-2xl bg-card p-6 shadow-sm">
               <p className="leading-relaxed">{a.part}</p>

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { FLIGHT_LANGUAGES } from "../src/authored/flight-languages";
 import { AIM_WORDS, ENGLISH_PILOT_OPTION_WORDS, ENGLISH_WORDS } from "../src/authored/interface-words";
 import { collinsPlainHeading, collinsPlainText } from "../src/mechanics/collins-markdown";
 import {
@@ -9,10 +10,12 @@ import {
   currentFlight,
   flightBundle,
   flownPackage,
+  holdsStillWhenAsked,
+  pulsingIn,
   returnWritesNothing,
   scan,
 } from "./flight-record";
-import { releaseAll, whileHeld } from "./fake-model";
+import { refusePackagesFor, releaseAll, whileHeld } from "./fake-model";
 import { SECOND_PILOT, setPassword, signIn } from "./sign-in";
 
 const at = (value: unknown, ...path: string[]): string => {
@@ -90,6 +93,28 @@ async function headingsShowTheirLevels(
   });
 }
 
+const DOTS = 3;
+
+// IF-34
+const darkCard = (panel: Locator) => panel.getByRole("region", { name: ENGLISH_WORDS["consolidation.title"] });
+const placeOf = async (card: Locator) => {
+  const box = await card.boundingBox();
+  return box === null ? null : { x: box.x, y: box.y, width: box.width };
+};
+const colourOf = (element: Locator) => element.evaluate((e) => getComputedStyle(e).backgroundColor);
+const largestText = (panel: Locator) =>
+  panel.evaluate((element) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const shown: { text: string; size: number }[] = [];
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const text = node.textContent?.trim() ?? "";
+      if (text !== "" && node.parentElement?.checkVisibility() === true)
+        shown.push({ text, size: parseFloat(getComputedStyle(node.parentElement).fontSize) });
+    }
+    const largest = Math.max(...shown.map((s) => s.size));
+    return shown.filter((s) => s.size === largest).map((s) => s.text);
+  });
+
 const written = (step: string, outcome?: string) =>
   currentFlight(SECOND_PILOT).filter((e) => e.step === step && (outcome === undefined || e.outcome === outcome)).length;
 
@@ -111,6 +136,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.reload();
       await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
+      await expect(page.getByText(ENGLISH_WORDS["entry.preparation"])).toBeVisible();
     });
     await whileHeld("package designer", async () => {
       await page.getByRole("button", { name: ENGLISH_WORDS["entry.start"] }).click();
@@ -125,6 +151,9 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
         },
         PREPARATION,
       );
+      await expect(page.getByText(ENGLISH_WORDS["wait.how-long"])).toBeVisible();
+      expect(await pulsingIn(page.getByRole("main"))).toBe(DOTS);
+      await holdsStillWhenAsked(page, page.getByRole("main"));
       await expect(page.getByRole("progressbar")).toHaveCount(0);
       await expect(page.getByRole("button")).toHaveCount(0);
       await scan(page);
@@ -165,6 +194,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await returnWritesNothing(SECOND_PILOT, async () => {
       await page.goto("/");
       await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.continue"]]);
+      await expect(page.getByText(ENGLISH_WORDS["entry.preparation"])).toHaveCount(0);
       await page.getByRole("button", { name: ENGLISH_WORDS["entry.continue"] }).click();
       await expect(card.getByText(ENGLISH_WORDS["card.simulated"])).toBeVisible();
       await expect(firstTurn).toHaveCount(1);
@@ -251,6 +281,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
 
     const divider = page.getByRole("separator", { name: ENGLISH_WORDS["end.divider"] });
     const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
+    let place: Awaited<ReturnType<typeof placeOf>> = null;
     await whileHeld("consolidator", async () => {
       await endFlight.click();
       await dialog.getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
@@ -275,9 +306,17 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
         },
         AFTER_END,
       );
+      const inDarkCard = await pulsingIn(darkCard(panel));
+      expect(inDarkCard).toBeGreaterThan(0);
+      expect(await pulsingIn(panel)).toBeGreaterThan(inDarkCard + DOTS);
+      await holdsStillWhenAsked(page, panel);
       await scan(page);
+      place = await placeOf(darkCard(panel));
     });
     await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    expect(place).not.toBeNull();
+    expect(await placeOf(darkCard(panel))).toEqual(place);
+    expect(await pulsingIn(panel)).toBe(0);
     await scan(page);
   });
 
@@ -294,6 +333,15 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     const named = (name: string) =>
       panel.getByRole("group", { name, exact: true }).getByText(name, { exact: true }).first();
     await expect(named(drawn?.nodeName ?? "the drawn concept's name")).toBeVisible();
+    await expect(
+      darkCard(panel)
+        .getByText(drawn?.nodeName ?? "the drawn concept's name")
+        .first(),
+    ).toBeVisible();
+    await expect(darkCard(panel).getByText(CONSOLIDATION_MEANING)).toBeVisible();
+    await expect(darkCard(panel).getByText(CONSOLIDATION_STATEMENT)).toHaveCount(0);
+    expect(await largestText(panel)).toEqual([drawn?.nodeName]);
+    expect(await colourOf(darkCard(panel))).toBe(await colourOf(page.getByRole("article")));
     await expect(panel.getByText(CONSOLIDATION_STATEMENT)).toBeVisible();
     await expect(panel.getByText("What changed in the last two y")).toBeVisible();
     await expect(panel.getByRole("button")).toHaveText([ENGLISH_WORDS["consolidation.to-debrief"]]);
@@ -369,6 +417,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await returnWritesNothing(SECOND_PILOT, async () => {
       await panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.back"] }).click();
       await expect(panel.getByText(CONSOLIDATION_MEANING)).toBeVisible();
+      await expect(darkCard(panel).getByText(CONSOLIDATION_MEANING)).toBeVisible();
       await expect(panel.getByText(DEBRIEF_FIRST_LAYER)).toBeHidden();
       await expect(panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] })).toHaveCount(0);
       await expect(panel.getByRole("button")).toHaveText([ENGLISH_WORDS["consolidation.to-debrief"]]);
@@ -485,6 +534,8 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
         },
         DECIDING,
       );
+      expect(await pulsingIn(panel)).toBe(DOTS);
+      await holdsStillWhenAsked(page, panel);
       await scan(page);
     });
     await expect(panel.getByText(DECISION_REASON)).toBeVisible({ timeout: DEBRIEF_WITHIN });
@@ -736,6 +787,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       await tryAgain.click();
       await expect(panel.getByText(ENGLISH_WORDS["dispute.deciding"])).toBeVisible();
       await expect(tryAgain).toHaveCount(0);
+      expect(await pulsingIn(panel)).toBe(DOTS);
     });
     await expect.poll(() => written("dispute decision", "refused"), { timeout: DEBRIEF_WITHIN }).toBe(6);
     await expect(failed.getByText(ENGLISH_WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
@@ -744,5 +796,47 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     expect(written("dispute decision", "accepted")).toBe(0);
     await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
+  });
+
+  test("a preparation that fails shows wait.no-flight with entry.start and how long a preparation takes, and gives no reason (IF-02, IF-06)", async ({
+    page,
+  }) => {
+    await signIn(page, SECOND_PILOT);
+    await whileHeld("package designer", async () => {
+      await page.getByRole("button", { name: ENGLISH_WORDS["entry.start"] }).click();
+      await expect(page).toHaveURL("/flight");
+      await expect.poll(() => written("bundle"), { timeout: PREPARED_WITHIN }).toBe(1);
+      await refusePackagesFor(flightBundle(SECOND_PILOT).id);
+    });
+    await expect(page.getByRole("status")).toHaveText(ENGLISH_WORDS["wait.no-flight"], { timeout: PREPARED_WITHIN });
+    expect(written("preparation failed")).toBe(1);
+    await expect(page.getByText(ENGLISH_WORDS["entry.preparation"])).toBeVisible();
+    await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
+    await scan(page);
+    const { words } = FLIGHT_LANGUAGES["hebrew-feminine"];
+    await page.getByRole("radio", { name: words["language.hebrew"] }).check();
+    await page.getByRole("radio", { name: words["language.feminine"] }).check();
+    await expect(page.getByRole("status")).toHaveText(words["wait.no-flight"]);
+    await expect(page.getByText(words["entry.preparation"])).toBeVisible();
+    await scan(page);
+  });
+
+  test("a pilot who leaves while the flight is prepared is offered entry.continue, then entry.ready once it is, and neither says how long a preparation takes (IF-02, IF-04, IF-29)", async ({
+    page,
+  }) => {
+    await signIn(page, SECOND_PILOT);
+    const offered = page.getByRole("button");
+    const preparation = page.getByText(ENGLISH_WORDS["entry.preparation"]);
+    await whileHeld("package designer", async () => {
+      await offered.click();
+      await expect(page).toHaveURL("/flight");
+      await page.goto("/");
+      await expect(offered).toHaveText([ENGLISH_WORDS["entry.continue"]]);
+      await expect(preparation).toHaveCount(0);
+    });
+    await expect.poll(() => written("package flown"), { timeout: PREPARED_WITHIN }).toBe(1);
+    await page.reload();
+    await expect(offered).toHaveText([ENGLISH_WORDS["entry.ready"]]);
+    await expect(preparation).toHaveCount(0);
   });
 });

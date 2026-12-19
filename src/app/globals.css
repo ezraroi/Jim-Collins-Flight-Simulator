@@ -72,6 +72,8 @@
   --ring: oklch(0.6 0.08 258);
   --hero: oklch(0.33 0.03 60);
   --hero-foreground: oklch(0.96 0.015 85);
+  --hero-muted-foreground: oklch(0.82 0.015 80);
+  --hero-border: oklch(0.5 0.025 65);
   --overlay: oklch(0.985 0.003 255);
 
   --radius: 1rem;
@@ -79,6 +81,14 @@
 
   --shadow-small: 0 1px 2px oklch(0.3 0.03 260 / 0.06), 0 4px 12px oklch(0.3 0.03 260 / 0.06);
   --shadow-large: 0 2px 4px oklch(0.3 0.03 260 / 0.05), 0 12px 32px oklch(0.3 0.03 260 / 0.1);
+}
+
+@utility on-hero {
+  --muted-foreground: var(--hero-muted-foreground);
+  --border: var(--hero-border);
+  --ring: var(--hero-foreground);
+  background-color: var(--hero);
+  color: var(--hero-foreground);
 }
 
 @layer base {
