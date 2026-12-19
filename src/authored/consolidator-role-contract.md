@@ -28,7 +28,7 @@
 
 **Inputs.** Exactly the ones the Role Input Contract lists: the conversation, the parts of the Flight Package a pilot could meet in the scene, and the flight's Collins Evidence Bundle. The package's Evaluation Contract, with its attractive failures, is withheld by assembly (SC §12.6); so are its aim, its strategic structure, its perturbations and its Interaction Requirements, which SC §12.6 leaves to the Role Input Contract and which it withholds (#121's forks, decided jointly with Roi on 14 December 2026). So the bar on disclosing how the scene was built does not rest on the role ignoring them (SC §6.9).
 
-**Outputs.** One Consolidator Output. Code checks it, then builds the Consolidation the pilot is shown (SC §8.18): the output, the drawn concept and any case the scene was modelled on, and the bundle text each name opens, with each section's kind (interface specification, IF-34).
+**Outputs.** One Consolidator Output. Code checks it, then builds the Consolidation the pilot is shown (SC §8.18): the output, the drawn concept and any case the scene was modelled on, and the bundle text each name opens (interface specification, IF-34), with each section's kind, which the screen leaves out.
 
 **Authority limits.** The Consolidator writes one consolidation for one flight. It changes no package, bundle or rule, and acts on nothing beyond the flight. Nothing it writes is disputed or answered: the pilot reads it and moves on (#121, R5; DR-0023).
 

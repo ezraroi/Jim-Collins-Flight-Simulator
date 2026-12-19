@@ -247,7 +247,7 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
     });
   });
 
-  test("a scene modelled on a case shows that case beside the drawn concept, each with the bundle's sections and their kinds (CO-08; IF-34)", async () => {
+  test("a scene modelled on a case shows that case beside the drawn concept, each with the bundle's sections and their kinds (CO-08; SC §8.18)", async () => {
     const { pilotId, flightId, job } = await flownAndEnded(newPilot(), { designer: [modelledOnACase] });
     const record = await store().flight(pilotId, flightId);
     const [caseId, ...moreCases] = flownPackage(record)?.sceneSource.modelledOn ?? [];
@@ -277,7 +277,7 @@ describe("End flight queues the consolidation, and its job writes a Consolidator
     const opened = (view: CollinsTextView | undefined) =>
       view && {
         name: view.name,
-        sections: view.sections.map(({ heading, text }) => ({ heading: heading?.text ?? null, text })),
+        sections: view.sections.map((section) => ({ ...section, heading: section.heading?.text ?? null })),
       };
     const modelled = await flownAndEnded(newPilot(), { designer: [modelledOnACase] });
     await writeConsolidation(servicesWith(fakeAnthropic()), modelled.job);
