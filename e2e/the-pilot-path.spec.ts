@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { AIM_WORDS, ENGLISH_PILOT_OPTION_WORDS, ENGLISH_WORDS } from "../src/authored/interface-words";
 import { collinsPlainHeading, collinsPlainText } from "../src/mechanics/collins-markdown";
 import {
+  clientOnScreen,
   AFTER_END,
   DECIDING,
   PREPARATION,
@@ -141,7 +142,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     ]);
     await expect(card.getByRole("definition")).toHaveText([
       at(flown, "pilotRole"),
-      `${at(flown, "scenarioWorld", "simulatedClient", "name")}${at(flown, "scenarioWorld", "simulatedClient", "jobTitle")}, ${at(flown, "organization", "name")}`,
+      clientOnScreen(SECOND_PILOT),
       at(flown, "requestedResponse", "request"),
     ]);
     await expect(card.getByText(ENGLISH_WORDS["card.step-in"])).toBeVisible();
@@ -183,9 +184,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await page.goto("/flight");
     const log = page.getByRole("log");
     await expect(log.getByText(firstLine(1).slice(0, 40))).toBeVisible({ timeout: TURN_WITHIN });
-    await expect(
-      log.getByRole("heading", { name: at(flownPackage(SECOND_PILOT), "scenarioWorld", "simulatedClient", "name") }),
-    ).toBeVisible();
+    await expect(log.getByRole("heading").first()).toHaveText(clientOnScreen(SECOND_PILOT));
     const send = page.getByRole("button", { name: ENGLISH_WORDS["chat.send"] });
     const box = page.getByRole("textbox", { name: ENGLISH_WORDS["chat.message"] });
     await expect(send).toBeDisabled();

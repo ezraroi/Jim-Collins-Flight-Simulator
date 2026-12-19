@@ -72,6 +72,18 @@ const pilotEvents = (address: string): Event[] => z.array(Event).parse(query(add
 
 export const flownPackage = (address: string): unknown => query(address, FLOWN);
 
+const FlownClient = z.object({
+  organization: z.object({ name: z.string() }),
+  scenarioWorld: z.object({ simulatedClient: z.object({ name: z.string(), jobTitle: z.string() }) }),
+});
+
+// IF-07, IF-09
+export function clientOnScreen(address: string): string {
+  const { organization, scenarioWorld } = FlownClient.parse(flownPackage(address));
+  const { name, jobTitle } = scenarioWorld.simulatedClient;
+  return `${name}${jobTitle}, ${organization.name}`;
+}
+
 const BUNDLE = `
 SELECT coalesce((
   SELECT b.data
