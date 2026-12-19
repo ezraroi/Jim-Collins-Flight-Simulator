@@ -1195,7 +1195,7 @@ describe("the sweep reads the light steps of every flight first, and a flight's 
 describe("the consolidation's checks refuse an output before the pilot sees any of it, keep it whole with its reasons, and retry; the pilot sees only an output that passed (CO-03, CO-06 to CO-09, CO-12; CG-12; MVP §11, *The Run Harness*)", () => {
   type Change = (output: ConsolidatorOutput) => object;
 
-  async function refusedThenShown(change: Change, rule: string, planted: string, flight?: Flown): Promise<void> {
+  async function refusedThenAccepted(change: Change, rule: string, flight?: Flown) {
     const { pilotId, flightId, job } = flight ?? (await flownAndEnded());
     const scripted: ScriptedReply = { report: (o) => change(ConsolidatorOutput.parse(o)) };
     await writeConsolidation(servicesWith(fakeAnthropic({ consolidator: [scripted] })), job);
@@ -1205,9 +1205,14 @@ describe("the consolidation's checks refuse an output before the pilot sees any 
       [1, "accepted"],
     ]);
     expect(calls[0]?.data.reasons).toEqual([expect.stringMatching(new RegExp(`^${rule}: `))]);
-    expect(JSON.stringify(calls[0]?.data.output)).toContain(planted);
     const shown = await consolidationOf(store(), pilotId);
     expect(shown).toMatchObject({ stands: "shown" });
+    return { refused: calls[0]?.data.output, shown };
+  }
+
+  async function refusedThenShown(change: Change, rule: string, planted: string, flight?: Flown): Promise<void> {
+    const { refused, shown } = await refusedThenAccepted(change, rule, flight);
+    expect(JSON.stringify(refused)).toContain(planted);
     expect(JSON.stringify(shown)).not.toContain(planted);
   }
 
@@ -1253,6 +1258,14 @@ describe("the consolidation's checks refuse an output before the pilot sees any 
 
   test("a quote that occurs nowhere in its source is refused (CO-06)", async () => {
     await refusedThenShown((o) => withQuote(o, "runtime", PLANTED), "CO-06", PLANTED);
+  });
+
+  test.each([
+    ["pilot", "a space", " ", "CO-06"],
+    ["runtime", "a newline with a tab", "\n\t", "CO-06"],
+    ["flight-package", "a non-breaking space", "\u00a0", "CO-07"],
+  ] as const)("a %s quote that is only %s is refused (CO-06, CO-07; #150)", async (from, _name, blank, rule) => {
+    await refusedThenAccepted((o) => withQuote(o, from, blank), rule);
   });
 
   test("a runtime quote from a Runtime turn refused after its words reached the pilot is accepted, as EV-03 accepts it (CO-06; MVP §11)", async () => {

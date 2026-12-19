@@ -575,27 +575,33 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
     ).toEqual(["", feedbackId]);
   });
 
-  test("a corrected report whose quotation is not in the transcript is refused and retried; nothing is added (EV-03, EV-17)", async () => {
-    const { pilotId, flightId, job } = await talkedAndEnded("factual");
-    const misquoted = {
-      decision: (body: unknown) => ({
-        ...correctedOf("Corrected.")(body),
-        correctedReport: {
-          ...EvaluationReport.parse(partsOf(body).find((p) => p.artifact === "evaluation-report")?.content),
-          id: undefined,
-          flightId: undefined,
-          judgments: [
-            { id: "j1", kind: "direct", claim: "A claim.", evidence: [{ from: "pilot", quote: "never written" }] },
-            { id: "j2", kind: "direct", claim: "B claim.", evidence: [{ from: "pilot", quote: "nor this" }] },
-          ],
-        },
-      }),
-    };
-    const notUpheld = { decision: () => ({ outcome: "not upheld", reason: "As written." }) };
-    await decideDispute(servicesWith(fakeAnthropic({ decision: [misquoted, notUpheld] })), job);
-    expect(evaluationReports(await store().flight(pilotId, flightId))).toHaveLength(1);
-    expect((await threadOf(pilotId)).decision).toBe("As written.");
-  });
+  test.each([
+    ["is not in the transcript", "never written", "nor this"],
+    ["is blank (#150)", " ", "\n\t"],
+  ])(
+    "a corrected report whose quotation %s is refused and retried; nothing is added (EV-03, EV-17)",
+    async (_name, first, second) => {
+      const { pilotId, flightId, job } = await talkedAndEnded("factual");
+      const misquoted = {
+        decision: (body: unknown) => ({
+          ...correctedOf("Corrected.")(body),
+          correctedReport: {
+            ...EvaluationReport.parse(partsOf(body).find((p) => p.artifact === "evaluation-report")?.content),
+            id: undefined,
+            flightId: undefined,
+            judgments: [
+              { id: "j1", kind: "direct", claim: "A claim.", evidence: [{ from: "pilot", quote: first }] },
+              { id: "j2", kind: "direct", claim: "B claim.", evidence: [{ from: "pilot", quote: second }] },
+            ],
+          },
+        }),
+      };
+      const notUpheld = { decision: () => ({ outcome: "not upheld", reason: "As written." }) };
+      await decideDispute(servicesWith(fakeAnthropic({ decision: [misquoted, notUpheld] })), job);
+      expect(evaluationReports(await store().flight(pilotId, flightId))).toHaveLength(1);
+      expect((await threadOf(pilotId)).decision).toBe("As written.");
+    },
+  );
 
   test("after a call and its two retries fail, the decision stands failed; try again writes no event and queues the job at retry 3; done still leaves (IF-25, IF-19)", async () => {
     const { pilotId, flightId, job } = await talkedAndEnded();

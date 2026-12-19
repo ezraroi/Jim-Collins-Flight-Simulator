@@ -3,6 +3,7 @@ import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.s
 import { EvaluationReport, OutcomeLabel, type Evidence } from "@/authored/evaluation-report.schema";
 import { idReasons, packageIds } from "./pilot-screen-ids";
 import type { DeclaredRoute } from "./post-flight-views";
+import { collapseSpaces, quoteOccursIn } from "./quote-occurs-in";
 import { checked, notOkWith, type Result } from "./result";
 
 export type LabelWords = (label: OutcomeLabel) => string;
@@ -18,13 +19,11 @@ export interface ReportSources {
   earlierJudgmentIds: readonly string[];
 }
 
-export const norm = (s: string) => s.replace(/\s+/g, " ").trim();
-
 // EV-07
 export function labelWordsIn(languageText: string): LabelWords {
   return (label) => {
     const row = languageText.split("\n").find((line) => line.startsWith(`| ${label} |`));
-    const words = norm(row?.split("|")[2] ?? "");
+    const words = collapseSpaces(row?.split("|")[2] ?? "");
     if (words === "") throw new Error(`the flight's language text gives no words for the label "${label}"`);
     return words;
   };
@@ -38,10 +37,10 @@ export function allStrings(v: unknown, out: string[] = []): string[] {
 }
 
 function sourceText(from: Evidence["from"], s: ReportSources): string {
-  if (from === "pilot") return norm(s.pilotText);
-  if (from === "runtime") return norm(s.runtimeText);
-  if (from === "flight-package") return norm(allStrings(s.pkg).join("\n"));
-  return norm(allStrings(s.bundle.entries).join("\n"));
+  if (from === "pilot") return s.pilotText;
+  if (from === "runtime") return s.runtimeText;
+  if (from === "flight-package") return allStrings(s.pkg).join("\n");
+  return allStrings(s.bundle.entries).join("\n");
 }
 
 export function checkEvaluationReport(report: unknown, s: ReportSources): Result<EvaluationReport> {
@@ -50,7 +49,7 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
   const r = parsed.data;
   const v: string[] = [];
   const quoteOk = (e: Evidence, where: string) => {
-    if (!sourceText(e.from, s).includes(norm(e.quote)))
+    if (!quoteOccursIn(sourceText(e.from, s), e.quote))
       v.push(`EV-03: ${where}: quote not found in ${e.from}: "${e.quote.slice(0, 60)}"`);
   };
   const ids = new Set<string>();
@@ -62,7 +61,7 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
     });
   }
   const label = s.labelWords(r.classification.label);
-  if (!norm(r.classification.route).toLowerCase().includes(label.toLowerCase()))
+  if (!collapseSpaces(r.classification.route).toLowerCase().includes(label.toLowerCase()))
     v.push(`EV-07: the route does not name its label, "${label}"`);
   for (const jid of r.classification.judgmentIds) {
     if (!ids.has(jid)) v.push(`schema: the classification cites judgment "${jid}", which does not exist`);

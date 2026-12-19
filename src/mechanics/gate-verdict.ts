@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { CODE_CHECKS } from "./gate-code-checks";
+import { quoteOccursIn } from "./quote-occurs-in";
 import { ok, notOkWith, type Result } from "./result";
 import {
   CodeCheck,
@@ -102,7 +103,7 @@ export function findingsGaps(input: FindingsInput): string[] {
     for (const e of f.evidence) {
       const source = texts[e.from];
       if (source === undefined) return [`${f.ruleId} quotes the ${e.from}, which the Gate was not given`];
-      if (!normalize(source).includes(normalize(e.quote)))
+      if (!quoteOccursIn(source, e.quote, normalize))
         return [`${f.ruleId} quotes words that are not in the ${e.from}: "${e.quote.slice(0, 60)}"`];
     }
   }

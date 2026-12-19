@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import type { EvaluationReport, Evidence } from "@/authored/evaluation-report.schema";
 import { ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
-import { allStrings, norm } from "./evaluation-report-checks";
+import { allStrings } from "./evaluation-report-checks";
 import { field } from "./field";
+import { quoteOccursIn } from "./quote-occurs-in";
 import { checked, notOk, notOkWith, ok, type Result } from "./result";
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { MoveView } from "./post-flight-views";
@@ -32,10 +33,10 @@ export interface AnalyzerSources {
 }
 
 function sourceText(from: Evidence["from"], s: AnalyzerSources): string {
-  if (from === "pilot") return norm(s.pilotMessages.join("\n"));
-  if (from === "runtime") return norm(s.runtimeMessages.join("\n"));
-  if (from === "flight-package") return norm(allStrings(s.pkg).join("\n"));
-  return norm(allStrings(s.bundle.entries).join("\n"));
+  if (from === "pilot") return s.pilotMessages.join("\n");
+  if (from === "runtime") return s.runtimeMessages.join("\n");
+  if (from === "flight-package") return allStrings(s.pkg).join("\n");
+  return allStrings(s.bundle.entries).join("\n");
 }
 
 const SA_09 = /^\| SA-09 \|.*own words: ([^|]*)\|$/gm;
@@ -68,13 +69,13 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
   const o = parsed.data;
   const v: string[] = [];
   const quoteOk = (e: Evidence, where: string) => {
-    if (!sourceText(e.from, s).includes(norm(e.quote)))
+    if (!quoteOccursIn(sourceText(e.from, s), e.quote))
       v.push(`SA-03: ${where}: quote not found in ${e.from}: "${e.quote.slice(0, 60)}"`);
   };
   const inTurn = (k: number, quote: string, where: string) => {
     const msg = s.runtimeMessages[k - 1];
     if (msg === undefined) v.push(`schema: ${where}: turn ${String(k)} does not exist`);
-    else if (!norm(msg).includes(norm(quote)))
+    else if (!quoteOccursIn(msg, quote))
       v.push(`SA-03: ${where}: quote not found in turn ${String(k)}: "${quote.slice(0, 60)}"`);
   };
   const replyOk = (k: number, r: { contributed: string; evidence: Evidence[] }, where: string) => {
@@ -86,7 +87,7 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
     if (r.contributed === "no reply followed")
       v.push(`SA-05: ${where}: pilot reply ${String(k)} followed turn ${String(k)}`);
     r.evidence.forEach((e) => {
-      if (!norm(reply).includes(norm(e.quote)))
+      if (!quoteOccursIn(reply, e.quote))
         v.push(`SA-05: ${where}: quote not found in pilot reply ${String(k)}: "${e.quote.slice(0, 60)}"`);
     });
   };

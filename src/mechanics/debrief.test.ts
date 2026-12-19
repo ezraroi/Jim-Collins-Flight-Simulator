@@ -233,6 +233,31 @@ describe("End flight queues the debrief, and the job writes an Evaluation Report
     expect(JSON.stringify(shown)).not.toContain("words the pilot never wrote");
     expect(shown).toMatchObject({ stands: "shown" });
   });
+
+  test("a report whose quotes are blank is refused and retried (EV-03; #150)", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const blank: ScriptedReply = {
+      report: (o) => ({
+        ...o,
+        judgments: ["j1", "j2"].map((id) => ({
+          id,
+          kind: "direct",
+          claim: "A claim.",
+          evidence: [{ from: "pilot", quote: " " }],
+        })),
+      }),
+    };
+    await writeDebrief(servicesWith(fakeAnthropic({ evaluator: [blank] })), job);
+    const calls = evaluatorCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "refused"],
+      [1, "accepted"],
+    ]);
+    expect(calls[0]?.data.reasons).toEqual([
+      expect.stringContaining("EV-03: judgment j1"),
+      expect.stringContaining("EV-03: judgment j2"),
+    ]);
+  });
 });
 
 describe("a debrief that cannot be written leaves the pilot free to leave (IF-17, IF-19; MVP §9)", () => {
