@@ -7,7 +7,7 @@
   },
   "classification": {
     "label": "scaffolded arrival",
-    "route": "You reached a defensible question about the decision gate after three step-outs that redirected you to evidence, so this counts as a scaffolded arrival.",
+    "route": "You reached a defensible question about the decision gate after three step-outs that redirected you to evidence.",
     "judgmentIds": [
       "j3",
       "j4"

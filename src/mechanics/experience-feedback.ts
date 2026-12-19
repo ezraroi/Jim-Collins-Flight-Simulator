@@ -16,6 +16,11 @@ export const EXPERIENCE_OPTIONS = Object.keys(PILOT_OPTIONS)
   .filter(isPilotOption)
   .filter((option) => PILOT_OPTIONS[option].disputeType === "experience authority");
 
+export interface GivenExperience {
+  option: ExperienceOption;
+  pilotText?: string;
+}
+
 export interface ExperienceTap {
   feedbackId: string;
   option: string;
@@ -45,10 +50,10 @@ export async function giveExperienceFeedback(
   const { flightId } = debrief;
   const record = await store.flight(pilotId, flightId);
   const given = experienceOpened(record).find((e) => e.data.option === option);
+  const sentence = tap.pilotText?.trim() ?? "";
   const feedbackId = given?.attempt ?? tap.feedbackId;
   if (given === undefined) {
     const { category, disputeType } = PILOT_OPTIONS[option];
-    const sentence = tap.pilotText?.trim();
     const opened = await written(
       store,
       FlightEvent.parse({
@@ -60,13 +65,13 @@ export async function giveExperienceFeedback(
           category,
           disputeType,
           target: { kind: "flight" },
-          ...(sentence === undefined || sentence === "" ? {} : { pilotText: sentence }),
+          ...(sentence === "" ? {} : { pilotText: sentence }),
         },
       }),
     );
     if (!opened.ok) return flightOf(opened);
   }
-  return flightOf(
+  const acknowledged = flightOf(
     await written(
       store,
       FlightEvent.parse({
@@ -77,14 +82,18 @@ export async function giveExperienceFeedback(
       }),
     ),
   );
+  // IF-27
+  if (given !== undefined && sentence !== "" && sentence !== given.data.pilotText)
+    return notOk(`"${option}" is already given with another sentence`);
+  return acknowledged;
 }
 
-export async function experienceFeedbackOf(store: FlightRecordStore, pilotId: string): Promise<PilotOption[]> {
+export async function experienceFeedbackOf(store: FlightRecordStore, pilotId: string): Promise<GivenExperience[]> {
   const debrief = await debriefOf(store, pilotId);
   if (debrief === undefined) return [];
   const record = await store.flight(pilotId, debrief.flightId);
   const acknowledged = new Set(record.filter((e) => e.step === "acknowledgment").map((e) => e.attempt));
   return experienceOpened(record)
     .filter((e) => acknowledged.has(e.attempt))
-    .map((e) => e.data.option);
+    .map(({ data: { option, pilotText } }) => ({ option, ...(pilotText === undefined ? {} : { pilotText }) }));
 }

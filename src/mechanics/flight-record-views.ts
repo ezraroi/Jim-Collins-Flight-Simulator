@@ -8,8 +8,8 @@ import {
   DesignerTurn2Output,
   joinedDesignerOutput,
 } from "@/authored/designer-output.schema";
-import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
-import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "@/authored/feedback-record.schema";
+import { EvaluationReport, RecordedEvaluatorOutput } from "@/authored/evaluation-report.schema";
+import { DisputeTalkOutput, FeedbackRecord, RecordedDisputeDecisionOutput } from "@/authored/feedback-record.schema";
 import type { FlightLanguage } from "@/authored/flight-languages";
 import { FlightPackage, RecordedPackageContent } from "@/authored/flight-package.schema";
 import {
@@ -127,11 +127,15 @@ export function qualityGateReport(record: FlightRecord, attempt: string): Qualit
 export function evaluationReports(record: FlightRecord): EvaluationReport[] {
   const flightId = flightIdOf(record);
   const debrief = usedCall(record, "evaluator");
-  const first = EvaluationReport.parse({ id: keyOf(debrief), flightId, ...EvaluatorOutput.parse(debrief.data.output) });
+  const first = EvaluationReport.parse({
+    id: keyOf(debrief),
+    flightId,
+    ...RecordedEvaluatorOutput.parse(debrief.data.output),
+  });
   const corrected = of(record, "dispute decision")
     .filter(isUsed)
     .flatMap((e) => {
-      const d = DisputeDecisionOutput.parse(e.data.output);
+      const d = RecordedDisputeDecisionOutput.parse(e.data.output);
       if (!d.correctedReport) return [];
       const opened = one(record, "feedback opened", (o) => o.attempt === e.attempt).data;
       const corrects = "evaluationReportId" in opened.target ? opened.target.evaluationReportId : first.id;
@@ -183,7 +187,7 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
         return [{ kind: "talk ended", ...base, by: "pilot" }];
       case "dispute decision": {
         if (!isUsed(e)) return [];
-        const { correctedReport, ...d } = DisputeDecisionOutput.parse(e.data.output);
+        const { correctedReport, ...d } = RecordedDisputeDecisionOutput.parse(e.data.output);
         return [
           {
             kind: "decision",

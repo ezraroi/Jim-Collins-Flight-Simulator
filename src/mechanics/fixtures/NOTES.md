@@ -61,3 +61,5 @@ The packages carry no version stamp: no model writes its own, and code records a
 **Changed on 19 December 2026** (#163): with the flight-record schema at version 0.9, each record's request names its language, English, since a request holds one. The events carry no `schemaVersion`: the store writes it, and no store wrote these.
 
 **Changed on 19 December 2026** (#157): with the Flight Package schema at version 0.15, the client's role in each package and record is split into a job title and the organization's name: *CEO* and *Brookline Provisions* in flight 01, *Managing partner* and *Merrow & Vance* in flight 02. Both names were in the role's own words and in the scene; *second-generation* is left to flight 01's scene, which also says it.
+
+**Changed on 19 December 2026** (#161): with the Evaluation Report schema at version 0.9, the routes of the two reports, in the `-evaluation` files and in the two records, no longer name their label, since code writes the sentence that does (EV-07).

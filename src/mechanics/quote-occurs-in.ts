@@ -1,4 +1,4 @@
-export const collapseSpaces = (s: string) => s.replace(/\s+/g, " ").trim();
+const collapseSpaces = (s: string) => s.replace(/\s+/g, " ").trim();
 
 // EV-03; CO-06, CO-07; SA-03, SA-05; GC-01; #150
 export function quoteOccursIn(

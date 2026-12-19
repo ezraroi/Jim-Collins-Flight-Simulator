@@ -134,3 +134,29 @@ describe("a client recorded with a role has it as its job title, and no organiza
     expect(upgraded(present, UPGRADES)).toEqual(present);
   });
 });
+
+describe("a report written before version 0.11 names its label in its route, and is marked so; a later one is not (EV-07, IF-18; #161)", () => {
+  const report = { classification: { label: "scaffolded arrival", route: "So this counts as a scaffolded arrival." } };
+  const marked = { classification: { ...report.classification, routeNamesLabel: true } };
+  const used = (step: "evaluator" | "dispute decision", output: object, schemaVersion?: string) => ({
+    ...{ step, turnIndex: 0, data: { outcome: "accepted", output } },
+    ...(schemaVersion === undefined ? {} : { schemaVersion }),
+  });
+  const outputOf = (event: ReturnType<typeof used>) => upgraded(event, UPGRADES).data.output;
+
+  test.each([undefined, "0.9", "0.10"])("at version %s, the debrief and a decision's corrected report", (version) => {
+    expect(outputOf(used("evaluator", report, version))).toEqual(marked);
+    expect(outputOf(used("dispute decision", { reason: "R.", correctedReport: report }, version))).toEqual({
+      reason: "R.",
+      correctedReport: marked,
+    });
+  });
+
+  test("a decision with no corrected report is unchanged", () => {
+    expect(outputOf(used("dispute decision", { reason: "R." }))).toEqual({ reason: "R." });
+  });
+
+  test("a report written at version 0.11 is unchanged", () => {
+    expect(outputOf(used("evaluator", report, "0.11"))).toEqual(report);
+  });
+});

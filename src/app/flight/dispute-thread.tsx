@@ -2,22 +2,16 @@
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useRef, useState, useTransition, type ReactNode } from "react";
 import { z } from "zod/v4";
-import { PILOT_OPTIONS } from "@/authored/feedback-record.schema";
 import type { WordId } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import { namesMatching, type CollinsName } from "@/mechanics/collins-names";
 import type { DisputeTarget, DisputesView, Thread } from "@/mechanics/dispute";
+import { offeredOptions, type DisputeOption } from "@/mechanics/dispute-options";
+import type { PilotView } from "@/mechanics/evaluation-report-checks";
 import { isTalking, undecided } from "@/mechanics/thread-stands";
 import { useWords } from "../language";
 import { PulsingDots } from "./pulsing-dots";
 import { WaitForChange } from "./wait-for-change";
-
-type OptionId = keyof typeof PILOT_OPTIONS;
-const isOption = (option: string): option is OptionId => option in PILOT_OPTIONS;
-
-const OPTIONS = Object.keys(PILOT_OPTIONS)
-  .filter(isOption)
-  .filter((o) => PILOT_OPTIONS[o].disputeType !== "experience authority");
 
 const Line = z.union([
   z.object({ words: z.string() }),
@@ -28,7 +22,7 @@ const Line = z.union([
 interface Live {
   place?: string;
   feedbackId?: string;
-  option?: OptionId;
+  option?: DisputeOption;
   pilot?: string;
   words: string;
   failed?: boolean;
@@ -37,6 +31,7 @@ interface Live {
 interface Talk {
   disputes: DisputesView;
   names: readonly CollinsName[];
+  judgments: PilotView["judgments"];
   choosing: string | null;
   choose: (place: string | null) => void;
   live: Live | null;
@@ -72,10 +67,12 @@ async function read(response: Response, onLine: (line: z.infer<typeof Line>) => 
 export function TalkProvider({
   disputes,
   names,
+  judgments,
   children,
 }: {
   disputes: DisputesView;
   names: readonly CollinsName[];
+  judgments: PilotView["judgments"];
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -109,7 +106,7 @@ export function TalkProvider({
   };
   const locked = live !== null || disputes.threads.some(isTalking);
   return (
-    <TalkContext.Provider value={{ disputes, names, choosing, choose, live, stream, locked }}>
+    <TalkContext.Provider value={{ disputes, names, judgments, choosing, choose, live, stream, locked }}>
       {children}
     </TalkContext.Provider>
   );
@@ -218,8 +215,8 @@ function CollinsPick({ entry, pick }: { entry: CollinsName | null; pick: (entry:
 
 function Options({ place, target }: { place: string; target: DisputeTarget }) {
   const { words, pilotOptionWords } = useWords();
-  const { disputes, stream } = useTalk();
-  const [picked, setPicked] = useState<OptionId | null>(null);
+  const { disputes, judgments, stream } = useTalk();
+  const [picked, setPicked] = useState<DisputeOption | null>(null);
   const [entry, setEntry] = useState<CollinsName | null>(null);
   const [sentence, setSentence] = useState("");
   const [started, setStarted] = useState(false);
@@ -227,7 +224,7 @@ function Options({ place, target }: { place: string; target: DisputeTarget }) {
   return (
     <div className="mt-2 flex flex-col gap-3 rounded-2xl bg-muted/60 p-4">
       <div className="grid grid-cols-2 gap-2">
-        {OPTIONS.map((o) => (
+        {offeredOptions(target, judgments).map((o) => (
           <button
             key={o}
             type="button"

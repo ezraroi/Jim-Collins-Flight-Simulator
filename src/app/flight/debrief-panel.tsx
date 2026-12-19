@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Capability } from "@/authored/flight-package.schema";
-import { AIM_WORDS } from "@/authored/interface-words";
+import { AIM_MEANING_WORDS, AIM_WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import type { CollinsName } from "@/mechanics/collins-names";
 import type { ConsolidationPilotView } from "@/mechanics/consolidation";
@@ -37,6 +37,7 @@ function Talk(props: Parameters<typeof TalkAbout>[0] & { talk: boolean }) {
 function Report({ view, talk }: { view: PilotView; talk: boolean }) {
   const { words } = useWords();
   const { criteria } = view;
+  const aim = AIM_WORDS[Capability.parse(criteria.aim)];
   return (
     <>
       <div className="rounded-3xl bg-card p-7 shadow-lg">
@@ -79,7 +80,8 @@ function Report({ view, talk }: { view: PilotView; talk: boolean }) {
         <dl className="mt-4 grid gap-4 text-sm leading-relaxed">
           <div>
             <dt className="text-xs font-semibold text-muted-foreground">{words["debrief.aim"]}</dt>
-            <dd className="mt-1">{words[AIM_WORDS[Capability.parse(criteria.aim)]]}</dd>
+            <dd className="mt-1">{words[aim]}</dd>
+            <dd className="text-muted-foreground">{words[AIM_MEANING_WORDS[aim]]}</dd>
           </div>
           <div>
             <dt className="text-xs font-semibold text-muted-foreground">{words["debrief.evidence-of-arrival"]}</dt>
@@ -125,6 +127,7 @@ function Debrief({
 }) {
   const { words } = useWords();
   const corrected = disputes?.corrected;
+  const current = corrected?.view ?? view;
   const recorded = useRef<string | null>(null);
   useEffect(() => {
     const shown = corrected?.feedbackId ?? "";
@@ -144,8 +147,8 @@ function Debrief({
       {disputes === undefined ? (
         <Report view={view} talk={false} />
       ) : (
-        <TalkProvider disputes={disputes} names={names}>
-          <Report view={corrected?.view ?? view} talk />
+        <TalkProvider disputes={disputes} names={names} judgments={current.judgments}>
+          <Report view={current} talk />
         </TalkProvider>
       )}
       {corrected === undefined ? null : (

@@ -8,6 +8,7 @@ import { isRecord, LLM_OUTPUT_SCHEMAS } from "./output-schemas";
 const SHAPES: Readonly<Record<string, string>> = {
   "0.9": "34ec2bb70b951568",
   "0.10": "6721f86fbc251770",
+  "0.11": "6721f86fbc251770",
 };
 
 const ANY_ORDER = ["required", "enum"];

@@ -1,16 +1,15 @@
-import { EVALUATION_REPORT_SCHEMA_VERSION, EvaluatorOutput } from "@/authored/evaluation-report.schema";
+import {
+  EVALUATION_REPORT_SCHEMA_VERSION,
+  EvaluatorOutput,
+  type EvaluationReport,
+} from "@/authored/evaluation-report.schema";
 import { EVALUATOR_DEBRIEF_INPUT_CONTRACT } from "@/authored/evaluator-input-contract";
+import { FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import { constitutionSections, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import { assembleContext, present, type Context, type Source, type Sources } from "./context-assembler";
 import { endedFlight } from "./conversation";
-import {
-  checkEvaluationReport,
-  labelWordsIn,
-  pilotView,
-  type PilotView,
-  type ReportSources,
-} from "./evaluation-report-checks";
+import { checkEvaluationReport, pilotView, type PilotView, type ReportSources } from "./evaluation-report-checks";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import {
   ended,
@@ -103,12 +102,10 @@ function debriefContext(texts: AuthoredTexts, record: FlightRecord): Context {
   return context.value;
 }
 
-export function reportSources(texts: AuthoredTexts, record: FlightRecord): ReportSources {
+export function reportSources(record: FlightRecord): ReportSources {
   const pkg = flownPackage(record);
   const bundle = record.find((e) => e.step === "bundle");
   if (pkg === null || bundle?.step !== "bundle") throw new Error("the debrief finds no flown package or bundle");
-  const languageText = flightLanguageText(texts, languageOf(record))?.content;
-  if (typeof languageText !== "string") throw new Error("the debrief finds no text for the flight's language");
   const said = flightTranscript(record);
   const textsFrom = (from: "pilot" | "runtime") =>
     said.flatMap((e) => ("from" in e && e.from === from ? [e.text] : [])).join("\n\n");
@@ -118,7 +115,6 @@ export function reportSources(texts: AuthoredTexts, record: FlightRecord): Repor
     runtimeText: textsFrom("runtime"),
     bundle: bundle.data,
     route: declaredRoute(runtimeMoves(record), pilotReplyCount(record), pkg),
-    labelWords: labelWordsIn(languageText),
     earlierJudgmentIds: hasUsedReport(record)
       ? evaluationReports(record).flatMap((r) => r.judgments.map((j) => j.id))
       : [],
@@ -133,7 +129,7 @@ export async function writeDebrief(services: DebriefServices, data: unknown): Pr
     return recordSharedQuotes(services, pilotId, flightId);
   }
   const context = debriefContext(services.texts, record);
-  const sources = reportSources(services.texts, record);
+  const sources = reportSources(record);
   await retried(
     (retry) =>
       generate(services, {
@@ -173,13 +169,16 @@ export type DebriefView =
   | { flightId: string; stands: "failed"; nextRetry: number }
   | { flightId: string; stands: "shown"; view: PilotView };
 
+export const viewOf = (record: FlightRecord, report: EvaluationReport): PilotView =>
+  pilotView(report, FLIGHT_LANGUAGES[languageOf(record)].words);
+
 function debriefStands(flightId: string, record: FlightRecord): DebriefView {
   const stands = jobStands(DEBRIEF, record);
   if (stands === "failed") return { flightId, stands, nextRetry: nextRetry(DEBRIEF, record) };
   if (stands !== "shown") return { flightId, stands };
   const [report] = evaluationReports(record);
   if (report === undefined) throw new Error("a used Evaluator call gives no report");
-  return { flightId, stands: "shown", view: pilotView(report) };
+  return { flightId, stands: "shown", view: viewOf(record, report) };
 }
 
 export async function debriefOf(store: FlightRecordStore, pilotId: string): Promise<DebriefView | undefined> {

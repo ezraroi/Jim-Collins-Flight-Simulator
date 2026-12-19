@@ -104,14 +104,6 @@ function runtimeTurn(parts: Map<string, unknown>): string {
   return JSON.stringify({ move: marked, message: get(turn, "message") });
 }
 
-// EV-07
-function labelWords(parts: Map<string, unknown>, label: string): string {
-  const row = String(parts.get("flight-language-text"))
-    .split("\n")
-    .find((line) => line.startsWith(`| ${label} |`));
-  return row?.split("|")[2]?.trim() ?? "";
-}
-
 function evaluatorOutput(parts: Map<string, unknown>): string {
   const said = [parts.get("flight-transcript")].flat();
   const textFrom = (from: string) => {
@@ -120,12 +112,17 @@ function evaluatorOutput(parts: Map<string, unknown>): string {
     return typeof text === "string" ? text.slice(0, 30) : "";
   };
   const pkg = parts.get("flight-package");
+  const collinsText = [get(parts.get("collins-evidence-bundle"), "entries")]
+    .flat()
+    .flatMap((e) => [get(e, "sections")].flat())
+    .map((section) => get(section, "text"))
+    .find((text) => typeof text === "string" && text !== "");
   const evidence = [get(get(pkg, "evaluationContract"), "observableEvidenceOfArrival")].flat().slice(0, 1);
   return JSON.stringify({
     debrief: { firstLayer: "You asked before you advised.", detail: "What the flight showed, at more length." },
     classification: {
       label: "not yet arrived",
-      route: `The flight ended before a defensible move, so this counts as ${labelWords(parts, "not yet arrived")}.`,
+      route: "The flight ended before a defensible move.",
       judgmentIds: ["j1"],
     },
     criteriaStated: {
@@ -142,6 +139,15 @@ function evaluatorOutput(parts: Map<string, unknown>): string {
         evidence: [
           { from: "pilot", quote: textFrom("pilot") },
           { from: "runtime", quote: textFrom("runtime") },
+        ],
+      },
+      {
+        id: "j2",
+        kind: "direct",
+        claim: "You used the Collins idea as a question.",
+        evidence: [
+          { from: "pilot", quote: textFrom("pilot") },
+          { from: "bundle", quote: String(collinsText).slice(0, 30) },
         ],
       },
     ],
