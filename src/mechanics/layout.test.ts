@@ -28,7 +28,7 @@ describe("each folder imports only what it may (MVP §11; #54, #71)", () => {
     ["mechanics", "x.ts", `import { run } from "../worker/run";`],
     ["app", "page.tsx", `import { run } from "@/worker/run";`],
     ["worker", "run.ts", `import Page from "../app/page";`],
-    ["components", "ui/x.tsx", `import { WORDS } from "@/authored/interface-words";`],
+    ["components", "ui/x.tsx", `import { ENGLISH_WORDS } from "@/authored/interface-words";`],
     ["components", "ui/x.tsx", `import { ok } from "@/mechanics/result";`],
     ["lib", "x.ts", `import { Button } from "@/components/ui/button";`],
     ["worker", "run.ts", `import { cn } from "@/lib/utils";`],

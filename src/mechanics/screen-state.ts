@@ -1,5 +1,7 @@
+import { FIRST_PICKED_LANGUAGE, type FlightLanguage } from "@/authored/flight-languages";
 import type { FlightRecord, Step } from "@/authored/flight-record.schema";
 import type { WordId } from "@/authored/interface-words";
+import { languageOf } from "./flight-record-views";
 
 export const NO_FLIGHT_STEPS = ["package loop exhausted", "preparation failed"] as const satisfies readonly Step[];
 
@@ -17,6 +19,8 @@ export interface ScreenState {
   current: { flightId: string; stands: Stands } | null;
   entry: Extract<WordId, "entry.start" | "entry.continue" | "entry.ready">;
   noFlight: boolean;
+  // IF-38
+  language: FlightLanguage;
 }
 
 const has = (record: FlightRecord, step: Step) => record.some((e) => e.step === step);
@@ -30,16 +34,24 @@ const standsOf = (record: FlightRecord): Stands =>
   has(record, "scene shown") ? "begun" : has(record, "package flown") ? "ready" : "preparing";
 
 export function screenState(pilotFlights: readonly FlightRecord[]): ScreenState {
+  const last = pilotFlights.at(-1);
   const record = pilotFlights.filter(isCurrent).at(-1);
+  const recorded = record ?? last;
+  const language = recorded === undefined ? FIRST_PICKED_LANGUAGE : languageOf(recorded);
   const first = record?.[0];
   if (record === undefined || first === undefined) {
-    const last = pilotFlights.at(-1);
-    return { current: null, entry: "entry.start", noFlight: last !== undefined && endedWithNoFlight(last) };
+    return {
+      current: null,
+      entry: "entry.start",
+      noFlight: last !== undefined && endedWithNoFlight(last),
+      language,
+    };
   }
   const stands = standsOf(record);
   return {
     current: { flightId: first.flightId, stands },
     entry: stands === "ready" ? "entry.ready" : "entry.continue",
     noFlight: false,
+    language,
   };
 }

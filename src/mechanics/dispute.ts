@@ -519,6 +519,7 @@ const reportsOf = (reports: readonly EvaluationReport[]) => ({
 });
 
 function decisionReasons(
+  texts: AuthoredTexts,
   decision: DisputeDecisionOutput,
   record: FlightRecord,
   feedbackId: string,
@@ -541,7 +542,7 @@ function decisionReasons(
     else if (!holdsSection(entry.sections, citation.section))
       reasons.push(`EV-18: the cited entry holds no section "${citation.section}" (CG-12, CG-19)`);
   }
-  const sources = reportSources(record);
+  const sources = reportSources(texts, record);
   reasons.push(...decisionIdReasons(decided, sources, correctedReport?.judgments.map((j) => j.id) ?? []));
   if (correctedReport !== undefined) {
     const report = {
@@ -601,6 +602,7 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
           schema: DisputeDecisionOutput,
           check: (decision) =>
             decisionReasons(
+              services.texts,
               decision,
               record,
               feedbackId,

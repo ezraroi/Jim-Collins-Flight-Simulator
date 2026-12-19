@@ -11,7 +11,7 @@ import { FAKE_SETTINGS, fakeAnthropic } from "./fake-anthropic";
 import { flightTranscript, flownPackage } from "./flight-record-views";
 import { modelClient, modelRequest, type ModelClient } from "./generate";
 import { modelsOf } from "./models";
-import { file, roleContract } from "./preparation-sources";
+import { file, flightLanguageText, roleContract } from "./preparation-sources";
 import { SCHEMA_SOURCES } from "./schema-sources";
 import { holdsSection } from "./session-evidence-checks";
 
@@ -40,6 +40,7 @@ function consolidatorRequest({ record, modelledOn, pilotSays }: Flight) {
   const context = assembleContext(CONSOLIDATOR_INPUT_CONTRACT, {
     "role-contract": roleContract(TEXTS, "Consolidator"),
     "force-words": file(TEXTS, "force-words.md"),
+    "flight-language-text": flightLanguageText(TEXTS, "english"),
     "flight-package": { version: pkg.id, content: flown },
     "collins-evidence-bundle": { version: keyOf(bundle), content: bundle.data },
     "collins-grounding-policy": file(TEXTS, "collins-grounding-policy.md"),

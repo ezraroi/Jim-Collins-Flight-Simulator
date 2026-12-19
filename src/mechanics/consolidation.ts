@@ -11,7 +11,7 @@ import { checkConsolidatorOutput, consolidationCheckSources } from "./consolidat
 import { assembleContext, present, type Context, type Sources } from "./context-assembler";
 import { endedFlight } from "./conversation";
 import { flightOf, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
-import { ended, flightTranscript, flownPackage } from "./flight-record-views";
+import { ended, flightTranscript, flownPackage, languageOf } from "./flight-record-views";
 import { generate, type GenerateServices } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import type { Models } from "./models";
@@ -26,7 +26,7 @@ import {
   type JobStands,
   type PilotActServices,
 } from "./post-flight-job";
-import { file, roleContract } from "./preparation-sources";
+import { file, flightLanguageText, roleContract } from "./preparation-sources";
 import { notOk, ok, type Result } from "./result";
 import { retried } from "./retry";
 import { SCHEMA_SOURCES } from "./schema-sources";
@@ -47,6 +47,7 @@ function consolidationSources(texts: AuthoredTexts, record: FlightRecord): Sourc
   return present({
     "role-contract": roleContract(texts, "Consolidator"),
     "force-words": file(texts, "force-words.md"),
+    "flight-language-text": flightLanguageText(texts, languageOf(record)),
     "flight-package": { version: pkg.id, content: pkg },
     "collins-evidence-bundle": { version: keyOf(bundle), content: bundle.data },
     "collins-grounding-policy": file(texts, "collins-grounding-policy.md"),

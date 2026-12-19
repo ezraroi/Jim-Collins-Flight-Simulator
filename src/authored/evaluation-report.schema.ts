@@ -65,13 +65,14 @@ const Judgment = z
   );
 
 /** SC §14.1; PC §13.3 */
-const OutcomeLabel = z.enum([
+export const OutcomeLabel = z.enum([
   "independent arrival",
   "scaffolded arrival",
   "not yet arrived",
   "productive stopping",
   "pilot-ended session",
 ]);
+export type OutcomeLabel = z.infer<typeof OutcomeLabel>;
 
 const Classification = z
   .object({

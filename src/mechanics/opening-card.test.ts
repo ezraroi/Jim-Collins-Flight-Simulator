@@ -51,6 +51,7 @@ const flown = async (pilotId: string) => {
   const asked = await askForFlight(
     { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
     pilotId,
+    "english",
   );
   const [job] = await queue().fetch<unknown>("prepare-flight");
   if (job === undefined) throw new Error("no prepare-flight job was queued");
@@ -151,6 +152,7 @@ describe("beginning the conversation records *scene shown* once, and the flight 
       current: { flightId, stands: "begun" },
       entry: "entry.continue",
       noFlight: false,
+      language: "english",
     });
   });
 
@@ -167,6 +169,7 @@ describe("beginning the conversation records *scene shown* once, and the flight 
     const asked = await askForFlight(
       { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
       pilotId,
+      "english",
     );
     const before = await store().flight(pilotId, asked.flightId);
     expect((await beginConversation(services, pilotId)).ok).toBe(false);

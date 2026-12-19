@@ -1,4 +1,5 @@
 import type { DesignerOutput } from "@/authored/designer-output.schema";
+import type { FlightLanguage } from "@/authored/flight-languages";
 import { PACKAGE_QUALITY_GATE_INPUT_CONTRACT } from "@/authored/package-quality-gate-input-contract";
 import {
   type CodeCheck,
@@ -35,11 +36,12 @@ async function sourcesFor(
   services: DesignServices,
   brief: BriefEvent,
   bundle: BundleEvent,
+  language: FlightLanguage,
   review: UnderReview,
 ): Promise<Sources> {
   const { texts, store } = services;
   return {
-    ...briefSources(texts, PACKAGE_QUALITY_GATE_INPUT_CONTRACT, brief, bundle),
+    ...briefSources(texts, PACKAGE_QUALITY_GATE_INPUT_CONTRACT, brief, bundle, language),
     "role-contract": roleContract(texts, "Package Quality Gate"),
     "package-quality-rubric": file(texts, "package-quality-rubric.md"),
     "gate-findings-schema": SCHEMA_SOURCES["gate-findings-schema"],
@@ -70,11 +72,12 @@ export async function reviewPackage(
   services: DesignServices,
   brief: BriefEvent,
   bundle: BundleEvent,
+  language: FlightLanguage,
   review: UnderReview,
 ): Promise<QualityGateReport | undefined> {
   const context = assembleContext(
     PACKAGE_QUALITY_GATE_INPUT_CONTRACT,
-    await sourcesFor(services, brief, bundle, review),
+    await sourcesFor(services, brief, bundle, language, review),
   );
   if (!context.ok)
     throw new Error(`the Package Quality Gate's context cannot be assembled: ${context.reasons.join("; ")}`);

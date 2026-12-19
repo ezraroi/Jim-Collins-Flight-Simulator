@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.7";
+export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.8";
 
 export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Session Analyzer",
@@ -20,6 +20,13 @@ export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
       when: "always",
       neededFor:
         "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
+    },
+    {
+      artifact: "flight-language-text",
+      fields: ["Part 1"],
+      version: "current",
+      when: "always",
+      neededFor: "the language the pilot and the Runtime spoke in, while the analysis stays in English (MVP §8; IF-38)",
     },
     {
       artifact: "flight-package",

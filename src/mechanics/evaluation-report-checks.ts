@@ -1,9 +1,11 @@
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
-import { EvaluationReport, type Evidence } from "@/authored/evaluation-report.schema";
+import { EvaluationReport, OutcomeLabel, type Evidence } from "@/authored/evaluation-report.schema";
 import { idReasons, packageIds } from "./pilot-screen-ids";
 import type { DeclaredRoute } from "./post-flight-views";
 import { checked, notOkWith, type Result } from "./result";
+
+export type LabelWords = (label: OutcomeLabel) => string;
 
 export interface ReportSources {
   pkg: FlightPackage;
@@ -11,10 +13,22 @@ export interface ReportSources {
   runtimeText: string;
   bundle: CollinsEvidenceBundle;
   route: DeclaredRoute;
+  // EV-07
+  labelWords: LabelWords;
   earlierJudgmentIds: readonly string[];
 }
 
 export const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+
+// EV-07
+export function labelWordsIn(languageText: string): LabelWords {
+  return (label) => {
+    const row = languageText.split("\n").find((line) => line.startsWith(`| ${label} |`));
+    const words = norm(row?.split("|")[2] ?? "");
+    if (words === "") throw new Error(`the flight's language text gives no words for the label "${label}"`);
+    return words;
+  };
+}
 
 export function allStrings(v: unknown, out: string[] = []): string[] {
   if (typeof v === "string") out.push(v);
@@ -47,8 +61,8 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
       quoteOk(e, `judgment ${j.id}`);
     });
   }
-  const label = r.classification.label;
-  if (!norm(r.classification.route).toLowerCase().includes(label))
+  const label = s.labelWords(r.classification.label);
+  if (!norm(r.classification.route).toLowerCase().includes(label.toLowerCase()))
     v.push(`EV-07: the route does not name its label, "${label}"`);
   for (const jid of r.classification.judgmentIds) {
     if (!ids.has(jid)) v.push(`schema: the classification cites judgment "${jid}", which does not exist`);

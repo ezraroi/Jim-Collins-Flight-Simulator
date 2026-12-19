@@ -1,28 +1,30 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { WORDS } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import { standsAndRetry } from "@/mechanics/thread-stands";
+import { useWords } from "../language";
 import { ConsolidationView } from "./consolidation-view";
 import { WaitForChange } from "./wait-for-change";
 
 // IF-35, IF-36
 export function ToDebrief() {
+  const { words } = useWords();
   return (
     <form method="post" action="/flight/consolidation/to-debrief" className="flex justify-end">
       <Button type="submit" size="lg" className="rounded-xl">
-        {WORDS["consolidation.to-debrief"]}
+        {words["consolidation.to-debrief"]}
       </Button>
     </form>
   );
 }
 
 function Unwritten({ word, children }: { word: "consolidation.failed" | "consolidation.cannot"; children: ReactNode }) {
+  const { words } = useWords();
   return (
     <div className="flex flex-col gap-6">
-      <h3 className="text-sm font-semibold">{WORDS["consolidation.title"]}</h3>
+      <h3 className="text-sm font-semibold">{words["consolidation.title"]}</h3>
       <p role="alert" className="text-lg">
-        {WORDS[word]}
+        {words[word]}
       </p>
       <div className="flex justify-end gap-2">{children}</div>
     </div>
@@ -31,6 +33,7 @@ function Unwritten({ word, children }: { word: "consolidation.failed" | "consoli
 
 // IF-36
 export function ConsolidationFailed({ nextRetry }: { nextRetry: number }) {
+  const { words } = useWords();
   const [tried, setTried] = useState(false);
   if (tried)
     return (
@@ -53,7 +56,7 @@ export function ConsolidationFailed({ nextRetry }: { nextRetry: number }) {
           void fetch("/flight/consolidation/try-again", { method: "POST" });
         }}
       >
-        {WORDS["failure.try-again"]}
+        {words["failure.try-again"]}
       </Button>
       <ToDebrief />
     </Unwritten>

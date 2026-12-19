@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { WORDS } from "@/authored/interface-words";
+import { ENGLISH_WORDS } from "@/authored/interface-words";
 import { routeHandler, streamedResponse } from "./route-handler";
 
 const SECRET = "sk-ant-planted-secret";
@@ -17,7 +17,7 @@ describe("the route handler's wrapper catches an unexpected failure, logs it and
     const response = await handle(new Request("http://localhost/flights", { method: "POST" }));
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ word: "failure.unexpected" });
-    expect(WORDS["failure.unexpected"]).toBeDefined();
+    expect(ENGLISH_WORDS["failure.unexpected"]).toBeDefined();
   });
 
   test("the failure is logged as one JSON line naming the route", async () => {

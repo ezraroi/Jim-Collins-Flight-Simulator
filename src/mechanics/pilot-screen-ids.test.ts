@@ -15,6 +15,9 @@ describe("K44 The ID matcher finds an ID the package or the report defines, and 
       "GC-10, SA-03, PS-09, IF-07, RC-13, RB-05, VP-02, CG-20 and DC-17.",
       ["GC-10", "SA-03", "PS-09", "IF-07", "RC-13", "RB-05", "VP-02", "CG-20", "DC-17"],
     ],
+    // IF-38
+    ["כך עולה מהשיחה, בEV-03 וגם בF6.", ["EV-03", "F6"]],
+    ["Это видно вEV-03.", ["EV-03"]],
   ])("finds the IDs in %j", (text, found) => {
     expect(idsIn(text, defined)).toEqual(found);
   });

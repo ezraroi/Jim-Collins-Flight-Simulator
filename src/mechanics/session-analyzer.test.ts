@@ -146,6 +146,7 @@ async function flownAndEnded(
   const asked = await askForFlight(
     { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
     pilotId,
+    "english",
   );
   const [prepare] = await queue().fetch<unknown>("prepare-flight");
   if (prepare === undefined) throw new Error("no prepare-flight job was queued");

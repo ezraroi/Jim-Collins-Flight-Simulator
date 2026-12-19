@@ -7,9 +7,9 @@ import { hasEnded } from "./end-flight";
 import { constitutionSections, constitutionText, SCAFFOLD_LADDER, type AuthoredTexts } from "./authored-texts";
 import { assembleContext, present, type Context, type Source, type Sources } from "./context-assembler";
 import { generate, type GenerateServices, type Generation } from "./generate";
-import { flownPackage, runtimeConversation } from "./flight-record-views";
+import { flownPackage, languageOf, runtimeConversation } from "./flight-record-views";
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
-import { file, roleContract } from "./preparation-sources";
+import { file, flightLanguageText, roleContract } from "./preparation-sources";
 import { reasonsOf } from "./result";
 import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 import { checkRuntimeMove, checkRuntimeTurn, type RunState } from "./runtime-turn-checks";
@@ -31,6 +31,7 @@ export interface TurnSink {
 const KEPT_TEXTS = [
   "role-contract",
   "force-words",
+  "flight-language-text",
   "capability-text",
   "scaffold-ladder-text",
   "collins-grounding-policy",
@@ -103,6 +104,7 @@ function runtimeSources(
   const current: Sources = present({
     "role-contract": roleContract(texts, "Runtime"),
     "force-words": file(texts, "force-words.md"),
+    "flight-language-text": flightLanguageText(texts, languageOf(record)),
     "capability-text": capabilityText(texts, pkg.references.capability),
     "scaffold-ladder-text": ladderText(texts),
     "collins-grounding-policy": file(texts, "collins-grounding-policy.md"),
@@ -110,6 +112,8 @@ function runtimeSources(
   const sources = present({
     // #127
     "force-words": current["force-words"],
+    // IF-38
+    "flight-language-text": current["flight-language-text"],
     ...(first?.kept ?? current),
     "flight-package": { version: pkg.id, content: pkg },
     "collins-evidence-bundle": { version: keyOf(bundle), content: bundle.data },

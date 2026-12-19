@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT_VERSION = "0.4";
+export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT_VERSION = "0.5";
 
 export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Package Quality Gate",
@@ -20,6 +20,14 @@ export const PACKAGE_QUALITY_GATE_INPUT_CONTRACT = RoleInputContract.parse({
       when: "always",
       neededFor:
         "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
+    },
+    {
+      artifact: "flight-language-text",
+      fields: ["Part 1"],
+      version: "current",
+      when: "always",
+      neededFor:
+        "which of the package's texts are in the pilot's language, so that their language is never a finding (MVP §8; IF-38)",
     },
     {
       artifact: "package-quality-rubric",

@@ -2,7 +2,7 @@ import { ENDINGS, FlightEvent, keyOf } from "@/authored/flight-record.schema";
 import type { Collins } from "./collins";
 import { composeBundle, groundingPolicyVersionOf } from "./compose-bundle";
 import { designPackage, type DesignServices, type SentBack } from "./design-package";
-import { designerOutput, qualityGateReport } from "./flight-record-views";
+import { designerOutput, languageOf, qualityGateReport } from "./flight-record-views";
 import { keyAt, written, type AndThen, type Key } from "./flight-record-store";
 import { runCodeChecks } from "./gate-code-checks";
 import { gateVerdictOf } from "./gate-verdict";
@@ -111,7 +111,8 @@ export async function packageAttempt(services: Services, data: unknown): Promise
   if (brief?.step !== "practice brief" || bundle?.step !== "bundle")
     throw new Error("a package attempt finds no Practice Brief or bundle in the record");
   const sentBack = await sentBackBefore(services, request, attempt);
-  const designed = await designPackage(services, brief, bundle, attempt, sentBack);
+  const language = languageOf([request]);
+  const designed = await designPackage(services, brief, bundle, language, attempt, sentBack);
   if (!designed.ok) return end(services, request, "preparation failed", {});
   const { output, key: designerKey } = designed.value;
   const checks = await once(services, request, keyAt(request.flightId, "code checks", { attempt }), () =>
@@ -125,7 +126,7 @@ export async function packageAttempt(services: Services, data: unknown): Promise
   );
   if (checks.step !== "code checks") throw new Error("the record holds no code checks at their key");
   const verdictKey = keyAt(request.flightId, "quality gate report", { attempt });
-  const report = await reviewPackage(services, brief, bundle, {
+  const report = await reviewPackage(services, brief, bundle, language, {
     attempt,
     designerKey,
     output,

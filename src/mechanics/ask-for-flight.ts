@@ -1,3 +1,4 @@
+import type { FlightLanguage } from "@/authored/flight-languages";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { Pool } from "pg";
 import type { ClockAndIds } from "./clock-and-ids";
@@ -13,7 +14,11 @@ interface Services {
 
 export type Asked = { kind: "asked"; flightId: string } | { kind: "current flight"; flightId: string };
 
-export async function askForFlight({ pool, queue, clockAndIds }: Services, pilotId: string): Promise<Asked> {
+export async function askForFlight(
+  { pool, queue, clockAndIds }: Services,
+  pilotId: string,
+  language: FlightLanguage,
+): Promise<Asked> {
   const client = await pool.connect();
   return drizzle(client)
     .transaction(async (tx): Promise<Asked> => {
@@ -26,7 +31,7 @@ export async function askForFlight({ pool, queue, clockAndIds }: Services, pilot
         ...keyAt(flightId, "request"),
         pilotId,
         at: clockAndIds.now(),
-        data: {},
+        data: { language },
       });
       if (!written.ok) throw new Error(`the record refused a new flight's request: ${written.reasons.join("; ")}`);
       await queue.send("prepare-flight", { flightId }, { executeSql: (text, values) => client.query(text, values) });

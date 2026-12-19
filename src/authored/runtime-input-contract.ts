@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const RUNTIME_INPUT_CONTRACT_VERSION = "0.9";
+export const RUNTIME_INPUT_CONTRACT_VERSION = "0.10";
 
 /** MVP §11 */
 const KEPT =
@@ -24,6 +24,13 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
       when: `always: ${KEPT}`,
       neededFor:
         "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
+    },
+    {
+      artifact: "flight-language-text",
+      fields: ["Part 1"],
+      version: "as recorded",
+      when: `always: ${KEPT}`,
+      neededFor: "the language each turn's message is written in, as the pilot chose it (MVP §8; IF-38)",
     },
     {
       artifact: "flight-package",

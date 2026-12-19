@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 
-export const STAMP_SCHEMA_VERSION = "0.4";
+export const STAMP_SCHEMA_VERSION = "0.5";
 
 const text = z.string().min(1);
 
@@ -23,7 +23,7 @@ export const Stamp = z
       .record(z.string(), text)
       .refine((v) => Object.keys(v).length > 0, { error: "a stamp names at least one artifact version" })
       .describe(
-        "Each artifact the context was built from, and its version, as the Context Assembler loaded it; complete when it names every versioned artifact the Role Input Contract loaded (MVP §11). SC §5.4, §11.4.",
+        "Each artifact the context was built from, and its version, as the Context Assembler loaded it; complete when it names every versioned artifact the Role Input Contract loaded (MVP §11). The version of the flight language's text also names the language (IF-38). SC §5.4, §11.4.",
       ),
   })
   .strict();

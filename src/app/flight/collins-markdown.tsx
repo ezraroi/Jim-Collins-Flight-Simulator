@@ -33,7 +33,7 @@ function Inlines({ nodes }: { nodes: readonly Inline[] }) {
 const ALIGN: Record<Exclude<Align, null>, string> = { left: "text-left", center: "text-center", right: "text-right" };
 const alignOf = (align: readonly Align[], column: number) => {
   const found = align[column];
-  return found === undefined || found === null ? "text-left" : ALIGN[found];
+  return found === undefined || found === null ? "text-start" : ALIGN[found];
 };
 
 function List({ list }: { list: ListBlock }) {
@@ -70,7 +70,7 @@ function Blocks({ blocks }: { blocks: readonly Block[] }) {
       case "table":
         return (
           <div key={i} className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+            <table className="w-full border-collapse text-start">
               {block.head === null ? null : (
                 <thead>
                   <tr>

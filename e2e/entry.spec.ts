@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { WORDS } from "../src/authored/interface-words";
+import { ENGLISH_WORDS } from "../src/authored/interface-words";
 import { setPassword, signIn } from "./sign-in";
 
 test.describe("the entry screen", () => {
@@ -13,9 +13,9 @@ test.describe("the entry screen", () => {
   });
 
   test("shows the flight's format and burden above its one control", async ({ page }) => {
-    await expect(page).toHaveTitle(WORDS["app.title"]);
-    await expect(page.getByText(WORDS["entry.about"])).toBeVisible();
-    await expect(page.getByRole("button")).toHaveText([WORDS["entry.start"]]);
+    await expect(page).toHaveTitle(ENGLISH_WORDS["app.title"]);
+    await expect(page.getByText(ENGLISH_WORDS["entry.about"])).toBeVisible();
+    await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
   });
 
   test("passes an axe scan", async ({ page }) => {

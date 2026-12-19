@@ -99,6 +99,14 @@ function runtimeTurn(parts: Map<string, unknown>): string {
   return JSON.stringify({ move: marked, message: get(turn, "message") });
 }
 
+// EV-07
+function labelWords(parts: Map<string, unknown>, label: string): string {
+  const row = String(parts.get("flight-language-text"))
+    .split("\n")
+    .find((line) => line.startsWith(`| ${label} |`));
+  return row?.split("|")[2]?.trim() ?? "";
+}
+
 function evaluatorOutput(parts: Map<string, unknown>): string {
   const said = [parts.get("flight-transcript")].flat();
   const textFrom = (from: string) => {
@@ -112,7 +120,7 @@ function evaluatorOutput(parts: Map<string, unknown>): string {
     debrief: { firstLayer: "You asked before you advised.", detail: "What the flight showed, at more length." },
     classification: {
       label: "not yet arrived",
-      route: "The flight ended before a defensible move, so this counts as not yet arrived.",
+      route: `The flight ended before a defensible move, so this counts as ${labelWords(parts, "not yet arrived")}.`,
       judgmentIds: ["j1"],
     },
     criteriaStated: {

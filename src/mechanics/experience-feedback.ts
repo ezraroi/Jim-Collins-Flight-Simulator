@@ -1,9 +1,10 @@
 import { PILOT_OPTIONS } from "@/authored/feedback-record.schema";
 import { FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
-import { WORDS } from "@/authored/interface-words";
+import { FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import type { ClockAndIds } from "./clock-and-ids";
 import { debriefOf } from "./debrief";
 import { flightOf, keyAt, written, type FlightRecordStore } from "./flight-record-store";
+import { languageOf } from "./flight-record-views";
 import { notOk, type Result } from "./result";
 
 type PilotOption = keyof typeof PILOT_OPTIONS;
@@ -42,7 +43,8 @@ export async function giveExperienceFeedback(
   if (!isPilotOption(option) || !EXPERIENCE_OPTIONS.includes(option))
     return notOk(`"${option}" is not an experience option`);
   const { flightId } = debrief;
-  const given = experienceOpened(await store.flight(pilotId, flightId)).find((e) => e.data.option === option);
+  const record = await store.flight(pilotId, flightId);
+  const given = experienceOpened(record).find((e) => e.data.option === option);
   const feedbackId = given?.attempt ?? tap.feedbackId;
   if (given === undefined) {
     const { category, disputeType } = PILOT_OPTIONS[option];
@@ -71,7 +73,7 @@ export async function giveExperienceFeedback(
         ...keyAt(flightId, "acknowledgment", { attempt: feedbackId }),
         pilotId,
         at: clockAndIds.now(),
-        data: { text: WORDS["feedback.acknowledgment"] },
+        data: { text: FLIGHT_LANGUAGES[languageOf(record)].words["feedback.acknowledgment"] },
       }),
     ),
   );

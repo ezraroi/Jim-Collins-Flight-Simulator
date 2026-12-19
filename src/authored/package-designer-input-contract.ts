@@ -1,6 +1,6 @@
 import { RoleInputContract, type ForbiddenInput, type RequiredInput } from "./role-input-contract.schema";
 
-export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.8";
+export const PACKAGE_DESIGNER_INPUT_CONTRACT_VERSION = "0.9";
 
 const FIRST_TURN: RequiredInput[] = [
   {
@@ -17,6 +17,13 @@ const FIRST_TURN: RequiredInput[] = [
     when: "always",
     neededFor:
       "every rule's force, as the rule tables give it without their citations (MVP §11, *How a request is built*)",
+  },
+  {
+    artifact: "flight-language-text",
+    fields: ["Part 1"],
+    version: "current",
+    when: "always",
+    neededFor: "the language each text of the package is written in, as the pilot chose it (MVP §8; IF-38)",
   },
   {
     artifact: "scenario-grammar",

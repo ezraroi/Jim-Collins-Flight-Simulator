@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import type { z } from "zod/v4";
+import { FLIGHT_LANGUAGES, FlightLanguage } from "@/authored/flight-languages";
 import { Capability } from "@/authored/flight-package.schema";
 import { RoleInputContract, type InputArtifact } from "@/authored/role-input-contract.schema";
 import {
@@ -18,7 +19,7 @@ import { CONSTITUTION_SECTIONS } from "./debrief";
 import { modelRequest } from "./generate";
 import { modelsOf } from "./models";
 import { LLM_OUTPUT_SCHEMAS } from "./output-schemas";
-import { file, roleContract, variationPolicy } from "./preparation-sources";
+import { file, flightLanguageText, roleContract, variationPolicy } from "./preparation-sources";
 import { SCHEMA_SOURCES } from "./schema-sources";
 
 /** #127; MVP §11, *How a request is built* */
@@ -45,6 +46,7 @@ type Build = (texts: AuthoredTexts, contract: RoleInputContract, aim: string) =>
 const AUTHORED_SOURCES: Partial<Record<Artifact, Build>> = {
   "role-contract": (texts, contract) => roleContract(texts, contract.role),
   "force-words": (texts) => file(texts, "force-words.md"),
+  "flight-language-text": (texts) => flightLanguageText(texts, "english"),
   "scenario-grammar": (texts) => file(texts, "scenario-grammar.md"),
   "collins-grounding-policy": (texts) => file(texts, "collins-grounding-policy.md"),
   "package-quality-rubric": (texts) => file(texts, "package-quality-rubric.md"),
@@ -263,6 +265,24 @@ describe("what a model reads holds no project history and no reference it cannot
 
   test.each(cases)("$mode, $aim, $context context", (c) => {
     const refused = refusedIn(scanned(requestFor(TEXTS, contracts, c)));
+    expect(refused, `\n${refused.join("\n")}\n`).toHaveLength(0);
+  });
+
+  // IF-38
+  test.each(
+    FlightLanguage.options.flatMap((language) =>
+      contracts.map((contract) => ({ language, mode: modeOf(contract), contract })),
+    ),
+  )("$language, $mode", ({ language, mode, contract }) => {
+    const text = TEXTS.get(FLIGHT_LANGUAGES[language].text) ?? "";
+    const texts = new Map([...TEXTS, [FLIGHT_LANGUAGES.english.text, text]]);
+    const request = requestFor(texts, contracts, { mode, aim: aims[0] ?? "", context: "full", contract });
+    const parts = scanned(request);
+    const part1 = partOf(text, "Part 1");
+    expect(parts.filter((p) => p.artifact === "flight-language-text").map((p) => p.text)).toEqual([
+      part1.ok ? part1.value : "",
+    ]);
+    const refused = refusedIn(parts);
     expect(refused, `\n${refused.join("\n")}\n`).toHaveLength(0);
   });
 
