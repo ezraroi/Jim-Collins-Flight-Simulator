@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { FLIGHT_RECORD_SCHEMA_VERSION } from "@/authored/flight-record.schema";
 import { UPGRADES, upgraded, type Upgrade } from "./flight-record-upgrades";
 
 const message = (schemaVersion?: string) => ({
@@ -45,6 +46,11 @@ const call = (data: object, turnIndex = 2) => ({
   },
 });
 const rewriting: Upgrade = { to: "0.9", step: "package designer", turnIndex: 2, output: () => "rewritten" };
+
+test("the upgrades are listed in the order of their versions, and none leads past the present one", () => {
+  const versions = [...UPGRADES.map(({ to }) => to), FLIGHT_RECORD_SCHEMA_VERSION];
+  expect(versions).toEqual(versions.toSorted(new Intl.Collator("en", { numeric: true }).compare));
+});
 
 describe("only a used model output is upgraded (MVP §11, *The flight record*; #163)", () => {
   test.each(["accepted", "delivered"])(

@@ -24,7 +24,8 @@ export const LLM_OUTPUT_SCHEMAS = [
 /** Anthropic's API documentation, structured outputs; #106 */
 export const API_SCHEMA_LIMITS = { optional: 24, union: 16 } as const;
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
 export function schemaCounts(jsonSchema: unknown): { optional: number; union: number } {
   const counts = { optional: 0, union: 0 };
