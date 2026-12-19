@@ -33,7 +33,7 @@ The tenth at `high` gave no package: its first turn reached the maximum output l
 - **Ten packages cannot tell 80% from 90%.** The development briefs shaped the design, so their results are no evidence for it.
 - **High effort makes the wait longer.** The model calls of one preparation, the Gate's among them, took 2 to 3 minutes at `medium`, and 4.7 to 6.4 at `high`, where 7 of 9 passed 5 minutes.
 - **What still fails** is mostly a sentence outside the facts that contradicts one, usually a date.
-- **The design built differs from the one tried in two ways**: the maximum output length is 50,000, where the trial's was 32,000 and one package in ten did not fit, and the Runtime's RC-22, which stands in for the boundaries, has been in no flight.
+- **The design built differs from the one tried in two ways**: the maximum output length is 50,000, where the trial's was 32,000 and one package in ten did not fit, and the Runtime's RC-22, which stands in for the boundaries, was in no flight of the trial.
 
 ## Two trial packages in a real flight record
 
@@ -44,5 +44,9 @@ Two approved packages of the `high` run were loaded into the first pilot's fligh
 - **The Package Designer ran at `high`**, set by the trial's runner, while the header of the contract they are stamped with, 0.11.7, says `medium`. That version is only on the trial's branch.
 - **A first Gate reply that code refused, one in each, is left out.** It is in the trial's raw results.
 - **The wait before each flight is the replay's**, so it says nothing about how long preparation takes.
+
+## The first flight the application prepared under this design
+
+Flight `d14893dd`, on 19 December 2026, after the first pilot had flown the two above. The Package Designer Role Contract was 0.12, at `high`. The Gate approved the first package, with no call retried. The flight was ready 6 minutes 34 seconds after the request, past the 5 minutes the Package Designer Role Contract names. One flight is one sample: it adds no approval rate.
 
 The trial's code and raw results are on the local branch `114-trial-whole-kinds`, which is not for merging.

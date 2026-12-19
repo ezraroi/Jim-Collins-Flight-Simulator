@@ -24,5 +24,5 @@
 
 - **RB-07 and RC-04 are retired and their numbers are not reused** (DR-0015).
 - **A flight recorded with boundaries is still read**: code leaves them out when it rebuilds the package, and the record keeps them.
-- **Known risk: RC-22 has been in no flight.** Like the rule it replaces, it is read only by the design-team read.
+- **Known risk: RC-22 had been in no flight when this was decided.** Like the rule it replaces, it is read only by the design-team read.
 - **Known risk: a scene that does need a limit of its own has no field for it.** A flight that shows one is the evidence for bringing the field back.
