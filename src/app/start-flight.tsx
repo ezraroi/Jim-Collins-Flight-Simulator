@@ -92,6 +92,7 @@ function Screen({
       >
         {words[word]}
       </p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{words["entry.preparation"]}</p>
       <form method="post" action="/flights" className="flex w-full flex-col gap-5">
         <Choice picked={picked} pick={pick} />
         <input type="hidden" name="language" value={picked.language ?? ""} />
@@ -103,7 +104,7 @@ function Screen({
   );
 }
 
-// IF-01, IF-06, IF-38
+// IF-01, IF-02, IF-06, IF-38
 export function StartFlight({ last, word }: { last: FlightLanguage; word: "entry.about" | "wait.no-flight" }) {
   const [picked, setPicked] = useState<Picked>({ name: FLIGHT_LANGUAGES[last].name, language: last });
   return (

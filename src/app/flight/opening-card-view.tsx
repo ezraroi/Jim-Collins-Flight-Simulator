@@ -14,7 +14,7 @@ function Item({ label, children, wide }: { label: string; children: React.ReactN
 export function OpeningCardView({ card }: { card: OpeningCard }) {
   const { words } = useWords();
   return (
-    <article className="flex w-full flex-col gap-5 rounded-3xl bg-hero p-8 text-hero-foreground shadow-lg">
+    <article className="on-hero flex w-full flex-col gap-5 rounded-3xl p-8 shadow-lg">
       <p className="w-fit rounded-full bg-hero-foreground/15 px-3 py-1 text-xs font-semibold">
         {words["card.simulated"]}
       </p>

@@ -1,7 +1,7 @@
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.10";
+export const INTERFACE_SPECIFICATION_VERSION = "0.11";
 
 export const ENGLISH_WORDS = {
   "app.title": "Flight Simulator",
@@ -17,6 +17,7 @@ export const ENGLISH_WORDS = {
   "entry.start": "Start a flight",
   "entry.about":
     "A conversation with a simulated client, then the Collins idea in it and a debrief. Roughly 5 to 10 minutes of conversation.",
+  "entry.preparation": "The flight first takes about 5 to 10 minutes to prepare. You can leave and come back.",
   "entry.continue": "Continue your flight",
   "entry.ready": "Your flight is ready",
 
@@ -28,6 +29,7 @@ export const ENGLISH_WORDS = {
   "language.feminine": "Feminine",
 
   "wait.preparing": "Preparing your flight…",
+  "wait.how-long": "This usually takes about 5 to 10 minutes. You can leave this page and come back.",
   "wait.no-flight": "No flight could be prepared this time.",
 
   "card.your-role": "Your role",
@@ -133,6 +135,7 @@ export const HEBREW_WORDS: Words = {
 
   "entry.start": "התחלת טיסה",
   "entry.about": "שיחת ייעוץ מדומה, ואחריה הרעיון של קולינס שבה ותחקיר. השיחה נמשכת בערך 5 עד 10 דקות.",
+  "entry.preparation": "קודם כול מכינים את הטיסה, וזה נמשך בערך 5 עד 10 דקות. אפשר לצאת ולחזור.",
   "entry.continue": "המשך הטיסה",
   "entry.ready": "הטיסה מוכנה",
 
@@ -144,6 +147,7 @@ export const HEBREW_WORDS: Words = {
   "language.feminine": "נקבה",
 
   "wait.preparing": "הטיסה בהכנה…",
+  "wait.how-long": "ההכנה נמשכת בדרך כלל בערך 5 עד 10 דקות. אפשר לצאת מהדף הזה ולחזור.",
   "wait.no-flight": "הפעם לא הצלחנו להכין טיסה.",
 
   "card.your-role": "התפקיד שלך",

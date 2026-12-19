@@ -67,12 +67,16 @@ async function Flight() {
       </InLanguage>
     );
   }
+  const { words } = FLIGHT_LANGUAGES[language];
   return (
     <InLanguage language={language}>
       <div className="flex w-full max-w-md flex-col items-center gap-6 rounded-3xl bg-card p-10 text-center shadow-lg">
-        <p role="status" className="text-base leading-relaxed text-muted-foreground">
-          {FLIGHT_LANGUAGES[language].words["wait.preparing"]}
-        </p>
+        <div className="flex flex-col gap-2">
+          <p role="status" className="text-lg leading-relaxed font-semibold">
+            {words["wait.preparing"]}
+          </p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{words["wait.how-long"]}</p>
+        </div>
         <PulsingDots />
         <WaitForChange stands={current.stands} />
       </div>

@@ -19,4 +19,7 @@ export async function whileHeld(role: Role, body: () => Promise<void>): Promise<
   }
 }
 
+export const refusePackagesFor = (bundleId: string): Promise<void> =>
+  control(`/refuse-packages/${encodeURIComponent(bundleId)}`);
+
 export const releaseAll = (): Promise<void> => control("/release");

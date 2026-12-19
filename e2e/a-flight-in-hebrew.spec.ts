@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { FLIGHT_LANGUAGES } from "../src/authored/flight-languages";
 import { ENGLISH_PILOT_OPTION_WORDS, ENGLISH_WORDS } from "../src/authored/interface-words";
 import { clientOnScreen, flightBundle, languageEvents, scan } from "./flight-record";
+import { whileHeld } from "./fake-model";
 import { setPassword, signIn, THIRD_PILOT } from "./sign-in";
 
 const { words, pilotOptionWords } = FLIGHT_LANGUAGES["hebrew-feminine"];
@@ -37,6 +38,7 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   await hebrew.check();
   const start = page.getByRole("button", { name: words["entry.start"] });
   await expect(page.getByText(words["entry.about"])).toBeVisible();
+  await expect(page.getByText(words["entry.preparation"])).toBeVisible();
   await expect(start).toBeDisabled();
   await page.getByRole("radio", { name: words["language.feminine"] }).check();
   await expect(start).toBeEnabled();
@@ -44,8 +46,13 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   expect(
     await page.evaluate(() => [...document.fonts].some((f) => f.family === "Heebo" && f.status === "loaded")),
   ).toBe(true);
-  await start.click();
-  await expect(page).toHaveURL("/flight");
+  await whileHeld("package designer", async () => {
+    await start.click();
+    await expect(page).toHaveURL("/flight");
+    await expect(page.getByRole("status")).toHaveText(words["wait.preparing"]);
+    await expect(page.getByText(words["wait.how-long"])).toBeVisible();
+    await inHebrew();
+  });
 
   await expect(page.getByText(words["card.simulated"])).toBeVisible({ timeout: WITHIN });
   await expect(page.getByRole("radio")).toHaveCount(0);
@@ -72,9 +79,12 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText(words["end.confirm"])).toBeVisible();
   expect(await dialog.evaluate((element) => getComputedStyle(element).direction)).toBe("rtl");
-  await dialog.getByRole("button", { name: words["chat.end-flight"] }).click();
-
   const panel = page.getByRole("region", { name: words["end.divider"] });
+  await whileHeld("consolidator", async () => {
+    await dialog.getByRole("button", { name: words["chat.end-flight"] }).click();
+    await expect(panel.getByRole("status")).toHaveText(words["consolidation.writing"]);
+    await inHebrew();
+  });
   const toDebrief = panel.getByRole("button", { name: words["consolidation.to-debrief"] });
   await expect(toDebrief).toBeVisible({ timeout: WITHIN });
   await expect(panel.getByRole("heading", { name: words["consolidation.title"] })).toBeVisible();
@@ -110,7 +120,11 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   await panel.getByRole("button", { name: words["dispute.start"] }).click();
   await expect(panel.getByRole("heading", { name: words["voice.evaluator"] })).toBeVisible({ timeout: WITHIN });
   await expect(panel.getByRole("button", { name: words["chat.send"] })).toBeVisible({ timeout: WITHIN });
-  await panel.getByRole("button", { name: words["dispute.im-done"] }).click();
+  await whileHeld("dispute decision", async () => {
+    await panel.getByRole("button", { name: words["dispute.im-done"] }).click();
+    await expect(panel.getByText(words["dispute.deciding"])).toBeVisible();
+    await inHebrew();
+  });
   await expect(panel.getByRole("group", { name: words["dispute.decision"] })).toBeVisible({ timeout: WITHIN });
   await panel.getByRole("button", { name: pilotOptionWords.useful, exact: true }).click();
   await expect(panel.getByText(words["feedback.acknowledgment"])).toBeVisible();
