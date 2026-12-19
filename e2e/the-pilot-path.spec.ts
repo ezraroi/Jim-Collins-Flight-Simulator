@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { AIM_WORDS, ENGLISH_PILOT_OPTION_WORDS, ENGLISH_WORDS } from "../src/authored/interface-words";
 import { collinsPlainHeading, collinsPlainText } from "../src/mechanics/collins-markdown";
 import {
@@ -53,16 +53,42 @@ const DISPUTE_OPTION_WORDS = {
   criterion: ENGLISH_PILOT_OPTION_WORDS.criterion,
 };
 
-// IF-34
-const KIND_WORDS = {
-  "source text": ENGLISH_WORDS["collins-text.source"],
-  "generated report": ENGLISH_WORDS["collins-text.generated"],
-} as const;
 const entryOf = (bundle: ReturnType<typeof flightBundle>, nodeId: string) => {
   const found = bundle.entries.find((e) => e.nodeId === nodeId);
   if (found === undefined) throw new Error(`the flight's bundle holds no entry for ${nodeId}`);
   return found;
 };
+
+// IF-34
+async function headingsShowTheirLevels(
+  group: Locator,
+  sections: ReturnType<typeof flightBundle>["entries"][number]["sections"],
+) {
+  const paragraphs = await group.getByRole("paragraph").evaluateAll((elements) =>
+    elements.map((element) => {
+      const { top, bottom } = element.getBoundingClientRect();
+      return { text: element.textContent.trim(), size: parseFloat(getComputedStyle(element).fontSize), top, bottom };
+    }),
+  );
+  let from = 0;
+  const headings = sections.flatMap(({ heading, level, text }) => {
+    if (heading === null) return [];
+    const found = paragraphs.findIndex((p, i) => i >= from && p.text === collinsPlainHeading(heading).trim());
+    const shown = paragraphs[found];
+    if (shown === undefined) throw new Error(`the opened text shows no heading "${heading}"`);
+    from = found + 1;
+    return [{ ...shown, level, empty: text === "" }];
+  });
+  const mainLevel = Math.min(...headings.map((h) => h.level));
+  const sizes = (main: boolean) => new Set(headings.filter((h) => (h.level === mainLevel) === main).map((h) => h.size));
+  const [mainSize, ...moreSizes] = sizes(true);
+  expect(moreSizes).toEqual([]);
+  for (const size of sizes(false)) expect(size).toBeLessThan(mainSize ?? 0);
+  headings.forEach((heading, i) => {
+    const next = headings[i + 1];
+    if (heading.empty && next !== undefined) expect(next.top - heading.bottom).toBeLessThan(heading.size);
+  });
+}
 
 const written = (step: string, outcome?: string) =>
   currentFlight(SECOND_PILOT).filter((e) => e.step === step && (outcome === undefined || e.outcome === outcome)).length;
@@ -293,33 +319,29 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(named(modelledOn.nodeName)).toBeVisible();
     const flat = (text: string) => text.replace(/\s+/g, " ").trim();
     const closed = await panel.innerText();
-    expect(closed).not.toContain(ENGLISH_WORDS["collins-text.source"]);
-    expect(closed).not.toContain(ENGLISH_WORDS["collins-text.generated"]);
+    expect(closed).not.toContain(ENGLISH_WORDS["collins-text.note"]);
     const url = page.url();
     await returnWritesNothing(SECOND_PILOT, async () => {
       for (const entry of [concept, modelledOn]) {
         await named(entry.nodeName).click();
-        const opened = flat(await panel.getByRole("group", { name: entry.nodeName, exact: true }).innerText());
+        const group = panel.getByRole("group", { name: entry.nodeName, exact: true });
+        const opened = flat(await group.innerText());
         let from = 0;
         for (const section of entry.sections) {
           const shown = [collinsPlainHeading(section.heading ?? ""), flat(collinsPlainText(section.text)).slice(0, 60)];
-          for (const part of [KIND_WORDS[section.kind], ...shown]) {
+          for (const part of shown) {
             const found = opened.indexOf(part, from);
             expect(found, `${entry.nodeName}: "${part}" in its place`).toBeGreaterThanOrEqual(from);
             from = found + part.length;
           }
         }
+        expect(opened.endsWith(ENGLISH_WORDS["collins-text.note"])).toBe(true);
+        expect(opened.split(ENGLISH_WORDS["collins-text.note"])).toHaveLength(2);
         expect(opened).not.toMatch(/\]\(|<br|[\w-]+\.md\b/i);
+        await headingsShowTheirLevels(group, entry.sections);
       }
       expect(page.url()).toBe(url);
     });
-    const kinds = [concept, modelledOn].flatMap((e) => e.sections.map((s) => s.kind));
-    await expect(panel.getByText(ENGLISH_WORDS["collins-text.source"], { exact: true })).toHaveCount(
-      kinds.filter((k) => k === "source text").length,
-    );
-    await expect(panel.getByText(ENGLISH_WORDS["collins-text.generated"], { exact: true })).toHaveCount(
-      kinds.filter((k) => k === "generated report").length,
-    );
     const around = [concept, modelledOn]
       .flatMap((e) => e.sections.flatMap((s) => [flat(collinsPlainText(s.text)), collinsPlainHeading(s.heading ?? "")]))
       .filter((part) => part !== "")

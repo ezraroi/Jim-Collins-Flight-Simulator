@@ -149,7 +149,7 @@ export async function closeConsolidation(
 // IF-34
 export interface CollinsTextView {
   name: string;
-  sections: { heading: string | null; kind: "source text" | "generated report"; text: string }[];
+  sections: { heading: { text: string; main: boolean } | null; text: string }[];
 }
 
 // IF-34; CO-12
@@ -162,15 +162,18 @@ export interface ConsolidationPilotView {
   contrasts: { conceptNamed: string; statement: string }[];
 }
 
-// IF-34; CG-08
-function collinsTextView({ name, sections }: Consolidation["concept"]): CollinsTextView {
+// IF-34
+export function collinsTextView({
+  name,
+  sections,
+}: Pick<Consolidation["concept"], "name" | "sections">): CollinsTextView {
+  const mainLevel = Math.min(...sections.filter((s) => s.heading !== null).map((s) => s.level));
   return {
     name,
-    sections: sections.map(({ heading, kind, text }) => {
-      if (kind === "not classified")
-        throw new Error(`${name} opens a section not classified, which IF-34 has no words for`);
-      return { heading, kind, text };
-    }),
+    sections: sections.map(({ heading, level, text }) => ({
+      heading: heading === null ? null : { text: heading, main: level === mainLevel },
+      text,
+    })),
   };
 }
 

@@ -1,7 +1,7 @@
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.8";
+export const INTERFACE_SPECIFICATION_VERSION = "0.9";
 
 export const ENGLISH_WORDS = {
   "app.title": "Flight Simulator",
@@ -59,8 +59,7 @@ export const ENGLISH_WORDS = {
     "The Collins idea in this flight couldn't be written just now. Your flight is saved. Try again, or go on to your debrief.",
   "consolidation.cannot":
     "The Collins idea in this flight can't be written. Your flight is saved, and you can go on to your debrief.",
-  "collins-text.source": "Collins's words",
-  "collins-text.generated": "Written by a model from Collins's published work; not his words",
+  "collins-text.note": "Written by a model from Collins's published work. It may include excerpts in his own words.",
 
   "debrief.writing": "Writing your debrief…",
   "debrief.failed": "The debrief couldn't be written just now. Your flight is saved. Try again.",
@@ -174,8 +173,7 @@ export const HEBREW_WORDS: Words = {
   "consolidation.failed":
     "לא הצלחנו לכתוב כרגע את הרעיון של קולינס בטיסה הזאת. הטיסה שלך שמורה. אפשר לנסות שוב או לעבור לתחקיר.",
   "consolidation.cannot": "אי אפשר לכתוב את הרעיון של קולינס בטיסה הזאת. הטיסה שלך שמורה, ואפשר לעבור לתחקיר.",
-  "collins-text.source": "המילים של קולינס",
-  "collins-text.generated": "נכתב על ידי מודל מתוך מה שקולינס פרסם; אלה לא המילים שלו",
+  "collins-text.note": "נכתב על ידי מודל מתוך מה שקולינס פרסם. ייתכן שיש בו גם קטעים במילים שלו.",
 
   "debrief.writing": "התחקיר שלך בכתיבה…",
   "debrief.failed": "לא הצלחנו לכתוב את התחקיר כרגע. הטיסה שלך שמורה. אפשר לנסות שוב.",

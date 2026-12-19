@@ -78,7 +78,15 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   const concept = bundle.entries.find((e) => e.nodeId === bundle.drawnConceptId)?.nodeName ?? "";
   const opened = panel.getByRole("group", { name: concept, exact: true });
   await opened.getByText(concept, { exact: true }).first().click();
-  const collinsText = opened.getByRole("paragraph").last();
+  const note = opened.getByText(words["collins-text.note"], { exact: true });
+  await expect(note).toBeVisible();
+  expect(
+    await note.evaluate((element) => [
+      getComputedStyle(element).direction,
+      element.closest("[lang]")?.getAttribute("lang"),
+    ]),
+  ).toEqual(["rtl", "he"]);
+  const collinsText = opened.getByRole("paragraph").filter({ hasNotText: words["collins-text.note"] }).last();
   await expect(collinsText).toBeVisible();
   expect(
     await collinsText.evaluate((element) => [

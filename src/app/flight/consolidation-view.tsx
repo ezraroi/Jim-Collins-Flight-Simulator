@@ -12,23 +12,19 @@ function CollinsText({ text, children }: { text: CollinsTextView; children: Reac
   return (
     <details aria-label={text.name}>
       <summary className="cursor-pointer">{children}</summary>
-      <div className="mt-4 flex flex-col gap-5">
+      <div lang="en" dir="ltr" className="mt-4">
         {text.sections.map((section, i) => (
-          <div key={i} className="flex flex-col gap-1.5">
-            <p className="text-xs text-muted-foreground">
-              {words[section.kind === "source text" ? "collins-text.source" : "collins-text.generated"]}
-            </p>
-            <div lang="en" dir="ltr" className="flex flex-col gap-1.5">
-              {section.heading === null ? null : (
-                <p className="text-sm font-semibold">
-                  <CollinsHeading text={section.heading} />
-                </p>
-              )}
-              <CollinsMarkdown text={section.text} />
-            </div>
+          <div key={i} className={`flex flex-col gap-1.5 ${section.text === "" ? "pb-1.5" : "pb-5"}`}>
+            {section.heading === null ? null : (
+              <p className={`font-semibold ${section.heading.main ? "text-base" : "text-sm"}`}>
+                <CollinsHeading text={section.heading.text} />
+              </p>
+            )}
+            {section.text === "" ? null : <CollinsMarkdown text={section.text} />}
           </div>
         ))}
       </div>
+      <p className="text-xs text-muted-foreground">{words["collins-text.note"]}</p>
     </details>
   );
 }
