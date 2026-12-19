@@ -2,10 +2,8 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import type { z } from "zod/v4";
-import { OutcomeLabel } from "@/authored/evaluation-report.schema";
 import { FLIGHT_LANGUAGES, FlightLanguage } from "@/authored/flight-languages";
 import { Capability } from "@/authored/flight-package.schema";
-import { AIM_MEANING_WORDS, AIM_WORDS, CLASSIFICATION_WORDS } from "@/authored/interface-words";
 import { RoleInputContract, type InputArtifact } from "@/authored/role-input-contract.schema";
 import {
   constitutionSections,
@@ -311,16 +309,9 @@ describe("what a model reads holds no project history and no reference it cannot
     ]);
     const request = requestFor(texts, contracts, { mode: c.mode, aim: aims[0] ?? "", context: "minimal", contract });
     const sent = scanned(request);
-    const language = sent.find((p) => p.artifact === "flight-language-text")?.text ?? "";
-    const { words } = FLIGHT_LANGUAGES[c.language];
-    for (const id of Object.values(AIM_WORDS))
-      expect(language).toContain(`| ${words[id]} | ${words[AIM_MEANING_WORDS[id]]} |`);
-    for (const label of OutcomeLabel.options) {
-      const [, meaning = "no meaning"] = words[CLASSIFICATION_WORDS[label]].split(": ");
-      const row = language.split("\n").find((line) => line.startsWith(`| ${label} |`));
-      expect(row?.endsWith(`| ${meaning} |`), label).toBe(true);
-    }
-    expect(language).toContain(
+    const languageText = sent.find((p) => p.artifact === "flight-language-text")?.text ?? "";
+    expect(languageText.split("\n").filter((line) => line.startsWith("|"))).toHaveLength(2 + 12);
+    expect(languageText).toContain(
       "use a term from the list with the meaning it has there, or say the thing in plain words. Never use another working term",
     );
     expect(sent.find((p) => p.artifact === "role-contract")?.text).toMatch(

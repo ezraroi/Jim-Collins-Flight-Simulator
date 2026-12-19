@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { EvaluatorOutput, RecordedEvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.9";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.10";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -140,7 +140,7 @@ const decisionFields = {
   outcome: DecisionOutcome,
   // PC §20.2; IF-25
   reason: text.describe(
-    "All the pilot reads of the decision: the outcome in words, never its label; why, from the flight record; and what follows — for contested, both readings, each stated once, and what a retest would test; for a corrected report, what changed. Never repeats a quote or an argument the dispute talk gave. It explains, neither surrendering nor insisting. EV-17, EV-20.",
+    "All the pilot reads of the decision: the outcome in words, never its label; why, from the flight record; and what follows — for contested, both readings, each stated once, and what another flight could show about it; for a corrected report, what changed. Never repeats a quote or an argument the dispute talk gave. It explains, neither surrendering nor insisting. EV-17, EV-20.",
   ),
   citation: z
     .object({ nodeId: id, section: text })

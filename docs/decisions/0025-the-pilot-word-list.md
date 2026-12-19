@@ -4,7 +4,7 @@
 **Date:** 19 December 2026
 **Decided by:** Roi (Architect-Director), jointly in session
 **Ticket:** [#170](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/170), split from [#161](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/161)
-**Changes:** the three flight language texts · the Role Contracts and Role Input Contracts of the Package Designer, the Runtime, the Consolidator and the Evaluator · `src/authored/evaluation-report.schema.ts` · `src/authored/interface-specification.md` · `docs/mvp.md` · `docs/README.md` · `GLOSSARY.md`
+**Changes:** the three flight language texts · the Role Contracts and Role Input Contracts of the Package Designer, the Runtime, the Consolidator and the Evaluator · `src/authored/evaluation-report.schema.ts` · `src/authored/feedback-record.schema.ts` · `src/authored/interface-specification.md` · `docs/mvp.md` · `docs/README.md` · `GLOSSARY.md`
 
 ---
 
@@ -21,7 +21,7 @@
 
 ## Rationale
 
-**Our working terms reached the pilot unexplained.** Debriefs written on 18 December 2026 say *"No scaffold was given"*, *"the target capability"*, *"Transfer-test later"* and *"no Runtime move"*. Each Role Contract barred IDs and the system's own material, and none covered our terms.
+**Our working terms reached the pilot unexplained.** Debriefs written on 18 December 2026 say *"No scaffold was given"*, *"the target capability"*, *"Transfer-test later"* and *"no Runtime move"*. The Role Contracts barred IDs, the system's own material, or both, each in its own words, and none covered our terms.
 
 **The twelve are the terms the screen already explains.** The debrief names the flight's classification and its aim, each with one sentence that says what it means (#161). The list uses those sentences, so the pilot meets one meaning for each term.
 
