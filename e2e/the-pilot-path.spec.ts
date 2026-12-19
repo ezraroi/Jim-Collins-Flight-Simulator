@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { FLIGHT_LANGUAGES } from "../src/authored/flight-languages";
 import { AIM_WORDS, ENGLISH_PILOT_OPTION_WORDS, ENGLISH_WORDS } from "../src/authored/interface-words";
 import { collinsPlainHeading, collinsPlainText } from "../src/mechanics/collins-markdown";
 import {
@@ -100,6 +101,7 @@ const placeOf = async (card: Locator) => {
   const box = await card.boundingBox();
   return box === null ? null : { x: box.x, y: box.y, width: box.width };
 };
+const colourOf = (element: Locator) => element.evaluate((e) => getComputedStyle(e).backgroundColor);
 const largestText = (panel: Locator) =>
   panel.evaluate((element) => {
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -339,6 +341,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(darkCard(panel).getByText(CONSOLIDATION_MEANING)).toBeVisible();
     await expect(darkCard(panel).getByText(CONSOLIDATION_STATEMENT)).toHaveCount(0);
     expect(await largestText(panel)).toEqual([drawn?.nodeName]);
+    expect(await colourOf(darkCard(panel))).toBe(await colourOf(page.getByRole("article")));
     await expect(panel.getByText(CONSOLIDATION_STATEMENT)).toBeVisible();
     await expect(panel.getByText("What changed in the last two y")).toBeVisible();
     await expect(panel.getByRole("button")).toHaveText([ENGLISH_WORDS["consolidation.to-debrief"]]);
@@ -810,5 +813,30 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(page.getByText(ENGLISH_WORDS["entry.preparation"])).toBeVisible();
     await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
     await scan(page);
+    const { words } = FLIGHT_LANGUAGES["hebrew-feminine"];
+    await page.getByRole("radio", { name: words["language.hebrew"] }).check();
+    await page.getByRole("radio", { name: words["language.feminine"] }).check();
+    await expect(page.getByRole("status")).toHaveText(words["wait.no-flight"]);
+    await expect(page.getByText(words["entry.preparation"])).toBeVisible();
+    await scan(page);
+  });
+
+  test("a pilot who leaves while the flight is prepared is offered entry.continue, then entry.ready once it is, and neither says how long a preparation takes (IF-02, IF-04, IF-29)", async ({
+    page,
+  }) => {
+    await signIn(page, SECOND_PILOT);
+    const offered = page.getByRole("button");
+    const preparation = page.getByText(ENGLISH_WORDS["entry.preparation"]);
+    await whileHeld("package designer", async () => {
+      await offered.click();
+      await expect(page).toHaveURL("/flight");
+      await page.goto("/");
+      await expect(offered).toHaveText([ENGLISH_WORDS["entry.continue"]]);
+      await expect(preparation).toHaveCount(0);
+    });
+    await expect.poll(() => written("package flown"), { timeout: PREPARED_WITHIN }).toBe(1);
+    await page.reload();
+    await expect(offered).toHaveText([ENGLISH_WORDS["entry.ready"]]);
+    await expect(preparation).toHaveCount(0);
   });
 });

@@ -223,6 +223,11 @@ _See_: MVP §4, SC §13.4
 The record of one flight.
 _See_: MVP §5
 
+**Upgrade**:
+What one change of shape does to an older flight-record event as it is read, never to the stored event.
+_Avoid_: upgrade step, patch, migration
+_See_: MVP §11
+
 **Evaluation Report**:
 "The record of the immediate assessment an independent Evaluator context produces after the Flight Run." — SC §8.9
 _See_: SC §8.9, §12.3

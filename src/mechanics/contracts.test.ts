@@ -2439,16 +2439,15 @@ describe("K47 The flight's language (IF-38). Every choice has a language text, w
     expect(routed(named, "english")).toHaveLength(1);
   });
 
-  test("K47 a request written before the choice existed reads as English, and one with an unknown language is refused", () => {
+  test("K47 a request names its language, and one with none or an unknown one is refused", () => {
     const request = (data: object) =>
       FlightEvent.safeParse({
         ...{ flightId: "f", step: "request", attempt: "", turnIndex: 0, retry: 0 },
         ...{ pilotId: "p", at: "2026-12-19T10:00:00.000Z", data },
       });
-    const old = request({});
-    expect(old.success && languageOf([old.data])).toBe("english");
     const hebrew = request({ language: "hebrew-feminine" });
     expect(hebrew.success && languageOf([hebrew.data])).toBe("hebrew-feminine");
+    expect(request({}).success).toBe(false);
     expect(request({ language: "klingon" }).success).toBe(false);
   });
 });
