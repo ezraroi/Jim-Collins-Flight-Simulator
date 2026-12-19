@@ -1,4 +1,8 @@
-import { EVALUATION_REPORT_SCHEMA_VERSION, EvaluatorOutput } from "@/authored/evaluation-report.schema";
+import {
+  EVALUATION_REPORT_SCHEMA_VERSION,
+  EvaluatorOutput,
+  type EvaluationReport,
+} from "@/authored/evaluation-report.schema";
 import { EVALUATOR_DEBRIEF_INPUT_CONTRACT } from "@/authored/evaluator-input-contract";
 import { FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
@@ -165,13 +169,16 @@ export type DebriefView =
   | { flightId: string; stands: "failed"; nextRetry: number }
   | { flightId: string; stands: "shown"; view: PilotView };
 
+export const viewOf = (record: FlightRecord, report: EvaluationReport): PilotView =>
+  pilotView(report, FLIGHT_LANGUAGES[languageOf(record)].words);
+
 function debriefStands(flightId: string, record: FlightRecord): DebriefView {
   const stands = jobStands(DEBRIEF, record);
   if (stands === "failed") return { flightId, stands, nextRetry: nextRetry(DEBRIEF, record) };
   if (stands !== "shown") return { flightId, stands };
   const [report] = evaluationReports(record);
   if (report === undefined) throw new Error("a used Evaluator call gives no report");
-  return { flightId, stands: "shown", view: pilotView(report, FLIGHT_LANGUAGES[languageOf(record)].words) };
+  return { flightId, stands: "shown", view: viewOf(record, report) };
 }
 
 export async function debriefOf(store: FlightRecordStore, pilotId: string): Promise<DebriefView | undefined> {

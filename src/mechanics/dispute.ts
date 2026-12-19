@@ -18,19 +18,18 @@ import {
   PILOT_OPTIONS,
   RecordedDisputeDecisionOutput,
 } from "@/authored/feedback-record.schema";
-import { FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import type { Stamp } from "@/authored/stamp.schema";
 import type { AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
 import type { Collins } from "./collins";
 import { assembleContext, producedWithOf, type Context, type Sources } from "./context-assembler";
-import { closeDebrief, debriefOf, debriefSources, reportSources } from "./debrief";
+import { closeDebrief, debriefOf, debriefSources, reportSources, viewOf } from "./debrief";
 import { DISPUTE_OPTIONS, offeredOptions, type DisputeOption } from "./dispute-options";
-import { checkEvaluationReport, decisionIdReasons, pilotView, type PilotView } from "./evaluation-report-checks";
+import { checkEvaluationReport, decisionIdReasons, type PilotView } from "./evaluation-report-checks";
 import { checkFeedbackRecord } from "./feedback-record-checks";
 import { flightOf, flightRecordStore, jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
-import { evaluationReports, feedbackRecord, languageOf, talkConversation } from "./flight-record-views";
+import { evaluationReports, feedbackRecord, talkConversation } from "./flight-record-views";
 import { generate, type GenerateServices, type Generation } from "./generate";
 import { jobDataOf, type JobQueue } from "./jobs";
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
@@ -212,9 +211,6 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
 }
 
 const threadsOf = (record: FlightRecord, moment?: Moment) => openings(record).map((o) => threadOf(record, o, moment));
-
-const viewOf = (record: FlightRecord, report: EvaluationReport): PilotView =>
-  pilotView(report, FLIGHT_LANGUAGES[languageOf(record)].words);
 
 // MVP §5; IF-18
 const currentReport = (record: FlightRecord): EvaluationReport => {

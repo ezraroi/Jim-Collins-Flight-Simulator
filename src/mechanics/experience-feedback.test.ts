@@ -157,6 +157,18 @@ describe("below the debrief, an experience option is one tap with an optional se
     expect((await feedbackEvents(pilotId, flightId)).map((e) => e.attempt)).toEqual(["fb-first", "fb-first"]);
   });
 
+  test("a tap with another sentence, after one whose answer was lost, is refused and leaves the sentence saved as it was; the same tap again is ok (IF-27)", async () => {
+    const { pilotId, flightId } = await flownTo("debrief shown");
+    const tap = { feedbackId: "fb-lost-answer", option: "useful", pilotText: "Close to my week." };
+    expect((await giveExperienceFeedback(acts(), pilotId, tap)).ok).toBe(true);
+    expect((await giveExperienceFeedback(acts(), pilotId, tap)).ok).toBe(true);
+    expect((await giveExperienceFeedback(acts(), pilotId, { ...tap, pilotText: "Edited." })).ok).toBe(false);
+    expect(await feedbackEvents(pilotId, flightId)).toHaveLength(2);
+    expect(await experienceFeedbackOf(store(), pilotId)).toEqual([
+      { option: "useful", pilotText: "Close to my week." },
+    ]);
+  });
+
   test("a tap whose acknowledgment a crash lost is acknowledged by the next tap, at its first feedback ID (L2)", async () => {
     const { pilotId, flightId } = await flownTo("debrief shown");
     const opened = FlightEvent.parse({

@@ -24,9 +24,7 @@ export function ExperienceFeedback({ options, given }: ExperienceFeedbackView) {
   const settled = (saved: boolean) => {
     setSending(false);
     setFailed(!saved);
-    if (!saved) return;
-    setSentence("");
-    router.refresh();
+    if (saved) setSentence("");
   };
   const give = (option: ExperienceOption) => {
     setSending(true);
@@ -38,6 +36,7 @@ export function ExperienceFeedback({ options, given }: ExperienceFeedbackView) {
     }).then(
       (answer) => {
         settled(answer.ok);
+        router.refresh();
       },
       () => {
         settled(false);
@@ -50,7 +49,7 @@ export function ExperienceFeedback({ options, given }: ExperienceFeedbackView) {
       <h3 id="experience-feedback" className="text-sm font-semibold">
         {words["feedback.prompt"]}
       </h3>
-      {open.length === 0 ? null : (
+      {open.length === 0 && sentence === "" ? null : (
         <textarea
           aria-label={words["optional-sentence"]}
           placeholder={words["optional-sentence"]}

@@ -300,7 +300,7 @@ Each decision that implies a product rule names the artifact that will state it.
 | What a post-flight role sees of the Runtime Moves (MVP §4) | the Evaluator's Role Input Contract, and the Session Analyzer's; the Consolidator's withholds them |
 | The consolidation after every flight, disclosing without judging, before the debrief, and what it is kept from (MVP §8) | the Consolidator's Role Contract, CO-01 to CO-15, and its Role Input Contract; the Consolidator Output schema; the interface specification, IF-33 to IF-37 |
 | The pilot quotes the consolidation and the debrief both cite, flagged for the design-team read (MVP §5) | the Consolidator Output schema's `SharedQuotes`, and the flight-record schema's *shared quotes* event |
-| The debrief's classification in plain words, its stated criteria, and what the pilot sees of it (MVP §8) | the Evaluator's Role Contract, EV-07 to EV-09 and EV-20, and the Evaluation Report's pilot view |
+| The debrief's classification in plain words, its stated criteria, and what the pilot sees of it (MVP §8) | the Evaluator's Role Contract, EV-07 to EV-09 and EV-20, the Evaluation Report's pilot view, and the interface specification, IF-18, with its words |
 | Bundle-only grounding, and recording withheld claims (MVP §6) | the Collins grounding policy (SC §6.8) and the Role Input Contracts |
 | The Package Quality Gate's standard, its findings for every rule, and a verdict derived by code (SC §15.4, MVP §3) | the Package Quality Rubric, the Package Quality Gate's Role Contract and `gate-verdict.ts` |
 | Aim, concept and patterns to avoid, by weighted draw (MVP §7) | the Practice Selection Strategy, run by the Practice Selection Policy (SC §9.1, §19.3) |

@@ -1031,7 +1031,7 @@ describe("K19 The Evaluator Role Contract defines EV-01 to EV-22, each once, and
   });
 });
 
-describe("K20 The two hand-written Evaluation Reports pass every report check: flight 01 against a declared route with scaffolds, flight 02 against a declared route that reads all five replies independent, while the report records the help no Move declared. The pilot view carries no package quote, no undeclared help and no package problems. The flight-01 Feedback Record passes, one dispute of each type.", () => {
+describe("K20 The two hand-written Evaluation Reports pass every report check: flight 01 against a declared route with scaffolds, flight 02 against a declared route that reads all five replies independent, while the report records the help no Move declared. The pilot view carries no package quote, no undeclared help and no package problems. The flight-01 Feedback Record passes, one dispute of each type; and the pilot view ends the route with code's sentence for its label, shows an older route as it was written, and says which judgments quote the Collins material.", () => {
   test("K20 flight 02's Runtime turns pass every turn check", () => {
     const problems = turnsFixture("fixtures/flight-02-turns.json").turns.flatMap((turn, k) =>
       reasonsOf(checkRuntimeTurn(turn, flight02, { nextTurnIndex: k + 1, pilotRepliesSoFar: k })).map(

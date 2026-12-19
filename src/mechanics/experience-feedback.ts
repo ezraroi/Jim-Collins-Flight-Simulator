@@ -50,10 +50,10 @@ export async function giveExperienceFeedback(
   const { flightId } = debrief;
   const record = await store.flight(pilotId, flightId);
   const given = experienceOpened(record).find((e) => e.data.option === option);
+  const sentence = tap.pilotText?.trim() ?? "";
   const feedbackId = given?.attempt ?? tap.feedbackId;
   if (given === undefined) {
     const { category, disputeType } = PILOT_OPTIONS[option];
-    const sentence = tap.pilotText?.trim();
     const opened = await written(
       store,
       FlightEvent.parse({
@@ -65,13 +65,13 @@ export async function giveExperienceFeedback(
           category,
           disputeType,
           target: { kind: "flight" },
-          ...(sentence === undefined || sentence === "" ? {} : { pilotText: sentence }),
+          ...(sentence === "" ? {} : { pilotText: sentence }),
         },
       }),
     );
     if (!opened.ok) return flightOf(opened);
   }
-  return flightOf(
+  const acknowledged = flightOf(
     await written(
       store,
       FlightEvent.parse({
@@ -82,6 +82,10 @@ export async function giveExperienceFeedback(
       }),
     ),
   );
+  // IF-27
+  if (given !== undefined && sentence !== "" && sentence !== given.data.pilotText)
+    return notOk(`"${option}" is already given with another sentence`);
+  return acknowledged;
 }
 
 export async function experienceFeedbackOf(store: FlightRecordStore, pilotId: string): Promise<GivenExperience[]> {
