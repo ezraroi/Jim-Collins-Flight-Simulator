@@ -282,6 +282,23 @@ describe("End flight queues the Session Analyzer's job, whose output passes its 
     expect(JSON.stringify(sessionEvidencePackage(record))).not.toContain("PLANTED-OVERWEIGHED");
   });
 
+  test("an output whose quote is blank is refused and retried (SA-03; #150)", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    const blank: ScriptedReply = {
+      report: (o) => ({
+        ...o,
+        observations: [{ id: "o1", statement: "An observation.", evidence: [{ from: "pilot", quote: " " }] }],
+      }),
+    };
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [blank] })), analysis);
+    const calls = analyzerCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "refused"],
+      [1, "accepted"],
+    ]);
+    expect(calls[0]?.data.reasons).toEqual([expect.stringContaining("SA-03: observation o1")]);
+  });
+
   test("after a call and its two retries fail, no join is recorded, and the debrief stands shown as before (IF-16)", async () => {
     const { pilotId, flightId, analysis, debrief } = await flownAndEnded();
     await writeDebrief(servicesWith(fakeAnthropic()), debrief);

@@ -713,7 +713,14 @@ describe("K12 Every artifact name a contract can use says what it loads.", () =>
   });
 });
 
-describe("K13 Quotations are checked: words copied exactly from the package pass, also with other spacing; words the package never contains fail; a quotation from an input the Gate was not given fails; a report with no code checks is refused; the report's version stamps are read from the Rubric and the Gate Role Contract.", () => {
+// #150
+const BLANK_QUOTES = [
+  ["a space", " "],
+  ["a newline with a tab", "\n\t"],
+  ["a non-breaking space", "\u00a0"],
+] as const;
+
+describe("K13 Quotations are checked: words copied exactly from the package pass, also with other spacing; words the package never contains fail; a blank quotation fails; a quotation from an input the Gate was not given fails; a report with no code checks is refused; the report's version stamps are read from the Rubric and the Gate Role Contract.", () => {
   const ids = [...parseRubric(rubric).keys()];
   const mk = (quoteText: string, from: "package" | "bundle" = "package") => ({
     id: "r",
@@ -748,6 +755,12 @@ describe("K13 Quotations are checked: words copied exactly from the package pass
 
   test("K13 fails on a planted quotation the package never contains", () => {
     expect(assembleReport(mk("a sentence the package never contains")).ok).toBe(false);
+  });
+
+  test.each(BLANK_QUOTES)("K13 fails on a planted quotation that is only %s (GC-01)", (_name, blank) => {
+    expect(reasonsOf(assembleReport(mk(blank)))).toEqual([
+      expect.stringContaining("quotes words that are not in the package"),
+    ]);
   });
 
   test("K13 fails on a planted quotation from an input the Gate was not given", () => {
@@ -1057,7 +1070,7 @@ describe("K20 The two hand-written Evaluation Reports pass every report check: f
   });
 });
 
-describe("K21 Bad reports fail, each for its own rule: a quote the transcript lacks (EV-03); independent arrival over a declared scaffold, and over recorded undeclared help (EV-05); a criterion not in the Evaluation Contract, and an attractive failure not in the package (EV-09); a contestable judgment with no rationale (schema); a classification citing a missing judgment; a judgment that quotes no words of the pilot (PC P10); an attractive failure quoting the Runtime's words; a route that does not name its label (EV-07). The pilot view carries the route, not the bare label.", () => {
+describe("K21 Bad reports fail, each for its own rule: a quote the transcript lacks, and a blank quote (EV-03); independent arrival over a declared scaffold, and over recorded undeclared help (EV-05); a criterion not in the Evaluation Contract, and an attractive failure not in the package (EV-09); a contestable judgment with no rationale (schema); a classification citing a missing judgment; a judgment that quotes no words of the pilot (PC P10); an attractive failure quoting the Runtime's words; a route that does not name its label (EV-07). The pilot view carries the route, not the bare label.", () => {
   const bad = (edit: (r: unknown) => void, s: ReportSources = src01, base = report01) => {
     const r = structuredClone(base);
     edit(r);
@@ -1140,6 +1153,37 @@ describe("K21 Bad reports fail, each for its own rule: a quote the transcript la
     ],
   ])("K21 fails on a planted report with a %s", (_name, violations, rule) => {
     expectFails(violations(), rule);
+  });
+
+  describe.each(BLANK_QUOTES)("K21 fails on a planted quote that is only %s (EV-03)", (_name, blank) => {
+    test.each<[string, (r: unknown) => void]>([
+      [
+        "judgment j1",
+        (r) => {
+          put(r, ["judgments", 0, "evidence", 0, "quote"], blank);
+        },
+      ],
+      [
+        "undeclaredHelp 0",
+        (r) => {
+          put(r, ["undeclaredHelp"], [{ turnIndex: 1, quote: blank, what: "It narrowed the question." }]);
+        },
+      ],
+      [
+        "packageProblems 0",
+        (r) => {
+          put(r, ["packageProblems"], [{ what: "A problem.", evidence: [{ from: "flight-package", quote: blank }] }]);
+        },
+      ],
+      [
+        "attractive failure",
+        (r) => {
+          put(r, ["criteriaStated", "attractiveFailuresFallenInto", 0, "quote"], blank);
+        },
+      ],
+    ])("K21 in %s", (where, edit) => {
+      expect(bad(edit)).toEqual([expect.stringContaining(`EV-03: ${where}`)]);
+    });
   });
 });
 
@@ -1502,7 +1546,7 @@ describe("K26 The two hand-written Session Analyzer Outputs pass every check. Jo
   });
 });
 
-describe("K27 Bad outputs fail, each for its own rule: an invented quote (SA-03); a declared scaffold weighed twice, or not at all, and a turn weighed that declared none (SA-04); a following-reply quote from another reply, and no reply claimed where one followed (SA-05); detected help at a turn that declared a scaffold (SA-06); a fact not in the package, and a declared fact called undeclared (SA-07); a percentage (SA-09); a Collins claim on a node or section the bundle lacks (SA-15), while one on a section it holds passes; a percentage in what the record cannot show (SA-09); a statement not in the package that names a fact, and a classification field and a stamp field (schema).", () => {
+describe("K27 Bad outputs fail, each for its own rule: an invented quote, and a blank quote (SA-03; SA-05 in a following reply); a declared scaffold weighed twice, or not at all, and a turn weighed that declared none (SA-04); a following-reply quote from another reply, and no reply claimed where one followed (SA-05); detected help at a turn that declared a scaffold (SA-06); a fact not in the package, and a declared fact called undeclared (SA-07); a percentage (SA-09); a Collins claim on a node or section the bundle lacks (SA-15), while one on a section it holds passes; a percentage in what the record cannot show (SA-09); a statement not in the package that names a fact, and a classification field and a stamp field (schema).", () => {
   const bad = (edit: (o: unknown) => void, s: AnalyzerSources = as01, base = out01) => {
     const o = structuredClone(base);
     edit(o);
@@ -1672,6 +1716,32 @@ describe("K27 Bad outputs fail, each for its own rule: an invented quote (SA-03)
     ],
   ])("K27 fails on a planted output with %s", (_name, violations, rule) => {
     expectFails(violations(), rule);
+  });
+
+  describe.each(BLANK_QUOTES)("K27 fails on a planted quote that is only %s (SA-03, SA-05)", (_name, blank) => {
+    test.each<[string, (string | number)[]]>([
+      ["SA-03: observation", ["observations", 0, "evidence", 0, "quote"]],
+      ["SA-03: interpretation", ["interpretations", 0, "evidence", 0, "quote"]],
+      ["SA-03: detected help 0", ["detectedHelp", 0, "quote"]],
+      ["SA-03: fact finding 0", ["factFindings", 0, "quote"]],
+      ["SA-05: detected help 0", ["detectedHelp", 0, "followingReply", "evidence", 0, "quote"]],
+    ])("K27 %s", (reason, path) => {
+      const violations = bad(
+        (o) => {
+          put(o, path, blank);
+        },
+        as02,
+        out02,
+      );
+      expect(violations).toEqual([expect.stringContaining(reason)]);
+    });
+
+    test("K27 SA-05: declared scaffold", () => {
+      const violations = bad((o) => {
+        put(o, ["declaredScaffolds", 0, "followingReply", "evidence", 0, "quote"], blank);
+      });
+      expect(violations).toEqual([expect.stringContaining("SA-05: declared scaffold")]);
+    });
   });
 });
 

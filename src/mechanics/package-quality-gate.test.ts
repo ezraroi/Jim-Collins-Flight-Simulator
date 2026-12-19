@@ -212,6 +212,16 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
     expect(record.at(-1)?.step).toBe("package flown");
   });
 
+  test("a finding that rests on a blank quote is refused, and the Gate is called again (GC-01; #150)", async () => {
+    const { record } = await prepared({ gate: [{ findings: { "SG-01": { result: "pass", quote: " " } } }] });
+    const calls = gateCalls(record);
+    expect(calls.map((c) => [c.retry, c.data.outcome])).toEqual([
+      [0, "refused"],
+      [1, "accepted"],
+    ]);
+    expect(calls[0]?.data.reasons).toEqual(['SG-01 quotes words that are not in the package: " "']);
+  });
+
   test("a quotation of the JSON as the Gate was sent it, a field and its value, is the input's words (GC-01)", async () => {
     const { record } = await prepared({
       gate: [

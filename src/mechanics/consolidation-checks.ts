@@ -3,9 +3,10 @@ import type { ConsolidatorOutput } from "@/authored/consolidator-output.schema";
 import type { FlightPackage } from "@/authored/flight-package.schema";
 import type { FlightRecord } from "@/authored/flight-record.schema";
 import type { Context } from "./context-assembler";
-import { allStrings, norm } from "./evaluation-report-checks";
+import { allStrings } from "./evaluation-report-checks";
 import { flightTranscript, flownPackage } from "./flight-record-views";
 import { idReasons, packageIds } from "./pilot-screen-ids";
+import { quoteOccursIn } from "./quote-occurs-in";
 import { holdsSection } from "./session-evidence-checks";
 
 export interface ConsolidationCheckSources {
@@ -59,7 +60,7 @@ function quoteReasons(o: ConsolidatorOutput, s: ConsolidationCheckSources): stri
   return o.appearances.flatMap((a, i) =>
     a.evidence.flatMap(({ from, quote }) => {
       if (from === "bundle") return [];
-      const found = s.said[from].some((text) => norm(text).includes(norm(quote)));
+      const found = s.said[from].some((text) => quoteOccursIn(text, quote));
       return found
         ? []
         : [
