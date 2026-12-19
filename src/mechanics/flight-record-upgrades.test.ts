@@ -106,3 +106,31 @@ describe("a package's second turn holds no runtime boundaries, and every perturb
     expect(upgraded(first, UPGRADES)).toEqual(first);
   });
 });
+
+describe("a client recorded with a role has it as its job title, and no organization's name is invented (IF-07; #157)", () => {
+  const firstTurn = (client: object) =>
+    call(
+      {
+        outcome: "accepted",
+        output: {
+          package: {
+            initialScene: "s",
+            organization: { industry: "i", organizationalForm: "o" },
+            scenarioWorld: { facts: [], simulatedClient: { ...client, permissibleBehavior: "b" } },
+          },
+          collinsResponses: ["r"],
+        },
+      },
+      1,
+    );
+  const present = firstTurn({ jobTitle: "A careful founder who built it all." });
+
+  test.each([undefined, "0.9"])("an older first turn, at version %s", (schemaVersion) => {
+    const older = { ...firstTurn({ role: "A careful founder who built it all." }), schemaVersion };
+    expect(upgraded(older, UPGRADES)).toEqual({ ...present, schemaVersion });
+  });
+
+  test("a first turn already in the new shape is unchanged", () => {
+    expect(upgraded(present, UPGRADES)).toEqual(present);
+  });
+});

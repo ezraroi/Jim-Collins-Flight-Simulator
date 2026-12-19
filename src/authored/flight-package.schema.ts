@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.14";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.15";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -20,15 +20,24 @@ export const Capability = z.enum([
 /** SC §6.4; PC §11.2; MVP §7 */
 export const FlightFormat = z.enum(["conversational simulation"]);
 
-/** VP-01 */
-const Organization = z
-  .object({
-    industry: z.enum(INDUSTRIES).describe("What the organization does. VP-01."),
-    organizationalForm: z.enum(ORGANIZATIONAL_FORMS).describe("How it is owned and run. VP-01."),
-  })
-  .strict()
-  // PC §19.3
-  .describe("Variation Policy, VP-01.");
+const organizationName = text.describe("The fictional organization's name, the same name the scene uses. DC-01.");
+const organization = <N extends z.ZodType>(name: N) =>
+  z
+    .object({
+      // DC-01; IF-07
+      name,
+      // VP-01
+      industry: z.enum(INDUSTRIES).describe("What the organization does. VP-01."),
+      // VP-01
+      organizationalForm: z.enum(ORGANIZATIONAL_FORMS).describe("How it is owned and run. VP-01."),
+    })
+    .strict()
+    // PC §19.3
+    .describe("The scene's organization: its name, and the industry and organizational form VP-01 asks for.");
+
+const DesignerOrganization = organization(organizationName);
+/** IF-07; #157 */
+const Organization = organization(organizationName.optional());
 
 const References = z
   .object({
@@ -79,9 +88,12 @@ const Fact = z.discriminatedUnion("status", [
 ]);
 
 const designedClient = {
-  role: text,
+  // SG §1.6; IF-07
+  jobTitle: text.describe("The client's job title, as it would appear on a business card. DC-01."),
   // SG §1.6; SC §8.3
-  permissibleBehavior: text,
+  permissibleBehavior: text.describe(
+    "How the client speaks and behaves, with any background that only colours it. The pilot never sees it. DC-01.",
+  ),
 };
 
 const scenarioWorld = <C extends z.ZodType>(simulatedClient: C) =>
@@ -224,7 +236,11 @@ const contentFields = {
 };
 
 /** PS-13 */
-export const designerContentFields = { ...contentFields, scenarioWorld: DesignerScenarioWorld };
+export const designerContentFields = {
+  ...contentFields,
+  organization: DesignerOrganization,
+  scenarioWorld: DesignerScenarioWorld,
+};
 
 type ContentShape = z.infer<z.ZodObject<typeof designerContentFields>>;
 
@@ -302,7 +318,7 @@ const seamRules = (pkg: Pick<ContentShape, "scenarioWorld" | "validPerturbations
 };
 
 /** SC §15.3 */
-const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
+const packageRules = (pkg: Omit<ContentShape, "organization">, ctx: z.RefinementCtx) => {
   worldRules(pkg, ctx);
   designRules(pkg, ctx);
   seamRules(pkg, ctx);
@@ -310,6 +326,9 @@ const packageRules = (pkg: ContentShape, ctx: z.RefinementCtx) => {
 
 /** MVP §5; PS-13 */
 export const DesignerPackageContent = z.object(designerContentFields).strict().check(z.superRefine(packageRules));
+
+/** MVP §5; IF-07; #157 */
+export const RecordedPackageContent = z.object({ ...contentFields, scenarioWorld: DesignerScenarioWorld }).strict();
 
 /** SC §8.2; MVP §5 */
 export const FlightPackage = z
@@ -323,4 +342,5 @@ export const FlightPackage = z
   .check(z.superRefine(packageRules));
 
 export type DesignerPackageContent = z.infer<typeof DesignerPackageContent>;
+export type RecordedPackageContent = z.infer<typeof RecordedPackageContent>;
 export type FlightPackage = z.infer<typeof FlightPackage>;

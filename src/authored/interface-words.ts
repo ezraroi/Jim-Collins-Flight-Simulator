@@ -1,7 +1,7 @@
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.10";
+export const INTERFACE_SPECIFICATION_VERSION = "0.11";
 
 export const ENGLISH_WORDS = {
   "app.title": "Flight Simulator",

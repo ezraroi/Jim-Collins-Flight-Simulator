@@ -1,6 +1,6 @@
 # Scenario grammar
 
-**Version:** 0.7 **Date:** 19 December 2026 **Owner:** Roi
+**Version:** 0.8 **Date:** 19 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the grammar PC §17.1 requires: stated in advance of the scenarios it governs, and separate from whatever generates within it. A model reads its numbered Parts only, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
@@ -60,7 +60,7 @@ The material reality of the simulation. It is fixed before the flight begins, an
 - for each revealable fact, a **reveal condition**: what a pilot's question must reach for the fact to be given. A reveal condition names a subject. It is never an exact wording. A revealable fact that a valid perturbation introduces may have none;
 - for each fact, its **source status**: simulator-generated, or grounded in the Collins graph with the source it came from;
 - **allowable derived consequences**: what the Runtime may say that follows from the facts without being a new material fact;
-- the **simulated client** and its **permissible behavior**.
+- the **simulated client**: its **job title**, which the pilot sees, and its **permissible behavior**, which the pilot does not. The permissible behavior is how the client speaks and behaves, with any background that only colours it; background that matters to the advice is a fact.
 
 ### 1.7 Valid perturbations — `validPerturbations`
 
@@ -88,7 +88,7 @@ Each rule is judged on one scenario. **Force** is the force the source clause ca
 | SG-06 | The scene is evaluable from the information it supplies. | MUST | `evaluationContract.observableEvidenceOfArrival`, `scenarioWorld.facts` |
 | SG-07 | The scene is explicit about whether it is simulated or sourced. Every scene is simulated. | MUST | `sceneSource` |
 | SG-08 | The scene is explicit about what response is requested and any constraint on it. | MUST | `requestedResponse` |
-| SG-09 | The scene invents facts about a real organization. | MUST NOT | `scenarioWorld.facts`, `sceneSource` |
+| SG-09 | The scene invents facts about a real organization. | MUST NOT | `organization.name`, `scenarioWorld.facts`, `sceneSource` |
 | SG-10 | The expected answer depends on information withheld from the pilot: arrival is not reachable from the initially visible facts and the revealable facts the pilot can reach within the Flight Format. | MUST NOT | `evaluationContract`, `scenarioWorld.facts`, `references.flightFormat` |
 | SG-11 | The scene contains more than a disguised terminology question. | SHOULD | `initialScene`, `requestedResponse`, `evaluationContract` |
 
@@ -133,7 +133,7 @@ The second half of SG-22 is this grammar's own specialization, not the clause's 
 |---|---|---|---|
 | SG-23 | A reveal condition names a subject a pilot's question must reach. It is not an exact wording. | MUST | `scenarioWorld.facts[].revealCondition` |
 | SG-24 | An allowable derived consequence, or a perturbation, adds a material fact that the Scenario World does not hold. | MUST NOT | `scenarioWorld.allowableDerivedConsequences`, `validPerturbations`, `scenarioWorld.facts` |
-| SG-25 | The scene depicts a real organization. | MUST NOT | `initialScene`, `scenarioWorld`, `sceneSource` |
+| SG-25 | The scene depicts a real organization. | MUST NOT | `initialScene`, `organization.name`, `scenarioWorld`, `sceneSource` |
 
 A revealable fact carries a reveal condition; that the condition names a subject and never exact wording is this grammar's own rule. SG-24 rests on the bar on the Runtime improvising material scenario reality: a package that licensed a new material fact would make that bar unreadable. SG-25 rests on SG-09: every case in the product's copy of the Collins graph is a generated report, so a scene about a real organization would carry that report's figures and dates as facts about it. A scene may be modelled on a case; it is then about a fictional organization, and SG-19 has it retain the case.
 

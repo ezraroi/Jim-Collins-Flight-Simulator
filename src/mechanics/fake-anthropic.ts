@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 import { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { DisputeType } from "@/authored/feedback-record.schema";
 import { DesignerTurn2Output } from "@/authored/designer-output.schema";
-import { FlightPackage, type DesignerPackageContent } from "@/authored/flight-package.schema";
+import { DesignerPackageContent, FlightPackage } from "@/authored/flight-package.schema";
 import type { ModelSettings } from "./config";
 import { labelWordsIn } from "./evaluation-report-checks";
 import { field } from "./field";
@@ -80,7 +80,10 @@ export const FLIGHT_01_TURNS = z
 export function designerContentOf(pkg: FlightPackage): DesignerPackageContent {
   const { id: _id, references: _references, ...content } = pkg;
   const { name: _name, ...client } = content.scenarioWorld.simulatedClient;
-  return { ...content, scenarioWorld: { ...content.scenarioWorld, simulatedClient: client } };
+  return DesignerPackageContent.parse({
+    ...content,
+    scenarioWorld: { ...content.scenarioWorld, simulatedClient: client },
+  });
 }
 
 function designerOutputText(change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p): string {
