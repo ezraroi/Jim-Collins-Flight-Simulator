@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { FlightEvent, FlightRecord, MODEL_CALL_STEPS, type Step } from "@/authored/flight-record.schema";
+import {
+  FLIGHT_RECORD_SCHEMA_VERSION,
+  FlightEvent,
+  FlightRecord,
+  MODEL_CALL_STEPS,
+  type Step,
+} from "@/authored/flight-record.schema";
 import type { ClockAndIds } from "./clock-and-ids";
 import { migratedTestDatabase } from "./database/test-database";
 import { recordDesignTeamRead } from "./design-team-read";
@@ -33,7 +39,7 @@ const asked = async (pilotId = PILOT) => {
     retry: 0,
     pilotId,
     at: AT,
-    data: {},
+    data: { language: "english" },
   });
   expect(written.ok).toBe(true);
   return flightId;
@@ -62,6 +68,7 @@ describe("a developer command writes a design-team read event with who read, why
       pilotId: PILOT,
       at: AT,
       data: { readBy: "Roi", why: "a flight visibly went wrong", findings: "The temptation never tempted." },
+      schemaVersion: FLIGHT_RECORD_SCHEMA_VERSION,
     });
   });
 

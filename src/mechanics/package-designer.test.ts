@@ -24,6 +24,7 @@ import {
 } from "./fake-anthropic";
 import { field } from "./field";
 import { flightRecordStore } from "./flight-record-store";
+import { upgraded } from "./flight-record-upgrades";
 import { builtPackage, designerOutput } from "./flight-record-views";
 import { modelClient, outputFormatOf } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
@@ -347,7 +348,7 @@ describe("the Package Designer writes one package in two turns of one conversati
   test("a package recorded with runtime boundaries, and with perturbations that name no facts, is still read (MVP §11, L8; DR-0024)", async () => {
     const { record } = await prepared();
     const written = z.object({ package: z.looseObject({}) });
-    const older = record.map((e) =>
+    const older = record.map(({ schemaVersion: _, ...e }) =>
       e.step === "package designer" && e.turnIndex === 2
         ? {
             ...e,
@@ -365,7 +366,10 @@ describe("the Package Designer writes one package in two turns of one conversati
           }
         : e,
     );
-    const pkg = builtPackage(older, "1");
+    const pkg = builtPackage(
+      older.map((e) => FlightEvent.parse(upgraded(e))),
+      "1",
+    );
     expect(pkg.validPerturbations).toEqual([
       { id: "p1", kind: "pressure", description: "The client presses.", introducesFactIds: [] },
     ]);

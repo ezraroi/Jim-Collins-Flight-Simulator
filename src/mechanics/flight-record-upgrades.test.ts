@@ -1,0 +1,102 @@
+import { describe, expect, test } from "vitest";
+import { UPGRADES, upgraded, type Upgrade } from "./flight-record-upgrades";
+
+const message = (schemaVersion?: string) => ({
+  step: "pilot message" as const,
+  turnIndex: 1,
+  ...(schemaVersion === undefined ? {} : { schemaVersion }),
+  data: { text: "" },
+});
+
+const adding = (to: string): Upgrade => ({
+  to,
+  step: "pilot message",
+  data: (data) => ({ text: `${String(Reflect.get(Object(data), "text"))}>${to}` }),
+});
+const THREE = [adding("0.9"), adding("0.10"), adding("1.0")];
+
+describe("an event goes through every upgrade later than its own version, in order (MVP §11, *The flight record*; #163)", () => {
+  test("an event with no version goes through all of them", () => {
+    expect(upgraded(message(), THREE).data).toEqual({ text: ">0.9>0.10>1.0" });
+  });
+
+  test.each([
+    ["0.8", ">0.9>0.10>1.0"],
+    ["0.9", ">0.10>1.0"],
+    ["0.10", ">1.0"],
+    ["1.0", ""],
+  ])("an event at version %s skips the upgrades at or before it, and 0.10 comes after 0.9", (version, text) => {
+    expect(upgraded(message(version), THREE).data).toEqual({ text });
+  });
+
+  test("an upgrade changes only its own kind of event", () => {
+    const event = { step: "scene shown" as const, turnIndex: 0, data: {} };
+    expect(upgraded(event, THREE)).toEqual(event);
+  });
+});
+
+const call = (data: object, turnIndex = 2) => ({
+  step: "package designer" as const,
+  turnIndex,
+  data: {
+    context: { parts: [], request: { runtimeBoundaries: ["sent"] } },
+    reply: [{ type: "thinking", signature: "signed" }],
+    ...data,
+  },
+});
+const rewriting: Upgrade = { to: "0.9", step: "package designer", turnIndex: 2, output: () => "rewritten" };
+
+describe("only a used model output is upgraded (MVP §11, *The flight record*; #163)", () => {
+  test.each(["accepted", "delivered"])(
+    "an %s output is, and its context and reply come back as recorded",
+    (outcome) => {
+      const event = call({ outcome, output: "written" });
+      expect(upgraded(event, [rewriting])).toEqual({ ...event, data: { ...event.data, output: "rewritten" } });
+    },
+  );
+
+  test.each([{ outcome: "refused", output: "written" }, { outcome: "failed" }, { outcome: "stopped" }])(
+    "a call with no used output comes back as recorded: %o",
+    (data) => {
+      expect(upgraded(call(data), [rewriting])).toEqual(call(data));
+    },
+  );
+
+  test("an upgrade of one turn's output leaves the other turn's", () => {
+    const first = call({ outcome: "accepted", output: "written" }, 1);
+    expect(upgraded(first, [rewriting])).toEqual(first);
+  });
+});
+
+describe("a request with no language reads as English (IF-38; #154)", () => {
+  const request = (data: object) => ({ step: "request" as const, turnIndex: 0, data });
+
+  test("an older request is given English", () => {
+    expect(upgraded(request({}), UPGRADES).data).toEqual({ language: "english" });
+  });
+
+  test("a request that names its language is unchanged", () => {
+    const chosen = request({ language: "hebrew-feminine" });
+    expect(upgraded(chosen, UPGRADES)).toEqual(chosen);
+  });
+});
+
+describe("a package's second turn holds no runtime boundaries, and every perturbation names its facts (DR-0024; #114)", () => {
+  const secondTurn = (pkg: object) => call({ outcome: "accepted", output: { package: pkg, collinsResponses: ["r"] } });
+  const fact = { id: "p2", kind: "fact", introducesFactIds: ["f1"] };
+  const present = { validPerturbations: [{ id: "p1", kind: "pressure", introducesFactIds: [] }, fact], other: "kept" };
+
+  test("an older second turn loses its boundaries, and a perturbation that names no facts names none", () => {
+    const older = { ...present, validPerturbations: [{ id: "p1", kind: "pressure" }, fact], runtimeBoundaries: ["b"] };
+    expect(upgraded(secondTurn(older), UPGRADES)).toEqual(secondTurn(present));
+  });
+
+  test("a second turn already in the new shape is unchanged", () => {
+    expect(upgraded(secondTurn(present), UPGRADES)).toEqual(secondTurn(present));
+  });
+
+  test("a first turn is unchanged", () => {
+    const first = call({ outcome: "accepted", output: { package: { initialScene: "s" }, collinsResponses: [] } }, 1);
+    expect(upgraded(first, UPGRADES)).toEqual(first);
+  });
+});

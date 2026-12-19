@@ -42,6 +42,7 @@ export const flightEvents = pgTable(
     pilotId: text("pilot_id").notNull(),
     at: text("at").notNull(),
     data: json("data").notNull(),
+    schemaVersion: text("schema_version"),
   },
   (table) => [
     unique("flight_events_key").on(table.flightId, table.step, table.attempt, table.turnIndex, table.retry),

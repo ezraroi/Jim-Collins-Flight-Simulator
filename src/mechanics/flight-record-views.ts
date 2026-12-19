@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { z } from "zod/v4";
 import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.schema";
 import { CollinsResponse } from "@/authored/collins-response.schema";
 import {
@@ -10,7 +9,7 @@ import {
 } from "@/authored/designer-output.schema";
 import { EvaluationReport, EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import { DisputeDecisionOutput, DisputeTalkOutput, FeedbackRecord } from "@/authored/feedback-record.schema";
-import { LANGUAGE_BEFORE_THE_CHOICE, type FlightLanguage } from "@/authored/flight-languages";
+import type { FlightLanguage } from "@/authored/flight-languages";
 import { FlightPackage } from "@/authored/flight-package.schema";
 import {
   keyOf,
@@ -55,8 +54,7 @@ function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = 
 }
 
 /** IF-38 */
-export const languageOf = (record: FlightRecord): FlightLanguage =>
-  one(record, "request").data.language ?? LANGUAGE_BEFORE_THE_CHOICE;
+export const languageOf = (record: FlightRecord): FlightLanguage => one(record, "request").data.language;
 
 const brief = (record: FlightRecord): PracticeBrief => one(record, "practice brief").data;
 const bundle = (record: FlightRecord): CollinsEvidenceBundle => one(record, "bundle").data;
@@ -64,26 +62,13 @@ const bundle = (record: FlightRecord): CollinsEvidenceBundle => one(record, "bun
 export const usedDesignerTurn = (record: FlightRecord, attempt: string, turn: 1 | 2) =>
   usedCall(record, "package designer", attempt, turn);
 
-const Written = z.looseObject({
-  package: z.looseObject({ validPerturbations: z.array(z.looseObject({})), runtimeBoundaries: z.unknown().optional() }),
-});
-const NO_FACTS_NAMED = { introducesFactIds: [] };
-
-// MVP §11, L8; #114
-function secondTurnOf(output: unknown): DesignerTurn2Output {
-  const { package: pkg, ...rest } = Written.parse(output);
-  const { runtimeBoundaries: _, ...content } = pkg;
-  const validPerturbations = content.validPerturbations.map((p) => ({ ...NO_FACTS_NAMED, ...p }));
-  return DesignerTurn2Output.parse({ ...rest, package: { ...content, validPerturbations } });
-}
-
 /** #106 */
 export function designerOutput(record: FlightRecord, attempt: string): { key: string; output: DesignerOutput } {
   const first = DesignerTurn1Output.parse(usedDesignerTurn(record, attempt, 1).data.output);
   const second = usedDesignerTurn(record, attempt, 2);
   return {
     key: keyOf(second),
-    output: DesignerOutput.parse(joinedDesignerOutput(first, secondTurnOf(second.data.output))),
+    output: DesignerOutput.parse(joinedDesignerOutput(first, DesignerTurn2Output.parse(second.data.output))),
   };
 }
 
