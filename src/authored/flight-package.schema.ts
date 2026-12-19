@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.14";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.15";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

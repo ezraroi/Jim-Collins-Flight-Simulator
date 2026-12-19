@@ -1,6 +1,6 @@
 # Package Designer Role Contract
 
-**Version:** 0.13 **Date:** 19 December 2026 **Owner:** Roi
+**Version:** 0.14 **Date:** 19 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `high` **Maximum output tokens:** `50000`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package and each flight-record event the Package Designer produces records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11); the maximum output length holds for each of the Package Designer's two turns. Part 2 is the Package Designer LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
