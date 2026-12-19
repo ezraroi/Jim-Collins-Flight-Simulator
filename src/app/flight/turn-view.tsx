@@ -1,7 +1,7 @@
 "use client";
 import type { ShownTurn } from "@/mechanics/conversation";
-
 import { useWords } from "../language";
+
 export interface Client {
   name: string;
   role: string;
@@ -48,7 +48,9 @@ export function TurnView({ from, text, client }: { from: ShownTurn["from"]; text
   return (
     <div className="flex justify-end">
       <div className="max-w-[30rem] rounded-2xl rounded-ee-md bg-primary px-4 py-3 leading-relaxed text-primary-foreground shadow-sm">
-        <Paragraphs text={text} />
+        <div dir="auto">
+          <Paragraphs text={text} />
+        </div>
       </div>
     </div>
   );

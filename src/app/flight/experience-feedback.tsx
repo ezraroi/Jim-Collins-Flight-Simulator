@@ -3,8 +3,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ExperienceOption } from "@/mechanics/experience-feedback";
-
 import { useWords } from "../language";
+
 export interface ExperienceFeedbackView {
   options: readonly ExperienceOption[];
   given: readonly ExperienceOption[];

@@ -140,7 +140,7 @@ describe.each(adapters)(
       expect(await signIn.pilotOf(first)).not.toBe(await signIn.pilotOf(second));
     });
 
-    test("a third address is turned away before any account exists for it", async () => {
+    test("an address off the list is turned away before any account exists for it", async () => {
       const one = address("allowed");
       const third = address("third");
       expect(await build([one]).signInLocally({ address: third, password: PASSWORD, newAccount: true })).toEqual({
@@ -151,7 +151,7 @@ describe.each(adapters)(
       ).toEqual({ kind: "not-matched" });
     });
 
-    test("a third address signing in with no account is turned away, not told the password is wrong", async () => {
+    test("an address off the list signing in with no account is turned away, not told the password is wrong", async () => {
       const third = address("third-signing-in");
       expect(
         await build([address("allowed-only")]).signInLocally({ address: third, password: PASSWORD, newAccount: false }),
@@ -272,7 +272,7 @@ describe("a pilot signs in with Google, and only an allowed address gets in, thr
     expect(await signIn.pilotOf(cookieOf(await googleSignIn(signIn)))).toBeDefined();
   });
 
-  test("a third address is turned away by Google sign-in, and no pilot is made for it", async () => {
+  test("an address off the list is turned away by Google sign-in, and no pilot is made for it", async () => {
     const third = address("third");
     googleAnswers("third");
     expect(await googleSignIn(withGoogle([address("allowed")]))).toEqual({ kind: "not-allowed" });

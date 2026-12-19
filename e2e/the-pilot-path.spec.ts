@@ -299,7 +299,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await returnWritesNothing(SECOND_PILOT, async () => {
       for (const entry of [concept, modelledOn]) {
         await named(entry.nodeName).click();
-        const opened = flat(await panel.getByRole("group", { name: entry.nodeName }).innerText());
+        const opened = flat(await panel.getByRole("group", { name: entry.nodeName, exact: true }).innerText());
         let from = 0;
         for (const section of entry.sections) {
           const shown = [collinsPlainHeading(section.heading ?? ""), flat(collinsPlainText(section.text)).slice(0, 60)];

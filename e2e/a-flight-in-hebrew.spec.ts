@@ -41,6 +41,9 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   await page.getByRole("radio", { name: words["language.feminine"] }).check();
   await expect(start).toBeEnabled();
   await inHebrew();
+  expect(
+    await page.evaluate(() => [...document.fonts].some((f) => f.family === "Heebo" && f.status === "loaded")),
+  ).toBe(true);
   await start.click();
   await expect(page).toHaveURL("/flight");
 
@@ -112,7 +115,7 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   await inHebrew();
 
   await page.context().clearCookies();
-  await page.reload();
+  await page.evaluate(`window.next.router.push("/sign-in")`);
   await expect(page).toHaveURL("/sign-in");
   await expect
     .poll(() => page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]))

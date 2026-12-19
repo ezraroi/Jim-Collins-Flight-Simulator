@@ -132,7 +132,7 @@ function PilotTurn({ text, label }: { text?: string; label?: string }) {
       {label === undefined ? null : <p className="text-xs text-muted-foreground">{label}</p>}
       {text === undefined ? null : (
         <div className="max-w-[85%] rounded-2xl rounded-ee-md bg-primary px-4 py-2.5 text-sm whitespace-pre-line text-primary-foreground">
-          {text}
+          <div dir="auto">{text}</div>
         </div>
       )}
     </div>

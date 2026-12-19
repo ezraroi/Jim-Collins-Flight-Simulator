@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 // IF-15
 import { useWords } from "../language";
+
 export function FlightEndedPanel({ children }: { children: ReactNode }) {
   const { words } = useWords();
   return (

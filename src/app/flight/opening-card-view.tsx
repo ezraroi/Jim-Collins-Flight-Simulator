@@ -1,7 +1,7 @@
 "use client";
 import type { OpeningCard } from "@/mechanics/opening-card";
-
 import { useWords } from "../language";
+
 function Item({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
     <div className={`rounded-2xl bg-hero-foreground/10 p-4 ${wide === true ? "sm:col-span-2" : ""}`}>
