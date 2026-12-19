@@ -1,11 +1,11 @@
-import type { DesignerPackageContent } from "@/authored/flight-package.schema";
+import type { RecordedPackageContent } from "@/authored/flight-package.schema";
 import type { PracticeBrief } from "@/authored/practice-brief.schema";
 import { checked, type Result } from "./result";
 
 export function checkPackageAgainstBrief(
-  pkg: DesignerPackageContent,
+  pkg: RecordedPackageContent,
   brief: PracticeBrief,
-): Result<DesignerPackageContent> {
+): Result<RecordedPackageContent> {
   const violations: string[] = [];
   if (brief.patternsToAvoid.industries.includes(pkg.organization.industry)) {
     violations.push(`VP-02: industry "${pkg.organization.industry}" is among the Brief's patterns to avoid`);

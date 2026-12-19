@@ -81,9 +81,14 @@ describe("the opening card shows exactly what IF-07 lists from the Flight Packag
       ...FIXTURE,
       initialScene: "The scene.",
       pilotRole: "The role.",
+      organization: { ...FIXTURE.organization, name: "Harlan Freight" },
       scenarioWorld: {
         ...FIXTURE.scenarioWorld,
-        simulatedClient: { ...FIXTURE.scenarioWorld.simulatedClient, name: "The client", role: "The client's role" },
+        simulatedClient: {
+          ...FIXTURE.scenarioWorld.simulatedClient,
+          name: "The client",
+          jobTitle: "Operations director",
+        },
       },
       requestedResponse: { request: "The request.", ...(constraint === undefined ? {} : { constraint }) },
     });
@@ -93,7 +98,7 @@ describe("the opening card shows exactly what IF-07 lists from the Flight Packag
     expect(card).toStrictEqual({
       scene: "The scene.",
       pilotRole: "The role.",
-      client: { name: "The client", role: "The client's role" },
+      client: { name: "The client", label: "Operations director, Harlan Freight" },
       requested: "The request.",
       constraint: "The constraint.",
     });
@@ -103,7 +108,7 @@ describe("the opening card shows exactly what IF-07 lists from the Flight Packag
     expect(openingCard(withCardFields())).toStrictEqual({
       scene: "The scene.",
       pilotRole: "The role.",
-      client: { name: "The client", role: "The client's role" },
+      client: { name: "The client", label: "Operations director, Harlan Freight" },
       requested: "The request.",
     });
   });

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { FLIGHT_LANGUAGES } from "../src/authored/flight-languages";
 import { ENGLISH_PILOT_OPTION_WORDS, ENGLISH_WORDS } from "../src/authored/interface-words";
-import { flightBundle, languageEvents, scan } from "./flight-record";
+import { clientOnScreen, flightBundle, languageEvents, scan } from "./flight-record";
 import { whileHeld } from "./fake-model";
 import { setPassword, signIn, THIRD_PILOT } from "./sign-in";
 
@@ -56,6 +56,10 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
 
   await expect(page.getByText(words["card.simulated"])).toBeVisible({ timeout: WITHIN });
   await expect(page.getByRole("radio")).toHaveCount(0);
+  // IF-07, IF-09
+  const client = clientOnScreen(THIRD_PILOT);
+  await expect(page.getByRole("article").getByRole("definition").nth(1)).toHaveText(client);
+  await expect(page.getByRole("log").getByRole("heading").first()).toHaveText(client, { timeout: WITHIN });
   const send = page.getByRole("button", { name: words["chat.send"] });
   const box = page.getByRole("textbox", { name: words["chat.message"] });
   await box.fill("מה השתנה בשנתיים האחרונות?");

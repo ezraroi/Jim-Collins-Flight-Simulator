@@ -355,6 +355,21 @@ describe("K6 The Designer Output parses with a package's content and an empty re
     expect(DesignerOutput.safeParse({ package: { ...pkg, id, references }, collinsResponses: [] }).success).toBe(false);
   });
 
+  test("K6 fails with no organization's name, and passes the Flight Package schema, which reads older packages (IF-07)", () => {
+    const { name: _, ...organization } = pkg.organization;
+    expect(DesignerOutput.safeParse({ package: { ...pkg, organization }, collinsResponses: [] }).success).toBe(false);
+    expect(FlightPackage.safeParse({ ...flight01, organization }).success).toBe(true);
+  });
+
+  test("K6 fails on a planted client with a role in place of a job title", () => {
+    const { jobTitle, ...client } = pkg.scenarioWorld.simulatedClient;
+    const older = {
+      ...pkg,
+      scenarioWorld: { ...pkg.scenarioWorld, simulatedClient: { ...client, role: jobTitle } },
+    };
+    expect(DesignerOutput.safeParse({ package: older, collinsResponses: [] }).success).toBe(false);
+  });
+
   test("K6 fails on a planted simulated client's name (PS-13)", () => {
     const named = {
       ...pkg,
@@ -804,7 +819,8 @@ describe("K14 The four code checks run, are named in order and pass on a fixture
     ],
     ["the initial scene", ["initialScene"], "Daniel walks in. F06 is on the table."],
     ["the pilot's role", ["pilotRole"], "An adviser who knows SG-20."],
-    ["the client's role", ["scenarioWorld", "simulatedClient", "role"], "CEO, see f01"],
+    ["the client's job title", ["scenarioWorld", "simulatedClient", "jobTitle"], "CEO, see f01"],
+    ["the organization's name", ["organization", "name"], "Brookline f01 Provisions"],
     ["the requested response", ["requestedResponse", "request"], "Tell him about f02."],
     ["the requested response's constraint", ["requestedResponse", "constraint"], "Do not use rc-13."],
     [

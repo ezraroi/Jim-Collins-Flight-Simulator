@@ -23,7 +23,7 @@ export function OpeningCardView({ card }: { card: OpeningCard }) {
         <Item label={words["card.your-role"]}>{card.pilotRole}</Item>
         <Item label={words["card.client"]}>
           <span className="block font-medium">{card.client.name}</span>
-          <span className="block opacity-80">{card.client.role}</span>
+          <span className="block opacity-80">{card.client.label}</span>
         </Item>
         <Item label={words["card.requested"]} wide>
           {card.requested}

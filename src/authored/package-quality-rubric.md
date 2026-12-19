@@ -1,6 +1,6 @@
 # Package Quality Rubric
 
-**Version:** 0.5 **Date:** 18 December 2026 **Owner:** Roi
+**Version:** 0.6 **Date:** 19 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights (`SC-OQ-13`: how false approvals, false rejections and missed failures should change the Gate); every revision is a new version, and each Quality Gate Report records the version it judged under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the standard SC §6.7 defers to and SC §15.4's sixteen review items are judged against. A model reads its numbered Parts only, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
@@ -142,7 +142,7 @@ Every item the Gate examines, and the rule that judges it.
 
 ## What this version does not hold
 
-- **How to judge the pilot's role and the simulated client's name and role** beyond their being present. No rule in the grammar judges them.
+- **How to judge the pilot's role and the simulated client's name and job title** beyond their being present. No rule in the grammar judges them.
 - **A judge for SG-11 to SG-14 beyond the test stated.** The cold read of the grammar found them flat. The tests above are first versions.
 - **A calibration of the Gate.** How false approvals, false rejections and missed failures change this file is `SC-OQ-13`, to be learned from flights (SC §15.5).
 - **A test that an attractive failure tempts.** RB-05 checks that one is stated for each weak-evidence item the scene could tempt. Whether it tempts a pilot is what flights show.

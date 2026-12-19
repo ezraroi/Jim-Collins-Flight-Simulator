@@ -107,6 +107,34 @@ describe("a package's second turn holds no runtime boundaries, and every perturb
   });
 });
 
+describe("a client recorded with a role has it as its job title, and no organization's name is invented (IF-07; #157)", () => {
+  const firstTurn = (client: object) =>
+    call(
+      {
+        outcome: "accepted",
+        output: {
+          package: {
+            initialScene: "s",
+            organization: { industry: "i", organizationalForm: "o" },
+            scenarioWorld: { facts: [], simulatedClient: { ...client, permissibleBehavior: "b" } },
+          },
+          collinsResponses: ["r"],
+        },
+      },
+      1,
+    );
+  const present = firstTurn({ jobTitle: "A careful founder who built it all." });
+
+  test.each([undefined, "0.9"])("an older first turn, at version %s", (schemaVersion) => {
+    const older = { ...firstTurn({ role: "A careful founder who built it all." }), schemaVersion };
+    expect(upgraded(older, UPGRADES)).toEqual({ ...present, schemaVersion });
+  });
+
+  test("a first turn already in the new shape is unchanged", () => {
+    expect(upgraded(present, UPGRADES)).toEqual(present);
+  });
+});
+
 describe("a report written before version 0.11 names its label in its route, and is marked so; a later one is not (EV-07, IF-18; #161)", () => {
   const report = { classification: { label: "scaffolded arrival", route: "So this counts as a scaffolded arrival." } };
   const marked = { classification: { ...report.classification, routeNamesLabel: true } };

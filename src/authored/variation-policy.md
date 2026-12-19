@@ -1,6 +1,6 @@
 # Variation Policy
 
-**Version:** 0.5 **Date:** 9 December 2026 **Owner:** Roi
+**Version:** 0.6 **Date:** 19 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.6 defines and SC §12.1 requires the Package Designer to obey. A model reads its numbered Parts only, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
@@ -28,7 +28,7 @@
 
 A Flight Package declares one **industry** (what the organization does) and one **organizational form** (how it is owned and run), each a value from its closed list, `industries` or `organizationalForms`. There is no *other* value: a package whose scene fits no value is regenerated, and a value that is missing becomes a new version of this policy. Code can only count declared values, and a closed list is what makes a count reliable.
 
-The package's field is `organization` (`industry`, `organizationalForm`).
+The package's field is `organization` (`industry`, `organizationalForm`). It also holds the organization's `name`, which no rule here counts: a different name is not a structural difference (VP-04).
 
 ### 1.2 The eight structural dimensions
 
@@ -49,7 +49,7 @@ Structural variation may alter eight things. This policy takes those eight, in t
 
 ### 1.3 The simulated client's name
 
-The simulated client's name is not the Package Designer's to choose. Code draws it for each flight from lists grouped by culture, and the Practice Brief carries it; code writes it into the Flight Package, and the Package Designer writes everything else about the client, including a background that fits the name. Each culture has 8 first names and 8 family names, and a name is one first name and one family name of the same culture, given name first. A different name is not a structural difference (VP-04).
+The simulated client's name is not the Package Designer's to choose. Code draws it for each flight from lists grouped by culture, and the Practice Brief carries it; code writes it into the Flight Package, and the Package Designer writes everything else about the client: the job title, and a background that fits the name, which goes in the client's permissible behavior. Each culture has 8 first names and 8 family names, and a name is one first name and one family name of the same culture, given name first. A different name is not a structural difference (VP-04).
 
 ---
 
