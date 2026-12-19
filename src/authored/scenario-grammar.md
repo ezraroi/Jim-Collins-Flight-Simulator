@@ -1,6 +1,6 @@
 # Scenario grammar
 
-**Version:** 0.6 **Date:** 9 December 2026 **Owner:** Roi
+**Version:** 0.7 **Date:** 19 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the grammar PC §17.1 requires: stated in advance of the scenarios it governs, and separate from whatever generates within it. A model reads its numbered Parts only, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
@@ -24,7 +24,7 @@ A scenario is the whole of these elements; the scene is what the pilot is shown 
 
 ### 1.1 Initial scene — `initialScene`
 
-The concrete strategic situation as the pilot first meets it.
+The concrete strategic situation as the pilot first meets it. The pilot reads it before the simulated client's first message. It gives the pilot every initially visible fact, including what the client believes or plans.
 
 ### 1.2 The pilot's role — `pilotRole`
 
@@ -68,7 +68,7 @@ The pressures, facts, resistances, or constraints that may be introduced during 
 
 ### 1.8 Source status of the scene — `sceneSource`
 
-That the scene is simulated. Every scene is simulated, because SG-25 bars a scene about a real organization and every case in the product's copy of the Collins graph is a real company's generated report. A scene modelled on a Collins case retains which case it came from (`modelledOn`); the pilot is not shown it before the flight. A second kind of source is added when one can exist.
+That the scene is simulated. Every scene is simulated, because SG-25 bars a scene about a real organization and every case in the product's copy of the Collins graph is a real company's generated report. A scene modelled on a Collins case retains which case it came from in this field (`modelledOn`), for the record; the pilot is not shown the case before the flight. A second kind of source is added when one can exist.
 
 ---
 

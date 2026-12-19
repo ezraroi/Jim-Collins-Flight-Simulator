@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { designerContentFields, designRules, DesignerPackageContent, worldRules } from "./flight-package.schema";
 
-export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.6";
+export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.7";
 
 const collinsResponses = z
   .array(CollinsResponse.extend({ response: z.enum(["withhold", "qualify"]) }).strict())
