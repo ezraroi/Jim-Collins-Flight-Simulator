@@ -3,7 +3,7 @@ import type { CollinsEvidenceBundle } from "@/authored/collins-evidence-bundle.s
 import { EvaluationReport, OutcomeLabel, type Evidence } from "@/authored/evaluation-report.schema";
 import { idReasons, packageIds } from "./pilot-screen-ids";
 import type { DeclaredRoute } from "./post-flight-views";
-import { norm, quoteOccursIn } from "./quote-occurs-in";
+import { collapseSpaces, quoteOccursIn } from "./quote-occurs-in";
 import { checked, notOkWith, type Result } from "./result";
 
 export type LabelWords = (label: OutcomeLabel) => string;
@@ -23,7 +23,7 @@ export interface ReportSources {
 export function labelWordsIn(languageText: string): LabelWords {
   return (label) => {
     const row = languageText.split("\n").find((line) => line.startsWith(`| ${label} |`));
-    const words = norm(row?.split("|")[2] ?? "");
+    const words = collapseSpaces(row?.split("|")[2] ?? "");
     if (words === "") throw new Error(`the flight's language text gives no words for the label "${label}"`);
     return words;
   };
@@ -61,7 +61,7 @@ export function checkEvaluationReport(report: unknown, s: ReportSources): Result
     });
   }
   const label = s.labelWords(r.classification.label);
-  if (!norm(r.classification.route).toLowerCase().includes(label.toLowerCase()))
+  if (!collapseSpaces(r.classification.route).toLowerCase().includes(label.toLowerCase()))
     v.push(`EV-07: the route does not name its label, "${label}"`);
   for (const jid of r.classification.judgmentIds) {
     if (!ids.has(jid)) v.push(`schema: the classification cites judgment "${jid}", which does not exist`);
