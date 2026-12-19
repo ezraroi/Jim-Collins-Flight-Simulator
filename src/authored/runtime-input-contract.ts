@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const RUNTIME_INPUT_CONTRACT_VERSION = "0.10";
+export const RUNTIME_INPUT_CONTRACT_VERSION = "0.11";
 
 /** MVP §11 */
 const KEPT =
@@ -15,7 +15,7 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
       fields: ["Part 2"],
       version: "as recorded",
       when: `always: ${KEPT}`,
-      neededFor: "the Runtime's stable prompt (SC §6.5, §12.2); RC-01 to RC-22",
+      neededFor: "the Runtime's stable prompt (SC §6.5, §12.2); RC-01 to RC-23",
     },
     {
       artifact: "force-words",
@@ -30,7 +30,8 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
       fields: ["Part 1"],
       version: "as recorded",
       when: `always: ${KEPT}`,
-      neededFor: "the language each turn's message is written in, as the pilot chose it (MVP §8; IF-38)",
+      neededFor:
+        "the language each turn's message is written in, as the pilot chose it, and the pilot word list with its rule (MVP §8; IF-38; RC-23; DR-0025)",
     },
     {
       artifact: "flight-package",

@@ -2,8 +2,10 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import type { z } from "zod/v4";
+import { OutcomeLabel } from "@/authored/evaluation-report.schema";
 import { FLIGHT_LANGUAGES, FlightLanguage } from "@/authored/flight-languages";
 import { Capability } from "@/authored/flight-package.schema";
+import { AIM_MEANING_WORDS, AIM_WORDS, CLASSIFICATION_WORDS } from "@/authored/interface-words";
 import { RoleInputContract, type InputArtifact } from "@/authored/role-input-contract.schema";
 import {
   constitutionSections,
@@ -284,6 +286,54 @@ describe("what a model reads holds no project history and no reference it cannot
     ]);
     const refused = refusedIn(parts);
     expect(refused, `\n${refused.join("\n")}\n`).toHaveLength(0);
+  });
+
+  // DR-0025
+  const WRITES_FOR_THE_PILOT: Readonly<Record<string, string>> = {
+    "Package Designer, turn 1": "DC-27",
+    "Package Designer, turn 2": "DC-27",
+    Runtime: "RC-23",
+    "Evaluator, debrief": "EV-23",
+    "Evaluator, dispute talk": "EV-23",
+    "Evaluator, dispute decision": "EV-23",
+    Consolidator: "CO-16",
+  };
+  test.each(
+    FlightLanguage.options.flatMap((language) =>
+      Object.entries(WRITES_FOR_THE_PILOT).map(([mode, rule]) => ({ language, mode, rule })),
+    ),
+  )("$language, $mode: the context holds the pilot word list, its rule, and $rule, which binds it", (c) => {
+    const contract = contracts.find((found) => modeOf(found) === c.mode);
+    if (contract === undefined) throw new Error(`no contract for ${c.mode}`);
+    const texts = new Map([
+      ...TEXTS,
+      [FLIGHT_LANGUAGES.english.text, TEXTS.get(FLIGHT_LANGUAGES[c.language].text) ?? ""],
+    ]);
+    const request = requestFor(texts, contracts, { mode: c.mode, aim: aims[0] ?? "", context: "minimal", contract });
+    const sent = scanned(request);
+    const language = sent.find((p) => p.artifact === "flight-language-text")?.text ?? "";
+    const { words } = FLIGHT_LANGUAGES[c.language];
+    for (const id of Object.values(AIM_WORDS))
+      expect(language).toContain(`| ${words[id]} | ${words[AIM_MEANING_WORDS[id]]} |`);
+    for (const label of OutcomeLabel.options) {
+      const [, meaning = "no meaning"] = words[CLASSIFICATION_WORDS[label]].split(": ");
+      const row = language.split("\n").find((line) => line.startsWith(`| ${label} |`));
+      expect(row?.endsWith(`| ${meaning} |`), label).toBe(true);
+    }
+    expect(language).toContain(
+      "use a term from the list with the meaning it has there, or say the thing in plain words. Never use another working term",
+    );
+    expect(sent.find((p) => p.artifact === "role-contract")?.text).toMatch(
+      new RegExp(`^\\| ${c.rule} \\|.*pilot word list`, "m"),
+    );
+  });
+
+  test("the rule of the pilot word list is the same in every language", () => {
+    const rules = FlightLanguage.options.map(
+      (language) => (TEXTS.get(FLIGHT_LANGUAGES[language].text) ?? "").split("**The rule of the pilot word list**")[1],
+    );
+    expect(rules[0]).toBeDefined();
+    expect(new Set(rules).size).toBe(1);
   });
 
   test.each(Object.entries(ROLE_CONTRACT_FILES))(
