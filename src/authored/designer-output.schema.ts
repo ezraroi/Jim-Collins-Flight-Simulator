@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { designerContentFields, designRules, DesignerPackageContent, worldRules } from "./flight-package.schema";
 
-export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.5";
+export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.6";
 
 const collinsResponses = z
   .array(CollinsResponse.extend({ response: z.enum(["withhold", "qualify"]) }).strict())
@@ -31,7 +31,6 @@ const {
   validPerturbations,
   interactionRequirements,
   evaluationContract,
-  runtimeBoundaries,
 } = designerContentFields;
 
 /** DC-21 */
@@ -63,7 +62,7 @@ export type DesignerTurn1Output = z.infer<typeof DesignerTurn1Output>;
 export const DesignerTurn2Output = z
   .object({
     package: z
-      .object({ validPerturbations, interactionRequirements, evaluationContract, runtimeBoundaries })
+      .object({ validPerturbations, interactionRequirements, evaluationContract })
       .strict()
       .check(z.superRefine(designRules))
       .describe("The rest of the package's content. DC-21."),

@@ -14,7 +14,7 @@ const REFUSED_DECISION = "PLANTED-DECISION-REFUSAL";
 const ROUND = 3;
 const REQUEST_ID = "req_fake";
 const USAGE = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 };
-const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "evaluationContract", "runtimeBoundaries"];
+const SECOND_TURN_FIELDS = ["validPerturbations", "interactionRequirements", "evaluationContract"];
 const THINKING = { type: "thinking", thinking: "", signature: "fake-signature" };
 
 const fixture: unknown = JSON.parse(readFileSync(process.argv[2] ?? "flight-01.json", "utf8"));

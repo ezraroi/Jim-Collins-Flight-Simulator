@@ -225,6 +225,14 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
     expect(gateCalls(record).map((c) => [c.retry, c.data.outcome])).toEqual([[0, "accepted"]]);
   });
 
+  test.each(['"kind":"simulated"', '{ "kind" : "simulated" }'])(
+    "a quotation of the JSON spaced another way, %s, is still the input's words (GC-01)",
+    async (quote) => {
+      const { record } = await prepared({ gate: [{ findings: { "SG-07": { result: "pass", quote } } }] });
+      expect(gateCalls(record).map((c) => [c.retry, c.data.outcome])).toEqual([[0, "accepted"]]);
+    },
+  );
+
   test("a quotation from the Brief is checked against the five fields the Gate was given, so words of a withheld field are refused (GC-01; role contract Part 1)", async () => {
     const quoted = {
       "SG-01": { result: "pass" as const, from: "brief" as const, quote: "drawn by a planted rationale" },

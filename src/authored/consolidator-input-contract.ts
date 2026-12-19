@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-const CONSOLIDATOR_INPUT_CONTRACT_VERSION = "0.1";
+const CONSOLIDATOR_INPUT_CONTRACT_VERSION = "0.2";
 
 export const CONSOLIDATOR_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Consolidator",
@@ -86,7 +86,7 @@ export const CONSOLIDATOR_INPUT_CONTRACT = RoleInputContract.parse({
     },
     {
       artifact: "flight-package",
-      fields: ["validPerturbations", "interactionRequirements", "runtimeBoundaries"],
+      fields: ["validPerturbations", "interactionRequirements"],
       reason:
         "PC §12.10: how the scene was built to test the pilot; SC §11.3: no Consolidator duty needs them; decided jointly with Roi on 14 December 2026 (#121)",
     },

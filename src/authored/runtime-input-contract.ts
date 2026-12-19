@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const RUNTIME_INPUT_CONTRACT_VERSION = "0.8";
+export const RUNTIME_INPUT_CONTRACT_VERSION = "0.9";
 
 /** MVP §11 */
 const KEPT =
@@ -15,7 +15,7 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
       fields: ["Part 2"],
       version: "as recorded",
       when: `always: ${KEPT}`,
-      neededFor: "the Runtime's stable prompt (SC §6.5, §12.2); RC-01 to RC-21",
+      neededFor: "the Runtime's stable prompt (SC §6.5, §12.2); RC-01 to RC-22",
     },
     {
       artifact: "force-words",
@@ -30,7 +30,7 @@ export const RUNTIME_INPUT_CONTRACT = RoleInputContract.parse({
       version: "as recorded",
       when: "always: the package the Package Quality Gate approved for this flight",
       neededFor:
-        "RC-03, RC-04, RC-14, RC-16, RC-19: the Scenario World, perturbations, runtime boundaries and Interaction Requirements it conducts, and the Evaluation Contract it keeps pressure toward and does not lower (SC §12.2)",
+        "RC-03, RC-14, RC-16, RC-19, RC-22: the Scenario World, perturbations and Interaction Requirements it conducts, and the Evaluation Contract it keeps pressure toward and does not lower (SC §12.2)",
     },
     {
       artifact: "capability-text",

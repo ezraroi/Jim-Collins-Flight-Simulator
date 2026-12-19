@@ -66,6 +66,15 @@ async function firstTurnSources(
 const issuesOf = (error: z.ZodError): string[] =>
   error.issues.map((i) => `${i.path.map(String).join(".")}: ${i.message}`);
 
+// DC-25; RB-04
+function unreachableSeparatingFacts({ package: pkg }: DesignerTurn1Output): string[] {
+  const { separatingFactIds } = pkg.strategicStructure;
+  return pkg.scenarioWorld.facts
+    .filter((f) => separatingFactIds.includes(f.id))
+    .filter((f) => f.status === "explicitly-unknown" || f.status === "unavailable-to-client")
+    .map((f) => `separating fact "${f.id}" is ${f.status}, so no question reaches it`);
+}
+
 // MVP §11, *The Run Harness*, *How a request is built*; #106
 export async function designPackage(
   services: DesignServices,
@@ -89,7 +98,12 @@ export async function designPackage(
       contract: PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT,
       context: context.value,
       model: services.models["Package Designer"],
-      output: { name: "DesignerTurn1Output", version: DESIGNER_OUTPUT_SCHEMA_VERSION, schema: DesignerTurn1Output },
+      output: {
+        name: "DesignerTurn1Output",
+        version: DESIGNER_OUTPUT_SCHEMA_VERSION,
+        schema: DesignerTurn1Output,
+        check: unreachableSeparatingFacts,
+      },
       keepsReply: true,
     });
   });
