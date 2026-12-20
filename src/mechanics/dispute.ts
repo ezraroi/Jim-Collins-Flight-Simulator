@@ -15,6 +15,7 @@ import {
   DisputeTalkOutput,
   FEEDBACK_RECORD_SCHEMA_VERSION,
   FeedbackOpened,
+  type FeedbackRecord,
   PILOT_OPTIONS,
   RecordedDisputeDecisionOutput,
 } from "@/authored/feedback-record.schema";
@@ -86,7 +87,7 @@ export interface Thread {
   option: DisputeOption;
   pilotText?: string;
   turns: { speaker: "pilot" | "evaluator"; turnIndex: number; text: string }[];
-  endedBy?: "pilot" | "evaluator";
+  endedBy?: Extract<FeedbackRecord[number], { kind: "talk ended" }>["by"];
   stands: ThreadStands;
   decision?: string;
   nextRetry?: number;

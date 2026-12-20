@@ -7,6 +7,7 @@ import { setPassword, signIn, THIRD_PILOT } from "./sign-in";
 
 const { words, pilotOptionWords } = FLIGHT_LANGUAGES["hebrew-feminine"];
 const WITHIN = 45_000;
+const ENDED_TALK = "PLANTED-TALK-ENDING";
 
 const LATIN_ANYWAY: readonly string[] = [ENGLISH_WORDS["language.english"], ENGLISH_WORDS["chat.in-progress"]];
 const ENGLISH_ONLY: readonly string[] = [
@@ -14,7 +15,7 @@ const ENGLISH_ONLY: readonly string[] = [
   ...Object.values(ENGLISH_PILOT_OPTION_WORDS),
 ].filter((word) => !LATIN_ANYWAY.includes(word) && !/\p{Script=Hebrew}/u.test(word));
 
-test("a pilot picks Hebrew: the start screen changes at once and waits for the form of address; the whole flight, one talk about the debrief included, shows its fixed words in Hebrew, right to left; the Collins text opens in English, left to right; every model call received the Hebrew text; and the next visit finds Hebrew picked (IF-32, IF-34, IF-38)", async ({
+test("a pilot picks Hebrew: the start screen changes at once and waits for the form of address; the whole flight, two talks about the debrief included, shows its fixed words in Hebrew, right to left; the Collins text opens in English, left to right; every model call received the Hebrew text; and the next visit finds Hebrew picked (IF-32, IF-34, IF-38)", async ({
   page,
   request,
 }) => {
@@ -126,7 +127,15 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
     await expect(panel.getByText(words["dispute.ended-by-pilot"])).toBeVisible();
     await inHebrew();
   });
-  await expect(panel.getByRole("group", { name: words["dispute.decision"] })).toBeVisible({ timeout: WITHIN });
+  const decisions = panel.getByRole("group", { name: words["dispute.decision"] });
+  await expect(decisions).toBeVisible({ timeout: WITHIN });
+  await panel.getByRole("button", { name: words["dispute.talk-about-missed"] }).click();
+  await panel.getByRole("button", { name: pilotOptionWords.judgment }).click();
+  await panel.getByLabel(words["optional-sentence"]).first().fill(ENDED_TALK);
+  await panel.getByRole("button", { name: words["dispute.start"] }).click();
+  await expect(decisions).toHaveCount(2, { timeout: WITHIN });
+  await expect(panel.getByText(words["dispute.ended-by-evaluator"], { exact: true })).toHaveCount(1);
+  await expect(panel.getByText(words["dispute.ended-by-pilot"], { exact: true })).toHaveCount(1);
   await panel.getByRole("button", { name: pilotOptionWords.useful, exact: true }).click();
   await expect(panel.getByText(words["feedback.acknowledgment"])).toBeVisible();
   await expect(panel.getByRole("listitem").filter({ hasText: pilotOptionWords.useful })).toHaveText([
