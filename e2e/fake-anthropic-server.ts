@@ -10,6 +10,8 @@ const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
 const REFUSED_CONSOLIDATION = "PLANTED-CONSOLIDATION-REFUSAL";
 const REFUSED_AGAIN = "PLANTED-CONSOLIDATION-REFUSAL-AGAIN";
+const TALK_ENDING_TEXT = "Both readings stand on the same words. A decision follows.";
+const ENDED_TALK = "PLANTED-TALK-ENDING";
 const REFUSED_DECISION = "PLANTED-DECISION-REFUSAL";
 const ROUND = 3;
 const REQUEST_ID = "req_fake";
@@ -425,7 +427,8 @@ function answer(response: ServerResponse, body: unknown, role: Role, text: strin
 function reply(parts: Map<string, unknown>, role: Role, response: ServerResponse, body: unknown): () => void {
   const model = get(body, "model");
   if (role === "dispute talk") {
-    const text = JSON.stringify({ text: TALK_TEXT });
+    const ends = JSON.stringify(get(body, "messages")).includes(ENDED_TALK);
+    const text = JSON.stringify(ends ? { text: TALK_ENDING_TEXT, endsTalk: true } : { text: TALK_TEXT });
     return () => {
       stream(response, text, model);
     };

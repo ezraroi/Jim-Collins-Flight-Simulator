@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { EvaluatorOutput, RecordedEvaluatorOutput } from "./evaluation-report.schema";
 import { Stamp } from "./stamp.schema";
 
-export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.10";
+export const FEEDBACK_RECORD_SCHEMA_VERSION = "0.11";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -114,7 +114,9 @@ export const DisputeTalkOutput = z
       .literal(true)
       .optional()
       // PC §12.9
-      .describe("The Evaluator ends the talk explicitly; a decision follows (EV-15)."),
+      .describe(
+        "The Evaluator ends the talk explicitly; a decision follows. Only in a turn that holds no question, and no offer or condition the pilot could answer (EV-15).",
+      ),
   })
   .strict();
 

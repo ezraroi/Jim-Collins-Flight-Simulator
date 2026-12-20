@@ -86,6 +86,7 @@ export interface Thread {
   option: DisputeOption;
   pilotText?: string;
   turns: { speaker: "pilot" | "evaluator"; turnIndex: number; text: string }[];
+  endedBy?: "pilot" | "evaluator";
   stands: ThreadStands;
   decision?: string;
   nextRetry?: number;
@@ -151,9 +152,8 @@ const ranOut = (last: { retry: number; data: { outcome: string; error?: { retrya
   ((last.data.outcome === "failed" && last.data.error?.retryable === false) ||
     (last.data.outcome !== "accepted" && (last.retry + 1) % MODEL_CALL_ATTEMPTS === 0));
 
-const talkEnded = (record: FlightRecord, feedbackId: string) =>
-  record.some((e) => e.step === "talk ended" && e.attempt === feedbackId) ||
-  talkCalls(record, feedbackId).some((e) => isUsed(e) && DisputeTalkOutput.parse(e.data.output).endsTalk === true);
+const talkEndedBy = (record: FlightRecord, feedbackId: string) =>
+  feedbackRecord(record).flatMap((p) => (p.kind === "talk ended" && p.feedbackId === feedbackId ? [p.by] : []))[0];
 
 function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | undefined): Thread {
   const feedbackId = opened.attempt;
@@ -172,6 +172,7 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
     ),
   ].sort((a, b) => a.turnIndex - b.turnIndex);
   if (target.kind === "flight") throw new Error("experience feedback opens no thread");
+  const endedBy = talkEndedBy(record, feedbackId);
   const thread = {
     feedbackId,
     target:
@@ -181,11 +182,12 @@ function threadOf(record: FlightRecord, opened: OpenedEvent, moment: Moment | un
     option,
     ...(pilotText === undefined ? {} : { pilotText }),
     turns,
+    ...(endedBy === undefined ? {} : { endedBy }),
   };
   const used = acceptedCall(DECISION, record, { feedbackId });
   if (used !== undefined)
     return { ...thread, stands: "decided", decision: RecordedDisputeDecisionOutput.parse(used.data.output).reason };
-  if (talkEnded(record, feedbackId)) {
+  if (endedBy !== undefined) {
     const stands = DECISION_STANDS[jobStands(DECISION, record, { feedbackId })];
     return stands === "decision failed"
       ? { ...thread, stands, nextRetry: nextRetry(DECISION, record, { feedbackId }) }
@@ -566,7 +568,8 @@ export async function decideDispute(services: DisputeServices, data: unknown): P
   const { flightId, feedbackId, retry: first } = jobDataOf("dispute-decision", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "dispute-decision");
   if (acceptedCall(DECISION, record, { feedbackId }) !== undefined) return;
-  if (!talkEnded(record, feedbackId)) throw new Error("a dispute-decision job points at a talk that has not ended");
+  if (talkEndedBy(record, feedbackId) === undefined)
+    throw new Error("a dispute-decision job points at a talk that has not ended");
   const context = decisionContext(services, record, feedbackId);
   const bundle = record.find((e) => e.step === "bundle");
   if (bundle?.step !== "bundle") throw new Error("the dispute finds no bundle in the record");

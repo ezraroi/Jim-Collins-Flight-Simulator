@@ -123,6 +123,7 @@ test("a pilot picks Hebrew: the start screen changes at once and waits for the f
   await whileHeld("dispute decision", async () => {
     await panel.getByRole("button", { name: words["dispute.im-done"] }).click();
     await expect(panel.getByText(words["dispute.deciding"])).toBeVisible();
+    await expect(panel.getByText(words["dispute.ended-by-pilot"])).toBeVisible();
     await inHebrew();
   });
   await expect(panel.getByRole("group", { name: words["dispute.decision"] })).toBeVisible({ timeout: WITHIN });

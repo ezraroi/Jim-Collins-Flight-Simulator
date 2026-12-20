@@ -393,6 +393,7 @@ describe("the talk goes on until the pilot or the Evaluator ends it, and then a 
       ["pilot", 2],
       ["evaluator", 3],
     ]);
+    expect(await threadOf(flight.pilotId)).not.toHaveProperty("endedBy");
     expect(await endTalk(pilotActs(), flight.pilotId)).toEqual({ ok: true, value: { flightId, feedbackId } });
     const record = await store().flight(flight.pilotId, flightId);
     expect(disputeEvents(record, feedbackId).map((e) => e.step)).toEqual([
@@ -403,7 +404,7 @@ describe("the talk goes on until the pilot or the Evaluator ends it, and then a 
       "talk ended",
     ]);
     expect(await queuedDecisions(flightId)).toEqual([{ flightId, feedbackId, retry: 0 }]);
-    expect((await threadOf(flight.pilotId)).stands).toBe("deciding");
+    expect(await threadOf(flight.pilotId)).toMatchObject({ stands: "deciding", endedBy: "pilot" });
     expect((await sendDisputeTurn(pilotActs(), flight.pilotId, "One more.")).ok).toBe(false);
     expect((await endTalk(pilotActs(), flight.pilotId)).ok).toBe(false);
   });
@@ -414,8 +415,11 @@ describe("the talk goes on until the pilot or the Evaluator ends it, and then a 
     const { flightId, feedbackId } = await opened(flight, fakeAnthropic({ talk: [ends] }));
     const record = await store().flight(flight.pilotId, flightId);
     expect(record.some((e) => e.step === "talk ended")).toBe(false);
-    expect(await queuedDecisions(flightId)).toEqual([{ flightId, feedbackId, retry: 0 }]);
-    expect((await threadOf(flight.pilotId)).stands).toBe("deciding");
+    const jobs = await queuedDecisions(flightId);
+    expect(jobs).toEqual([{ flightId, feedbackId, retry: 0 }]);
+    expect(await threadOf(flight.pilotId)).toMatchObject({ stands: "deciding", endedBy: "evaluator" });
+    await decideDispute(servicesWith(fakeAnthropic()), jobs[0]);
+    expect(await threadOf(flight.pilotId)).toMatchObject({ stands: "decided", endedBy: "evaluator" });
   });
 
   test("the Evaluator ending the talk queues the decision in the transaction that writes its turn: when the queue takes no job, the turn is not written; a re-run that finds the turn queues nothing more (MVP §11, *The Run Harness*, L2)", async () => {
@@ -448,7 +452,9 @@ describe("the talk goes on until the pilot or the Evaluator ends it, and then a 
     const fake = fakeAnthropic({ talk: [{ status: 400 }] });
     const { flightId } = await opened(flight, fake);
     expect(talkRequests(fake)).toHaveLength(1);
-    expect((await threadOf(flight.pilotId)).stands).toBe("talk cannot continue");
+    const thread = await threadOf(flight.pilotId);
+    expect(thread.stands).toBe("talk cannot continue");
+    expect(thread).not.toHaveProperty("endedBy");
     const waiting = { ...pilotActs(), replyTimeoutMilliseconds: 60_000 };
     expect((await tryAgainTalk(waiting, flight.pilotId)).ok).toBe(false);
     expect((await endTalk(pilotActs(), flight.pilotId)).ok).toBe(true);
@@ -475,7 +481,9 @@ describe("the talk goes on until the pilot or the Evaluator ends it, and then a 
     const flight = await debriefed();
     const failing = { status: 500 };
     const { flightId } = await opened(flight, fakeAnthropic({ talk: [failing, failing, failing] }));
-    expect((await threadOf(flight.pilotId)).stands).toBe("talk failed");
+    const thread = await threadOf(flight.pilotId);
+    expect(thread.stands).toBe("talk failed");
+    expect(thread).not.toHaveProperty("endedBy");
     expect((await endTalk(pilotActs(), flight.pilotId)).ok).toBe(true);
     expect(await queuedDecisions(flightId)).toHaveLength(1);
   });
@@ -569,7 +577,11 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
       stamp: { component: "Evaluator", model: MODELS.Evaluator.model, effort: MODELS.Evaluator.effort },
     });
     const thread = await threadOf(pilotId);
-    expect(thread).toMatchObject({ stands: "decided", decision: "The record bears out the judgment as written." });
+    expect(thread).toMatchObject({
+      endedBy: "pilot",
+      stands: "decided",
+      decision: "The record bears out the judgment as written.",
+    });
     expect(JSON.stringify(await disputesOf(store(), pilotId))).not.toMatch(/contested|retest|rationales|As judged/);
     await decideDispute(servicesWith(fake), job);
     expect(decisionRequests(fake)).toHaveLength(1);
@@ -652,7 +664,7 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
     const { pilotId, flightId, job } = await talkedAndEnded();
     const failing = { status: 500 };
     await decideDispute(servicesWith(fakeAnthropic({ decision: [failing, failing, failing] })), job);
-    expect((await threadOf(pilotId)).stands).toBe("decision failed");
+    expect(await threadOf(pilotId)).toMatchObject({ stands: "decision failed", endedBy: "pilot" });
     const before = await store().flight(pilotId, flightId);
     expect((await tryAgainDecision(pilotActs(), pilotId)).ok).toBe(true);
     expect(await store().flight(pilotId, flightId)).toEqual(before);
@@ -772,7 +784,7 @@ describe("a second Evaluator context decides the dispute once, as a job, and the
     const fake = fakeAnthropic({ decision: [{ status: 400 }] });
     await decideDispute(servicesWith(fake), job);
     expect(decisionRequests(fake)).toHaveLength(1);
-    expect((await threadOf(pilotId)).stands).toBe("decision cannot");
+    expect(await threadOf(pilotId)).toMatchObject({ stands: "decision cannot", endedBy: "pilot" });
     expect((await tryAgainDecision(pilotActs(), pilotId)).ok).toBe(false);
     expect(await queuedDecisions(flightId)).toEqual([]);
     expect(await doneAtTheDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId, left: true } });
@@ -878,7 +890,7 @@ describe("at most one conversation of each type about one target, one at a time,
       ok: true,
       value: { flightId: flight.flightId, left: false },
     });
-    expect((await threadOf(flight.pilotId)).stands).toBe("deciding");
+    expect(await threadOf(flight.pilotId)).toMatchObject({ stands: "deciding", endedBy: "pilot" });
     expect(await doneAtTheDebrief(pilotActs(), flight.pilotId)).toEqual({
       ok: true,
       value: { flightId: flight.flightId, left: true },

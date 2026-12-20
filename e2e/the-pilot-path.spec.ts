@@ -54,6 +54,8 @@ const CONSOLIDATION_STATEMENT = "Your question reads as close to the concept's m
 const TALK_TEXT = "Tell me which part of the judgment you read differently.";
 const DECISION_REASON = "Your reading and mine are both kept.";
 const DECISION_MARKER = "PLANTED-DECISION-MARKER";
+const TALK_ENDING_TEXT = "Both readings stand on the same words. A decision follows.";
+const ENDED_TALK = "PLANTED-TALK-ENDING";
 const REFUSED_DECISION = "PLANTED-DECISION-REFUSAL";
 const DISPUTE_OPTION_WORDS = {
   factual: ENGLISH_PILOT_OPTION_WORDS.factual,
@@ -103,6 +105,15 @@ const DOTS = 3;
 
 // IF-34
 const darkCard = (panel: Locator) => panel.getByRole("region", { name: ENGLISH_WORDS["consolidation.title"] });
+const inOrder = async (panel: Locator, shown: string[]) => {
+  let from = 0;
+  const text = await panel.innerText();
+  for (const part of shown) {
+    const at = text.indexOf(part, from);
+    expect(at, `"${part}" follows in ${shown.join(" / ")}`).toBeGreaterThanOrEqual(0);
+    from = at + part.length;
+  }
+};
 const placeOf = async (card: Locator) => {
   const box = await card.boundingBox();
   return box === null ? null : { x: box.x, y: box.y, width: box.width };
@@ -543,15 +554,19 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     });
     await scan(page);
 
+    const ended = panel.getByText(ENGLISH_WORDS["dispute.ended-by-pilot"]);
+    await expect(ended).toHaveCount(0);
     await whileHeld("dispute decision", async () => {
       await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.im-done"] }).click();
       const deciding = panel.getByText(ENGLISH_WORDS["dispute.deciding"]);
       await expect(deciding).toBeVisible();
+      await inOrder(panel, [TALK_TEXT, ENGLISH_WORDS["dispute.ended-by-pilot"], ENGLISH_WORDS["dispute.deciding"]]);
       await returnWritesNothing(
         SECOND_PILOT,
         async () => {
           await page.reload();
           await expect(deciding).toBeVisible();
+          await expect(ended).toHaveCount(1);
         },
         DECIDING,
       );
@@ -565,7 +580,10 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       await page.reload();
       await expect(panel.getByText(DECISION_REASON)).toHaveCount(1);
       await expect(panel.getByText(TALK_TEXT)).toHaveCount(1);
+      await expect(ended).toHaveCount(1);
     });
+    await inOrder(panel, [TALK_TEXT, ENGLISH_WORDS["dispute.ended-by-pilot"], DECISION_REASON]);
+    await expect(panel.getByText(ENGLISH_WORDS["dispute.ended-by-evaluator"])).toHaveCount(0);
     await expect(panel.getByRole("group", { name: ENGLISH_WORDS["dispute.decision"] })).toBeVisible();
     const text = await panel.innerText();
     expect(text.toLowerCase()).not.toContain("dispute");
@@ -824,7 +842,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(page).toHaveURL("/");
   });
 
-  test("a decision whose calls are refused shows dispute.decision-failed with try again; a try again whose calls are refused again shows them again, with no reload, and done still leaves (IF-25, IF-29, IF-19)", async ({
+  test("a decision whose calls are refused shows dispute.decision-failed with try again; a try again whose calls are refused again shows them again, with no reload; a conversation the Evaluator ends then says it has ended, and one the pilot ends with done that the pilot ended it; done still leaves (IF-25, IF-29, IF-19)", async ({
     page,
   }) => {
     test.slow();
@@ -847,6 +865,8 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(failed.getByText(ENGLISH_WORDS["dispute.decision-failed"])).toBeVisible({ timeout: DEBRIEF_WITHIN });
     await expect(tryAgain).toBeVisible();
     expect(written("dispute decision", "refused")).toBe(3);
+    const endedByPilot = ENGLISH_WORDS["dispute.ended-by-pilot"];
+    await inOrder(panel, [TALK_TEXT, endedByPilot, ENGLISH_WORDS["dispute.decision-failed"]]);
     await whileHeld("dispute decision", async () => {
       await tryAgain.click();
       await expect(panel.getByText(ENGLISH_WORDS["dispute.deciding"])).toBeVisible();
@@ -858,6 +878,29 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(tryAgain).toBeVisible();
     await expect(panel.getByText(ENGLISH_WORDS["dispute.deciding"])).toHaveCount(0);
     expect(written("dispute decision", "accepted")).toBe(0);
+    await expect(panel.getByText(endedByPilot)).toHaveCount(1);
+
+    const criterion = panel.getByRole("button", { name: ENGLISH_PILOT_OPTION_WORDS.criterion });
+    const sentence = panel.getByLabel(ENGLISH_WORDS["optional-sentence"]).first();
+    const endedByEvaluator = ENGLISH_WORDS["dispute.ended-by-evaluator"];
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-this"] }).nth(1).click();
+    await criterion.click();
+    await sentence.fill(ENDED_TALK);
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.start"] }).click();
+    await expect(panel.getByText(DECISION_REASON)).toBeVisible({ timeout: DEBRIEF_WITHIN });
+    await inOrder(panel, [TALK_ENDING_TEXT, endedByEvaluator, DECISION_REASON]);
+    await expect(panel.getByText(endedByEvaluator)).toHaveCount(1);
+    await expect(panel.getByText(endedByPilot)).toHaveCount(1);
+
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.talk-about-missed"] }).click();
+    await criterion.click();
+    await panel.getByRole("button", { name: ENGLISH_WORDS["dispute.start"] }).click();
+    await expect(panel.getByText(TALK_TEXT)).toHaveCount(2, { timeout: TURN_WITHIN });
+    await expect(panel.getByRole("button", { name: ENGLISH_WORDS["chat.send"] })).toBeVisible({ timeout: TURN_WITHIN });
+    await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"], exact: true }).click();
+    await expect(panel.getByText(endedByPilot)).toHaveCount(2);
+    await expect(panel.getByText(DECISION_REASON)).toHaveCount(2, { timeout: DEBRIEF_WITHIN });
+    await expect(panel.getByText(endedByPilot)).toHaveCount(2);
     await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();
     await expect(page).toHaveURL("/");
   });
