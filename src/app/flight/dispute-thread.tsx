@@ -413,6 +413,12 @@ function DecisionFailed() {
   );
 }
 
+// IF-25
+const ENDED_BY_WORD = {
+  pilot: "dispute.ended-by-pilot",
+  evaluator: "dispute.ended-by-evaluator",
+} as const satisfies Record<NonNullable<Thread["endedBy"]>, WordId>;
+
 function ThreadView({ thread }: { thread: Thread }) {
   const { words, pilotOptionWords } = useWords();
   const { live, disputes } = useTalk();
@@ -432,6 +438,9 @@ function ThreadView({ thread }: { thread: Thread }) {
         ),
       )}
       {streaming === null ? null : <Streaming live={streaming} />}
+      {streaming !== null || thread.endedBy === undefined ? null : (
+        <p className="text-center text-xs text-muted-foreground">{words[ENDED_BY_WORD[thread.endedBy]]}</p>
+      )}
       {streaming !== null ? null : thread.stands === "evaluator" ? (
         <>
           <InProgress />

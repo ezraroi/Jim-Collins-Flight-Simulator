@@ -2,7 +2,7 @@ import type { OutcomeLabel } from "./evaluation-report.schema";
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.13";
+export const INTERFACE_SPECIFICATION_VERSION = "0.14";
 
 export const ENGLISH_WORDS = {
   "app.title": "Flight Simulator",
@@ -111,6 +111,8 @@ export const ENGLISH_WORDS = {
   "dispute.collins-pick": "Which Collins idea do you mean? (optional)",
   "voice.evaluator": "Evaluator",
   "dispute.im-done": "I'm done",
+  "dispute.ended-by-pilot": "You ended this conversation",
+  "dispute.ended-by-evaluator": "This conversation has ended",
   "dispute.cannot-continue": "This conversation can't continue from here.",
   "dispute.deciding": "Deciding…",
   "dispute.decision": "Decision",
@@ -241,6 +243,8 @@ export const HEBREW_WORDS: Words = {
   "dispute.collins-pick": "לאיזה רעיון של קולינס הכוונה? (לא חובה)",
   "voice.evaluator": "הערכה",
   "dispute.im-done": "סיימתי",
+  "dispute.ended-by-pilot": "סיימת את השיחה",
+  "dispute.ended-by-evaluator": "השיחה הסתיימה",
   "dispute.cannot-continue": "אי אפשר להמשיך את השיחה מכאן.",
   "dispute.deciding": "בשלבי החלטה…",
   "dispute.decision": "החלטה",
