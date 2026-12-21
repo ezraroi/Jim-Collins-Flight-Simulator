@@ -1,14 +1,14 @@
 import { z } from "zod/v4";
 import type { EvaluationReport } from "@/authored/evaluation-report.schema";
 import type { FlightPackage } from "@/authored/flight-package.schema";
-import { keyOf, MODEL_CALL_STEPS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
+import { keyOf, STEP_KINDS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import type { QualityGateReport } from "@/authored/quality-gate-report.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import type { SessionEvidencePackage } from "@/authored/session-evidence-package.schema";
 import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
 import type { FlightStep } from "./back-office-reading";
 import { consolidationStands } from "./consolidation";
-import { feedbackRecord } from "./flight-record-views";
+import { feedbackRecord, isModelCall, type ModelCallEvent } from "./flight-record-views";
 
 // #179: how a step is tied to another. Only a model call's recorded parts name what went into it; for a step of our
 // code or of the pilot, what came before it is read from the order the Run Harness runs steps, never from the record.
@@ -73,9 +73,6 @@ export interface BuiltObjects {
   sessionEvidencePackage: SessionEvidencePackage | null;
 }
 
-type ModelEvent = Extract<FlightEvent, { step: keyof typeof MODEL_CALL_STEPS }>;
-const isModelCall = (e: FlightEvent): e is ModelEvent => e.step in MODEL_CALL_STEPS;
-
 const RecordedContext = z.object({
   parts: z.array(z.object({ artifact: z.string(), version: z.string(), content: z.unknown() })),
   request: z.unknown(),
@@ -90,7 +87,7 @@ export const callBefore = (steps: readonly FlightStep[], at: number): FlightStep
   return step?.parts === null ? undefined : steps.slice(0, at).findLast((s) => s.step === step?.step);
 };
 
-function compared(event: ModelEvent, before: FlightEvent | undefined) {
+function compared(event: ModelCallEvent, before: FlightEvent | undefined) {
   const { parts, request } = RecordedContext.parse(event.data.context);
   const earlier =
     before !== undefined && isModelCall(before) ? RecordedContext.parse(before.data.context).parts : undefined;
@@ -114,15 +111,6 @@ function compared(event: ModelEvent, before: FlightEvent | undefined) {
   };
 }
 
-const FEEDBACK_STEPS: ReadonlySet<string> = new Set([
-  "feedback opened",
-  "pilot dispute turn",
-  "dispute talk",
-  "talk ended",
-  "dispute decision",
-  "acknowledgment",
-]);
-
 function recordedObjectOf(record: FlightRecord, built: BuiltObjects, event: FlightEvent): OpenedStep["recordedObject"] {
   const key = keyOf(event);
   const report = built.evaluationReports.find((r) => r.id === key);
@@ -138,7 +126,7 @@ function recordedObjectOf(record: FlightRecord, built: BuiltObjects, event: Flig
     if (stands.stands === "shown" && stands.consolidation.id === key)
       return { name: "Consolidation", object: stands.consolidation };
   }
-  if (FEEDBACK_STEPS.has(event.step))
+  if (STEP_KINDS[event.step].feedbackRecord === true)
     return {
       name: "Feedback Record",
       object: feedbackRecord(record).filter((p) => p.feedbackId === event.attempt),

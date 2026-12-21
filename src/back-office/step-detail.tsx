@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { ComparedPart, Link as StepLink, OpenedStep } from "@/mechanics/back-office-step";
+import type { ComparedPart, Link as StepLink, OpenedStep } from "@/mechanics/back-office-reading";
 import { PARTICIPANT_WORDS, sizeInWords, startedInWords, stepName, stepSentence } from "./flight-words";
 import { AsRecorded, Readable } from "./readable";
 import { LINK_WORDS, OUTCOME_HEADINGS, SINCE_WORDS, stepHeading } from "./step-words";

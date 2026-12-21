@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Flags, ListedFlight } from "@/mechanics/back-office-reading";
 import { Button } from "@/components/ui/button";
 import { CLOSED_WHILE_ACTIVE, flagsInWords, startedInWords } from "../flight-words";
-import { reading } from "../services";
+import { backOffice } from "../services";
 import { SmallMap } from "../small-map";
 
 const COLUMNS = [
@@ -84,7 +84,7 @@ export default async function Flights({
 }) {
   const { pilot } = await searchParams;
   const picked = typeof pilot === "string" ? pilot : "";
-  const flights = await reading().flights();
+  const flights = await backOffice().flights();
   const pilots = [...new Map(flights.map((f) => [f.pilotId, f.pilot]))];
   const shown = picked === "" ? flights : flights.filter((f) => f.pilotId === picked);
   return (

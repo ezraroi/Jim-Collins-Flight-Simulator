@@ -1,4 +1,4 @@
-import type { ComparedPart, Link, OpenedStep } from "@/mechanics/back-office-step";
+import type { ComparedPart, Link, OpenedStep } from "@/mechanics/back-office-reading";
 import { PARTICIPANT_WORDS, sizeInWords, stepName, stepSentence } from "./flight-words";
 
 // #179: the words the step detail and the command share.

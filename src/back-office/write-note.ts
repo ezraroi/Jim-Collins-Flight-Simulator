@@ -1,6 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
-import { reading } from "./services";
+import { backOffice } from "./services";
 
 const field = (form: FormData, name: string) => {
   const value = form.get(name);
@@ -14,7 +14,7 @@ export async function writeNote(form: FormData): Promise<void> {
   const on = field(form, "on");
   const number = Number(field(form, "number"));
   const back = new URLSearchParams(field(form, "back"));
-  const written = await reading().addNote(
+  const written = await backOffice().addNote(
     flightId,
     {
       writtenBy: field(form, "by").trim(),

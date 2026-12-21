@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { EVERY_FAILED } from "./count-words";
-import { acrossFlights } from "./services";
+import { backOffice } from "./services";
 
 // MVP §9; ADR 0002: the back office writes only a note or a request to run the Session Analyzer again.
 export async function runSessionAnalyzerAgain(form: FormData): Promise<void> {
@@ -9,7 +9,7 @@ export async function runSessionAnalyzerAgain(form: FormData): Promise<void> {
   const by = form.get("by");
   const which =
     typeof flightId === "string" && flightId !== EVERY_FAILED ? { flightId } : { everyFailedForGood: true as const };
-  const reopenings = await acrossFlights().reopenSessionAnalyzer(which, typeof by === "string" ? by : "");
+  const reopenings = await backOffice().reopenSessionAnalyzer(which, typeof by === "string" ? by : "");
   const result = new URLSearchParams();
   for (const { flightId: reopened, reopened: stands } of reopenings)
     if (stands.ok) result.append("reopened", reopened);

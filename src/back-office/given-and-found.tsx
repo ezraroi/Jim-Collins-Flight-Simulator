@@ -1,6 +1,5 @@
 import Link from "next/link";
-import type { FlightStep } from "@/mechanics/back-office-reading";
-import { foundIn, whoWasGivenWhat } from "@/mechanics/back-office-step";
+import { foundIn, whoWasGivenWhat, type FlightStep } from "@/mechanics/back-office-reading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { stepName } from "./flight-words";

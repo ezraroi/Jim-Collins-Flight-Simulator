@@ -8,7 +8,7 @@ import { mapSteps } from "../../../map-steps";
 import { NOTE_WORDS } from "../../../note-words";
 import { NoteForm, NoteList } from "../../../notes";
 import { Legend } from "../../../marks";
-import { reading } from "../../../services";
+import { backOffice } from "../../../services";
 import { StepDetail } from "../../../step-detail";
 
 const OPEN_ANYWAY_VALUE = "yes";
@@ -23,9 +23,16 @@ export default async function Flight({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { flightId } = await params;
-  const { "open-anyway": anyway, step: picked, find, view: viewed, noted, "not-written": notWritten } = await searchParams;
+  const {
+    "open-anyway": anyway,
+    step: picked,
+    find,
+    view: viewed,
+    noted,
+    "not-written": notWritten,
+  } = await searchParams;
   const openAnyway = anyway === OPEN_ANYWAY_VALUE;
-  const read = await reading().flight(flightId, { openAnyway });
+  const read = await backOffice().flight(flightId, { openAnyway });
   if (read.kind === "no such flight")
     return (
       <main className="mx-auto max-w-screen-2xl space-y-4 p-6">
@@ -74,7 +81,7 @@ export default async function Flight({
   const hrefOf = (step: number) => addressOf(step, inConversation);
   // #181: a note's form comes back to the page it was written on.
   const back = addressOf(number, inConversation).split("?")[1] ?? "";
-  const opened = number === null ? null : await reading().step(flightId, number, { openAnyway });
+  const opened = number === null ? null : await backOffice().step(flightId, number, { openAnyway });
   const stepNotes = (key: string) => notes.filter((n) => n.on.kind === "a step" && n.on.key === key);
   const detail =
     opened === null ? null : opened.kind === "open" ? (

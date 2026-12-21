@@ -4,11 +4,12 @@ import { FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import type {
   ConversationReading,
   ConversationTurn,
+  FlightReading,
+  FlightStep,
   Fold,
   Place,
   TurnMark,
-} from "@/mechanics/back-office-conversation";
-import type { FlightReading, FlightStep } from "@/mechanics/back-office-reading";
+} from "@/mechanics/back-office-reading";
 import { endingInWords, FOLD_WORDS, markInWords, packagesInWords } from "./conversation-words";
 import { stepName } from "./flight-words";
 import { Readable } from "./readable";

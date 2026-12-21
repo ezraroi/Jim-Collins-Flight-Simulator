@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { Count, CountGroup } from "@/mechanics/back-office-across-flights";
+import type { Count, CountGroup } from "@/mechanics/back-office-reading";
 import { ACROSS_FLIGHTS, countInWords, criterionSource, criterionText, versionsInWords } from "../../count-words";
-import { acrossFlights } from "../../services";
+import { backOffice } from "../../services";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +77,7 @@ function CountSection({ count }: { count: Count }) {
 
 // #182; MVP §1
 export default async function Counts() {
-  const counts = await acrossFlights().counts();
+  const counts = await backOffice().counts();
   return (
     <main className="mx-auto max-w-screen-2xl space-y-4 p-6">
       <h1 className="text-2xl font-semibold">{ACROSS_FLIGHTS.counts}</h1>

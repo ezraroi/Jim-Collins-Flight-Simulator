@@ -1,22 +1,19 @@
 import { MODEL_CALL_STEPS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { FactFinding, SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import type { LlmComponent } from "@/authored/stamp.schema";
-import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { authoredText, loadAuthoredTexts, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
-import type { PilotsShown } from "./back-office-reading";
+import { authoredText, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
-import { flightRecordStore, type FlightRecordStore } from "./flight-record-store";
+import type { FlightRecordStore } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
-import { modelsOf, type Models } from "./models";
-import { pilotDirectory, pilotsShown, type PilotDirectory } from "./pilot-directory";
+import type { Models } from "./models";
+import type { PilotDirectory, PilotsShown } from "./pilot-directory";
 import { notOk, type Result } from "./result";
 import { reopenSessionAnalyzer, sessionAnalyzerOwing, type Owing } from "./sweep";
-import { feedbackRecord, evaluationReports } from "./flight-record-views";
+import { evaluationReports, eventsOf, feedbackRecord, isModelCall, type ModelCallEvent } from "./flight-record-views";
 import { hasUsedReport } from "./post-flight-job";
 import { MODEL_CALL_ATTEMPTS, PACKAGE_ATTEMPTS } from "./retry";
 import { isActiveFlight } from "./screen-state";
 import { SHARED_QUOTES } from "./shared-quotes";
-import { accountNames } from "./sign-in/better-auth-sign-in";
 
 // A change criterion quoted from its Role Contract, with the contract's version (#182, *No verdict*).
 export interface QuotedCriterion {
@@ -79,12 +76,10 @@ export interface AcrossFlightsServices {
 }
 
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
-type ModelEvent = Extract<FlightEvent, { step: ModelStep }>;
-const isModelCall = (e: FlightEvent): e is ModelEvent => e.step in MODEL_CALL_STEPS;
 
 const ROLE_CONTRACT = "role-contract";
 
-const versionOf = (e: ModelEvent): string | undefined => e.data.stamp.producedWith[ROLE_CONTRACT];
+const versionOf = (e: ModelCallEvent): string | undefined => e.data.stamp.producedWith[ROLE_CONTRACT];
 
 // One counted thing of one flight: which group it falls in, the versions it splits by, and whether it is counted
 // or only stands in what it is counted out of.
@@ -109,7 +104,7 @@ const callLabel = (step: ModelStep): string => {
   return component.toLowerCase() === step ? component : `${component}, ${step}`;
 };
 
-const answered = (e: ModelEvent) =>
+const answered = (e: ModelCallEvent) =>
   e.data.outcome === "accepted" || e.data.outcome === "delivered" || e.data.outcome === "refused";
 
 const versioned = (component: LlmComponent, version: string | undefined): Partial<Record<LlmComponent, string>> =>
@@ -124,7 +119,7 @@ function versionsIn(
   const versions: Partial<Record<LlmComponent, string>> = {};
   for (const component of components) {
     const call = record.findLast(
-      (e): e is ModelEvent =>
+      (e): e is ModelCallEvent =>
         isModelCall(e) && e.data.stamp.component === component && (attempt === undefined || e.attempt === attempt),
     );
     const version = call === undefined ? undefined : versionOf(call);
@@ -132,9 +127,6 @@ function versionsIn(
   }
   return versions;
 }
-
-const of = <S extends FlightEvent["step"]>(record: FlightRecord, step: S) =>
-  record.filter((e): e is Extract<FlightEvent, { step: S }> => e.step === step);
 
 type AnalyzerCall = Extract<FlightEvent, { step: "session analyzer" }>;
 
@@ -208,7 +200,7 @@ const DEFINITIONS: CountDefinition[] = [
   {
     name: "Packages the Gate sent back",
     tallies: (record) =>
-      of(record, "quality gate report").map((e) => ({
+      eventsOf(record, "quality gate report").map((e) => ({
         what: "Package Quality Gate",
         versions: { "Package Quality Gate": e.data.producedWith.packageQualityGateRoleContract },
         counted: e.data.verdict === "approve" ? 0 : 1,
@@ -219,7 +211,7 @@ const DEFINITIONS: CountDefinition[] = [
     name: "First packages the Gate approved",
     criteria: { "Package Designer": [{ component: "Package Designer", opens: "At least 8 of 10 packages" }] },
     tallies: (record) =>
-      of(record, "quality gate report")
+      eventsOf(record, "quality gate report")
         .filter((e) => e.attempt === PACKAGE_ATTEMPTS[0])
         .map((e) => ({
           what: "Package Designer",
@@ -249,7 +241,7 @@ const DEFINITIONS: CountDefinition[] = [
       "Session Analyzer": [{ component: "Session Analyzer", opens: "The comparison with the Evaluator disagrees" }],
     },
     tallies: (record) =>
-      of(record, "undeclared-help comparison").map((e) => ({
+      eventsOf(record, "undeclared-help comparison").map((e) => ({
         what: "Session Analyzer",
         versions: versionsIn(record, ["Evaluator", "Session Analyzer"]),
         counted: e.data.evaluatorOnly.length + e.data.analyzerOnly.length > 0 ? 1 : 0,
@@ -260,7 +252,7 @@ const DEFINITIONS: CountDefinition[] = [
     name: "Help the Session Analyzer found that the report did not record",
     criteria: { Evaluator: [{ component: "Evaluator", opens: "The Session Analyzer finds help nobody declared" }] },
     tallies: (record) =>
-      of(record, "undeclared-help comparison").map((e) => ({
+      eventsOf(record, "undeclared-help comparison").map((e) => ({
         what: "Evaluator",
         versions: versionsIn(record, ["Evaluator", "Session Analyzer"]),
         counted: e.data.analyzerOnly.length > 0 ? 1 : 0,
@@ -310,7 +302,7 @@ const DEFINITIONS: CountDefinition[] = [
     tallies: (record) =>
       analyzerOutputs(record).flatMap((output) => {
         const helped = new Set(output.detectedHelp.map((h) => h.turnIndex));
-        return of(record, "dropped declarations").flatMap((e) =>
+        return eventsOf(record, "dropped declarations").flatMap((e) =>
           e.data.dropped.map((d) => ({
             what: "Session Analyzer",
             versions: versionsIn(record, ["Session Analyzer"]),
@@ -329,7 +321,7 @@ const DEFINITIONS: CountDefinition[] = [
       ],
     },
     tallies: (record) =>
-      of(record, SHARED_QUOTES).map((e) => ({
+      eventsOf(record, SHARED_QUOTES).map((e) => ({
         what: "Consolidator and Evaluator",
         versions: versionsIn(record, ["Consolidator", "Evaluator"]),
         counted: e.data.shared.length,
@@ -344,11 +336,11 @@ const DEFINITIONS: CountDefinition[] = [
       ],
     },
     tallies: (record) => {
-      const failed = new Set(of(record, "decision failed").map((e) => e.attempt));
+      const failed = new Set(eventsOf(record, "decision failed").map((e) => e.attempt));
       const decided = new Map(
         feedbackRecord(record).flatMap((p) => (p.kind === "decision" ? [[p.feedbackId, p] as const] : [])),
       );
-      return of(record, "feedback opened")
+      return eventsOf(record, "feedback opened")
         .filter((e) => e.data.target.kind !== "flight")
         .map((e) => {
           const decision = decided.get(e.attempt);
@@ -468,26 +460,3 @@ export function acrossFlights(services: AcrossFlightsServices): AcrossFlights {
     },
   };
 }
-
-// The back office and its command count over this one reading (#176, *The command*).
-export const acrossFlightsOf = (
-  database: NodePgDatabase,
-  {
-    clockAndIds,
-    pilotAddresses,
-    queue,
-  }: Pick<AcrossFlightsServices, "clockAndIds" | "queue"> & {
-    pilotAddresses: readonly string[];
-  },
-): AcrossFlights => {
-  const texts = loadAuthoredTexts();
-  return acrossFlights({
-    store: flightRecordStore(database),
-    shownPilots: async () => pilotsShown(database, await accountNames(database)),
-    texts,
-    models: modelsOf(texts),
-    clockAndIds,
-    pilots: pilotDirectory(database, clockAndIds, pilotAddresses),
-    queue,
-  });
-};

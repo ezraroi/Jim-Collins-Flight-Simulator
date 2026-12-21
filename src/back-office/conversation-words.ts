@@ -1,4 +1,4 @@
-import type { ConversationReading, Ending, Fold, TurnMark } from "@/mechanics/back-office-conversation";
+import type { ConversationReading, Ending, Fold, TurnMark } from "@/mechanics/back-office-reading";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${String(n)} ${n === 1 ? one : many}`;
 

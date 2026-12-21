@@ -97,6 +97,53 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   note: { attempt: "note", turnIndex: false, retry: false },
 };
 
+type StepKind = {
+  by: "the pilot" | "a model" | "our code";
+  failedForGood?: true;
+  afterTheFlight?: "consolidation" | "debrief" | "session analysis" | "disputes and feedback";
+  feedbackRecord?: true;
+};
+
+/** MVP §11, *The Run Harness*; feedback-record.schema.ts */
+export const STEP_KINDS: Record<z.infer<typeof Step>, StepKind> = {
+  request: { by: "the pilot" },
+  "practice brief": { by: "our code" },
+  bundle: { by: "our code" },
+  "package designer": { by: "a model" },
+  "code checks": { by: "our code" },
+  "package quality gate": { by: "a model" },
+  "quality gate report": { by: "our code" },
+  "package loop exhausted": { by: "our code" },
+  "preparation failed": { by: "our code", failedForGood: true },
+  "package flown": { by: "our code" },
+  "scene shown": { by: "the pilot" },
+  "pilot message": { by: "the pilot" },
+  runtime: { by: "a model" },
+  "end flight": { by: "the pilot" },
+  consolidator: { by: "a model", afterTheFlight: "consolidation" },
+  "consolidation failed": { by: "our code", failedForGood: true, afterTheFlight: "consolidation" },
+  "consolidation closed": { by: "the pilot", afterTheFlight: "consolidation" },
+  evaluator: { by: "a model", afterTheFlight: "debrief" },
+  "debrief failed": { by: "our code", failedForGood: true, afterTheFlight: "debrief" },
+  "debrief shown": { by: "the pilot", afterTheFlight: "debrief" },
+  "feedback opened": { by: "the pilot", afterTheFlight: "disputes and feedback", feedbackRecord: true },
+  "pilot dispute turn": { by: "the pilot", afterTheFlight: "disputes and feedback", feedbackRecord: true },
+  "dispute talk": { by: "a model", afterTheFlight: "disputes and feedback", feedbackRecord: true },
+  "talk ended": { by: "the pilot", afterTheFlight: "disputes and feedback", feedbackRecord: true },
+  "dispute decision": { by: "a model", afterTheFlight: "disputes and feedback", feedbackRecord: true },
+  "decision failed": { by: "our code", failedForGood: true, afterTheFlight: "disputes and feedback" },
+  acknowledgment: { by: "our code", afterTheFlight: "disputes and feedback", feedbackRecord: true },
+  "debrief closed": { by: "the pilot", afterTheFlight: "debrief" },
+  "session analyzer": { by: "a model", afterTheFlight: "session analysis" },
+  "session analyzer failed": { by: "our code", failedForGood: true, afterTheFlight: "session analysis" },
+  "session analyzer reopened": { by: "our code", afterTheFlight: "session analysis" },
+  "session evidence package": { by: "our code", afterTheFlight: "session analysis" },
+  "undeclared-help comparison": { by: "our code", afterTheFlight: "session analysis" },
+  "dropped declarations": { by: "our code", afterTheFlight: "session analysis" },
+  "shared quotes": { by: "our code", afterTheFlight: "debrief" },
+  note: { by: "our code" },
+};
+
 export const MODEL_CALL_STEPS = {
   "package designer": "Package Designer",
   "package quality gate": "Package Quality Gate",

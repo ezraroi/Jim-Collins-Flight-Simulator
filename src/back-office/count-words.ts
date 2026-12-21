@@ -1,4 +1,4 @@
-import type { CountRow, Outstanding, QuotedCriterion } from "@/mechanics/back-office-across-flights";
+import type { CountRow, Outstanding, QuotedCriterion } from "@/mechanics/back-office-reading";
 
 // #182: a count is shown as it stands, never as passed or failed.
 export const countInWords = (row: CountRow): string =>

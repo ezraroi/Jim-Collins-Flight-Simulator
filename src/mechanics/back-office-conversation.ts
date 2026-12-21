@@ -1,9 +1,15 @@
 import type { FlightLanguage } from "@/authored/flight-languages";
-import { keyOf, type FlightEvent, type FlightRecord, type Step } from "@/authored/flight-record.schema";
+import { keyOf, STEP_KINDS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RuntimeTurn, type RuntimeMove } from "@/authored/runtime-move.schema";
 import { consolidationPilotView, consolidationStands, type ConsolidationPilotView } from "./consolidation";
 import { shownTurnEvents } from "./conversation";
-import { endProposalOpenAtEnd, flownPackage, languageOf, undeclaredHelpComparison } from "./flight-record-views";
+import {
+  endProposalOpenAtEnd,
+  flownPackage,
+  hasStep,
+  languageOf,
+  undeclaredHelpComparison,
+} from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
 import { NO_FLIGHT_STEPS } from "./screen-state";
 
@@ -85,31 +91,6 @@ export interface ConversationReading {
   feedback: Feedback[];
 }
 
-const AFTER: Partial<Record<Step, Fold>> = {
-  consolidator: "consolidation",
-  "consolidation failed": "consolidation",
-  "consolidation closed": "consolidation",
-  evaluator: "debrief",
-  "debrief failed": "debrief",
-  "shared quotes": "debrief",
-  "debrief closed": "debrief",
-  "feedback opened": "disputes and feedback",
-  "pilot dispute turn": "disputes and feedback",
-  "dispute talk": "disputes and feedback",
-  "talk ended": "disputes and feedback",
-  "dispute decision": "disputes and feedback",
-  "decision failed": "disputes and feedback",
-  acknowledgment: "disputes and feedback",
-  "session analyzer": "session analysis",
-  "session analyzer failed": "session analysis",
-  "session analyzer reopened": "session analysis",
-  "session evidence package": "session analysis",
-  "undeclared-help comparison": "session analysis",
-  "dropped declarations": "session analysis",
-};
-
-const has = (record: FlightRecord, step: Step) => record.some((e) => e.step === step);
-
 function moveMarks(move: RuntimeMove): TurnMark[] {
   return [
     ...(move.scaffold === null ? [] : [{ kind: "help" as const, rung: move.scaffold.rung }]),
@@ -122,7 +103,7 @@ function moveMarks(move: RuntimeMove): TurnMark[] {
 }
 
 function noticedBy(record: FlightRecord): (turnIndex: number) => ("Evaluator" | "Session Analyzer")[] {
-  if (!has(record, "undeclared-help comparison")) return () => [];
+  if (!hasStep(record, "undeclared-help comparison")) return () => [];
   const { both, evaluatorOnly, analyzerOnly } = undeclaredHelpComparison(record);
   return (turnIndex) =>
     both.includes(turnIndex)
@@ -135,8 +116,8 @@ function noticedBy(record: FlightRecord): (turnIndex: number) => ("Evaluator" | 
 }
 
 function endingOf(record: FlightRecord, pilotReplies: number): Ending {
-  if (NO_FLIGHT_STEPS.some((step) => has(record, step))) return { kind: "no flight prepared" };
-  if (!has(record, "package flown")) return { kind: "preparing" };
+  if (NO_FLIGHT_STEPS.some((step) => hasStep(record, step))) return { kind: "no flight prepared" };
+  if (!hasStep(record, "package flown")) return { kind: "preparing" };
   const end = record.find((e) => e.step === "end flight");
   if (end === undefined) return { kind: "open" };
   const tries = record.filter((e) => e.step === "evaluator" && e.attempt === "");
@@ -145,7 +126,7 @@ function endingOf(record: FlightRecord, pilotReplies: number): Ending {
     at: end.at,
     onTheRuntimesProposal: endProposalOpenAtEnd(record) === true,
     pilotReplies,
-    debrief: has(record, "debrief shown")
+    debrief: hasStep(record, "debrief shown")
       ? { came: true }
       : {
           came: false,
@@ -153,7 +134,7 @@ function endingOf(record: FlightRecord, pilotReplies: number): Ending {
             refused: tries.filter((e) => e.step === "evaluator" && e.data.outcome === "refused").length,
             failed: tries.filter((e) => e.step === "evaluator" && e.data.outcome === "failed").length,
           },
-          debriefFailed: has(record, "debrief failed"),
+          debriefFailed: hasStep(record, "debrief failed"),
         },
   };
 }
@@ -237,7 +218,7 @@ export function conversationReading(record: FlightRecord, notes: readonly NoteOn
         marks?.push(mark);
       }
     } else if (e.step === "debrief shown") places[key] = e.attempt === "" ? "debrief" : "disputes and feedback";
-    else places[key] = AFTER[e.step] ?? "before the flight";
+    else places[key] = STEP_KINDS[e.step].afterTheFlight ?? "before the flight";
   });
   for (const note of notes) {
     if (note.on.kind === "the flight") continue;
@@ -263,7 +244,7 @@ export function conversationReading(record: FlightRecord, notes: readonly NoteOn
     const fold = FOLDS.find((f) => f === places[keyOf(e)]);
     if (fold !== undefined) folds[fold].push(keyOf(e));
   }
-  const consolidation = has(record, "end flight") ? consolidationStands(record[0]?.flightId ?? "", record) : null;
+  const consolidation = hasStep(record, "end flight") ? consolidationStands(record[0]?.flightId ?? "", record) : null;
   return {
     language: languageOf(record),
     scene,

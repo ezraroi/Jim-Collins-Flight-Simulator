@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ACROSS_FLIGHTS, EVERY_FAILED, standsInWords } from "../../count-words";
 import { runSessionAnalyzerAgain } from "../../reopen";
-import { acrossFlights } from "../../services";
+import { backOffice } from "../../services";
 import { WhoAsks } from "../../who-asks";
 
 const listed = (value: string | string[] | undefined) => (value === undefined ? [] : [value].flat());
@@ -14,7 +14,7 @@ export default async function SessionAnalyzerOutstanding({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { reopened, "not-reopened": notReopened } = await searchParams;
-  const outstanding = await acrossFlights().sessionAnalyzerOutstanding();
+  const outstanding = await backOffice().sessionAnalyzerOutstanding();
   const failed = outstanding.filter((o) => o.stands.stands === "failed for good");
   return (
     <main className="mx-auto max-w-screen-2xl space-y-4 p-6">

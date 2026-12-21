@@ -13,12 +13,12 @@ import {
   storyInWords,
 } from "./src/back-office/flight-words";
 import {
-  backOfficeReadingOf,
+  backOfficeOf,
+  type Count,
   type FlightReading,
   type FlightStep,
   type ListedFlight,
 } from "./src/mechanics/back-office-reading";
-import { acrossFlightsOf, type Count } from "./src/mechanics/back-office-across-flights";
 import { systemClockAndIds } from "./src/mechanics/clock-and-ids";
 import { openedStepInWords } from "./src/back-office/step-words";
 import { loadConfig } from "./src/mechanics/config";
@@ -103,13 +103,13 @@ if (command.command === "usage") {
 } else {
   const config = loadConfig();
   const pool = new Pool({ connectionString: config.applicationDatabaseUrl });
-  const reading = backOfficeReadingOf(drizzle(pool), systemClockAndIds);
+  const reading = backOfficeOf(drizzle(pool), {
+    clockAndIds: systemClockAndIds,
+    pilotAddresses: config.signIn.pilotAddresses,
+    queue: () => Promise.reject(new Error("the command runs nothing again (MVP §1)")),
+  });
   if (command.command === "counts") {
-    const counts = await acrossFlightsOf(drizzle(pool), {
-      clockAndIds: systemClockAndIds,
-      pilotAddresses: config.signIn.pilotAddresses,
-      queue: () => Promise.reject(new Error("the command runs nothing again (MVP §1)")),
-    }).counts();
+    const counts = await reading.counts();
     process.stdout.write(
       command.json ? `${JSON.stringify(counts, null, 2)}\n` : `${counts.map(countInLines).join("\n\n")}\n`,
     );

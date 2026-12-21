@@ -90,3 +90,6 @@ export async function pilotsShown(
   }
   return shown;
 }
+
+// back-office-reading.ts, `backOfficeOf`
+export type PilotsShown = () => Promise<ReadonlyMap<string, string>>;

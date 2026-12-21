@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { NOTE_WORDS, noteHeading, noteOnInWords } from "../../note-words";
-import { reading } from "../../services";
+import { backOffice } from "../../services";
 
 export const dynamic = "force-dynamic";
 
 // #181: every note across flights, newest first, each linked to its flight and step.
 export default async function EveryNote() {
-  const notes = await reading().notes();
+  const notes = await backOffice().notes();
   return (
     <main className="mx-auto max-w-screen-2xl space-y-4 p-6">
       <h1 className="text-2xl font-semibold">{NOTE_WORDS.every}</h1>
