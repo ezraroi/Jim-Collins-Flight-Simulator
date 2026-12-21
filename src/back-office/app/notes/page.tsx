@@ -2,6 +2,8 @@ import Link from "next/link";
 import { NOTE_WORDS, noteHeading, noteOnInWords } from "../../note-words";
 import { reading } from "../../services";
 
+export const dynamic = "force-dynamic";
+
 // #181: every note across flights, newest first, each linked to its flight and step.
 export default async function EveryNote() {
   const notes = await reading().notes();
