@@ -297,7 +297,7 @@ describe("a debrief that cannot be written leaves the pilot free to leave (IF-17
     expect((await tryAgainDebrief(pilotActs(), pilotId)).ok).toBe(false);
   });
 
-  test("a call the API refuses outright is not retried: the debrief cannot be written, and done leaves, recording debrief closed and ending the current flight", async () => {
+  test("a call the API refuses outright is not retried: the debrief cannot be written, and done leaves, recording debrief closed and ending the active flight", async () => {
     const { pilotId, flightId, job } = await flownAndEnded();
     const fake = fakeAnthropic({ evaluator: [{ status: 400 }] });
     await writeDebrief(servicesWith(fake), job);
@@ -323,7 +323,7 @@ describe("a debrief that cannot be written leaves the pilot free to leave (IF-17
     expect((await tryAgainDebrief(pilotActs(), pilotId)).ok).toBe(true);
   });
 
-  test("done leaves after three refused reports, recording debrief closed and ending the current flight", async () => {
+  test("done leaves after three refused reports, recording debrief closed and ending the active flight", async () => {
     const { pilotId, flightId, job } = await flownAndEnded();
     const notJson: ScriptedReply = { text: "not a report" };
     await writeDebrief(servicesWith(fakeAnthropic({ evaluator: [notJson, notJson, notJson] })), job);
@@ -368,7 +368,7 @@ describe("*debrief failed*: each debrief job that fails for good is recorded onc
     expect(await debriefOf(store(), pilotId)).toEqual({ flightId, stands: "failed", nextRetry: 3 });
   });
 
-  test("done leaves after *debrief failed*, recording debrief closed and ending the current flight", async () => {
+  test("done leaves after *debrief failed*, recording debrief closed and ending the active flight", async () => {
     const { pilotId, flightId } = await flownAndEnded();
     await debriefFailed(servicesWith(fakeAnthropic()), await failedForGood(flightId));
     expect(await closeDebrief(pilotActs(), pilotId)).toEqual({ ok: true, value: { flightId } });
@@ -648,7 +648,7 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
 });
 
 describe("the pilot reads the debrief, then leaves it (IF-18, IF-19; MVP §11, *The Run Harness*)", () => {
-  test("debrief shown is recorded once the debrief stands shown, once only; done then records debrief closed, and the pilot has no current flight", async () => {
+  test("debrief shown is recorded once the debrief stands shown, once only; done then records debrief closed, and the pilot has no active flight", async () => {
     const { pilotId, flightId, job } = await flownAndEnded();
     expect((await recordDebriefShown(pilotActs(), pilotId)).ok).toBe(false);
     await writeDebrief(servicesWith(fakeAnthropic()), job);

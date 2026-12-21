@@ -1,6 +1,6 @@
 # Session Analyzer Role Contract
 
-**Version:** 0.8 **Date:** 18 December 2026 **Owner:** Roi
+**Version:** 0.9 **Date:** 21 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `50000`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Session Evidence Package records the versions it was written under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Session Analyzer LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
@@ -105,7 +105,7 @@
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
 - **Candidate longitudinal implications** (SC §12.4, `SHOULD`). One flight cannot support one (PC P17); it would be a pilot-model hypothesis the pilot could not inspect or correct (PC §4.12, P20; MVP §8); and nothing reads one, since the MVP has no Pilot Model LLM (#48, Q5). They return with a Pilot Model LLM.
-- **An audit of the Runtime's other rules.** RC-05, RC-08, RC-09, RC-12, RC-15, RC-19, RC-20 and RC-22 are read only by the design-team read, which happens when a flight visibly goes wrong (MVP §1, §9; #48, Q1).
+- **An audit of the Runtime's other rules.** RC-05, RC-08, RC-09, RC-12, RC-15, RC-19, RC-20 and RC-22 are read only by the design-team read, which is routine, but nothing makes sure every flight is read (MVP §1, §9; #48, Q1).
 - **Whether the Session Analyzer recovers help nobody declared.** Flight 02's transcript-only reader did not; the Session Analyzer has the package that reader lacked. That is a hypothesis with no flight behind it (MVP §4, §9; `SC-OQ-15`).
 - **Collins claims beyond their citation.** Code checks the entry and section; whether a claim goes no further than its text (CG-13), applies a concept because a name matches (CG-17) or collapses a case into a slogan (CG-18) is read by the design team (#48, Q7).
 - **Timing.** The package records when each turn was delivered: the time on the Runtime's model-call event that delivered it, which is when the server sent it (`flight-record.schema.ts`; "The flight record", #55).

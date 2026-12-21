@@ -154,7 +154,7 @@ describe("beginning the conversation records *scene shown* once, and the flight 
     expect(await store().flight(pilotId, flightId)).toEqual(record);
     expect(await conversationOf(store(), pilotId)).toMatchObject({ card, awaiting: "runtime" });
     expect(screenState(await store().pilotFlights(pilotId, SCREEN_STEPS))).toEqual({
-      current: { flightId, stands: "begun" },
+      active: { flightId, stands: "begun" },
       entry: "entry.continue",
       noFlight: false,
       language: "english",

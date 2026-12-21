@@ -116,7 +116,7 @@ export const flightBundle = (address: string): z.infer<typeof Bundle> => Bundle.
 
 const keyOf = (e: Event) => [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
-export function currentFlight(address: string): Event[] {
+export function activeFlight(address: string): Event[] {
   const events = pilotEvents(address);
   const flightId = events.findLast((e) => e.step === "request")?.flightId;
   return events.filter((e) => e.flightId === flightId);

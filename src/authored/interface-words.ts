@@ -2,7 +2,7 @@ import type { OutcomeLabel } from "./evaluation-report.schema";
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.14";
+export const INTERFACE_SPECIFICATION_VERSION = "0.15";
 
 export const ENGLISH_WORDS = {
   "app.title": "Flight Simulator",

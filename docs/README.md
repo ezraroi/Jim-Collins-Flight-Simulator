@@ -128,6 +128,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 - **[DR-0023 — The consolidation discloses; it does not judge](decisions/0023-the-consolidation-discloses-it-does-not-judge.md)** — why every flight ends with the Collins concept shown beside the pilot's own moves, why a role of its own writes it and never judges, which rules that looked like obstacles were traced and found untouched, and the risks accepted.
 - **[DR-0024 — A package states no runtime boundaries of its own](decisions/0024-a-package-states-no-boundaries-of-its-own.md)** — why a Flight Package lost its runtime boundaries, what they protected, where that moved, and the risks accepted.
 - **[DR-0025 — The pilot word list](decisions/0025-the-pilot-word-list.md)** — which of our terms the pilot is taught, why every other one is said in plain words, why the list lives in the flight language texts, and why each change to it takes a DecisionRecord.
+- **[DR-0026 — The design-team read is routine](decisions/0026-the-design-team-read-is-routine.md)** — why the design team reads every part of a flight's record routinely, in the back office, why the term was widened rather than replaced, and which recorded costs that narrows without closing.
 
 **Records written before DR-0006 name the Product Constitution under its former name in git history and in closed issues; the working tree carries the current name throughout.**
 
@@ -136,6 +137,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 **Architecture decision records**: the code's architecture decisions, recorded by the engineering skills. **[The folder's README](adr/README.md)** says what is an ADR and what is a DecisionRecord instead.
 
 - **[0001 — Older flight records are upgraded on read](adr/0001-older-flight-records-are-upgraded-on-read.md)** — why stored flights are never rewritten, and how an older event reaches the present shape: read before changing the shape of anything the flight record holds.
+- **[0002 — The back office is a service of its own](adr/0002-the-back-office-is-a-service-of-its-own.md)** — why the design team reads flights in a web service separate from the pilots', and what the two may share: read before building or changing either service's boundary.
 
 ## Un-kinded
 

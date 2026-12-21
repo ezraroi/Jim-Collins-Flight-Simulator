@@ -12,7 +12,7 @@ interface Services {
   clockAndIds: ClockAndIds;
 }
 
-export type Asked = { kind: "asked"; flightId: string } | { kind: "current flight"; flightId: string };
+export type Asked = { kind: "asked"; flightId: string } | { kind: "active flight"; flightId: string };
 
 export async function askForFlight(
   { pool, queue, clockAndIds }: Services,
@@ -24,8 +24,8 @@ export async function askForFlight(
     .transaction(async (tx): Promise<Asked> => {
       await lockPilot(tx, pilotId);
       const store = flightRecordStore(tx);
-      const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-      if (current !== null) return { kind: "current flight", flightId: current.flightId };
+      const { active } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
+      if (active !== null) return { kind: "active flight", flightId: active.flightId };
       const flightId = clockAndIds.newId();
       const written = await store.append({
         ...keyAt(flightId, "request"),

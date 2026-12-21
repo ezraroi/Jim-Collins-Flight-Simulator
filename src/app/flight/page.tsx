@@ -26,10 +26,10 @@ async function Flight() {
   const { signIn, store, clockAndIds, replyTimeoutMilliseconds, collins } = services();
   const pilotId = await signIn.pilotOf(requestHeaders);
   if (pilotId === undefined) redirect("/sign-in");
-  const { current, noFlight, language } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (current === null && noFlight) return <StartFlight last={language} word="wait.no-flight" />;
-  if (current === null) redirect("/");
-  if (current.stands !== "preparing") {
+  const { active, noFlight, language } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
+  if (active === null && noFlight) return <StartFlight last={language} word="wait.no-flight" />;
+  if (active === null) redirect("/");
+  if (active.stands !== "preparing") {
     const conversation = await conversationOf(store, pilotId, { now: clockAndIds.now(), replyTimeoutMilliseconds });
     if (conversation === undefined) redirect("/");
     const { card, turns, awaiting } = conversation;
@@ -78,7 +78,7 @@ async function Flight() {
           <p className="text-sm leading-relaxed text-muted-foreground">{words["wait.how-long"]}</p>
         </div>
         <PulsingDots />
-        <WaitForChange stands={current.stands} />
+        <WaitForChange stands={active.stands} />
       </div>
     </InLanguage>
   );

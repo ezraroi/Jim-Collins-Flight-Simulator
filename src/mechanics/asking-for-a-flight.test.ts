@@ -135,7 +135,7 @@ describe("a pilot presses entry.start: the request is written and the pilot wait
     const pilotId = newPilot();
     const flightId = await asked(pilotId);
     expect(await screen(pilotId)).toEqual({
-      current: { flightId, stands: "preparing" },
+      active: { flightId, stands: "preparing" },
       entry: "entry.continue",
       noFlight: false,
       language: "english",
@@ -148,23 +148,23 @@ describe("a pilot presses entry.start: the request is written and the pilot wait
     const flightId = await asked(pilotId);
     await runJob(true);
     expect(await screen(pilotId)).toEqual({
-      current: { flightId, stands: "ready" },
+      active: { flightId, stands: "ready" },
       entry: "entry.ready",
       noFlight: false,
       language: "english",
     });
   });
 
-  test("a pilot with no current flight is offered entry.start", async () => {
+  test("a pilot with no active flight is offered entry.start", async () => {
     expect(await screen(newPilot())).toEqual({
-      current: null,
+      active: null,
       entry: "entry.start",
       noFlight: false,
       language: "english",
     });
   });
 
-  test("a double submit of entry.start writes one request: a pilot holds at most one current flight", async () => {
+  test("a double submit of entry.start writes one request: a pilot holds at most one active flight", async () => {
     const pilotId = newPilot();
     const flights = await Promise.all([asked(pilotId), asked(pilotId), asked(pilotId)]);
     expect(new Set(flights).size).toBe(1);
@@ -253,7 +253,7 @@ describe("the screen state is built from the record (IF-04, IF-29)", () => {
     await runJob();
     await store().append(event(pilotId, flightId, "package flown", { packageAttempt: "1" }));
     expect(await screen(pilotId)).toEqual({
-      current: { flightId, stands: "ready" },
+      active: { flightId, stands: "ready" },
       entry: "entry.ready",
       noFlight: false,
       language: "english",
@@ -267,7 +267,7 @@ describe("the screen state is built from the record (IF-04, IF-29)", () => {
     await store().append(event(pilotId, flightId, "package flown", { packageAttempt: "1" }));
     await store().append(event(pilotId, flightId, "scene shown"));
     expect(await screen(pilotId)).toEqual({
-      current: { flightId, stands: "begun" },
+      active: { flightId, stands: "begun" },
       entry: "entry.continue",
       noFlight: false,
       language: "english",
@@ -276,18 +276,18 @@ describe("the screen state is built from the record (IF-04, IF-29)", () => {
     await store().append(event(pilotId, flightId, "debrief shown"));
     await store().append(event(pilotId, flightId, "debrief closed"));
     expect(await screen(pilotId)).toEqual({
-      current: null,
+      active: null,
       entry: "entry.start",
       noFlight: false,
       language: "english",
     });
   });
 
-  test("the package loop running out ends the current flight", async () => {
+  test("the package loop running out ends the active flight", async () => {
     const pilotId = newPilot();
     const flightId = await asked(pilotId);
     await runJob();
     await store().append(event(pilotId, flightId, "package loop exhausted"));
-    expect(await screen(pilotId)).toEqual({ current: null, entry: "entry.start", noFlight: true, language: "english" });
+    expect(await screen(pilotId)).toEqual({ active: null, entry: "entry.start", noFlight: true, language: "english" });
   });
 });

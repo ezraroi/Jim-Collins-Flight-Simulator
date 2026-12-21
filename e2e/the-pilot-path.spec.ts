@@ -13,7 +13,7 @@ import {
   AFTER_END,
   DECIDING,
   PREPARATION,
-  currentFlight,
+  activeFlight,
   flightBundle,
   flownPackage,
   holdsStillWhenAsked,
@@ -133,7 +133,7 @@ const largestText = (panel: Locator) =>
   });
 
 const written = (step: string, outcome?: string) =>
-  currentFlight(SECOND_PILOT).filter((e) => e.step === step && (outcome === undefined || e.outcome === outcome)).length;
+  activeFlight(SECOND_PILOT).filter((e) => e.step === step && (outcome === undefined || e.outcome === outcome)).length;
 
 test.describe("the whole pilot path, leaving and returning at each screen", () => {
   test.describe.configure({ mode: "serial" });
@@ -426,7 +426,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(panel.getByText(CONSOLIDATION_MEANING)).toHaveCount(0);
     expect(written("consolidation closed")).toBe(1);
     await expect.poll(() => written("debrief shown"), { timeout: DEBRIEF_WITHIN }).toBe(1);
-    const steps = currentFlight(SECOND_PILOT).map((e) => e.step);
+    const steps = activeFlight(SECOND_PILOT).map((e) => e.step);
     expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
 
     await returnWritesNothing(SECOND_PILOT, async () => {
@@ -777,7 +777,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     await expect(panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.back"] })).toHaveCount(0);
     expect(written("consolidation closed")).toBe(1);
     await expect.poll(() => written("debrief shown"), { timeout: DEBRIEF_WITHIN }).toBe(1);
-    const steps = currentFlight(SECOND_PILOT).map((e) => e.step);
+    const steps = activeFlight(SECOND_PILOT).map((e) => e.step);
     expect(steps.indexOf("consolidation closed")).toBeLessThan(steps.indexOf("debrief shown"));
     expect(written("consolidator")).toBe(3);
     await scan(page);
@@ -827,7 +827,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
       },
       AFTER_END,
     );
-    const calls = currentFlight(SECOND_PILOT).filter((e) => e.step === "consolidator");
+    const calls = activeFlight(SECOND_PILOT).filter((e) => e.step === "consolidator");
     expect(calls.map((e) => [e.retry, e.outcome])).toEqual([
       [0, "refused"],
       [1, "refused"],

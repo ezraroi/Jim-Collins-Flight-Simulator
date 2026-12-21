@@ -164,17 +164,17 @@ describe("nothing of a design-team read reaches any pilot's screen (MVP §1, §8
     },
   );
 
-  test("a read of a closed past flight does not make it current again, nor change the current one", async () => {
+  test("a read of a closed past flight does not make it active again, nor change the active one", async () => {
     const pilotId = newPilot();
     const past = newFlight();
     for (const event of STANDS[4]?.[1](pilotId, past) ?? []) expect((await store().append(event)).ok).toBe(true);
-    const current = newFlight();
-    for (const event of fixtureUntil(pilotId, current, "scene shown"))
+    const active = newFlight();
+    for (const event of fixtureUntil(pilotId, active, "scene shown"))
       expect((await store().append(event)).ok).toBe(true);
     const before = await screens(pilotId);
     expect((await recordDesignTeamRead(services(), { ...read(past), findings: FINDINGS })).ok).toBe(true);
     expect(await screens(pilotId)).toEqual(before);
-    expect(before.shown.current).toEqual({ flightId: current, stands: "begun" });
+    expect(before.shown.active).toEqual({ flightId: active, stands: "begun" });
   });
 
   test("a read of the flight under way leaves its opening card as it was", async () => {
