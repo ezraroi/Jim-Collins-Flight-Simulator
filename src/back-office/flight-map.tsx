@@ -48,6 +48,8 @@ function placed(steps: readonly MapStep[], open: boolean) {
   return { xs, width: LABEL + 24 + units * UNIT, folded, talk };
 }
 
+const notesCount = (n: number) => (n === 1 ? "1 note" : `${String(n)} notes`);
+
 const curve = (x1: number, y1: number, x2: number, y2: number) => {
   if (y1 === y2) {
     const lift = Math.min(18, (x2 - x1) * 0.35);
@@ -209,7 +211,7 @@ export function FlightMap({
               key={s.key}
               role="button"
               tabIndex={0}
-              aria-label={s.sentence}
+              aria-label={s.notes.length === 0 ? s.sentence : `${s.sentence} (${notesCount(s.notes.length)})`}
               aria-pressed={pinned === s.key}
               className="cursor-pointer outline-none"
               opacity={focus !== undefined && !near.has(s.key) ? 0.35 : 1}
@@ -243,6 +245,27 @@ export function FlightMap({
                 />
               ) : null}
               <Mark mark={s} x={x(s.key)} y={yOf(s)} r={radius(s)} />
+              {s.notes.length === 0 ? null : (
+                <g aria-hidden="true">
+                  <rect
+                    x={x(s.key) + radius(s) - 1}
+                    y={yOf(s) - radius(s) - 9}
+                    width={10}
+                    height={10}
+                    rx={2}
+                    className="fill-hero stroke-card"
+                  />
+                  <text
+                    x={x(s.key) + radius(s) + 4}
+                    y={yOf(s) - radius(s) - 1.5}
+                    fontSize={8}
+                    textAnchor="middle"
+                    className="fill-card"
+                  >
+                    {s.notes.length}
+                  </text>
+                </g>
+              )}
             </g>
           ))}
         </svg>
@@ -284,6 +307,16 @@ export function FlightMap({
               </p>
             ) : null}
             {onward.length === 0 ? <p>Passed on to no later step.</p> : null}
+            {focus.notes.map((note) => (
+              <p key={note.number} className="border-t border-border pt-1">
+                <span className="text-muted-foreground">
+                  Note {note.number}, by {note.writtenBy}:{" "}
+                </span>
+                <span dir="auto" className="whitespace-pre-wrap">
+                  {note.text}
+                </span>
+              </p>
+            ))}
           </div>
         )}
       </div>

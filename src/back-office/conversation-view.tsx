@@ -23,6 +23,8 @@ const clock = (iso: string) => `${iso.slice(11, 19)} UTC`;
 
 interface Shared {
   numberOf: ReadonlyMap<string, number>;
+  // #181: how many notes are on each step.
+  notesOn: ReadonlyMap<string, number>;
   byKey: ReadonlyMap<string, FlightStep>;
   selected: string | null;
   hrefOf: (number: number) => string;
@@ -40,9 +42,13 @@ export function ConversationView({
   hrefOf: (number: number) => string;
   panel: ReactNode;
 }) {
-  const { conversation, steps, views, story } = flight;
+  const { conversation, steps, views, story, notes } = flight;
+  const notesOn = new Map<string, number>();
+  for (const note of notes)
+    if (note.on.kind === "a step") notesOn.set(note.on.key, (notesOn.get(note.on.key) ?? 0) + 1);
   const shared: Shared = {
     numberOf: new Map(steps.map((s, i) => [s.key, i + 1])),
+    notesOn,
     byKey: new Map(steps.map((s) => [s.key, s])),
     selected,
     hrefOf,
@@ -266,13 +272,25 @@ function Row({
   );
 }
 
-// #180: the quiet marks beside a turn. #181 adds the marks of notes here.
+// #180: the quiet marks beside a turn. #181: a note on the turn is a mark with its text.
 function Marks({ marks, shared }: { marks: TurnMark[]; shared: Shared }) {
   return (
     <ul aria-label="Marks" className="flex flex-wrap gap-1.5 pt-2">
       {marks.map((mark) => {
         const words = markInWords(mark);
         const quiet = "inline-flex rounded-full border px-2 py-0.5 text-xs leading-5";
+        if (mark.kind === "note")
+          return (
+            <li
+              key={mark.key}
+              className="w-full space-y-0.5 rounded-md border border-hero/50 bg-background p-2 text-xs"
+            >
+              <p className="text-muted-foreground">{words}</p>
+              <p dir="auto" className="whitespace-pre-wrap text-sm">
+                {mark.text}
+              </p>
+            </li>
+          );
         if (mark.kind !== "try not delivered")
           return (
             <li key={words} className={`${quiet} border-border text-muted-foreground`}>
@@ -320,6 +338,7 @@ function StepLinks({ keys, shared }: { keys: readonly string[]; shared: Shared }
             >
               {String(number)}. {stepName(step)}
               {bad ? `, ${String(step.outcome)}` : ""}
+              {(shared.notesOn.get(key) ?? 0) > 0 ? ` · ${String(shared.notesOn.get(key))} notes` : ""}
             </Link>
           </li>
         );

@@ -17,6 +17,8 @@ export function markInWords(mark: TurnMark): string {
       return `Proposed to end: ${mark.ground}`;
     case "help not declared":
       return `Help not declared, noticed by ${mark.noticedBy.join(" and ")}`;
+    case "note":
+      return `Note ${String(mark.number)}, by ${mark.writtenBy}`;
   }
 }
 

@@ -1,4 +1,4 @@
-import type { FlightStep } from "@/mechanics/back-office-reading";
+import type { FlightNote, FlightStep } from "@/mechanics/back-office-reading";
 import type { Section } from "@/mechanics/flight-participants";
 import { stepName, stepSentence } from "./flight-words";
 import type { MarkLook } from "./marks";
@@ -18,9 +18,11 @@ export interface MapStep extends MarkLook {
   given: string[];
   follows: string[];
   passedTo: string[];
+  // #181: the notes on the step, shown beside its mark.
+  notes: { number: number; writtenBy: string; text: string }[];
 }
 
-export const mapSteps = (steps: readonly FlightStep[]): MapStep[] =>
+export const mapSteps = (steps: readonly FlightStep[], notes: readonly FlightNote[] = []): MapStep[] =>
   steps.map((s) => ({
     key: s.key,
     participant: s.participant,
@@ -40,4 +42,7 @@ export const mapSteps = (steps: readonly FlightStep[]): MapStep[] =>
     given: s.given,
     follows: s.follows,
     passedTo: s.passedTo,
+    notes: notes
+      .filter((n) => n.on.kind === "a step" && n.on.key === s.key)
+      .map(({ number, writtenBy, text }) => ({ number, writtenBy, text })),
   }));

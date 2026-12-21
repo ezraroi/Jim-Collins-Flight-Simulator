@@ -1,6 +1,6 @@
 # The back office is a service of its own, and shares only the mechanics with the pilots' service
 
-Decided jointly with Roi on 20 December 2026 ([#102](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/102)). Not yet built.
+Decided jointly with Roi on 20 December 2026 ([#102](https://github.com/ezraroi/Jim-Collins-Flight-Simulator/issues/102)).
 
 The back office is where the design team reads flights: each flight's events, what each model call was sent and answered, and the notes written on them. Nearly all of that must never reach a pilot (MVP §8). So the back office is a web service of its own, at its own address, open only on the laptop, and the pilots' web service holds none of its pages. Its screens live in `src/back-office/`, which neither imports `src/app/` or `src/worker/` nor is imported by them. Everything both web services need, such as reading the flight record, building its views, counting and writing a note, lives once in `src/mechanics/`.
 

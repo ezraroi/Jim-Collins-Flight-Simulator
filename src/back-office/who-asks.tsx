@@ -3,17 +3,17 @@ import { useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { ACROSS_FLIGHTS } from "./count-words";
 
-// #181; #182
+// #181; #182: with no sign-in, who asked or who wrote is asked for, and the last one is remembered in the browser.
 const REMEMBERED = "back-office:who";
 
-export function WhoAsks({ id }: { id: string }) {
+export function WhoAsks({ id, label = ACROSS_FLIGHTS.whoAsks }: { id: string; label?: string }) {
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (field.current !== null) field.current.value = window.localStorage.getItem(REMEMBERED) ?? "";
   }, []);
   return (
     <label htmlFor={id} className="flex flex-col gap-1 text-sm">
-      {ACROSS_FLIGHTS.whoAsks}
+      {label}
       <Input
         id={id}
         ref={field}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ACROSS_FLIGHTS } from "./count-words";
+import { NOTE_WORDS } from "./note-words";
 
 export function BackOfficeNav() {
   return (
@@ -12,6 +13,9 @@ export function BackOfficeNav() {
       </Link>
       <Link href="/session-analyzer" className="text-primary underline">
         {ACROSS_FLIGHTS.outstanding}
+      </Link>
+      <Link href="/notes" className="text-primary underline">
+        {NOTE_WORDS.every}
       </Link>
     </nav>
   );

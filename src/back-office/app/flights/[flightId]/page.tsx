@@ -5,6 +5,8 @@ import { FlightMap } from "../../../flight-map";
 import { OPEN_ANYWAY, startedInWords, storyInWords } from "../../../flight-words";
 import { FindInFlight, WhoWasGivenWhat } from "../../../given-and-found";
 import { mapSteps } from "../../../map-steps";
+import { NOTE_WORDS } from "../../../note-words";
+import { NoteForm, NoteList } from "../../../notes";
 import { Legend } from "../../../marks";
 import { reading } from "../../../services";
 import { StepDetail } from "../../../step-detail";
@@ -21,7 +23,7 @@ export default async function Flight({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { flightId } = await params;
-  const { "open-anyway": anyway, step: picked, find, view: viewed } = await searchParams;
+  const { "open-anyway": anyway, step: picked, find, view: viewed, noted, refused } = await searchParams;
   const openAnyway = anyway === OPEN_ANYWAY_VALUE;
   const read = await reading().flight(flightId, { openAnyway });
   if (read.kind === "no such flight")
@@ -53,7 +55,7 @@ export default async function Flight({
         </form>
       </main>
     );
-  const { facts, story, steps } = read.flight;
+  const { facts, story, steps, notes, nextNote } = read.flight;
   const findText = typeof find === "string" ? find : "";
   // #180: the map is the view a flight opens on; the conversation is the other.
   const inConversation = viewed === CONVERSATION;
@@ -70,10 +72,29 @@ export default async function Flight({
     return `/flights/${flightId}?${query.toString()}`;
   };
   const hrefOf = (step: number) => addressOf(step, inConversation);
+  // #181: a note's form comes back to the page it was written on.
+  const back = addressOf(number, inConversation).split("?")[1] ?? "";
   const opened = number === null ? null : await reading().step(flightId, number, { openAnyway });
+  const stepNotes = (key: string) => notes.filter((n) => n.on.kind === "a step" && n.on.key === key);
   const detail =
     opened === null ? null : opened.kind === "open" ? (
-      <StepDetail opened={opened.step} hrefOf={hrefOf} />
+      <StepDetail
+        opened={opened.step}
+        hrefOf={hrefOf}
+        notes={
+          <>
+            {stepNotes(opened.step.step.key).length === 0 ? null : <NoteList notes={stepNotes(opened.step.step.key)} />}
+            <NoteForm
+              flightId={flightId}
+              on={opened.step.step.key}
+              number={nextNote}
+              openAnyway={openAnyway}
+              back={back}
+              label={NOTE_WORDS.writeOnStep}
+            />
+          </>
+        }
+      />
     ) : (
       <p role="alert">This flight holds no step {String(number)}.</p>
     );
@@ -97,6 +118,33 @@ export default async function Flight({
           </li>
         ))}
       </ul>
+      <section aria-label={NOTE_WORDS.title} className="space-y-3 rounded-xl border border-border bg-card p-4">
+        <h2 className="text-lg font-semibold">{NOTE_WORDS.title}</h2>
+        {typeof noted === "string" ? <p role="status">Note {noted} is written.</p> : null}
+        {typeof refused === "string" ? (
+          <p role="alert" className="text-destructive">
+            No note was written: {refused}
+          </p>
+        ) : null}
+        {notes.length === 0 ? (
+          <p className="text-muted-foreground">{NOTE_WORDS.none}</p>
+        ) : (
+          <NoteList notes={notes} hrefOf={hrefOf} />
+        )}
+        <details>
+          <summary className="cursor-pointer text-primary">{NOTE_WORDS.write}</summary>
+          <div className="pt-3">
+            <NoteForm
+              flightId={flightId}
+              on={null}
+              number={nextNote}
+              openAnyway={openAnyway}
+              back={back}
+              label={NOTE_WORDS.onTheFlight}
+            />
+          </div>
+        </details>
+      </section>
       <nav aria-label="The flight's views" className="flex gap-1 rounded-lg border border-border p-1 w-fit">
         {[
           { name: "The map", conversation: false },
@@ -118,7 +166,7 @@ export default async function Flight({
         <>
           <section aria-label="The map" className="space-y-3 rounded-xl border border-border bg-card p-4">
             <FlightMap
-              steps={mapSteps(steps)}
+              steps={mapSteps(steps, notes)}
               selected={selected}
               picked={Object.fromEntries(steps.map((s, i) => [s.key, hrefOf(i + 1)]))}
             />

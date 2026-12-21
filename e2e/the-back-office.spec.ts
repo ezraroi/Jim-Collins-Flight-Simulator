@@ -10,6 +10,7 @@ import { FOURTH_PILOT, setPassword, signIn, SIXTH_PILOT } from "./sign-in";
 const WITHIN = 45_000;
 const BACK_OFFICE_TITLE = "<title>Back office</title>";
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
+const NOTE_TEXT = "The reply asked the right question before the client gave the numbers.";
 const FIRST_TURN = z
   .object({ turns: z.array(z.object({ message: z.string() })).min(1) })
   .parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-turns.json", "utf8"))).turns[0]?.message;
@@ -25,7 +26,7 @@ test("the pilots' web service serves no route of the back office, which serves e
   }
 });
 
-test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on the map (#177, #178; MVP §1; IF-04)", async ({
+test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on the map, where a note written on a step is beside it after a reload (#177, #178, #181; MVP §1; IF-04)", async ({
   page,
   request,
   context,
@@ -149,6 +150,30 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(
     reader.getByRole("region", { name: "The step" }).getByRole("heading", { name: /Pilot, reply 1/ }),
   ).toBeVisible();
+
+  // #181: a note written on a step is beside it after a reload, on the map, in the step panel and in the conversation.
+  const noteForm = reader.getByRole("form", { name: "Write a note on this step" });
+  await noteForm.getByLabel("Who writes it").fill("Roi");
+  await noteForm.getByLabel("The note").fill(NOTE_TEXT);
+  await noteForm.getByRole("button", { name: "Write the note" }).click();
+  await expect(reader.getByRole("status").filter({ hasText: "Note 1 is written." })).toBeVisible();
+  await reader.reload();
+  const notes = reader.getByRole("region", { name: "Notes", exact: true });
+  await expect(notes).toContainText(NOTE_TEXT);
+  await expect(notes.getByRole("link", { name: /^step \d+$/ })).toBeVisible();
+  await expect(map.getByRole("button", { name: "The pilot replied to turn 1. (1 note)" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const noted = reader.getByRole("region", { name: "The step" }).getByRole("region", { name: "Notes on this step" });
+  await expect(noted).toContainText(NOTE_TEXT);
+  await expect(noted.getByLabel("Who writes it")).toHaveValue("Roi");
+  await scan(reader);
+  await views.getByRole("link", { name: "The conversation" }).click();
+  await expect(reply.getByRole("list", { name: "Marks" })).toContainText(NOTE_TEXT);
+  await reader.goto(backOffice("/notes"));
+  await expect(reader.getByRole("listitem").filter({ hasText: NOTE_TEXT })).toContainText("by Roi");
+  await scan(reader);
 });
 
 test("a Hebrew flight's recorded turns read right to left in the conversation (#180; IF-32, IF-38)", async ({

@@ -140,13 +140,13 @@ export interface FlightNote {
 }
 
 // #181: every note across flights; an active flight's notes withhold their text and step (decisions of 21 December 2026, 2).
-export type ListedNote =
+type ListedNote =
   | (FlightNote & { active: false; pilot: string })
   | (Pick<FlightNote, "key" | "flightId" | "number" | "writtenBy" | "at"> & { active: true; pilot: string });
 
 // #181: a note to write. `on` is a step's number on the map or its key, or null for the whole flight;
 // `number` is the note's number the writer's form was opened with, so a double submit writes one note.
-export interface NewNote {
+interface NewNote {
   writtenBy: string;
   text: string;
   on: number | string | null;

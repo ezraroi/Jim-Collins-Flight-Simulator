@@ -7,7 +7,16 @@ import { LINK_WORDS, OUTCOME_HEADINGS, SINCE_WORDS, stepHeading } from "./step-w
 
 // #179: one step in full: what went in, the call, what came out and who received it next. It is drawn from the step
 // alone and the links it is given, so the conversation's panel (#180) can show the same detail beside the turns.
-export function StepDetail({ opened, hrefOf }: { opened: OpenedStep; hrefOf: (number: number) => string }) {
+// #181: the notes on the step, and the form to write one, sit under its heading.
+export function StepDetail({
+  opened,
+  hrefOf,
+  notes = null,
+}: {
+  opened: OpenedStep;
+  hrefOf: (number: number) => string;
+  notes?: ReactNode;
+}) {
   const { step, context, call, timing, came, recordedObject, event } = opened;
   return (
     <section aria-label="The step" className="space-y-5 rounded-xl border border-border bg-card p-5">
@@ -33,6 +42,8 @@ export function StepDetail({ opened, hrefOf }: { opened: OpenedStep; hrefOf: (nu
           ) : null}
         </nav>
       </header>
+
+      {notes === null ? null : <Part title="Notes on this step">{notes}</Part>}
 
       <Part title="What went in">
         <Links
