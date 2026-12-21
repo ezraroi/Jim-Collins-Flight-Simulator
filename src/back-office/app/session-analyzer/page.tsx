@@ -59,7 +59,14 @@ export default async function SessionAnalyzerOutstanding({
                   </Link>
                 </td>
                 <td className="px-3 py-2 align-top">{o.pilot}</td>
-                <td className="px-3 py-2 align-top">{standsInWords(o)}</td>
+                <td className="px-3 py-2 align-top">
+                  {o.active ? (
+                    <span className="me-2 rounded-full bg-primary px-2 py-0.5 text-sm text-primary-foreground">
+                      Active
+                    </span>
+                  ) : null}
+                  {standsInWords(o)}
+                </td>
                 {o.stands.stands === "failed for good" ? (
                   <td className="px-3 py-2 align-top">
                     <form action={runSessionAnalyzerAgain} className="flex items-end gap-3">

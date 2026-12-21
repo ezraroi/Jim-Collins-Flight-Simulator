@@ -44,12 +44,9 @@ export interface Count {
 }
 
 // sweep.ts, `sessionAnalyzerOwing`: an ended flight as the sweep reads it.
-export interface Outstanding {
-  flightId: string;
-  pilotId: string;
-  pilot: string;
-  stands: Owing["stands"];
-}
+export type Outstanding = { flightId: string; pilotId: string; pilot: string } & (
+  { active: false; stands: Owing["stands"] } | { active: true; stands: Pick<Owing["stands"], "stands"> }
+);
 
 type Reopen = { flightId: string } | { everyFailedForGood: true };
 
@@ -427,14 +424,14 @@ export function acrossFlights(services: AcrossFlightsServices): AcrossFlights {
   const outstanding = async (): Promise<Outstanding[]> => {
     const shown = await shownPilots();
     const owing = await sessionAnalyzerOwing(services);
-    const pilots = new Map(
-      (await Promise.all(owing.map(({ flightId }) => store.requestOf(flightId)))).flatMap((request) =>
-        request === undefined ? [] : [[request.flightId, request.pilotId] as const],
-      ),
-    );
-    return owing.map(({ flightId, stands }) => {
-      const pilotId = pilots.get(flightId) ?? "";
-      return { flightId, pilotId, pilot: shown.get(pilotId) ?? pilotId, stands };
+    const records = await Promise.all(owing.map(({ flightId }) => store.summarizedFlights({ flightId })));
+    return owing.map(({ flightId, stands }, at): Outstanding => {
+      const record = records[at]?.[0] ?? [];
+      const pilotId = record[0]?.pilotId ?? "";
+      const facts = { flightId, pilotId, pilot: shown.get(pilotId) ?? pilotId };
+      return isActiveFlight(record)
+        ? { ...facts, active: true, stands: { stands: stands.stands } }
+        : { ...facts, active: false, stands };
     });
   };
   return {

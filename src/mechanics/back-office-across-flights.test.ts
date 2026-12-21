@@ -447,12 +447,14 @@ describe("the back office lists every ended flight whose Session Analyzer work i
         flightId: owed.flightId,
         pilotId,
         pilot: "Dana Levi",
+        active: false,
         stands: { stands: "owed", due: owing(owed.events).find((e) => e.step === "end flight")?.at, retry: 0 },
       },
       {
         flightId: failed.flightId,
         pilotId,
         pilot: "Dana Levi",
+        active: false,
         stands: { stands: "failed for good", reason: "BACK-OFFICE: the job expired" },
       },
     ]);
@@ -462,6 +464,20 @@ describe("the back office lists every ended flight whose Session Analyzer work i
     expect(queued).toContainEqual({ flightId: owed.flightId, retry: 0 });
     expect(queued).not.toContainEqual(expect.objectContaining({ flightId: failed.flightId }));
     expect(queued).not.toContainEqual(expect.objectContaining({ flightId: done.flightId }));
+  });
+
+  test("an active flight is listed marked active with its reason withheld, as the flights list shows it, and is still run again when asked (IF-04)", async () => {
+    const pilotId = newId("52000000");
+    const failed = flown(pilotId);
+    await appended(failedForGood(failed.events).filter((e) => e.step !== "debrief closed"));
+    expect(await outstandingOf(pilotId)).toStrictEqual([
+      { flightId: failed.flightId, pilotId, pilot: pilotId, active: true, stands: { stands: "failed for good" } },
+    ]);
+    sent.length = 0;
+    expect(await across().reopenSessionAnalyzer({ flightId: failed.flightId }, "Roi")).toStrictEqual([
+      { flightId: failed.flightId, reopened: { ok: true, value: { flightId: failed.flightId, retry: 3 } } },
+    ]);
+    expect(sent).toStrictEqual([{ name: "session-analyzer", data: { flightId: failed.flightId, retry: 3 } }]);
   });
 
   test("running one failed flight again writes session analyzer reopened with who asked, and queues one job", async () => {
