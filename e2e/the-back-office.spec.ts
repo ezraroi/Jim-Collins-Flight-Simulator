@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { z } from "zod/v4";
 import { ENGLISH_WORDS } from "../src/authored/interface-words";
 import { backOffice, backOfficeRoutes } from "./back-office";
 import { pilotIdOf, scan } from "./flight-record";
@@ -6,6 +8,10 @@ import { FOURTH_PILOT, setPassword, signIn } from "./sign-in";
 
 const WITHIN = 45_000;
 const BACK_OFFICE_TITLE = "<title>Back office</title>";
+const MOVE_MARKER = "PLANTED-MOVE-MARKER";
+const FIRST_TURN = z
+  .object({ turns: z.array(z.object({ message: z.string() })).min(1) })
+  .parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-turns.json", "utf8"))).turns[0]?.message;
 
 test("the pilots' web service serves no route of the back office, which serves each of them on its own address (ADR 0002)", async ({
   request,
@@ -97,6 +103,18 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(story.getByText("Debrief: came")).toBeVisible();
   await expect(story.getByText("Ended: by the pilot", { exact: false })).toBeVisible();
   await map.getByRole("button", { name: "The pilot asked for a flight." }).hover();
-  await expect(reader.getByRole("status")).toContainText("Passed on to");
+  await expect(reader.getByRole("status")).toContainText("Followed by");
+  await expect(reader.getByRole("status")).toContainText("inferred: not recorded");
+  await scan(reader);
+
+  await map.getByRole("button", { name: "The client spoke, turn 1. It reached the pilot." }).click();
+  await expect(reader).toHaveURL(/step=/);
+  const detail = reader.getByRole("region", { name: "The step" });
+  await expect(detail.getByRole("heading", { name: /Runtime, turn 1/ })).toBeVisible();
+  await expect(detail.getByRole("region", { name: "The hidden Runtime Move" })).toContainText(MOVE_MARKER);
+  await expect(detail.getByRole("region", { name: "The words the pilot saw" })).toContainText(
+    (FIRST_TURN ?? "").slice(0, 60),
+  );
+  await expect(detail.getByRole("region", { name: "Its assembled context" })).toBeVisible();
   await scan(reader);
 });

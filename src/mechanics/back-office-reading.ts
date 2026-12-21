@@ -13,6 +13,7 @@ import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import type { SessionEvidencePackage } from "@/authored/session-evidence-package.schema";
 import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { callBefore, openedStep, type OpenedStep } from "./back-office-step";
 import { standsOf, type Stands } from "./flight-counts";
 import type { Participant, Section } from "./flight-participants";
 import { flightRecordStore, type FlightRecordStore } from "./flight-record-store";
@@ -136,10 +137,19 @@ export type FlightReading =
   | { kind: "closed while active"; facts: KeyFacts & { active: true } }
   | { kind: "open"; flight: OpenedFlight };
 
+// #179
+type StepReading =
+  | { kind: "no such flight" }
+  | { kind: "closed while active"; facts: KeyFacts & { active: true } }
+  | { kind: "no such step" }
+  | { kind: "open"; step: OpenedStep };
+
 export interface BackOfficeReading {
   flights(): Promise<ListedFlight[]>;
   // MVP §1; DR-0026: an active flight opens only when the caller says so, after a deliberate step.
   flight(flightId: string, options: { openAnyway: boolean }): Promise<FlightReading>;
+  // #179: one step whole, found by its place in recorded order (from 1) or by its key; its full context loads only here.
+  step(flightId: string, which: number | string, options: { openAnyway: boolean }): Promise<StepReading>;
 }
 
 // pilot-directory.ts, `pilotsShown`
@@ -428,6 +438,34 @@ export function backOfficeReading({
           views: viewsOf(record),
           steps: stepsOf(record),
         },
+      };
+    },
+    step: async (flightId, which, { openAnyway }) => {
+      const [record] = await store.summarizedFlights({ flightId });
+      if (record === undefined) return { kind: "no such flight" };
+      const facts = factsOf(record, await shownPilots());
+      if (isActiveFlight(record) && !openAnyway)
+        return { kind: "closed while active", facts: { ...facts, active: true } };
+      const steps = stepsOf(record);
+      const at = typeof which === "number" ? which - 1 : steps.findIndex((s) => s.key === which);
+      const light = steps[at];
+      if (light === undefined) return { kind: "no such step" };
+      const whole = async (e: FlightEvent) => {
+        const read = await store.eventAt(e.pilotId, e);
+        if (read === undefined) throw new Error("a step of the flight is not in the record");
+        return read;
+      };
+      const before = callBefore(steps, at);
+      return {
+        kind: "open",
+        step: openedStep({
+          record,
+          steps,
+          at,
+          event: await whole(light.event),
+          before: before === undefined ? undefined : await whole(before.event),
+          built: viewsOf(record),
+        }),
       };
     },
   };
