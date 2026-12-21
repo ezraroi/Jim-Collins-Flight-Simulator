@@ -1,3 +1,4 @@
+import { text as streamText } from "node:stream/consumers";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import {
@@ -22,6 +23,7 @@ import { systemClockAndIds } from "./src/mechanics/clock-and-ids";
 import { openedStepInWords } from "./src/back-office/step-words";
 import { loadConfig } from "./src/mechanics/config";
 import { countInWords, criterionSource, criterionText, versionsInWords } from "./src/back-office/count-words";
+import { CODING_AGENT, noteInWords } from "./src/back-office/note-words";
 import { commandOf, USAGE } from "./flight-record-command";
 
 const orDash = (value: string | number | null) => (value === null ? "-" : String(value));
@@ -69,11 +71,12 @@ const closedInWords = (facts: Extract<FlightReading, { kind: "closed while activ
 function flightInWords(read: FlightReading): string {
   if (read.kind === "no such flight") return "no such flight";
   if (read.kind === "closed while active") return closedInWords(read.facts);
-  const { facts, story, steps } = read.flight;
+  const { facts, story, steps, notes } = read.flight;
   return [
     `${facts.flightId}  ${facts.active ? `${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  started ${startedInWords(facts.startedAt)}`,
     `  ${storyInWords(story).join("  |  ")}`,
     "",
+    ...(notes.length === 0 ? [] : [...notes.map(noteInWords), ""]),
     ...steps.map(stepInWords),
   ].join("\n");
 }
@@ -100,7 +103,7 @@ if (command.command === "usage") {
 } else {
   const config = loadConfig();
   const pool = new Pool({ connectionString: config.applicationDatabaseUrl });
-  const reading = backOfficeReadingOf(drizzle(pool));
+  const reading = backOfficeReadingOf(drizzle(pool), systemClockAndIds);
   if (command.command === "counts") {
     const counts = await acrossFlightsOf(drizzle(pool), {
       clockAndIds: systemClockAndIds,
@@ -117,6 +120,28 @@ if (command.command === "usage") {
         ? `${JSON.stringify(flights, null, 2)}\n`
         : `${flights.map(listedInWords).join("\n\n") || "no flights"}\n`,
     );
+  } else if (command.command === "note") {
+    // #181: the note's text is read from standard input; the command writes as the coding agent.
+    const text = (await streamText(process.stdin)).trim();
+    const note = await reading.addNote(
+      command.flightId,
+      { writtenBy: CODING_AGENT, text, on: command.step },
+      { openAnyway: command.openAnyway },
+    );
+    process.stdout.write(
+      command.json
+        ? `${JSON.stringify(note, null, 2)}\n`
+        : `${
+            note.kind === "written"
+              ? noteInWords(note.note)
+              : note.kind === "closed while active"
+                ? closedInWords(note.facts)
+                : note.kind === "refused"
+                  ? `refused: ${note.reasons.join("; ")}`
+                  : note.kind
+          }\n`,
+    );
+    if (note.kind !== "written") process.exitCode = 1;
   } else if (command.command === "step") {
     const read = await reading.step(command.flightId, command.step, { openAnyway: command.openAnyway });
     process.stdout.write(

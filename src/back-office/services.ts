@@ -22,7 +22,7 @@ function services(): Services {
     const database = drizzle(new Pool({ connectionString: config.applicationDatabaseUrl }));
     let queue: Promise<JobQueue> | undefined;
     built = {
-      reading: backOfficeReadingOf(database),
+      reading: backOfficeReadingOf(database, systemClockAndIds),
       acrossFlights: acrossFlightsOf(database, {
         clockAndIds: systemClockAndIds,
         pilotAddresses: config.signIn.pilotAddresses,

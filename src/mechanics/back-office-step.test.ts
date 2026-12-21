@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { z } from "zod/v4";
 import { FLIGHT_RECORD_SCHEMA_VERSION, FlightEvent, keyOf, type Step } from "@/authored/flight-record.schema";
 import { backOfficeReading } from "./back-office-reading";
+import { systemClockAndIds } from "./clock-and-ids";
 import { foundIn, whoWasGivenWhat } from "./back-office-step";
 import { migratedTestDatabase } from "./database/test-database";
 import { flightRecordStore } from "./flight-record-store";
@@ -9,7 +10,8 @@ import { fixtureFlownBy } from "./preparation-test-kit";
 
 const database = migratedTestDatabase();
 const store = () => flightRecordStore(database().application);
-const reading = () => backOfficeReading({ store: store(), shownPilots: () => Promise.resolve(new Map()) });
+const reading = () =>
+  backOfficeReading({ store: store(), shownPilots: () => Promise.resolve(new Map()), clockAndIds: systemClockAndIds });
 
 let ids = 0;
 const newId = (prefix: string) => `${prefix}-0000-4000-8000-${String(++ids).padStart(12, "0")}`;

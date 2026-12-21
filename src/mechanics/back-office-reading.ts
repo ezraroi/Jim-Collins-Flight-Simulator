@@ -14,6 +14,7 @@ import type { SessionEvidencePackage } from "@/authored/session-evidence-package
 import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { conversationReading, type ConversationReading } from "./back-office-conversation";
+import type { ClockAndIds } from "./clock-and-ids";
 import { callBefore, openedStep, type OpenedStep } from "./back-office-step";
 import { standsOf, type Stands } from "./flight-counts";
 import type { Participant, Section } from "./flight-participants";
@@ -30,6 +31,7 @@ import {
 } from "./flight-record-views";
 import { pilotsShown } from "./pilot-directory";
 import { hasUsedReport } from "./post-flight-job";
+import { notOk, notOkWith, ok } from "./result";
 import { isActiveFlight } from "./screen-state";
 import { accountNames } from "./sign-in/better-auth-sign-in";
 
@@ -126,8 +128,43 @@ interface BuiltViews {
   sessionEvidencePackage: SessionEvidencePackage | null;
 }
 
+// #181: a note the design team wrote, on the whole flight or on one step of it, by its number on the map.
+export interface FlightNote {
+  key: string;
+  flightId: string;
+  number: number;
+  writtenBy: string;
+  text: string;
+  at: string;
+  on: { kind: "the flight" } | { kind: "a step"; key: string; number: number };
+}
+
+// #181: every note across flights; an active flight's notes withhold their text and step (decisions of 21 December 2026, 2).
+export type ListedNote =
+  | (FlightNote & { active: false; pilot: string })
+  | (Pick<FlightNote, "key" | "flightId" | "number" | "writtenBy" | "at"> & { active: true; pilot: string });
+
+// #181: a note to write. `on` is a step's number on the map or its key, or null for the whole flight;
+// `number` is the note's number the writer's form was opened with, so a double submit writes one note.
+export interface NewNote {
+  writtenBy: string;
+  text: string;
+  on: number | string | null;
+  number?: number;
+}
+
+type NoteWriting =
+  | { kind: "no such flight" }
+  | { kind: "closed while active"; facts: KeyFacts & { active: true } }
+  | { kind: "no such step" }
+  | { kind: "refused"; reasons: string[] }
+  | { kind: "written"; note: FlightNote };
+
 interface OpenedFlight {
   facts: KeyFacts & { active: boolean };
+  // #181: the flight's notes, oldest first, and the number the next one takes.
+  notes: FlightNote[];
+  nextNote: number;
   story: FlightStory;
   views: BuiltViews;
   steps: FlightStep[];
@@ -153,6 +190,10 @@ export interface BackOfficeReading {
   flight(flightId: string, options: { openAnyway: boolean }): Promise<FlightReading>;
   // #179: one step whole, found by its place in recorded order (from 1) or by its key; its full context loads only here.
   step(flightId: string, which: number | string, options: { openAnyway: boolean }): Promise<StepReading>;
+  // #181: every note, newest first.
+  notes(): Promise<ListedNote[]>;
+  // #181: one note, written under the flight's lock at the next free number; never edited.
+  addNote(flightId: string, note: NewNote, options: { openAnyway: boolean }): Promise<NoteWriting>;
 }
 
 // pilot-directory.ts, `pilotsShown`
@@ -410,22 +451,136 @@ function listed(record: FlightRecord, shown: ReadonlyMap<string, string>): Liste
     turns: has(record, "package flown") ? deliveredTurns(record).length : null,
     modelCalls: record.filter(isModelCall).length,
     flags: flagsOf(record),
-    shape: record.map(markOf),
+    shape: stepsAndNotes(record).steps.map(markOf),
   };
 }
+
+type NoteEvent = Extract<FlightEvent, { step: "note" }>;
+const isNote = (e: FlightEvent): e is NoteEvent => e.step === "note";
+
+// #181: a flight's notes stand beside its steps and are none of them, so a note never moves a step's number.
+const stepsAndNotes = (record: FlightRecord) => ({
+  steps: record.filter((e) => !isNote(e)),
+  notes: record.filter(isNote),
+});
+
+function notesOf(record: FlightRecord): FlightNote[] {
+  const { steps, notes } = stepsAndNotes(record);
+  const numberOf = new Map(steps.map((e, i) => [keyOf(e), i + 1]));
+  return notes
+    .map((e) => {
+      const { on } = e.data;
+      const key = on === "the flight" ? null : keyOf(on);
+      return {
+        key: keyOf(e),
+        flightId: e.flightId,
+        number: Number(e.attempt),
+        writtenBy: e.data.writtenBy,
+        text: e.data.text,
+        at: e.at,
+        on:
+          key === null
+            ? { kind: "the flight" as const }
+            : { kind: "a step" as const, key, number: numberOf.get(key) ?? 0 },
+      };
+    })
+    .sort((a, b) => a.number - b.number);
+}
+
+const nextNoteOf = (record: FlightRecord) => Math.max(0, ...record.filter(isNote).map((e) => Number(e.attempt))) + 1;
 
 // ADR 0002; #176
 export function backOfficeReading({
   store,
   shownPilots,
+  clockAndIds,
 }: {
   store: FlightRecordStore;
   shownPilots: PilotsShown;
+  clockAndIds: ClockAndIds;
 }): BackOfficeReading {
   return {
     flights: async () => {
       const shown = await shownPilots();
       return (await store.summarizedFlights()).map((record) => listed(record, shown)).reverse();
+    },
+    notes: async () => {
+      const shown = await shownPilots();
+      return (await store.summarizedFlights())
+        .flatMap((record): ListedNote[] => {
+          const pilot = factsOf(record, shown).pilot;
+          return notesOf(record).map((note) =>
+            isActiveFlight(record)
+              ? {
+                  active: true,
+                  pilot,
+                  key: note.key,
+                  flightId: note.flightId,
+                  number: note.number,
+                  writtenBy: note.writtenBy,
+                  at: note.at,
+                }
+              : { ...note, active: false, pilot },
+          );
+        })
+        .sort((a, b) => (a.at === b.at ? b.number - a.number : a.at < b.at ? 1 : -1));
+    },
+    addNote: async (flightId, { writtenBy, text, on, number }, { openAnyway }) => {
+      const refusals: Exclude<NoteWriting, { kind: "written" } | { kind: "refused" }>[] = [];
+      const written = await store.appendTo(flightId, (record) => {
+        const request = of(record, "request")[0];
+        if (request === undefined) {
+          refusals.push({ kind: "no such flight" });
+          return notOk("no such flight");
+        }
+        if (isActiveFlight(record) && !openAnyway) {
+          refusals.push({ kind: "closed while active", facts: { ...factsOf(record, new Map()), active: true } });
+          return notOk("closed while active");
+        }
+        const { steps } = stepsAndNotes(record);
+        const step = on === null ? null : typeof on === "number" ? steps[on - 1] : steps.find((e) => keyOf(e) === on);
+        if (step === undefined) {
+          refusals.push({ kind: "no such step" });
+          return notOk("no such step");
+        }
+        const next = nextNoteOf(record);
+        if (number !== undefined && number !== next)
+          return notOkWith([`note ${String(number)} is taken: this flight's next note is ${String(next)}`]);
+        return ok({
+          flightId,
+          step: "note" as const,
+          attempt: String(next),
+          turnIndex: 0,
+          retry: 0,
+          pilotId: request.pilotId,
+          at: clockAndIds.now(),
+          data: {
+            writtenBy,
+            text,
+            on:
+              step === null
+                ? ("the flight" as const)
+                : {
+                    flightId,
+                    step: step.step,
+                    attempt: step.attempt,
+                    turnIndex: step.turnIndex,
+                    retry: step.retry,
+                  },
+          },
+        });
+      });
+      const [refusal] = refusals;
+      if (refusal !== undefined) {
+        if (refusal.kind !== "closed while active") return refusal;
+        const shown = await shownPilots();
+        return { ...refusal, facts: { ...refusal.facts, pilot: pilotShown(shown, refusal.facts.pilotId) } };
+      }
+      if (!written.ok) return { kind: "refused", reasons: written.reasons };
+      const [record] = await store.summarizedFlights({ flightId });
+      const note = notesOf(record ?? []).find((n) => n.key === keyOf(written.value));
+      if (note === undefined) throw new Error("a note written is not in the record");
+      return { kind: "written", note };
     },
     flight: async (flightId, { openAnyway }) => {
       const [record] = await store.summarizedFlights({ flightId });
@@ -433,14 +588,18 @@ export function backOfficeReading({
       const facts = factsOf(record, await shownPilots());
       if (isActiveFlight(record) && !openAnyway)
         return { kind: "closed while active", facts: { ...facts, active: true } };
+      const { steps } = stepsAndNotes(record);
+      const notes = notesOf(record);
       return {
         kind: "open",
         flight: {
           facts: { ...facts, active: isActiveFlight(record) },
-          story: storyOf(record, facts.pilot),
-          views: viewsOf(record),
-          steps: stepsOf(record),
-          conversation: conversationReading(record),
+          notes,
+          nextNote: nextNoteOf(record),
+          story: storyOf(steps, facts.pilot),
+          views: viewsOf(steps),
+          steps: stepsOf(steps),
+          conversation: conversationReading(steps, notes),
         },
       };
     },
@@ -450,7 +609,8 @@ export function backOfficeReading({
       const facts = factsOf(record, await shownPilots());
       if (isActiveFlight(record) && !openAnyway)
         return { kind: "closed while active", facts: { ...facts, active: true } };
-      const steps = stepsOf(record);
+      const { steps: events } = stepsAndNotes(record);
+      const steps = stepsOf(events);
       const at = typeof which === "number" ? which - 1 : steps.findIndex((s) => s.key === which);
       const light = steps[at];
       if (light === undefined) return { kind: "no such step" };
@@ -463,12 +623,12 @@ export function backOfficeReading({
       return {
         kind: "open",
         step: openedStep({
-          record,
+          record: events,
           steps,
           at,
           event: await whole(light.event),
           before: before === undefined ? undefined : await whole(before.event),
-          built: viewsOf(record),
+          built: viewsOf(events),
         }),
       };
     },
@@ -476,8 +636,9 @@ export function backOfficeReading({
 }
 
 // The back office and its command read through this one reading (#176, *The command*).
-export const backOfficeReadingOf = (database: NodePgDatabase): BackOfficeReading =>
+export const backOfficeReadingOf = (database: NodePgDatabase, clockAndIds: ClockAndIds): BackOfficeReading =>
   backOfficeReading({
     store: flightRecordStore(database),
+    clockAndIds,
     shownPilots: async () => pilotsShown(database, await accountNames(database)),
   });

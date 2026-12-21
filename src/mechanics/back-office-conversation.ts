@@ -13,11 +13,11 @@ export type Fold = (typeof FOLDS)[number];
 
 type TurnPlace = `${"runtime" | "pilot"} turn ${string}`;
 
-// Where a step sits in the conversation. "notes" is kept for the design team's notes (#181), shown apart.
-export type Place = Fold | "the scene" | "the ending" | "notes" | TurnPlace;
+// Where a step sits in the conversation.
+export type Place = Fold | "the scene" | "the ending" | TurnPlace;
 
 // #180: a quiet mark beside a turn, each read from the record and the existing views; the back office judges nothing.
-// #181 adds the mark of a note.
+// #181: a note on the step is a mark beside its turn or the scene, the note's text with it.
 export type TurnMark =
   | {
       kind: "try not delivered";
@@ -30,7 +30,17 @@ export type TurnMark =
   | { kind: "facts revealed"; factIds: string[] }
   | { kind: "pressure added"; perturbationId: string }
   | { kind: "proposed to end"; ground: NonNullable<RuntimeMove["endProposal"]>["ground"] }
-  | { kind: "help not declared"; noticedBy: ("Evaluator" | "Session Analyzer")[] };
+  | { kind: "help not declared"; noticedBy: ("Evaluator" | "Session Analyzer")[] }
+  | { kind: "note"; key: string; number: number; writtenBy: string; text: string };
+
+// back-office-reading.ts, `FlightNote`
+interface NoteOnAStep {
+  key: string;
+  number: number;
+  writtenBy: string;
+  text: string;
+  on: { kind: "the flight" } | { kind: "a step"; key: string };
+}
 
 export interface ConversationTurn {
   from: "client" | "simulator" | "pilot";
@@ -75,7 +85,7 @@ export interface ConversationReading {
   feedback: Feedback[];
 }
 
-const AFTER: Partial<Record<Step, Fold | "notes">> = {
+const AFTER: Partial<Record<Step, Fold>> = {
   consolidator: "consolidation",
   "consolidation failed": "consolidation",
   "consolidation closed": "consolidation",
@@ -96,7 +106,6 @@ const AFTER: Partial<Record<Step, Fold | "notes">> = {
   "session evidence package": "session analysis",
   "undeclared-help comparison": "session analysis",
   "dropped declarations": "session analysis",
-  "design-team read": "notes",
 };
 
 const has = (record: FlightRecord, step: Step) => record.some((e) => e.step === step);
@@ -166,7 +175,7 @@ function feedbackOf(record: FlightRecord): Feedback[] {
 }
 
 // #180: the flight read as the pilot lived it, each step of the record given its one place.
-export function conversationReading(record: FlightRecord): ConversationReading {
+export function conversationReading(record: FlightRecord, notes: readonly NoteOnAStep[] = []): ConversationReading {
   const shown = shownTurnEvents(record);
   const helpNoticedBy = noticedBy(record);
   const turns: ConversationTurn[] = shown.map(({ from, turnIndex, text, event }) => {
@@ -209,7 +218,7 @@ export function conversationReading(record: FlightRecord): ConversationReading {
   const places: Record<string, Place> = {};
   record.forEach((e: FlightEvent, at) => {
     const key = keyOf(e);
-    if (sceneAt === -1 || at < sceneAt) places[key] = AFTER[e.step] === "notes" ? "notes" : "before the flight";
+    if (sceneAt === -1 || at < sceneAt) places[key] = "before the flight";
     else if (e.step === "scene shown") places[key] = "the scene";
     else if (e.step === "end flight") places[key] = "the ending";
     else if (e.step === "pilot message") places[key] = `pilot turn ${String(e.turnIndex)}`;
@@ -230,6 +239,19 @@ export function conversationReading(record: FlightRecord): ConversationReading {
     } else if (e.step === "debrief shown") places[key] = e.attempt === "" ? "debrief" : "disputes and feedback";
     else places[key] = AFTER[e.step] ?? "before the flight";
   });
+  for (const note of notes) {
+    if (note.on.kind === "the flight") continue;
+    const place = places[note.on.key];
+    const mark: TurnMark = {
+      kind: "note",
+      key: note.key,
+      number: note.number,
+      writtenBy: note.writtenBy,
+      text: note.text,
+    };
+    if (place === "the scene") scene?.marks.push(mark);
+    else turns.find((t) => t.place === place)?.marks.push(mark);
+  }
   const folds: Record<Fold, string[]> = {
     "before the flight": [],
     consolidation: [],

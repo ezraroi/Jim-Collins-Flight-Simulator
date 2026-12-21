@@ -43,6 +43,33 @@ describe("npm run flight-record -- <command> reads its command (#177, #178, #182
     expect(commandOf(["step", "f-1", "2", "3"])).toEqual({ command: "usage" });
   });
 
+  test("note writes a note as the coding agent on a flight, or on one step named by its number or its key, its text read from standard input, an active flight's only with --open-anyway (#181)", () => {
+    expect(commandOf(["note", "f-1"])).toEqual({
+      command: "note",
+      flightId: "f-1",
+      step: null,
+      json: false,
+      openAnyway: false,
+    });
+    expect(commandOf(["note", "f-1", "7", "--open-anyway"])).toEqual({
+      command: "note",
+      flightId: "f-1",
+      step: 7,
+      json: false,
+      openAnyway: true,
+    });
+    expect(commandOf(["note", "f-1", "f-1 | runtime |  | 3 | 0", "--json"])).toEqual({
+      command: "note",
+      flightId: "f-1",
+      step: "f-1 | runtime |  | 3 | 0",
+      json: true,
+      openAnyway: false,
+    });
+    expect(commandOf(["note"])).toEqual({ command: "usage" });
+    expect(commandOf(["note", "f-1", "2", "3"])).toEqual({ command: "usage" });
+    expect(commandOf(["note", "f-1", "--by", "Roi"])).toEqual({ command: "usage" });
+  });
+
   test("anything else prints the usage", () => {
     expect(commandOf([])).toEqual({ command: "usage" });
     expect(commandOf(["show"])).toEqual({ command: "usage" });

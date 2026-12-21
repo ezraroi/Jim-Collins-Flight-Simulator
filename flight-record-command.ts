@@ -5,6 +5,7 @@ export type FlightRecordCommand =
   | { command: "show"; flightId: string; json: boolean; openAnyway: boolean }
   | { command: "counts"; json: boolean }
   | { command: "step"; flightId: string; step: number | string; json: boolean; openAnyway: boolean }
+  | { command: "note"; flightId: string; step: number | string | null; json: boolean; openAnyway: boolean }
   | { command: "usage" };
 
 export const USAGE = [
@@ -13,7 +14,10 @@ export const USAGE = [
   "  show <flight> [--json] [--open-anyway]   one flight: its story and its steps; an active flight opens only with --open-anyway",
   "  counts [--json]                          the counts across flights, each with the flights it counts, by pilot and Role Contract version",
   "  step <flight> <step> [--json] [--open-anyway]   one step whole, named by its number in show or by its key",
+  "  note <flight> [<step>] [--json] [--open-anyway] < note.md   a note as the coding agent, on the flight or on one step; never edited",
 ].join("\n");
+
+const stepNamed = (step: string) => (/^[1-9]\d*$/.test(step) ? Number(step) : step);
 
 const OPTIONS = { json: { type: "boolean" }, "open-anyway": { type: "boolean" } } as const;
 
@@ -28,6 +32,14 @@ export function commandOf(argv: readonly string[]): FlightRecordCommand {
   if (name === "show" && flightId !== undefined && more.length === 0 && options.every((o) => o in OPTIONS))
     return { command: "show", flightId, json, openAnyway: parsed.values["open-anyway"] === true };
   const [step, ...extra] = more;
+  if (name === "note" && flightId !== undefined && extra.length === 0 && options.every((o) => o in OPTIONS))
+    return {
+      command: "note",
+      flightId,
+      step: step === undefined ? null : stepNamed(step),
+      json,
+      openAnyway: parsed.values["open-anyway"] === true,
+    };
   if (
     name === "step" &&
     flightId !== undefined &&
@@ -38,7 +50,7 @@ export function commandOf(argv: readonly string[]): FlightRecordCommand {
     return {
       command: "step",
       flightId,
-      step: /^[1-9]\d*$/.test(step) ? Number(step) : step,
+      step: stepNamed(step),
       json,
       openAnyway: parsed.values["open-anyway"] === true,
     };

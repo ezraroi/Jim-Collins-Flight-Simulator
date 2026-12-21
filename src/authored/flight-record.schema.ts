@@ -9,7 +9,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.11";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.12";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -51,11 +51,11 @@ export const Step = z.enum([
   "undeclared-help comparison",
   "dropped declarations",
   "shared quotes",
-  "design-team read",
+  "note",
 ]);
 
 /** MVP §11, *The Run Harness* */
-type AttemptPart = "none" | "package" | "dispute or first debrief" | "dispute" | "read";
+type AttemptPart = "none" | "package" | "dispute or first debrief" | "dispute" | "note";
 
 /** MVP §11, *The Run Harness* */
 export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; turnIndex: boolean; retry: boolean }> = {
@@ -94,7 +94,7 @@ export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; tur
   "undeclared-help comparison": { attempt: "none", turnIndex: false, retry: false },
   "dropped declarations": { attempt: "none", turnIndex: false, retry: false },
   "shared quotes": { attempt: "none", turnIndex: false, retry: false },
-  "design-team read": { attempt: "read", turnIndex: false, retry: false },
+  note: { attempt: "note", turnIndex: false, retry: false },
 };
 
 export const MODEL_CALL_STEPS = {
@@ -348,21 +348,37 @@ const DATA = {
     .describe(
       "Code's record of the pilot quotes the consolidation and the debrief both cite, kept as it was made (#121's forks). Whether it calls for the design-team read is read from its list.",
     ),
-  "design-team read": z
+  note: z
     .object({
-      readBy: text,
-      why: z.enum(["a flight visibly went wrong", "a criterion dispute", "a package problem the Evaluator recorded"]),
-      findings: text,
+      writtenBy: text.describe(
+        'Who wrote the note: the name the writer gave in the back office, or "the coding agent".',
+      ),
+      text: text.describe("The note, as written. It is never edited; a second thought is a new note."),
+      on: z
+        .union([
+          z.literal("the flight"),
+          z
+            .object({
+              flightId: id,
+              step: Step,
+              attempt: z.string(),
+              turnIndex: z.number().int(),
+              retry: z.number().int(),
+            })
+            .strict()
+            .describe("The five-part key of the one step of this flight the note is on."),
+        ])
+        .describe("What the note is on: the whole flight, or one step of it."),
     })
     .strict()
     .describe(
-      "The design-team read of the Flight Package against its outcome (MVP §1, §5 row 10). Which pilot flew it is the event's pilotId (MVP §9).",
+      "A note the design team wrote from the design-team read, on the flight or on one step of it (MVP §1, §5 row 10). Its attempt is its number within the flight. Which pilot flew the flight is the event's pilotId (MVP §9).",
     ),
 } satisfies Record<z.infer<typeof Step>, z.ZodType>;
 
 const base = {
   flightId: id,
-  attempt: z.string().describe('Which package, dispute or read; "" where the step uses none.'),
+  attempt: z.string().describe('Which package, dispute or note; "" where the step uses none.'),
   turnIndex: z
     .number()
     .int()
@@ -420,7 +436,7 @@ const EVENT_SCHEMAS = {
   "undeclared-help comparison": eventFor("undeclared-help comparison"),
   "dropped declarations": eventFor("dropped declarations"),
   "shared quotes": eventFor("shared quotes"),
-  "design-team read": eventFor("design-team read"),
+  note: eventFor("note"),
 } satisfies { [S in z.infer<typeof Step>]: ReturnType<typeof eventFor<S>> };
 const [firstEventSchema, ...otherEventSchemas] = Object.values(EVENT_SCHEMAS);
 assert(firstEventSchema !== undefined);
@@ -433,7 +449,7 @@ export const FlightEvent = z.discriminatedUnion("step", [firstEventSchema, ...ot
       package: ["1", "2", "3"].includes(e.attempt),
       "dispute or first debrief": true,
       dispute: e.attempt !== "",
-      read: /^[1-9]\d*$/.test(e.attempt),
+      note: /^[1-9]\d*$/.test(e.attempt),
     }[parts.attempt];
     if (!attemptOk)
       ctx.addIssue({
@@ -506,6 +522,16 @@ export const FlightRecord = z.array(FlightEvent).check(
     events.forEach((e, i) => {
       const key = keyOf(e);
       if (seen.has(key)) ctx.addIssue({ code: "custom", path: [i], message: `key "${key}" is written twice` });
+      if (e.step === "note" && e.data.on !== "the flight") {
+        const on = e.data.on;
+        const before = events.slice(0, i).some((x) => x.step !== "note" && keyOf(x) === keyOf(on));
+        if (!before)
+          ctx.addIssue({
+            code: "custom",
+            path: [i, "data", "on"],
+            message: "a note is on a step of its own flight written before it, and never on a note",
+          });
+      }
       seen.add(key);
       const outcome = "outcome" in e.data ? e.data.outcome : undefined;
       if (e.step in MODEL_CALL_STEPS && (outcome === "accepted" || outcome === "delivered")) {

@@ -229,7 +229,7 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
       case "undeclared-help comparison":
       case "dropped declarations":
       case "shared quotes":
-      case "design-team read":
+      case "note":
         return [];
     }
   });
