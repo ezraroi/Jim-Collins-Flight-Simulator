@@ -1,11 +1,19 @@
+x-check-pilots: &check-pilots
+  PILOT_ADDRESSES: pilot-one@example.test,pilot-two@example.test,pilot-three@example.test,pilot-four@example.test,pilot-five@example.test,pilot-six@example.test
+
 services:
   web:
+    environment: *check-pilots
     ports:
       - "127.0.0.1::3000"
 
   back-office:
+    environment: *check-pilots
     ports:
       - "127.0.0.1::3000"
+
+  worker:
+    environment: *check-pilots
 
   fake-anthropic:
     ports:
