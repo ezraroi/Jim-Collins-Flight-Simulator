@@ -17,6 +17,25 @@ describe("npm run flight-record -- <command> reads its command (#177, #178; MVP 
     });
   });
 
+  test("step prints one step of a flight, named by its number in show or by its key, an active flight's only with --open-anyway (#179)", () => {
+    expect(commandOf(["step", "f-1", "12"])).toEqual({
+      command: "step",
+      flightId: "f-1",
+      step: 12,
+      json: false,
+      openAnyway: false,
+    });
+    expect(commandOf(["step", "f-1", "f-1 | runtime |  | 3 | 0", "--json", "--open-anyway"])).toEqual({
+      command: "step",
+      flightId: "f-1",
+      step: "f-1 | runtime |  | 3 | 0",
+      json: true,
+      openAnyway: true,
+    });
+    expect(commandOf(["step", "f-1"])).toEqual({ command: "usage" });
+    expect(commandOf(["step", "f-1", "2", "3"])).toEqual({ command: "usage" });
+  });
+
   test("anything else prints the usage", () => {
     expect(commandOf([])).toEqual({ command: "usage" });
     expect(commandOf(["show"])).toEqual({ command: "usage" });

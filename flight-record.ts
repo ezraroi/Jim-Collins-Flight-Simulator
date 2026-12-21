@@ -7,6 +7,7 @@ import {
   PARTICIPANT_WORDS,
   sizeInWords,
   startedInWords,
+  stepName,
   stepSentence,
   storyInWords,
 } from "./src/back-office/flight-words";
@@ -16,6 +17,7 @@ import {
   type FlightStep,
   type ListedFlight,
 } from "./src/mechanics/back-office-reading";
+import { openedStepInWords } from "./src/back-office/step-words";
 import { loadConfig } from "./src/mechanics/config";
 import { commandOf, USAGE } from "./flight-record-command";
 
@@ -53,15 +55,17 @@ function stepInWords(s: FlightStep, n: number): string {
   ].join("\n");
 }
 
+const closedInWords = (facts: Extract<FlightReading, { kind: "closed while active" }>["facts"]) =>
+  [
+    `${facts.flightId}  Active, ${facts.stands}  pilot ${facts.pilot}  started ${startedInWords(facts.startedAt)}`,
+    `  ${OPEN_ANYWAY.shows}`,
+    `  ${OPEN_ANYWAY.own}`,
+    "  To open it anyway, add --open-anyway.",
+  ].join("\n");
+
 function flightInWords(read: FlightReading): string {
   if (read.kind === "no such flight") return "no such flight";
-  if (read.kind === "closed while active")
-    return [
-      `${read.facts.flightId}  Active, ${read.facts.stands}  pilot ${read.facts.pilot}  started ${startedInWords(read.facts.startedAt)}`,
-      `  ${OPEN_ANYWAY.shows}`,
-      `  ${OPEN_ANYWAY.own}`,
-      "  To open it anyway, add --open-anyway.",
-    ].join("\n");
+  if (read.kind === "closed while active") return closedInWords(read.facts);
   const { facts, story, steps } = read.flight;
   return [
     `${facts.flightId}  ${facts.active ? `${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  started ${startedInWords(facts.startedAt)}`,
@@ -85,6 +89,23 @@ if (command.command === "usage") {
         ? `${JSON.stringify(flights, null, 2)}\n`
         : `${flights.map(listedInWords).join("\n\n") || "no flights"}\n`,
     );
+  } else if (command.command === "step") {
+    const read = await reading.step(command.flightId, command.step, { openAnyway: command.openAnyway });
+    process.stdout.write(
+      command.json
+        ? `${JSON.stringify(read, null, 2)}\n`
+        : `${
+            read.kind === "open"
+              ? openedStepInWords(read.step, (key) => {
+                  const linked = read.step.linked[key];
+                  return linked === undefined ? key : `${String(linked.number)}. ${stepName(linked.step)}`;
+                })
+              : read.kind === "closed while active"
+                ? closedInWords(read.facts)
+                : read.kind
+          }\n`,
+    );
+    if (read.kind !== "open") process.exitCode = 1;
   } else {
     const read = await reading.flight(command.flightId, { openAnyway: command.openAnyway });
     process.stdout.write(command.json ? `${JSON.stringify(read, null, 2)}\n` : `${flightInWords(read)}\n`);

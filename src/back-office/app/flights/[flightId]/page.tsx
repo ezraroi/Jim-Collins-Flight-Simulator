@@ -2,9 +2,11 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { FlightMap } from "../../../flight-map";
 import { OPEN_ANYWAY, startedInWords, storyInWords } from "../../../flight-words";
+import { FindInFlight, WhoWasGivenWhat } from "../../../given-and-found";
 import { mapSteps } from "../../../map-steps";
 import { Legend } from "../../../marks";
 import { reading } from "../../../services";
+import { StepDetail } from "../../../step-detail";
 
 const OPEN_ANYWAY_VALUE = "yes";
 
@@ -17,8 +19,9 @@ export default async function Flight({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { flightId } = await params;
-  const { "open-anyway": anyway } = await searchParams;
-  const read = await reading().flight(flightId, { openAnyway: anyway === OPEN_ANYWAY_VALUE });
+  const { "open-anyway": anyway, step: picked, find } = await searchParams;
+  const openAnyway = anyway === OPEN_ANYWAY_VALUE;
+  const read = await reading().flight(flightId, { openAnyway });
   if (read.kind === "no such flight")
     return (
       <main className="mx-auto max-w-screen-2xl space-y-4 p-6">
@@ -49,6 +52,18 @@ export default async function Flight({
       </main>
     );
   const { facts, story, steps } = read.flight;
+  const findText = typeof find === "string" ? find : "";
+  // #179: a step is opened by its place in recorded order; only then is its whole context read.
+  const hrefOf = (number: number) => {
+    const query = new URLSearchParams({
+      ...(openAnyway ? { "open-anyway": OPEN_ANYWAY_VALUE } : {}),
+      ...(findText === "" ? {} : { find: findText }),
+      step: String(number),
+    });
+    return `/flights/${flightId}?${query.toString()}`;
+  };
+  const number = typeof picked === "string" && /^[1-9]\d*$/.test(picked) ? Number(picked) : null;
+  const opened = number === null ? null : await reading().step(flightId, number, { openAnyway });
   return (
     <main className="mx-auto max-w-screen-2xl space-y-4 p-6">
       <Link href="/" className="text-primary underline">
@@ -69,13 +84,24 @@ export default async function Flight({
         ))}
       </ul>
       <section aria-label="The map" className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <FlightMap steps={mapSteps(steps)} />
+        <FlightMap
+          steps={mapSteps(steps)}
+          selected={opened?.kind === "open" ? opened.step.step.key : null}
+          picked={Object.fromEntries(steps.map((s, i) => [s.key, hrefOf(i + 1)]))}
+        />
         <Legend />
         <p className="text-sm text-muted-foreground">
-          Steps run left to right in the order code recorded them. Point at a step, or pick it, to see what went into it
-          and where its output went.
+          Steps run left to right in the order code recorded them. Point at a step to see what went into it and where
+          its output went; pick it to open it in full.
         </p>
       </section>
+      {opened === null ? null : opened.kind === "open" ? (
+        <StepDetail opened={opened.step} hrefOf={hrefOf} />
+      ) : (
+        <p role="alert">This flight holds no step {String(number)}.</p>
+      )}
+      <FindInFlight steps={steps} find={findText} openAnyway={openAnyway ? OPEN_ANYWAY_VALUE : null} hrefOf={hrefOf} />
+      <WhoWasGivenWhat steps={steps} />
     </main>
   );
 }

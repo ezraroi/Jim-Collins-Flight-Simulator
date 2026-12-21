@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PARTICIPANTS, SECTIONS, type Participant } from "@/mechanics/flight-participants";
 import { Button } from "@/components/ui/button";
@@ -57,10 +58,25 @@ const curve = (x1: number, y1: number, x2: number, y2: number) => {
 };
 
 // #178: the map. One lane for each participant, one mark for each step in recorded order.
-export function FlightMap({ steps }: { steps: MapStep[] }) {
+// #179: picking a mark opens its step, at the address `picked` gives for it.
+export function FlightMap({
+  steps,
+  selected = null,
+  picked = {},
+}: {
+  steps: MapStep[];
+  selected?: string | null;
+  picked?: Record<string, string>;
+}) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [pinned, setPinned] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<string | null>(selected);
+  const pick = (key: string) => {
+    setPinned(key);
+    const href = picked[key];
+    if (href !== undefined) router.push(href, { scroll: false });
+  };
   const { xs, width, folded, talk } = placed(steps, open);
   const byKey = new Map(steps.map((s) => [s.key, s]));
   const x = (key: string) => xs.get(key) ?? 0;
@@ -69,6 +85,8 @@ export function FlightMap({ steps }: { steps: MapStep[] }) {
     focus === undefined ? [] : [...focus.given, ...focus.follows, ...(focus.retryOf === null ? [] : [focus.retryOf])];
   const onward = focus?.passedTo ?? [];
   const near = new Set([focus?.key, ...into, ...onward]);
+  const followedBy = onward.filter((k) => focus !== undefined && byKey.get(k)?.follows.includes(focus.key) === true);
+  const recordedOnward = onward.filter((k) => !followedBy.includes(k));
   const height = laneTops.bottom + 12;
   const radius = (s: MapStep) => (folded && s.talk ? Math.max(2.4, (6 / talk) * UNIT * 0.3) : 8);
   const talkSteps = steps.filter((s) => s.talk);
@@ -207,10 +225,10 @@ export function FlightMap({ steps }: { steps: MapStep[] }) {
                 setHovered(null);
               }}
               onClick={() => {
-                setPinned(pinned === s.key ? null : s.key);
+                pick(s.key);
               }}
               onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") setPinned(pinned === s.key ? null : s.key);
+                if (event.key === "Enter" || event.key === " ") pick(s.key);
               }}
             >
               <rect x={x(s.key) - 10} y={yOf(s) - 12} width={20} height={24} className="fill-transparent" />
@@ -244,9 +262,27 @@ export function FlightMap({ steps }: { steps: MapStep[] }) {
                 {focus.given.length > 0 ? `: ${names(focus.given)}` : ""}.
               </p>
             )}
-            {focus.follows.length > 0 ? <p>Comes after {names(focus.follows)}.</p> : null}
+            {focus.follows.length > 0 ? (
+              <p>
+                Comes after {names(focus.follows)}{" "}
+                <span className="italic text-muted-foreground">
+                  (inferred: not recorded, read from the order our code runs steps)
+                </span>
+                .
+              </p>
+            ) : null}
             {focus.retryOf === null ? null : <p>Tries again after {names([focus.retryOf])}.</p>}
-            {onward.length > 0 ? <p>Passed on to {names(onward)}.</p> : <p>Passed on to no later step.</p>}
+            {recordedOnward.length > 0 ? <p>Passed on to {names(recordedOnward)}.</p> : null}
+            {followedBy.length > 0 ? (
+              <p>
+                Followed by {names(followedBy)}{" "}
+                <span className="italic text-muted-foreground">
+                  (inferred: not recorded, read from the order our code runs steps)
+                </span>
+                .
+              </p>
+            ) : null}
+            {onward.length === 0 ? <p>Passed on to no later step.</p> : null}
           </div>
         )}
       </div>
