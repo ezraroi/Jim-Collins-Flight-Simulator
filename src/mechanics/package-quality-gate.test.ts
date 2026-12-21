@@ -151,7 +151,7 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
       ],
     });
     expect(screenState(await store().pilotFlights(pilotId))).toMatchObject({
-      current: { stands: "ready" },
+      active: { stands: "ready" },
       entry: "entry.ready",
     });
   });
@@ -302,7 +302,7 @@ describe("the package loop: three Flight Packages at most for one request (MVP Â
     expect(record.at(-1)?.step).toBe("package loop exhausted");
     expect(record.some((e) => e.step === "package flown")).toBe(false);
     expect(screenState(await store().pilotFlights(pilotId))).toEqual({
-      current: null,
+      active: null,
       entry: "entry.start",
       noFlight: true,
       language: "english",

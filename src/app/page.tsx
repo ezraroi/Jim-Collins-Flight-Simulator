@@ -13,8 +13,8 @@ async function Entry() {
   const { signIn, store } = services();
   const pilotId = await signIn.pilotOf(requestHeaders);
   if (pilotId === undefined) redirect("/sign-in");
-  const { current, entry, language } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (current === null) return <StartFlight last={language} word="entry.about" />;
+  const { active, entry, language } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
+  if (active === null) return <StartFlight last={language} word="entry.about" />;
   const { words } = FLIGHT_LANGUAGES[language];
   return (
     <InLanguage language={language}>

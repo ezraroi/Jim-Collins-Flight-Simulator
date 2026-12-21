@@ -88,13 +88,13 @@ export async function conversationOf(
   pilotId: string,
   moment?: Moment,
 ): Promise<ConversationView | undefined> {
-  const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (current === null || current.stands === "preparing") return undefined;
-  const record = await store.flight(pilotId, current.flightId);
+  const { active } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
+  if (active === null || active.stands === "preparing") return undefined;
+  const record = await store.flight(pilotId, active.flightId);
   const pkg = flownPackage(record);
   if (pkg === null) throw new Error("a flight that stands ready holds no flown package");
   return {
-    flightId: current.flightId,
+    flightId: active.flightId,
     card: openingCard(pkg),
     turns: shownTurns(record),
     awaiting: awaitingOf(record, moment),
@@ -105,10 +105,10 @@ export async function endedFlight(
   store: FlightRecordStore,
   pilotId: string,
 ): Promise<{ flightId: string; record: FlightRecord } | undefined> {
-  const { current } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (current === null) return undefined;
-  const record = await store.flight(pilotId, current.flightId);
-  return ended(record) === undefined ? undefined : { flightId: current.flightId, record };
+  const { active } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
+  if (active === null) return undefined;
+  const record = await store.flight(pilotId, active.flightId);
+  return ended(record) === undefined ? undefined : { flightId: active.flightId, record };
 }
 
 export async function beginConversation(

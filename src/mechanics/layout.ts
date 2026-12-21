@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 export const ROOT = process.cwd();
 export const SRC = join(ROOT, "src");
 
-const FOLDERS = ["authored", "mechanics", "app", "worker", "components", "lib"] as const;
+const FOLDERS = ["authored", "mechanics", "app", "worker", "back-office", "components", "lib"] as const;
 export type Folder = (typeof FOLDERS)[number];
 
 const MAY_IMPORT: Record<Folder, Folder[]> = {
@@ -12,6 +12,7 @@ const MAY_IMPORT: Record<Folder, Folder[]> = {
   mechanics: ["authored", "mechanics"],
   app: ["authored", "mechanics", "app", "components", "lib"],
   worker: ["authored", "mechanics", "worker"],
+  "back-office": ["authored", "mechanics", "back-office", "components", "lib"],
   components: ["components", "lib"],
   lib: ["lib"],
 };

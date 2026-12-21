@@ -16,7 +16,7 @@ export const SCREEN_STEPS = [
 type Stands = "preparing" | "ready" | "begun";
 
 export interface ScreenState {
-  current: { flightId: string; stands: Stands } | null;
+  active: { flightId: string; stands: Stands } | null;
   entry: Extract<WordId, "entry.start" | "entry.continue" | "entry.ready">;
   noFlight: boolean;
   // IF-38
@@ -41,7 +41,7 @@ export function screenState(pilotFlights: readonly FlightRecord[]): ScreenState 
   const first = record?.[0];
   if (record === undefined || first === undefined) {
     return {
-      current: null,
+      active: null,
       entry: "entry.start",
       noFlight: last !== undefined && endedWithNoFlight(last),
       language,
@@ -49,7 +49,7 @@ export function screenState(pilotFlights: readonly FlightRecord[]): ScreenState 
   }
   const stands = standsOf(record);
   return {
-    current: { flightId: first.flightId, stands },
+    active: { flightId: first.flightId, stands },
     entry: stands === "ready" ? "entry.ready" : "entry.continue",
     noFlight: false,
     language,

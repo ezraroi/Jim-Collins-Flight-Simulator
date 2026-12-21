@@ -485,7 +485,7 @@ describe("the retry function: two retries for a call that fails or an output tha
       "preparation failed",
     ]);
     expect(screenState(await store().pilotFlights(pilotId))).toEqual({
-      current: null,
+      active: null,
       entry: "entry.start",
       noFlight: true,
       language: "english",

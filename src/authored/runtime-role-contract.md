@@ -1,6 +1,6 @@
 # Runtime Role Contract
 
-**Version:** 0.12 **Date:** 19 December 2026 **Owner:** Roi
+**Version:** 0.13 **Date:** 21 December 2026 **Owner:** Roi
 **Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `2400`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Runtime turn the flight record holds records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Runtime LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
@@ -115,7 +115,7 @@
 
 - **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
 - **A reader of a scaffold's reason.** Neither post-flight role sees a scaffold's reason or an end proposal's ground (their Role Input Contracts); the Session Evidence Package keeps the reason beside the Session Analyzer's judgment, for the design team. RC-17 keeps a scaffold's reason a statement about a gap all the same.
-- **A routine reader of RC-05, RC-08, RC-09, RC-12, RC-15, RC-19, RC-20, RC-22, RC-23 and what RC-02 says of the client's first message.** Only the design-team read reads them, when a flight visibly goes wrong (MVP §1, §9).
+- **A reader of every flight for RC-05, RC-08, RC-09, RC-12, RC-15, RC-19, RC-20, RC-22, RC-23 and what RC-02 says of the client's first message.** Only the design-team read reads them; it is routine, but nothing makes sure every flight is read (MVP §1, §9).
 - **A flight long enough to fill the model's context window.** No turn cap exists: a flight ends only when the pilot ends it, and PC §12.5 bars stopping because a turn limit was reached ("The Run Harness", #46); such a flight is a failed model call, not an ending, and is a known issue (MVP §9).
 - **A first reply that only asks about the requested format** (PC §12.3) counts as the independent attempt (RC-06), so code would then allow rungs 8 and 9. Logged, not guarded, until a flight shows it.
 - **Patterns across flights.** PC P4's *teaching does not become the default final activity* and PC §14.3's reduce and reintroduce support across flights are read across flights, which the Runtime does not see.

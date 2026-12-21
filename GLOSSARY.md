@@ -18,6 +18,11 @@ _See_: PC §30 OQ-13
 **Flight**:
 "A bounded deliberate-practice session in which the pilot performs a target strategic capability." — PC §4.2
 
+**Active flight**:
+A pilot's flight from its request until the pilot leaves the debrief, or until no flight could be prepared. A pilot has at most one.
+_Avoid_: current flight, in IF-04's sense
+_See_: interface specification, IF-04; MVP §1
+
 **Flight language**:
 The language the pilot chose for a flight, with the form of address where that language needs one. It sets the words the pilot reads and writes, never what the flight demands or how it is judged.
 _See_: MVP §8; IF-38
@@ -227,6 +232,11 @@ _See_: MVP §4, SC §13.4
 The record of one flight.
 _See_: MVP §5
 
+**Note**:
+What the design team writes in the flight record about a flight, or about one step of it, from the design-team read. It is written once and never edited.
+_Avoid_: finding, comment, annotation
+_See_: MVP §1, §5
+
 **Upgrade**:
 What one change of shape does to an older flight-record event as it is read, never to the stored event.
 _Avoid_: upgrade step, patch, migration
@@ -414,6 +424,11 @@ _See_: MVP §11, *The local stack*
 "`npm run check` runs its end-to-end tests on a throwaway stack of its own, the check stack" — MVP §11
 _See_: MVP §11, *The local stack*
 
+**Back office**:
+The design team's web service for reading flights. It is not part of the application.
+_Avoid_: admin, dashboard
+_See_: MVP §1, §11; ADR 0002
+
 ### Governance
 
 **Governing document**:
@@ -449,5 +464,5 @@ The people who design the product and write its authored artifacts.
 _See_: MVP §1
 
 **Design-team read**:
-The design team's reading of a stored Flight Package against its outcome.
-_See_: MVP §1
+The design team's reading of a flight's record, the Flight Package against its outcome among it.
+_See_: MVP §1; DR-0026
