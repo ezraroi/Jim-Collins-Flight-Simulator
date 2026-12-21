@@ -3,7 +3,6 @@
   "entry": [
     "knip.entry.ts",
     "design-team-read.ts",
-    "session-analyzer.ts",
     "flight-record.ts",
     "src/**/*.test-d.ts",
     "e2e/fake-anthropic-server.ts"

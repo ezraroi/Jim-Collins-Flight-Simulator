@@ -211,3 +211,17 @@ const LanguageEvent = z.object({
 
 export const languageEvents = (address: string): z.infer<typeof LanguageEvent>[] =>
   z.array(LanguageEvent).parse(query(address, LANGUAGE));
+
+const REOPENED = `
+SELECT coalesce(json_agg(json_build_object(
+  'flightId', e.flight_id, 'retry', e.retry, 'reopenedBy', e.data->>'reopenedBy'
+) ORDER BY e.sequence), '[]')
+FROM flight_events e JOIN pilots p ON p.pilot_id::text = e.pilot_id
+WHERE p.address = :'address' AND e.step = 'session analyzer reopened';
+`;
+
+const Reopening = z.object({ flightId: z.string(), retry: z.number(), reopenedBy: z.string() });
+
+// #182
+export const reopenings = (address: string): z.infer<typeof Reopening>[] =>
+  z.array(Reopening).parse(query(address, REOPENED));
