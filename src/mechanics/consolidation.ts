@@ -177,7 +177,8 @@ export function collinsTextView({
   };
 }
 
-function consolidationPilotView({ output, concept, cases }: Consolidation): ConsolidationPilotView {
+// IF-34: what of the Consolidation the pilot sees; the back office shows the same (#180).
+export function consolidationPilotView({ output, concept, cases }: Consolidation): ConsolidationPilotView {
   return {
     concept: collinsTextView(concept),
     meaning: output.concept.meaning,

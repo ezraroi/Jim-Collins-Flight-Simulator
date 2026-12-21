@@ -13,6 +13,7 @@ import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import type { SessionEvidencePackage } from "@/authored/session-evidence-package.schema";
 import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { conversationReading, type ConversationReading } from "./back-office-conversation";
 import { callBefore, openedStep, type OpenedStep } from "./back-office-step";
 import { standsOf, type Stands } from "./flight-counts";
 import type { Participant, Section } from "./flight-participants";
@@ -130,6 +131,8 @@ interface OpenedFlight {
   story: FlightStory;
   views: BuiltViews;
   steps: FlightStep[];
+  // #180: the same flight read as the pilot lived it.
+  conversation: ConversationReading;
 }
 
 export type FlightReading =
@@ -437,6 +440,7 @@ export function backOfficeReading({
           story: storyOf(record, facts.pilot),
           views: viewsOf(record),
           steps: stepsOf(record),
+          conversation: conversationReading(record),
         },
       };
     },
