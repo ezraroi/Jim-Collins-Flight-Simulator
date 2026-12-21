@@ -149,6 +149,14 @@ export function ConversationView({
               <Readable value={{ debrief: report.debrief, classification: report.classification }} />
             </div>
           )}
+          {conversation.correctedDebriefs.map((corrected) => (
+            <section key={corrected.feedbackId} aria-label={`The corrected debrief after ${corrected.feedbackId}`}>
+              <h3 className="font-medium">The corrected debrief the pilot read after dispute {corrected.feedbackId}</h3>
+              <div {...recorded}>
+                <Readable value={{ debrief: corrected.debrief, classification: corrected.classification }} />
+              </div>
+            </section>
+          ))}
         </FoldSection>
 
         <FoldSection fold="session analysis" conversation={conversation} here={here} shared={shared}>
@@ -177,6 +185,18 @@ export function ConversationView({
                     <p {...recorded} className="whitespace-pre-wrap">
                       <span dir="auto">{item.pilotText}</span>
                     </p>
+                  )}
+                  {item.decision === null ? (
+                    item.about === "flight" ? null : (
+                      <p className="text-muted-foreground">No decision is recorded.</p>
+                    )
+                  ) : (
+                    <div className="space-y-0.5">
+                      <p className="font-medium">Decision: {item.decision.outcome}</p>
+                      <p {...recorded} className="whitespace-pre-wrap">
+                        {item.decision.reason}
+                      </p>
+                    </div>
                   )}
                 </li>
               ))}

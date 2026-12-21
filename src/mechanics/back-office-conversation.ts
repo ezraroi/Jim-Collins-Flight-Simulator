@@ -1,3 +1,4 @@
+import type { EvaluationReport } from "@/authored/evaluation-report.schema";
 import type { FlightLanguage } from "@/authored/flight-languages";
 import { keyOf, STEP_KINDS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RuntimeTurn, type RuntimeMove } from "@/authored/runtime-move.schema";
@@ -5,12 +6,16 @@ import { consolidationPilotView, consolidationStands, type ConsolidationPilotVie
 import { shownTurnEvents } from "./conversation";
 import {
   endProposalOpenAtEnd,
+  evaluationReports,
+  eventsOf,
+  feedbackRecord,
   flownPackage,
   hasStep,
   languageOf,
   undeclaredHelpComparison,
 } from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
+import { hasUsedReport } from "./post-flight-job";
 import { NO_FLIGHT_STEPS } from "./screen-state";
 
 // #180: the folded sections around the conversation, in the order they are shown.
@@ -74,6 +79,13 @@ interface Feedback {
   disputeType: string;
   about: string;
   pilotText: string | null;
+  decision: { outcome: string; reason: string } | null;
+}
+
+interface CorrectedDebrief {
+  feedbackId: string;
+  debrief: EvaluationReport["debrief"];
+  classification: EvaluationReport["classification"];
 }
 
 export interface ConversationReading {
@@ -89,6 +101,7 @@ export interface ConversationReading {
   packages: { written: number; sentBack: number };
   consolidation: ConsolidationPilotView | null;
   feedback: Feedback[];
+  correctedDebriefs: CorrectedDebrief[];
 }
 
 function moveMarks(move: RuntimeMove): TurnMark[] {
@@ -140,6 +153,11 @@ function endingOf(record: FlightRecord, pilotReplies: number): Ending {
 }
 
 function feedbackOf(record: FlightRecord): Feedback[] {
+  const decisions = new Map(
+    feedbackRecord(record).flatMap((p) =>
+      p.kind === "decision" ? [[p.feedbackId, { outcome: p.outcome, reason: p.reason }] as const] : [],
+    ),
+  );
   return record.flatMap((e) =>
     e.step === "feedback opened"
       ? [
@@ -149,8 +167,19 @@ function feedbackOf(record: FlightRecord): Feedback[] {
             disputeType: e.data.disputeType,
             about: e.data.target.kind,
             pilotText: e.data.pilotText ?? null,
+            decision: decisions.get(e.attempt) ?? null,
           },
         ]
+      : [],
+  );
+}
+
+function correctedDebriefsOf(record: FlightRecord): CorrectedDebrief[] {
+  if (!hasUsedReport(record)) return [];
+  const shown = new Set(eventsOf(record, "debrief shown").map((e) => e.attempt));
+  return evaluationReports(record).flatMap((r) =>
+    r.corrects !== undefined && shown.has(r.corrects.feedbackId)
+      ? [{ feedbackId: r.corrects.feedbackId, debrief: r.debrief, classification: r.classification }]
       : [],
   );
 }
@@ -258,5 +287,6 @@ export function conversationReading(record: FlightRecord, notes: readonly NoteOn
     },
     consolidation: consolidation?.stands === "shown" ? consolidationPilotView(consolidation.consolidation) : null,
     feedback: feedbackOf(record),
+    correctedDebriefs: correctedDebriefsOf(record),
   };
 }

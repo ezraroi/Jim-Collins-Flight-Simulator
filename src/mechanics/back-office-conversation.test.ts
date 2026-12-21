@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { RecordedEvaluatorOutput } from "@/authored/evaluation-report.schema";
 import { FlightEvent, keyOf, type Step } from "@/authored/flight-record.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { backOfficeReading } from "./back-office-reading";
@@ -270,5 +271,63 @@ describe("how the conversation ended, and whether a debrief came, as the record 
     expect(conversation.ending).toStrictEqual({ kind: "no flight prepared" });
     expect(conversation.scene).toBeNull();
     expect(conversation.turns).toStrictEqual([]);
+  });
+});
+
+describe("the disputes fold shows each dispute's decision, and the debrief fold the corrected debrief the pilot read (#180)", () => {
+  test("each dispute comes with its decision, feedback on the flight with none; a corrected debrief the pilot was shown is read beside the first", async () => {
+    const { flightId, events } = flown();
+    const first = events.find((e) => e.step === "evaluator" && e.data.outcome === "accepted");
+    if (first?.step !== "evaluator") throw new Error("the fixture holds an accepted Evaluator output");
+    const output = RecordedEvaluatorOutput.parse(first.data.output);
+    const debrief = { ...output.debrief, firstLayer: "BACK-OFFICE corrected." };
+    const decided = events.flatMap((e) =>
+      e.step === "dispute decision" && e.attempt === "fb2"
+        ? [
+            asCopy(e, {
+              data: {
+                ...e.data,
+                output: { outcome: "corrected report", reason: "Corrected.", correctedReport: { ...output, debrief } },
+              },
+            }),
+            asCopy(e, { step: "debrief shown", retry: 0, at: at(), data: {} }),
+          ]
+        : [e],
+    );
+    await appended(decided);
+    const conversation = await conversationOf(flightId);
+    expect(conversation.feedback.map((f) => [f.attempt, f.decision])).toStrictEqual([
+      ["fb1", expect.objectContaining({ outcome: "contested" })],
+      ["fb2", { outcome: "corrected report", reason: "Corrected." }],
+      ["fb3", expect.objectContaining({ outcome: "not upheld" })],
+      ["fb4", expect.objectContaining({ outcome: "routed to the design-team read" })],
+      ["fb5", null],
+    ]);
+    expect(conversation.correctedDebriefs).toStrictEqual([
+      { feedbackId: "fb2", debrief, classification: output.classification },
+    ]);
+  });
+
+  test("a corrected report the pilot was never shown is not read as a debrief", async () => {
+    const { flightId, events } = flown();
+    const first = events.find((e) => e.step === "evaluator" && e.data.outcome === "accepted");
+    if (first?.step !== "evaluator") throw new Error("the fixture holds an accepted Evaluator output");
+    await appended(
+      events.map((e) =>
+        e.step === "dispute decision" && e.attempt === "fb2"
+          ? asCopy(e, {
+              data: {
+                ...e.data,
+                output: {
+                  outcome: "corrected report",
+                  reason: "Corrected.",
+                  correctedReport: RecordedEvaluatorOutput.parse(first.data.output),
+                },
+              },
+            })
+          : e,
+      ),
+    );
+    expect((await conversationOf(flightId)).correctedDebriefs).toStrictEqual([]);
   });
 });
