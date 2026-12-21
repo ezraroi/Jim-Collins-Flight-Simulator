@@ -1,13 +1,14 @@
 import { MODEL_CALL_STEPS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { FactFinding, SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import type { LlmComponent } from "@/authored/stamp.schema";
-import { authoredText, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
+import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { authoredText, loadAuthoredTexts, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
 import type { PilotsShown } from "./back-office-reading";
 import type { ClockAndIds } from "./clock-and-ids";
-import type { FlightRecordStore } from "./flight-record-store";
+import { flightRecordStore, type FlightRecordStore } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
-import type { Models } from "./models";
-import type { PilotDirectory } from "./pilot-directory";
+import { modelsOf, type Models } from "./models";
+import { pilotDirectory, pilotsShown, type PilotDirectory } from "./pilot-directory";
 import { notOk, type Result } from "./result";
 import { reopenSessionAnalyzer, sessionAnalyzerOwing, type Owing } from "./sweep";
 import { feedbackRecord, evaluationReports } from "./flight-record-views";
@@ -15,6 +16,7 @@ import { hasUsedReport } from "./post-flight-job";
 import { MODEL_CALL_ATTEMPTS, PACKAGE_ATTEMPTS } from "./retry";
 import { isActiveFlight } from "./screen-state";
 import { SHARED_QUOTES } from "./shared-quotes";
+import { accountNames } from "./sign-in/better-auth-sign-in";
 
 // A change criterion quoted from its Role Contract, with the contract's version (#182, *No verdict*).
 export interface QuotedCriterion {
@@ -52,9 +54,9 @@ export interface Outstanding {
   stands: Owing["stands"];
 }
 
-export type Reopen = { flightId: string } | { everyFailedForGood: true };
+type Reopen = { flightId: string } | { everyFailedForGood: true };
 
-export interface Reopening {
+interface Reopening {
   flightId: string;
   reopened: Result<{ flightId: string; retry: number }>;
 }
@@ -466,3 +468,26 @@ export function acrossFlights(services: AcrossFlightsServices): AcrossFlights {
     },
   };
 }
+
+// The back office and its command count over this one reading (#176, *The command*).
+export const acrossFlightsOf = (
+  database: NodePgDatabase,
+  {
+    clockAndIds,
+    pilotAddresses,
+    queue,
+  }: Pick<AcrossFlightsServices, "clockAndIds" | "queue"> & {
+    pilotAddresses: readonly string[];
+  },
+): AcrossFlights => {
+  const texts = loadAuthoredTexts();
+  return acrossFlights({
+    store: flightRecordStore(database),
+    shownPilots: async () => pilotsShown(database, await accountNames(database)),
+    texts,
+    models: modelsOf(texts),
+    clockAndIds,
+    pilots: pilotDirectory(database, clockAndIds, pilotAddresses),
+    queue,
+  });
+};

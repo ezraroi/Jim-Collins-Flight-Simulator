@@ -16,7 +16,10 @@ import {
   type FlightStep,
   type ListedFlight,
 } from "./src/mechanics/back-office-reading";
+import { acrossFlightsOf, type Count } from "./src/mechanics/back-office-across-flights";
+import { systemClockAndIds } from "./src/mechanics/clock-and-ids";
 import { loadConfig } from "./src/mechanics/config";
+import { countInWords, criterionSource, criterionText, versionsInWords } from "./src/back-office/count-words";
 import { commandOf, USAGE } from "./flight-record-command";
 
 const orDash = (value: string | number | null) => (value === null ? "-" : String(value));
@@ -71,14 +74,39 @@ function flightInWords(read: FlightReading): string {
   ].join("\n");
 }
 
+function countInLines(count: Count): string {
+  return [
+    count.name,
+    ...count.groups.flatMap((group) => [
+      `  ${group.what}`,
+      ...group.criteria.map((c) => `    criterion, from the ${criterionSource(c)}: ${criterionText(c)}`),
+      ...(group.rows.length === 0 ? ["    no flight counted"] : []),
+      ...group.rows.map(
+        (row) =>
+          `    pilot ${row.pilot}, ${versionsInWords(row)}: ${countInWords(row)}${row.flights.length === 0 ? "" : `  flights ${row.flights.join(", ")}`}`,
+      ),
+    ]),
+  ].join("\n");
+}
+
 const command = commandOf(process.argv.slice(2));
 if (command.command === "usage") {
   process.stderr.write(`${USAGE}\n`);
   process.exitCode = 2;
 } else {
-  const pool = new Pool({ connectionString: loadConfig().applicationDatabaseUrl });
+  const config = loadConfig();
+  const pool = new Pool({ connectionString: config.applicationDatabaseUrl });
   const reading = backOfficeReadingOf(drizzle(pool));
-  if (command.command === "list") {
+  if (command.command === "counts") {
+    const counts = await acrossFlightsOf(drizzle(pool), {
+      clockAndIds: systemClockAndIds,
+      pilotAddresses: config.signIn.pilotAddresses,
+      queue: () => Promise.reject(new Error("the command runs nothing again (MVP §1)")),
+    }).counts();
+    process.stdout.write(
+      command.json ? `${JSON.stringify(counts, null, 2)}\n` : `${counts.map(countInLines).join("\n\n")}\n`,
+    );
+  } else if (command.command === "list") {
     const flights = await reading.flights();
     process.stdout.write(
       command.json

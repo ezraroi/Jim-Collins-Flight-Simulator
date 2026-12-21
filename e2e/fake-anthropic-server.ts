@@ -64,6 +64,7 @@ function partsOf(body: unknown): Map<string, unknown> {
 }
 
 const refusedBundles = new Set<string>();
+const refusedAnalyses = new Set<string>();
 
 function designerOutput(parts: Map<string, unknown>): string {
   // IF-06
@@ -184,6 +185,8 @@ function decisionOutput(parts: Map<string, unknown>, refused: boolean): string {
 }
 
 function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
+  // #182
+  if (refusedAnalyses.has(String(get(parts.get("collins-evidence-bundle"), "id")))) return JSON.stringify({});
   const said = [parts.get("flight-transcript")].flat();
   const pilotAt = (k: number) => {
     const text = get(
@@ -388,6 +391,12 @@ function control(request: IncomingMessage, response: ServerResponse): boolean {
   const refused = /^\/refuse-packages\/([^/]+)$/.exec(request.url ?? "")?.[1];
   if (refused !== undefined) {
     refusedBundles.add(decodeURIComponent(refused));
+    response.writeHead(204).end();
+    return true;
+  }
+  const analysis = /^\/refuse-session-analysis\/([^/]+)$/.exec(request.url ?? "")?.[1];
+  if (analysis !== undefined) {
+    refusedAnalyses.add(decodeURIComponent(analysis));
     response.writeHead(204).end();
     return true;
   }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { commandOf } from "./flight-record-command";
 
-describe("npm run flight-record -- <command> reads its command (#177, #178; MVP §1)", () => {
+describe("npm run flight-record -- <command> reads its command (#177, #178, #182; MVP §1)", () => {
   test("list prints the flights as text, and with --json as JSON", () => {
     expect(commandOf(["list"])).toEqual({ command: "list", json: false });
     expect(commandOf(["list", "--json"])).toEqual({ command: "list", json: true });
@@ -15,6 +15,13 @@ describe("npm run flight-record -- <command> reads its command (#177, #178; MVP 
       json: true,
       openAnyway: true,
     });
+  });
+
+  test("counts prints the counts across flights with their flights, and with --json as JSON (#182)", () => {
+    expect(commandOf(["counts"])).toEqual({ command: "counts", json: false });
+    expect(commandOf(["counts", "--json"])).toEqual({ command: "counts", json: true });
+    expect(commandOf(["counts", "f-1"])).toEqual({ command: "usage" });
+    expect(commandOf(["counts", "--open-anyway"])).toEqual({ command: "usage" });
   });
 
   test("anything else prints the usage", () => {
