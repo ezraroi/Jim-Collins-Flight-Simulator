@@ -144,6 +144,9 @@ const DECISION_FAILED = "decision failed";
 
 const disputeLabel = (type: string, outcome: string) => `${type}: ${outcome}`;
 
+export const packageProblemRecorded = (record: FlightRecord): boolean =>
+  hasUsedReport(record) && evaluationReports(record).some((r) => r.packageProblems.length > 0);
+
 const NO_RULE_CITED = "no rule cited";
 
 const rulesCited = (reason: string): string[] => {
@@ -229,7 +232,7 @@ const DEFINITIONS: CountDefinition[] = [
             {
               what: "Evaluator",
               versions: versionsIn(record, ["Evaluator"]),
-              counted: evaluationReports(record).some((r) => r.packageProblems.length > 0) ? 1 : 0,
+              counted: packageProblemRecorded(record) ? 1 : 0,
               outOf: 1,
             },
           ]

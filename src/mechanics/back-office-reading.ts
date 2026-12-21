@@ -14,7 +14,12 @@ import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import type { SessionEvidencePackage } from "@/authored/session-evidence-package.schema";
 import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { acrossFlights, type AcrossFlights, type AcrossFlightsServices } from "./back-office-across-flights";
+import {
+  acrossFlights,
+  packageProblemRecorded,
+  type AcrossFlights,
+  type AcrossFlightsServices,
+} from "./back-office-across-flights";
 import { conversationReading, type ConversationReading } from "./back-office-conversation";
 import { callBefore, openedStep, type OpenedStep } from "./back-office-step";
 import { loadAuthoredTexts } from "./authored-texts";
@@ -48,7 +53,7 @@ export interface Flags {
   sentBack: number;
   missingDebrief: boolean;
   undeclaredHelp: number[];
-  packageProblems: number;
+  packageProblem: boolean;
   disputes: number;
   feedback: number;
 }
@@ -229,7 +234,7 @@ function flagsOf(record: FlightRecord): Flags {
     sentBack: eventsOf(record, "quality gate report").filter((e) => e.data.verdict !== "approve").length,
     missingDebrief: hasStep(record, "end flight") && !hasStep(record, "debrief shown"),
     undeclaredHelp: undeclaredTurns(record),
-    packageProblems: hasUsedReport(record) ? (evaluationReports(record).at(-1)?.packageProblems.length ?? 0) : 0,
+    packageProblem: packageProblemRecorded(record),
     disputes,
     feedback: opened.length - disputes,
   };

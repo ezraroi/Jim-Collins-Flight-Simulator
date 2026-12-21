@@ -93,7 +93,7 @@ describe("the back office lists every flight with where it stands; an active fli
         sentBack: 0,
         missingDebrief: false,
         undeclaredHelp: [],
-        packageProblems: 0,
+        packageProblem: false,
         disputes: 4,
         feedback: 1,
       },
@@ -209,7 +209,35 @@ describe("the back office lists every flight with where it stands; an active fli
           : e,
       ),
     );
-    expect((await flagsOf(flightId)).packageProblems).toBe(1);
+    expect((await flagsOf(flightId)).packageProblem).toBe(true);
+  });
+
+  test("a package problem in any Evaluation Report of the flight is flagged, a corrected report without one after it included", async () => {
+    const { flightId, events } = flown();
+    const first = events.find((e) => e.step === "evaluator" && e.data.outcome === "accepted");
+    if (first?.step !== "evaluator") throw new Error("the fixture holds an accepted Evaluator output");
+    await appended(
+      events.map((e) =>
+        e === first
+          ? asCopy(e, {
+              data: {
+                ...e.data,
+                output: Object.assign({}, e.data.output, {
+                  packageProblems: [{ what: "BACK-OFFICE", evidence: [{ from: "pilot", quote: "BACK-OFFICE" }] }],
+                }),
+              },
+            })
+          : e.step === "dispute decision" && e.attempt === "fb2"
+            ? asCopy(e, {
+                data: {
+                  ...e.data,
+                  output: { outcome: "corrected report", reason: "Corrected.", correctedReport: first.data.output },
+                },
+              })
+            : e,
+      ),
+    );
+    expect((await flagsOf(flightId)).packageProblem).toBe(true);
   });
 
   test("every pilot's flights are listed, newest first", async () => {

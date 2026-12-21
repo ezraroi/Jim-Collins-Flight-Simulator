@@ -7,7 +7,7 @@ export const flagsInWords = (flags: Flags): string[] => [
   ...(flags.sentBack > 0 ? [`Packages sent back by the Gate: ${String(flags.sentBack)}`] : []),
   ...(flags.missingDebrief ? ["No debrief shown"] : []),
   ...(flags.undeclaredHelp.length > 0 ? [`Help not declared: turns ${flags.undeclaredHelp.join(", ")}`] : []),
-  ...(flags.packageProblems > 0 ? [`Package problems the Evaluator recorded: ${String(flags.packageProblems)}`] : []),
+  ...(flags.packageProblem ? ["A package problem the Evaluator recorded"] : []),
   ...(flags.disputes > 0 ? [`Disputes: ${String(flags.disputes)}`] : []),
   ...(flags.feedback > 0 ? [`Feedback: ${String(flags.feedback)}`] : []),
 ];
