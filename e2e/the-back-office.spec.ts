@@ -18,7 +18,7 @@ test("the pilots' web service serves no route of the back office, which serves e
   }
 });
 
-test("the back office lists a pilot's flight as Active and closed while the pilot is in it, and as debriefed, its fields shown, once the pilot leaves the debrief (#177; MVP §1; IF-04)", async ({
+test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on the map (#177, #178; MVP §1; IF-04)", async ({
   page,
   request,
   context,
@@ -41,9 +41,19 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(page).toHaveURL("/flight");
   const active = await listed();
   await expect(active.getByText("Active", { exact: true })).toBeVisible();
-  await expect(active.getByRole("cell")).toHaveCount(8);
-  await expect(active.getByRole("cell", { name: "closed while active" })).toHaveCount(5);
+  await expect(active.getByRole("cell")).toHaveCount(9);
+  await expect(active.getByRole("cell", { name: "closed while active" })).toHaveCount(6);
   await scan(reader);
+
+  await active.getByRole("link").click();
+  await expect(reader.getByRole("heading", { name: "This flight is active" })).toBeVisible();
+  await expect(reader.getByText("Never open your own active flight", { exact: false })).toBeVisible();
+  await expect(reader.getByRole("group", { name: "The map of the flight" })).toHaveCount(0);
+  await scan(reader);
+  await reader.getByRole("button", { name: "Open anyway" }).click();
+  await expect(reader).toHaveURL(/open-anyway=yes/);
+  await expect(reader.getByText("Active, opened anyway", { exact: false })).toBeVisible();
+  await expect(reader.getByRole("group", { name: "The map of the flight" })).toBeVisible();
 
   const send = page.getByRole("button", { name: ENGLISH_WORDS["chat.send"] });
   await page.getByRole("textbox", { name: ENGLISH_WORDS["chat.message"] }).fill("What changed in the last two years?");
@@ -62,6 +72,31 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(left.getByText("Active", { exact: true })).toHaveCount(0);
   await expect(left.getByRole("cell", { name: "debriefed" })).toBeVisible();
   await expect(left.getByRole("cell", { name: "closed while active" })).toHaveCount(0);
-  await expect(left.getByRole("cell")).toHaveCount(8);
+  await expect(left.getByRole("cell")).toHaveCount(9);
+  await expect(left.getByRole("img", { name: /map in small/ })).toBeVisible();
+  await scan(reader);
+
+  await left.getByRole("link").click();
+  const map = reader.getByRole("group", { name: "The map of the flight" });
+  await expect(map).toBeVisible();
+  await expect(reader.getByRole("heading", { name: "This flight is active" })).toHaveCount(0);
+  for (const lane of [
+    "Pilot",
+    "Runtime",
+    "Our code",
+    "Package Designer",
+    "Package Quality Gate",
+    "Consolidator",
+    "Evaluator",
+    "Session Analyzer",
+  ])
+    await expect(map.getByText(lane, { exact: true })).toBeVisible();
+  for (const section of ["Before the flight", "The conversation", "After the flight"])
+    await expect(map.getByText(section, { exact: true })).toBeVisible();
+  const story = reader.getByRole("list", { name: "The flight's story" });
+  await expect(story.getByText("Debrief: came")).toBeVisible();
+  await expect(story.getByText("Ended: by the pilot", { exact: false })).toBeVisible();
+  await map.getByRole("button", { name: "The pilot asked for a flight." }).hover();
+  await expect(reader.getByRole("status")).toContainText("Passed on to");
   await scan(reader);
 });

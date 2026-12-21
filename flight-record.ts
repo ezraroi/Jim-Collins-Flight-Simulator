@@ -1,15 +1,28 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { CLOSED_WHILE_ACTIVE, flagsInWords, startedInWords } from "./src/back-office/flight-words";
-import { backOfficeReading, type ListedFlight } from "./src/mechanics/back-office-reading";
+import {
+  CLOSED_WHILE_ACTIVE,
+  flagsInWords,
+  OPEN_ANYWAY,
+  PARTICIPANT_WORDS,
+  sizeInWords,
+  startedInWords,
+  stepSentence,
+  storyInWords,
+} from "./src/back-office/flight-words";
+import {
+  backOfficeReadingOf,
+  type FlightReading,
+  type FlightStep,
+  type ListedFlight,
+} from "./src/mechanics/back-office-reading";
 import { loadConfig } from "./src/mechanics/config";
-import { flightRecordStore } from "./src/mechanics/flight-record-store";
 import { commandOf, USAGE } from "./flight-record-command";
 
 const orDash = (value: string | number | null) => (value === null ? "-" : String(value));
 
-function inWords(flight: ListedFlight): string {
-  const head = `${flight.flightId}  ${flight.active ? "Active, " : ""}${flight.stands}  pilot ${flight.pilotId}  started ${startedInWords(flight.startedAt)}`;
+function listedInWords(flight: ListedFlight): string {
+  const head = `${flight.flightId}  ${flight.active ? "Active, " : ""}${flight.stands}  pilot ${flight.pilot}  started ${startedInWords(flight.startedAt)}`;
   if (flight.active) return `${head}\n  ${CLOSED_WHILE_ACTIVE}`;
   const flags = flagsInWords(flight.flags);
   return [
@@ -19,15 +32,63 @@ function inWords(flight: ListedFlight): string {
   ].join("\n");
 }
 
+function stepInWords(s: FlightStep, n: number): string {
+  const stamp = s.stamp === null ? "" : `  ${s.stamp.model}, ${s.stamp.effort}`;
+  const parts =
+    s.parts === null
+      ? []
+      : [
+          `given ${String(s.parts.length)} parts: ${s.parts.map((p) => `${p.artifact} ${p.version} (${sizeInWords(p.size)})`).join("; ")}`,
+        ];
+  const trace = [
+    ...parts,
+    ...(s.retryOf === null ? [] : [`retry of ${s.retryOf}`]),
+    ...(s.follows.length === 0 ? [] : [`follows ${s.follows.join("; ")}`]),
+    ...(s.passedTo.length === 0 ? [] : [`passed to ${s.passedTo.join("; ")}`]),
+  ];
+  return [
+    `  ${String(n + 1)}. ${s.timing.at}  ${PARTICIPANT_WORDS[s.participant].name}: ${stepSentence(s)}${stamp}`,
+    `      ${s.key}`,
+    ...trace.map((t) => `      ${t}`),
+  ].join("\n");
+}
+
+function flightInWords(read: FlightReading): string {
+  if (read.kind === "no such flight") return "no such flight";
+  if (read.kind === "closed while active")
+    return [
+      `${read.facts.flightId}  Active, ${read.facts.stands}  pilot ${read.facts.pilot}  started ${startedInWords(read.facts.startedAt)}`,
+      `  ${OPEN_ANYWAY.shows}`,
+      `  ${OPEN_ANYWAY.own}`,
+      "  To open it anyway, add --open-anyway.",
+    ].join("\n");
+  const { facts, story, steps } = read.flight;
+  return [
+    `${facts.flightId}  ${facts.active ? `${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  started ${startedInWords(facts.startedAt)}`,
+    `  ${storyInWords(story).join("  |  ")}`,
+    "",
+    ...steps.map(stepInWords),
+  ].join("\n");
+}
+
 const command = commandOf(process.argv.slice(2));
 if (command.command === "usage") {
   process.stderr.write(`${USAGE}\n`);
   process.exitCode = 2;
 } else {
   const pool = new Pool({ connectionString: loadConfig().applicationDatabaseUrl });
-  const flights = await backOfficeReading({ store: flightRecordStore(drizzle(pool)) }).flights();
+  const reading = backOfficeReadingOf(drizzle(pool));
+  if (command.command === "list") {
+    const flights = await reading.flights();
+    process.stdout.write(
+      command.json
+        ? `${JSON.stringify(flights, null, 2)}\n`
+        : `${flights.map(listedInWords).join("\n\n") || "no flights"}\n`,
+    );
+  } else {
+    const read = await reading.flight(command.flightId, { openAnyway: command.openAnyway });
+    process.stdout.write(command.json ? `${JSON.stringify(read, null, 2)}\n` : `${flightInWords(read)}\n`);
+    if (read.kind !== "open") process.exitCode = 1;
+  }
   await pool.end();
-  process.stdout.write(
-    command.json ? `${JSON.stringify(flights, null, 2)}\n` : `${flights.map(inWords).join("\n\n") || "no flights"}\n`,
-  );
 }

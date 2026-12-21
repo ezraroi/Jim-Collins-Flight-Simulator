@@ -1,24 +1,26 @@
 import { parseArgs } from "node:util";
 
-export type FlightRecordCommand = { command: "list"; json: boolean } | { command: "usage" };
-
-const COMMANDS = ["list"] as const;
+export type FlightRecordCommand =
+  | { command: "list"; json: boolean }
+  | { command: "show"; flightId: string; json: boolean; openAnyway: boolean }
+  | { command: "usage" };
 
 export const USAGE = [
   "usage: npm run flight-record -- <command>",
-  "  list [--json]  every flight, newest first, with where it stands; an active flight shows only its key facts",
+  "  list [--json]                            every flight, newest first, with where it stands; an active flight shows only its key facts",
+  "  show <flight> [--json] [--open-anyway]   one flight: its story and its steps; an active flight opens only with --open-anyway",
 ].join("\n");
 
+const OPTIONS = { json: { type: "boolean" }, "open-anyway": { type: "boolean" } } as const;
+
 export function commandOf(argv: readonly string[]): FlightRecordCommand {
-  const parsed = parseArgs({
-    args: [...argv],
-    options: { json: { type: "boolean", default: false } },
-    allowPositionals: true,
-    strict: false,
-  });
+  const parsed = parseArgs({ args: [...argv], options: OPTIONS, allowPositionals: true, strict: false });
   const [name, ...rest] = parsed.positionals;
-  const command = COMMANDS.find((c) => c === name);
-  const known = Object.keys(parsed.values).every((option) => option === "json");
-  if (command === undefined || !known || rest.length > 0) return { command: "usage" };
-  return { command, json: parsed.values.json === true };
+  const options = Object.keys(parsed.values);
+  const json = parsed.values.json === true;
+  if (name === "list" && rest.length === 0 && options.every((o) => o === "json")) return { command: "list", json };
+  const [flightId, ...more] = rest;
+  if (name === "show" && flightId !== undefined && more.length === 0 && options.every((o) => o in OPTIONS))
+    return { command: "show", flightId, json, openAnyway: parsed.values["open-anyway"] === true };
+  return { command: "usage" };
 }

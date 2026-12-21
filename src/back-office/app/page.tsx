@@ -1,10 +1,22 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Flags, ListedFlight } from "@/mechanics/back-office-reading";
 import { Button } from "@/components/ui/button";
 import { CLOSED_WHILE_ACTIVE, flagsInWords, startedInWords } from "../flight-words";
 import { reading } from "../services";
+import { SmallMap } from "../small-map";
 
-const COLUMNS = ["Pilot", "Started", "Where it stands", "Aim", "Client", "Turns", "Model calls", "Flags"];
+const COLUMNS = [
+  "Pilot",
+  "Started",
+  "Where it stands",
+  "Aim",
+  "Client",
+  "Turns",
+  "Model calls",
+  "Flags",
+  "The map in small",
+];
 
 function Unrecorded({ children }: { children: ReactNode }) {
   return (
@@ -35,8 +47,12 @@ function FlagList({ flags }: { flags: Flags }) {
 function Row({ flight }: { flight: ListedFlight }) {
   return (
     <tr className="border-t border-border">
-      <td className="px-3 py-2 align-top font-mono text-sm">{flight.pilotId}</td>
-      <td className="px-3 py-2 align-top whitespace-nowrap">{startedInWords(flight.startedAt)}</td>
+      <td className="px-3 py-2 align-top">{flight.pilot}</td>
+      <td className="px-3 py-2 align-top whitespace-nowrap">
+        <Link href={`/flights/${flight.flightId}`} className="text-primary underline">
+          {startedInWords(flight.startedAt)}
+        </Link>
+      </td>
       <td className="px-3 py-2 align-top">
         {flight.active ? (
           <span className="me-2 rounded-full bg-primary px-2 py-0.5 text-sm text-primary-foreground">Active</span>
@@ -52,6 +68,9 @@ function Row({ flight }: { flight: ListedFlight }) {
           <Field value={flight.turns} />
           <Field value={flight.modelCalls} />
           <FlagList flags={flight.flags} />
+          <td className="px-3 py-2 align-top">
+            <SmallMap shape={flight.shape} />
+          </td>
         </>
       )}
     </tr>
@@ -66,7 +85,7 @@ export default async function Flights({
   const { pilot } = await searchParams;
   const picked = typeof pilot === "string" ? pilot : "";
   const flights = await reading().flights();
-  const pilots = [...new Set(flights.map((f) => f.pilotId))];
+  const pilots = [...new Map(flights.map((f) => [f.pilotId, f.pilot]))];
   const shown = picked === "" ? flights : flights.filter((f) => f.pilotId === picked);
   return (
     <main className="mx-auto max-w-screen-2xl p-6">
@@ -74,15 +93,11 @@ export default async function Flights({
       <form className="mb-4 flex items-end gap-3">
         <label className="flex flex-col gap-1 text-sm">
           Pilot
-          <select
-            name="pilot"
-            defaultValue={picked}
-            className="rounded-md border border-input bg-card px-2 py-1 font-mono"
-          >
+          <select name="pilot" defaultValue={picked} className="rounded-md border border-input bg-card px-2 py-1">
             <option value="">Every pilot</option>
-            {pilots.map((p) => (
-              <option key={p} value={p}>
-                {p}
+            {pilots.map(([pilotId, name]) => (
+              <option key={pilotId} value={pilotId}>
+                {name}
               </option>
             ))}
           </select>
