@@ -105,14 +105,14 @@ describe("the design team writes a note on a whole flight or on one step of it, 
     expect(event?.step === "note" && event.data.on).toEqual(keyParts(third.event));
   });
 
-  test("a double submit writes one note: a second write at the number the form was opened with is refused", async () => {
+  test("a double submit writes one note: a second write at the number the form was opened with is not written", async () => {
     const { flightId } = await flown();
     const { nextNote } = await opened(flightId);
     const [first, second] = await Promise.all([
       reading().addNote(flightId, { ...ON_FLIGHT, number: nextNote }, { openAnyway: false }),
       reading().addNote(flightId, { ...ON_FLIGHT, number: nextNote }, { openAnyway: false }),
     ]);
-    expect([first.kind, second.kind].sort()).toEqual(["refused", "written"]);
+    expect([first.kind, second.kind].sort()).toEqual(["not written", "written"]);
     expect((await opened(flightId)).notes).toHaveLength(1);
   });
 
@@ -130,13 +130,13 @@ describe("the design team writes a note on a whole flight or on one step of it, 
   test.each<[string, number | string]>([
     ["a number past the flight's steps", 999],
     ["a key of another flight", "not-this-flight | request |  | 0 | 0"],
-  ])("a note on %s is refused as no such step, and nothing is written", async (_, on) => {
+  ])("a note on %s is not written, as no such step", async (_, on) => {
     const { flightId } = await flown();
     expect((await reading().addNote(flightId, { ...ON_FLIGHT, on }, { openAnyway: false })).kind).toBe("no such step");
     expect((await opened(flightId)).notes).toEqual([]);
   });
 
-  test("a note on a note is refused as no such step", async () => {
+  test("a note on a note is not written, as no such step", async () => {
     const { pilotId, flightId } = await flown();
     await written(flightId, ON_FLIGHT, { openAnyway: false });
     const [note] = await store().flight(pilotId, flightId, ["note"]);
@@ -146,13 +146,13 @@ describe("the design team writes a note on a whole flight or on one step of it, 
     );
   });
 
-  test("a note with no writer or no text is refused, and nothing is written", async () => {
+  test("a note with no writer or no text is not written", async () => {
     const { flightId } = await flown();
     for (const note of [
       { ...ON_FLIGHT, writtenBy: "" },
       { ...ON_FLIGHT, text: "" },
     ])
-      expect((await reading().addNote(flightId, note, { openAnyway: false })).kind).toBe("refused");
+      expect((await reading().addNote(flightId, note, { openAnyway: false })).kind).toBe("not written");
     expect((await opened(flightId)).notes).toEqual([]);
   });
 
@@ -236,11 +236,11 @@ describe("an older design-team read event reads as a note on the whole flight, a
     expect((await store().flight(pilotId, flightId, ["note"])).map((e) => e.attempt)).toEqual(["1", "2"]);
   });
 
-  test("a note at the older read's number is refused, so the two never share a key and the flight still reads", async () => {
+  test("a note at the older read's number is not written, so the two never share a key and the flight still reads", async () => {
     const { pilotId, flightId } = await flown();
     await olderRead(flightId, pilotId, "1");
     expect((await reading().addNote(flightId, { ...ON_FLIGHT, number: 1 }, { openAnyway: false })).kind).toBe(
-      "refused",
+      "not written",
     );
     expect((await opened(flightId)).notes).toHaveLength(1);
     expect(FlightRecord.safeParse(await store().flight(pilotId, flightId)).success).toBe(true);

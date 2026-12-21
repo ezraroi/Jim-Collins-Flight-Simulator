@@ -25,8 +25,8 @@ export async function writeNote(form: FormData): Promise<void> {
     { openAnyway: field(form, "open-anyway") === "yes" },
   );
   back.delete("noted");
-  back.delete("refused");
+  back.delete("not-written");
   if (written.kind === "written") back.set("noted", String(written.note.number));
-  else back.set("refused", written.kind === "refused" ? written.reasons.join("; ") : written.kind);
+  else back.set("not-written", written.kind === "not written" ? written.reasons.join("; ") : written.kind);
   redirect(`/flights/${encodeURIComponent(flightId)}?${back.toString()}`);
 }

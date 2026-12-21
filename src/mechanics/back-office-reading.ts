@@ -157,7 +157,7 @@ type NoteWriting =
   | { kind: "no such flight" }
   | { kind: "closed while active"; facts: KeyFacts & { active: true } }
   | { kind: "no such step" }
-  | { kind: "refused"; reasons: string[] }
+  | { kind: "not written"; reasons: string[] }
   | { kind: "written"; note: FlightNote };
 
 interface OpenedFlight {
@@ -526,21 +526,21 @@ export function backOfficeReading({
         .sort((a, b) => (a.at === b.at ? b.number - a.number : a.at < b.at ? 1 : -1));
     },
     addNote: async (flightId, { writtenBy, text, on, number }, { openAnyway }) => {
-      const refusals: Exclude<NoteWriting, { kind: "written" } | { kind: "refused" }>[] = [];
+      const unwritten: Exclude<NoteWriting, { kind: "written" } | { kind: "not written" }>[] = [];
       const written = await store.appendTo(flightId, (record) => {
         const request = of(record, "request")[0];
         if (request === undefined) {
-          refusals.push({ kind: "no such flight" });
+          unwritten.push({ kind: "no such flight" });
           return notOk("no such flight");
         }
         if (isActiveFlight(record) && !openAnyway) {
-          refusals.push({ kind: "closed while active", facts: { ...factsOf(record, new Map()), active: true } });
+          unwritten.push({ kind: "closed while active", facts: { ...factsOf(record, new Map()), active: true } });
           return notOk("closed while active");
         }
         const { steps } = stepsAndNotes(record);
         const step = on === null ? null : typeof on === "number" ? steps[on - 1] : steps.find((e) => keyOf(e) === on);
         if (step === undefined) {
-          refusals.push({ kind: "no such step" });
+          unwritten.push({ kind: "no such step" });
           return notOk("no such step");
         }
         const next = nextNoteOf(record);
@@ -570,13 +570,13 @@ export function backOfficeReading({
           },
         });
       });
-      const [refusal] = refusals;
-      if (refusal !== undefined) {
-        if (refusal.kind !== "closed while active") return refusal;
+      const [why] = unwritten;
+      if (why !== undefined) {
+        if (why.kind !== "closed while active") return why;
         const shown = await shownPilots();
-        return { ...refusal, facts: { ...refusal.facts, pilot: pilotShown(shown, refusal.facts.pilotId) } };
+        return { ...why, facts: { ...why.facts, pilot: pilotShown(shown, why.facts.pilotId) } };
       }
-      if (!written.ok) return { kind: "refused", reasons: written.reasons };
+      if (!written.ok) return { kind: "not written", reasons: written.reasons };
       const [record] = await store.summarizedFlights({ flightId });
       const note = notesOf(record ?? []).find((n) => n.key === keyOf(written.value));
       if (note === undefined) throw new Error("a note written is not in the record");

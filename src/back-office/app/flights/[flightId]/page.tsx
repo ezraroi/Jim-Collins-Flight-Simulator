@@ -23,7 +23,7 @@ export default async function Flight({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { flightId } = await params;
-  const { "open-anyway": anyway, step: picked, find, view: viewed, noted, refused } = await searchParams;
+  const { "open-anyway": anyway, step: picked, find, view: viewed, noted, "not-written": notWritten } = await searchParams;
   const openAnyway = anyway === OPEN_ANYWAY_VALUE;
   const read = await reading().flight(flightId, { openAnyway });
   if (read.kind === "no such flight")
@@ -121,9 +121,9 @@ export default async function Flight({
       <section aria-label={NOTE_WORDS.title} className="space-y-3 rounded-xl border border-border bg-card p-4">
         <h2 className="text-lg font-semibold">{NOTE_WORDS.title}</h2>
         {typeof noted === "string" ? <p role="status">Note {noted} is written.</p> : null}
-        {typeof refused === "string" ? (
+        {typeof notWritten === "string" ? (
           <p role="alert" className="text-destructive">
-            No note was written: {refused}
+            No note was written: {notWritten}
           </p>
         ) : null}
         {notes.length === 0 ? (

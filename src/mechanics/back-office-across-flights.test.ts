@@ -499,7 +499,7 @@ describe("the back office lists every ended flight whose Session Analyzer work i
     expect(mine).toHaveLength(2);
   });
 
-  test("a reopening with no one named, or of a flight not failed for good, is refused and writes nothing", async () => {
+  test("a reopening with no one named, or of a flight not failed for good, is not reopened and writes nothing", async () => {
     const pilotId = newId("52000000");
     const failed = flown(pilotId);
     const owed = flown(pilotId);

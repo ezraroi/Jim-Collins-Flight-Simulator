@@ -13,7 +13,7 @@ export async function runSessionAnalyzerAgain(form: FormData): Promise<void> {
   const result = new URLSearchParams();
   for (const { flightId: reopened, reopened: stands } of reopenings)
     if (stands.ok) result.append("reopened", reopened);
-    else result.append("refused", `${reopened}: ${stands.reasons.join("; ")}`);
-  if (reopenings.length === 0) result.append("refused", "no flight has failed for good");
+    else result.append("not-reopened", `${reopened}: ${stands.reasons.join("; ")}`);
+  if (reopenings.length === 0) result.append("not-reopened", "no flight has failed for good");
   redirect(`/session-analyzer?${result.toString()}`);
 }

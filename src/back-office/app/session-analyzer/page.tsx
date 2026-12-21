@@ -13,19 +13,19 @@ export default async function SessionAnalyzerOutstanding({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { reopened, refused } = await searchParams;
+  const { reopened, "not-reopened": notReopened } = await searchParams;
   const outstanding = await acrossFlights().sessionAnalyzerOutstanding();
   const failed = outstanding.filter((o) => o.stands.stands === "failed for good");
   return (
     <main className="mx-auto max-w-screen-2xl space-y-4 p-6">
       <h1 className="text-2xl font-semibold">{ACROSS_FLIGHTS.outstanding}</h1>
       <p className="max-w-3xl text-muted-foreground">{ACROSS_FLIGHTS.outstandingNote}</p>
-      {listed(reopened).length + listed(refused).length === 0 ? null : (
+      {listed(reopened).length + listed(notReopened).length === 0 ? null : (
         <ul role="status" className="space-y-1 rounded-xl border border-border bg-card p-4">
           {listed(reopened).map((flightId) => (
             <li key={flightId}>Asked to run again: flight {flightId}</li>
           ))}
-          {listed(refused).map((why) => (
+          {listed(notReopened).map((why) => (
             <li key={why}>Not run again: {why}</li>
           ))}
         </ul>

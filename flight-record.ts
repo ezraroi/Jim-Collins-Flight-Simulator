@@ -136,8 +136,8 @@ if (command.command === "usage") {
               ? noteInWords(note.note)
               : note.kind === "closed while active"
                 ? closedInWords(note.facts)
-                : note.kind === "refused"
-                  ? `refused: ${note.reasons.join("; ")}`
+                : note.kind === "not written"
+                  ? `not written: ${note.reasons.join("; ")}`
                   : note.kind
           }\n`,
     );
