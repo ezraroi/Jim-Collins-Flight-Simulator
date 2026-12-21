@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { FlightEvent, type Step } from "@/authored/flight-record.schema";
+import { FlightEvent, keyOf, type Step } from "@/authored/flight-record.schema";
 import { backOfficeReading } from "./back-office-reading";
 import { migratedTestDatabase } from "./database/test-database";
 import { flightRecordStore } from "./flight-record-store";
@@ -7,7 +7,8 @@ import { fixtureFlownBy } from "./preparation-test-kit";
 
 const database = migratedTestDatabase();
 const store = () => flightRecordStore(database().application);
-const reading = () => backOfficeReading({ store: store() });
+const PILOT_NAMES = new Map<string, string>();
+const reading = () => backOfficeReading({ store: store(), shownPilots: () => Promise.resolve(PILOT_NAMES) });
 
 let ids = 0;
 const newId = (prefix: string) => `${prefix}-0000-4000-8000-${String(++ids).padStart(12, "0")}`;
@@ -45,8 +46,8 @@ const asCopy = (event: FlightEvent, change: Record<string, unknown>) => FlightEv
 describe("the back office lists every flight with where it stands; an active flight shows only its key facts (#177; MVP §1; IF-04)", () => {
   test.each<[Step, string]>([
     ["request", "preparing"],
-    ["package flown", "active"],
-    ["runtime", "active"],
+    ["package flown", "open"],
+    ["runtime", "open"],
     ["end flight", "ended"],
     ["debrief shown", "debriefed"],
   ])(
@@ -57,6 +58,7 @@ describe("the back office lists every flight with where it stands; an active fli
       expect(await listed(flightId)).toStrictEqual({
         flightId,
         pilotId,
+        pilot: pilotId,
         startedAt: events[0]?.at,
         stands,
         active: true,
@@ -67,9 +69,12 @@ describe("the back office lists every flight with where it stands; an active fli
   test("a flight its pilot has left is debriefed and shows its aim, client, turns, model calls and flags", async () => {
     const { pilotId, flightId, events } = flown();
     await appended(events);
-    expect(await listed(flightId)).toStrictEqual({
+    const { shape, ...rest } = await readable(flightId);
+    expect(shape).toHaveLength(events.length);
+    expect(rest).toStrictEqual({
       flightId,
       pilotId,
+      pilot: pilotId,
       startedAt: events[0]?.at,
       stands: "debriefed",
       active: false,
@@ -209,5 +214,144 @@ describe("the back office lists every flight with where it stands; an active fli
     const flightIds = (await reading().flights()).map((f) => f.flightId);
     expect(flightIds.indexOf(newer.flightId)).toBeLessThan(flightIds.indexOf(older.flightId));
     expect(older.pilotId).not.toBe(newer.pilotId);
+  });
+});
+
+describe("the back office shows a pilot by their name where it has one, and the list holds each flight's map in small (#178)", () => {
+  test("a pilot the directory names is shown by that name, and every step of a readable flight is in its small map", async () => {
+    const { pilotId, flightId, events } = flown();
+    PILOT_NAMES.set(pilotId, "Dana Levi");
+    await appended(events);
+    const flight = await readable(flightId);
+    expect(flight.pilot).toBe("Dana Levi");
+    expect(flight.shape.map((m) => m.participant)).toEqual((await opened(flightId)).steps.map((s) => s.participant));
+    expect(flight.shape[0]).toStrictEqual({ participant: "pilot", outcome: null, codeOutcome: null });
+  });
+});
+
+const opened = async (flightId: string) => {
+  const read = await reading().flight(flightId, { openAnyway: false });
+  if (read.kind !== "open") throw new Error(`the flight is ${read.kind}`);
+  return read.flight;
+};
+
+describe("the back office opens a flight on the map: its built views and its steps, each with its key, outcome, stamp and timing (#178; MVP §1; IF-04)", () => {
+  test("an active flight is closed: only its key facts come back, unless the reader opens it anyway", async () => {
+    const { pilotId, flightId, events } = flown();
+    await appended(upTo(events, "pilot message"));
+    expect(await reading().flight(flightId, { openAnyway: false })).toStrictEqual({
+      kind: "closed while active",
+      facts: { flightId, pilotId, pilot: pilotId, startedAt: events[0]?.at, stands: "open", active: true },
+    });
+    const anyway = await reading().flight(flightId, { openAnyway: true });
+    if (anyway.kind !== "open") throw new Error("opened anyway, the flight opens");
+    expect(anyway.flight.facts).toMatchObject({ active: true, stands: "open" });
+    expect(anyway.flight.steps.map((s) => s.step)).toEqual(upTo(events, "pilot message").map((e) => e.step));
+  });
+
+  test("a flight no one asked for is not found", async () => {
+    expect(await reading().flight(newId("41000000"), { openAnyway: true })).toStrictEqual({ kind: "no such flight" });
+  });
+
+  test("a flight that could not be prepared opens at once, its steps all before the flight, with no conversation", async () => {
+    const { flightId, events } = flown();
+    const [request, brief] = events;
+    if (request === undefined || brief === undefined) throw new Error("the fixture starts with a request and a brief");
+    await appended([request, brief, asCopy(request, { step: "preparation failed", at: at(), data: {} })]);
+    const flight = await opened(flightId);
+    expect(flight.steps.map((s) => [s.step, s.participant, s.section, s.codeOutcome])).toEqual([
+      ["request", "pilot", "before the flight", null],
+      ["practice brief", "our code", "before the flight", null],
+      ["preparation failed", "our code", "before the flight", "failed for good"],
+    ]);
+    expect(flight.story).toMatchObject({
+      aim: "PC §9.4 Investigation",
+      clientName: "Daniel Okafor",
+      turns: null,
+      ended: null,
+      debriefCame: false,
+      classification: null,
+    });
+    expect(flight.views).toMatchObject({ flightPackage: null, evaluationReports: [], sessionEvidencePackage: null });
+  });
+
+  test("a whole flight: each step in recorded order, with its participant, section, outcome, stamp and timing, and the story above it", async () => {
+    const { pilotId, flightId, events } = flown();
+    await appended(events);
+    const flight = await opened(flightId);
+    expect(flight.steps.map((s) => s.key)).toEqual(events.map(keyOf));
+    const turn = flight.steps.find((s) => s.step === "runtime");
+    expect(turn).toMatchObject({
+      participant: "Runtime",
+      section: "the conversation",
+      outcome: "delivered",
+      codeOutcome: null,
+      stamp: { component: "Runtime", producedWith: { "role-contract": "fixture" } },
+      timing: { at: events.find((e) => e.step === "runtime")?.at },
+    });
+    expect(turn?.voice).toMatch(/^(client|simulator)$/);
+    expect(flight.steps.find((s) => s.step === "request")).toMatchObject({ section: "before the flight", stamp: null });
+    expect(flight.steps.find((s) => s.step === "evaluator")).toMatchObject({
+      participant: "Evaluator",
+      section: "after the flight",
+      outcome: "accepted",
+    });
+    expect(flight.story).toMatchObject({
+      pilot: pilotId,
+      aim: "PC §9.4 Investigation",
+      clientName: "Daniel Okafor",
+      turns: 10,
+      debriefCame: true,
+      classification: "scaffolded arrival",
+    });
+    expect(flight.story.ended).not.toBeNull();
+    expect(flight.story.waits.length).toBeGreaterThan(0);
+    expect(flight.views.flightPackage?.scenarioWorld.simulatedClient.name).toBe("Daniel Okafor");
+    expect(flight.views.evaluationReports.length).toBeGreaterThan(0);
+  });
+
+  test("a model call carries its context's parts with their sizes, and never their text", async () => {
+    const { flightId, events } = flown();
+    await appended(events);
+    const flight = await opened(flightId);
+    const calls = flight.steps.filter((s) => s.parts !== null);
+    expect(calls.length).toBe(21);
+    for (const call of calls)
+      expect(call.parts).toStrictEqual([{ artifact: "role-contract", version: "fixture", size: 9 }]);
+    expect(JSON.stringify(flight)).not.toContain('"content"');
+    expect(flight.steps.filter((s) => s.parts === null).every((s) => s.stamp === null)).toBe(true);
+  });
+
+  test("the retries of one key are joined, and a model call is traced to the steps of this flight its parts name and onward", async () => {
+    const { flightId, events } = flown();
+    const firstTurn = events.findIndex((e) => e.step === "runtime");
+    const turn = events[firstTurn];
+    if (turn?.step !== "runtime") throw new Error("the fixture has a Runtime turn");
+    const scene = events.find((e) => e.step === "scene shown");
+    if (scene === undefined) throw new Error("the fixture shows the scene");
+    const named = (e: FlightEvent, version: string) =>
+      asCopy(e, {
+        data: {
+          ...e.data,
+          context: { parts: [{ artifact: "run-state", version, content: "BACK-OFFICE" }], request: {} },
+          stamp: { component: "Runtime", model: "m", effort: "e", producedWith: { "run-state": version } },
+        },
+      });
+    const refused = named(
+      asCopy(turn, { data: { ...turn.data, outcome: "refused", reasons: ["BACK-OFFICE"] } }),
+      keyOf(scene),
+    );
+    const retried = named(asCopy(turn, { retry: 1 }), keyOf(scene));
+    await appended([...events.slice(0, firstTurn), refused, retried, ...events.slice(firstTurn + 1)]);
+    const flight = await opened(flightId);
+    const tries = flight.steps.filter((s) => s.step === "runtime" && s.turnIndex === 1);
+    expect(tries.map((s) => [s.outcome, s.retryOf])).toEqual([
+      ["refused", null],
+      ["delivered", keyOf(refused)],
+    ]);
+    expect(tries[1]?.given).toEqual([keyOf(scene)]);
+    expect(flight.steps.find((s) => s.key === keyOf(scene))?.passedTo).toEqual(
+      expect.arrayContaining([keyOf(refused), keyOf(retried)]),
+    );
   });
 });

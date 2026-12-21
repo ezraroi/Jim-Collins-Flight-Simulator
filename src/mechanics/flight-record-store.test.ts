@@ -192,7 +192,7 @@ describe("the record writer adds an event only where the whole flight still pass
   });
 });
 
-describe("the back office reads every pilot's flights, each model call's context only as its parts' names and versions (#177; ADR 0002)", () => {
+describe("the back office reads every pilot's flights, each model call's context only as its parts' names, versions and sizes (#177, #178; ADR 0002)", () => {
   test("every pilot's flights are read, grouped by flight in the order they were asked for, a model call's context holding no part's content", async () => {
     const flightId = newFlight();
     const another = newFlight();
@@ -204,7 +204,7 @@ describe("the back office reads every pilot's flights, each model call's context
       "flight-transcript": "flight | session analyzer |  | 0 | 0",
     });
     await store().append(call);
-    const flights = (await store().summarizedFlights(["request", "evaluator"])).filter((f) =>
+    const flights = (await store().summarizedFlights({ steps: ["request", "evaluator"] })).filter((f) =>
       [flightId, another].includes(f[0]?.flightId ?? ""),
     );
     expect(flights).toEqual([
@@ -216,9 +216,9 @@ describe("the back office reads every pilot's flights, each model call's context
             ...call.data,
             context: {
               parts: [
-                { artifact: "role-contract", version: "0.9" },
-                { artifact: "evaluation-report-schema", version: "0.7" },
-                { artifact: "flight-transcript", version: "flight | session analyzer |  | 0 | 0" },
+                { artifact: "role-contract", version: "0.9", size: 6 },
+                { artifact: "evaluation-report-schema", version: "0.7", size: 6 },
+                { artifact: "flight-transcript", version: "flight | session analyzer |  | 0 | 0", size: 2 },
               ],
             },
           },
@@ -226,6 +226,13 @@ describe("the back office reads every pilot's flights, each model call's context
       ],
       [recorded(request(another, OTHER_PILOT))],
     ]);
+  });
+
+  test("one flight is read whatever its pilot, every step of it, and nothing of another flight", async () => {
+    const flightId = newFlight();
+    await store().append(request(flightId, OTHER_PILOT));
+    await store().append(request(newFlight()));
+    expect(await store().summarizedFlights({ flightId })).toEqual([[recorded(request(flightId, OTHER_PILOT))]]);
   });
 });
 

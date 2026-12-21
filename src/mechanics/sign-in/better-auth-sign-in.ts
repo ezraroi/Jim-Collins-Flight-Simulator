@@ -1,11 +1,12 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { z } from "zod/v4";
 import type { SignInSettings } from "../config";
 import { betterAuthAccount, betterAuthSession, betterAuthUser, betterAuthVerification } from "../database/schema";
 import { log } from "../log";
-import type { PilotDirectory } from "../pilot-directory";
+import type { AccountName, PilotDirectory } from "../pilot-directory";
 import type { SignIn, SignInOutcome } from "./sign-in";
 
 const NOT_ALLOWED = "not_allowed";
@@ -123,3 +124,14 @@ export function betterAuthSignIn(
     },
   };
 }
+
+// #178: the name the sign-in library holds for each account, read for the back office.
+export const accountNames = (database: NodePgDatabase): Promise<AccountName[]> =>
+  database
+    .select({
+      provider: betterAuthAccount.providerId,
+      accountId: betterAuthAccount.accountId,
+      name: betterAuthUser.name,
+    })
+    .from(betterAuthAccount)
+    .innerJoin(betterAuthUser, eq(betterAuthAccount.userId, betterAuthUser.id));

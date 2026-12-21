@@ -13,14 +13,7 @@ export interface FlightCounts {
 }
 
 // #177
-export type Stands = "preparing" | "active" | "ended" | "debriefed" | "no flight prepared";
-
-export const STANDS_STEPS = [
-  ...NO_FLIGHT_STEPS,
-  "package flown",
-  "end flight",
-  "debrief shown",
-] as const satisfies readonly Step[];
+export type Stands = "preparing" | "open" | "ended" | "debriefed" | "no flight prepared";
 
 export const standsOf = (steps: ReadonlySet<Step>): Stands =>
   NO_FLIGHT_STEPS.some((step) => steps.has(step))
@@ -30,12 +23,12 @@ export const standsOf = (steps: ReadonlySet<Step>): Stands =>
       : steps.has("end flight")
         ? "ended"
         : steps.has("package flown")
-          ? "active"
+          ? "open"
           : "preparing";
 
 const COUNTED: Record<Stands, keyof FlightCounts | undefined> = {
   preparing: "running",
-  active: "running",
+  open: "running",
   ended: "ended",
   debriefed: "debriefed",
   "no flight prepared": undefined,

@@ -33,7 +33,7 @@ export interface FlightRecordStore {
   // SC §16.8
   requestOf(flightId: string): Promise<FlightEvent | undefined>;
   // ADR 0002; #176, *Loading*
-  summarizedFlights(steps: readonly Step[]): Promise<FlightRecord[]>;
+  summarizedFlights(where?: { steps?: readonly Step[]; flightId?: string }): Promise<FlightRecord[]>;
 }
 
 // IF-04
@@ -149,7 +149,7 @@ export function flightRecordStore(database: Database): FlightRecordStore {
     return row === undefined ? undefined : eventOf(row);
   };
 
-  const summarizedFlights = async (steps: readonly Step[]) =>
+  const summarizedFlights = async ({ steps, flightId }: { steps?: readonly Step[]; flightId?: string } = {}) =>
     grouped(
       (
         await database
@@ -166,13 +166,22 @@ export function flightRecordStore(database: Database): FlightRecordStore {
               ${flightEvents.data}::jsonb,
               '{context}',
               jsonb_build_object('parts', CASE WHEN jsonb_typeof(${flightEvents.data}::jsonb #> '{context,parts}') = 'array'
-                THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('artifact', p -> 'artifact', 'version', p -> 'version') ORDER BY n), '[]'::jsonb)
-                  FROM jsonb_array_elements(${flightEvents.data}::jsonb #> '{context,parts}') WITH ORDINALITY AS part(p, n))
+                THEN (SELECT coalesce(jsonb_agg(jsonb_build_object(
+                    'artifact', p -> 'artifact',
+                    'version', p -> 'version',
+                    'size', CASE WHEN json_typeof(p -> 'content') = 'string' THEN length(p ->> 'content') ELSE length((p -> 'content')::text) END
+                  ) ORDER BY n), '[]'::jsonb)
+                  FROM json_array_elements(${flightEvents.data} #> '{context,parts}') WITH ORDINALITY AS part(p, n))
                 ELSE '[]'::jsonb END)
             ) ELSE ${flightEvents.data}::jsonb END`,
           })
           .from(flightEvents)
-          .where(inArray(flightEvents.step, [...steps]))
+          .where(
+            and(
+              steps === undefined ? undefined : inArray(flightEvents.step, [...steps]),
+              flightId === undefined ? undefined : eq(flightEvents.flightId, flightId),
+            ),
+          )
           .orderBy(asc(flightEvents.sequence))
       ).map(eventOf),
     );
