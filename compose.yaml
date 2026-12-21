@@ -35,6 +35,20 @@ services:
       interval: 2s
       retries: 30
 
+  back-office:
+    <<: *application
+    command: ["node_modules/.bin/next", "start", "src/back-office"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 2s
+      retries: 30
+
   worker:
     <<: *application
     command: ["node_modules/.bin/tsx", "src/worker/main.ts"]

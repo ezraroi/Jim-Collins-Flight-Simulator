@@ -4,6 +4,9 @@ import { ENGLISH_WORDS } from "../src/authored/interface-words";
 export const ALLOWED_PILOT = "pilot-one@example.test";
 export const SECOND_PILOT = "pilot-two@example.test";
 export const THIRD_PILOT = "pilot-three@example.test";
+export const FOURTH_PILOT = "pilot-four@example.test";
+export const FIFTH_PILOT = "pilot-five@example.test";
+export const SIXTH_PILOT = "pilot-six@example.test";
 export const UNLISTED_ADDRESS = "unlisted-address@example.test";
 const PASSWORD = "a-throwaway-password-for-the-local-stack";
 

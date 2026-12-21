@@ -10,6 +10,7 @@ import { DesignerPackageContent } from "@/authored/flight-package.schema";
 import { FlightEvent, keyOf, type FlightRecord, type Step } from "@/authored/flight-record.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { askForFlight } from "./ask-for-flight";
+import { backOfficeReading } from "./back-office-reading";
 import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
 import { loadCollins } from "./collins";
@@ -1420,5 +1421,38 @@ describe("the consolidation's checks refuse an output before the pilot sees any 
       "CO-12",
       PLANTED,
     );
+  });
+});
+
+describe("no note reaches the pilot's consolidation or debrief (#181; MVP §1, §8)", () => {
+  const PLANTED = "PLANTED-NOTE: the consolidation named the concept too early.";
+
+  test("notes on the flight, on its Consolidator call and on its Evaluator call leave both screens as they were, shown and after the pilot moved on", async () => {
+    const { pilotId, flightId, job, debrief } = await flownAndEnded();
+    await writeConsolidation(servicesWith(fakeAnthropic()), job);
+    await writeDebrief(servicesWith(fakeAnthropic()), debrief);
+    const reading = backOfficeReading({ store: store(), shownPilots: () => Promise.resolve(new Map()), clockAndIds });
+    const screens = async () => ({
+      consolidation: await consolidationScreenOf(store(), pilotId),
+      debrief: await debriefOf(store(), pilotId),
+    });
+    const noted = async () => {
+      const record = await store().flight(pilotId, flightId);
+      const on = [null, ...record.filter((e) => e.step === "consolidator" || e.step === "evaluator").map(keyOf)];
+      for (const step of on)
+        expect(
+          (await reading.addNote(flightId, { writtenBy: "Roi", text: PLANTED, on: step }, { openAnyway: true })).kind,
+        ).toBe("written");
+    };
+    const shown = await screens();
+    expect(shown).toMatchObject({ consolidation: { stands: "shown" }, debrief: { stands: "shown" } });
+    await noted();
+    expect(await screens()).toEqual(shown);
+    expect((await closeConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    const movedOn = await screens();
+    await noted();
+    const after = await screens();
+    expect(after).toEqual(movedOn);
+    expect(JSON.stringify(after)).not.toContain(PLANTED);
   });
 });

@@ -12,7 +12,7 @@ interface StoredEvent {
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
 
 export type Upgrade =
-  | { to: string; step: Exclude<Step, ModelStep>; data: (data: unknown) => unknown }
+  | { to: string; step: Exclude<Step, ModelStep>; renames?: string; data: (data: unknown) => unknown }
   | { to: string; step: ModelStep; turnIndex?: number; output: (output: unknown) => unknown };
 
 const Data = z.looseObject({});
@@ -23,6 +23,8 @@ const SecondTurn = z.looseObject({
 const FirstTurn = z.looseObject({
   package: z.looseObject({ scenarioWorld: z.looseObject({ simulatedClient: z.looseObject({ role: z.unknown() }) }) }),
 });
+
+const DesignTeamRead = z.object({ readBy: z.string(), why: z.string(), findings: z.string() });
 
 const Classified = z.looseObject({ classification: z.looseObject({}) });
 const Corrected = z.looseObject({ correctedReport: Classified });
@@ -81,6 +83,17 @@ export const UPGRADES: readonly Upgrade[] = [
       return { ...decision.data, correctedReport: routeNamingItsLabel(decision.data.correctedReport) };
     },
   },
+  // #181; MVP §5, row 10
+  {
+    to: "0.12",
+    step: "note",
+    renames: "design-team read",
+    data: (data) => {
+      const read = DesignTeamRead.safeParse(data);
+      if (!read.success) return data;
+      return { writtenBy: read.data.readBy, text: `${read.data.why}\n${read.data.findings}`, on: "the flight" };
+    },
+  },
 ];
 
 const UsedCall = z.looseObject({ outcome: z.enum(["accepted", "delivered"]), output: z.unknown() });
@@ -100,8 +113,23 @@ function dataAfter(upgrade: Upgrade, { turnIndex, data }: StoredEvent): unknown 
   return { ...call.data, output: upgrade.output(call.data.output) };
 }
 
+const renamedFrom = (upgrade: Upgrade): string | undefined => ("renames" in upgrade ? upgrade.renames : undefined);
+
 /** MVP §11, *The flight record*; ADR 0001 */
 export const upgraded = <E extends StoredEvent>(event: E, upgrades: readonly Upgrade[] = UPGRADES): E =>
-  upgrades
-    .filter(({ to, step }) => step === event.step && isLater(to, event.schemaVersion ?? "0"))
-    .reduce((e, upgrade) => ({ ...e, data: dataAfter(upgrade, e) }), event);
+  upgrades.reduce(
+    (e, upgrade) =>
+      (upgrade.step === e.step || renamedFrom(upgrade) === e.step) && isLater(upgrade.to, event.schemaVersion ?? "0")
+        ? { ...e, step: upgrade.step, data: dataAfter(upgrade, e) }
+        : e,
+    event,
+  );
+
+// MVP §11, *The flight record*
+export const storedStepsOf = (steps: readonly Step[], upgrades: readonly Upgrade[] = UPGRADES): string[] => [
+  ...steps,
+  ...upgrades.flatMap((upgrade) => {
+    const from = renamedFrom(upgrade);
+    return from !== undefined && steps.includes(upgrade.step) ? [from] : [];
+  }),
+];

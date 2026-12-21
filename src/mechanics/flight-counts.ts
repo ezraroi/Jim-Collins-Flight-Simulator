@@ -12,24 +12,35 @@ export interface FlightCounts {
   debriefed: number;
 }
 
-type Stands = keyof FlightCounts;
+// #177
+export type Stands = "preparing" | "open" | "ended" | "debriefed" | "no flight prepared";
 
-const standsOf = (steps: ReadonlySet<Step>): Stands | undefined =>
+export const standsOf = (steps: ReadonlySet<Step>): Stands =>
   NO_FLIGHT_STEPS.some((step) => steps.has(step))
-    ? undefined
+    ? "no flight prepared"
     : steps.has("debrief shown")
       ? "debriefed"
       : steps.has("end flight")
         ? "ended"
-        : "running";
+        : steps.has("package flown")
+          ? "open"
+          : "preparing";
+
+const COUNTED: Record<Stands, keyof FlightCounts | undefined> = {
+  preparing: "running",
+  open: "running",
+  ended: "ended",
+  debriefed: "debriefed",
+  "no flight prepared": undefined,
+};
 
 export function flightCounts(events: readonly FlightStep[]): FlightCounts {
   const flights = new Map<string, Set<Step>>();
   for (const { flightId, step } of events) flights.set(flightId, (flights.get(flightId) ?? new Set()).add(step));
   const counts: FlightCounts = { running: 0, ended: 0, debriefed: 0 };
   for (const steps of flights.values()) {
-    const stands = standsOf(steps);
-    if (stands !== undefined) counts[stands] += 1;
+    const counted = COUNTED[standsOf(steps)];
+    if (counted !== undefined) counts[counted] += 1;
   }
   return counts;
 }

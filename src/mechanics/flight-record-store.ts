@@ -4,7 +4,7 @@ import type { PgDatabase } from "drizzle-orm/pg-core";
 import { FLIGHT_RECORD_SCHEMA_VERSION, FlightEvent, FlightRecord, type Step } from "@/authored/flight-record.schema";
 import { stampGaps } from "./context-assembler";
 import { flightEvents } from "./database/schema";
-import { upgraded } from "./flight-record-upgrades";
+import { storedStepsOf, upgraded } from "./flight-record-upgrades";
 import type { Connection } from "./jobs";
 import { ok, notOkWith, type Result } from "./result";
 
@@ -27,11 +27,15 @@ export type AndThen = (connection: Connection) => Promise<void>;
 
 export interface FlightRecordStore {
   append(event: FlightEvent, andThen?: AndThen): Promise<Result<FlightEvent>>;
+  // #181
+  appendTo(flightId: string, eventFor: (record: FlightRecord) => Result<FlightEvent>): Promise<Result<FlightEvent>>;
   flight(pilotId: string, flightId: string, steps?: readonly Step[]): Promise<FlightRecord>;
   pilotFlights(pilotId: string, steps?: readonly Step[]): Promise<FlightRecord[]>;
   eventAt(pilotId: string, key: Key): Promise<FlightEvent | undefined>;
   // SC §16.8
   requestOf(flightId: string): Promise<FlightEvent | undefined>;
+  // ADR 0002; #176, *Loading*
+  summarizedFlights(where?: { steps?: readonly Step[]; flightId?: string }): Promise<FlightRecord[]>;
 }
 
 // IF-04
@@ -51,7 +55,9 @@ const connectionOf = (tx: Database): Connection => ({
   },
 });
 
-const eventOf = (row: typeof flightEvents.$inferSelect): FlightEvent => {
+type Row = Omit<typeof flightEvents.$inferSelect, "sequence"> & { sequence?: bigint | number };
+
+const eventOf = (row: Row): FlightEvent => {
   const { sequence, schemaVersion, ...event } = row;
   return FlightEvent.parse(upgraded({ ...event, ...(schemaVersion === null ? {} : { schemaVersion }) }));
 };
@@ -75,19 +81,29 @@ export function flightRecordStore(database: Database): FlightRecordStore {
         .orderBy(asc(flightEvents.sequence))
     ).map(eventOf);
 
-  const append = (event: FlightEvent, andThen?: AndThen): Promise<Result<FlightEvent>> =>
+  const appendTo = (
+    flightId: string,
+    eventFor: (record: FlightRecord) => Result<FlightEvent>,
+    andThen?: AndThen,
+  ): Promise<Result<FlightEvent>> =>
     database.transaction(async (tx) => {
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(${FLIGHT_LOCK}, hashtext(${event.flightId}))`);
-      const parsed = FlightEvent.safeParse({ ...event, schemaVersion: FLIGHT_RECORD_SCHEMA_VERSION });
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(${FLIGHT_LOCK}, hashtext(${flightId}))`);
+      const record = await flightEventsOf(tx, flightId);
+      const event = eventFor(record);
+      if (!event.ok) return event;
+      if (event.value.flightId !== flightId) return notOkWith(["the event is of another flight"]);
+      const parsed = FlightEvent.safeParse({ ...event.value, schemaVersion: FLIGHT_RECORD_SCHEMA_VERSION });
       if (!parsed.success) return notOkWith(issuesOf(parsed.error));
       const gaps = stampGaps(parsed.data);
       if (gaps.length > 0) return notOkWith(gaps);
-      const whole = FlightRecord.safeParse([...(await flightEventsOf(tx, event.flightId)), parsed.data]);
+      const whole = FlightRecord.safeParse([...record, parsed.data]);
       if (!whole.success) return notOkWith(issuesOf(whole.error));
       await tx.insert(flightEvents).values(parsed.data);
       await andThen?.(connectionOf(tx));
       return ok(parsed.data);
     });
+
+  const append = (event: FlightEvent, andThen?: AndThen) => appendTo(event.flightId, () => ok(event), andThen);
 
   const flight = async (pilotId: string, flightId: string, steps?: readonly Step[]) =>
     (
@@ -98,7 +114,7 @@ export function flightRecordStore(database: Database): FlightRecordStore {
           and(
             eq(flightEvents.pilotId, pilotId),
             eq(flightEvents.flightId, flightId),
-            steps === undefined ? undefined : inArray(flightEvents.step, [...steps]),
+            steps === undefined ? undefined : inArray(flightEvents.step, storedStepsOf(steps)),
           ),
         )
         .orderBy(asc(flightEvents.sequence))
@@ -113,7 +129,7 @@ export function flightRecordStore(database: Database): FlightRecordStore {
           .where(
             and(
               eq(flightEvents.pilotId, pilotId),
-              steps === undefined ? undefined : inArray(flightEvents.step, [...steps]),
+              steps === undefined ? undefined : inArray(flightEvents.step, storedStepsOf(steps)),
             ),
           )
           .orderBy(asc(flightEvents.sequence))
@@ -128,7 +144,7 @@ export function flightRecordStore(database: Database): FlightRecordStore {
         and(
           eq(flightEvents.pilotId, pilotId),
           eq(flightEvents.flightId, key.flightId),
-          eq(flightEvents.step, key.step),
+          inArray(flightEvents.step, storedStepsOf([key.step])),
           eq(flightEvents.attempt, key.attempt),
           eq(flightEvents.turnIndex, key.turnIndex),
           eq(flightEvents.retry, key.retry),
@@ -145,7 +161,44 @@ export function flightRecordStore(database: Database): FlightRecordStore {
     return row === undefined ? undefined : eventOf(row);
   };
 
-  return { append, flight, pilotFlights, eventAt, requestOf };
+  const summarizedFlights = async ({ steps, flightId }: { steps?: readonly Step[]; flightId?: string } = {}) =>
+    grouped(
+      (
+        await database
+          .select({
+            flightId: flightEvents.flightId,
+            step: flightEvents.step,
+            attempt: flightEvents.attempt,
+            turnIndex: flightEvents.turnIndex,
+            retry: flightEvents.retry,
+            pilotId: flightEvents.pilotId,
+            at: flightEvents.at,
+            schemaVersion: flightEvents.schemaVersion,
+            data: sql<unknown>`CASE WHEN ${flightEvents.data}::jsonb ? 'context' THEN jsonb_set(
+              ${flightEvents.data}::jsonb,
+              '{context}',
+              jsonb_build_object('parts', CASE WHEN jsonb_typeof(${flightEvents.data}::jsonb #> '{context,parts}') = 'array'
+                THEN (SELECT coalesce(jsonb_agg(jsonb_build_object(
+                    'artifact', p -> 'artifact',
+                    'version', p -> 'version',
+                    'size', CASE WHEN json_typeof(p -> 'content') = 'string' THEN length(p ->> 'content') ELSE length((p -> 'content')::text) END
+                  ) ORDER BY n), '[]'::jsonb)
+                  FROM json_array_elements(${flightEvents.data} #> '{context,parts}') WITH ORDINALITY AS part(p, n))
+                ELSE '[]'::jsonb END)
+            ) ELSE ${flightEvents.data}::jsonb END`,
+          })
+          .from(flightEvents)
+          .where(
+            and(
+              steps === undefined ? undefined : inArray(flightEvents.step, storedStepsOf(steps)),
+              flightId === undefined ? undefined : eq(flightEvents.flightId, flightId),
+            ),
+          )
+          .orderBy(asc(flightEvents.sequence))
+      ).map(eventOf),
+    );
+
+  return { append, appendTo, flight, pilotFlights, eventAt, requestOf, summarizedFlights };
 }
 
 export interface Written {

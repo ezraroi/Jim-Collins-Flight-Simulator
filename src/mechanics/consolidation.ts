@@ -177,7 +177,8 @@ export function collinsTextView({
   };
 }
 
-function consolidationPilotView({ output, concept, cases }: Consolidation): ConsolidationPilotView {
+// IF-34; #180
+export function consolidationPilotView({ output, concept, cases }: Consolidation): ConsolidationPilotView {
   return {
     concept: collinsTextView(concept),
     meaning: output.concept.meaning,

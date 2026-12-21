@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 import { Step } from "./src/authored/flight-record.schema";
 import { flightCounts } from "./src/mechanics/flight-counts";
 import {
+  backOfficeUrl,
   commandOf,
   composeArgs,
   refusalToStart,
@@ -59,6 +60,7 @@ function status(stack: PilotStack, args: string[], name: string): void {
     `stack: ${name}`,
     `model: ${stack} (${webEnvironment(stack).MODEL_API_URL ?? ""})`,
     `url: ${webUrl(args) ?? "not running"}`,
+    `back office: ${backOfficeUrl(args) ?? "not running"}`,
     "services:",
     ...(all.length === 0 ? ["  none"] : all.map((s) => `  ${s.service.padEnd(16)}${s.state.padEnd(10)}${s.status}`)),
     `flights: ${all.some((s) => s.service === "postgres" && s.state === "running") ? flights(args) : "the database is not running"}`,
@@ -92,7 +94,9 @@ function up(stack: PilotStack, force: boolean): void {
   }
   const args = composeArgs(stack);
   if (runs([...args, "up", "--detach", "--build", "--wait", "--remove-orphans"]))
-    process.stdout.write(`the ${stack} stack is up, on the ${stack} model: ${webUrl(args) ?? "no URL"}\n`);
+    process.stdout.write(
+      `the ${stack} stack is up, on the ${stack} model: ${webUrl(args) ?? "no URL"}, and its back office: ${backOfficeUrl(args) ?? "no URL"}\n`,
+    );
   else refuse(`the ${stack} stack did not become healthy: npm run stack -- logs${stack === "fake" ? " --fake" : ""}`);
 }
 

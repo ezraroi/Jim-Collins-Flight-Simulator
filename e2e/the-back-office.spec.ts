@@ -1,0 +1,216 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { z } from "zod/v4";
+import { ENGLISH_WORDS } from "../src/authored/interface-words";
+import { backOffice, backOfficeRoutes } from "./back-office";
+import { pilotIdOf, scan } from "./flight-record";
+import { FLIGHT_LANGUAGES } from "../src/authored/flight-languages";
+import { FOURTH_PILOT, setPassword, signIn, SIXTH_PILOT } from "./sign-in";
+
+const WITHIN = 45_000;
+const BACK_OFFICE_TITLE = "<title>Back office</title>";
+const MOVE_MARKER = "PLANTED-MOVE-MARKER";
+const NOTE_TEXT = "The reply asked the right question before the client gave the numbers.";
+const FIRST_TURN = z
+  .object({ turns: z.array(z.object({ message: z.string() })).min(1) })
+  .parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-turns.json", "utf8"))).turns[0]?.message;
+
+test("the pilots' web service serves no route of the back office, which serves each of them on its own address (ADR 0002)", async ({
+  request,
+}) => {
+  const routes = backOfficeRoutes();
+  expect(routes).toContain("/");
+  for (const route of routes) {
+    expect(await (await request.get(route)).text()).not.toContain(BACK_OFFICE_TITLE);
+    expect(await (await request.get(backOffice(route))).text()).toContain(BACK_OFFICE_TITLE);
+  }
+});
+
+test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on the map, where a note written on a step is beside it after a reload (#177, #178, #181; MVP §1; IF-04)", async ({
+  page,
+  request,
+  context,
+}) => {
+  test.slow();
+  await setPassword(request, FOURTH_PILOT);
+  await signIn(page, FOURTH_PILOT);
+  const reader = await context.newPage();
+  const listed = async () => {
+    await reader.goto(backOffice());
+    await reader.getByLabel("Pilot").selectOption(pilotIdOf(FOURTH_PILOT));
+    await reader.getByRole("button", { name: "Show" }).click();
+    await expect(reader).toHaveURL(/pilot=/);
+    const rows = reader.getByRole("row");
+    await expect(rows).toHaveCount(2);
+    return rows.nth(1);
+  };
+
+  await page.getByRole("button", { name: ENGLISH_WORDS["entry.start"] }).click();
+  await expect(page).toHaveURL("/flight");
+  const active = await listed();
+  await expect(active.getByText("Active", { exact: true })).toBeVisible();
+  await expect(active.getByRole("cell")).toHaveCount(9);
+  await expect(active.getByRole("cell", { name: "closed while active" })).toHaveCount(6);
+  await scan(reader);
+
+  await active.getByRole("link").click();
+  await expect(reader.getByRole("heading", { name: "This flight is active" })).toBeVisible();
+  await expect(reader.getByText("Never open your own active flight", { exact: false })).toBeVisible();
+  await expect(reader.getByRole("group", { name: "The map of the flight" })).toHaveCount(0);
+  await scan(reader);
+  await reader.getByRole("button", { name: "Open anyway" }).click();
+  await expect(reader).toHaveURL(/open-anyway=yes/);
+  await expect(reader.getByText("Active, opened anyway", { exact: false })).toBeVisible();
+  await expect(reader.getByRole("group", { name: "The map of the flight" })).toBeVisible();
+
+  const send = page.getByRole("button", { name: ENGLISH_WORDS["chat.send"] });
+  await page.getByRole("textbox", { name: ENGLISH_WORDS["chat.message"] }).fill("What changed in the last two years?");
+  await expect(send).toBeEnabled({ timeout: WITHIN });
+  await send.click();
+  await expect(page.getByRole("status")).toHaveCount(0, { timeout: WITHIN });
+  await page.getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
+  await page.getByRole("dialog").getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
+  const panel = page.getByRole("region", { name: ENGLISH_WORDS["end.divider"] });
+  await panel.getByRole("button", { name: ENGLISH_WORDS["consolidation.to-debrief"] }).click({ timeout: WITHIN });
+  await expect(panel.getByText(ENGLISH_WORDS["debrief.judged-against"])).toBeVisible({ timeout: WITHIN });
+  await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();
+  await expect(page).toHaveURL("/");
+
+  const left = await listed();
+  await expect(left.getByText("Active", { exact: true })).toHaveCount(0);
+  await expect(left.getByRole("cell", { name: "debriefed" })).toBeVisible();
+  await expect(left.getByRole("cell", { name: "closed while active" })).toHaveCount(0);
+  await expect(left.getByRole("cell")).toHaveCount(9);
+  await expect(left.getByRole("img", { name: /map in small/ })).toBeVisible();
+  await scan(reader);
+
+  await left.getByRole("link").click();
+  const map = reader.getByRole("group", { name: "The map of the flight" });
+  await expect(map).toBeVisible();
+  await expect(reader.getByRole("heading", { name: "This flight is active" })).toHaveCount(0);
+  for (const lane of [
+    "Pilot",
+    "Runtime",
+    "Our code",
+    "Package Designer",
+    "Package Quality Gate",
+    "Consolidator",
+    "Evaluator",
+    "Session Analyzer",
+  ])
+    await expect(map.getByText(lane, { exact: true })).toBeVisible();
+  for (const section of ["Before the flight", "The conversation", "After the flight"])
+    await expect(map.getByText(section, { exact: true })).toBeVisible();
+  const story = reader.getByRole("list", { name: "The flight's story" });
+  await expect(story.getByText("Debrief: came")).toBeVisible();
+  await expect(story.getByText("Ended: by the pilot", { exact: false })).toBeVisible();
+  await map.getByRole("button", { name: "The pilot asked for a flight." }).hover();
+  await expect(reader.getByRole("status")).toContainText("Followed by");
+  await expect(reader.getByRole("status")).toContainText("inferred: not recorded");
+  await scan(reader);
+
+  await map.getByRole("button", { name: "The client spoke, turn 1. It reached the pilot." }).click();
+  await expect(reader).toHaveURL(/step=/);
+  const detail = reader.getByRole("region", { name: "The step" });
+  await expect(detail.getByRole("heading", { name: /Runtime, turn 1/ })).toBeVisible();
+  await expect(detail.getByRole("region", { name: "The hidden Runtime Move" })).toContainText(MOVE_MARKER);
+  await expect(detail.getByRole("region", { name: "The words the pilot saw" })).toContainText(
+    (FIRST_TURN ?? "").slice(0, 60),
+  );
+  await expect(detail.getByRole("region", { name: "Its assembled context" })).toBeVisible();
+  await scan(reader);
+
+  // #180
+  const views = reader.getByRole("navigation", { name: "The flight's views" });
+  await views.getByRole("link", { name: "The conversation" }).click();
+  await expect(reader).toHaveURL(/view=conversation/);
+  const conversation = reader.getByRole("region", { name: "The conversation" });
+  const clientTurn = conversation.getByRole("article", { name: /, the client, turn 1$/ });
+  await expect(clientTurn).toHaveAttribute("aria-current", "true");
+  await expect(clientTurn).toContainText((FIRST_TURN ?? "").slice(0, 60));
+  await expect(conversation.getByRole("article", { name: "The scene, as the pilot read it" })).toBeVisible();
+  const stepPanel = reader.getByRole("complementary", { name: "The step panel" });
+  await expect(stepPanel.getByRole("heading", { name: /Runtime, turn 1/ })).toBeVisible();
+  await expect(conversation.getByRole("region", { name: "How the conversation ended" })).toContainText(
+    "A debrief came",
+  );
+  await scan(reader);
+
+  const reply = conversation.getByRole("article", { name: /, the pilot, turn 1$/ });
+  await reply.getByRole("link").first().click();
+  await expect(reply).toHaveAttribute("aria-current", "true");
+  await expect(clientTurn).not.toHaveAttribute("aria-current", "true");
+  await expect(stepPanel.getByRole("heading", { name: /Pilot, reply 1/ })).toBeVisible();
+  await views.getByRole("link", { name: "The map" }).click();
+  await expect(reader).not.toHaveURL(/view=conversation/);
+  await expect(map.getByRole("button", { name: "The pilot replied to turn 1." })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(
+    reader.getByRole("region", { name: "The step" }).getByRole("heading", { name: /Pilot, reply 1/ }),
+  ).toBeVisible();
+
+  // #181
+  const noteForm = reader.getByRole("form", { name: "Write a note on this step" });
+  await noteForm.getByLabel("Who writes it").fill("Roi");
+  await noteForm.getByLabel("The note").fill(NOTE_TEXT);
+  await noteForm.getByRole("button", { name: "Write the note" }).click();
+  await expect(reader.getByRole("status").filter({ hasText: "Note 1 is written." })).toBeVisible();
+  await reader.reload();
+  const notes = reader.getByRole("region", { name: "Notes", exact: true });
+  await expect(notes).toContainText(NOTE_TEXT);
+  await expect(notes.getByRole("link", { name: /^step \d+$/ })).toBeVisible();
+  await expect(map.getByRole("button", { name: "The pilot replied to turn 1. (1 note)" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const noted = reader.getByRole("region", { name: "The step" }).getByRole("region", { name: "Notes on this step" });
+  await expect(noted).toContainText(NOTE_TEXT);
+  await expect(noted.getByLabel("Who writes it")).toHaveValue("Roi");
+  await scan(reader);
+  await views.getByRole("link", { name: "The conversation" }).click();
+  await expect(reply.getByRole("list", { name: "Marks" })).toContainText(NOTE_TEXT);
+  await reader.goto(backOffice("/notes"));
+  await expect(reader.getByRole("listitem").filter({ hasText: NOTE_TEXT })).toContainText("by Roi");
+  await scan(reader);
+});
+
+test("a Hebrew flight's recorded turns read right to left in the conversation (#180; IF-32, IF-38)", async ({
+  page,
+  request,
+  context,
+}) => {
+  test.slow();
+  const { words } = FLIGHT_LANGUAGES["hebrew-feminine"];
+  await setPassword(request, SIXTH_PILOT);
+  await signIn(page, SIXTH_PILOT);
+  await page.getByRole("radio", { name: words["language.hebrew"] }).check();
+  await page.getByRole("radio", { name: words["language.feminine"] }).check();
+  await page.getByRole("button", { name: words["entry.start"] }).click();
+  await expect(page).toHaveURL("/flight");
+  const send = page.getByRole("button", { name: words["chat.send"] });
+  await page.getByRole("textbox", { name: words["chat.message"] }).fill("מה השתנה בשנתיים האחרונות?");
+  await expect(send).toBeEnabled({ timeout: WITHIN });
+  await send.click();
+  await expect(page.getByRole("status")).toHaveCount(0, { timeout: WITHIN });
+
+  const reader = await context.newPage();
+  await reader.goto(backOffice());
+  await reader.getByLabel("Pilot").selectOption(pilotIdOf(SIXTH_PILOT));
+  await reader.getByRole("button", { name: "Show" }).click();
+  await expect(reader).toHaveURL(/pilot=/);
+  await reader.getByRole("row").nth(1).getByRole("link").click();
+  await reader.getByRole("button", { name: "Open anyway" }).click();
+  await reader
+    .getByRole("navigation", { name: "The flight's views" })
+    .getByRole("link", { name: "The conversation" })
+    .click();
+  const conversation = reader.getByRole("region", { name: "The conversation" });
+  const direction = (text: string) =>
+    conversation.getByText(text).evaluate((element) => getComputedStyle(element).direction);
+  expect(await direction((FIRST_TURN ?? "").slice(0, 40))).toBe("rtl");
+  expect(await direction("מה השתנה בשנתיים האחרונות?")).toBe("rtl");
+  await expect(conversation.getByRole("region", { name: "How the conversation ended" })).toContainText("still open");
+  await scan(reader);
+});

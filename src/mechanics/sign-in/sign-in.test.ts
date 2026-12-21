@@ -1,9 +1,10 @@
+import { sql } from "drizzle-orm";
 import { describe, expect, test } from "vitest";
 import type { ClockAndIds } from "../clock-and-ids";
 import type { SignInSettings } from "../config";
 import { migratedTestDatabase } from "../database/test-database";
-import { pilotDirectory } from "../pilot-directory";
-import { betterAuthSignIn } from "./better-auth-sign-in";
+import { pilotDirectory, pilotsShown } from "../pilot-directory";
+import { accountNames, betterAuthSignIn } from "./better-auth-sign-in";
 import { fakeSignIn, type FakeGoogle, type GoogleIdentity } from "./fake-sign-in";
 import type { SignIn, SignInOutcome } from "./sign-in";
 
@@ -309,5 +310,26 @@ describe("Google sign-in sends Google the one redirect URI registered for the la
     expect(location.origin).toBe("https://accounts.google.com");
     expect(location.searchParams.get("client_id")).toBe(GOOGLE.clientId);
     expect(location.searchParams.get("redirect_uri")).toBe("http://localhost:3000/sign-in/callback/google");
+  });
+});
+
+describe("the back office shows a pilot by their name where the sign-in library holds one, and by their address where it does not (#178)", () => {
+  test("a pilot with a named account is shown by the name, and a pilot without one by the address", async () => {
+    const named = "named.pilot@example.test";
+    const unnamed = "unnamed.pilot@example.test";
+    const allowed = [named, unnamed];
+    const directory = pilotDirectory(database().application, counter("009"), allowed);
+    const signIn = betterAuthSignIn(
+      database().application,
+      { secret: SECRET, local: true, google: undefined, pilotAddresses: allowed },
+      directory,
+    );
+    for (const address of allowed) {
+      expect((await signIn.signInLocally({ address, password: PASSWORD, newAccount: true })).kind).toBe("signed-in");
+    }
+    await database().application.execute(sql`UPDATE better_auth_user SET name = 'Dana Levi' WHERE email = ${named}`);
+    const shown = await pilotsShown(database().application, await accountNames(database().application));
+    expect(shown.get((await directory.pilotOf(named)) ?? "")).toBe("Dana Levi");
+    expect(shown.get((await directory.pilotOf(unnamed)) ?? "")).toBe(unnamed);
   });
 });

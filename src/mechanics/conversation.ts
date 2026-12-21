@@ -34,16 +34,22 @@ interface Services {
   clockAndIds: ClockAndIds;
 }
 
-function shownTurns(record: FlightRecord): ShownTurn[] {
+type TurnEvent = Extract<FlightEvent, { step: "pilot message" | "runtime" }>;
+
+// IF-09; #180; ADR 0002
+export function shownTurnEvents(record: FlightRecord): (ShownTurn & { event: TurnEvent })[] {
   return record
-    .flatMap((e): ShownTurn[] => {
-      if (e.step === "pilot message") return [{ from: "pilot", turnIndex: e.turnIndex, text: e.data.text }];
+    .flatMap((e): (ShownTurn & { event: TurnEvent })[] => {
+      if (e.step === "pilot message") return [{ from: "pilot", turnIndex: e.turnIndex, text: e.data.text, event: e }];
       if (e.step !== "runtime" || e.data.outcome !== "delivered") return [];
       const { move, message } = RuntimeTurn.parse(e.data.output);
-      return [{ from: move.voice, turnIndex: e.turnIndex, text: message }];
+      return [{ from: move.voice, turnIndex: e.turnIndex, text: message, event: e }];
     })
     .sort((a, b) => a.turnIndex - b.turnIndex || (a.from === "pilot" ? 1 : 0) - (b.from === "pilot" ? 1 : 0));
 }
+
+const shownTurns = (record: FlightRecord): ShownTurn[] =>
+  shownTurnEvents(record).map(({ from, turnIndex, text }) => ({ from, turnIndex, text }));
 
 const latestDelivered = (record: FlightRecord) =>
   Math.max(0, ...record.filter((e) => e.step === "runtime" && e.data.outcome === "delivered").map((e) => e.turnIndex));

@@ -27,7 +27,8 @@ const has = (record: FlightRecord, step: Step) => record.some((e) => e.step === 
 
 const endedWithNoFlight = (record: FlightRecord) => NO_FLIGHT_STEPS.some((step) => has(record, step));
 
-const isCurrent = (record: FlightRecord) =>
+// IF-04
+export const isActiveFlight = (record: FlightRecord) =>
   has(record, "request") && !endedWithNoFlight(record) && !has(record, "debrief closed");
 
 const standsOf = (record: FlightRecord): Stands =>
@@ -35,7 +36,7 @@ const standsOf = (record: FlightRecord): Stands =>
 
 export function screenState(pilotFlights: readonly FlightRecord[]): ScreenState {
   const last = pilotFlights.at(-1);
-  const record = pilotFlights.filter(isCurrent).at(-1);
+  const record = pilotFlights.filter(isActiveFlight).at(-1);
   const recorded = record ?? last;
   const language = recorded === undefined ? FIRST_PICKED_LANGUAGE : languageOf(recorded);
   const first = record?.[0];

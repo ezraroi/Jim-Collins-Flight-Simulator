@@ -160,3 +160,41 @@ describe("a report written before version 0.11 names its label in its route, and
     expect(outputOf(used("evaluator", report, "0.11"))).toEqual(report);
   });
 });
+
+describe("an older design-team read event reads as a note on the whole flight: its findings the text, its reason the text's first line, its reader who wrote it (MVP §5, row 10; #181)", () => {
+  const older = (schemaVersion?: string) => ({
+    step: "design-team read",
+    attempt: "2",
+    turnIndex: 0,
+    ...(schemaVersion === undefined ? {} : { schemaVersion }),
+    data: {
+      readBy: "Roi",
+      why: "a criterion dispute",
+      findings: "The arrival criterion asked for a quote.\nThe scene gave none.",
+    },
+  });
+
+  test.each([undefined, "0.9", "0.11"])("a read written at version %s", (schemaVersion) => {
+    expect(upgraded(older(schemaVersion), UPGRADES)).toEqual({
+      step: "note",
+      attempt: "2",
+      turnIndex: 0,
+      ...(schemaVersion === undefined ? {} : { schemaVersion }),
+      data: {
+        writtenBy: "Roi",
+        text: "a criterion dispute\nThe arrival criterion asked for a quote.\nThe scene gave none.",
+        on: "the flight",
+      },
+    });
+  });
+
+  test("a note written at version 0.12 is unchanged", () => {
+    const note = {
+      step: "note",
+      turnIndex: 0,
+      schemaVersion: "0.12",
+      data: { writtenBy: "Roi", text: "Read it.", on: "the flight" },
+    };
+    expect(upgraded(note, UPGRADES)).toEqual(note);
+  });
+});

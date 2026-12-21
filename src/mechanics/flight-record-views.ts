@@ -33,17 +33,21 @@ import type { FlightHistoryEntry } from "./select-practice";
 
 type EventOf<S extends Step> = Extract<FlightEvent, { step: S }>;
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
+export type ModelCallEvent = EventOf<ModelStep>;
 
-const of = <S extends Step>(record: FlightRecord, step: S) => record.filter((e): e is EventOf<S> => e.step === step);
+export const eventsOf = <S extends Step>(record: FlightRecord, step: S) =>
+  record.filter((e): e is EventOf<S> => e.step === step);
+export const hasStep = (record: FlightRecord, step: Step) => record.some((e) => e.step === step);
 const only = <T>(found: T[], what: string): T => {
   const [first] = found;
   assert(found.length === 1 && first !== undefined, `expected one ${what}, found ${String(found.length)}`);
   return first;
 };
 const one = <S extends Step>(record: FlightRecord, step: S, where: (e: EventOf<S>) => boolean = () => true) =>
-  only(of(record, step).filter(where), `"${step}" event`);
-const isUsed = (e: { data: { outcome: string } }) => e.data.outcome === "accepted" || e.data.outcome === "delivered";
-const isModelCall = (e: FlightEvent): e is EventOf<ModelStep> => e.step in MODEL_CALL_STEPS;
+  only(eventsOf(record, step).filter(where), `"${step}" event`);
+export const isUsed = (e: { data: { outcome: string } }) =>
+  e.data.outcome === "accepted" || e.data.outcome === "delivered";
+export const isModelCall = (e: FlightEvent): e is EventOf<ModelStep> => e.step in MODEL_CALL_STEPS;
 const flightIdOf = (record: FlightRecord) => only(record.slice(0, 1), "first event").flightId;
 
 function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = "", turnIndex = 0): EventOf<S> {
@@ -104,7 +108,7 @@ export function builtPackage(record: FlightRecord, attempt: string): FlightPacka
 }
 
 export function flownPackage(record: FlightRecord): FlightPackage | null {
-  const flown = of(record, "package flown")[0];
+  const flown = eventsOf(record, "package flown")[0];
   return flown ? builtPackage(record, flown.data.packageAttempt) : null;
 }
 
@@ -132,7 +136,7 @@ export function evaluationReports(record: FlightRecord): EvaluationReport[] {
     flightId,
     ...RecordedEvaluatorOutput.parse(debrief.data.output),
   });
-  const corrected = of(record, "dispute decision")
+  const corrected = eventsOf(record, "dispute decision")
     .filter(isUsed)
     .flatMap((e) => {
       const d = RecordedDisputeDecisionOutput.parse(e.data.output);
@@ -229,7 +233,7 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
       case "undeclared-help comparison":
       case "dropped declarations":
       case "shared quotes":
-      case "design-team read":
+      case "note":
         return [];
     }
   });
@@ -237,14 +241,14 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
 }
 
 export function deliveredTurns(record: FlightRecord): { turnIndex: number; turn: RuntimeTurn; deliveredAt: string }[] {
-  return of(record, "runtime")
+  return eventsOf(record, "runtime")
     .filter((e) => e.data.outcome === "delivered")
     .sort((a, b) => a.turnIndex - b.turnIndex)
     .map((e) => ({ turnIndex: e.turnIndex, turn: RuntimeTurn.parse(e.data.output), deliveredAt: e.at }));
 }
 
 export const pilotMessages = (record: FlightRecord): string[] =>
-  of(record, "pilot message")
+  eventsOf(record, "pilot message")
     .sort((a, b) => a.turnIndex - b.turnIndex)
     .map((e) => e.data.text);
 
@@ -288,8 +292,8 @@ export function runtimeConversation(record: FlightRecord, turnIndex: number): { 
   const transcript = flightTranscript(record);
   const replacedAt = (k: number) =>
     transcript.flatMap((e) => ("replaced" in e && e.turnIndex === k ? [JSON.stringify(e)] : []));
-  const said = new Map(of(record, "pilot message").map((e) => [e.turnIndex, e.data.text]));
-  const turns = of(record, "runtime")
+  const said = new Map(eventsOf(record, "pilot message").map((e) => [e.turnIndex, e.data.text]));
+  const turns = eventsOf(record, "runtime")
     .filter((e) => e.data.outcome === "delivered" && e.turnIndex < turnIndex)
     .sort((a, b) => a.turnIndex - b.turnIndex)
     .flatMap((e) => {
@@ -313,13 +317,13 @@ export function talkConversation(
       p.kind === "turn" && p.speaker === "evaluator" && p.replaced === true && p.index === k ? [JSON.stringify(p)] : [],
     );
   const opening = parts.filter((p) => p.kind === "opened").map((p) => turnOf("user", [JSON.stringify(p)]));
-  const talk = of(record, "dispute talk")
+  const talk = eventsOf(record, "dispute talk")
     .filter((e) => e.attempt === feedbackId && isUsed(e) && e.turnIndex < turnIndex)
     .map((e) => ({
       turnIndex: e.turnIndex,
       turn: turnOf("assistant", [...replacedAt(e.turnIndex), JSON.stringify(e.data.output)]),
     }));
-  const pilot = of(record, "pilot dispute turn")
+  const pilot = eventsOf(record, "pilot dispute turn")
     .filter((e) => e.attempt === feedbackId && e.turnIndex < turnIndex)
     .map((e) => ({ turnIndex: e.turnIndex, turn: turnOf("user", [e.data.text]) }));
   const turns = [...talk, ...pilot].sort((a, b) => a.turnIndex - b.turnIndex).map((t) => t.turn);
@@ -331,7 +335,7 @@ export const runtimeMoves = (record: FlightRecord) => deliveredTurns(record).map
 export const runtimeMovesView = (record: FlightRecord): MoveView[] => movesView(runtimeMoves(record));
 
 export const refusedRuntimeTurns = (record: FlightRecord, turnIndex: number) =>
-  of(record, "runtime")
+  eventsOf(record, "runtime")
     .filter((e) => e.turnIndex === turnIndex && e.data.outcome === "refused")
     .sort((a, b) => a.retry - b.retry)
     .map((e) => {
@@ -394,10 +398,10 @@ export function collinsResponses(record: FlightRecord) {
 }
 
 export const isOpen = (record: FlightRecord) =>
-  of(record, "package flown").length > 0 && of(record, "end flight").length === 0;
+  eventsOf(record, "package flown").length > 0 && eventsOf(record, "end flight").length === 0;
 
 export function endProposalOpenAtEnd(record: FlightRecord): boolean | null {
-  const end = of(record, "end flight")[0];
+  const end = eventsOf(record, "end flight")[0];
   if (!end) return null;
   const before = record.slice(0, record.indexOf(end));
   const lastTurn = [...before]
@@ -413,15 +417,25 @@ export function waits(record: FlightRecord): { from: string; to: string; seconds
     if (a && b) out.push({ from, to, seconds: (Date.parse(b) - Date.parse(a)) / 1000 });
   };
   const firstWord = (turnIndex: number) =>
-    of(record, "runtime")
+    eventsOf(record, "runtime")
       .flatMap((e) => (e.turnIndex === turnIndex && e.data.firstWordAt !== undefined ? [e.data.firstWordAt] : []))
       .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
   const at = (e: FlightEvent | undefined) => e?.at;
-  pair(at(of(record, "request")[0]), at(of(record, "scene shown")[0]), "request", "scene shown");
-  pair(at(of(record, "request")[0]), at(of(record, "package loop exhausted")[0]), "request", "package loop exhausted");
-  pair(at(of(record, "request")[0]), at(of(record, "preparation failed")[0]), "request", "preparation failed");
-  pair(at(of(record, "scene shown")[0]), firstWord(1), "scene shown", "runtime turn 1");
-  for (const m of of(record, "pilot message")) {
+  pair(at(eventsOf(record, "request")[0]), at(eventsOf(record, "scene shown")[0]), "request", "scene shown");
+  pair(
+    at(eventsOf(record, "request")[0]),
+    at(eventsOf(record, "package loop exhausted")[0]),
+    "request",
+    "package loop exhausted",
+  );
+  pair(
+    at(eventsOf(record, "request")[0]),
+    at(eventsOf(record, "preparation failed")[0]),
+    "request",
+    "preparation failed",
+  );
+  pair(at(eventsOf(record, "scene shown")[0]), firstWord(1), "scene shown", "runtime turn 1");
+  for (const m of eventsOf(record, "pilot message")) {
     pair(
       m.at,
       firstWord(m.turnIndex + 1),
@@ -430,8 +444,8 @@ export function waits(record: FlightRecord): { from: string; to: string; seconds
     );
   }
   pair(
-    at(of(record, "end flight")[0]),
-    at(of(record, "debrief shown").find((e) => e.attempt === "")),
+    at(eventsOf(record, "end flight")[0]),
+    at(eventsOf(record, "debrief shown").find((e) => e.attempt === "")),
     "end flight",
     "debrief shown",
   );
@@ -440,7 +454,7 @@ export function waits(record: FlightRecord): { from: string; to: string; seconds
 
 export function flightHistory(records: readonly FlightRecord[], pilotId: string): FlightHistoryEntry[] {
   return records
-    .filter((r) => r[0]?.pilotId === pilotId && of(r, "package flown").length > 0)
+    .filter((r) => r[0]?.pilotId === pilotId && eventsOf(r, "package flown").length > 0)
     .sort((a, b) => Date.parse(one(a, "package flown").at) - Date.parse(one(b, "package flown").at))
     .map((r) => {
       const pkg = flownPackage(r);
@@ -461,7 +475,7 @@ export function lastFlownPackageOnAim(
   aim: string,
 ): FlightPackage | null {
   const flown = records
-    .filter((r) => r[0]?.pilotId === pilotId && of(r, "package flown").length > 0)
+    .filter((r) => r[0]?.pilotId === pilotId && eventsOf(r, "package flown").length > 0)
     .map((r) => {
       const pkg = flownPackage(r);
       assert(pkg !== null);

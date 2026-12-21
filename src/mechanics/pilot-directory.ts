@@ -62,3 +62,33 @@ export function pilotDirectory(
 
   return { allows, admit, pilotOf, pilotIds };
 }
+
+export interface AccountName {
+  provider: string;
+  accountId: string;
+  name: string;
+}
+
+// #178
+export async function pilotsShown(
+  database: NodePgDatabase,
+  accountNames: readonly AccountName[],
+): Promise<ReadonlyMap<string, string>> {
+  const named = new Map(
+    accountNames.filter((a) => a.name.trim() !== "").map((a) => [`${a.provider}\n${a.accountId}`, a.name.trim()]),
+  );
+  const shown = new Map(
+    (await database.select({ pilotId: pilots.pilotId, address: pilots.address }).from(pilots)).map((p) => [
+      p.pilotId,
+      p.address,
+    ]),
+  );
+  for (const identity of await database.select().from(signInIdentities)) {
+    const name = named.get(`${identity.provider}\n${identity.accountId}`);
+    if (name !== undefined) shown.set(identity.pilotId, name);
+  }
+  return shown;
+}
+
+// back-office-reading.ts, `backOfficeOf`
+export type PilotsShown = () => Promise<ReadonlyMap<string, string>>;

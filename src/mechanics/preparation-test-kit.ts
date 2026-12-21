@@ -9,7 +9,8 @@ import type { JobData, JobName, JobQueue } from "./jobs";
 import { packageAttempt, prepareFlight } from "./prepare-flight";
 import { selectPractice, strategyOf } from "./select-practice";
 
-const FIXTURE: unknown = JSON.parse(readFileSync(new URL("./fixtures/flight-01-record.json", import.meta.url), "utf8"));
+const recordFixture = (fixture: "flight-01" | "flight-02"): unknown =>
+  JSON.parse(readFileSync(new URL(`./fixtures/${fixture}-record.json`, import.meta.url), "utf8"));
 const STRATEGY = strategyOf(loadAuthoredTexts());
 
 const marked = (value: unknown, marker: string): unknown =>
@@ -28,7 +29,7 @@ export function flownBy(
   marker: string,
   markPackage: boolean,
 ): FlightEvent[] {
-  const events = FlightRecord.parse(FIXTURE).map((event) => {
+  const events = FlightRecord.parse(recordFixture("flight-01")).map((event) => {
     const moved = { ...event, pilotId, flightId, at: at() };
     if (moved.step === "pilot message" || moved.step === "pilot dispute turn" || moved.step === "acknowledgment")
       return FlightEvent.parse({ ...moved, data: { ...moved.data, text: marked(moved.data.text, marker) } });
@@ -48,6 +49,29 @@ export function flownBy(
         ...moved.data,
         output,
         context: { parts: [{ artifact: "role-contract", version: "fixture", content: marker }], request: {} },
+        stamp: { ...moved.data.stamp, producedWith: { "role-contract": "fixture" } },
+      },
+    });
+  });
+  const [first] = events;
+  if (first === undefined) throw new Error("the fixture holds no events");
+  return [...events, FlightEvent.parse({ ...first, step: "debrief closed", at: at(), data: {} })];
+}
+
+export function fixtureFlownBy(
+  pilotId: string,
+  flightId: string,
+  at: () => string,
+  fixture: "flight-01" | "flight-02",
+): FlightEvent[] {
+  const events = FlightRecord.parse(recordFixture(fixture)).map((event) => {
+    const moved = { ...event, pilotId, flightId, at: at() };
+    if (!(moved.step in MODEL_CALL_STEPS) || !("stamp" in moved.data)) return FlightEvent.parse(moved);
+    return FlightEvent.parse({
+      ...moved,
+      data: {
+        ...moved.data,
+        context: { parts: [{ artifact: "role-contract", version: "fixture", content: fixture }], request: {} },
         stamp: { ...moved.data.stamp, producedWith: { "role-contract": "fixture" } },
       },
     });

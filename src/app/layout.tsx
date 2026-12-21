@@ -1,12 +1,9 @@
-import { Heebo, Manrope } from "next/font/google";
-import "./globals.css";
-
-const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], adjustFontFallback: false });
-const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew"] });
+import { FONT_VARIABLES } from "@/components/fonts";
+import "@/components/globals.css";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" dir="ltr" className={`${manrope.variable} ${heebo.variable}`}>
+    <html lang="en" dir="ltr" className={FONT_VARIABLES}>
       <body className="min-h-svh">{children}</body>
     </html>
   );
