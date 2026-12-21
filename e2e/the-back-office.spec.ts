@@ -120,7 +120,7 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(detail.getByRole("region", { name: "Its assembled context" })).toBeVisible();
   await scan(reader);
 
-  // #180: the step picked on the map is the turn selected in the conversation, and the reverse.
+  // #180
   const views = reader.getByRole("navigation", { name: "The flight's views" });
   await views.getByRole("link", { name: "The conversation" }).click();
   await expect(reader).toHaveURL(/view=conversation/);
@@ -151,7 +151,7 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
     reader.getByRole("region", { name: "The step" }).getByRole("heading", { name: /Pilot, reply 1/ }),
   ).toBeVisible();
 
-  // #181: a note written on a step is beside it after a reload, on the map, in the step panel and in the conversation.
+  // #181
   const noteForm = reader.getByRole("form", { name: "Write a note on this step" });
   await noteForm.getByLabel("Who writes it").fill("Roi");
   await noteForm.getByLabel("The note").fill(NOTE_TEXT);

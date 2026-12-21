@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { EVERY_FAILED } from "./count-words";
 import { backOffice } from "./services";
 
-// MVP §9; ADR 0002: the back office writes only a note or a request to run the Session Analyzer again.
+// MVP §9; ADR 0002
 export async function runSessionAnalyzerAgain(form: FormData): Promise<void> {
   const flightId = form.get("flightId");
   const by = form.get("by");

@@ -1,7 +1,7 @@
 import type { CountRow, Outstanding, QuotedCriterion } from "@/mechanics/back-office-reading";
 import { CLOSED_WHILE_ACTIVE } from "./flight-words";
 
-// #182: a count is shown as it stands, never as passed or failed.
+// #182
 export const countInWords = (row: CountRow): string =>
   row.outOf === null ? String(row.count) : `${String(row.count)} of ${String(row.outOf)}`;
 
@@ -15,7 +15,6 @@ export const versionsInWords = (row: CountRow): string => {
 export const criterionSource = (c: QuotedCriterion): string =>
   `${c.component}'s Role Contract, version ${c.version ?? "unstated"}`;
 
-// The criterion's bullet without its Markdown emphasis.
 export const criterionText = (c: QuotedCriterion): string => c.text.replaceAll("**", "");
 
 export const ACROSS_FLIGHTS = {
@@ -31,7 +30,6 @@ export const ACROSS_FLIGHTS = {
   runEveryFailed: "Run every flight that failed for good again",
 };
 
-// The form's value that asks for every flight whose Session Analyzer work failed for good.
 export const EVERY_FAILED = "every flight failed for good";
 
 export const standsInWords = (outstanding: Outstanding): string => {

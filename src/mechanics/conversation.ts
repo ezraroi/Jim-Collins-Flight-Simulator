@@ -36,8 +36,7 @@ interface Services {
 
 type TurnEvent = Extract<FlightEvent, { step: "pilot message" | "runtime" }>;
 
-// IF-09: the turns the pilot saw, in the order the screen shows them, each with the event it came from.
-// The back office's conversation shows the same turns (#180; ADR 0002).
+// IF-09; #180; ADR 0002
 export function shownTurnEvents(record: FlightRecord): (ShownTurn & { event: TurnEvent })[] {
   return record
     .flatMap((e): (ShownTurn & { event: TurnEvent })[] => {

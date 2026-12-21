@@ -16,7 +16,7 @@ export const startedInWords = (at: string) => `${at.slice(0, 16).replace("T", " 
 
 export const CLOSED_WHILE_ACTIVE = "closed while active";
 
-// #178; MVP §1; DR-0026: the deliberate step before an active flight opens.
+// #178; MVP §1; DR-0026
 export const OPEN_ANYWAY = {
   title: "This flight is active",
   shows:
@@ -51,7 +51,6 @@ const NAMES: Partial<Record<Step, (s: FlightStep) => string>> = {
   "code checks": (s) => `Code checks of package ${s.attempt}`,
 };
 
-// A step named as a thing: "Package Designer, package 1, turn 2, try 2".
 export const stepName = (s: FlightStep): string =>
   NAMES[s.step]?.(s) ??
   `${capital(s.step)}${s.attempt === "" ? "" : `, ${s.attempt}`}${s.turnIndex > 0 ? `, turn ${String(s.turnIndex)}` : ""}${tryWords(s)}`;
@@ -114,7 +113,6 @@ function eventSentence(s: FlightStep): string | undefined {
   return undefined;
 }
 
-// The step in one plain sentence.
 export function stepSentence(s: FlightStep): string {
   const sentence = SENTENCES[s.step];
   const said =
@@ -137,7 +135,7 @@ export const sizeInWords = (characters: number) =>
 
 const dash = (value: string | number | null) => (value === null ? "—" : String(value));
 
-// #178: the flight's story in plain facts, the line above the map.
+// #178
 export const storyInWords = (story: FlightStory): string[] => [
   `Pilot: ${story.pilot}`,
   `Aim: ${dash(story.aim)}`,

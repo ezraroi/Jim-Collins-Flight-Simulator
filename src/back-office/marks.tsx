@@ -5,7 +5,7 @@ export interface MarkLook extends MarkFacts {
   undeclaredHelp: boolean;
 }
 
-// #178: one step's mark. Its shape says who did the step, its look says how the step ended.
+// #178
 export function Mark({ mark, x, y, r }: { mark: MarkLook; x: number; y: number; r: number }) {
   const k = r * 0.42;
   const cross = `M${String(x - k)} ${String(y - k)}L${String(x + k)} ${String(y + k)}M${String(x + k)} ${String(y - k)}L${String(x - k)} ${String(y + k)}`;

@@ -2,7 +2,7 @@ import type { ConversationReading, Ending, Fold, TurnMark } from "@/mechanics/ba
 
 const plural = (n: number, one: string, many = `${one}s`) => `${String(n)} ${n === 1 ? one : many}`;
 
-// #180: a quiet mark in plain words. Each says what the record holds, never a verdict.
+// #180
 export function markInWords(mark: TurnMark): string {
   switch (mark.kind) {
     case "try not delivered":
@@ -30,7 +30,7 @@ export const FOLD_WORDS: Record<Fold, { title: string; seen: string }> = {
   "disputes and feedback": { title: "Disputes and feedback", seen: "from the pilot, at the debrief" },
 };
 
-// #180: how the conversation ended, and whether a debrief came, only as the record states it.
+// #180
 export function endingInWords(ending: Ending, at: (iso: string) => string): string[] {
   switch (ending.kind) {
     case "no flight prepared":

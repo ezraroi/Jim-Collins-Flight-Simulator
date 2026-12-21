@@ -10,14 +10,13 @@ import type { FlightStep } from "./back-office-reading";
 import { consolidationStands } from "./consolidation";
 import { feedbackRecord, isModelCall, type ModelCallEvent } from "./flight-record-views";
 
-// #179: how a step is tied to another. Only a model call's recorded parts name what went into it; for a step of our
-// code or of the pilot, what came before it is read from the order the Run Harness runs steps, never from the record.
+// #179
 export type Link = {
   key: string;
   how: "named in its recorded context" | "tried again" | "inferred from the order code runs";
 };
 
-// #179: a part of a model call's assembled context, whole, as it compares with the same component's call before.
+// #179
 export interface ComparedPart {
   artifact: string;
   version: string;
@@ -35,11 +34,10 @@ type RecordedObjectName =
   | "Feedback Record";
 
 export interface OpenedStep {
-  // The step's place in the flight's recorded order, counted from 1, and how many steps the flight holds.
   number: number;
   count: number;
   step: FlightStep;
-  // The event whole, as the store reads it (ADR 0001), its context and request included.
+  // ADR 0001
   event: FlightEvent;
   wentIn: Link[];
   context: { callBefore: string | null; parts: ComparedPart[]; request: unknown } | null;
@@ -61,11 +59,10 @@ export interface OpenedStep {
   };
   recordedObject: { name: RecordedObjectName; object: unknown } | null;
   passedOn: Link[];
-  // Each step a link names, with its place in recorded order.
   linked: Record<string, { number: number; step: FlightStep }>;
 }
 
-// The objects the reading module builds once for a flight (back-office-reading.ts, `viewsOf`).
+// back-office-reading.ts, `viewsOf`
 export interface BuiltObjects {
   flightPackage: FlightPackage | null;
   qualityGateReports: QualityGateReport[];
@@ -81,7 +78,7 @@ const RecordedContext = z.object({
 const sizeOf = (content: unknown) => (typeof content === "string" ? content : JSON.stringify(content)).length;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-// #179: the same component's call before, at the same step of the flight.
+// #179
 export const callBefore = (steps: readonly FlightStep[], at: number): FlightStep | undefined => {
   const step = steps[at];
   return step?.parts === null ? undefined : steps.slice(0, at).findLast((s) => s.step === step?.step);
@@ -142,7 +139,7 @@ function linksInto(step: FlightStep): Link[] {
   ];
 }
 
-// #179: one step whole. `record` and `steps` are the flight without its contexts; `event` and `before` are read whole.
+// #179
 export function openedStep({
   record,
   steps,
@@ -217,7 +214,7 @@ export function openedStep({
   };
 }
 
-// #179: for each component, the parts its calls received, and the parts any other component received that it never saw.
+// #179
 export function whoWasGivenWhat(steps: readonly FlightStep[]): {
   component: LlmComponent;
   received: { artifact: string; calls: number }[];
@@ -252,8 +249,7 @@ const stringsIn = (value: unknown): string[] =>
         ? Object.values(value).flatMap(stringsIn)
         : [];
 
-// #179: text found within one flight, in what each step recorded; a model call's context, which repeats the flight's
-// own text in every call, is left out, and is read by opening the step.
+// #179
 export function foundIn(steps: readonly FlightStep[], text: string): { key: string; excerpt: string }[] {
   const wanted = text.trim().toLowerCase();
   if (wanted === "") return [];

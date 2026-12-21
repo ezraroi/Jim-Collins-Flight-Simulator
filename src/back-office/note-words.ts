@@ -1,6 +1,6 @@
 import type { FlightNote } from "@/mechanics/back-office-reading";
 
-// #181: with no sign-in, the command writes its notes as the coding agent (#176, *Who wrote it*).
+// #181; #176, *Who wrote it*
 export const CODING_AGENT = "the coding agent";
 
 export const NOTE_WORDS = {

@@ -60,17 +60,16 @@ export interface Flags {
 
 type Outcome = "accepted" | "delivered" | "refused" | "failed" | "stopped";
 
-// A step of our code that did not go on as asked: a package sent back, or work that failed for good (MVP §11).
+// MVP §11
 type CodeOutcome = "sent back" | "failed for good";
 
-// One mark of a flight's map; the list shows them as the flight's map in small.
 export interface Mark {
   participant: Participant;
   outcome: Outcome | null;
   codeOutcome: CodeOutcome | null;
 }
 
-// The facts an active flight shows (#177; decisions of 21 December 2026, 2).
+// #177
 interface KeyFacts {
   flightId: string;
   pilotId: string;
@@ -92,14 +91,13 @@ export type ListedFlight =
       shape: Mark[];
     });
 
-// A context part's size counts the characters of its content as recorded: a text's own, or else its JSON's.
 interface PartSize {
   artifact: string;
   version: string;
   size: number;
 }
 
-// #178: one step of a flight, without the text of any context.
+// #178
 export interface FlightStep extends Mark {
   key: string;
   step: Step;
@@ -114,15 +112,13 @@ export interface FlightStep extends Mark {
   declaredHelp: boolean;
   undeclaredHelp: boolean;
   retryOf: string | null;
-  // The steps of this flight that a model call's recorded parts name.
   given: string[];
-  // The steps a step of our code or of the pilot comes straight after, in the order the Run Harness runs them.
   follows: string[];
   passedTo: string[];
   event: FlightEvent;
 }
 
-// #178: the flight's story in plain facts, the line above the map.
+// #178
 export interface FlightStory {
   pilot: string;
   aim: string | null;
@@ -141,7 +137,7 @@ interface BuiltViews {
   sessionEvidencePackage: SessionEvidencePackage | null;
 }
 
-// #181: a note the design team wrote, on the whole flight or on one step of it, by its number on the map.
+// #181
 export interface FlightNote {
   key: string;
   flightId: string;
@@ -152,13 +148,12 @@ export interface FlightNote {
   on: { kind: "the flight" } | { kind: "a step"; key: string; number: number };
 }
 
-// #181: every note across flights; an active flight's notes withhold their text and step (decisions of 21 December 2026, 2).
+// #181; #177
 type ListedNote =
   | (FlightNote & { active: false; pilot: string })
   | (Pick<FlightNote, "key" | "flightId" | "number" | "writtenBy" | "at"> & { active: true; pilot: string });
 
-// #181: a note to write. `on` is a step's number on the map or its key, or null for the whole flight;
-// `number` is the note's number the writer's form was opened with, so a double submit writes one note.
+// #181
 interface NewNote {
   writtenBy: string;
   text: string;
@@ -177,13 +172,13 @@ type NoteWriting =
 
 interface OpenedFlight {
   facts: KeyFacts & { active: boolean };
-  // #181: the flight's notes, oldest first, and the number the next one takes.
+  // #181
   notes: FlightNote[];
   nextNote: number;
   story: FlightStory;
   views: BuiltViews;
   steps: FlightStep[];
-  // #180: the same flight read as the pilot lived it.
+  // #180
   conversation: ConversationReading;
 }
 
@@ -194,17 +189,17 @@ type StepReading = NotOpened | { kind: "no such step" } | { kind: "open"; step: 
 
 export interface BackOfficeReading {
   flights(): Promise<ListedFlight[]>;
-  // MVP §1; DR-0026: an active flight opens only when the caller says so, after a deliberate step.
+  // MVP §1; DR-0026
   flight(flightId: string, options: { openAnyway: boolean }): Promise<FlightReading>;
-  // #179: one step whole, found by its place in recorded order (from 1) or by its key; its full context loads only here.
+  // #179
   step(flightId: string, which: number | string, options: { openAnyway: boolean }): Promise<StepReading>;
-  // #181: every note, newest first.
+  // #181
   notes(): Promise<ListedNote[]>;
-  // #181: one note, written under the flight's lock at the next free number; never edited.
+  // #181
   addNote(flightId: string, note: NewNote, options: { openAnyway: boolean }): Promise<NoteWriting>;
 }
 
-// #178: how a pilot is shown, wherever the back office and its command show one.
+// #178
 const pilotShown = (shown: ReadonlyMap<string, string>, pilotId: string): string => shown.get(pilotId) ?? pilotId;
 
 function refusalsOf(record: FlightRecord): Flags["refusals"] {
@@ -271,8 +266,6 @@ function sectionsOf(record: FlightRecord): (at: number) => Section {
   };
 }
 
-// The step or steps that a step of our code or of the pilot comes straight after, in the Run Harness's order:
-// for each step, the steps it waits for, in the order tried; a step named in none follows the step before it.
 const FOLLOWS: Partial<Record<Step, Step[][]>> = {
   "practice brief": [["request"]],
   bundle: [["practice brief"]],
@@ -432,7 +425,7 @@ function listedFlight(record: FlightRecord, shown: ReadonlyMap<string, string>):
 type NoteEvent = Extract<FlightEvent, { step: "note" }>;
 const isNote = (e: FlightEvent): e is NoteEvent => e.step === "note";
 
-// #181: a flight's notes stand beside its steps and are none of them, so a note never moves a step's number.
+// #181
 const stepsAndNotes = (record: FlightRecord) => ({
   steps: record.filter((e) => !isNote(e)),
   notes: record.filter(isNote),

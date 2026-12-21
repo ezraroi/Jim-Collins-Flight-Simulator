@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { stepName } from "./flight-words";
 
-// #179: which parts each component received, from its calls' recorded contexts, and which it never saw.
+// #179
 export function WhoWasGivenWhat({ steps }: { steps: readonly FlightStep[] }) {
   const given = whoWasGivenWhat(steps);
   return (
@@ -39,7 +39,7 @@ export function WhoWasGivenWhat({ steps }: { steps: readonly FlightStep[] }) {
   );
 }
 
-// #179: text found within one flight.
+// #179
 export function FindInFlight({
   steps,
   find,

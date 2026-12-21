@@ -125,7 +125,7 @@ export function betterAuthSignIn(
   };
 }
 
-// #178: the name the sign-in library holds for each account, read for the back office.
+// #178
 export const accountNames = (database: NodePgDatabase): Promise<AccountName[]> =>
   database
     .select({

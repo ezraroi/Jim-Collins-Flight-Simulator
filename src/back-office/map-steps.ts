@@ -3,7 +3,7 @@ import type { Section } from "@/mechanics/flight-participants";
 import { stepName, stepSentence } from "./flight-words";
 import type { MarkLook } from "./marks";
 
-// #178: what the map draws of one step, and the words its hover card shows.
+// #178
 export interface MapStep extends MarkLook {
   key: string;
   section: Section;
@@ -18,7 +18,7 @@ export interface MapStep extends MarkLook {
   given: string[];
   follows: string[];
   passedTo: string[];
-  // #181: the notes on the step, shown beside its mark.
+  // #181
   notes: { number: number; writtenBy: string; text: string }[];
 }
 

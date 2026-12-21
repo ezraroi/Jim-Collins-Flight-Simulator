@@ -52,7 +52,6 @@ const asCopy = (event: FlightEvent, change: Record<string, unknown>) => FlightEv
 
 const isModelCall = (e: FlightEvent) => e.step in MODEL_CALL_STEPS;
 
-// Every model call of the flight ran under the given Role Contract version.
 const underVersion = (events: readonly FlightEvent[], version: string) =>
   events.map((e) =>
     isModelCall(e) && "stamp" in e.data
@@ -72,7 +71,6 @@ const flown = (pilotId = newId("52000000"), fixture: "flight-01" | "flight-02" =
   return { pilotId, flightId, events: fixtureFlownBy(pilotId, flightId, at, fixture) };
 };
 
-// The first used call of a step is refused at its first attempt, then used at its second.
 const refusedFirst = (events: readonly FlightEvent[], step: Step, reasons = ["BACK-OFFICE"]) => {
   const index = events.findIndex((e) => e.step === step && e.retry === 0);
   const call = events[index];
@@ -85,7 +83,6 @@ const refusedFirst = (events: readonly FlightEvent[], step: Step, reasons = ["BA
   ];
 };
 
-// The flight with one step's data changed.
 const changed = (events: readonly FlightEvent[], step: Step, data: (data: Record<string, unknown>) => unknown) =>
   events.map((e) => (e.step === step ? asCopy(e, { data: data({ ...e.data }) }) : e));
 
@@ -416,10 +413,8 @@ const SESSION_ANALYZER_WORK: readonly Step[] = [
   "undeclared-help comparison",
 ];
 
-// An ended flight whose Session Analyzer work never ran.
 const owing = (events: readonly FlightEvent[]) => events.filter((e) => !SESSION_ANALYZER_WORK.includes(e.step));
 
-// An ended flight whose Session Analyzer job failed for good before any call.
 const failedForGood = (events: readonly FlightEvent[]) => {
   const last = events.at(-1);
   if (last === undefined) throw new Error("the fixture holds events");

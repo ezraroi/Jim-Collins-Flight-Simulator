@@ -121,7 +121,7 @@ if (command.command === "usage") {
         : `${flights.map(listedInWords).join("\n\n") || "no flights"}\n`,
     );
   } else if (command.command === "note") {
-    // #181: the note's text is read from standard input; the command writes as the coding agent.
+    // #181
     const text = (await streamText(process.stdin)).trim();
     const note = await reading.addNote(
       command.flightId,

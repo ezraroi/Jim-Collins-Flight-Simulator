@@ -5,7 +5,7 @@ import { Mark } from "./marks";
 const WIDTH = 240;
 const LANE = 6;
 
-// #178: a flight's map in small, for the list: one line for each participant, one mark for each step.
+// #178
 export function SmallMap({ shape }: { shape: readonly MarkFacts[] }) {
   const step = WIDTH / (shape.length + 1);
   const y = (mark: MarkFacts) => LANE / 2 + 2 + PARTICIPANTS.indexOf(mark.participant) * LANE;

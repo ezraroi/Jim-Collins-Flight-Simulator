@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { ACROSS_FLIGHTS } from "./count-words";
 
-// #181; #182: with no sign-in, who asked or who wrote is asked for, and the last one is remembered in the browser.
+// #181; #182
 const REMEMBERED = "back-office:who";
 
 export function WhoAsks({ id, label = ACROSS_FLIGHTS.whoAsks }: { id: string; label?: string }) {

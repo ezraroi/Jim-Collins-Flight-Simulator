@@ -15,14 +15,13 @@ import { MODEL_CALL_ATTEMPTS, PACKAGE_ATTEMPTS } from "./retry";
 import { isActiveFlight } from "./screen-state";
 import { SHARED_QUOTES } from "./shared-quotes";
 
-// A change criterion quoted from its Role Contract, with the contract's version (#182, *No verdict*).
+// #182, *No verdict*
 export interface QuotedCriterion {
   component: LlmComponent;
   version: string | null;
   text: string;
 }
 
-// The flights of one pilot under one set of Role Contract versions that a count counts.
 export interface CountRow {
   pilotId: string;
   pilot: string;
@@ -43,7 +42,7 @@ export interface Count {
   groups: CountGroup[];
 }
 
-// sweep.ts, `sessionAnalyzerOwing`: an ended flight as the sweep reads it.
+// sweep.ts, `sessionAnalyzerOwing`
 export type Outstanding = { flightId: string; pilotId: string; pilot: string } & (
   { active: false; stands: Owing["stands"] } | { active: true; stands: Pick<Owing["stands"], "stands"> }
 );
@@ -58,7 +57,7 @@ interface Reopening {
 export interface AcrossFlights {
   counts(): Promise<Count[]>;
   sessionAnalyzerOutstanding(): Promise<Outstanding[]>;
-  // MVP §9; ADR 0002: the back office's request to run the Session Analyzer again, with who asked.
+  // MVP §9; ADR 0002
   reopenSessionAnalyzer(which: Reopen, reopenedBy: string): Promise<Reopening[]>;
 }
 
@@ -78,8 +77,6 @@ const ROLE_CONTRACT = "role-contract";
 
 const versionOf = (e: ModelCallEvent): string | undefined => e.data.stamp.producedWith[ROLE_CONTRACT];
 
-// One counted thing of one flight: which group it falls in, the versions it splits by, and whether it is counted
-// or only stands in what it is counted out of.
 interface Tally {
   what: string;
   versions: Partial<Record<LlmComponent, string>>;
@@ -89,7 +86,6 @@ interface Tally {
 
 interface CountDefinition {
   name: string;
-  // Which criterion of which contract each group's count answers, by the opening words of its bullet.
   criteria?: Record<string, { component: LlmComponent; opens: string }[]>;
   tallies: (record: FlightRecord) => Tally[];
 }
@@ -107,7 +103,6 @@ const answered = (e: ModelCallEvent) =>
 const versioned = (component: LlmComponent, version: string | undefined): Partial<Record<LlmComponent, string>> =>
   version === undefined ? {} : { [component]: version };
 
-// The Role Contract version a component's last call in the flight ran under, of one package where one is named.
 function versionsIn(
   record: FlightRecord,
   components: readonly LlmComponent[],
@@ -127,7 +122,6 @@ function versionsIn(
 
 type AnalyzerCall = Extract<FlightEvent, { step: "session analyzer" }>;
 
-// The Session Analyzer's used output, where the flight has one.
 const analyzerOutputs = (record: FlightRecord) =>
   record
     .filter((e): e is AnalyzerCall => e.step === "session analyzer" && e.data.outcome === "accepted")
@@ -151,7 +145,7 @@ const rulesCited = (reason: string): string[] => {
   return rules.length === 0 ? [NO_RULE_CITED] : rules;
 };
 
-// MVP §11, model rule 3: the change criteria of the six Role Contracts.
+// MVP §11, model rule 3
 const DEFINITIONS: CountDefinition[] = [
   {
     name: "First attempts refused",

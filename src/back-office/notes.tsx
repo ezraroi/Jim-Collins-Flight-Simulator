@@ -5,7 +5,7 @@ import { NOTE_WORDS, noteHeading } from "./note-words";
 import { WhoAsks } from "./who-asks";
 import { writeNote } from "./write-note";
 
-// #181: a note as written: who wrote it and when, what it is on, and its text in the writer's own direction.
+// #181
 function NoteItem({ note, hrefOf }: { note: FlightNote; hrefOf?: (number: number) => string }) {
   return (
     <li className="space-y-1 rounded-md border border-border bg-background p-3">
@@ -43,7 +43,7 @@ export function NoteList({ notes, hrefOf }: { notes: readonly FlightNote[]; href
   );
 }
 
-// #181: the note form. It asks for the writer's name, which the browser remembers, and writes the note once.
+// #181
 export function NoteForm({
   flightId,
   on,

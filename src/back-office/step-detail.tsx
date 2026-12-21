@@ -5,9 +5,7 @@ import { PARTICIPANT_WORDS, sizeInWords, startedInWords, stepName, stepSentence 
 import { AsRecorded, Readable } from "./readable";
 import { LINK_WORDS, OUTCOME_HEADINGS, SINCE_WORDS, stepHeading } from "./step-words";
 
-// #179: one step in full: what went in, the call, what came out and who received it next. It is drawn from the step
-// alone and the links it is given, so the conversation's panel (#180) can show the same detail beside the turns.
-// #181: the notes on the step, and the form to write one, sit under its heading.
+// #179; #180; #181
 export function StepDetail({
   opened,
   hrefOf,

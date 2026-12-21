@@ -22,7 +22,7 @@ export async function whileHeld(role: Role, body: () => Promise<void>): Promise<
 export const refusePackagesFor = (bundleId: string): Promise<void> =>
   control(`/refuse-packages/${encodeURIComponent(bundleId)}`);
 
-// #182: every Session Analyzer output of the flight is refused, so its work fails for good.
+// #182
 export const refuseSessionAnalysisFor = (bundleId: string): Promise<void> =>
   control(`/refuse-session-analysis/${encodeURIComponent(bundleId)}`);
 

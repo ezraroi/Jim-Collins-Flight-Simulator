@@ -11,7 +11,6 @@ interface StoredEvent {
 
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
 
-// An upgrade may also carry an event whose step was renamed: `renames` is the step's name as it was stored.
 export type Upgrade =
   | { to: string; step: Exclude<Step, ModelStep>; renames?: string; data: (data: unknown) => unknown }
   | { to: string; step: ModelStep; turnIndex?: number; output: (output: unknown) => unknown };
@@ -126,7 +125,7 @@ export const upgraded = <E extends StoredEvent>(event: E, upgrades: readonly Upg
     event,
   );
 
-// MVP §11, *The flight record*: a read of some steps reads them under every name they were stored under.
+// MVP §11, *The flight record*
 export const storedStepsOf = (steps: readonly Step[], upgrades: readonly Upgrade[] = UPGRADES): string[] => [
   ...steps,
   ...upgrades.flatMap((upgrade) => {

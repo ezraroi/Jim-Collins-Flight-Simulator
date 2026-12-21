@@ -14,7 +14,7 @@ import { StepDetail } from "../../../step-detail";
 const OPEN_ANYWAY_VALUE = "yes";
 const CONVERSATION = "conversation";
 
-// #178: a flight opens on the map; an active one only through the deliberate "open anyway" step.
+// #178
 export default async function Flight({
   params,
   searchParams,
@@ -64,11 +64,10 @@ export default async function Flight({
     );
   const { facts, story, steps, notes, nextNote } = read.flight;
   const findText = typeof find === "string" ? find : "";
-  // #180: the map is the view a flight opens on; the conversation is the other.
+  // #180
   const inConversation = viewed === CONVERSATION;
   const number = typeof picked === "string" && /^[1-9]\d*$/.test(picked) ? Number(picked) : null;
-  // #179: a step is opened by its place in recorded order; only then is its whole context read.
-  // #180: the page's address keeps the view and the step picked, so both views share the selection.
+  // #179; #180
   const addressOf = (step: number | null, conversation: boolean) => {
     const query = new URLSearchParams({
       ...(openAnyway ? { "open-anyway": OPEN_ANYWAY_VALUE } : {}),
@@ -79,7 +78,7 @@ export default async function Flight({
     return `/flights/${flightId}?${query.toString()}`;
   };
   const hrefOf = (step: number) => addressOf(step, inConversation);
-  // #181: a note's form comes back to the page it was written on.
+  // #181
   const back = addressOf(number, inConversation).split("?")[1] ?? "";
   const opened = number === null ? null : await backOffice().step(flightId, number, { openAnyway });
   const stepNotes = (key: string) => notes.filter((n) => n.on.kind === "a step" && n.on.key === key);

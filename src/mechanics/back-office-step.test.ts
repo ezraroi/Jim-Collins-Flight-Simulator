@@ -54,7 +54,6 @@ const runtimeAt = (events: readonly FlightEvent[], turnIndex: number) => {
   return turn;
 };
 
-// A Runtime turn with a context shaped as the Context Assembler records one, and the request as sent.
 function withContext(turn: ReturnType<typeof runtimeAt>, runState: unknown, more: { artifact: string }[] = []) {
   const parts = [
     { artifact: "role-contract", version: "fixture", content: "STEP-CONTRACT" },

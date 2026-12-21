@@ -18,17 +18,15 @@ import { openingCard, type OpeningCard } from "./opening-card";
 import { hasUsedReport } from "./post-flight-job";
 import { NO_FLIGHT_STEPS } from "./screen-state";
 
-// #180: the folded sections around the conversation, in the order they are shown.
+// #180
 const FOLDS = ["before the flight", "consolidation", "debrief", "session analysis", "disputes and feedback"] as const;
 export type Fold = (typeof FOLDS)[number];
 
 type TurnPlace = `${"runtime" | "pilot"} turn ${string}`;
 
-// Where a step sits in the conversation.
 export type Place = Fold | "the scene" | "the ending" | TurnPlace;
 
-// #180: a quiet mark beside a turn, each read from the record and the existing views; the back office judges nothing.
-// #181: a note on the step is a mark beside its turn or the scene, the note's text with it.
+// #180; #181
 export type TurnMark =
   | {
       kind: "try not delivered";
@@ -63,7 +61,6 @@ export interface ConversationTurn {
   marks: TurnMark[];
 }
 
-// Why no debrief came, only as the record states it.
 type DebriefFacts =
   { came: true } | { came: false; evaluatorTries: { refused: number; failed: number }; debriefFailed: boolean };
 
@@ -90,13 +87,11 @@ interface CorrectedDebrief {
 
 export interface ConversationReading {
   language: FlightLanguage;
-  // The scene as the pilot read it, on the opening card (IF-07).
+  // IF-07
   scene: { card: OpeningCard; key: string | null; at: string | null; marks: TurnMark[] } | null;
   turns: ConversationTurn[];
   ending: Ending;
-  // Every step's key, with its one place.
   places: Record<string, Place>;
-  // The keys of the steps that made each folded section, in recorded order.
   folds: Record<Fold, string[]>;
   packages: { written: number; sentBack: number };
   consolidation: ConsolidationPilotView | null;
@@ -184,7 +179,7 @@ function correctedDebriefsOf(record: FlightRecord): CorrectedDebrief[] {
   );
 }
 
-// #180: the flight read as the pilot lived it, each step of the record given its one place.
+// #180
 export function conversationReading(record: FlightRecord, notes: readonly NoteOnAStep[] = []): ConversationReading {
   const shown = shownTurnEvents(record);
   const helpNoticedBy = noticedBy(record);
@@ -217,7 +212,6 @@ export function conversationReading(record: FlightRecord, notes: readonly NoteOn
           marks: sceneMarks,
         };
 
-  // A Runtime try not delivered is marked on its turn; a turn never delivered marks it on what that turn answered.
   const placeOfTry = (turnIndex: number): TurnPlace | "the scene" => {
     if (turns.some((t) => t.from !== "pilot" && t.turnIndex === turnIndex)) return `runtime turn ${String(turnIndex)}`;
     return turnIndex > 1 && turns.some((t) => t.from === "pilot" && t.turnIndex === turnIndex - 1)

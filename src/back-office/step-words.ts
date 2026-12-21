@@ -1,7 +1,7 @@
 import type { ComparedPart, Link, OpenedStep } from "@/mechanics/back-office-reading";
 import { PARTICIPANT_WORDS, sizeInWords, stepName, stepSentence } from "./flight-words";
 
-// #179: the words the step detail and the command share.
+// #179
 
 export const LINK_WORDS: Record<Link["how"], string> = {
   "named in its recorded context": "named in its recorded context",
@@ -37,7 +37,7 @@ const indented = (text: string, by = "    ") =>
 
 const contentInWords = (content: unknown) => (typeof content === "string" ? content : json(content));
 
-// #179: `npm run flight-record -- step` prints the step as the step detail shows it.
+// #179
 export function openedStepInWords(opened: OpenedStep, nameOf: (key: string) => string): string {
   const { step, context, call, timing, came, recordedObject } = opened;
   const link = (l: Link) => `  ${nameOf(l.key)} (${LINK_WORDS[l.how]})\n    ${l.key}`;

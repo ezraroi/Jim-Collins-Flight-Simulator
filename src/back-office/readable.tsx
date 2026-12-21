@@ -1,4 +1,4 @@
-// #179: a recorded value shown readably, every field named in words, never as raw JSON.
+// #179
 
 const labelOf = (key: string) => {
   const words = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
@@ -44,7 +44,7 @@ export function Readable({ value }: { value: unknown }) {
   );
 }
 
-// #179: the record as recorded, one deliberate step deeper than its readable view.
+// #179
 export function AsRecorded({ value, name }: { value: unknown; name: string }) {
   return (
     <details className="rounded-md border border-dashed border-border px-3 py-2">

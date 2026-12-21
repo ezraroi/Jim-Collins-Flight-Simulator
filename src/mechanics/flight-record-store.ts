@@ -27,7 +27,7 @@ export type AndThen = (connection: Connection) => Promise<void>;
 
 export interface FlightRecordStore {
   append(event: FlightEvent, andThen?: AndThen): Promise<Result<FlightEvent>>;
-  // #181: the event is made from the flight as it stands under the flight's lock, so it can take the next free number.
+  // #181
   appendTo(flightId: string, eventFor: (record: FlightRecord) => Result<FlightEvent>): Promise<Result<FlightEvent>>;
   flight(pilotId: string, flightId: string, steps?: readonly Step[]): Promise<FlightRecord>;
   pilotFlights(pilotId: string, steps?: readonly Step[]): Promise<FlightRecord[]>;

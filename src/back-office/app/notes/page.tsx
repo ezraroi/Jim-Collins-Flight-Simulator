@@ -4,7 +4,7 @@ import { backOffice } from "../../services";
 
 export const dynamic = "force-dynamic";
 
-// #181: every note across flights, newest first, each linked to its flight and step.
+// #181
 export default async function EveryNote() {
   const notes = await backOffice().notes();
   return (

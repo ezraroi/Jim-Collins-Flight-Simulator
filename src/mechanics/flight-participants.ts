@@ -1,7 +1,6 @@
 import type { LlmComponent } from "@/authored/stamp.schema";
 
-// Imports nothing at run time, so the back office's screens in the browser can read it.
-// #178: the participants, one lane each on the map, in the map's order.
+// #178
 export const PARTICIPANTS = [
   "pilot",
   "Runtime",

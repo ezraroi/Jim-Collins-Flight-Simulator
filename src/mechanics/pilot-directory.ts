@@ -63,14 +63,13 @@ export function pilotDirectory(
   return { allows, admit, pilotOf, pilotIds };
 }
 
-// The sign-in library's own record of an account's name.
 export interface AccountName {
   provider: string;
   accountId: string;
   name: string;
 }
 
-// #178: a pilot is shown by the name of an account linked to them, or else by their address.
+// #178
 export async function pilotsShown(
   database: NodePgDatabase,
   accountNames: readonly AccountName[],

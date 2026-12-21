@@ -7,8 +7,7 @@ const field = (form: FormData, name: string) => {
   return typeof value === "string" ? value : "";
 };
 
-// #181; ADR 0002: the back office writes only a note or a request to run the Session Analyzer again.
-// The form carries the number the flight's next note had when the page opened, so a double submit writes one note.
+// #181; ADR 0002
 export async function writeNote(form: FormData): Promise<void> {
   const flightId = field(form, "flightId");
   const on = field(form, "on");

@@ -54,7 +54,6 @@ const runtimeAt = (events: readonly FlightEvent[], turnIndex: number) => {
   return found;
 };
 
-// A Runtime try with its Move changed, at the same key as the fixture's turn.
 const withMove = (event: FlightEvent, change: Record<string, unknown>) => {
   if (event.step !== "runtime") throw new Error("a Runtime turn");
   const output = RuntimeTurn.parse(event.data.output);

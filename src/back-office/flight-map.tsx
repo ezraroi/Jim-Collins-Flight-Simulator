@@ -59,8 +59,7 @@ const curve = (x1: number, y1: number, x2: number, y2: number) => {
   return `M${String(x1)} ${String(y1)}C${String(x1 + d)} ${String(y1)} ${String(x2 - d)} ${String(y2)} ${String(x2)} ${String(y2)}`;
 };
 
-// #178: the map. One lane for each participant, one mark for each step in recorded order.
-// #179: picking a mark opens its step, at the address `picked` gives for it.
+// #178; #179
 export function FlightMap({
   steps,
   selected = null,
@@ -71,7 +70,7 @@ export function FlightMap({
   picked?: Record<string, string>;
 }) {
   const router = useRouter();
-  // #180: a turn picked in the conversation opens the map's conversation, so its mark can be seen.
+  // #180
   const [open, setOpen] = useState(() => steps.some((s) => s.key === selected && s.talk));
   const [hovered, setHovered] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(selected);

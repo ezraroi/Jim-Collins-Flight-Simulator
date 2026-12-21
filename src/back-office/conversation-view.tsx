@@ -17,21 +17,20 @@ import { ScrollToSelected } from "./scroll-to-selected";
 
 type OpenedFlight = Extract<FlightReading, { kind: "open" }>["flight"];
 
-// The element of a place, so the conversation can scroll to the step picked on the map.
 const placeId = (place: Place) => `place-${place.replaceAll(" ", "-")}`;
 
 const clock = (iso: string) => `${iso.slice(11, 19)} UTC`;
 
 interface Shared {
   numberOf: ReadonlyMap<string, number>;
-  // #181: how many notes are on each step.
+  // #181
   notesOn: ReadonlyMap<string, number>;
   byKey: ReadonlyMap<string, FlightStep>;
   selected: string | null;
   hrefOf: (number: number) => string;
 }
 
-// #180: the flight read as the pilot lived it, the step picked shown in a panel beside it.
+// #180
 export function ConversationView({
   flight,
   selected,
@@ -55,7 +54,7 @@ export function ConversationView({
     hrefOf,
   };
   const here = selected === null ? null : (conversation.places[selected] ?? null);
-  // The recorded text keeps the flight's language and direction, as the pilot read it (IF-32, IF-38).
+  // IF-32; IF-38
   const { lang, dir } = FLIGHT_LANGUAGES[conversation.language].page;
   const recorded = { lang, dir };
   const report = views.evaluationReports[0];
@@ -293,7 +292,7 @@ function Row({
   );
 }
 
-// #180: the quiet marks beside a turn. #181: a note on the turn is a mark with its text.
+// #180; #181
 function Marks({ marks, shared }: { marks: TurnMark[]; shared: Shared }) {
   return (
     <ul aria-label="Marks" className="flex flex-wrap gap-1.5 pt-2">
