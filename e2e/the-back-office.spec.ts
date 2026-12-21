@@ -4,7 +4,8 @@ import { z } from "zod/v4";
 import { ENGLISH_WORDS } from "../src/authored/interface-words";
 import { backOffice, backOfficeRoutes } from "./back-office";
 import { pilotIdOf, scan } from "./flight-record";
-import { FOURTH_PILOT, setPassword, signIn } from "./sign-in";
+import { FLIGHT_LANGUAGES } from "../src/authored/flight-languages";
+import { FOURTH_PILOT, setPassword, signIn, SIXTH_PILOT } from "./sign-in";
 
 const WITHIN = 45_000;
 const BACK_OFFICE_TITLE = "<title>Back office</title>";
@@ -116,5 +117,75 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
     (FIRST_TURN ?? "").slice(0, 60),
   );
   await expect(detail.getByRole("region", { name: "Its assembled context" })).toBeVisible();
+  await scan(reader);
+
+  // #180: the step picked on the map is the turn selected in the conversation, and the reverse.
+  const views = reader.getByRole("navigation", { name: "The flight's views" });
+  await views.getByRole("link", { name: "The conversation" }).click();
+  await expect(reader).toHaveURL(/view=conversation/);
+  const conversation = reader.getByRole("region", { name: "The conversation" });
+  const clientTurn = conversation.getByRole("article", { name: /, the client, turn 1$/ });
+  await expect(clientTurn).toHaveAttribute("aria-current", "true");
+  await expect(clientTurn).toContainText((FIRST_TURN ?? "").slice(0, 60));
+  await expect(conversation.getByRole("article", { name: "The scene, as the pilot read it" })).toBeVisible();
+  const stepPanel = reader.getByRole("complementary", { name: "The step panel" });
+  await expect(stepPanel.getByRole("heading", { name: /Runtime, turn 1/ })).toBeVisible();
+  await expect(conversation.getByRole("region", { name: "How the conversation ended" })).toContainText(
+    "A debrief came",
+  );
+  await scan(reader);
+
+  const reply = conversation.getByRole("article", { name: /, the pilot, turn 1$/ });
+  await reply.getByRole("link").first().click();
+  await expect(reply).toHaveAttribute("aria-current", "true");
+  await expect(clientTurn).not.toHaveAttribute("aria-current", "true");
+  await expect(stepPanel.getByRole("heading", { name: /Pilot, reply 1/ })).toBeVisible();
+  await views.getByRole("link", { name: "The map" }).click();
+  await expect(reader).not.toHaveURL(/view=conversation/);
+  await expect(map.getByRole("button", { name: "The pilot replied to turn 1." })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(
+    reader.getByRole("region", { name: "The step" }).getByRole("heading", { name: /Pilot, reply 1/ }),
+  ).toBeVisible();
+});
+
+test("a Hebrew flight's recorded turns read right to left in the conversation (#180; IF-32, IF-38)", async ({
+  page,
+  request,
+  context,
+}) => {
+  test.slow();
+  const { words } = FLIGHT_LANGUAGES["hebrew-feminine"];
+  await setPassword(request, SIXTH_PILOT);
+  await signIn(page, SIXTH_PILOT);
+  await page.getByRole("radio", { name: words["language.hebrew"] }).check();
+  await page.getByRole("radio", { name: words["language.feminine"] }).check();
+  await page.getByRole("button", { name: words["entry.start"] }).click();
+  await expect(page).toHaveURL("/flight");
+  const send = page.getByRole("button", { name: words["chat.send"] });
+  await page.getByRole("textbox", { name: words["chat.message"] }).fill("מה השתנה בשנתיים האחרונות?");
+  await expect(send).toBeEnabled({ timeout: WITHIN });
+  await send.click();
+  await expect(page.getByRole("status")).toHaveCount(0, { timeout: WITHIN });
+
+  const reader = await context.newPage();
+  await reader.goto(backOffice());
+  await reader.getByLabel("Pilot").selectOption(pilotIdOf(SIXTH_PILOT));
+  await reader.getByRole("button", { name: "Show" }).click();
+  await expect(reader).toHaveURL(/pilot=/);
+  await reader.getByRole("row").nth(1).getByRole("link").click();
+  await reader.getByRole("button", { name: "Open anyway" }).click();
+  await reader
+    .getByRole("navigation", { name: "The flight's views" })
+    .getByRole("link", { name: "The conversation" })
+    .click();
+  const conversation = reader.getByRole("region", { name: "The conversation" });
+  const direction = (text: string) =>
+    conversation.getByText(text).evaluate((element) => getComputedStyle(element).direction);
+  expect(await direction((FIRST_TURN ?? "").slice(0, 40))).toBe("rtl");
+  expect(await direction("מה השתנה בשנתיים האחרונות?")).toBe("rtl");
+  await expect(conversation.getByRole("region", { name: "How the conversation ended" })).toContainText("still open");
   await scan(reader);
 });

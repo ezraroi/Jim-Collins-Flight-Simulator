@@ -69,7 +69,8 @@ export function FlightMap({
   picked?: Record<string, string>;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  // #180: a turn picked in the conversation opens the map's conversation, so its mark can be seen.
+  const [open, setOpen] = useState(() => steps.some((s) => s.key === selected && s.talk));
   const [hovered, setHovered] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(selected);
   const pick = (key: string) => {

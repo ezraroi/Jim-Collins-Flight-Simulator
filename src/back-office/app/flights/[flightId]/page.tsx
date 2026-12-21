@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ConversationView } from "../../../conversation-view";
 import { FlightMap } from "../../../flight-map";
 import { OPEN_ANYWAY, startedInWords, storyInWords } from "../../../flight-words";
 import { FindInFlight, WhoWasGivenWhat } from "../../../given-and-found";
@@ -9,6 +10,7 @@ import { reading } from "../../../services";
 import { StepDetail } from "../../../step-detail";
 
 const OPEN_ANYWAY_VALUE = "yes";
+const CONVERSATION = "conversation";
 
 // #178: a flight opens on the map; an active one only through the deliberate "open anyway" step.
 export default async function Flight({
@@ -19,7 +21,7 @@ export default async function Flight({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { flightId } = await params;
-  const { "open-anyway": anyway, step: picked, find } = await searchParams;
+  const { "open-anyway": anyway, step: picked, find, view: viewed } = await searchParams;
   const openAnyway = anyway === OPEN_ANYWAY_VALUE;
   const read = await reading().flight(flightId, { openAnyway });
   if (read.kind === "no such flight")
@@ -53,17 +55,29 @@ export default async function Flight({
     );
   const { facts, story, steps } = read.flight;
   const findText = typeof find === "string" ? find : "";
+  // #180: the map is the view a flight opens on; the conversation is the other.
+  const inConversation = viewed === CONVERSATION;
+  const number = typeof picked === "string" && /^[1-9]\d*$/.test(picked) ? Number(picked) : null;
   // #179: a step is opened by its place in recorded order; only then is its whole context read.
-  const hrefOf = (number: number) => {
+  // #180: the page's address keeps the view and the step picked, so both views share the selection.
+  const addressOf = (step: number | null, conversation: boolean) => {
     const query = new URLSearchParams({
       ...(openAnyway ? { "open-anyway": OPEN_ANYWAY_VALUE } : {}),
       ...(findText === "" ? {} : { find: findText }),
-      step: String(number),
+      ...(conversation ? { view: CONVERSATION } : {}),
+      ...(step === null ? {} : { step: String(step) }),
     });
     return `/flights/${flightId}?${query.toString()}`;
   };
-  const number = typeof picked === "string" && /^[1-9]\d*$/.test(picked) ? Number(picked) : null;
+  const hrefOf = (step: number) => addressOf(step, inConversation);
   const opened = number === null ? null : await reading().step(flightId, number, { openAnyway });
+  const detail =
+    opened === null ? null : opened.kind === "open" ? (
+      <StepDetail opened={opened.step} hrefOf={hrefOf} />
+    ) : (
+      <p role="alert">This flight holds no step {String(number)}.</p>
+    );
+  const selected = opened?.kind === "open" ? opened.step.step.key : null;
   return (
     <main className="mx-auto max-w-screen-2xl space-y-4 p-6">
       <Link href="/" className="text-primary underline">
@@ -83,22 +97,39 @@ export default async function Flight({
           </li>
         ))}
       </ul>
-      <section aria-label="The map" className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <FlightMap
-          steps={mapSteps(steps)}
-          selected={opened?.kind === "open" ? opened.step.step.key : null}
-          picked={Object.fromEntries(steps.map((s, i) => [s.key, hrefOf(i + 1)]))}
-        />
-        <Legend />
-        <p className="text-sm text-muted-foreground">
-          Steps run left to right in the order code recorded them. Point at a step to see what went into it and where
-          its output went; pick it to open it in full.
-        </p>
-      </section>
-      {opened === null ? null : opened.kind === "open" ? (
-        <StepDetail opened={opened.step} hrefOf={hrefOf} />
+      <nav aria-label="The flight's views" className="flex gap-1 rounded-lg border border-border p-1 w-fit">
+        {[
+          { name: "The map", conversation: false },
+          { name: "The conversation", conversation: true },
+        ].map((view) => (
+          <Link
+            key={view.name}
+            href={addressOf(number, view.conversation)}
+            aria-current={view.conversation === inConversation ? "page" : undefined}
+            className={`rounded-md px-3 py-1.5 ${view.conversation === inConversation ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+          >
+            {view.name}
+          </Link>
+        ))}
+      </nav>
+      {inConversation ? (
+        <ConversationView flight={read.flight} selected={selected} hrefOf={hrefOf} panel={detail} />
       ) : (
-        <p role="alert">This flight holds no step {String(number)}.</p>
+        <>
+          <section aria-label="The map" className="space-y-3 rounded-xl border border-border bg-card p-4">
+            <FlightMap
+              steps={mapSteps(steps)}
+              selected={selected}
+              picked={Object.fromEntries(steps.map((s, i) => [s.key, hrefOf(i + 1)]))}
+            />
+            <Legend />
+            <p className="text-sm text-muted-foreground">
+              Steps run left to right in the order code recorded them. Point at a step to see what went into it and
+              where its output went; pick it to open it in full.
+            </p>
+          </section>
+          {detail}
+        </>
       )}
       <FindInFlight steps={steps} find={findText} openAnyway={openAnyway ? OPEN_ANYWAY_VALUE : null} hrefOf={hrefOf} />
       <WhoWasGivenWhat steps={steps} />
