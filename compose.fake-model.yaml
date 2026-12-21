@@ -9,6 +9,8 @@ x-fake-model: &fake-model
 services:
   web: *fake-model
 
+  back-office: *fake-model
+
   worker: *fake-model
 
   fake-anthropic:

@@ -3,6 +3,7 @@
 .env*
 .claude/
 .next/
+.next-back-office/
 next-env.d.ts
 *.tsbuildinfo
 test-results/

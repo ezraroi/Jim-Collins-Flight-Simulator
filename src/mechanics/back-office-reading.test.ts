@@ -32,11 +32,13 @@ const flown = (fixture: "flight-01" | "flight-02" = "flight-01") => {
 
 const listed = async (flightId: string) => (await reading().flights()).find((f) => f.flightId === flightId);
 
-const flagsOf = async (flightId: string) => {
+const readable = async (flightId: string) => {
   const flight = await listed(flightId);
   if (flight?.active !== false) throw new Error("the flight is listed, and not active");
-  return flight.flags;
+  return flight;
 };
+
+const flagsOf = async (flightId: string) => (await readable(flightId)).flags;
 
 const asCopy = (event: FlightEvent, change: Record<string, unknown>) => FlightEvent.parse({ ...event, ...change });
 
@@ -158,7 +160,7 @@ describe("the back office lists every flight with where it stands; an active fli
       ...events.slice(firstTurn + 1),
     ]);
     expect((await flagsOf(flightId)).refusals).toStrictEqual([{ component: "Runtime", refused: 1, failed: 1 }]);
-    expect((await listed(flightId))?.modelCalls).toBe(23);
+    expect((await readable(flightId)).modelCalls).toBe(23);
   });
 
   test("a flight its pilot left with no debrief shown is ended, with its missing debrief flagged", async () => {

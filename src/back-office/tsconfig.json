@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["next-env.d.ts", "../../.next-back-office/types/**/*.ts", "**/*.ts", "**/*.tsx"],
+  "exclude": []
+}

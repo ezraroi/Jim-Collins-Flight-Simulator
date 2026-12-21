@@ -210,8 +210,8 @@ describe("the back office reads every pilot's flights, each model call's context
     expect(flights).toEqual([
       [
         recorded(request(flightId)),
-        recorded({
-          ...call,
+        {
+          ...recorded(call),
           data: {
             ...call.data,
             context: {
@@ -222,7 +222,7 @@ describe("the back office reads every pilot's flights, each model call's context
               ],
             },
           },
-        }),
+        },
       ],
       [recorded(request(another, OTHER_PILOT))],
     ]);

@@ -68,6 +68,12 @@ function query(address: string, sql: string): unknown {
   return JSON.parse(output);
 }
 
+const PILOT_ID = `
+SELECT to_json(pilot_id::text) FROM pilots WHERE address = :'address';
+`;
+
+export const pilotIdOf = (address: string): string => z.string().parse(query(address, PILOT_ID));
+
 const pilotEvents = (address: string): Event[] => z.array(Event).parse(query(address, READ));
 
 export const flownPackage = (address: string): unknown => query(address, FLOWN);

@@ -15,7 +15,7 @@ const COMMANDS = ["up", "status", "logs", "down", "wipe"] as const;
 export const USAGE = [
   "usage: npm run stack -- <command>",
   "  up [--fake] [--force]  build and start the stack, on the real model or with --fake on the fake one",
-  "  status [--fake]        each service's state, the URL, the model and the flight counts",
+  "  status [--fake]        each service's state, the two URLs, the model and the flight counts",
   "  logs [service] [--fake] follow the logs",
   "  down [--fake]          stop the stack and keep its data",
   "  wipe [--fake]          delete the stack's stored flights, after you type its name",
@@ -138,12 +138,17 @@ export function services(args: string[]): Service[] {
     .map((c) => ({ service: c.Service, state: c.State, status: c.Status }));
 }
 
-// MVP §11, *How a pilot identifies themself*
-export function webUrl(args: string[]): string | undefined {
-  const containers = run([...args, "ps", "--format", "json", "web"], { capture: true })
+function serviceUrl(args: string[], service: "web" | "back-office"): string | undefined {
+  const containers = run([...args, "ps", "--format", "json", service], { capture: true })
     .split("\n")
     .filter((line) => line.trim() !== "")
     .map((line) => Container.parse(JSON.parse(line)));
   const port = containers.flatMap((c) => c.Publishers).find((p) => p.TargetPort === 3000 && p.PublishedPort > 0);
   return port === undefined ? undefined : `http://localhost:${String(port.PublishedPort)}`;
 }
+
+// MVP §11, *How a pilot identifies themself*
+export const webUrl = (args: string[]) => serviceUrl(args, "web");
+
+// ADR 0002
+export const backOfficeUrl = (args: string[]) => serviceUrl(args, "back-office");

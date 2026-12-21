@@ -9,7 +9,7 @@ const problemsIn = (folder: Folder, name: string, line: string) =>
 describe("each folder imports only what it may (MVP §11; #54, #71)", () => {
   test("every import under src/", () => {
     const failures = filesUnderSrc()
-      .filter((f) => /\.(ts|tsx)$/.test(f))
+      .filter((f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts"))
       .flatMap((file) =>
         importsOf(readFileSync(file, "utf8")).flatMap((spec) => {
           const problem = problemWith(spec, file);
@@ -32,6 +32,11 @@ describe("each folder imports only what it may (MVP §11; #54, #71)", () => {
     ["components", "ui/x.tsx", `import { ok } from "@/mechanics/result";`],
     ["lib", "x.ts", `import { Button } from "@/components/ui/button";`],
     ["worker", "run.ts", `import { cn } from "@/lib/utils";`],
+    ["back-office", "app/page.tsx", `import Page from "@/app/page";`],
+    ["back-office", "app/page.tsx", `import { run } from "../../worker/run";`],
+    ["app", "page.tsx", `import { reading } from "@/back-office/services";`],
+    ["worker", "run.ts", `import { reading } from "@/back-office/services";`],
+    ["mechanics", "x.ts", `import { reading } from "@/back-office/services";`],
   ])("the check fails on a planted import in src/%s/%s: %s", (folder, name, line) => {
     expect(problemsIn(folder, name, line)).not.toEqual([]);
   });
@@ -42,6 +47,9 @@ describe("each folder imports only what it may (MVP §11; #54, #71)", () => {
     ["mechanics", "x.ts", `import { FlightPackage } from "../authored/flight-package.schema";`],
     ["app", "page.tsx", `import { Button } from "@/components/ui/button";`],
     ["components", "ui/x.tsx", `import { cn } from "@/lib/utils";`],
+    ["back-office", "app/page.tsx", `import { backOfficeReading } from "@/mechanics/back-office-reading";`],
+    ["back-office", "app/page.tsx", `import { Button } from "@/components/ui/button";`],
+    ["back-office", "app/page.tsx", `import { reading } from "../services";`],
   ])("an allowed import passes in src/%s/%s: %s", (folder, name, line) => {
     expect(problemsIn(folder, name, line)).toEqual([]);
   });

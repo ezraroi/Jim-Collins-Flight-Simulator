@@ -90,7 +90,7 @@ if (jsxA11yRecommended === undefined || Array.isArray(jsxA11yRecommended) || !("
   throw new Error("eslint-config-next no longer registers jsx-a11y with its recommended rules");
 
 export default defineConfig(
-  globalIgnores([".next/**", "next-env.d.ts", "test-results/**", "playwright-report/**"]),
+  globalIgnores([".next/**", ".next-back-office/**", "**/next-env.d.ts", "test-results/**", "playwright-report/**"]),
   ...nextVitals,
   {
     files: ["**/*.{ts,tsx}"],
@@ -151,7 +151,7 @@ export default defineConfig(
     rules: { "no-restricted-syntax": ["error", ...mockSyntax] },
   },
   {
-    files: ["src/app/**/*.tsx", "src/components/**/*.tsx"],
+    files: ["src/app/**/*.tsx", "src/back-office/**/*.tsx", "src/components/**/*.tsx"],
     rules: jsxA11yRecommended.rules,
   },
   {
