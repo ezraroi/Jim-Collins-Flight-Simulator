@@ -1,0 +1,1 @@
+{ "version": "0.0.1", "configurations": [ { "name": "back-office-prototype", "runtimeExecutable": "npm", "runtimeArgs": ["run", "prototype"], "port": 3100 } ] }

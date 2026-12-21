@@ -12,6 +12,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "prototype": "next dev -p 3100",
     "worker": "tsx src/worker/main.ts",
     "migrate": "tsx migrate.ts",
     "e2e": "playwright test",
