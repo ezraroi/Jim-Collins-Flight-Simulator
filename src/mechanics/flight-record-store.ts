@@ -32,6 +32,8 @@ export interface FlightRecordStore {
   eventAt(pilotId: string, key: Key): Promise<FlightEvent | undefined>;
   // SC §16.8
   requestOf(flightId: string): Promise<FlightEvent | undefined>;
+  // ADR 0002; #176, *Loading*
+  summarizedFlights(steps: readonly Step[]): Promise<FlightRecord[]>;
 }
 
 // IF-04
@@ -51,7 +53,9 @@ const connectionOf = (tx: Database): Connection => ({
   },
 });
 
-const eventOf = (row: typeof flightEvents.$inferSelect): FlightEvent => {
+type Row = Omit<typeof flightEvents.$inferSelect, "sequence"> & { sequence?: bigint | number };
+
+const eventOf = (row: Row): FlightEvent => {
   const { sequence, schemaVersion, ...event } = row;
   return FlightEvent.parse(upgraded({ ...event, ...(schemaVersion === null ? {} : { schemaVersion }) }));
 };
@@ -145,7 +149,35 @@ export function flightRecordStore(database: Database): FlightRecordStore {
     return row === undefined ? undefined : eventOf(row);
   };
 
-  return { append, flight, pilotFlights, eventAt, requestOf };
+  const summarizedFlights = async (steps: readonly Step[]) =>
+    grouped(
+      (
+        await database
+          .select({
+            flightId: flightEvents.flightId,
+            step: flightEvents.step,
+            attempt: flightEvents.attempt,
+            turnIndex: flightEvents.turnIndex,
+            retry: flightEvents.retry,
+            pilotId: flightEvents.pilotId,
+            at: flightEvents.at,
+            schemaVersion: flightEvents.schemaVersion,
+            data: sql<unknown>`CASE WHEN ${flightEvents.data}::jsonb ? 'context' THEN jsonb_set(
+              ${flightEvents.data}::jsonb,
+              '{context}',
+              jsonb_build_object('parts', CASE WHEN jsonb_typeof(${flightEvents.data}::jsonb #> '{context,parts}') = 'array'
+                THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('artifact', p -> 'artifact', 'version', p -> 'version') ORDER BY n), '[]'::jsonb)
+                  FROM jsonb_array_elements(${flightEvents.data}::jsonb #> '{context,parts}') WITH ORDINALITY AS part(p, n))
+                ELSE '[]'::jsonb END)
+            ) ELSE ${flightEvents.data}::jsonb END`,
+          })
+          .from(flightEvents)
+          .where(inArray(flightEvents.step, [...steps]))
+          .orderBy(asc(flightEvents.sequence))
+      ).map(eventOf),
+    );
+
+  return { append, flight, pilotFlights, eventAt, requestOf, summarizedFlights };
 }
 
 export interface Written {
