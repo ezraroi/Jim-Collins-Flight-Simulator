@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { parse } from "yaml";
+import { z } from "zod/v4";
+import { loadConfig } from "@/mechanics/config";
 import { commandOf, refusalToStart, stackFor } from "./local-stack";
 
 describe("npm run stack -- <command> reads its command (MVP §11, *The local stack*)", () => {
@@ -60,5 +64,30 @@ describe("up refuses to start when the working tree has uncommitted changes", ()
 
   test("--force starts anyway", () => {
     expect(refusalToStart(" M compose.yaml\n", true)).toBeUndefined();
+  });
+});
+
+describe("the pilots' stack starts with Google sign-in on (MVP §11, *The local stack*)", () => {
+  const { services } = z
+    .object({ services: z.record(z.string(), z.object({ environment: z.record(z.string(), z.string()).optional() })) })
+    .parse(parse(readFileSync("compose.pilots.yaml", "utf8")));
+
+  test.each(["web", "back-office", "worker"])("%s's settings pass their check", (service) => {
+    expect(() =>
+      loadConfig({
+        APPLICATION_DATABASE_URL: "postgres://application_login:throwaway-application-password@postgres:5432/flight",
+        SIGN_IN_SECRET: "throwaway-sign-in-secret-for-the-local-stack",
+        LOCAL_SIGN_IN: "on",
+        GOOGLE_SIGN_IN: "on",
+        GOOGLE_CLIENT_ID: "client",
+        GOOGLE_CLIENT_SECRET: "secret",
+        PILOT_ADDRESSES: "pilot-one@example.test",
+        MODEL_API_KEY: "key",
+        MODEL_API_URL: "https://api.anthropic.com",
+        MODEL_CALL_TIMEOUT_SECONDS: "600",
+        MODEL_TRANSPORT_RETRIES: "2",
+        ...services[service]?.environment,
+      }),
+    ).not.toThrow();
   });
 });
