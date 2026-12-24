@@ -117,6 +117,7 @@ describe("what Claude Code is given (#185)", () => {
       "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
       "CLAUDE_CODE_DISABLE_CLAUDE_MDS",
       "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+      "CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING",
       "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
       "CLAUDE_CODE_OAUTH_TOKEN",
       "CLAUDE_CONFIG_DIR",
@@ -127,6 +128,7 @@ describe("what Claude Code is given (#185)", () => {
     ]);
     expect(JSON.stringify(options.env)).not.toContain("planted-key");
     expect(options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBe("planted-token");
+    expect(options.env?.CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING).toBe("1");
   });
 
   test("the contract, the model, the effort, the output length and the output's schema are the request's, with no tool, setting or fallback model", async () => {

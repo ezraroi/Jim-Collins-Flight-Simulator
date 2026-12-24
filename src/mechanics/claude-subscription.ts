@@ -101,6 +101,7 @@ const environmentOf = (token: string, folder: string, maxOutputTokens: number): 
   CLAUDE_CODE_DISABLE_ADVISOR_TOOL: "1",
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
   DISABLE_AUTO_COMPACT: "1",
+  CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING: "1",
 });
 
 // Anthropic's API documentation, prompt caching; #185
