@@ -4,6 +4,8 @@ import { GateFindings } from "@/authored/quality-gate-report.schema";
 import { outputFormatOf } from "./generate";
 import { API_SCHEMA_LIMITS, isRecord, LLM_OUTPUT_SCHEMAS, schemaCounts } from "./output-schemas";
 
+const NAMED_SCHEMAS = LLM_OUTPUT_SCHEMAS.map((o): [string, z.ZodType] => [o.name, o.schema]);
+
 const overLimits = (schema: z.ZodType) => {
   const { optional, union } = schemaCounts(outputFormatOf(schema).schema);
   return [
@@ -33,12 +35,9 @@ function refsFollowed(schema: Record<string, unknown>): unknown {
 }
 
 describe("every LLM output schema is one the API can be sent: it converts to the API's reduced copy, and stays inside the API's documented limits of 24 optional fields and 16 union-typed fields in one request (MVP §11, model rule 2; #106). The undocumented limit on a compiled grammar's size is checked live, by `npm run check-api-schemas`.", () => {
-  test.each(LLM_OUTPUT_SCHEMAS.map((o): [string, z.ZodType] => [o.name, o.schema]))(
-    "the %s converts and is inside the limits",
-    (_name, schema) => {
-      expect(overLimits(schema)).toEqual([]);
-    },
-  );
+  test.each(NAMED_SCHEMAS)("the %s converts and is inside the limits", (_name, schema) => {
+    expect(overLimits(schema)).toEqual([]);
+  });
 
   test("fails on a planted schema with 25 optional fields", () => {
     const planted = z.object(
@@ -62,7 +61,7 @@ describe("every LLM output schema is one the API can be sent: it converts to the
     expect(overLimits(planted)).toEqual(["17 union-typed fields"]);
   });
 
-  test.each(LLM_OUTPUT_SCHEMAS.map((o): [string, z.ZodType] => [o.name, o.schema]))(
+  test.each(NAMED_SCHEMAS)(
     "the %s holds no constraint beside a `$ref`, where the SDK's reduced copy drops it (#186)",
     (_name, schema) => {
       expect(constraintsTheSdkDrops(schema)).toEqual([]);
