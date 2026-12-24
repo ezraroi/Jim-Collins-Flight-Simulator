@@ -2,7 +2,7 @@ import type { OutcomeLabel } from "./evaluation-report.schema";
 import type { PILOT_OPTIONS } from "./feedback-record.schema";
 import type { Capability } from "./flight-package.schema";
 
-export const INTERFACE_SPECIFICATION_VERSION = "0.15";
+export const INTERFACE_SPECIFICATION_VERSION = "0.16";
 
 export const ENGLISH_WORDS = {
   "app.title": "Flight Simulator",
@@ -21,6 +21,8 @@ export const ENGLISH_WORDS = {
   "entry.preparation": "The flight first takes about 5 to 10 minutes to prepare. You can leave and come back.",
   "entry.continue": "Continue your flight",
   "entry.ready": "Your flight is ready",
+  "entry.paid-by-subscription": "Running on: Claude subscription",
+  "entry.paid-by-api": "Running on: API credit",
 
   "language.prompt": "The language of this flight",
   "language.english": "English",
@@ -160,6 +162,8 @@ export const HEBREW_WORDS: Words = {
   "entry.preparation": "קודם כול מכינים את הטיסה, וזה נמשך בערך 5 עד 10 דקות. אפשר לצאת ולחזור.",
   "entry.continue": "המשך הטיסה",
   "entry.ready": "הטיסה מוכנה",
+  "entry.paid-by-subscription": "פועל על: מנוי Claude",
+  "entry.paid-by-api": "פועל על: קרדיט API",
 
   "language.prompt": "השפה של הטיסה הזאת",
   "language.english": "English",

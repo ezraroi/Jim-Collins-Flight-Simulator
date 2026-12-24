@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod/v4";
 import { loadConfig } from "@/mechanics/config";
-import { commandOf, refusalToStart, stackFor } from "./local-stack";
+import { commandOf, modelInWords, refusalToStart, stackFor, unpaidRefusal } from "./local-stack";
 
 describe("npm run stack -- <command> reads its command (MVP §11, *The local stack*)", () => {
   test("up starts the real stack, and up --fake the fake one", () => {
@@ -89,5 +89,25 @@ describe("the pilots' stack starts with Google sign-in on (MVP §11, *The local 
         ...services[service]?.environment,
       }),
     ).not.toThrow();
+  });
+});
+
+describe("the real stack says what pays for its model calls, and starts only with it (MVP §11, *The local stack*; #185)", () => {
+  const api = { MODEL_PAID_BY: "api", MODEL_API_KEY: "planted-key", MODEL_API_URL: "https://api.anthropic.com" };
+  const subscription = { ...api, MODEL_PAID_BY: "subscription", CLAUDE_CODE_OAUTH_TOKEN: "planted-token" };
+
+  test("each payment needs its own secret and not the other's", () => {
+    expect(unpaidRefusal(api)).toBeUndefined();
+    expect(unpaidRefusal({ ...api, MODEL_API_KEY: "" })).toMatch(/MODEL_API_KEY/);
+    expect(unpaidRefusal({ ...subscription, MODEL_API_KEY: "" })).toBeUndefined();
+    expect(unpaidRefusal({ ...subscription, CLAUDE_CODE_OAUTH_TOKEN: "" })).toMatch(/claude setup-token/);
+  });
+
+  test("its words name the payment, and the fake stack stays fake", () => {
+    expect(modelInWords("real", api)).toBe("real (https://api.anthropic.com)");
+    expect(modelInWords("real", subscription)).toMatch(/Claude subscription/);
+    expect(modelInWords("fake", { MODEL_API_URL: "http://fake-anthropic:8080" })).toBe(
+      "fake (http://fake-anthropic:8080)",
+    );
   });
 });

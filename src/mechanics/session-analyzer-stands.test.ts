@@ -99,6 +99,16 @@ describe("where a flight's Session Analyzer work stands is read from its record 
     });
   });
 
+  test("a run that met the Claude subscription's usage limit ends at that call and stays owed after the first wait (MVP §11, *The model*; #185)", () => {
+    const limited = call(0, "retryable", T0);
+    limited.data.error = { message: "the usage limit", retryable: true, atUsageLimit: true };
+    expect(stands([limited], T0)).toEqual({
+      stands: "owed",
+      due: at(T0, SESSION_ANALYZER_LIMITS.firstWaitHours * 60),
+      retry: 3,
+    });
+  });
+
   test("each further such run doubles the wait, up to the longest", () => {
     const second = at(T0, 180);
     expect(stands([...run(0, "retryable", T0), ...run(3, "retryable", second)], second)).toEqual({

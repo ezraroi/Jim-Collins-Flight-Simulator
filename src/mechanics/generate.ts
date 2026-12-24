@@ -1,21 +1,31 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod/v4";
-import { FlightEvent, keyOf, type MODEL_CALL_STEPS, type Usage as UsageSchema } from "@/authored/flight-record.schema";
+import {
+  FlightEvent,
+  keyOf,
+  type MODEL_CALL_STEPS,
+  type PaidBy,
+  type Usage as UsageSchema,
+} from "@/authored/flight-record.schema";
 import type { RoleInputContract } from "@/authored/role-input-contract.schema";
 import type { LlmComponent, Stamp } from "@/authored/stamp.schema";
+import { CLAUDE_CODE_VERSION, claudeSubscription } from "./claude-subscription";
 import type { ClockAndIds } from "./clock-and-ids";
-import type { ModelSettings } from "./config";
+import { paidByOf, type ModelSettings } from "./config";
 import { producedWithOf, type Context } from "./context-assembler";
 import { written, type AndThen, type FlightRecordStore, type Key } from "./flight-record-store";
 import type { Connection } from "./jobs";
 import type { ModelChoice } from "./models";
 import { streamedFields } from "./streamed-fields";
 
-export type ModelClient = Pick<Anthropic, "messages" | "timeout">;
+export type ModelClient = Pick<Anthropic, "messages" | "timeout"> & { paidBy: PaidBy };
 
-export function modelClient(settings: ModelSettings, fetch?: typeof globalThis.fetch): ModelClient {
-  return new Anthropic({
+export function modelClient(
+  settings: ModelSettings,
+  fetch = settings.subscriptionToken === undefined ? undefined : claudeSubscription(settings.subscriptionToken),
+): ModelClient {
+  const client = new Anthropic({
     apiKey: settings.apiKey,
     baseURL: settings.baseUrl,
     timeout: settings.timeoutMilliseconds,
@@ -24,6 +34,7 @@ export function modelClient(settings: ModelSettings, fetch?: typeof globalThis.f
     webhookKey: null,
     ...(fetch === undefined ? {} : { fetch }),
   });
+  return Object.assign(client, { paidBy: paidByOf(settings) });
 }
 
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
@@ -41,7 +52,7 @@ export type Generated<T> = GeneratedOutput<T>;
 export type Generation<T> =
   | { outcome: "accepted"; generated: Generated<T> }
   | { outcome: "refused"; reasons: [string, ...string[]] }
-  | { outcome: "failed"; error: { message: string; retryable: boolean } }
+  | { outcome: "failed"; error: { message: string; retryable: boolean; atUsageLimit?: true | undefined } }
   | { outcome: "stopped" };
 
 interface Streamed {
@@ -292,6 +303,8 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
     context: { parts: call.context.parts, request: sent },
     outputSchema: { name: call.output.name, version: call.output.version },
     stamp,
+    paidBy: client.paidBy,
+    ...(client.paidBy === "subscription" ? { claudeCodeVersion: CLAUDE_CODE_VERSION } : {}),
   };
   const jsonOf = (raw: string): { value: unknown } | undefined => {
     try {
@@ -364,6 +377,9 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
       error: {
         message: shown.timedOut === true ? TIMED_OUT : error.message || error.constructor.name,
         retryable: isRetryable(statusOf(error)),
+        ...(client.paidBy === "subscription" && error.type === "rate_limit_error"
+          ? { atUsageLimit: true as const }
+          : {}),
       },
       ...firstWord(shown),
       ...requestIdOf(shown, error),

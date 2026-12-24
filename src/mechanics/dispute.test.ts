@@ -488,6 +488,18 @@ describe("the talk goes on until the pilot or the Evaluator ends it, and then a 
     expect(await queuedDecisions(flightId)).toHaveLength(1);
   });
 
+  test("a talk turn at the Claude subscription's usage limit is asked for once and stands failed, so it can be tried again (MVP §11, *The model*; #185)", async () => {
+    const flight = await debriefed();
+    const fake = fakeAnthropic({ talk: [{ status: 429 }] });
+    Object.assign(fake.client, { paidBy: "subscription" });
+    const { flightId, feedbackId } = await opened(flight, fake);
+    const calls = disputeEvents(await store().flight(flight.pilotId, flightId), feedbackId).filter(
+      (e) => e.step === "dispute talk",
+    );
+    expect(calls).toHaveLength(1);
+    expect((await threadOf(flight.pilotId)).stands).toBe("talk failed");
+  });
+
   test("a talk reply with nothing written for longer than the model call's timeout stands failed", async () => {
     const flight = await debriefed();
     const open = await openDispute(pilotActs(), flight.pilotId, { target: J1, option: "factual" });

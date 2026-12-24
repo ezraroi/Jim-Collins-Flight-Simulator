@@ -11,13 +11,23 @@ export const PACKAGE_ATTEMPTS = ["1", "2", "3"] as const;
 export const nextRequest = (made: readonly { retry: number }[]): number =>
   Math.max(0, ...made.map((e) => Math.floor(e.retry / MODEL_CALL_ATTEMPTS) + 1)) * MODEL_CALL_ATTEMPTS;
 
+interface Attempt {
+  retry: number;
+  data: { error?: { atUsageLimit?: true | undefined } | undefined };
+}
+
+// MVP §11, *The model*, *The Run Harness*
+export const isLastAttempt = ({ retry, data }: Attempt): boolean =>
+  (retry + 1) % MODEL_CALL_ATTEMPTS === 0 || data.error?.atUsageLimit === true;
+
 export async function retried<T>(
   attempt: (retry: number, previous: Generation<T> | undefined) => Promise<Generation<T>>,
   first = 0,
 ): Promise<Generation<T>> {
   let last = await attempt(first, undefined);
   for (let retry = first + 1; retry <= first + MODEL_CALL_RETRIES; retry++) {
-    if (last.outcome === "accepted" || (last.outcome === "failed" && !last.error.retryable)) return last;
+    if (last.outcome === "accepted") return last;
+    if (last.outcome === "failed" && (!last.error.retryable || last.error.atUsageLimit === true)) return last;
     last = await attempt(retry, last);
   }
   return last;

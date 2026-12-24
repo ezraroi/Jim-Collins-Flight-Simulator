@@ -5,16 +5,17 @@ import { FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import { Button } from "@/components/ui/button";
 import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
 import { BeforeLanguage, InLanguage } from "./language";
+import { PaidByLine } from "./paid-by-line";
 import { services } from "./services";
 import { StartFlight } from "./start-flight";
 
 async function Entry() {
   const requestHeaders = await headers();
-  const { signIn, store } = services();
+  const { signIn, store, client } = services();
   const pilotId = await signIn.pilotOf(requestHeaders);
   if (pilotId === undefined) redirect("/sign-in");
   const { active, entry, language } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (active === null) return <StartFlight last={language} word="entry.about" />;
+  if (active === null) return <StartFlight last={language} word="entry.about" paidBy={client.paidBy} />;
   const { words } = FLIGHT_LANGUAGES[language];
   return (
     <InLanguage language={language}>
@@ -25,6 +26,7 @@ async function Entry() {
             {words[entry]}
           </Button>
         </form>
+        <PaidByLine paidBy={client.paidBy} />
       </div>
     </InLanguage>
   );

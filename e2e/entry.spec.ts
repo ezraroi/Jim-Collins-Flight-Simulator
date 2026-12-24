@@ -21,6 +21,10 @@ test.describe("the entry screen", () => {
     await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
   });
 
+  test("says what pays for the flights (IF-39)", async ({ page }) => {
+    await expect(page.getByText(ENGLISH_WORDS["entry.paid-by-api"])).toBeVisible();
+  });
+
   test("passes an axe scan", async ({ page }) => {
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations).toEqual([]);

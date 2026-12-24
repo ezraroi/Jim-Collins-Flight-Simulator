@@ -5,6 +5,7 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  serverExternalPackages: ["@anthropic-ai/claude-agent-sdk"],
   distDir: "../../.next-back-office",
   turbopack: {
     root,

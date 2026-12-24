@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { SETTINGS, loadConfig, loadOwnerConfig } from "./config";
+import { SETTINGS, loadConfig, loadModelSettings, loadOwnerConfig, paidByOf } from "./config";
 
 const APPLICATION_URL = "postgres://application_login:planted-password@localhost:5432/flight";
 const OWNER_URL = "postgres://owner:planted-owner-password@localhost:5432/flight";
@@ -87,6 +87,38 @@ describe("the config module reads the environment, checks it with Zod and never 
     const tuned = loadConfig({ ...environment, MODEL_CALL_TIMEOUT_SECONDS: "5", MODEL_TRANSPORT_RETRIES: "0" });
     expect(tuned.model).toMatchObject({ timeoutMilliseconds: 5000, transportRetries: 0 });
     expect(() => loadConfig({ ...environment, MODEL_TRANSPORT_RETRIES: "-1" })).toThrow(/MODEL_TRANSPORT_RETRIES/);
+  });
+
+  const subscription = {
+    ...environment,
+    MODEL_PAID_BY: "subscription",
+    MODEL_API_KEY: "",
+    CLAUDE_CODE_OAUTH_TOKEN: "planted-token",
+  };
+
+  test("one setting pays for the model calls with the Claude subscription: its token is read, the API key is not, and only Claude Code retries (MVP §11, *The model*; #185)", () => {
+    const { model } = loadConfig({ ...subscription, MODEL_API_KEY: "planted-api-key" });
+    expect(model).toMatchObject({ subscriptionToken: "planted-token", transportRetries: 0 });
+    expect(paidByOf(model)).toBe("subscription");
+    expect(JSON.stringify(model)).not.toContain("planted-api-key");
+  });
+
+  test("API credit pays where the setting says so or is absent, and the token is not read", () => {
+    for (const setting of [{ MODEL_PAID_BY: "api" }, {}]) {
+      const { model } = loadConfig({ ...environment, CLAUDE_CODE_OAUTH_TOKEN: "planted-token", ...setting });
+      expect(paidByOf(model)).toBe("api");
+      expect(JSON.stringify(model)).not.toContain("planted-token");
+    }
+  });
+
+  test.each([
+    ["CLAUDE_CODE_OAUTH_TOKEN", { ...subscription, CLAUDE_CODE_OAUTH_TOKEN: "" }],
+    ["MODEL_API_KEY", { ...environment, MODEL_API_KEY: "" }],
+    ["MODEL_PAID_BY", { ...environment, MODEL_PAID_BY: "planted-wrong" }],
+  ])("a missing or wrong %s stops the start and is named, for the scripts that call a model too", (name, wrong) => {
+    expect(() => loadConfig(wrong)).toThrow(new RegExp(name));
+    expect(() => loadModelSettings(wrong)).toThrow(new RegExp(name));
+    expect(() => loadConfig(wrong)).not.toThrow(/planted/);
   });
 
   test("a missing setting stops the start and is named", () => {

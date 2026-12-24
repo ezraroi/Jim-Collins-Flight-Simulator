@@ -106,6 +106,8 @@ describe("the back office opens one step of a flight whole: what went in, the ca
       usage: first.data.usage ?? null,
       stopReason: first.data.stopReason ?? null,
       requestId: first.data.requestId ?? null,
+      paidBy: "api",
+      claudeCodeVersion: null,
     });
   });
 

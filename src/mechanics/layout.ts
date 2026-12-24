@@ -21,6 +21,8 @@ const AUTHORED_PACKAGES = ["zod", "zod/v4", "yaml"];
 
 const SDK = /^@anthropic-ai\//;
 export const GENERATE = "src/mechanics/generate.ts";
+const AGENT_SDK = /^@anthropic-ai\/claude-agent-sdk(\/|$)/;
+export const CLAUDE_SUBSCRIPTION = "src/mechanics/claude-subscription.ts";
 
 export function importsOf(source: string): string[] {
   const found: string[] = [];
@@ -61,6 +63,10 @@ export function problemWith(spec: string, fromFile: string): string | undefined 
   const target = targetOf(spec, fromFile);
   if (target.kind === "builtin") return undefined;
   if (target.kind === "package") {
+    if (AGENT_SDK.test(target.name))
+      return relative(ROOT, fromFile) === CLAUDE_SUBSCRIPTION
+        ? undefined
+        : `imports the Claude Agent SDK; only ${CLAUDE_SUBSCRIPTION} may`;
     if (SDK.test(target.name) && relative(ROOT, fromFile) !== GENERATE)
       return `imports the Anthropic SDK; only ${GENERATE} may`;
     if (from === "authored" && !AUTHORED_PACKAGES.includes(target.name))

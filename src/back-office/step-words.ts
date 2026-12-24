@@ -1,5 +1,6 @@
 import type { ComparedPart, Link, OpenedStep } from "@/mechanics/back-office-reading";
 import { PARTICIPANT_WORDS, sizeInWords, stepName, stepSentence } from "./flight-words";
+import { paidByInWords } from "./paid-by-words";
 
 // #179
 
@@ -58,13 +59,14 @@ export function openedStepInWords(opened: OpenedStep, nameOf: (key: string) => s
       lines.push(`  - ${p.artifact} ${p.version} (${sizeInWords(p.size)}), ${SINCE_WORDS[p.sinceTheCallBefore]}`);
       if (p.sinceTheCallBefore !== "same") lines.push(indented(contentInWords(p.content)));
     }
-    lines.push("  the whole request, exactly as sent:", indented(json(context.request)));
+    lines.push("  the whole request, as our code built it:", indented(json(context.request)));
   }
   if (call !== null)
     lines.push(
       "",
       "The call",
       `  model ${call.model}, effort ${call.effort}`,
+      `  paid by ${paidByInWords(call)}`,
       `  usage ${call.usage === null ? "not recorded" : `${String(call.usage.input)} in, ${String(call.usage.output)} out, ${String(call.usage.cacheRead)} read from the cache, ${String(call.usage.cacheWrite)} written to it`}`,
       `  stop reason ${call.stopReason ?? "not recorded"}; request ${call.requestId ?? "not recorded"}`,
       `  stamp: ${Object.entries(call.stamp.producedWith)

@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { FlightEvent, FlightRecord } from "@/authored/flight-record.schema";
 import type { Stamp } from "@/authored/stamp.schema";
-import { MODEL_CALL_ATTEMPTS, nextRequest } from "./retry";
+import { MODEL_CALL_ATTEMPTS, isLastAttempt, nextRequest } from "./retry";
 
 // MVP §11, *The Run Harness*
 export const SESSION_ANALYZER_LIMITS = {
@@ -38,7 +38,7 @@ function waitAfter(runsEnded: number): number {
 const runEnded = (call: AnalyzerCall) =>
   call.data.outcome === "accepted" ||
   (call.data.outcome === "failed" && call.data.error?.retryable === false) ||
-  call.retry % MODEL_CALL_ATTEMPTS === MODEL_CALL_ATTEMPTS - 1;
+  isLastAttempt(call);
 
 function reasonOf(call: AnalyzerCall): string {
   if (call.data.outcome === "failed")

@@ -1,7 +1,9 @@
 x-fake-model: &fake-model
   environment:
+    MODEL_PAID_BY: api
     MODEL_API_KEY: throwaway-key-for-the-fake-model
     MODEL_API_URL: http://fake-anthropic:8080
+    CLAUDE_CODE_OAUTH_TOKEN: ""
   depends_on:
     fake-anthropic:
       condition: service_started

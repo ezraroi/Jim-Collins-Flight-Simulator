@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import type { EvaluationReport } from "@/authored/evaluation-report.schema";
 import type { FlightPackage } from "@/authored/flight-package.schema";
-import { keyOf, STEP_KINDS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
+import { keyOf, STEP_KINDS, type FlightEvent, type FlightRecord, type PaidBy } from "@/authored/flight-record.schema";
 import type { QualityGateReport } from "@/authored/quality-gate-report.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import type { SessionEvidencePackage } from "@/authored/session-evidence-package.schema";
@@ -48,6 +48,8 @@ export interface OpenedStep {
     usage: { input: number; output: number; cacheRead: number; cacheWrite: number } | null;
     stopReason: string | null;
     requestId: string | null;
+    paidBy: PaidBy;
+    claudeCodeVersion: string | null;
   } | null;
   timing: { at: string; firstWordAt: string | null; stepBeforeAt: string | null };
   came: {
@@ -195,6 +197,9 @@ export function openedStep({
             usage: model.data.usage ?? null,
             stopReason: model.data.stopReason ?? null,
             requestId: model.data.requestId ?? null,
+            // flight-record.schema.ts, `paidBy`
+            paidBy: model.data.paidBy ?? "api",
+            claudeCodeVersion: model.data.claudeCodeVersion ?? null,
           },
     timing: {
       at: event.at,

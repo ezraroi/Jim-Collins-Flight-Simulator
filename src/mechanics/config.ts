@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { PaidBy } from "@/authored/flight-record.schema";
 
 const databaseUrl = z
   .url({ protocol: /^postgres(ql)?$/ })
@@ -19,11 +20,24 @@ const googleSetting =
     settings.GOOGLE_SIGN_IN === "off" ||
     (name === "WEB_ORIGIN" ? origin.safeParse(settings[name]).success : (settings[name] ?? "") !== "");
 
-const ModelEnvironment = z.object({
-  MODEL_API_KEY: z.string().min(1),
+const ModelShape = z.object({
+  MODEL_PAID_BY: PaidBy.default("api"),
+  MODEL_API_KEY: z.string().optional(),
+  CLAUDE_CODE_OAUTH_TOKEN: z.string().optional(),
   MODEL_API_URL: z.url({ protocol: /^https?$/ }),
   MODEL_CALL_TIMEOUT_SECONDS: z.coerce.number().int().positive(),
   MODEL_TRANSPORT_RETRIES: z.coerce.number().int().min(0),
+});
+
+type ModelEnvironment = z.infer<typeof ModelShape>;
+
+const API_KEY_WHERE_READ = (settings: ModelEnvironment) =>
+  settings.MODEL_PAID_BY === "subscription" || (settings.MODEL_API_KEY ?? "") !== "";
+const TOKEN_WHERE_READ = (settings: ModelEnvironment) =>
+  settings.MODEL_PAID_BY === "api" || (settings.CLAUDE_CODE_OAUTH_TOKEN ?? "") !== "";
+
+const ModelEnvironment = ModelShape.refine(API_KEY_WHERE_READ, { path: ["MODEL_API_KEY"] }).refine(TOKEN_WHERE_READ, {
+  path: ["CLAUDE_CODE_OAUTH_TOKEN"],
 });
 
 const Environment = z
@@ -36,8 +50,10 @@ const Environment = z
     GOOGLE_CLIENT_SECRET: z.string().optional(),
     WEB_ORIGIN: z.string().optional(),
     PILOT_ADDRESSES: addresses,
-    ...ModelEnvironment.shape,
+    ...ModelShape.shape,
   })
+  .refine(API_KEY_WHERE_READ, { path: ["MODEL_API_KEY"] })
+  .refine(TOKEN_WHERE_READ, { path: ["CLAUDE_CODE_OAUTH_TOKEN"] })
   .refine(googleSetting("GOOGLE_CLIENT_ID"), { path: ["GOOGLE_CLIENT_ID"] })
   .refine(googleSetting("GOOGLE_CLIENT_SECRET"), { path: ["GOOGLE_CLIENT_SECRET"] })
   .refine(googleSetting("WEB_ORIGIN"), { path: ["WEB_ORIGIN"] });
@@ -60,7 +76,11 @@ export interface ModelSettings {
   baseUrl: string;
   timeoutMilliseconds: number;
   transportRetries: number;
+  subscriptionToken?: string;
 }
+
+export const paidByOf = ({ subscriptionToken }: ModelSettings): PaidBy =>
+  subscriptionToken === undefined ? "api" : "subscription";
 
 export interface SignInSettings {
   secret: string;
@@ -110,12 +130,15 @@ export function loadConfig(environment: Record<string, string | undefined> = pro
   };
 }
 
-const modelSettingsOf = (settings: z.infer<typeof ModelEnvironment>): ModelSettings => ({
-  apiKey: settings.MODEL_API_KEY,
-  baseUrl: settings.MODEL_API_URL,
-  timeoutMilliseconds: settings.MODEL_CALL_TIMEOUT_SECONDS * 1000,
-  transportRetries: settings.MODEL_TRANSPORT_RETRIES,
-});
+function modelSettingsOf(settings: ModelEnvironment): ModelSettings {
+  const either = {
+    baseUrl: settings.MODEL_API_URL,
+    timeoutMilliseconds: settings.MODEL_CALL_TIMEOUT_SECONDS * 1000,
+  };
+  return settings.MODEL_PAID_BY === "subscription"
+    ? { ...either, apiKey: "none", transportRetries: 0, subscriptionToken: settings.CLAUDE_CODE_OAUTH_TOKEN ?? "" }
+    : { ...either, apiKey: settings.MODEL_API_KEY ?? "", transportRetries: settings.MODEL_TRANSPORT_RETRIES };
+}
 
 export function loadModelSettings(environment: Record<string, string | undefined> = process.env): ModelSettings {
   return modelSettingsOf(parsed(ModelEnvironment, environment));
