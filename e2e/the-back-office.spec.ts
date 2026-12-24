@@ -101,6 +101,8 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
     await expect(map.getByText(lane, { exact: true })).toBeVisible();
   for (const section of ["Before the flight", "The conversation", "After the flight"])
     await expect(map.getByText(section, { exact: true })).toBeVisible();
+  for (const label of ["Package 1: flown", "turn 1", "turn 2"])
+    await expect(map.getByText(label, { exact: true })).toBeVisible();
   const story = reader.getByRole("list", { name: "The flight's story" });
   await expect(story.getByText("Debrief: came")).toBeVisible();
   await expect(story.getByText("Ended: by the pilot", { exact: false })).toBeVisible();

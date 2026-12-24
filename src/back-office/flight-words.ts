@@ -1,5 +1,5 @@
 import type { Step } from "@/authored/flight-record.schema";
-import type { Flags, FlightStep, FlightStory } from "@/mechanics/back-office-reading";
+import type { Flags, FlightStep, FlightStory, PreparedPackage } from "@/mechanics/back-office-reading";
 import type { Participant } from "@/mechanics/flight-participants";
 
 export const flagsInWords = (flags: Flags): string[] => [
@@ -37,6 +37,8 @@ export const PARTICIPANT_WORDS: Record<Participant, { name: string; does: string
   Evaluator: { name: "Evaluator", does: "writes the debrief, answers disputes" },
   "Session Analyzer": { name: "Session Analyzer", does: "records the help given" },
 };
+
+export const packageInWords = (p: PreparedPackage) => `Package ${String(p.number)}: ${p.result}`;
 
 const tryWords = (s: FlightStep) => (s.retry > 0 ? `, try ${String(s.retry + 1)}` : "");
 

@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { PreparedPackage } from "@/mechanics/back-office-reading";
 import { PARTICIPANTS, SECTIONS, type Participant } from "@/mechanics/flight-participants";
 import { Button } from "@/components/ui/button";
-import { PARTICIPANT_WORDS } from "./flight-words";
+import { packageInWords, PARTICIPANT_WORDS } from "./flight-words";
 import type { MapStep } from "./map-steps";
 import { Mark } from "./marks";
 
@@ -12,13 +13,17 @@ const LABEL = 210;
 const UNIT = 26;
 const LANE = 46;
 const RUNTIME_LANE = 70;
+const DESIGNER_LANE = 60;
+const DESIGNER_STEP = 1.45;
+const PACKAGE_GAP = 0.45;
+const PACKAGE_LABEL = 160;
 const TOP = 30;
 
 const laneTops = (() => {
   const tops = new Map<Participant, { y: number; h: number }>();
   let y = TOP;
   for (const p of PARTICIPANTS) {
-    const h = p === "Runtime" ? RUNTIME_LANE : LANE;
+    const h = p === "Runtime" ? RUNTIME_LANE : p === "Package Designer" ? DESIGNER_LANE : LANE;
     tops.set(p, { y, h });
     y += h;
   }
@@ -29,23 +34,34 @@ const laneOf = (p: Participant) => laneTops.tops.get(p) ?? { y: TOP, h: LANE };
 
 const yOf = (s: MapStep) => {
   const lane = laneOf(s.participant);
+  if (s.participant === "Package Designer") return lane.y + LANE / 2;
   if (s.participant !== "Runtime") return lane.y + lane.h / 2;
   return lane.y + lane.h * (s.voice === "simulator" ? 0.72 : 0.28);
 };
 
-function placed(steps: readonly MapStep[], open: boolean) {
+function placed(steps: readonly MapStep[], packages: readonly PreparedPackage[], open: boolean) {
   const talk = steps.filter((s) => s.talk).length;
   const folded = !open && talk > 4;
+  const packageOf = new Map(packages.flatMap((p) => p.steps.map((key) => [key, p.number] as const)));
   const xs = new Map<string, number>();
+  const widths = new Map<string, number>();
   let units = 0.5;
   steps.forEach((s, i) => {
     const before = steps[i - 1];
     if (before !== undefined && before.section !== s.section) units += 0.8;
-    const weight = folded && s.talk ? 6 / talk : 1;
+    else if (before !== undefined && packageOf.get(before.key) !== packageOf.get(s.key)) units += PACKAGE_GAP;
+    const weight = folded && s.talk ? 6 / talk : s.participant === "Package Designer" ? DESIGNER_STEP : 1;
+    widths.set(s.key, weight * UNIT);
     xs.set(s.key, LABEL + 12 + (units + weight / 2) * UNIT);
     units += weight;
   });
-  return { xs, width: LABEL + 24 + units * UNIT, folded, talk };
+  const spanOf = (keys: readonly string[]) => {
+    const left = Math.min(...keys.map((k) => (xs.get(k) ?? 0) - (widths.get(k) ?? 0) / 2));
+    const right = Math.max(...keys.map((k) => (xs.get(k) ?? 0) + (widths.get(k) ?? 0) / 2));
+    return { left, right };
+  };
+  const width = Math.max(LABEL + 24 + units * UNIT, ...packages.map((p) => spanOf(p.steps).left + PACKAGE_LABEL));
+  return { xs, spanOf, width, folded, talk };
 }
 
 const notesCount = (n: number) => (n === 1 ? "1 note" : `${String(n)} notes`);
@@ -62,10 +78,12 @@ const curve = (x1: number, y1: number, x2: number, y2: number) => {
 // #178; #179
 export function FlightMap({
   steps,
+  packages,
   selected = null,
   picked = {},
 }: {
   steps: MapStep[];
+  packages: PreparedPackage[];
   selected?: string | null;
   picked?: Record<string, string>;
 }) {
@@ -79,7 +97,7 @@ export function FlightMap({
     const href = picked[key];
     if (href !== undefined) router.push(href, { scroll: false });
   };
-  const { xs, width, folded, talk } = placed(steps, open);
+  const { xs, spanOf, width, folded, talk } = placed(steps, packages, open);
   const byKey = new Map(steps.map((s) => [s.key, s]));
   const x = (key: string) => xs.get(key) ?? 0;
   const focus = byKey.get(hovered ?? pinned ?? "");
@@ -152,6 +170,53 @@ export function FlightMap({
                 <text x={8} y={lane.y + lane.h / 2 + 14} fontSize={11.5} className="fill-muted-foreground">
                   {PARTICIPANT_WORDS[p].does}
                 </text>
+              </g>
+            );
+          })}
+          {packages.map((p) => {
+            const { left, right } = spanOf(p.steps);
+            const top = laneOf("our code").y + 4;
+            const gate = laneOf("Package Quality Gate");
+            const under = laneOf("Package Designer").y + 37;
+            return (
+              <g key={p.number}>
+                <rect
+                  x={left}
+                  y={top}
+                  width={right - left}
+                  height={gate.y + gate.h - 4 - top}
+                  rx={6}
+                  className="fill-none stroke-muted-foreground"
+                />
+                <text
+                  x={left + 2}
+                  y={top - 9}
+                  fontSize={12}
+                  fontWeight={600}
+                  className={p.result === "sent back" ? "fill-destructive" : "fill-foreground"}
+                >
+                  {packageInWords(p)}
+                </text>
+                {p.designerTurns.map((turn) => {
+                  const of = spanOf(turn.tries);
+                  return (
+                    <g key={turn.turnIndex}>
+                      <path
+                        d={`M${String(of.left + 4)} ${String(under)}v4H${String(of.right - 4)}v-4`}
+                        className="fill-none stroke-muted-foreground"
+                      />
+                      <text
+                        x={(of.left + of.right) / 2}
+                        y={under + 16}
+                        fontSize={11}
+                        textAnchor="middle"
+                        className="fill-muted-foreground"
+                      >
+                        turn {turn.turnIndex}
+                      </text>
+                    </g>
+                  );
+                })}
               </g>
             );
           })}

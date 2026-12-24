@@ -130,6 +130,12 @@ export function Legend() {
           {words}
         </li>
       ))}
+      <li className="flex items-center gap-1.5">
+        <svg width={20} height={20} aria-hidden="true">
+          <path d="M3 7v5H17v-5" className="fill-none stroke-muted-foreground" />
+        </svg>
+        the Package Designer writes each package in two turns; a refused turn is tried again
+      </li>
     </ul>
   );
 }

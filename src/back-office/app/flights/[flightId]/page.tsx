@@ -62,7 +62,7 @@ export default async function Flight({
         </form>
       </main>
     );
-  const { facts, story, steps, notes, nextNote } = read.flight;
+  const { facts, story, steps, packages, notes, nextNote } = read.flight;
   const findText = typeof find === "string" ? find : "";
   // #180
   const inConversation = viewed === CONVERSATION;
@@ -173,6 +173,7 @@ export default async function Flight({
           <section aria-label="The map" className="space-y-3 rounded-xl border border-border bg-card p-4">
             <FlightMap
               steps={mapSteps(steps, notes)}
+              packages={packages}
               selected={selected}
               picked={Object.fromEntries(steps.map((s, i) => [s.key, hrefOf(i + 1)]))}
             />
