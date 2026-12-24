@@ -166,7 +166,7 @@ const PerturbationInstance = z.discriminatedUnion("kind", [
       ...perturbationBase,
       kind: z.literal("fact"),
       // SG §1.7
-      introducesFactIds: introducesFactIds.min(1),
+      introducesFactIds: z.array(id).min(1),
     })
     .strict(),
   z.object({ ...perturbationBase, kind: z.literal("resistance"), introducesFactIds }).strict(),

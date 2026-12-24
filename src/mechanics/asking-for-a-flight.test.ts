@@ -83,7 +83,7 @@ const flownFlight = (pilotId: string, flightId: string, arrival?: string): Fligh
       data: {
         ...moved.data,
         output,
-        context: { parts: [{ artifact: "role-contract", version: "fixture" }], request: {} },
+        context: { parts: [{ artifact: "role-contract", version: "fixture", content: "Part 2" }], request: {} },
         stamp: { ...moved.data.stamp, producedWith: { "role-contract": "fixture" } },
       },
     });
