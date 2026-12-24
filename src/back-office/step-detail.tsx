@@ -252,7 +252,7 @@ function Context({
           </ul>
         </details>
       )}
-      <AsRecorded value={context.request} name="The whole request, exactly as sent" />
+      <AsRecorded value={context.request} name="The whole request, as our code built it" />
     </section>
   );
 }

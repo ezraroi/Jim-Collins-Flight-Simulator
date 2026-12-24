@@ -392,7 +392,7 @@ describe("a Runtime turn on the Claude subscription meets the same rules as one 
     const { pilotId, flightId } = await flown();
     const fake = fakeClaudeCode(...runs);
     const client = modelClient(
-      { ...FAKE_SETTINGS, subscriptionToken: "planted-token" },
+      { ...FAKE_SETTINGS, timeoutMilliseconds: 1000, subscriptionToken: "planted-token" },
       claudeSubscription("planted-token", fake.run),
     );
     const sink = recording();
@@ -432,6 +432,32 @@ describe("a Runtime turn on the Claude subscription meets the same rules as one 
     ]);
     expect(sink.shown).toEqual([]);
     expect((await conversationOf(store(), pilotId))?.awaiting).toBe("could-not-answer");
+  });
+
+  const half = (stop: { stalls: true } | { breaks: true } | { cut: true }): ClaudeCodeReply => {
+    const said = textOf(turn(1));
+    return { output: [said.slice(0, said.indexOf('"message"') + 40)], ...stop };
+  };
+
+  test("a turn that runs past the timeout or breaks after its words began is one failed call, and the Runtime is asked again", async () => {
+    for (const stop of [{ stalls: true }, { breaks: true }] as const) {
+      const { sink, calls } = await flownOn([half(stop)], [{ output: [textOf(turn(1))] }]);
+      expect(calls.map((c) => c.data)).toMatchObject([
+        { outcome: "failed", error: { retryable: true } },
+        { outcome: "delivered" },
+      ]);
+      expect(calls[0]?.data.firstWordAt).toBeDefined();
+      expect(sink.shown.some((s) => "restart" in s)).toBe(true);
+    }
+  });
+
+  test("the usage limit met after a turn's words began is not retried either", async () => {
+    const { fake, calls } = await flownOn([
+      half({ cut: true }),
+      { message: { type: "rate_limit_event", rate_limit_info: { status: "rejected" } } },
+    ]);
+    expect(fake.calls).toHaveLength(1);
+    expect(calls.map((c) => c.data)).toMatchObject([{ outcome: "failed", error: { atUsageLimit: true } }]);
   });
 
   test("End flight while a turn streams stops Claude Code, and the call is kept as stopped", async () => {

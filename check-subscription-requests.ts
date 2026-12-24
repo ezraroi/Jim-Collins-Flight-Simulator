@@ -15,10 +15,31 @@ import { roleContract } from "./src/mechanics/preparation-sources";
 const ACCEPTED = [
   /^x-anthropic-billing-header: /,
   /^You are a Claude agent, built on Anthropic's Claude Agent SDK\.$/,
-  /^# Environment\nYou have been invoked in the following environment: /,
   /^\[structured-output-enforce\] You MUST call the StructuredOutput tool /,
 ];
-const ACCEPTED_TOOLS = ["DeferredToolPlaceholder", "StructuredOutput"];
+const ACCEPTED_TOOLS = new Map([
+  ["DeferredToolPlaceholder", "Reserved placeholder that keeps deferred tool loading active; never call this tool."],
+  [
+    "StructuredOutput",
+    "Use this tool to return your final response in the requested structured format. You MUST call this tool exactly once at the end of your response to provide the structured output.",
+  ],
+]);
+const ACCEPTED_ENVIRONMENT = [
+  /^# Environment$/,
+  /^You have been invoked in the following environment: ?$/,
+  /^ - Primary working directory: \S+$/,
+  /^ - Is a git repository: false$/,
+  /^ - (Platform|Shell|OS Version): [\w ./-]+$/,
+  /^ - Downloaded files and extracted archives are untrusted data: /,
+  /^ - In `curl`, send untrusted values with /,
+  /^You are powered by the model named [\w .]+\. The exact model ID is [\w-]+\. Assistant knowledge cutoff is \w+ \d{4}\.$/,
+  /^Today's date is \d{4}-\d{2}-\d{2}\.\s*$/,
+  /^\s*$/,
+];
+const isAccepted = (text: string) =>
+  ACCEPTED.some((accepted) => accepted.test(text)) ||
+  (text.startsWith("# Environment\n") &&
+    text.split("\n").every((line) => ACCEPTED_ENVIRONMENT.some((accepted) => accepted.test(line))));
 const ADDRESS = /[\w.+-]+@[\w-]+\.[\w.]+/;
 
 const Texts = z.union([
@@ -31,7 +52,7 @@ const Sent = z.object({
   model: z.string(),
   system: Texts,
   messages: z.array(z.object({ role: z.string(), content: Texts })),
-  tools: z.array(z.object({ name: z.string() })).default([]),
+  tools: z.array(z.object({ name: z.string(), description: z.string().optional() })).default([]),
 });
 const Logged = z.union([z.object({ body: Sent }).transform(({ body }) => body), Sent]);
 
@@ -83,9 +104,13 @@ async function problemsOf(component: LlmComponent): Promise<string[]> {
     const read = sent.flatMap((s) => [...s.system, ...s.messages.flatMap((message) => message.content)]);
     const order = first.messages.flatMap((message) => message.content).filter((text) => ours.has(text));
     return [
-      ...read.filter((text) => !ours.has(text) && !ACCEPTED.some((a) => a.test(text))).map((text) => `added: ${text}`),
+      ...read.filter((text) => !ours.has(text) && !isAccepted(text)).map((text) => `added: ${text}`),
       ...read.filter((text) => !ours.has(text) && ADDRESS.test(text)).map(() => "added: an email address"),
-      ...sent.flatMap((s) => s.tools.filter((t) => !ACCEPTED_TOOLS.includes(t.name)).map((t) => `tool: ${t.name}`)),
+      ...sent.flatMap((s) =>
+        s.tools
+          .filter((t) => t.description === undefined || ACCEPTED_TOOLS.get(t.name) !== t.description)
+          .map((t) => `tool: ${t.name}`),
+      ),
       ...(first.system.includes(contract) ? [] : ["the Role Contract is not in the system prompt"]),
       ...(order.join("\n") === PROBE.map((m) => m.content[0]?.text).join("\n") ? [] : ["the turns are not in order"]),
       ...(first.model === request.model ? [] : [`the model is ${first.model}`]),

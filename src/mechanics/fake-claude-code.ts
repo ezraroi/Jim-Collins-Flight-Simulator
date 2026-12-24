@@ -6,7 +6,7 @@ type Call = Parameters<RunClaudeCode>[0];
 type Message = ReturnType<RunClaudeCode> extends AsyncIterable<infer M> ? M : never;
 
 export type ClaudeCodeReply =
-  | { output: string[]; stopReason?: string; stalls?: true }
+  | { output: string[]; stopReason?: string; stalls?: true; breaks?: true; cut?: true }
   | { plain: string; stopReason?: string }
   | { message: Record<string, unknown> };
 
@@ -40,7 +40,7 @@ function messagesOf(reply: ClaudeCodeReply, id: string): Message[] {
         delta: plain ? { type: "text_delta", text: piece } : { type: "input_json_delta", partial_json: piece },
       }),
     ),
-    ...("stalls" in reply
+    ...("stalls" in reply || "breaks" in reply || "cut" in reply
       ? []
       : [
           streamed({ type: "content_block_stop", index: 1 }),
@@ -57,7 +57,6 @@ function messagesOf(reply: ClaudeCodeReply, id: string): Message[] {
 // Claude Code's documentation, structured outputs
 export function fakeClaudeCode(...runs: ClaudeCodeReply[][]) {
   const calls: { options: Call["options"]; prompt: unknown[]; earlier: unknown[] }[] = [];
-  let given = 0;
   async function* run({ prompt, options }: Call): AsyncGenerator<Message> {
     const replies = runs[calls.length] ?? [];
     const said: unknown[] = [];
@@ -68,9 +67,9 @@ export function fakeClaudeCode(...runs: ClaudeCodeReply[][]) {
     calls.push({ options, prompt: said, earlier });
     for (const [index, reply] of replies.entries()) {
       for (const message of messagesOf(reply, `msg_fake_${String(calls.length)}_${String(index + 1)}`)) {
-        given += 1;
         yield message;
       }
+      if ("breaks" in reply) throw new Error("Claude Code process exited");
       if ("stalls" in reply)
         await new Promise<void>((_, reject) => {
           const stop = () => {
@@ -81,5 +80,5 @@ export function fakeClaudeCode(...runs: ClaudeCodeReply[][]) {
         });
     }
   }
-  return { run, calls, given: () => given };
+  return { run, calls };
 }

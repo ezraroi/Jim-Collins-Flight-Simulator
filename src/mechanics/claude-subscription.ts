@@ -51,16 +51,16 @@ type StreamEvent = SDKPartialAssistantMessage["event"];
 type DeltaEvent = Extract<StreamEvent, { type: "message_delta" }>;
 type StopReason = DeltaEvent["delta"]["stop_reason"];
 
-interface Refusal {
-  type: "refusal";
+interface Failure {
+  type: "failure";
   status: number;
   message: string;
 }
 
-const refusal = (status: number, message: string): Refusal => ({ type: "refusal", status, message });
+const failure = (status: number, message: string): Failure => ({ type: "failure", status, message });
 
 // generate.ts, `atUsageLimit`; #185
-const USAGE_LIMIT = refusal(429, "the Claude subscription's usage limit is reached");
+const USAGE_LIMIT = failure(429, "the Claude subscription's usage limit is reached");
 
 const STATUSES: Partial<Record<SDKAssistantMessageError, number>> = {
   authentication_failed: 401,
@@ -73,7 +73,7 @@ const STATUSES: Partial<Record<SDKAssistantMessageError, number>> = {
   overloaded: 529,
 };
 
-function refusalIn(message: SDKMessage): Refusal | undefined {
+function failureIn(message: SDKMessage): Failure | undefined {
   if (message.type === "rate_limit_event") {
     const { status, isUsingOverage } = message.rate_limit_info;
     return status === "rejected" || isUsingOverage === true ? USAGE_LIMIT : undefined;
@@ -83,8 +83,8 @@ function refusalIn(message: SDKMessage): Refusal | undefined {
   if (message.type === "assistant" && message.error !== undefined && message.error !== "max_output_tokens")
     return message.error === "rate_limit"
       ? USAGE_LIMIT
-      : refusal(STATUSES[message.error] ?? 500, `Claude Code gave no reply: ${message.error}`);
-  if (message.type === "result") return refusal(500, `Claude Code gave no reply: ${message.subtype}`);
+      : failure(STATUSES[message.error] ?? 500, `Claude Code gave no reply: ${message.error}`);
+  if (message.type === "result") return failure(500, `Claude Code gave no reply: ${message.subtype}`);
   return undefined;
 }
 
@@ -122,7 +122,7 @@ const entryId = (index: number) => `00000000-0000-4000-8000-${String(index + 1).
 
 const OUTPUT_TOOL = "StructuredOutput";
 
-// Claude Code's session files
+// #185
 const sessionOf = (earlier: readonly Message[], folder: string, model: string): SessionStoreEntry[] =>
   earlier.map(({ role, content }, index) => ({
     type: role,
@@ -232,7 +232,7 @@ const added = <U extends Counts>(usage: U, before: Counts): U => ({
 });
 
 // Anthropic's API documentation, streaming; #185
-async function* oneReply(messages: AsyncIterable<SDKMessage>): AsyncGenerator<StreamEvent | Refusal> {
+async function* oneReply(messages: AsyncIterable<SDKMessage>): AsyncGenerator<StreamEvent | Failure> {
   let held: StreamEvent[] = [];
   let output: number | undefined;
   let plain = "";
@@ -240,13 +240,17 @@ async function* oneReply(messages: AsyncIterable<SDKMessage>): AsyncGenerator<St
   let usage: Counts = {};
   const escaped = controlCharactersEscaped();
   for await (const message of messages) {
-    const refused = refusalIn(message);
-    if (refused !== undefined) {
-      yield refused;
+    const failed = failureIn(message);
+    if (failed !== undefined) {
+      yield failed;
       return;
     }
     if (message.type !== "stream_event") continue;
     const { event } = message;
+    if (output !== undefined && event.type === "message_start") {
+      yield failure(500, "Claude Code began a second reply before the first one ended");
+      return;
+    }
     switch (event.type) {
       case "message_start":
         usage = added(event.message.usage, spent);
@@ -254,11 +258,12 @@ async function* oneReply(messages: AsyncIterable<SDKMessage>): AsyncGenerator<St
         plain = "";
         break;
       case "content_block_start":
+        if (output !== undefined) break;
         if (event.content_block.type === "tool_use" && event.content_block.name === OUTPUT_TOOL) {
           output = event.index;
           yield* held;
           yield { ...event, content_block: { type: "text", text: "", citations: null } };
-        } else if (event.content_block.type !== "text" && output === undefined) held.push(event);
+        } else if (event.content_block.type !== "text") held.push(event);
         break;
       case "content_block_delta":
         if (event.index === output && event.delta.type === "input_json_delta")
@@ -292,15 +297,18 @@ async function* oneReply(messages: AsyncIterable<SDKMessage>): AsyncGenerator<St
         break;
     }
   }
-  yield refusal(500, "Claude Code ended before its reply did");
+  yield failure(500, "Claude Code ended before its reply did");
 }
 
-const errorBody = ({ message }: Refusal) => ({ type: "error", error: { type: "api_error", message } });
+const errorBody = ({ status, message }: Failure) => ({
+  type: "error",
+  error: { type: status === USAGE_LIMIT.status ? "rate_limit_error" : "api_error", message },
+});
 
-const refusedWith = (refused: Refusal) => Response.json(errorBody(refused), { status: refused.status });
+const failedWith = (failed: Failure) => Response.json(errorBody(failed), { status: failed.status });
 
 // Anthropic's API documentation, streaming
-async function wholeReply(events: AsyncIterable<StreamEvent | Refusal>): Promise<Response> {
+async function wholeReply(events: AsyncIterable<StreamEvent | Failure>): Promise<Response> {
   const blocks = new Map<number, Record<string, unknown>>();
   let message: { id: string; usage: object } | undefined;
   let stopReason: string | null = null;
@@ -310,7 +318,7 @@ async function wholeReply(events: AsyncIterable<StreamEvent | Refusal>): Promise
     blocks.set(index, { ...block, [field]: `${typeof held === "string" ? held : ""}${more}` });
   };
   for await (const event of events) {
-    if (event.type === "refusal") return refusedWith(event);
+    if (event.type === "failure") return failedWith(event);
     if (event.type === "message_start") message = event.message;
     if (event.type === "content_block_start") blocks.set(event.index, { ...event.content_block });
     if (event.type === "content_block_delta") {
@@ -330,18 +338,24 @@ async function wholeReply(events: AsyncIterable<StreamEvent | Refusal>): Promise
   );
 }
 
-const line = (event: StreamEvent | Refusal) =>
-  event.type === "refusal"
+const nextOf = (events: AsyncGenerator<StreamEvent | Failure>): Promise<IteratorResult<StreamEvent | Failure>> =>
+  events.next().then(
+    (next) => next,
+    () => ({ done: false, value: failure(500, "Claude Code stopped before its reply ended") }),
+  );
+
+const line = (event: StreamEvent | Failure) =>
+  event.type === "failure"
     ? `event: error\ndata: ${JSON.stringify(errorBody(event))}\n\n`
     : `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`;
 
-async function streamedReply(events: AsyncGenerator<StreamEvent | Refusal>): Promise<Response> {
+async function streamedReply(events: AsyncGenerator<StreamEvent | Failure>): Promise<Response> {
   const first = await events.next();
-  if (first.done === true) return refusedWith(refusal(500, "Claude Code gave no reply"));
+  if (first.done === true) return failedWith(failure(500, "Claude Code gave no reply"));
   const opening = first.value;
-  if (opening.type === "refusal") {
+  if (opening.type === "failure") {
     await events.return(undefined);
-    return refusedWith(opening);
+    return failedWith(opening);
   }
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array<ArrayBuffer>>({
@@ -349,7 +363,7 @@ async function streamedReply(events: AsyncGenerator<StreamEvent | Refusal>): Pro
       controller.enqueue(encoder.encode(line(opening)));
     },
     async pull(controller) {
-      const next = await events.next();
+      const next = await nextOf(events);
       if (next.done === true) controller.close();
       else controller.enqueue(encoder.encode(line(next.value)));
     },

@@ -60,6 +60,10 @@ export const FAKE_USAGE = {
   cache_creation_input_tokens: 3,
 } as const;
 
+// Anthropic's API documentation, errors
+const errorTypeOf = (status: number) =>
+  status === 429 ? "rate_limit_error" : status >= 500 ? "api_error" : "invalid_request_error";
+
 const HEADERS = { "request-id": FAKE_REQUEST_ID } as const;
 
 export const FAKE_SETTINGS: ModelSettings = {
@@ -462,7 +466,7 @@ const replyOf = (
     return Response.json(
       {
         type: "error",
-        error: { type: scripted.status >= 500 ? "api_error" : "invalid_request_error", message: "scripted" },
+        error: { type: errorTypeOf(scripted.status), message: "scripted" },
       },
       { status: scripted.status, headers: HEADERS },
     );

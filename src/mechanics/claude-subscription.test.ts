@@ -79,6 +79,18 @@ describe("one call gives one reply, however often Claude Code asks the model (#1
     expect(reply.usage).toMatchObject({ input_tokens: 22, output_tokens: 14, cache_read_input_tokens: 10 });
   });
 
+  test("a second reply that begins before the first one's output ended fails the call, and none of its words follow", async () => {
+    const pieces: string[] = [];
+    const fake = fakeClaudeCode([{ output: ['{"word":"Hel'], cut: true }, { output: ['{"word":"Good day"}'] }]);
+    const stream = await clientOn(fake).messages.create({ ...REQUEST, stream: true });
+    const read = async () => {
+      for await (const event of stream)
+        if (event.type === "content_block_delta" && event.delta.type === "text_delta") pieces.push(event.delta.text);
+    };
+    await expect(read()).rejects.toThrow(/second reply/);
+    expect(pieces).toEqual(['{"word":"Hel']);
+  });
+
   test("nothing follows the first reply that gives an output", async () => {
     const fake = fakeClaudeCode([{ output: ['{"wrong":1}'] }, { output: ['{"word":"yes"}'] }]);
     expect(await streamedBy(fake)).toEqual(['{"wrong":1}']);

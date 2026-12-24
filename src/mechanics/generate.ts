@@ -377,7 +377,9 @@ export async function generate<T>(services: GenerateServices, call: ModelCall<T>
       error: {
         message: shown.timedOut === true ? TIMED_OUT : error.message || error.constructor.name,
         retryable: isRetryable(statusOf(error)),
-        ...(client.paidBy === "subscription" && statusOf(error) === 429 ? { atUsageLimit: true as const } : {}),
+        ...(client.paidBy === "subscription" && error.type === "rate_limit_error"
+          ? { atUsageLimit: true as const }
+          : {}),
       },
       ...firstWord(shown),
       ...requestIdOf(shown, error),
