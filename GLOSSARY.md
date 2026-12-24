@@ -413,7 +413,7 @@ _See_: MVP §11, *How the application runs*
 _See_: MVP §11, *How the application runs*
 
 **Real stack**:
-"`up` builds and starts the real stack, on Anthropic's API, with the settings in the checkout's `.env`" — MVP §11
+"`up` builds and starts the real stack, on Anthropic's real models, with the settings in the checkout's `.env`" — MVP §11
 _See_: MVP §11, *The local stack*
 
 **Fake stack**:

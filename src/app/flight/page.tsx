@@ -23,11 +23,11 @@ import { WaitForChange } from "./wait-for-change";
 
 async function Flight() {
   const requestHeaders = await headers();
-  const { signIn, store, clockAndIds, replyTimeoutMilliseconds, collins } = services();
+  const { signIn, store, clockAndIds, replyTimeoutMilliseconds, collins, client } = services();
   const pilotId = await signIn.pilotOf(requestHeaders);
   if (pilotId === undefined) redirect("/sign-in");
   const { active, noFlight, language } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (active === null && noFlight) return <StartFlight last={language} word="wait.no-flight" />;
+  if (active === null && noFlight) return <StartFlight last={language} word="wait.no-flight" paidBy={client.paidBy} />;
   if (active === null) redirect("/");
   if (active.stands !== "preparing") {
     const conversation = await conversationOf(store, pilotId, { now: clockAndIds.now(), replyTimeoutMilliseconds });

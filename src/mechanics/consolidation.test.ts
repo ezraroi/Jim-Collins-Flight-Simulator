@@ -444,6 +444,17 @@ describe("a consolidation that cannot be written never locks the pilot in (IF-36
     expect(await queued("consolidation", flightId)).toEqual([]);
   });
 
+  test("a call at the Claude subscription's usage limit is made once: the consolidation stands failed, and try again queues the job at retry 3 (MVP §11, *The model*; #185)", async () => {
+    const { pilotId, flightId, job } = await flownAndEnded();
+    const fake = fakeAnthropic({ consolidator: [{ status: 429 }] });
+    Object.assign(fake.client, { paidBy: "subscription" });
+    await writeConsolidation(servicesWith(fake), job);
+    expect(consolidatorRequests(fake)).toHaveLength(1);
+    expect(await consolidationOf(store(), pilotId)).toEqual({ flightId, stands: "failed" });
+    expect((await tryAgainConsolidation(pilotActs(), pilotId)).ok).toBe(true);
+    expect(await queued("consolidation", flightId)).toMatchObject([{ retry: 3 }]);
+  });
+
   test.each([
     ["failed", [failing, failing, failing]],
     ["cannot", [{ status: 400 }]],

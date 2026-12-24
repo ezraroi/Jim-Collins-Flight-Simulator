@@ -3,7 +3,7 @@ import type { ClockAndIds } from "./clock-and-ids";
 import { jobFlight, keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import type { GenerateServices } from "./generate";
 import { jobDataOf, POST_FLIGHT_DEAD_LETTERS, type JobQueue, type PostFlightJobName } from "./jobs";
-import { MODEL_CALL_ATTEMPTS, nextRequest } from "./retry";
+import { isLastAttempt, nextRequest } from "./retry";
 
 type ModelStep = keyof typeof MODEL_CALL_STEPS;
 type CallEvent = Extract<FlightEvent, { step: ModelStep }>;
@@ -67,7 +67,7 @@ export function jobStands(form: PostFlightJob, record: FlightRecord, at: Dispute
   const last = calls(form, record, at).at(-1);
   if (last?.data.outcome === "failed" && last.data.error?.retryable === false) return "cannot";
   if (callsAndFailures(form, record, at).at(-1)?.step === form.failed) return "failed";
-  if (last !== undefined && (last.retry + 1) % MODEL_CALL_ATTEMPTS === 0) return "failed";
+  if (last !== undefined && isLastAttempt(last)) return "failed";
   return "writing";
 }
 

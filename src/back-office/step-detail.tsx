@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ComparedPart, Link as StepLink, OpenedStep } from "@/mechanics/back-office-reading";
 import { PARTICIPANT_WORDS, sizeInWords, startedInWords, stepName, stepSentence } from "./flight-words";
+import { paidByInWords } from "./paid-by-words";
 import { AsRecorded, Readable } from "./readable";
 import { LINK_WORDS, OUTCOME_HEADINGS, SINCE_WORDS, stepHeading } from "./step-words";
 
@@ -58,6 +59,7 @@ export function StepDetail({
           <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
             <Fact name="Model">{call.model}</Fact>
             <Fact name="Effort">{call.effort}</Fact>
+            <Fact name="Paid by">{paidByInWords(call)}</Fact>
             <Fact name="Usage">
               {call.usage === null
                 ? "not recorded"

@@ -3,7 +3,8 @@ import { Pool } from "pg";
 import { PgBoss } from "pg-boss";
 import { backOfficeOf, type BackOffice } from "@/mechanics/back-office-reading";
 import { systemClockAndIds } from "@/mechanics/clock-and-ids";
-import { loadConfig } from "@/mechanics/config";
+import type { PaidBy } from "@/authored/flight-record.schema";
+import { loadConfig, paidByOf } from "@/mechanics/config";
 import { jobQueue, queueSettings, sessionAnalyzerExpiry, type JobQueue } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
 
@@ -33,3 +34,5 @@ export function backOffice(): BackOffice {
   }
   return built;
 }
+
+export const runningOn = (): PaidBy => paidByOf(loadConfig().model);

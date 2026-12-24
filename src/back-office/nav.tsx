@@ -4,7 +4,7 @@ import { NOTE_WORDS } from "./note-words";
 
 export function BackOfficeNav() {
   return (
-    <nav aria-label="The back office" className="flex gap-4 border-b border-border px-6 py-3 text-sm">
+    <nav aria-label="The back office" className="flex gap-4 px-6 py-3 text-sm">
       <Link href="/" className="text-primary underline">
         Flights
       </Link>

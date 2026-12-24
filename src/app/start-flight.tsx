@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
 import { FLIGHT_LANGUAGES, FlightLanguage } from "@/authored/flight-languages";
+import type { PaidBy } from "@/authored/flight-record.schema";
 import type { WordId } from "@/authored/interface-words";
 import { Button } from "@/components/ui/button";
 import { InLanguage, useWords } from "./language";
+import { PaidByLine } from "./paid-by-line";
 
 const NAMES = [...new Set(FlightLanguage.options.map((language) => FLIGHT_LANGUAGES[language].name))];
 const named = (name: WordId) => FlightLanguage.options.filter((language) => FLIGHT_LANGUAGES[language].name === name);
@@ -78,10 +80,12 @@ function Screen({
   word,
   picked,
   pick,
+  paidBy,
 }: {
   word: "entry.about" | "wait.no-flight";
   picked: Picked;
   pick: (picked: Picked) => void;
+  paidBy: PaidBy;
 }) {
   const { words } = useWords();
   return (
@@ -100,16 +104,25 @@ function Screen({
           {words["entry.start"]}
         </Button>
       </form>
+      <PaidByLine paidBy={paidBy} />
     </div>
   );
 }
 
-// IF-01, IF-02, IF-06, IF-38
-export function StartFlight({ last, word }: { last: FlightLanguage; word: "entry.about" | "wait.no-flight" }) {
+// IF-01, IF-02, IF-06, IF-38, IF-39
+export function StartFlight({
+  last,
+  word,
+  paidBy,
+}: {
+  last: FlightLanguage;
+  word: "entry.about" | "wait.no-flight";
+  paidBy: PaidBy;
+}) {
   const [picked, setPicked] = useState<Picked>({ name: FLIGHT_LANGUAGES[last].name, language: last });
   return (
     <InLanguage language={picked.language ?? named(picked.name)[0] ?? last}>
-      <Screen word={word} picked={picked} pick={setPicked} />
+      <Screen word={word} picked={picked} pick={setPicked} paidBy={paidBy} />
     </InLanguage>
   );
 }

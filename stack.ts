@@ -7,12 +7,14 @@ import {
   backOfficeUrl,
   commandOf,
   composeArgs,
+  modelInWords,
   refusalToStart,
   run,
   runs,
   services,
   stackFor,
   stackName,
+  unpaidRefusal,
   USAGE,
   webEnvironment,
   webUrl,
@@ -58,7 +60,7 @@ function status(stack: PilotStack, args: string[], name: string): void {
   const all = services(args);
   const lines = [
     `stack: ${name}`,
-    `model: ${stack} (${webEnvironment(stack).MODEL_API_URL ?? ""})`,
+    `model: ${modelInWords(stack, webEnvironment(stack))}`,
     `url: ${webUrl(args) ?? "not running"}`,
     `back office: ${backOfficeUrl(args) ?? "not running"}`,
     "services:",
@@ -81,9 +83,7 @@ function upRefusal(stack: PilotStack, force: boolean): string | undefined {
   const other: PilotStack = stack === "real" ? "fake" : "real";
   if (isRunning(composeArgs(other)))
     return `the ${other} stack is running on the same port: stop it first with npm run stack -- down${other === "fake" ? " --fake" : ""}`;
-  if (stack === "real" && (webEnvironment("real").MODEL_API_KEY ?? "") === "")
-    return "MODEL_API_KEY is not set in .env, and the real stack calls Anthropic's API with it";
-  return undefined;
+  return stack === "real" ? unpaidRefusal(webEnvironment("real")) : undefined;
 }
 
 function up(stack: PilotStack, force: boolean): void {
@@ -95,7 +95,7 @@ function up(stack: PilotStack, force: boolean): void {
   const args = composeArgs(stack);
   if (runs([...args, "up", "--detach", "--build", "--wait", "--remove-orphans"]))
     process.stdout.write(
-      `the ${stack} stack is up, on the ${stack} model: ${webUrl(args) ?? "no URL"}, and its back office: ${backOfficeUrl(args) ?? "no URL"}\n`,
+      `the ${stack} stack is up, on the model ${modelInWords(stack, webEnvironment(stack))}: ${webUrl(args) ?? "no URL"}, and its back office: ${backOfficeUrl(args) ?? "no URL"}\n`,
     );
   else refuse(`the ${stack} stack did not become healthy: npm run stack -- logs${stack === "fake" ? " --fake" : ""}`);
 }

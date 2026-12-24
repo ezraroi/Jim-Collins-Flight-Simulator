@@ -105,6 +105,21 @@ export function webEnvironment(stack: Stack): Record<string, string> {
   return Object.fromEntries(Object.entries(environment).map(([key, value]) => [key, value ?? ""]));
 }
 
+export const modelInWords = (stack: Stack, environment: Record<string, string>): string =>
+  stack === "real" && environment.MODEL_PAID_BY === "subscription"
+    ? "real (the Claude subscription, through Claude Code)"
+    : `${stack} (${environment.MODEL_API_URL ?? ""})`;
+
+export function unpaidRefusal(environment: Record<string, string>): string | undefined {
+  if (environment.MODEL_PAID_BY === "subscription")
+    return (environment.CLAUDE_CODE_OAUTH_TOKEN ?? "") === ""
+      ? "CLAUDE_CODE_OAUTH_TOKEN is not set in .env, and MODEL_PAID_BY=subscription signs in to Claude with it: run claude setup-token, and put its token there"
+      : undefined;
+  return (environment.MODEL_API_KEY ?? "") === ""
+    ? "MODEL_API_KEY is not set in .env, and the real stack calls Anthropic's API with it"
+    : undefined;
+}
+
 export const runs = (args: string[]): boolean => spawnSync("docker", args, { stdio: "inherit" }).status === 0;
 
 export function run(args: string[], { capture = false }: { capture?: boolean } = {}): string {

@@ -9,7 +9,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.13";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.14";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -165,6 +165,10 @@ export const Usage = z
   })
   .strict();
 
+/** MVP §11, *The model*; #185 */
+export const PaidBy = z.enum(["api", "subscription"]);
+export type PaidBy = z.infer<typeof PaidBy>;
+
 /** MVP §5, row 4; MVP §9; MVP §11, *The Run Harness*, *How the application runs*, model rule 1; IF-14 */
 const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
   z
@@ -173,7 +177,7 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
         .unknown()
         .refine((c) => c !== undefined && c !== null, { error: "a model call keeps its full assembled context" })
         .describe(
-          "The full assembled context, exactly as sent. Its shape is the Context Assembler's. MVP §5, row 5; SC §11.4.",
+          "The full assembled context, and the request our code built from it: exactly as sent on the API; on the Claude subscription, Claude Code sends it with additions of its own. Its shape is the Context Assembler's. MVP §5, row 5; SC §11.4.",
         ),
       outputSchema: z.object({ name: text, version: text }).strict().describe("The schema the output is read under."),
       outcome: z.enum(["accepted", "delivered", "refused", "failed", "stopped"]),
@@ -194,6 +198,12 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
           retryable: z
             .boolean()
             .describe("False for a request the API refuses outright, which is not retried (MVP §11)."),
+          atUsageLimit: z
+            .literal(true)
+            .optional()
+            .describe(
+              "The Claude subscription's usage limit was reached: code does not retry the call by itself, and it may be tried again later. MVP §11, *The model*.",
+            ),
         })
         .strict()
         .optional()
@@ -215,7 +225,7 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
       requestId: text
         .optional()
         .describe(
-          "The API's ID for the request (`req_…`). Required wherever the API answered: on every call but a failed one, and on a failed one where the API gave it. MVP §11, model rule 1.",
+          "The API's ID for the request (`req_…`), or on the Claude subscription its ID for the reply (`msg_…`). Required wherever the API answered: on every call but a failed one, and on a failed one where the API gave it. MVP §11, model rule 1.",
         ),
       reply: z
         .array(z.looseObject({ type: z.enum(["text", "thinking", "redacted_thinking"]) }))
@@ -225,6 +235,14 @@ const modelCall = (component: z.infer<typeof LlmComponent>, streams = false) =>
           "The reply's content blocks, whole and as the API returned them, signed thinking blocks included, where the next turn of the conversation sends them back: required on a used turn 1 of the Package Designer, and absent everywhere else. MVP §11, model rule 1.",
         ),
       stamp: Stamp.describe("Written by code, never by the model. MVP §11, model rule 1."),
+      paidBy: PaidBy.optional().describe(
+        "What the call was paid with: API credit or the Claude subscription. Absent on a call recorded before version 0.14, which was paid with API credit. MVP §11, *The model*.",
+      ),
+      claudeCodeVersion: text
+        .optional()
+        .describe(
+          "The version of Claude Code that sent the call; on the Claude subscription only. MVP §11, *The model*.",
+        ),
     })
     .strict()
     .check(

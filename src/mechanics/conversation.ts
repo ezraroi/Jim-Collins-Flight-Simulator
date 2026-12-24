@@ -6,7 +6,7 @@ import { keyAt, written, type FlightRecordStore } from "./flight-record-store";
 import { ended, flownPackage } from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
 import { notOk, ok, type Result } from "./result";
-import { MODEL_CALL_ATTEMPTS, nextRequest } from "./retry";
+import { isLastAttempt, nextRequest } from "./retry";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
 export interface ShownTurn {
@@ -72,7 +72,7 @@ function unanswered(record: FlightRecord, turnIndex: number, moment: Moment | un
   const attempts = attemptsAt(record, turnIndex);
   const last = attempts.at(-1);
   if (last?.data.outcome === "failed" && last.data.error?.retryable === false) return "cannot-continue";
-  if (last !== undefined && (last.retry + 1) % MODEL_CALL_ATTEMPTS === 0) return "could-not-answer";
+  if (last !== undefined && isLastAttempt(last)) return "could-not-answer";
   if (moment === undefined) return "runtime";
   const asked = record.filter(
     (e) =>

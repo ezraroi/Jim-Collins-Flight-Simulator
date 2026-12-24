@@ -8,8 +8,18 @@ import type { ClockAndIds } from "./clock-and-ids";
 import { loadCollins } from "./collins";
 import { beginConversation, conversationOf, sendPilotMessage, tryAgain } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
-import { fakeAnthropic, FLIGHT_01_TURNS, type FakeAnthropic, type ScriptedReply } from "./fake-anthropic";
+import { CLAUDE_CODE_VERSION, claudeSubscription } from "./claude-subscription";
+import {
+  FAKE_SETTINGS,
+  fakeAnthropic,
+  FLIGHT_01_TURNS,
+  type FakeAnthropic,
+  type ScriptedReply,
+} from "./fake-anthropic";
+import { fakeClaudeCode, type ClaudeCodeReply } from "./fake-claude-code";
 import { flightRecordStore } from "./flight-record-store";
+import { endFlight } from "./end-flight";
+import { modelClient } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
 import { modelsOf } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
@@ -96,7 +106,7 @@ const recording = () => {
   return { shown, sink, words };
 };
 
-const servicesWith = (fake: FakeAnthropic) => ({
+const servicesWith = (fake: Pick<FakeAnthropic, "client">) => ({
   store: store(),
   clockAndIds,
   client: fake.client,
@@ -374,5 +384,83 @@ describe("a double submit of a pilot message is written once (MVP §11, *The Run
     expect(sent.filter((s) => s.ok)).toHaveLength(1);
     const messages = (await store().flight(pilotId, flightId)).filter((e) => e.step === "pilot message");
     expect(messages).toEqual([expect.objectContaining({ turnIndex: 1, data: { text: "Once." } })]);
+  });
+});
+
+describe("a Runtime turn on the Claude subscription meets the same rules as one on the API (MVP §11, *The model*, *The Run Harness*; #185)", () => {
+  const flownOn = async (...runs: ClaudeCodeReply[][]) => {
+    const { pilotId, flightId } = await flown();
+    const fake = fakeClaudeCode(...runs);
+    const client = modelClient(
+      { ...FAKE_SETTINGS, subscriptionToken: "planted-token" },
+      claudeSubscription("planted-token", fake.run),
+    );
+    const sink = recording();
+    const generation = await runtimeTurn(servicesWith({ client }), pilotId, flightId, 1, sink.sink);
+    const calls = runtimeCalls(await store().flight(pilotId, flightId));
+    return { pilotId, fake, sink, generation, calls };
+  };
+
+  test("a turn that passes is delivered, and its call records the subscription and the version of Claude Code, and never the token", async () => {
+    const { sink, generation, calls } = await flownOn([{ plain: "Well." }, { output: [textOf(turn(1))] }]);
+    expect(generation.outcome).toBe("accepted");
+    expect(sink.words()).toBe(turn(1).message);
+    expect(calls.map((c) => c.data)).toMatchObject([
+      {
+        outcome: "delivered",
+        paidBy: "subscription",
+        claudeCodeVersion: CLAUDE_CODE_VERSION,
+        requestId: "msg_fake_1_2",
+      },
+    ]);
+    expect(JSON.stringify(calls)).not.toContain("planted-token");
+  });
+
+  test("a turn refused on its Move shows nothing, and the Runtime is asked again", async () => {
+    const { sink, calls } = await flownOn([{ output: [textOf(badTurn(1))] }], [{ output: [textOf(turn(1))] }]);
+    expect(calls.map((c) => c.data.outcome)).toEqual(["refused", "delivered"]);
+    expect(sink.words()).toBe(turn(1).message);
+  });
+
+  test("at the usage limit the call fails once and is not retried, and the screen reads could-not-answer with the flight still open", async () => {
+    const { pilotId, fake, sink, calls } = await flownOn([
+      { message: { type: "rate_limit_event", rate_limit_info: { status: "rejected" } } },
+    ]);
+    expect(fake.calls).toHaveLength(1);
+    expect(calls.map((c) => c.data)).toMatchObject([
+      { outcome: "failed", paidBy: "subscription", error: { retryable: true, atUsageLimit: true } },
+    ]);
+    expect(sink.shown).toEqual([]);
+    expect((await conversationOf(store(), pilotId))?.awaiting).toBe("could-not-answer");
+  });
+
+  test("End flight while a turn streams stops Claude Code, and the call is kept as stopped", async () => {
+    const { pilotId, flightId } = await flown();
+    const said = textOf(turn(1));
+    const half = said.indexOf('"message"') + 40;
+    const fake = fakeClaudeCode([{ output: [said.slice(0, half), said.slice(half)] }]);
+    const client = modelClient(
+      { ...FAKE_SETTINGS, subscriptionToken: "planted-token" },
+      claudeSubscription("planted-token", fake.run),
+    );
+    const sink = recording();
+    let ending: Promise<unknown> | undefined;
+    const record = store();
+    const eventAt: typeof record.eventAt = async (...asked) => {
+      await ending;
+      return record.eventAt(...asked);
+    };
+    await runtimeTurn({ ...servicesWith({ client }), store: { ...record, eventAt } }, pilotId, flightId, 1, {
+      ...sink.sink,
+      words: (more) => {
+        sink.sink.words(more);
+        ending ??= endFlight({ pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds }, pilotId);
+      },
+    });
+    const calls = runtimeCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => c.data)).toMatchObject([{ outcome: "stopped", paidBy: "subscription" }]);
+    expect(fake.calls[0]?.options.abortController?.signal.aborted).toBe(true);
+    expect(turn(1).message.startsWith(sink.words())).toBe(true);
+    expect(sink.words()).not.toBe(turn(1).message);
   });
 });

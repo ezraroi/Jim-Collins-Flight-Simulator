@@ -1,7 +1,17 @@
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, test } from "vitest";
-import { GENERATE, ROOT, SRC, filesUnderSrc, importsOf, locationProblem, problemWith, type Folder } from "./layout";
+import {
+  CLAUDE_SUBSCRIPTION,
+  GENERATE,
+  ROOT,
+  SRC,
+  filesUnderSrc,
+  importsOf,
+  locationProblem,
+  problemWith,
+  type Folder,
+} from "./layout";
 
 const problemsIn = (folder: Folder, name: string, line: string) =>
   importsOf(line).flatMap((spec) => problemWith(spec, join(SRC, folder, name)) ?? []);
@@ -83,5 +93,18 @@ describe(`no file but ${GENERATE} imports the Anthropic SDK (MVP §11, model rul
 
   test(`an import in ${GENERATE} passes`, () => {
     expect(problemsIn("mechanics", "generate.ts", `import Anthropic from "@anthropic-ai/sdk";`)).toEqual([]);
+  });
+});
+
+describe(`no file but ${CLAUDE_SUBSCRIPTION} imports the Claude Agent SDK (MVP §11, *The model*; #185)`, () => {
+  const AGENT_SDK = `import { query } from "@anthropic-ai/claude-agent-sdk";`;
+
+  test.each(["x.ts", "generate.ts"])("the check fails on a planted import in src/mechanics/%s", (name) => {
+    expect(problemsIn("mechanics", name, AGENT_SDK)).not.toEqual([]);
+  });
+
+  test("its own import passes, and it may not import the Anthropic SDK", () => {
+    expect(problemsIn("mechanics", "claude-subscription.ts", AGENT_SDK)).toEqual([]);
+    expect(problemsIn("mechanics", "claude-subscription.ts", `import "@anthropic-ai/sdk";`)).not.toEqual([]);
   });
 });

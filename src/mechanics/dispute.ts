@@ -44,7 +44,7 @@ import {
   type PostFlightJob,
 } from "./post-flight-job";
 import { notOk, ok, reasonsOf, notOkWith, type Result } from "./result";
-import { MODEL_CALL_ATTEMPTS, nextRequest, retried } from "./retry";
+import { isLastAttempt, nextRequest, retried } from "./retry";
 import { holdsSection } from "./session-evidence-checks";
 import { isTalking, type ThreadStands } from "./thread-stands";
 import { SCHEMA_SOURCES } from "./schema-sources";
@@ -148,10 +148,8 @@ const talkCalls = (record: FlightRecord, feedbackId: string) =>
 const cannotSucceed = (last: { data: { outcome: string; error?: { retryable: boolean } } } | undefined) =>
   last?.data.outcome === "failed" && last.data.error?.retryable === false;
 
-const ranOut = (last: { retry: number; data: { outcome: string; error?: { retryable: boolean } } } | undefined) =>
-  last !== undefined &&
-  ((last.data.outcome === "failed" && last.data.error?.retryable === false) ||
-    (last.data.outcome !== "accepted" && (last.retry + 1) % MODEL_CALL_ATTEMPTS === 0));
+const ranOut = (last: TalkEvent | undefined) =>
+  last !== undefined && last.data.outcome !== "accepted" && (cannotSucceed(last) || isLastAttempt(last));
 
 const talkEndedBy = (record: FlightRecord, feedbackId: string) =>
   feedbackRecord(record).flatMap((p) => (p.kind === "talk ended" && p.feedbackId === feedbackId ? [p.by] : []))[0];
