@@ -389,3 +389,91 @@ describe("the back office opens a flight on the map: its built views and its ste
     );
   });
 });
+
+describe("the map holds each package's steps, its result, and the tries at each of the Package Designer's turns (#178; MVP §11, The Run Harness)", () => {
+  const prepared = () => {
+    const { flightId, events } = flown();
+    const whole = events.flatMap((e) =>
+      e.step === "package designer" && e.turnIndex === 2
+        ? [asCopy(e, { data: { ...e.data, outcome: "refused", reasons: ["BACK-OFFICE"] } }), asCopy(e, { retry: 1 })]
+        : [e],
+    );
+    const ofPackage = whole.filter(isOfPackage);
+    return { flightId, whole, ofPackage };
+  };
+  const isOfPackage = (e: FlightEvent) =>
+    ["package designer", "code checks", "package quality gate", "quality gate report"].includes(e.step);
+  const keysOf = (events: readonly FlightEvent[], turnIndex?: number) =>
+    events
+      .filter((e) => turnIndex === undefined || (e.step === "package designer" && e.turnIndex === turnIndex))
+      .map(keyOf);
+
+  test("a flown package with a refused turn is one package, and both tries are at the one turn", async () => {
+    const { flightId, whole, ofPackage } = prepared();
+    await appended(whole);
+    expect((await opened(flightId)).packages).toStrictEqual([
+      {
+        number: 1,
+        result: "flown",
+        steps: keysOf(ofPackage),
+        designerTurns: [
+          { turnIndex: 1, tries: keysOf(ofPackage, 1) },
+          { turnIndex: 2, tries: keysOf(ofPackage, 2) },
+        ],
+      },
+    ]);
+    expect(keysOf(ofPackage, 2)).toHaveLength(2);
+  });
+
+  test("a package the Gate sent back and the next one flown are two packages", async () => {
+    const { flightId, whole, ofPackage } = prepared();
+    const [request] = whole;
+    if (request === undefined) throw new Error("the fixture starts with a request");
+    const sentBack = asCopy(request, {
+      step: "quality gate report",
+      attempt: "1",
+      at: at(),
+      data: {
+        producedWith: {
+          qualityGateReportSchema: "fixture",
+          packageQualityRubric: "fixture",
+          packageQualityGateRoleContract: "fixture",
+        },
+        verdict: "revise",
+        blockingReasons: [{ ruleId: "R1", reason: "BACK-OFFICE" }],
+        recommendedChanges: [],
+      },
+    });
+    const first = [...ofPackage, sentBack];
+    const second = ofPackage.map((e) => asCopy(e, { attempt: "2" }));
+    const begins = whole.findIndex(isOfPackage);
+    await appended([
+      ...whole.slice(0, begins),
+      ...first,
+      ...second,
+      ...whole
+        .slice(begins + ofPackage.length)
+        .map((e) => (e.step === "package flown" ? asCopy(e, { data: { packageAttempt: "2" } }) : e)),
+    ]);
+    expect((await opened(flightId)).packages.map((p) => [p.number, p.result, p.steps])).toEqual([
+      [1, "sent back", keysOf(first)],
+      [2, "flown", keysOf(second)],
+    ]);
+  });
+
+  test("a package the preparation stopped in is not finished, and a flight stopped before any package has none", async () => {
+    const { flightId, whole } = prepared();
+    const [request] = whole;
+    if (request === undefined) throw new Error("the fixture starts with a request");
+    const stopped = asCopy(request, { step: "preparation failed", at: at(), data: {} });
+    const begun = whole.slice(0, whole.findIndex(isOfPackage) + 1);
+    await appended([...begun, stopped]);
+    expect((await opened(flightId)).packages).toMatchObject([{ number: 1, result: "not finished" }]);
+
+    const none = flown();
+    const [asked] = none.events;
+    if (asked === undefined) throw new Error("the fixture starts with a request");
+    await appended([asked, asCopy(asked, { step: "preparation failed", at: at(), data: {} })]);
+    expect((await opened(none.flightId)).packages).toEqual([]);
+  });
+});

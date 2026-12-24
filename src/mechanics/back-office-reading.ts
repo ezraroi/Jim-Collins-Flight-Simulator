@@ -118,6 +118,14 @@ export interface FlightStep extends Mark {
   event: FlightEvent;
 }
 
+// #178; MVP §11, *The Run Harness*
+export interface PreparedPackage {
+  number: number;
+  result: "flown" | "sent back" | "not finished";
+  steps: string[];
+  designerTurns: { turnIndex: number; tries: string[] }[];
+}
+
 // #178
 export interface FlightStory {
   pilot: string;
@@ -178,6 +186,7 @@ interface OpenedFlight {
   story: FlightStory;
   views: BuiltViews;
   steps: FlightStep[];
+  packages: PreparedPackage[];
   // #180
   conversation: ConversationReading;
 }
@@ -353,6 +362,25 @@ function stepsOf(record: FlightRecord): FlightStep[] {
     }
   }
   return steps;
+}
+
+function packagesOf(record: FlightRecord): PreparedPackage[] {
+  const flown = eventsOf(record, "package flown")[0]?.data.packageAttempt;
+  const ofPackages = record.filter((e) => KEY_PARTS[e.step].attempt === "package");
+  return [...new Set(ofPackages.map((e) => e.attempt))].map((attempt) => {
+    const events = ofPackages.filter((e) => e.attempt === attempt);
+    const turns = eventsOf(events, "package designer");
+    const sentBack = eventsOf(events, "quality gate report").some((e) => e.data.verdict !== "approve");
+    return {
+      number: Number(attempt),
+      result: attempt === flown ? "flown" : sentBack ? "sent back" : "not finished",
+      steps: events.map(keyOf),
+      designerTurns: [...new Set(turns.map((e) => e.turnIndex))].map((turnIndex) => ({
+        turnIndex,
+        tries: turns.filter((e) => e.turnIndex === turnIndex).map(keyOf),
+      })),
+    };
+  });
 }
 
 const usedCallAt = (record: FlightRecord, step: Step, attempt = "") =>
@@ -566,6 +594,7 @@ export function backOfficeReading({
           story: storyOf(steps, facts.pilot),
           views: viewsOf(steps),
           steps: stepsOf(steps),
+          packages: packagesOf(steps),
           conversation: conversationReading(steps, notes),
         },
       };
