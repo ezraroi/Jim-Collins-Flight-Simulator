@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod/v4";
 import { loadConfig } from "@/mechanics/config";
-import { commandOf, modelInWords, refusalToStart, stackFor, unpaidRefusal } from "./local-stack";
+import { commandOf, composeArgs, modelInWords, refusalToStart, stackFor, unpaidRefusal } from "./local-stack";
 
 describe("npm run stack -- <command> reads its command (MVP §11, *The local stack*)", () => {
   test("up starts the real stack, and up --fake the fake one", () => {
@@ -89,6 +89,14 @@ describe("the pilots' stack starts with Google sign-in on (MVP §11, *The local 
         ...services[service]?.environment,
       }),
     ).not.toThrow();
+  });
+
+  test("npm run flight-record reads the real stack from the same Compose files (MVP §1)", () => {
+    const { scripts } = z
+      .object({ scripts: z.object({ "flight-record": z.string() }) })
+      .parse(JSON.parse(readFileSync("package.json", "utf8")));
+    const filesOf = (args: readonly string[]) => args.filter((_, i) => args[i - 1] === "--file");
+    expect(filesOf(scripts["flight-record"].split(" "))).toEqual(filesOf(composeArgs("real", "named")));
   });
 });
 

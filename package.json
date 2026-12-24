@@ -19,7 +19,7 @@
     "probe-streamed-order": "tsx probe-streamed-order.ts",
     "check-api-schemas": "MODEL_PAID_BY=api MODEL_API_URL=${MODEL_API_URL:-https://api.anthropic.com} MODEL_CALL_TIMEOUT_SECONDS=${MODEL_CALL_TIMEOUT_SECONDS:-600} MODEL_TRANSPORT_RETRIES=${MODEL_TRANSPORT_RETRIES:-2} tsx --env-file-if-exists=.env check-api-schemas.ts",
     "check-subscription-requests": "MODEL_PAID_BY=subscription MODEL_API_URL=https://api.anthropic.com MODEL_CALL_TIMEOUT_SECONDS=${MODEL_CALL_TIMEOUT_SECONDS:-600} MODEL_TRANSPORT_RETRIES=0 tsx --env-file-if-exists=.env check-subscription-requests.ts",
-    "flight-record": "docker compose run --rm -T --no-deps back-office node_modules/.bin/tsx flight-record.ts",
+    "flight-record": "docker compose --file compose.yaml --file compose.pilots.yaml run --rm -T --no-deps back-office node_modules/.bin/tsx flight-record.ts",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
