@@ -200,7 +200,7 @@ Single-context: one `GLOSSARY.md` at the repository root. See `docs/tooling/doma
 
 ### Commits
 
-A session running `/implement` on a ticket creates a branch for the ticket and commits to it, never to `main`, without being asked; it pushes and opens the pull request only when Roi asks. Every other session commits only when asked.
+A session running `/implement` on a ticket creates a branch for the ticket and commits to it, never to `main`, without being asked; it pushes and opens the pull request only when Roi asks. Every other session commits only when asked. **A cloud thread**, whose uncommitted and unpushed work can be lost, commits to its own branch and pushes it without being asked; it too never pushes to `main`, and opens a pull request only when Roi asks.
 
 ### Bugs: classify before fixing
 

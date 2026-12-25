@@ -477,7 +477,7 @@ Outbound network access is not restricted. **The local database requires passwor
 
 **The build spec's first ticket builds the guardrails**, before the Next.js project is generated, so the generated code arrives under checks that already run. `create-next-app` refuses a folder that is not empty and writes its own ESLint configuration: the project is generated in an empty folder and moved in (*Where the application lives*, above), its ESLint configuration is dropped, and Next.js's rules join ours.
 
-**A session running `/implement` commits to its ticket's branch, never to `main`**, and pushes only when Roi asks; `CLAUDE.md` holds the rule.
+**A session running `/implement` commits to its ticket's branch, never to `main`**, and pushes only when Roi asks, except in a cloud thread, which pushes its own branch; `CLAUDE.md` holds the rule.
 
 ### The model
 
