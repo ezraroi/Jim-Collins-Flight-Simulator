@@ -20,6 +20,27 @@ Infer the repo from `git remote -v`; `gh` does this automatically when run insid
 
 **A closed issue is a record.** Never take its text as current work: a later decision may have replaced it.
 
+## In a cloud session
+
+In a Claude Code cloud session the GitHub proxy refuses GraphQL, so **`gh issue`, `gh pr` and `gh repo view` fail with a 403**. Use the session's built-in GitHub tools, or `gh api` on the REST API as below. The proxy signs the requests in: skip the account check above, and set no `GH_TOKEN`. Name the repository in full, since the clone's remote may not be a `github.com` address. A cloud session is one where `CLAUDE_CODE_REMOTE` is `true`.
+
+With `R=repos/ezraroi/Jim-Collins-Flight-Simulator`, and Markdown bodies written to a file first:
+
+- **Read an issue**: `gh api $R/issues/<n> --jq '{number, title, state, body, labels: [.labels[].name]}'`, and its comments: `gh api --paginate $R/issues/<n>/comments --jq '.[].body'`.
+- **List open issues**: `gh api --paginate "$R/issues?state=open&per_page=100" --jq '.[] | select(.pull_request | not) | {number, title, labels: [.labels[].name]}'`; add `&labels=<name>` to filter.
+- **Create an issue**: `gh api $R/issues -f title="..." -F body=@body.md -f 'labels[]=<name>'`.
+- **Comment**: `gh api $R/issues/<n>/comments -F body=@body.md`.
+- **Edit a body**: `gh api -X PATCH $R/issues/<n> -F body=@body.md`.
+- **Labels**: add with `gh api $R/issues/<n>/labels -f 'labels[]=<name>'`; remove with `gh api -X DELETE $R/issues/<n>/labels/<name>`.
+- **Assign**: `gh api $R/issues/<n>/assignees -f 'assignees[]=ezraroi'` (`@me` is not a REST login).
+- **Close**: `gh api -X PATCH $R/issues/<n> -f state=closed -f state_reason=completed` (`not_planned` for a `wontfix`), after the comment.
+- **Database id** of an issue, which the next two need: `gh api $R/issues/<n> --jq .id`.
+- **Sub-issues**: list with `gh api --paginate $R/issues/<parent>/sub_issues --jq '.[].number'`; add with `gh api $R/issues/<parent>/sub_issues -F sub_issue_id=<child-db-id>`.
+- **Blocking**: list with `gh api $R/issues/<n>/dependencies/blocked_by --jq '.[] | {number, state}'`; add with `gh api $R/issues/<n>/dependencies/blocked_by -F issue_id=<blocker-db-id>`.
+- **Read a pull request**: `gh api $R/pulls/<n>`, and its diff: `gh api $R/pulls/<n> -H 'Accept: application/vnd.github.diff'`.
+- **Open a pull request**, only when Roi asks: `gh api $R/pulls -f title="..." -f head=<branch> -f base=main -F body=@body.md`.
+- **CI on a commit**: `gh api $R/commits/<sha>/check-runs --jq '.check_runs[] | {name, status, conclusion}'`.
+
 ## Specs and tickets
 
 - **A spec is one parent issue.** It holds at least one Mermaid diagram: the parts the work touches and how they depend on each other, or the flow it adds.
