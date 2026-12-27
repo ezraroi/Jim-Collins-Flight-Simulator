@@ -643,8 +643,9 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
   });
 
   test("a marker planted in every input the contract forbids — the scaffold's reason and the end proposal's ground, a turn refused on its Move, the Evaluation Report, the Feedback Record, the Brief, a rejected package, the Quality Gate Report, the Designer Output, the Runtime's and other roles' texts, and another flight's and another pilot's records — appears nowhere in any request", async () => {
-    const { fake, calls } = await run();
-    expect(analyzerRequests(fake)).toHaveLength(2);
+    const { fake, calls } = await run([{ status: 500 }, misquoting("PLANTED-OWN-OUTPUT")]);
+    expect(analyzerRequests(fake)).toHaveLength(3);
+    expect(JSON.stringify(refusedOutputIn(call(calls, 2)))).toContain("PLANTED-OWN-OUTPUT");
     const sent = JSON.stringify([...analyzerRequests(fake).map((r) => r.body), ...calls.map((c) => c.data.context)]);
     for (const planted of [MARKER, REASON, STATEMENT, REFUSED, REFUSED_GAP, REFUSED_REASON, REPORT])
       expect(sent).not.toContain(planted);

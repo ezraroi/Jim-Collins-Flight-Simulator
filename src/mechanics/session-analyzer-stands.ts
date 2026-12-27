@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { FlightEvent, FlightRecord } from "@/authored/flight-record.schema";
 import { InputArtifact } from "@/authored/role-input-contract.schema";
 import type { Stamp } from "@/authored/stamp.schema";
-import { MODEL_CALL_ATTEMPTS, isLastAttempt, nextRequest } from "./retry";
+import { MODEL_CALL_ATTEMPTS, firstRetryOf, isLastAttempt, nextRequest } from "./retry";
 
 // MVP §11, *The Run Harness*
 export const SESSION_ANALYZER_LIMITS = {
@@ -25,7 +25,6 @@ const isRun = (e: FlightEvent): e is AnalyzerCall | AnalyzerFailed =>
   e.step === "session analyzer" || e.step === "session analyzer failed";
 
 const runOf = (retry: number) => Math.floor(retry / MODEL_CALL_ATTEMPTS);
-const firstRetryOf = (retry: number) => runOf(retry) * MODEL_CALL_ATTEMPTS;
 
 const REFUSED_OUTPUT = InputArtifact.enum["refused-session-analyzer-output"];
 

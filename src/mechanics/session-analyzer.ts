@@ -30,7 +30,7 @@ import type { Models } from "./models";
 import { declaredRoute } from "./post-flight-views";
 import { file, flightLanguageText, roleContract } from "./preparation-sources";
 import { notOk, ok, reasonsOf, type Result } from "./result";
-import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
+import { refusedSoFar, retried } from "./retry";
 import {
   assembleSessionEvidencePackage,
   checkSessionAnalyzerOutput,
@@ -79,11 +79,10 @@ function flownParts(record: FlightRecord): FlownParts {
 
 // MVP §11, *The Run Harness*; SA-01
 function refusedOutputs(record: FlightRecord, retry: number): Source | undefined {
-  const from = retry - (retry % MODEL_CALL_ATTEMPTS);
-  const refused = record
-    .filter((e): e is AnalyzerEvent => e.step === "session analyzer")
-    .filter((e) => e.retry >= from && e.retry < retry && e.data.outcome === "refused")
-    .sort((a, b) => a.retry - b.retry);
+  const refused = refusedSoFar(
+    record.filter((e): e is AnalyzerEvent => e.step === "session analyzer"),
+    retry,
+  );
   if (refused.length === 0) return undefined;
   return {
     version: refused.map(keyOf).join(", "),

@@ -77,6 +77,7 @@ import {
 } from "./flight-record-views";
 import { CODE_CHECKS, runCodeChecks } from "./gate-code-checks";
 import { RULE_PREFIXES } from "./pilot-screen-ids";
+import { upgraded } from "./flight-record-upgrades";
 import { assembleReport, gateVerdictOf, parseRubric, versionOf, wordsOf } from "./gate-verdict";
 import { declaredRoute, movesView } from "./post-flight-views";
 import { checkRuntimeMove, checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
@@ -1855,6 +1856,21 @@ describe("K27b Code derives the fact findings from the facts the Session Analyze
     ],
   ])("K27b a fact %s", (_name, givenFacts, declared, expected) => {
     expect(findings(givenFacts, declared)).toEqual(expected);
+  });
+});
+
+describe("K27c An output accepted before the given facts were recorded still reads, and its package holds the findings code derives (SA-07; ADR 0001; #153)", () => {
+  test("K27c flight 02's record in its older shape gives the package it gives now", () => {
+    const { givenFacts: _, ...rest } = SessionAnalyzerOutput.parse(out02);
+    const factFindings = sessionEvidencePackage(record02).factFindings;
+    expect(factFindings.length).toBeGreaterThan(0);
+    const older = record02.map((e) =>
+      e.step === "session analyzer"
+        ? { ...e, schemaVersion: "0.14", data: { ...e.data, output: { ...rest, factFindings } } }
+        : e,
+    );
+    const read = FlightRecord.parse(older.map((e) => ({ ...e, data: upgraded({ ...e, schemaVersion: "0.14" }).data })));
+    expect(sessionEvidencePackage(read)).toStrictEqual(sessionEvidencePackage(record02));
   });
 });
 
