@@ -9,7 +9,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.14";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.15";
 
 const id = z.string().min(1);
 const text = z.string().min(1);

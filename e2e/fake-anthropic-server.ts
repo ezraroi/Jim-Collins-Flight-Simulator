@@ -216,7 +216,7 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
   return JSON.stringify({
     declaredScaffolds,
     detectedHelp: [],
-    factFindings: [],
+    givenFacts: [],
     observations: [
       {
         id: "o1",

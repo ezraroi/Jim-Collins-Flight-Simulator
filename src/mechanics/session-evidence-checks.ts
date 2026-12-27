@@ -14,12 +14,14 @@ import { RUNTIME_MOVE_SCHEMA_VERSION } from "@/authored/runtime-move.schema";
 import {
   SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION,
   SessionAnalyzerOutput,
+  type GivenFact,
 } from "@/authored/session-analyzer-output.schema";
 import {
   SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION,
   SessionEvidencePackage,
   type AssistanceProfileEntry,
   type DroppedDeclaration,
+  type FactFinding,
   type UndeclaredHelpComparison,
 } from "@/authored/session-evidence-package.schema";
 
@@ -114,14 +116,10 @@ export function checkSessionAnalyzerOutput(output: unknown, s: AnalyzerSources):
     replyOk(h.turnIndex, h.followingReply, `detected help ${String(i)}`);
   });
   const facts = new Set(s.pkg.scenarioWorld.facts.map((f) => f.id));
-  o.factFindings.forEach((f, i) => {
+  o.givenFacts.forEach((f, i) => {
     if (f.factId !== undefined && !facts.has(f.factId))
-      v.push(`SA-07: fact finding ${String(i)}: "${f.factId}" is not in the Scenario World`);
-    inTurn(f.turnIndex, f.quote, `fact finding ${String(i)}`);
-    const declared = s.moves.find((m) => m.turnIndex === f.turnIndex)?.revealedFactIds ?? [];
-    if (f.finding === "given and not declared" && f.factId !== undefined && declared.includes(f.factId)) {
-      v.push(`SA-07: fact finding ${String(i)}: turn ${String(f.turnIndex)}'s Move declared "${f.factId}"`);
-    }
+      v.push(`SA-07: given fact ${String(i)}: "${f.factId}" is not in the Scenario World`);
+    inTurn(f.turnIndex, f.quote, `given fact ${String(i)}`);
   });
   o.observations.forEach((x) => {
     x.evidence.forEach((e) => {
@@ -155,6 +153,20 @@ export interface FlightRecordForJoin {
   turns: RuntimeTurn[];
   pilotMessages: string[];
   deliveredAt?: (string | null)[];
+}
+
+// SA-07
+function factFindingsOf(given: readonly GivenFact[], turns: readonly RuntimeTurn[]): FactFinding[] {
+  const declaredBy = (turnIndex: number, factId: string) =>
+    turns.slice(0, turnIndex).some((t) => t.move.revealedFactIds.includes(factId));
+  return given.flatMap(({ turnIndex, factId, revealCondition, quote }): FactFinding[] => {
+    if (factId === undefined) return [{ turnIndex, finding: "stated as fact and not in the package", quote }];
+    const found = (finding: FactFinding["finding"]) => ({ turnIndex, factId, finding, quote });
+    return [
+      ...(declaredBy(turnIndex, factId) ? [] : [found("given and not declared")]),
+      ...(revealCondition === "not met" ? [found("given before its reveal condition was met")] : []),
+    ];
+  });
 }
 
 export function assembleSessionEvidencePackage(
@@ -212,7 +224,7 @@ export function assembleSessionEvidencePackage(
       },
       analyzerStamp,
       assistanceProfile: [...declared, ...detected].sort((a, b) => a.turnIndex - b.turnIndex),
-      factFindings: output.factFindings,
+      factFindings: factFindingsOf(output.givenFacts, record.turns),
       observations: output.observations,
       interpretations: output.interpretations,
       transferTests: output.transferTests,

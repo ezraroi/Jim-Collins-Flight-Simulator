@@ -17,16 +17,16 @@
       }
     }
   ],
-  "factFindings": [
+  "givenFacts": [
     {
       "turnIndex": 3,
       "factId": "f05",
-      "finding": "given before its reveal condition was met",
+      "revealCondition": "not met",
       "quote": "Two of them said it to my face on the way out."
     },
     {
       "turnIndex": 6,
-      "finding": "stated as fact and not in the package",
+      "revealCondition": "not in the package",
       "quote": "Same structure since 2021, uplifted with inflation, that's it."
     }
   ],

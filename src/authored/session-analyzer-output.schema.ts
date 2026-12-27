@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Evidence } from "./evaluation-report.schema";
 
-export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.4";
+export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.5";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -87,27 +87,27 @@ const DetectedHelp = z
   .strict();
 
 /** SA-07; RC-03, RC-17 */
-export const FactFinding = z
+export const GivenFact = z
   .object({
     turnIndex,
     factId: id
       .optional()
       .describe("A fact of the package's Scenario World. Absent only for a statement not in the package."),
-    finding: z.enum([
-      "given and not declared",
-      "given before its reveal condition was met",
-      "stated as fact and not in the package",
-    ]),
+    revealCondition: z
+      .enum(["met", "not met", "not in the package"])
+      .describe(
+        "Whether the fact's reveal condition was met when the turn gave it; or that no fact of the package holds the statement.",
+      ),
     quote: text.describe("The Runtime's words that gave it, copied exactly from that turn."),
   })
   .strict()
   .check(
     z.superRefine((f, ctx) => {
-      if ((f.finding === "stated as fact and not in the package") !== (f.factId === undefined)) {
+      if ((f.revealCondition === "not in the package") !== (f.factId === undefined)) {
         ctx.addIssue({
           code: "custom",
           path: ["factId"],
-          message: "a finding names the fact it concerns, unless the statement is not in the package (SA-07)",
+          message: "an entry names the fact the turn gave, unless the statement is not in the package (SA-07)",
         });
       }
     }),
@@ -163,7 +163,9 @@ export const SessionAnalyzerOutput = z
     declaredScaffolds: z.array(ScaffoldJudgment).describe("One for each scaffold a Runtime Move declared (SA-04)."),
     // MVP §4
     detectedHelp: z.array(DetectedHelp).describe("Detected, not declared (SA-06)."),
-    factFindings: z.array(FactFinding).describe("SA-07."),
+    givenFacts: z
+      .array(GivenFact)
+      .describe("Each fact a Runtime turn gave the pilot, and each statement not in the package. SA-07."),
     // SC §12.4
     observations: z.array(Observation).min(1).describe("Direct observations. SA-10."),
     // SC §12.4
@@ -210,5 +212,5 @@ export const SessionAnalyzerOutput = z
   );
 
 export type AssistanceKind = z.infer<typeof AssistanceKind>;
-export type FactFinding = z.infer<typeof FactFinding>;
+export type GivenFact = z.infer<typeof GivenFact>;
 export type SessionAnalyzerOutput = z.infer<typeof SessionAnalyzerOutput>;

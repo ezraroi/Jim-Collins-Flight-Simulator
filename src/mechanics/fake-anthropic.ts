@@ -315,7 +315,7 @@ function sessionAnalyzerOutputOf(
     change({
       declaredScaffolds,
       detectedHelp: [],
-      factFindings: [],
+      givenFacts: [],
       observations: [
         {
           id: "o1",

@@ -162,6 +162,35 @@ describe("where a flight's Session Analyzer work stands is read from its record 
     expect(stands([failed(0, T0)], at(T0, 5), NEW_STAMP)).toMatchObject({ stands: "failed for good" });
   });
 
+  const afterRefusals = (stamp: Stamp): Stamp => ({
+    ...stamp,
+    producedWith: {
+      "refused-session-analyzer-output": "flight-01 | session analyzer |  | 0 | 0",
+      ...stamp.producedWith,
+    },
+  });
+  const correcting = (first: number, when: string, stamp: Stamp = STAMP) => [
+    call(first, "refused", when, stamp),
+    call(first + 1, "refused", at(when, 1), afterRefusals(stamp)),
+    call(first + 2, "refused", at(when, 2), afterRefusals(stamp)),
+  ];
+
+  test("the refused outputs a retry was given are no change of stamp: the flight stays failed for good until another version changes (#153)", () => {
+    expect(stands(correcting(0, T0), at(T0, 5))).toMatchObject({ stands: "failed for good" });
+    expect(stands(correcting(0, T0), at(T0, 5), NEW_STAMP)).toEqual({ stands: "owed", due: at(T0, 2), retry: 3 });
+  });
+
+  test("the refused outputs a retry was given start no new run series (#153)", () => {
+    const week = SESSION_ANALYZER_LIMITS.retryableForDays * 24 * 60;
+    const mixed = [
+      call(0, "refused", T0),
+      call(1, "retryable", at(T0, 1), afterRefusals(STAMP)),
+      call(2, "retryable", at(T0, 2), afterRefusals(STAMP)),
+    ];
+    expect(stands(mixed, at(T0, week - 1))).toMatchObject({ stands: "owed" });
+    expect(stands(mixed, at(T0, week))).toMatchObject({ stands: "failed for good" });
+  });
+
   test("a reopened failure is owed at once from the retry the reopening names, and a run after it stands on its own", () => {
     const fails = run(0, "refused", T0);
     expect(stands([...fails, reopened(3, at(T0, 60))], at(T0, 61))).toEqual({

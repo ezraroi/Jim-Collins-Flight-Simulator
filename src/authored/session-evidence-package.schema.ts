@@ -5,14 +5,13 @@ import { Stamp } from "./stamp.schema";
 import {
   AssistanceKind,
   CollinsClaim,
-  FactFinding,
   FollowingReply,
   Interpretation,
   Observation,
   TransferTest,
 } from "./session-analyzer-output.schema";
 
-export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.4";
+export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.5";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -69,6 +68,37 @@ export const AssistanceProfileEntry = z
     }),
   );
 
+/** SA-07; RC-03, RC-17 */
+export const FactFinding = z
+  .object({
+    turnIndex: z.number().int().min(1),
+    factId: id
+      .optional()
+      .describe("A fact of the package's Scenario World. Absent only for a statement not in the package."),
+    finding: z
+      .enum([
+        "given and not declared",
+        "given before its reveal condition was met",
+        "stated as fact and not in the package",
+      ])
+      .describe(
+        "Code derives it: a fact is given and not declared where no delivered Runtime Move at that turn or before it declared it; the other two are the Session Analyzer's judgment.",
+      ),
+    quote: text.describe("The Runtime's words that gave it, as the Session Analyzer quoted them."),
+  })
+  .strict()
+  .check(
+    z.superRefine((f, ctx) => {
+      if ((f.finding === "stated as fact and not in the package") !== (f.factId === undefined)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["factId"],
+          message: "a finding names the fact it concerns, unless the statement is not in the package (SA-07)",
+        });
+      }
+    }),
+  );
+
 const JoinProducedWith = z
   .object({
     sessionEvidencePackageSchema: text,
@@ -93,7 +123,9 @@ export const SessionEvidencePackage = z
       "What produced the Session Analyzer Output in this package: the stamp on its model-call event, shown here. SC §5.4; MVP §11.",
     ),
     assistanceProfile: z.array(AssistanceProfileEntry).describe("In turn order. SC §8.15, §12.4 MUST."),
-    factFindings: z.array(FactFinding),
+    factFindings: z
+      .array(FactFinding)
+      .describe("SA-07. A fact given after its reveal condition was met, and declared, is no finding."),
     observations: z.array(Observation).min(1),
     interpretations: z.array(Interpretation),
     transferTests: z.array(TransferTest),
@@ -125,6 +157,7 @@ export const DroppedDeclaration = z
   .strict();
 
 export type AssistanceProfileEntry = z.infer<typeof AssistanceProfileEntry>;
+export type FactFinding = z.infer<typeof FactFinding>;
 export type SessionEvidenceJoin = z.infer<typeof SessionEvidenceJoin>;
 export type SessionEvidencePackage = z.infer<typeof SessionEvidencePackage>;
 export type UndeclaredHelpComparison = z.infer<typeof UndeclaredHelpComparison>;

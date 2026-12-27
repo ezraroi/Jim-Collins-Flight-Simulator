@@ -1,6 +1,6 @@
 import { RoleInputContract } from "./role-input-contract.schema";
 
-export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.8";
+export const SESSION_ANALYZER_INPUT_CONTRACT_VERSION = "0.9";
 
 export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
   role: "Session Analyzer",
@@ -33,7 +33,7 @@ export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
       version: "as recorded",
       when: "always: the package this flight flew",
       neededFor:
-        "SA-06, SA-07, SA-08: the Scenario World's revealable facts and reveal conditions, the client behavior the package permits, and the Evaluation Contract, which the transcript is read against for help no Move declared (SC §12.4; MVP §4)",
+        "SA-06, SA-07, SA-08: the initial scene, the Scenario World's revealable facts and reveal conditions, the client behavior the package permits, and the Evaluation Contract, which the transcript is read against for help no Move declared (SC §12.4; MVP §4)",
     },
     {
       artifact: "capability-text",
@@ -74,7 +74,7 @@ export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
       version: "as recorded",
       when: "always",
       neededFor:
-        "SA-04, SA-07: what each delivered Runtime turn declared happened (MVP §4), without the conducting side's reasons (#37's governing constraint)",
+        "SA-04, SA-07: what each delivered Runtime turn declared happened (MVP §4), the perturbation it introduced included, without the conducting side's reasons (#37's governing constraint)",
       priorRoleOutput: true,
     },
     {
@@ -88,6 +88,12 @@ export const SESSION_ANALYZER_INPUT_CONTRACT = RoleInputContract.parse({
       version: "current",
       when: "always",
       neededFor: "SA-01: the shape of the output (SC §12.4)",
+    },
+    {
+      artifact: "refused-session-analyzer-output",
+      version: "as recorded",
+      when: "a retry after an output of this run was refused: each output refused so far in the run, at most two, with the reasons; the first attempt of every run has none (MVP §11)",
+      neededFor: "SA-01: a new output that answers each reason code gave (MVP §11, *The Run Harness*)",
     },
   ],
   forbidden: [

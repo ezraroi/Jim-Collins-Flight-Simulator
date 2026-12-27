@@ -30,7 +30,7 @@ import type { Models } from "./models";
 import { declaredRoute } from "./post-flight-views";
 import { file, flightLanguageText, roleContract } from "./preparation-sources";
 import { notOk, ok, reasonsOf, type Result } from "./result";
-import { retried } from "./retry";
+import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
 import {
   assembleSessionEvidencePackage,
   checkSessionAnalyzerOutput,
@@ -77,7 +77,26 @@ function flownParts(record: FlightRecord): FlownParts {
   return parts.value;
 }
 
-function analyzerSources(texts: AuthoredTexts, { pkg, bundle, end }: FlownParts, record: FlightRecord): Sources {
+// MVP §11, *The Run Harness*; SA-01
+function refusedOutputs(record: FlightRecord, retry: number): Source | undefined {
+  const from = retry - (retry % MODEL_CALL_ATTEMPTS);
+  const refused = record
+    .filter((e): e is AnalyzerEvent => e.step === "session analyzer")
+    .filter((e) => e.retry >= from && e.retry < retry && e.data.outcome === "refused")
+    .sort((a, b) => a.retry - b.retry);
+  if (refused.length === 0) return undefined;
+  return {
+    version: refused.map(keyOf).join(", "),
+    content: refused.map((e) => ({ output: e.data.output, reasons: e.data.reasons })),
+  };
+}
+
+function analyzerSources(
+  texts: AuthoredTexts,
+  { pkg, bundle, end }: FlownParts,
+  record: FlightRecord,
+  retry: number,
+): Sources {
   const asRecorded = keyOf(end);
   return present({
     "role-contract": roleContract(texts, "Session Analyzer"),
@@ -95,20 +114,21 @@ function analyzerSources(texts: AuthoredTexts, { pkg, bundle, end }: FlownParts,
       content: declaredRoute(runtimeMoves(record), pilotReplyCount(record), pkg),
     },
     "session-analyzer-output-schema": SCHEMA_SOURCES["session-analyzer-output-schema"],
+    "refused-session-analyzer-output": refusedOutputs(record, retry),
   });
 }
 
-function analyzerContextOf(texts: AuthoredTexts, record: FlightRecord): Result<Context> {
+function analyzerContextOf(texts: AuthoredTexts, record: FlightRecord, retry: number): Result<Context> {
   const parts = flownPartsOf(record);
   if (!parts.ok) return parts;
-  const context = assembleContext(SESSION_ANALYZER_INPUT_CONTRACT, analyzerSources(texts, parts.value, record));
+  const context = assembleContext(SESSION_ANALYZER_INPUT_CONTRACT, analyzerSources(texts, parts.value, record, retry));
   return context.ok
     ? context
     : notOk(`the Session Analyzer's context cannot be assembled: ${context.reasons.join("; ")}`);
 }
 
-function analyzerContext(texts: AuthoredTexts, record: FlightRecord): Context {
-  const context = analyzerContextOf(texts, record);
+function analyzerContext(texts: AuthoredTexts, record: FlightRecord, retry: number): Context {
+  const context = analyzerContextOf(texts, record, retry);
   if (!context.ok) throw new Error(context.reasons.join("; "));
   return context.value;
 }
@@ -203,7 +223,7 @@ export function stampNow(
   { texts, models }: Pick<SessionAnalyzerServices, "texts" | "models">,
   record: FlightRecord,
 ): Stamp | undefined {
-  const context = analyzerContextOf(texts, record);
+  const context = analyzerContextOf(texts, record, 0);
   return context.ok
     ? stampOf({
         component: "Session Analyzer",
@@ -219,16 +239,15 @@ export async function analyzeSession(services: SessionAnalyzerServices, data: un
   const { pilotId, record } = await jobFlight(services.store, flightId, "Session Analyzer");
   await recordDroppedDeclarations(services, pilotId, record);
   if (done(record)) return compareWhenBothExist(services, pilotId, flightId);
-  const context = analyzerContext(services.texts, record);
   const sources = checkSources(services.texts, record);
   const last = await retried(
-    (retry) =>
+    async (retry) =>
       generate(services, {
         pilotId,
         key: keyAt(flightId, "session analyzer", { retry }),
         component: "Session Analyzer",
         contract: SESSION_ANALYZER_INPUT_CONTRACT,
-        context,
+        context: analyzerContext(services.texts, await services.store.flight(pilotId, flightId), retry),
         model: services.models["Session Analyzer"],
         output: {
           name: "SessionAnalyzerOutput",
@@ -259,7 +278,7 @@ export async function sessionAnalyzerFailed(services: SessionAnalyzerServices, d
   const { flightId, retry } = jobDataOf("session-analyzer-failed", data);
   const { pilotId, record } = await jobFlight(services.store, flightId, "failed Session Analyzer");
   if (done(record)) return;
-  const context = analyzerContextOf(services.texts, record);
+  const context = analyzerContextOf(services.texts, record, retry);
   const reason = context.ok ? JOB_FAILED : context.reasons.join("; ");
   await writtenOnce(services.store, {
     ...keyAt(flightId, "session analyzer failed", { retry }),
