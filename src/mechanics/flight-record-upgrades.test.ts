@@ -198,3 +198,65 @@ describe("an older design-team read event reads as a note on the whole flight: i
     expect(upgraded(note, UPGRADES)).toEqual(note);
   });
 });
+
+describe("an older Session Analyzer Output's fact findings read as the facts it recorded as given (SA-07; #153)", () => {
+  const UNDECLARED = "given and not declared";
+  const TOO_EARLY = "given before its reveal condition was met";
+  const NOT_IN_THE_PACKAGE = "stated as fact and not in the package";
+  const analyzed = (output: object, outcome = "accepted") => ({
+    step: "session analyzer" as const,
+    turnIndex: 0,
+    schemaVersion: "0.14",
+    data: { outcome, output },
+  });
+  const finding = (turnIndex: number, factId: string, kind: string, quote = "Q.") => ({
+    turnIndex,
+    factId,
+    finding: kind,
+    quote,
+  });
+  const given = (turnIndex: number, factId: string, revealCondition: string, quote = "Q.") => ({
+    turnIndex,
+    factId,
+    revealCondition,
+    quote,
+  });
+  const statement = { turnIndex: 4, quote: "Said." };
+
+  test.each<[string, object[], object[]]>([
+    ["given and not declared", [finding(2, "f1", UNDECLARED)], [given(2, "f1", "met")]],
+    ["given before its condition", [finding(2, "f1", TOO_EARLY)], [given(2, "f1", "not met")]],
+    [
+      "not in the package",
+      [{ ...statement, finding: NOT_IN_THE_PACKAGE }],
+      [{ ...statement, revealCondition: "not in the package" }],
+    ],
+    [
+      "both for one fact at one turn",
+      [finding(2, "f1", UNDECLARED), finding(2, "f1", TOO_EARLY, "Early.")],
+      [given(2, "f1", "not met", "Early.")],
+    ],
+    [
+      "both for one fact at two turns",
+      [finding(2, "f1", UNDECLARED), finding(3, "f1", TOO_EARLY)],
+      [given(2, "f1", "met"), given(3, "f1", "not met")],
+    ],
+    [
+      "both at one turn for two facts",
+      [finding(2, "f1", UNDECLARED), finding(2, "f2", TOO_EARLY)],
+      [given(2, "f1", "met"), given(2, "f2", "not met")],
+    ],
+    ["none", [], []],
+  ])("%s", (_name, factFindings, givenFacts) => {
+    expect(upgraded(analyzed({ factFindings, unknowable: ["kept"] }), UPGRADES)).toEqual(
+      analyzed({ givenFacts, unknowable: ["kept"] }),
+    );
+  });
+
+  test("a refused older output, and an output already in the new shape, are unchanged", () => {
+    const refused = analyzed({ factFindings: [finding(2, "f1", UNDECLARED)] }, "refused");
+    const present = analyzed({ givenFacts: [given(2, "f1", "met")] });
+    expect(upgraded(refused, UPGRADES)).toEqual(refused);
+    expect(upgraded(present, UPGRADES)).toEqual(present);
+  });
+});

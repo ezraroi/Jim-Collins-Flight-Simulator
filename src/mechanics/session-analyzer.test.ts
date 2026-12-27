@@ -195,6 +195,18 @@ const analyzerCalls = (record: FlightRecord) =>
 const analyzerRequests = (fake: FakeAnthropic) => fake.requests.filter((r) => r.role === "session analyzer");
 const steps = (record: FlightRecord, step: FlightEvent["step"]) => record.filter((e) => e.step === step);
 
+const REFUSED_OUTPUT = "refused-session-analyzer-output";
+const refusedOutputIn = (call: AnalyzerEvent | undefined) => {
+  if (call === undefined) throw new Error("a Session Analyzer call was expected");
+  return contextPartsOf(call).find((p) => p.artifact === REFUSED_OUTPUT)?.content;
+};
+const misquoting = (quote: string): ScriptedReply => ({
+  report: (o) => ({
+    ...o,
+    observations: [{ id: "o1", statement: "An observation.", evidence: [{ from: "pilot", quote }] }],
+  }),
+});
+
 const scaffolded = (reason = "The diagnosis is untested.", statement = "We could stop here.") => ({
   move: {
     ...turn(2).move,
@@ -314,6 +326,83 @@ describe("End flight queues the Session Analyzer's job, whose output passes its 
     expect(steps(record, "session evidence package")).toEqual([]);
     expect(steps(record, "undeclared-help comparison")).toEqual([]);
     expect(await debriefOf(store(), pilotId)).toEqual(shown);
+  });
+});
+
+describe("a retry corrects the outputs refused so far in its run, each given with its reasons; the first attempt of every run is given none (SA-01; MVP §11, *The Run Harness*; #153)", () => {
+  const failing: ScriptedReply = { status: 500 };
+  const givenBack = (...calls: (AnalyzerEvent | undefined)[]) =>
+    calls.map((c) => ({ output: c?.data.output, reasons: c?.data.reasons }));
+
+  test("the second attempt is given the first refused output with its reasons, the third both, in its context and in the request sent", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    const fake = fakeAnthropic({ "session analyzer": [misquoting("PLANTED-FIRST"), misquoting("PLANTED-SECOND")] });
+    await analyzeSession(servicesWith(fake), analysis);
+    const calls = analyzerCalls(await store().flight(pilotId, flightId));
+    const [first, second, third] = calls;
+    expect(calls.map((c) => c.data.outcome)).toEqual(["refused", "refused", "accepted"]);
+    expect(first?.data.reasons).toEqual([expect.stringContaining("SA-03: observation o1")]);
+    expect(refusedOutputIn(first)).toBeUndefined();
+    expect(refusedOutputIn(second)).toEqual(givenBack(first));
+    expect(refusedOutputIn(third)).toEqual(givenBack(first, second));
+    const sent = analyzerRequests(fake).map((r) => JSON.stringify(r.body));
+    expect(sent.map((body) => [body.includes("PLANTED-FIRST"), body.includes("PLANTED-SECOND")])).toEqual([
+      [false, false],
+      [true, false],
+      [true, true],
+    ]);
+  });
+
+  test("an output its schema refuses is given back too", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    const shapeless: ScriptedReply = { report: (o) => ({ ...o, unknowable: [] }) };
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [shapeless] })), analysis);
+    const [first, second] = analyzerCalls(await store().flight(pilotId, flightId));
+    expect(first?.data.reasons).toEqual([expect.stringContaining("unknowable")]);
+    expect(refusedOutputIn(second)).toEqual(givenBack(first));
+  });
+
+  test("a failed call gives nothing to correct, and the retry after it still carries the output refused before it", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    const replies = [misquoting("PLANTED-FIRST"), failing];
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": replies })), analysis);
+    const calls = analyzerCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => c.data.outcome)).toEqual(["refused", "failed", "accepted"]);
+    expect(refusedOutputIn(calls[2])).toEqual(givenBack(calls[0]));
+  });
+
+  test("a job run again after a crash builds the retry's context from the record", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    const crashesAtTheRetry = {
+      ...store(),
+      append: async (event: FlightEvent) => {
+        if (event.step === "session analyzer" && event.retry === 1) throw new Error("planted crash");
+        return store().append(event);
+      },
+    };
+    const refusing = fakeAnthropic({ "session analyzer": [misquoting("PLANTED-FIRST")] });
+    await expect(analyzeSession({ ...servicesWith(refusing), store: crashesAtTheRetry }, analysis)).rejects.toThrow(
+      "planted crash",
+    );
+    const again = fakeAnthropic();
+    await analyzeSession(servicesWith(again), analysis);
+    const calls = analyzerCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => c.data.outcome)).toEqual(["refused", "accepted"]);
+    expect(refusedOutputIn(calls[1])).toEqual(givenBack(calls[0]));
+    expect(analyzerRequests(again)[0]?.body).toEqual(analyzerRequests(refusing)[1]?.body);
+  });
+
+  test("a later run starts without the outputs an earlier run had refused", async () => {
+    const { pilotId, flightId, analysis } = await flownAndEnded();
+    const refused = misquoting("PLANTED-EARLIER");
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [refused, refused, refused] })), analysis);
+    const fake = fakeAnthropic({ "session analyzer": [misquoting("PLANTED-LATER")] });
+    await analyzeSession(servicesWith(fake), { flightId, retry: 3 });
+    const calls = analyzerCalls(await store().flight(pilotId, flightId));
+    expect(calls.map((c) => c.retry)).toEqual([0, 1, 2, 3, 4]);
+    expect(refusedOutputIn(calls[3])).toBeUndefined();
+    expect(refusedOutputIn(calls[4])).toEqual(givenBack(calls[3]));
+    expect(JSON.stringify(analyzerRequests(fake).map((r) => r.body))).not.toContain("PLANTED-EARLIER");
   });
 });
 
@@ -538,7 +627,7 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
     const { calls } = await run();
     const first = call(calls, 1);
     expect(contextPartsOf(first).map((p) => p.artifact)).toEqual(
-      SESSION_ANALYZER_INPUT_CONTRACT.required.map((r) => r.artifact),
+      SESSION_ANALYZER_INPUT_CONTRACT.required.map((r) => r.artifact).filter((a) => a !== REFUSED_OUTPUT),
     );
     const prompt = String(part(first, "role-contract"));
     expect(prompt).toMatch(/^## Part 2\. /);
@@ -554,8 +643,9 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
   });
 
   test("a marker planted in every input the contract forbids — the scaffold's reason and the end proposal's ground, a turn refused on its Move, the Evaluation Report, the Feedback Record, the Brief, a rejected package, the Quality Gate Report, the Designer Output, the Runtime's and other roles' texts, and another flight's and another pilot's records — appears nowhere in any request", async () => {
-    const { fake, calls } = await run();
-    expect(analyzerRequests(fake)).toHaveLength(2);
+    const { fake, calls } = await run([{ status: 500 }, misquoting("PLANTED-OWN-OUTPUT")]);
+    expect(analyzerRequests(fake)).toHaveLength(3);
+    expect(JSON.stringify(refusedOutputIn(call(calls, 2)))).toContain("PLANTED-OWN-OUTPUT");
     const sent = JSON.stringify([...analyzerRequests(fake).map((r) => r.body), ...calls.map((c) => c.data.context)]);
     for (const planted of [MARKER, REASON, STATEMENT, REFUSED, REFUSED_GAP, REFUSED_REASON, REPORT])
       expect(sent).not.toContain(planted);
@@ -597,7 +687,7 @@ describe("the Session Analyzer's context holds exactly what its Role Input Contr
     expect(first.data.stamp.producedWith).toMatchObject(Object.fromEntries(parts.map((p) => [p.artifact, p.version])));
   });
 
-  test("each retry is sent the same context, and assembling twice from the same inputs gives the same context", async () => {
+  test("a retry after a failed call is sent the same context, and assembling twice from the same inputs gives the same context", async () => {
     const { calls } = await run();
     expect(call(calls, 1).data.context).toEqual(call(calls, 0).data.context);
     const sources = Object.fromEntries(
@@ -728,6 +818,18 @@ describe("the sweep reads from the record what each ended flight still owes, and
       (o) => o.flightId === flightId,
     );
     expect(listed?.stands.stands === "failed for good" ? listed.stands.reason : "").toContain("output limit");
+  });
+
+  test("a flight whose three outputs were all refused stays failed for good through repeated sweeps, and is owed again when a version changes (#153)", async () => {
+    const { flightId, analysis } = await flownAndEnded();
+    const refused = misquoting("PLANTED-MISQUOTE");
+    await analyzeSession(servicesWith(fakeAnthropic({ "session analyzer": [refused, refused, refused] })), analysis);
+    for (const hours of [1, 2, 24 * 30]) {
+      await swept(minutesFromNow(60 * hours));
+      expect(await queued("session-analyzer", flightId)).toEqual([]);
+    }
+    await swept(now(), bumpedContract());
+    expect(await queued("session-analyzer", flightId)).toEqual([{ flightId, retry: 3 }]);
   });
 
   test("after a new Role Contract version, the same failed flight is owed again and the sweep runs it with no command", async () => {

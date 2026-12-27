@@ -11,6 +11,17 @@ export const PACKAGE_ATTEMPTS = ["1", "2", "3"] as const;
 export const nextRequest = (made: readonly { retry: number }[]): number =>
   Math.max(0, ...made.map((e) => Math.floor(e.retry / MODEL_CALL_ATTEMPTS) + 1)) * MODEL_CALL_ATTEMPTS;
 
+export const firstRetryOf = (retry: number): number => retry - (retry % MODEL_CALL_ATTEMPTS);
+
+// MVP §11, *The Run Harness*; RC-01, SA-01
+export const refusedSoFar = <C extends { retry: number; data: { outcome: string } }>(
+  calls: readonly C[],
+  retry: number,
+): C[] =>
+  calls
+    .filter((c) => c.retry >= firstRetryOf(retry) && c.retry < retry && c.data.outcome === "refused")
+    .sort((a, b) => a.retry - b.retry);
+
 interface Attempt {
   retry: number;
   data: { error?: { atUsageLimit?: true | undefined } | undefined };

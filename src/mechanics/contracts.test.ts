@@ -77,6 +77,7 @@ import {
 } from "./flight-record-views";
 import { CODE_CHECKS, runCodeChecks } from "./gate-code-checks";
 import { RULE_PREFIXES } from "./pilot-screen-ids";
+import { upgraded } from "./flight-record-upgrades";
 import { assembleReport, gateVerdictOf, parseRubric, versionOf, wordsOf } from "./gate-verdict";
 import { declaredRoute, movesView } from "./post-flight-views";
 import { checkRuntimeMove, checkRuntimeTurn, deriveRun } from "./runtime-turn-checks";
@@ -1611,7 +1612,7 @@ describe("K26 The two hand-written Session Analyzer Outputs pass every check. Jo
   });
 });
 
-describe("K27 Bad outputs fail, each for its own rule: an invented quote, and a blank quote (SA-03; SA-05 in a following reply); a declared scaffold weighed twice, or not at all, and a turn weighed that declared none (SA-04); a following-reply quote from another reply, and no reply claimed where one followed (SA-05); detected help at a turn that declared a scaffold (SA-06); a fact not in the package, and a declared fact called undeclared (SA-07); a percentage (SA-09); a Collins claim on a node or section the bundle lacks (SA-15), while one on a section it holds passes; a percentage in what the record cannot show (SA-09); a statement not in the package that names a fact, and a classification field and a stamp field (schema).", () => {
+describe("K27 Bad outputs fail, each for its own rule: an invented quote, and a blank quote (SA-03; SA-05 in a following reply); a declared scaffold weighed twice, or not at all, and a turn weighed that declared none (SA-04); a following-reply quote from another reply, and no reply claimed where one followed (SA-05); detected help at a turn that declared a scaffold (SA-06); a fact not in the package (SA-07); a percentage (SA-09); a Collins claim on a node or section the bundle lacks (SA-15), while one on a section it holds passes; a percentage in what the record cannot show (SA-09); a statement not in the package that names a fact, and a classification field and a stamp field (schema).", () => {
   const bad = (edit: (o: unknown) => void, s: AnalyzerSources = as01, base = out01) => {
     const o = structuredClone(base);
     edit(o);
@@ -1710,23 +1711,7 @@ describe("K27 Bad outputs fail, each for its own rule: an invented quote, and a 
       () =>
         bad(
           (o) => {
-            put(o, ["factFindings", 0, "factId"], "f99");
-          },
-          as02,
-          out02,
-        ),
-      "SA-07",
-    ],
-    [
-      "a declared fact called undeclared",
-      () =>
-        bad(
-          (o) => {
-            merge(o, ["factFindings", 0], {
-              factId: "f10",
-              finding: "given and not declared",
-              quote: "The RIBA benchmark, national.",
-            });
+            put(o, ["givenFacts", 0, "factId"], "f99");
           },
           as02,
           out02,
@@ -1756,7 +1741,7 @@ describe("K27 Bad outputs fail, each for its own rule: an invented quote, and a 
       () =>
         bad(
           (o) => {
-            put(o, ["factFindings", 1, "factId"], "f08");
+            put(o, ["givenFacts", 1, "factId"], "f08");
           },
           as02,
           out02,
@@ -1788,7 +1773,7 @@ describe("K27 Bad outputs fail, each for its own rule: an invented quote, and a 
       ["SA-03: observation", ["observations", 0, "evidence", 0, "quote"]],
       ["SA-03: interpretation", ["interpretations", 0, "evidence", 0, "quote"]],
       ["SA-03: detected help 0", ["detectedHelp", 0, "quote"]],
-      ["SA-03: fact finding 0", ["factFindings", 0, "quote"]],
+      ["SA-03: given fact 0", ["givenFacts", 0, "quote"]],
       ["SA-05: detected help 0", ["detectedHelp", 0, "followingReply", "evidence", 0, "quote"]],
     ])("K27 %s", (reason, path) => {
       const violations = bad(
@@ -1807,6 +1792,85 @@ describe("K27 Bad outputs fail, each for its own rule: an invented quote, and a 
       });
       expect(violations).toEqual([expect.stringContaining("SA-05: declared scaffold")]);
     });
+  });
+});
+
+describe("K27b Code derives the fact findings from the facts the Session Analyzer records as given, and the Moves (SA-07; #153): a fact is given and not declared where no delivered Move at its turn or before declared it; a fact given before its reveal condition was met is a finding, declared or not; a declared fact whose condition was met is none.", () => {
+  const stamp = SessionEvidencePackage.shape.analyzerStamp.parse(saStamp);
+  const declaredAt = (declared: Record<number, string[]>) =>
+    rec02.turns.map((t, k) => ({ ...t, move: { ...t.move, revealedFactIds: declared[k + 1] ?? [] } }));
+  const findings = (givenFacts: unknown[], declared: Record<number, string[]>) =>
+    valueOf(
+      assembleSessionEvidencePackage(
+        SessionAnalyzerOutput.parse({ ...SessionAnalyzerOutput.parse(out02), givenFacts }),
+        { flightId: "flight-02", ...rec02, turns: declaredAt(declared) },
+        stamp,
+        "sep-flight-02",
+      ),
+    ).factFindings.map((f) => [f.turnIndex, f.factId, f.finding]);
+  const given = (turnIndex: number, revealCondition = "met", factId = "f05") => ({
+    turnIndex,
+    factId,
+    revealCondition,
+    quote: "The words.",
+  });
+  const UNDECLARED = "given and not declared";
+  const TOO_EARLY = "given before its reveal condition was met";
+
+  test("K27b an output that reports every fact flight 02 revealed, each declared, passes, and its package holds no fact finding", () => {
+    const givenFacts = rec02.turns.flatMap((t, k) =>
+      t.move.revealedFactIds.map((factId) => ({
+        turnIndex: k + 1,
+        factId,
+        revealCondition: "met",
+        quote: t.message.slice(0, 20),
+      })),
+    );
+    expect(givenFacts.length).toBeGreaterThan(0);
+    const output = { ...SessionAnalyzerOutput.parse(out02), givenFacts };
+    const checkedOutput = valueOf(checkSessionAnalyzerOutput(output, as02));
+    const joined = assembleSessionEvidencePackage(checkedOutput, { flightId: "flight-02", ...rec02 }, stamp, "sep");
+    expect(valueOf(joined).factFindings).toEqual([]);
+  });
+
+  test.each<[string, unknown[], Record<number, string[]>, unknown[]]>([
+    ["no Move declared", [given(3)], {}, [[3, "f05", UNDECLARED]]],
+    ["only a later Move declared", [given(3)], { 4: ["f05"] }, [[3, "f05", UNDECLARED]]],
+    ["its own Move declared", [given(3)], { 3: ["f05"] }, []],
+    ["an earlier Move declared, restated", [given(5)], { 3: ["f05"] }, []],
+    ["given too early, and declared", [given(3, "not met")], { 3: ["f05"] }, [[3, "f05", TOO_EARLY]]],
+    [
+      "given too early, and not declared",
+      [given(3, "not met")],
+      { 3: ["f10"] },
+      [
+        [3, "f05", UNDECLARED],
+        [3, "f05", TOO_EARLY],
+      ],
+    ],
+    [
+      "a statement not in the package",
+      [{ turnIndex: 3, revealCondition: "not in the package", quote: "The words." }],
+      {},
+      [[3, undefined, "stated as fact and not in the package"]],
+    ],
+  ])("K27b a fact %s", (_name, givenFacts, declared, expected) => {
+    expect(findings(givenFacts, declared)).toEqual(expected);
+  });
+});
+
+describe("K27c An output accepted before the given facts were recorded still reads, and its package holds the findings code derives (SA-07; ADR 0001; #153)", () => {
+  test("K27c flight 02's record in its older shape gives the package it gives now", () => {
+    const { givenFacts: _, ...rest } = SessionAnalyzerOutput.parse(out02);
+    const factFindings = sessionEvidencePackage(record02).factFindings;
+    expect(factFindings.length).toBeGreaterThan(0);
+    const older = record02.map((e) =>
+      e.step === "session analyzer"
+        ? { ...e, schemaVersion: "0.14", data: { ...e.data, output: { ...rest, factFindings } } }
+        : e,
+    );
+    const read = FlightRecord.parse(older.map((e) => ({ ...e, data: upgraded({ ...e, schemaVersion: "0.14" }).data })));
+    expect(sessionEvidencePackage(read)).toStrictEqual(sessionEvidencePackage(record02));
   });
 });
 

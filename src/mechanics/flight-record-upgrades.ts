@@ -35,6 +35,39 @@ function routeNamingItsLabel(output: unknown): unknown {
   return { ...report.data, classification: { ...report.data.classification, routeNamesLabel: true } };
 }
 
+const OlderFactFinding = z.object({
+  turnIndex: z.number(),
+  factId: z.string().optional(),
+  finding: z.enum([
+    "given and not declared",
+    "given before its reveal condition was met",
+    "stated as fact and not in the package",
+  ]),
+  quote: z.string(),
+});
+type OlderFactFinding = z.infer<typeof OlderFactFinding>;
+const WithFactFindings = z.looseObject({ factFindings: z.array(OlderFactFinding) });
+
+const REVEAL_CONDITIONS = {
+  "given and not declared": "met",
+  "given before its reveal condition was met": "not met",
+  "stated as fact and not in the package": "not in the package",
+} as const satisfies Record<OlderFactFinding["finding"], string>;
+
+function givenFactsOf(findings: readonly OlderFactFinding[]) {
+  const alsoTooEarly = (f: OlderFactFinding) =>
+    f.finding === "given and not declared" &&
+    findings.some(
+      (other) =>
+        other.finding === "given before its reveal condition was met" &&
+        other.turnIndex === f.turnIndex &&
+        other.factId === f.factId,
+    );
+  return findings
+    .filter((f) => !alsoTooEarly(f))
+    .map(({ finding, ...given }) => ({ ...given, revealCondition: REVEAL_CONDITIONS[finding] }));
+}
+
 /** MVP §11, *The flight record*; ADR 0001 */
 export const UPGRADES: readonly Upgrade[] = [
   // #114; DR-0024
@@ -92,6 +125,17 @@ export const UPGRADES: readonly Upgrade[] = [
       const read = DesignTeamRead.safeParse(data);
       if (!read.success) return data;
       return { writtenBy: read.data.readBy, text: `${read.data.why}\n${read.data.findings}`, on: "the flight" };
+    },
+  },
+  // #153; SA-07
+  {
+    to: "0.15",
+    step: "session analyzer",
+    output: (output) => {
+      const older = WithFactFindings.safeParse(output);
+      if (!older.success) return output;
+      const { factFindings, ...rest } = older.data;
+      return { ...rest, givenFacts: givenFactsOf(factFindings) };
     },
   },
 ];

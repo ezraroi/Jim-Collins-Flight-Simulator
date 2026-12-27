@@ -11,7 +11,7 @@ import { flownPackage, languageOf, runtimeConversation } from "./flight-record-v
 import { firstCallChoice, type ModelChoice, type Models } from "./models";
 import { file, flightLanguageText, roleContract } from "./preparation-sources";
 import { reasonsOf } from "./result";
-import { MODEL_CALL_ATTEMPTS, retried } from "./retry";
+import { refusedSoFar, retried } from "./retry";
 import { checkRuntimeMove, checkRuntimeTurn, type RunState } from "./runtime-turn-checks";
 import { keyAt } from "./flight-record-store";
 import { SCHEMA_SOURCES } from "./schema-sources";
@@ -75,11 +75,10 @@ function capabilityText(texts: AuthoredTexts, aim: string): Source | undefined {
 }
 
 function refusedTurns(record: FlightRecord, turnIndex: number, retry: number): Source | undefined {
-  const from = retry - (retry % MODEL_CALL_ATTEMPTS);
-  const refused = record
-    .filter(isRuntime)
-    .filter((e) => e.turnIndex === turnIndex && e.retry >= from && e.retry < retry && e.data.outcome === "refused")
-    .sort((a, b) => a.retry - b.retry);
+  const refused = refusedSoFar(
+    record.filter(isRuntime).filter((e) => e.turnIndex === turnIndex),
+    retry,
+  );
   if (refused.length === 0) return undefined;
   return {
     version: refused.map(keyOf).join(", "),

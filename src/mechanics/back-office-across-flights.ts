@@ -1,5 +1,5 @@
 import { MODEL_CALL_STEPS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
-import { FactFinding, SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
+import { GivenFact, SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import type { LlmComponent } from "@/authored/stamp.schema";
 import { authoredText, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
@@ -128,7 +128,7 @@ const analyzerOutputs = (record: FlightRecord) =>
     .slice(-1)
     .map((e) => SessionAnalyzerOutput.parse(e.data.output));
 
-const NOT_IN_THE_PACKAGE = FactFinding.shape.finding.enum["stated as fact and not in the package"];
+const NOT_IN_THE_PACKAGE = GivenFact.shape.revealCondition.enum["not in the package"];
 
 const NO_DECISION = "no decision";
 const DECISION_FAILED = "decision failed";
@@ -271,7 +271,7 @@ const DEFINITIONS: CountDefinition[] = [
       analyzerOutputs(record).map((output) => ({
         what: "Runtime",
         versions: versionsIn(record, ["Runtime", "Session Analyzer"]),
-        counted: output.factFindings.filter((f) => f.finding === NOT_IN_THE_PACKAGE).length,
+        counted: output.givenFacts.filter((f) => f.revealCondition === NOT_IN_THE_PACKAGE).length,
         outOf: null,
       })),
   },

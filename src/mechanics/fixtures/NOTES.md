@@ -63,3 +63,5 @@ The packages carry no version stamp: no model writes its own, and code records a
 **Changed on 19 December 2026** (#157): with the Flight Package schema at version 0.15, the client's role in each package and record is split into a job title and the organization's name: *CEO* and *Brookline Provisions* in flight 01, *Managing partner* and *Merrow & Vance* in flight 02. Both names were in the role's own words and in the scene; *second-generation* is left to flight 01's scene, which also says it.
 
 **Changed on 19 December 2026** (#161): with the Evaluation Report schema at version 0.9, the routes of the two reports, in the `-evaluation` files and in the two records, no longer name their label, since code writes the sentence that does (EV-07).
+
+**Changed on 27 December 2026** (#153): with the Session Analyzer Output schema at version 0.5, the `factFindings` of the two `-session-analyzer-output` files and the two records became `givenFacts`, carried across as `flight-record-upgrades.ts` carries an older output. They therefore hold only what was a finding before, and not every fact each flight's Runtime gave, which SA-07 now asks for.
