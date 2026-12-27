@@ -14,6 +14,7 @@ import { modelClient } from "./src/mechanics/generate";
 import { modelsOf } from "./src/mechanics/models";
 import { openingCard } from "./src/mechanics/opening-card";
 import { practiceSelectionPolicy } from "./src/mechanics/practice-selection-policy";
+import { claudeSubscription } from "./src/mechanics/claude-subscription";
 import { packageAttempt, prepareFlight } from "./src/mechanics/prepare-flight";
 import { notOkWith, ok, type Result } from "./src/mechanics/result";
 import { PACKAGE_ATTEMPTS } from "./src/mechanics/retry";
@@ -24,7 +25,7 @@ const OPENINGS = 20;
 const MOST_FLIGHTS = 32;
 const AT_ONCE = 3;
 
-const [folder, fake] = process.argv.slice(2);
+const [folder, fake, mode] = process.argv.slice(2);
 if (folder === undefined) throw new Error("name the folder the results go in");
 const settings = loadModelSettings();
 const client = modelClient(settings);
@@ -165,6 +166,50 @@ function nextFlight(started: Set<string>): string | undefined {
   );
   if (!asked.ok) throw new Error(asked.reasons.join("; "));
   return flightId;
+}
+
+const COMPARED = 15;
+
+async function firstCallOf(index: number): Promise<string> {
+  const flightId = `16700000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`;
+  if (recordOf(flightId).some((e) => e.step === "package designer")) return flightId;
+  const send = settings.subscriptionToken === undefined ? fetch : claudeSubscription(settings.subscriptionToken);
+  let calls = 0;
+  const once: typeof fetch = (input, init) =>
+    ++calls === 1 ? send(input, init) : Promise.reject(new Error("only the first call is compared"));
+  const one = { ...services, client: modelClient(settings, once) };
+  const asked = added(flightId, () =>
+    ok(
+      FlightEvent.parse({
+        ...keyAt(flightId, "request"),
+        pilotId: flightId,
+        at: systemClockAndIds.now(),
+        data: { language: "english" },
+      }),
+    ),
+  );
+  if (!asked.ok && recordOf(flightId).length === 0) throw new Error(asked.reasons.join("; "));
+  await prepareFlight(one, { flightId });
+  await packageAttempt(one, { flightId, attempt: "1" });
+  return flightId;
+}
+
+if (mode === "compare") {
+  let next = 0;
+  const compare = async () => {
+    while (next < COMPARED && !run.stopped) {
+      const flightId = await firstCallOf(next++);
+      const first = recordOf(flightId).find((e) => e.step === "package designer");
+      if (first?.step !== "package designer") continue;
+      if (atUsageLimit(first)) run.stopped = true;
+      const { outcome, reasons, error, output, stamp, usage } = first.data;
+      const end = typeof output === "string" ? output.slice(-12) : "";
+      const contract = stamp.producedWith["role-contract"];
+      console.log(JSON.stringify({ flightId, contract, outcome, reasons, error, end, usage }));
+    }
+  };
+  await Promise.all([compare(), compare()]);
+  process.exit(run.stopped ? 2 : 0);
 }
 
 const started = new Set<string>();
