@@ -81,7 +81,7 @@ const Fact = z.discriminatedUnion("status", [
       status: z
         .literal("initially-visible")
         .describe(
-          "The initial scene tells this fact: nothing missing from the scene would change the pilot's advice. A fact the scene does not tell has another status.",
+          "The initial scene tells this fact: no part of it is missing that would change the pilot's advice. A fact the scene does not tell has another status.",
         ),
     })
     .strict(),

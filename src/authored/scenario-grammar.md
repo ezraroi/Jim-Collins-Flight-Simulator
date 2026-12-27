@@ -53,9 +53,9 @@ The strategic structure is the Package Designer's intent. It is not a truth abou
 The material reality of the simulation. It is fixed before the flight begins, and the Runtime may not improvise material reality beyond it. It holds:
 
 - **facts**, each with an identifier and exactly one status:
-  - *initially visible* — the initial scene tells it: nothing missing from the scene would change the pilot's advice. A belief or a plan of the client is initially visible on the same condition as any other fact;
+  - *initially visible* — the initial scene tells it: no part of the fact is missing that would change the pilot's advice. A belief or a plan of the client is initially visible on the same condition as any other fact;
   - *revealable* — fixed, and given to the pilot only when the pilot's question reaches it;
-  - *explicitly unknown* — nobody in the scene can establish it; the fact's statement says what is not established;
+  - *explicitly unknown* — nobody in the scene can establish it, also when the scene mentions it; the fact's statement says what is not established;
   - *unavailable to the simulated client* — the simulated client does not have it and cannot get it;
 - for each revealable fact, a **reveal condition**: what a pilot's question must reach for the fact to be given. A reveal condition names a subject. It is never an exact wording. A revealable fact that a valid perturbation introduces may have none;
 - for each fact, its **source status**: simulator-generated, or grounded in the Collins graph with the source it came from;
