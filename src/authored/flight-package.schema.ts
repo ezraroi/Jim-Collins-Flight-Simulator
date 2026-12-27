@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { INDUSTRIES, ORGANIZATIONAL_FORMS } from "./variation-policy";
 
-export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.15";
+export const FLIGHT_PACKAGE_SCHEMA_VERSION = "0.16";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -74,7 +74,17 @@ const factBase = {
 
 /** SG §1.6; SC §8.3 */
 const Fact = z.discriminatedUnion("status", [
-  z.object({ ...factBase, status: z.literal("initially-visible") }).strict(),
+  z
+    .object({
+      ...factBase,
+      // SG §1.6
+      status: z
+        .literal("initially-visible")
+        .describe(
+          "The initial scene tells this fact: nothing missing from the scene would change the pilot's advice. A fact the scene does not tell has another status.",
+        ),
+    })
+    .strict(),
   z
     .object({
       ...factBase,
@@ -152,7 +162,7 @@ const SceneSource = z
 const perturbationBase = { id, description: text };
 const introducesFactIds = z.array(id);
 const PRESSES_ONLY =
-  "Every fact the client states in it that the opening does not show, by ID, each already in the Scenario World. Empty when the client states none and only presses, objects, asks, or limits this conversation.";
+  "Every fact the client states in it that the opening card does not show, by ID, each already in the Scenario World. Empty when the client states none and only presses, objects, asks, or limits this conversation.";
 const PerturbationInstance = z.discriminatedUnion("kind", [
   z
     .object({
