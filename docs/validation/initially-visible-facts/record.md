@@ -39,4 +39,4 @@ The 20 openings took 31 flights. In 11, a model call and its two retries were re
 - **The two readers disagree on retelling**: 2 and 4 of 20.
 - **Every Practice Brief was for a pilot with no earlier flight**, so none asked for structural differences from an earlier package.
 
-The runner is `trial-167.ts` at commit `3daebcc`. The openings with both readers' answers, the records and the comparison are on Roi's laptop, in `.trial-167/`, outside git.
+The runner is `trial-167.ts` at commit `3daebcc`. The openings with both readers' answers, the records and the comparison were never in git, and were deleted from Roi's laptop on 28 December 2026, so the results above can no longer be checked against them.
