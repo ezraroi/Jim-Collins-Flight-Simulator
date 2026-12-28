@@ -1,6 +1,6 @@
 # Collins grounding policy
 
-**Version:** 0.9 **Date:** 14 December 2026 **Owner:** Roi
+**Version:** 0.10 **Date:** 28 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Collins Evidence Bundle records the version it was composed under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the policy SC §6.8 defers to. A model reads only the Parts its Role Input Contract names, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
@@ -128,7 +128,7 @@ For a correction of Collins content, the system SHOULD retrieve and re-examine t
 - **Status labels the pilot can see.** PC §8.4 asks at `SHOULD` for visible labels. Under CG-14 a pilot does not see whether a claim rested on source text or on a generated report.
 - **Whether Collins can be secondary across many flights** (PC P14). Every flight starts from a drawn concept. P14's pattern claim is over the scenario mix, and no single flight settles it.
 - **Cases that fit the aim.** The two cases are drawn, not chosen, so they may fit a flight's aim poorly.
-- **Articles.** A component can attribute exact words to Collins only from a tool or from the book excerpts a concept node carries. Of the drawable concepts, Five Stages of Decline carries under 600 characters of excerpt; the others carry 2,800 or more.
+- **Articles.** A component can attribute exact words to Collins only from a tool or from the book excerpts a concept node carries.
 - **A *What It Is NOT* section for every concept.** Level 5 Leadership has none under that heading, so as an adjacent concept it brings its *Essence* only.
 - **Collins material after the flight beyond a dispute.** A dispute's contexts receive the one entry the pilot picked (CG-27); nothing else is added after the flight (DR-0021).
 - **The Pilot Model LLM.** SC §6.8 names it; the MVP does not have one.
