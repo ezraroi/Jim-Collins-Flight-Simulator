@@ -26,7 +26,7 @@ WHERE p.address = :'address';
 const FLOWN = `
 SELECT coalesce((
   SELECT jsonb_set(
-    (first.data->'output'->'package')::jsonb || (second.data->'output'->'package')::jsonb,
+    ((first.data->'output')::jsonb || (second.data->'output')::jsonb) - 'collinsResponses',
     '{scenarioWorld,simulatedClient,name}',
     (brief.data->'scenarioVariationConstraints'->'simulatedClientName')::jsonb
   )
