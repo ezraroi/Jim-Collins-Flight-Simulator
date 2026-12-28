@@ -1,6 +1,6 @@
 # Scenario grammar
 
-**Version:** 0.8 **Date:** 19 December 2026 **Owner:** Roi
+**Version:** 0.9 **Date:** 27 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package records the version it was generated under.
 **Kind:** An authored artifact (MVP §12) and a domain definition (SC §19.2). It is the grammar PC §17.1 requires: stated in advance of the scenarios it governs, and separate from whatever generates within it. A model reads its numbered Parts only, each rule's *Force* and *Read from* without their citations; the rest of this file is for people (MVP §11, *How a request is built*).
 
@@ -24,7 +24,7 @@ A scenario is the whole of these elements; the scene is what the pilot is shown 
 
 ### 1.1 Initial scene — `initialScene`
 
-The concrete strategic situation as the pilot first meets it. The pilot reads it before the simulated client's first message. It gives the pilot every initially visible fact, including what the client believes or plans.
+The concrete strategic situation as the pilot first meets it. The pilot reads it before the simulated client's first message. It gives the pilot every initially visible fact.
 
 ### 1.2 The pilot's role — `pilotRole`
 
@@ -53,9 +53,9 @@ The strategic structure is the Package Designer's intent. It is not a truth abou
 The material reality of the simulation. It is fixed before the flight begins, and the Runtime may not improvise material reality beyond it. It holds:
 
 - **facts**, each with an identifier and exactly one status:
-  - *initially visible* — the pilot has it from the initial scene;
+  - *initially visible* — the initial scene tells it: no part of the fact is missing that would change the pilot's advice. A belief or a plan of the client is initially visible on the same condition as any other fact;
   - *revealable* — fixed, and given to the pilot only when the pilot's question reaches it;
-  - *explicitly unknown* — nobody in the scene can establish it; the fact's statement says what is not established;
+  - *explicitly unknown* — nobody in the scene can establish it, also when the scene mentions it; the fact's statement says what is not established;
   - *unavailable to the simulated client* — the simulated client does not have it and cannot get it;
 - for each revealable fact, a **reveal condition**: what a pilot's question must reach for the fact to be given. A reveal condition names a subject. It is never an exact wording. A revealable fact that a valid perturbation introduces may have none;
 - for each fact, its **source status**: simulator-generated, or grounded in the Collins graph with the source it came from;
