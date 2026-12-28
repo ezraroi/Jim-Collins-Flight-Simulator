@@ -69,7 +69,7 @@ const issuesOf = (error: z.ZodError): string[] =>
   error.issues.map((i) => `${i.path.map(String).join(".")}: ${i.message}`);
 
 // DC-25; RB-04
-function unreachableSeparatingFacts({ package: pkg }: DesignerTurn1Output): string[] {
+function unreachableSeparatingFacts(pkg: DesignerTurn1Output): string[] {
   const { separatingFactIds } = pkg.strategicStructure;
   return pkg.scenarioWorld.facts
     .filter((f) => separatingFactIds.includes(f.id))

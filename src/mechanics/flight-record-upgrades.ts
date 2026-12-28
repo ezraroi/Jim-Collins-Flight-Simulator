@@ -24,6 +24,8 @@ const FirstTurn = z.looseObject({
   package: z.looseObject({ scenarioWorld: z.looseObject({ simulatedClient: z.looseObject({ role: z.unknown() }) }) }),
 });
 
+const WrappedTurn = z.object({ package: z.looseObject({}), collinsResponses: z.unknown() });
+
 const DesignTeamRead = z.object({ readBy: z.string(), why: z.string(), findings: z.string() });
 
 const Classified = z.looseObject({ classification: z.looseObject({}) });
@@ -136,6 +138,16 @@ export const UPGRADES: readonly Upgrade[] = [
       if (!older.success) return output;
       const { factFindings, ...rest } = older.data;
       return { ...rest, givenFacts: givenFactsOf(factFindings) };
+    },
+  },
+  // #194; DC-21
+  {
+    to: "0.16",
+    step: "package designer",
+    output: (output) => {
+      const wrapped = WrappedTurn.safeParse(output);
+      if (!wrapped.success) return output;
+      return { ...wrapped.data.package, collinsResponses: wrapped.data.collinsResponses };
     },
   },
 ];

@@ -386,8 +386,8 @@ describe("K6b The Package Designer writes the Designer Output in two turns (#106
   const secondHalf = { validPerturbations, interactionRequirements, evaluationContract };
   const qualify = { conceptNamed: "Flywheel Effect", response: "qualify", where: "scenarioWorld.facts[3]" };
   const withhold = { conceptNamed: "Hedgehog Concept", response: "withhold", where: "evaluationContract" };
-  const turn1 = (p: object = firstHalf) => ({ package: p, collinsResponses: [qualify] });
-  const turn2 = (p: object = secondHalf) => ({ package: p, collinsResponses: [withhold] });
+  const turn1 = (p: object = firstHalf) => ({ ...p, collinsResponses: [qualify] });
+  const turn2 = (p: object = secondHalf) => ({ ...p, collinsResponses: [withhold] });
   const joined = (a: unknown, b: unknown) =>
     DesignerOutput.safeParse(joinedDesignerOutput(DesignerTurn1Output.parse(a), DesignerTurn2Output.parse(b)));
   const [firstFact, secondFact] = firstHalf.scenarioWorld.facts;

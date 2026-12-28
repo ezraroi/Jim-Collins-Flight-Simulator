@@ -128,7 +128,17 @@ describe("what Claude Code is given (#185)", () => {
     ]);
     expect(JSON.stringify(options.env)).not.toContain("planted-key");
     expect(options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBe("planted-token");
-    expect(options.env?.CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING).toBe("1");
+  });
+
+  test("only a streamed call takes its output as the model writes it, unchecked (#194)", async () => {
+    const settingFor = async (stream: boolean) => {
+      const fake = fakeClaudeCode([{ output: ['{"word":"yes"}'] }]);
+      if (stream) await streamedBy(fake);
+      else await clientOn(fake).messages.create(REQUEST);
+      return fake.calls[0]?.options.env?.CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING;
+    };
+    expect(await settingFor(true)).toBe("1");
+    expect(await settingFor(false)).toBe("0");
   });
 
   test("the contract, the model, the effort, the output length and the output's schema are the request's, with no tool, setting or fallback model", async () => {

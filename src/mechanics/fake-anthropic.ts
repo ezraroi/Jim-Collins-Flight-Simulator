@@ -93,7 +93,7 @@ function designerOutputText(change: (pkg: Record<string, unknown>) => Record<str
   return JSON.stringify({ package: change(designerContentOf(FlightPackage.parse(FIXTURE))), collinsResponses: [] });
 }
 
-const SECOND_TURN_FIELDS: readonly string[] = Object.keys(DesignerTurn2Output.shape.package.shape);
+const SECOND_TURN_FIELDS: readonly string[] = Object.keys(DesignerTurn2Output.shape);
 
 // DC-21
 export function designerTurnTexts(change: (pkg: Record<string, unknown>) => Record<string, unknown> = (p) => p): {
@@ -104,8 +104,8 @@ export function designerTurnTexts(change: (pkg: Record<string, unknown>) => Reco
   const half = (second: boolean) =>
     Object.fromEntries(Object.entries(pkg).filter(([key]) => SECOND_TURN_FIELDS.includes(key) === second));
   return {
-    first: JSON.stringify({ package: half(false), collinsResponses: [] }),
-    second: JSON.stringify({ package: half(true), collinsResponses: [] }),
+    first: JSON.stringify({ ...half(false), collinsResponses: [] }),
+    second: JSON.stringify({ ...half(true), collinsResponses: [] }),
   };
 }
 

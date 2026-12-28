@@ -346,9 +346,13 @@ describe("the Package Designer writes one package in two turns of one conversati
     expect(secondTurnRequests(fake)).toHaveLength(1);
   });
 
+  const packageOf = (output: unknown) => {
+    const { collinsResponses: _, ...pkg } = z.looseObject({}).parse(output);
+    return pkg;
+  };
+
   test("a package recorded with runtime boundaries, and with perturbations that name no facts, is still read (MVP §11, L8; DR-0024)", async () => {
     const { record } = await prepared();
-    const written = z.object({ package: z.looseObject({}) });
     const older = record.map(({ schemaVersion: _, ...e }) =>
       e.step === "package designer" && e.turnIndex === 2
         ? {
@@ -357,7 +361,7 @@ describe("the Package Designer writes one package in two turns of one conversati
               ...e.data,
               output: {
                 package: {
-                  ...written.parse(e.data.output).package,
+                  ...packageOf(e.data.output),
                   validPerturbations: [{ id: "p1", kind: "pressure", description: "The client presses." }],
                   runtimeBoundaries: ["The client never names the buyer."],
                 },
@@ -381,18 +385,18 @@ describe("the Package Designer writes one package in two turns of one conversati
     const RECORDED = "Founder and CEO, fifties, warm but guarded, who built the firm from one van.";
     const FirstTurn = z.looseObject({
       output: z.looseObject({
-        package: z.looseObject({
-          organization: z.looseObject({ name: z.string() }),
-          scenarioWorld: z.looseObject({ simulatedClient: z.looseObject({ jobTitle: z.string() }) }),
-        }),
+        organization: z.looseObject({ name: z.string() }),
+        scenarioWorld: z.looseObject({ simulatedClient: z.looseObject({ jobTitle: z.string() }) }),
+        collinsResponses: z.array(z.unknown()),
       }),
     });
     const asRecordedBefore = (data: unknown) => {
       const { output, ...call } = FirstTurn.parse(data);
-      const { name: _, ...organization } = output.package.organization;
-      const { jobTitle: __, ...client } = output.package.scenarioWorld.simulatedClient;
-      const scenarioWorld = { ...output.package.scenarioWorld, simulatedClient: { ...client, role: RECORDED } };
-      return { ...call, output: { ...output, package: { ...output.package, organization, scenarioWorld } } };
+      const { collinsResponses, ...pkg } = output;
+      const { name: _, ...organization } = pkg.organization;
+      const { jobTitle: __, ...client } = pkg.scenarioWorld.simulatedClient;
+      const scenarioWorld = { ...pkg.scenarioWorld, simulatedClient: { ...client, role: RECORDED } };
+      return { ...call, output: { package: { ...pkg, organization, scenarioWorld }, collinsResponses } };
     };
     const pilotId = newPilot();
     const flown = clockAndIds.newId();

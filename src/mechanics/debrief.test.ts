@@ -527,10 +527,10 @@ describe("the Evaluator's debrief context holds exactly what its Role Input Cont
   const lastFlownMarked = (events: FlightEvent[]): FlightEvent[] =>
     events.map((e) => {
       if (e.step !== "package designer" || e.turnIndex !== 1) return e;
-      const { package: pkg, ...rest } = DesignerTurn1Output.parse(e.data.output);
+      const turn = DesignerTurn1Output.parse(e.data.output);
       return FlightEvent.parse({
         ...e,
-        data: { ...e.data, output: { ...rest, package: { ...pkg, initialScene: `${pkg.initialScene} ${MARKER}` } } },
+        data: { ...e.data, output: { ...turn, initialScene: `${turn.initialScene} ${MARKER}` } },
       });
     });
 
