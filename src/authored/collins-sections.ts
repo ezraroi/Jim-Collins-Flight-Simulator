@@ -1,6 +1,6 @@
 import type { NodeType, Section, SectionKind } from "./collins.schema";
 
-type Unclassified = Omit<Section, "kind">;
+export type SectionWithoutKind = Omit<Section, "kind">;
 
 const plain = (heading: string) =>
   heading
@@ -9,10 +9,10 @@ const plain = (heading: string) =>
     .trim()
     .toLowerCase();
 
-const isExcerpt = (s: Unclassified) => s.heading !== null && plain(s.heading).startsWith("excerpts from");
+const isExcerpt = (s: SectionWithoutKind) => s.heading !== null && plain(s.heading).startsWith("excerpts from");
 
 /** MVP §6 */
-export function classify(type: NodeType, sections: Unclassified[]): Section[] {
+export function classify(type: NodeType, sections: SectionWithoutKind[]): Section[] {
   let inExcerpt = false;
   let inArticle = false;
   return sections.map((s) => {
@@ -32,7 +32,7 @@ export function classify(type: NodeType, sections: Unclassified[]): Section[] {
 }
 
 /** #162 */
-export function headingsAfterExcerpt(type: NodeType, sections: Unclassified[]): string[] {
+export function headingsAfterExcerpt(type: NodeType, sections: SectionWithoutKind[]): string[] {
   const excerpt = type === "Concept" ? sections.findIndex(isExcerpt) : -1;
   return excerpt === -1 ? [] : sections.slice(excerpt + 1).flatMap((s) => s.heading ?? []);
 }

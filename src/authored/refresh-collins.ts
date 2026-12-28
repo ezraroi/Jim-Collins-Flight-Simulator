@@ -3,7 +3,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { basename, join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { renderAtlas } from "./collins-atlas";
-import { classify, headingsAfterExcerpt } from "./collins-sections";
+import { classify, headingsAfterExcerpt, type SectionWithoutKind } from "./collins-sections";
 import {
   COLLINS_SCHEMA_VERSION,
   CollinsLink,
@@ -11,7 +11,6 @@ import {
   CollinsNode,
   NodeType,
   type LinkRole,
-  type Section,
 } from "./collins.schema";
 
 const [exportDir, versionArg, dateArg] = process.argv.slice(2);
@@ -34,12 +33,12 @@ const ROLES: Record<string, LinkRole> = {
 
 const HEADING = /^(#{1,6})[ \t]+(\S.*?)[ \t]*$/;
 
-function splitBody(body: string): { name: string | undefined; sections: Omit<Section, "kind">[] } {
+function splitBody(body: string): { name: string | undefined; sections: SectionWithoutKind[] } {
   const lines = body.split("\n");
   const first = lines.findIndex((l) => l.trim() !== "");
   const title = HEADING.exec(lines[first] ?? "");
   const name = title?.[1] === "#" ? title[2] : undefined;
-  const sections: Omit<Section, "kind">[] = [];
+  const sections: SectionWithoutKind[] = [];
   let current: { heading: string | null; level: number; lines: string[] } = { heading: null, level: 0, lines: [] };
   const close = () => {
     const text = current.lines.join("\n");
