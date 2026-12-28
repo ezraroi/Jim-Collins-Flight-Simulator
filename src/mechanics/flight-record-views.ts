@@ -77,15 +77,17 @@ export function designerOutput(record: FlightRecord, attempt: string): { key: st
   };
 }
 
-const WrittenPart = z.object({ package: z.record(z.string(), z.unknown()) });
+const WrittenPart = z
+  .looseObject({ collinsResponses: z.unknown() })
+  .transform(({ collinsResponses: _, ...part }) => part);
 
 export function builtPackage(record: FlightRecord, attempt: string): FlightPackage {
   const first = usedDesignerTurn(record, attempt, 1);
   const second = usedDesignerTurn(record, attempt, 2);
   const b = brief(record);
   const content = RecordedPackageContent.parse({
-    ...WrittenPart.parse(first.data.output).package,
-    ...WrittenPart.parse(second.data.output).package,
+    ...WrittenPart.parse(first.data.output),
+    ...WrittenPart.parse(second.data.output),
   });
   return FlightPackage.parse({
     id: keyOf(second),

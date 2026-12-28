@@ -89,41 +89,36 @@ describe("a request with no language reads as English (IF-38; #154)", () => {
 
 describe("a package's second turn holds no runtime boundaries, and every perturbation names its facts (DR-0024; #114)", () => {
   const secondTurn = (pkg: object) => call({ outcome: "accepted", output: { package: pkg, collinsResponses: ["r"] } });
+  const flat = (pkg: object) => call({ outcome: "accepted", output: { ...pkg, collinsResponses: ["r"] } });
   const fact = { id: "p2", kind: "fact", introducesFactIds: ["f1"] };
   const present = { validPerturbations: [{ id: "p1", kind: "pressure", introducesFactIds: [] }, fact], other: "kept" };
 
   test("an older second turn loses its boundaries, and a perturbation that names no facts names none", () => {
     const older = { ...present, validPerturbations: [{ id: "p1", kind: "pressure" }, fact], runtimeBoundaries: ["b"] };
-    expect(upgraded(secondTurn(older), UPGRADES)).toEqual(secondTurn(present));
+    expect(upgraded(secondTurn(older), UPGRADES)).toEqual(flat(present));
   });
 
   test("a second turn already in the new shape is unchanged", () => {
-    expect(upgraded(secondTurn(present), UPGRADES)).toEqual(secondTurn(present));
+    expect(upgraded(flat(present), UPGRADES)).toEqual(flat(present));
   });
 
   test("a first turn is unchanged", () => {
-    const first = call({ outcome: "accepted", output: { package: { initialScene: "s" }, collinsResponses: [] } }, 1);
+    const first = call({ outcome: "accepted", output: { initialScene: "s", collinsResponses: [] } }, 1);
     expect(upgraded(first, UPGRADES)).toEqual(first);
   });
 });
 
 describe("a client recorded with a role has it as its job title, and no organization's name is invented (IF-07; #157)", () => {
+  const partWith = (client: object) => ({
+    initialScene: "s",
+    organization: { industry: "i", organizationalForm: "o" },
+    scenarioWorld: { facts: [], simulatedClient: { ...client, permissibleBehavior: "b" } },
+  });
   const firstTurn = (client: object) =>
-    call(
-      {
-        outcome: "accepted",
-        output: {
-          package: {
-            initialScene: "s",
-            organization: { industry: "i", organizationalForm: "o" },
-            scenarioWorld: { facts: [], simulatedClient: { ...client, permissibleBehavior: "b" } },
-          },
-          collinsResponses: ["r"],
-        },
-      },
-      1,
-    );
-  const present = firstTurn({ jobTitle: "A careful founder who built it all." });
+    call({ outcome: "accepted", output: { package: partWith(client), collinsResponses: ["r"] } }, 1);
+  const flat = (client: object) =>
+    call({ outcome: "accepted", output: { ...partWith(client), collinsResponses: ["r"] } }, 1);
+  const present = flat({ jobTitle: "A careful founder who built it all." });
 
   test.each([undefined, "0.9"])("an older first turn, at version %s", (schemaVersion) => {
     const older = { ...firstTurn({ role: "A careful founder who built it all." }), schemaVersion };
@@ -132,6 +127,21 @@ describe("a client recorded with a role has it as its job title, and no organiza
 
   test("a first turn already in the new shape is unchanged", () => {
     expect(upgraded(present, UPGRADES)).toEqual(present);
+  });
+});
+
+describe("a turn of the Package Designer written before version 0.16 is read with its part of the package at the top level (DC-21; #194)", () => {
+  const part = { initialScene: "s", collinsResponses: ["r"] };
+  const wrapped = { package: { initialScene: "s" }, collinsResponses: ["r"] };
+
+  test.each([1, 2])("turn %i, at version 0.15", (turnIndex) => {
+    const older = { ...call({ outcome: "accepted", output: wrapped }, turnIndex), schemaVersion: "0.15" };
+    expect(upgraded(older, UPGRADES).data).toEqual(call({ outcome: "accepted", output: part }, turnIndex).data);
+  });
+
+  test("a refused turn comes back as recorded", () => {
+    const refused = { ...call({ outcome: "refused", output: wrapped }), schemaVersion: "0.15" };
+    expect(upgraded(refused, UPGRADES)).toEqual(refused);
   });
 });
 

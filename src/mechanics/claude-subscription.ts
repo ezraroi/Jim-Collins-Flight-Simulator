@@ -89,19 +89,20 @@ function failureIn(message: SDKMessage): Failure | undefined {
 }
 
 // Claude Code's documentation, environment variables
-const environmentOf = (token: string, folder: string, maxOutputTokens: number): Record<string, string> => ({
+const environmentOf = (token: string, folder: string, request: ModelRequest): Record<string, string> => ({
   PATH: "/usr/local/bin:/usr/bin:/bin",
   HOME: folder,
   TMPDIR: folder,
   CLAUDE_CONFIG_DIR: folder,
   CLAUDE_CODE_OAUTH_TOKEN: token,
-  CLAUDE_CODE_MAX_OUTPUT_TOKENS: String(maxOutputTokens),
+  CLAUDE_CODE_MAX_OUTPUT_TOKENS: String(request.max_tokens),
   CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1",
   CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1",
   CLAUDE_CODE_DISABLE_ADVISOR_TOOL: "1",
   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
   DISABLE_AUTO_COMPACT: "1",
-  CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING: "1",
+  // Anthropic's API documentation, fine-grained tool streaming; #194
+  CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING: request.stream === true ? "1" : "0",
 });
 
 // Anthropic's API documentation, prompt caching; #185
@@ -173,7 +174,7 @@ async function* claudeCode(
       options: {
         abortController,
         cwd: folder,
-        env: environmentOf(token, folder, request.max_tokens),
+        env: environmentOf(token, folder, request),
         model: request.model,
         effort: request.output_config.effort,
         systemPrompt: request.system.map((block) => block.text).join("\n\n"),

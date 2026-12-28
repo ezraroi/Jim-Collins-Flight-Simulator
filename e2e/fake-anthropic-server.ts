@@ -92,7 +92,7 @@ function designerOutput(parts: Map<string, unknown>): string {
   const pkg: Record<string, unknown> = { ...content, organization, sceneSource };
   const second = parts.has("designer-turn-2-schema");
   const half = Object.fromEntries(Object.entries(pkg).filter(([key]) => SECOND_TURN_FIELDS.includes(key) === second));
-  return JSON.stringify({ package: half, collinsResponses: [] });
+  return JSON.stringify({ ...half, collinsResponses: [] });
 }
 
 function runtimeTurn(parts: Map<string, unknown>): string {

@@ -2,7 +2,7 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { designerContentFields, designRules, DesignerPackageContent, worldRules } from "./flight-package.schema";
 
-export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.9";
+export const DESIGNER_OUTPUT_SCHEMA_VERSION = "0.10";
 
 const collinsResponses = z
   .array(CollinsResponse.extend({ response: z.enum(["withhold", "qualify"]) }).strict())
@@ -36,47 +36,41 @@ const {
 /** DC-21 */
 export const DesignerTurn1Output = z
   .object({
-    package: z
-      .object({
-        initialScene,
-        organization,
-        pilotRole,
-        consequentialTension,
-        requestedResponse,
-        sceneSource,
-        strategicStructure,
-        scenarioWorld,
-      })
-      .strict()
-      .check(z.superRefine(worldRules))
-      .describe("The first part of the package's content. DC-21."),
+    initialScene,
+    organization,
+    pilotRole,
+    consequentialTension,
+    requestedResponse,
+    sceneSource,
+    strategicStructure,
+    scenarioWorld,
     collinsResponses: collinsResponses.describe(
       "Every Collins claim the Package Designer withheld or qualified for lack of evidence in this turn. CG-24.",
     ),
   })
   .strict()
-  .describe("Turn 1 of 2 of the Designer Output. DC-21.");
+  .check(z.superRefine(worldRules))
+  .describe("Turn 1 of 2 of the Designer Output: the first part of the package's content. DC-21.");
 
 export type DesignerTurn1Output = z.infer<typeof DesignerTurn1Output>;
 
 export const DesignerTurn2Output = z
   .object({
-    package: z
-      .object({ validPerturbations, interactionRequirements, evaluationContract })
-      .strict()
-      .check(z.superRefine(designRules))
-      .describe("The rest of the package's content. DC-21."),
+    validPerturbations,
+    interactionRequirements,
+    evaluationContract,
     collinsResponses: collinsResponses.describe(
       "Every Collins claim the Package Designer withheld or qualified for lack of evidence in this turn. CG-24.",
     ),
   })
   .strict()
-  .describe("Turn 2 of 2 of the Designer Output. DC-21.");
+  .check(z.superRefine(designRules))
+  .describe("Turn 2 of 2 of the Designer Output: the rest of the package's content. DC-21.");
 
 export type DesignerTurn2Output = z.infer<typeof DesignerTurn2Output>;
 
 /** DC-21; MVP §11, *How a request is built* */
-export const joinedDesignerOutput = (turn1: DesignerTurn1Output, turn2: DesignerTurn2Output) => ({
-  package: { ...turn1.package, ...turn2.package },
-  collinsResponses: [...turn1.collinsResponses, ...turn2.collinsResponses],
-});
+export const joinedDesignerOutput = (
+  { collinsResponses: first, ...turn1 }: DesignerTurn1Output,
+  { collinsResponses: second, ...turn2 }: DesignerTurn2Output,
+) => ({ package: { ...turn1, ...turn2 }, collinsResponses: [...first, ...second] });
