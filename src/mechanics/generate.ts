@@ -109,6 +109,7 @@ const notJson = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused",
 const STOPS_REFUSED: Readonly<Record<string, string>> = {
   max_tokens: "the reply hit its output limit",
   refusal: "the model declined to answer",
+  schema_enforcement_failed: "the reply never matched its schema",
 };
 
 const refusedShort = <T>(raw: string, reason: string): Read<T> => ({

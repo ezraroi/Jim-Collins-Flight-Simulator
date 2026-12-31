@@ -1,7 +1,7 @@
 # Runtime Role Contract
 
-**Version:** 0.15 **Date:** 27 December 2026 **Owner:** Roi
-**Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `2400`
+**Version:** 0.16 **Date:** 31 December 2026 **Owner:** Roi
+**Model:** `claude-sonnet-5-6` **Effort:** `medium` **Maximum output tokens:** `2400`
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Runtime turn the flight record holds records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Runtime LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
 
@@ -99,7 +99,7 @@
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for the model, effort and maximum output length its header states, the effort set explicitly in the call: a flight runs a few turns (the hand-run flights ran 5 to 10 minutes), the pilot waits on every one, and the bundle is sent again every turn, so the effort is `medium`, and no Role Contract's effort but the Package Designer's is above `medium` for now (decided jointly with Roi on 7 and 18 December 2026). The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2). An open flight keeps the pair its first turn ran on, read from that call's stamp (MVP §11, model rule 1). Every Role Contract runs on `claude-sonnet-5-5` for now (decided jointly with Roi on 8 December 2026). The model thinks before it answers, and its thinking counts against the maximum output length, so the length leaves room for both.
+**The model** (MVP §11). This contract is written for the model, effort and maximum output length its header states, the effort set explicitly in the call: a flight runs a few turns (the hand-run flights ran 5 to 10 minutes), the pilot waits on every one, and the bundle is sent again every turn, so the effort is `medium`, and no Role Contract's effort but the Package Designer's is above `medium` for now (decided jointly with Roi on 7 and 18 December 2026). The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2). An open flight keeps the pair its first turn ran on, read from that call's stamp (MVP §11, model rule 1). Every Role Contract runs on `claude-sonnet-5-6` for now (decided jointly with Roi on 31 December 2026). The model thinks before it answers, and its thinking counts against the maximum output length, so the length leaves room for both.
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them, judged over the first 5 flights. As for the Package Designer, the contract text is revised before the model or its effort.
 

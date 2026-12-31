@@ -164,6 +164,19 @@ describe("the preparation job calls the Package Designer through generate(), and
     ]);
   });
 
+  test("a reply the API says never matched its schema is refused, saying so, even when what came is a whole output, and retried", async () => {
+    const { record } = await prepared([
+      { text: "", stopReason: "schema_enforcement_failed" },
+      { text: designerTurnTexts().first, stopReason: "schema_enforcement_failed" },
+    ]);
+    const calls = designerCalls(record);
+    expect(calls.map((c) => [c.retry, c.data.outcome, c.data.reasons, c.data.stopReason])).toEqual([
+      [0, "refused", ["the reply never matched its schema"], "schema_enforcement_failed"],
+      [1, "refused", ["the reply never matched its schema"], "schema_enforcement_failed"],
+      [2, "accepted", undefined, "end_turn"],
+    ]);
+  });
+
   test("a failed call keeps the API's request ID where the API answered", async () => {
     const { record } = await prepared([{ status: 400 }]);
     const [call] = designerCalls(record);
