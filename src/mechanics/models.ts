@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { z } from "zod/v4";
-import type { LlmComponent } from "@/authored/stamp.schema";
-import { ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
+import { LlmComponent } from "@/authored/stamp.schema";
 
 export interface ModelChoice {
   model: string;
@@ -10,26 +11,25 @@ export interface ModelChoice {
 
 export type Models = Record<LlmComponent, ModelChoice>;
 
-const HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)` \*\*Maximum output tokens:\*\* `([1-9]\d*)`$/gm;
+export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 
-export function modelsOf(texts: AuthoredTexts): Models {
-  const choiceOf = (component: LlmComponent): ModelChoice => {
-    const file = ROLE_CONTRACT_FILES[component];
-    const found = [...(texts.get(file) ?? "").matchAll(HEADER)];
-    const [header] = found;
-    const [, model, effort, maxOutputTokens] = header ?? [];
-    if (found.length !== 1 || model === undefined || effort === undefined || maxOutputTokens === undefined)
-      throw new Error(`${file} does not state its Model, Effort and Maximum output tokens once in its header`);
-    return { model, effort, maxOutputTokens: Number(maxOutputTokens) };
-  };
-  return {
-    "Package Designer": choiceOf("Package Designer"),
-    "Package Quality Gate": choiceOf("Package Quality Gate"),
-    Runtime: choiceOf("Runtime"),
-    Evaluator: choiceOf("Evaluator"),
-    "Session Analyzer": choiceOf("Session Analyzer"),
-    Consolidator: choiceOf("Consolidator"),
-  };
+const MODELS_FILE = join("src", "mechanics", "models.json");
+
+const ModelsFile = z.record(
+  LlmComponent,
+  z.strictObject({
+    model: z.string().regex(/^claude-/),
+    effort: z.enum(EFFORTS),
+    maxOutputTokens: z.number().int().positive(),
+  }),
+);
+
+// MVP §11, *The model*
+export function loadModels(root: string = process.cwd()): Models {
+  const result = ModelsFile.safeParse(JSON.parse(readFileSync(join(root, MODELS_FILE), "utf8")));
+  if (!result.success)
+    throw new Error(`${MODELS_FILE} fails its check: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
+  return result.data;
 }
 
 const FirstCall = z.object({

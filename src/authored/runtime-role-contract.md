@@ -1,9 +1,8 @@
 # Runtime Role Contract
 
-**Version:** 0.15 **Date:** 27 December 2026 **Owner:** Roi
-**Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `2400`
+**Version:** 0.16 **Date:** 31 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Runtime turn the flight record holds records the version it ran under (SC §5.4).
-**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Runtime LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
+**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Runtime LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
 
 **What this file is.** What the Runtime is for, what it does, and what it may not do (SC §4.3). It states the product laws and authority boundaries that bind this one role (SC §6.5). It restates none of the rules it points to: the scaffold ladder and its rules, the Collins grounding policy and the Runtime Move schema hold those, and the Context Assembler loads them into the Runtime's context beside this file.
 
@@ -99,7 +98,7 @@
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for the model, effort and maximum output length its header states, the effort set explicitly in the call: a flight runs a few turns (the hand-run flights ran 5 to 10 minutes), the pilot waits on every one, and the bundle is sent again every turn, so the effort is `medium`, and no Role Contract's effort but the Package Designer's is above `medium` for now (decided jointly with Roi on 7 and 18 December 2026). The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2). An open flight keeps the pair its first turn ran on, read from that call's stamp (MVP §11, model rule 1). Every Role Contract runs on `claude-sonnet-5-5` for now (decided jointly with Roi on 8 December 2026). The model thinks before it answers, and its thinking counts against the maximum output length, so the length leaves room for both.
+**The model** (MVP §11). The model, effort and maximum output length its calls run on are in [`models.json`](../mechanics/models.json), the effort set explicitly in the call: a flight runs a few turns (the hand-run flights ran 5 to 10 minutes), the pilot waits on every one, and the bundle is sent again every turn, so the effort is `medium`, and no component's effort but the Package Designer's is above `medium` for now (decided jointly with Roi on 7 and 18 December 2026). This contract's text is tuned for its model, so whoever changes the model reads it again, and it becomes a new version only where its text changes (MVP §11, model rule 2). An open flight keeps the model and effort its first turn ran on, read from that call's stamp (MVP §11, model rule 1). The model thinks before it answers, and its thinking counts against the maximum output length, so the length leaves room for both.
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them, judged over the first 5 flights. As for the Package Designer, the contract text is revised before the model or its effort.
 
@@ -113,7 +112,7 @@
 
 **What this version does not hold.**
 
-- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
+- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to its model (MVP §11).
 - **A reader of a scaffold's reason.** Neither post-flight role sees a scaffold's reason or an end proposal's ground (their Role Input Contracts); the Session Evidence Package keeps the reason beside the Session Analyzer's judgment, for the design team. RC-17 keeps a scaffold's reason a statement about a gap all the same.
 - **A reader of every flight for RC-05, RC-08, RC-09, RC-12, RC-15, RC-19, RC-20, RC-22, RC-23 and what RC-02 says of the client's first message.** Only the design-team read reads them; it is routine, but nothing makes sure every flight is read (MVP §1, §9).
 - **A flight long enough to fill the model's context window.** No turn cap exists: a flight ends only when the pilot ends it, and PC §12.5 bars stopping because a turn limit was reached ("The Run Harness", #46); such a flight is a failed model call, not an ending, and is a known issue (MVP §9).

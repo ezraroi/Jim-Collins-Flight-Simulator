@@ -5,11 +5,9 @@ import {
   PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT,
   PACKAGE_DESIGNER_TURN_2_INPUT_CONTRACT,
 } from "@/authored/package-designer-input-contract";
-import { LlmComponent } from "@/authored/stamp.schema";
 import { constitutionText, loadAuthoredTexts } from "./authored-texts";
 import { RUNTIME_INPUT_CONTRACT } from "@/authored/runtime-input-contract";
 import { assembleContext, continuedContext, type Context, type Conversation, type Sources } from "./context-assembler";
-import { modelsOf } from "./models";
 
 type Block = Context["request"]["messages"][number]["content"][number];
 const textIn = (b: Block) => ("text" in b ? b.text : "");
@@ -217,30 +215,6 @@ describe("the texts the Context Assembler loads (INPUT_ARTIFACT_SOURCES; MVP §1
     const found = constitutionText(TEXTS, aim);
     expect(found?.version).toMatch(/^\d+\.\d+$/);
     expect(found?.text.split("\n")[0]).toBe(`## ${aim.replace("PC §", "")}`);
-  });
-
-  test("MODELS names a model, an effort and a maximum output length for each LLM component, read from its Role Contract's header (MVP §11, *The model*)", () => {
-    const models = modelsOf(TEXTS);
-    expect(Object.keys(models).sort()).toEqual([...LlmComponent.options].sort());
-    for (const choice of Object.values(models)) {
-      expect(choice.model).toMatch(/^claude-/);
-      expect(Number.isInteger(choice.maxOutputTokens) && choice.maxOutputTokens > 0).toBe(true);
-    }
-    const texts = new Map(TEXTS);
-    texts.set(
-      "runtime-role-contract.md",
-      (texts.get("runtime-role-contract.md") ?? "").replace(
-        /\*\*Maximum output tokens:\*\* `\d+`/,
-        "**Maximum output tokens:** `123`",
-      ),
-    );
-    expect(modelsOf(texts).Runtime.maxOutputTokens).toBe(123);
-  });
-
-  test("a Role Contract with no Model and Effort line stops the start", () => {
-    const texts = new Map(TEXTS);
-    texts.set("runtime-role-contract.md", "# Runtime Role Contract\n");
-    expect(() => modelsOf(texts)).toThrow(/runtime-role-contract\.md/);
   });
 });
 

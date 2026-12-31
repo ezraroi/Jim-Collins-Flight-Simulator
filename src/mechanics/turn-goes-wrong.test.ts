@@ -21,7 +21,7 @@ import { flightRecordStore } from "./flight-record-store";
 import { endFlight } from "./end-flight";
 import { modelClient } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { contextPartsOf, runPreparation } from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
@@ -29,7 +29,7 @@ import { runtimeTurn, type TurnSink } from "./runtime-turn";
 const database = migratedTestDatabase();
 const collins = loadCollins();
 const TEXTS = loadAuthoredTexts();
-const MODELS = modelsOf(TEXTS);
+const MODELS = loadModels();
 let boss: PgBoss | undefined;
 const queue = () => {
   if (boss === undefined) throw new Error("the queue is not started");

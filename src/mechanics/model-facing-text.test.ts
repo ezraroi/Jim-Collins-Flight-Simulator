@@ -17,7 +17,7 @@ import {
 import { assembleContext, continuedContext, type Context, type Source, type Sources } from "./context-assembler";
 import { CONSTITUTION_SECTIONS } from "./debrief";
 import { modelRequest } from "./generate";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { LLM_OUTPUT_SCHEMAS } from "./output-schemas";
 import { file, flightLanguageText, roleContract, variationPolicy } from "./preparation-sources";
 import { SCHEMA_SOURCES } from "./schema-sources";
@@ -27,7 +27,7 @@ import { SCHEMA_SOURCES } from "./schema-sources";
 type Artifact = z.infer<typeof InputArtifact>;
 
 const TEXTS = loadAuthoredTexts();
-const MODELS = modelsOf(TEXTS);
+const MODELS = loadModels();
 
 const CONSTITUTION_COPIES: readonly string[] = [
   "capability-text",

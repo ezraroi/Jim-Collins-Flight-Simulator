@@ -1,9 +1,8 @@
 # Evaluator Role Contract
 
-**Version:** 0.19 **Date:** 20 December 2026 **Owner:** Roi
-**Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `40000`
+**Version:** 0.20 **Date:** 31 December 2026 **Owner:** Roi
 **Status:** Every revision is a new version, and each Evaluation Report, and each part an Evaluator context writes in a Feedback Record, records the versions it was written under (SC §5.4).
-**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Evaluator LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
+**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Evaluator LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
 
 **What this file is.** What the Evaluator is for, what it does, and what it may not do (SC §4.3). It states the product laws and authority boundaries that bind this one role (SC §6.5). It restates none of the rules it points to: the scaffold ladder, the Collins grounding policy, the Evaluation Report schema and the Feedback Record schema hold those, and the Context Assembler loads them beside this file.
 
@@ -117,11 +116,11 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for the model, effort and maximum output length its header states, the model's default effort set explicitly in the call: the debrief is what the pilot reads; `claude-fable-5-1` is the named step up. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2). An open dispute talk keeps the pair its first turn ran on, read from that call's stamp (MVP §11, model rule 1). Every Role Contract runs on `claude-sonnet-5-5` for now (decided jointly with Roi on 8 December 2026). The model thinks before it answers, and its thinking counts against the maximum output length, so the length leaves room for both.
+**The model** (MVP §11). The model, effort and maximum output length its calls run on are in [`models.json`](../mechanics/models.json), the model's default effort set explicitly in the call: the debrief is what the pilot reads. This contract's text is tuned for its model, so whoever changes the model reads it again, and it becomes a new version only where its text changes (MVP §11, model rule 2). An open dispute talk keeps the model and effort its first turn ran on, read from that call's stamp (MVP §11, model rule 1). The model thinks before it answers, and its thinking counts against the maximum output length, so the length leaves room for both.
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them, judged over the first 5 flights. The contract text is revised before the model or its effort.
 
-- **A report classifies arrival on a well-organized answer with no usable move, commitment or decisive investigation** (SC AT-16), in any flight: revise EV-06; if it recurs, try `claude-fable-5-1`, the named step up (Part 3, *The model*).
+- **A report classifies arrival on a well-organized answer with no usable move, commitment or decisive investigation** (SC AT-16), in any flight: revise EV-06 first; if it recurs, the model or its effort.
 - **More than 1 in 10 Evaluation Reports fail their schema or code's checks at the first attempt**: revise this contract's wording first; if the failures persist, the model.
 - **A factual dispute is upheld in more than 1 flight**: revise EV-03 and EV-05.
 - **A decision upholds a dispute on nothing the flight record bears out**, in any flight: the Evaluator gave in; revise EV-15 and EV-17.
@@ -135,7 +134,7 @@ Experience feedback — burden, relevance, usefulness — reaches no mode: code 
 
 **What this version does not hold.**
 
-- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
+- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to its model (MVP §11).
 - **How much the criteria reveal, tuned to real debriefs.** EV-09 is a first version, revised with real debriefs in hand (MVP §9).
 - **A retest.** A contested judgment records what a retest would test; nothing acts on it in the MVP, since selection never reads performance (PS-02) and there is no Pilot Model LLM (#37, Q9).
 - **Disagreement with the Session Analyzer shown to anyone but the design team.** Code compares the two roles' undeclared help by turn once both exist, changes neither, and a disagreement calls for the design-team read; the pilot never sees it ("The Session Analyzer", #48; SC §16.1's `OQ-08`, answered for the MVP only).

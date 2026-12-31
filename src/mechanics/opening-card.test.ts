@@ -12,7 +12,7 @@ import { fakeAnthropic } from "./fake-anthropic";
 import { wordsOf } from "./gate-verdict";
 import { flightRecordStore } from "./flight-record-store";
 import { jobQueue, queueSettings } from "./jobs";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { beginConversation, conversationOf } from "./conversation";
 import { openingCard } from "./opening-card";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
@@ -64,7 +64,7 @@ const flown = async (pilotId: string) => {
       clockAndIds,
       client: fake.client,
       texts,
-      models: modelsOf(texts),
+      models: loadModels(),
     },
     job.data,
   );

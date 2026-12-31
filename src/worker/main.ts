@@ -21,7 +21,7 @@ import {
   SWEEP_SCHEDULE,
 } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
-import { modelsOf } from "@/mechanics/models";
+import { loadModels } from "@/mechanics/models";
 import { pilotDirectory } from "@/mechanics/pilot-directory";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
 import { packageAttempt, preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
@@ -43,7 +43,7 @@ const services = {
   clockAndIds: systemClockAndIds,
   client: modelClient(config.model),
   texts,
-  models: modelsOf(texts),
+  models: loadModels(),
   pilots: pilotDirectory(database, systemClockAndIds, config.signIn.pilotAddresses),
   queue: jobQueue(boss, {
     "package-attempt": packageAttemptExpiry(config.model),

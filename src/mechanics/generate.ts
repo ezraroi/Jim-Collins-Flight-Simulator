@@ -16,7 +16,7 @@ import { paidByOf, type ModelSettings } from "./config";
 import { producedWithOf, type Context } from "./context-assembler";
 import { written, type AndThen, type FlightRecordStore, type Key } from "./flight-record-store";
 import type { Connection } from "./jobs";
-import type { ModelChoice } from "./models";
+import { EFFORTS, type ModelChoice } from "./models";
 import { streamedFields } from "./streamed-fields";
 
 export type ModelClient = Pick<Anthropic, "messages" | "timeout"> & { paidBy: PaidBy };
@@ -86,10 +86,6 @@ export interface GenerateServices {
   clockAndIds: ClockAndIds;
 }
 
-const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const satisfies readonly NonNullable<
-  Anthropic.OutputConfig["effort"]
->[];
-
 const isEffort = (effort: string): effort is (typeof EFFORTS)[number] => EFFORTS.some((e) => e === effort);
 
 // MVP §11, *The Run Harness*
@@ -109,6 +105,7 @@ const notJson = <T>(raw: string): Read<T> => ({ output: raw, outcome: "refused",
 const STOPS_REFUSED: Readonly<Record<string, string>> = {
   max_tokens: "the reply hit its output limit",
   refusal: "the model declined to answer",
+  schema_enforcement_failed: "the reply never matched its schema",
 };
 
 const refusedShort = <T>(raw: string, reason: string): Read<T> => ({

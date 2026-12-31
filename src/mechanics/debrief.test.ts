@@ -27,7 +27,7 @@ import { flightRecordStore } from "./flight-record-store";
 import { DesignerTurn1Output } from "@/authored/designer-output.schema";
 import { evaluationReports } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData } from "./jobs";
-import { modelsOf, type Models } from "./models";
+import { loadModels, type Models } from "./models";
 import { movesView } from "./post-flight-views";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import {
@@ -44,7 +44,7 @@ import { runtimeTurn, type TurnSink } from "./runtime-turn";
 const database = migratedTestDatabase();
 const collins = loadCollins();
 const TEXTS = loadAuthoredTexts();
-const MODELS = modelsOf(TEXTS);
+const MODELS = loadModels();
 let boss: PgBoss | undefined;
 const queue = () => {
   if (boss === undefined) throw new Error("the queue is not started");
@@ -145,7 +145,7 @@ async function flownAndEnded(
       clockAndIds,
       client: fake.client,
       texts,
-      models: modelsOf(texts),
+      models: loadModels(),
     },
     prepare.data,
   );

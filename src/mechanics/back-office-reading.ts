@@ -41,7 +41,7 @@ import {
   undeclaredHelpComparison,
   waits,
 } from "./flight-record-views";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { pilotDirectory, pilotsShown, type PilotsShown } from "./pilot-directory";
 import { hasUsedReport } from "./post-flight-job";
 import { notOk, notOkWith, ok } from "./result";
@@ -656,7 +656,7 @@ export function backOfficeOf(
       store,
       shownPilots,
       texts,
-      models: modelsOf(texts),
+      models: loadModels(),
       clockAndIds,
       pilots: pilotDirectory(database, clockAndIds, pilotAddresses),
       queue,
