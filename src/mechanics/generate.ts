@@ -16,7 +16,7 @@ import { paidByOf, type ModelSettings } from "./config";
 import { producedWithOf, type Context } from "./context-assembler";
 import { written, type AndThen, type FlightRecordStore, type Key } from "./flight-record-store";
 import type { Connection } from "./jobs";
-import type { ModelChoice } from "./models";
+import { EFFORTS, type ModelChoice } from "./models";
 import { streamedFields } from "./streamed-fields";
 
 export type ModelClient = Pick<Anthropic, "messages" | "timeout"> & { paidBy: PaidBy };
@@ -85,10 +85,6 @@ export interface GenerateServices {
   client: ModelClient;
   clockAndIds: ClockAndIds;
 }
-
-const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const satisfies readonly NonNullable<
-  Anthropic.OutputConfig["effort"]
->[];
 
 const isEffort = (effort: string): effort is (typeof EFFORTS)[number] => EFFORTS.some((e) => e === effort);
 

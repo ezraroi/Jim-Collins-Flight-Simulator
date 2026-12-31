@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
@@ -17,7 +16,7 @@ import { designerTurnTexts, fakeAnthropic, partsOf, type FakeAnthropic, type Scr
 import { flightRecordStore } from "./flight-record-store";
 import { builtPackage, designerOutput, qualityGateReport } from "./flight-record-views";
 import { jobQueue, queueSettings } from "./jobs";
-import { modelsOf, type Models } from "./models";
+import { loadModels, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { packageAttempt, prepareFlight, preparationFailed } from "./prepare-flight";
 import {
@@ -61,7 +60,7 @@ let pilots = 0;
 const newPilot = () => `70000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
 
 const store = () => flightRecordStore(database().application);
-const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS, models: Models = modelsOf(texts)) => ({
+const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS, models: Models = loadModels()) => ({
   store: store(),
   policy: practiceSelectionPolicy(store(), collins, TEXTS),
   collins,
@@ -111,9 +110,7 @@ type GateEvent = Extract<FlightEvent, { step: "package quality gate" }>;
 const gateCalls = (record: FlightRecord) => record.filter((e): e is GateEvent => e.step === "package quality gate");
 const designerCalls = (record: FlightRecord) => record.filter((e) => e.step === "package designer");
 
-const GATE_HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)` \*\*Maximum output tokens:\*\* `(\d+)`$/m.exec(
-  readFileSync(new URL("../authored/package-quality-gate-role-contract.md", import.meta.url), "utf8"),
-);
+const GATE_CHOICE = loadModels()["Package Quality Gate"];
 
 const failSg01 = { findings: { "SG-01": { result: "fail" as const, change: "Give the client a decision to make." } } };
 
@@ -136,7 +133,7 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
     expect(gate?.data).toMatchObject({
       outcome: "accepted",
       outputSchema: { name: "GateFindings" },
-      stamp: { component: "Package Quality Gate", model: GATE_HEADER?.[1], effort: GATE_HEADER?.[2] },
+      stamp: { component: "Package Quality Gate", model: GATE_CHOICE.model, effort: GATE_CHOICE.effort },
     });
     const report = qualityGateReport(record, "1");
     expect(report).toMatchObject({
@@ -444,7 +441,7 @@ describe("the Package Quality Gate's context, and the Package Designer's later a
       ],
     });
     const texts = markedTexts();
-    const models = modelsOf(texts);
+    const models = loadModels();
     const gateModels = { ...models, "Package Quality Gate": { ...models["Package Quality Gate"], model: GATE_MODEL } };
     await runPreparation(servicesWith(fake, texts, gateModels), data);
     const record = await store().flight(pilotId, flightId);

@@ -54,7 +54,7 @@ import {
 import { flightRecordStore } from "./flight-record-store";
 import { evaluationReports } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData, type JobQueue } from "./jobs";
-import { modelsOf, type Models } from "./models";
+import { loadModels, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import {
   briefFor,
@@ -86,7 +86,7 @@ const openingInTalk = (talk: FlightEvent) => {
 };
 const collins = loadCollins();
 const TEXTS = loadAuthoredTexts();
-const MODELS = modelsOf(TEXTS);
+const MODELS = loadModels();
 let boss: PgBoss | undefined;
 const queue = () => {
   if (boss === undefined) throw new Error("the queue is not started");
@@ -185,7 +185,7 @@ async function debriefed(
   const fake = fakeAnthropic(script);
   const services = servicesWith(fake, texts);
   await runPreparation(
-    { ...services, policy: practiceSelectionPolicy(store(), collins, TEXTS), collins, models: modelsOf(texts) },
+    { ...services, policy: practiceSelectionPolicy(store(), collins, TEXTS), collins, models: loadModels() },
     prepare.data,
   );
   const begun = await beginConversation(pilotActs(), pilotId);

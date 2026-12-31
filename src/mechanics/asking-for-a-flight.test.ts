@@ -11,7 +11,7 @@ import { migratedTestDatabase } from "./database/test-database";
 import { fakeAnthropic } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
 import { jobQueue, queueSettings } from "./jobs";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { heldJobs, runPreparation } from "./preparation-test-kit";
 import { prepareFlight } from "./prepare-flight";
@@ -58,7 +58,7 @@ const jobServices = () => ({
   clockAndIds: fakeClockAndIds,
   client: fakeAnthropic().client,
   texts,
-  models: modelsOf(texts),
+  models: loadModels(),
   queue: heldJobs(),
 });
 
