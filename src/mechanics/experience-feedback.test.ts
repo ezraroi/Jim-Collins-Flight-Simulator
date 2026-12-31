@@ -15,7 +15,7 @@ import { fakeAnthropic } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
 import { feedbackRecord } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings } from "./jobs";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { briefFor, runPreparation } from "./preparation-test-kit";
 import { runtimeTurn, type TurnSink } from "./runtime-turn";
@@ -23,7 +23,7 @@ import { runtimeTurn, type TurnSink } from "./runtime-turn";
 const database = migratedTestDatabase();
 const collins = loadCollins();
 const texts = loadAuthoredTexts();
-const models = modelsOf(texts);
+const models = loadModels();
 let boss: PgBoss | undefined;
 const queue = () => {
   if (boss === undefined) throw new Error("the queue is not started");

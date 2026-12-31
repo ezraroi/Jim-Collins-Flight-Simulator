@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { PgBoss } from "pg-boss";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
@@ -28,7 +27,7 @@ import { upgraded } from "./flight-record-upgrades";
 import { builtPackage, designerOutput } from "./flight-record-views";
 import { modelClient, outputFormatOf } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { openingCard } from "./opening-card";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import { packageAttempt, preparationFailed } from "./prepare-flight";
@@ -79,7 +78,7 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS) => ({
   clockAndIds,
   client: fake.client,
   texts,
-  models: modelsOf(texts),
+  models: loadModels(),
   queue: heldJobs(),
 });
 
@@ -109,12 +108,10 @@ const turnCalls = (record: FlightRecord, turn: number) =>
   record.filter((e): e is DesignerEvent => e.step === "package designer" && e.turnIndex === turn);
 const designerCalls = (record: FlightRecord) => turnCalls(record, 1);
 
-const HEADER = /^\*\*Model:\*\* `([^`]+)` \*\*Effort:\*\* `([^`]+)` \*\*Maximum output tokens:\*\* `(\d+)`$/m.exec(
-  readFileSync(new URL("../authored/package-designer-role-contract.md", import.meta.url), "utf8"),
-);
+const CHOICE = loadModels()["Package Designer"];
 
 describe("the preparation job calls the Package Designer through generate(), and the record holds its context, its whole output and its stamp (MVP §5, rows 2 and 5; MVP §11, *The model*)", () => {
-  test("an accepted Designer Output is written once, at package 1, retry 0, stamped with the model and effort its Role Contract's header states", async () => {
+  test("an accepted Designer Output is written once, at package 1, retry 0, stamped with the model and effort the config file gives it", async () => {
     const { record } = await prepared();
     expect(record.map((e) => e.step).slice(0, 5)).toEqual([
       "request",
@@ -127,8 +124,8 @@ describe("the preparation job calls the Package Designer through generate(), and
     expect(call).toMatchObject({ attempt: "1", turnIndex: 1, retry: 0, data: { outcome: "accepted" } });
     expect(call?.data.stamp).toMatchObject({
       component: "Package Designer",
-      model: HEADER?.[1],
-      effort: HEADER?.[2],
+      model: CHOICE.model,
+      effort: CHOICE.effort,
     });
     expect(call?.data.output).toEqual(JSON.parse(designerTurnTexts().first));
     expect(call?.data.outputSchema.name).toBe("DesignerTurn1Output");
@@ -164,6 +161,19 @@ describe("the preparation job calls the Package Designer through generate(), and
     ]);
   });
 
+  test("a reply the API says never matched its schema is refused, saying so, even when what came is a whole output, and retried", async () => {
+    const { record } = await prepared([
+      { text: "", stopReason: "schema_enforcement_failed" },
+      { text: designerTurnTexts().first, stopReason: "schema_enforcement_failed" },
+    ]);
+    const calls = designerCalls(record);
+    expect(calls.map((c) => [c.retry, c.data.outcome, c.data.reasons, c.data.stopReason])).toEqual([
+      [0, "refused", ["the reply never matched its schema"], "schema_enforcement_failed"],
+      [1, "refused", ["the reply never matched its schema"], "schema_enforcement_failed"],
+      [2, "accepted", undefined, "end_turn"],
+    ]);
+  });
+
   test("a failed call keeps the API's request ID where the API answered", async () => {
     const { record } = await prepared([{ status: 400 }]);
     const [call] = designerCalls(record);
@@ -179,9 +189,9 @@ describe("the preparation job calls the Package Designer through generate(), and
     expect(sent?.url).toBe(`${FAKE_SETTINGS.baseUrl}/v1/messages`);
     expect(sent?.body).toEqual(field(call?.data.context, "request"));
     expect(sent?.body).toMatchObject({
-      model: HEADER?.[1],
-      output_config: { effort: HEADER?.[2] },
-      max_tokens: Number(HEADER?.[3]),
+      model: CHOICE.model,
+      output_config: { effort: CHOICE.effort },
+      max_tokens: CHOICE.maxOutputTokens,
     });
     expect(JSON.stringify(sent?.body)).not.toContain("fallback");
   });

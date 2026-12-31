@@ -26,7 +26,7 @@ import {
 import { flightRecordStore } from "./flight-record-store";
 import { evaluationReports, sessionEvidencePackage, undeclaredHelpComparison } from "./flight-record-views";
 import { jobDataOf, jobQueue, queueSettings, type JobData } from "./jobs";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { movesView } from "./post-flight-views";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
 import {
@@ -47,7 +47,7 @@ import { compareUndeclaredHelp } from "./session-evidence-checks";
 const database = migratedTestDatabase();
 const collins = loadCollins();
 const TEXTS = loadAuthoredTexts();
-const MODELS = modelsOf(TEXTS);
+const MODELS = loadModels();
 let boss: PgBoss | undefined;
 const queue = () => {
   if (boss === undefined) throw new Error("the queue is not started");
@@ -101,7 +101,7 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS) => ({
   clockAndIds,
   client: fake.client,
   texts,
-  models: modelsOf(texts),
+  models: loadModels(),
 });
 
 async function queued<N extends "debrief" | "session-analyzer">(name: N, flightId: string): Promise<JobData<N>[]> {
@@ -160,7 +160,7 @@ async function flownAndEnded(
       clockAndIds,
       client: fake.client,
       texts,
-      models: modelsOf(texts),
+      models: loadModels(),
     },
     prepare.data,
   );

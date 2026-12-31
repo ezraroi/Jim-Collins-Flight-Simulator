@@ -17,7 +17,7 @@ import {
   type JobQueue,
 } from "@/mechanics/jobs";
 import { log } from "@/mechanics/log";
-import { modelsOf, type Models } from "@/mechanics/models";
+import { loadModels, type Models } from "@/mechanics/models";
 import { pilotDirectory } from "@/mechanics/pilot-directory";
 import { betterAuthSignIn } from "@/mechanics/sign-in/better-auth-sign-in";
 import type { SignIn } from "@/mechanics/sign-in/sign-in";
@@ -50,7 +50,7 @@ export function services(): Services {
     built = {
       client: modelClient(config.model),
       texts,
-      models: modelsOf(texts),
+      models: loadModels(),
       collins: loadCollins(),
       replyTimeoutMilliseconds: config.model.timeoutMilliseconds,
       signIn: betterAuthSignIn(database, config.signIn, directory),

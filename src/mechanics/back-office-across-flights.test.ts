@@ -3,7 +3,7 @@ import { FlightEvent, MODEL_CALL_STEPS, type Step } from "@/authored/flight-reco
 import { loadAuthoredTexts, ROLE_CONTRACT_FILES } from "./authored-texts";
 import { fakeAnthropic } from "./fake-anthropic";
 import type { JobQueue } from "./jobs";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { sweep } from "./sweep";
 import { acrossFlights, type Count } from "./back-office-across-flights";
 import { migratedTestDatabase } from "./database/test-database";
@@ -14,7 +14,7 @@ const database = migratedTestDatabase();
 const store = () => flightRecordStore(database().application);
 const TEXTS = loadAuthoredTexts();
 const PILOT_NAMES = new Map<string, string>();
-const MODELS = modelsOf(TEXTS);
+const MODELS = loadModels();
 const PILOTS: string[] = [];
 const NOW = new Date(Date.UTC(2026, 11, 22, 9, 0, 0)).toISOString();
 const clockAndIds = { now: () => NOW, newId: () => newId("62000000") };

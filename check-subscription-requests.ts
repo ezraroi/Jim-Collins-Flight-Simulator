@@ -8,7 +8,7 @@ import { loadAuthoredTexts } from "./src/mechanics/authored-texts";
 import { claudeSubscription } from "./src/mechanics/claude-subscription";
 import { loadModelSettings } from "./src/mechanics/config";
 import { modelClient, modelRequest } from "./src/mechanics/generate";
-import { modelsOf } from "./src/mechanics/models";
+import { loadModels } from "./src/mechanics/models";
 import { roleContract } from "./src/mechanics/preparation-sources";
 
 // MVP §9; MVP §11, *The model*; #185
@@ -65,7 +65,7 @@ const PROBE = [
 
 const settings = loadModelSettings();
 const texts = loadAuthoredTexts();
-const models = modelsOf(texts);
+const models = loadModels();
 
 async function problemsOf(component: LlmComponent): Promise<string[]> {
   const folder = mkdtempSync(join(tmpdir(), "subscription-requests-"));

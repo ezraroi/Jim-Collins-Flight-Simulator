@@ -1,0 +1,8 @@
+{
+  "Package Designer": { "model": "claude-sonnet-5-6", "effort": "high", "maxOutputTokens": 50000 },
+  "Package Quality Gate": { "model": "claude-sonnet-5-6", "effort": "medium", "maxOutputTokens": 20000 },
+  "Runtime": { "model": "claude-sonnet-5-6", "effort": "medium", "maxOutputTokens": 2400 },
+  "Evaluator": { "model": "claude-sonnet-5-6", "effort": "medium", "maxOutputTokens": 40000 },
+  "Session Analyzer": { "model": "claude-sonnet-5-6", "effort": "medium", "maxOutputTokens": 50000 },
+  "Consolidator": { "model": "claude-sonnet-5-6", "effort": "medium", "maxOutputTokens": 40000 }
+}

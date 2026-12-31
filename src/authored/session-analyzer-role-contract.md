@@ -1,9 +1,8 @@
 # Session Analyzer Role Contract
 
-**Version:** 0.10 **Date:** 27 December 2026 **Owner:** Roi
-**Model:** `claude-sonnet-5-5` **Effort:** `medium` **Maximum output tokens:** `50000`
+**Version:** 0.11 **Date:** 31 December 2026 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Session Evidence Package records the versions it was written under (SC §5.4).
-**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). The *Model*, *Effort* and *Maximum output tokens* lines are what this contract is written for, and code reads them into the one place that configures each component's model (MVP §11). Part 2 is the Session Analyzer LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
+**Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Session Analyzer LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
 
 **What this file is.** What the Session Analyzer is for, what it does, and what it may not do (SC §4.3). It states the product laws and authority boundaries that bind this one role (SC §6.5). It restates none of the rules it points to: the scaffold ladder, the Collins grounding policy and the Session Analyzer Output schema hold those, and the Context Assembler loads them beside this file.
 
@@ -88,7 +87,7 @@
 
 ## Part 3. Around the contract
 
-**The model** (MVP §11). This contract is written for the model, effort and maximum output length its header states, the model's default effort set explicitly in the call: finding help nobody declared is judgment, and the pilot is not waiting. The contract and its model are one pair under one version, so a change of model is a new version of this contract, tuned again where the first run shows a need (MVP §11, model rule 2). Every Role Contract runs on `claude-sonnet-5-5` for now (decided jointly with Roi on 8 December 2026). The model thinks before it answers, and its thinking counts against the maximum output length, so the length leaves room for both.
+**The model** (MVP §11). The model, effort and maximum output length its calls run on are in [`models.json`](../mechanics/models.json), the model's default effort set explicitly in the call: finding help nobody declared is judgment, and the pilot is not waiting. This contract's text is tuned for its model, so whoever changes the model reads it again, and it becomes a new version only where its text changes (MVP §11, model rule 2). The model thinks before it answers, and its thinking counts against the maximum output length, so the length leaves room for both.
 
 **Change criteria for the first real runs** (MVP §11, model rule 3), written before the first run. All thresholds are first guesses with no flight behind them, judged over the first 5 flights. The contract text is revised before the model or its effort.
 
@@ -103,7 +102,7 @@
 
 **What this version does not hold.**
 
-- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to the model its header states (MVP §11).
+- **Prompt wording tuned to the model.** This version states the rules; the first real run decides how they read best to its model (MVP §11).
 - **Candidate longitudinal implications** (SC §12.4, `SHOULD`). One flight cannot support one (PC P17); it would be a pilot-model hypothesis the pilot could not inspect or correct (PC §4.12, P20; MVP §8); and nothing reads one, since the MVP has no Pilot Model LLM (#48, Q5). They return with a Pilot Model LLM.
 - **An audit of the Runtime's other rules.** RC-05, RC-08, RC-09, RC-12, RC-15, RC-19, RC-20 and RC-22 are read only by the design-team read, which is routine, but nothing makes sure every flight is read (MVP §1, §9; #48, Q1).
 - **Whether the Session Analyzer recovers help nobody declared.** Flight 02's transcript-only reader did not; the Session Analyzer has the package that reader lacked. That is a hypothesis with no flight behind it (MVP §4, §9; `SC-OQ-15`).

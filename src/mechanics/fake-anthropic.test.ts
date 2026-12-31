@@ -10,13 +10,13 @@ import { assembleContext } from "./context-assembler";
 import { FAKE_SETTINGS, fakeAnthropic } from "./fake-anthropic";
 import { flightTranscript, flownPackage } from "./flight-record-views";
 import { modelClient, modelRequest, type ModelClient } from "./generate";
-import { modelsOf } from "./models";
+import { loadModels } from "./models";
 import { file, flightLanguageText, roleContract } from "./preparation-sources";
 import { SCHEMA_SOURCES } from "./schema-sources";
 import { holdsSection } from "./session-evidence-checks";
 
 const TEXTS = loadAuthoredTexts();
-const MODELS = modelsOf(TEXTS);
+const MODELS = loadModels();
 const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
 const recordOf = (name: string) => FlightRecord.parse(JSON.parse(readFileSync(fixture(name), "utf8")));
 

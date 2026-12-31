@@ -4,14 +4,14 @@ import { RuntimeMove, RuntimeTurn } from "./src/authored/runtime-move.schema";
 import { loadAuthoredTexts } from "./src/mechanics/authored-texts";
 import { loadModelSettings } from "./src/mechanics/config";
 import { modelClient, modelRequest } from "./src/mechanics/generate";
-import { modelsOf } from "./src/mechanics/models";
+import { loadModels } from "./src/mechanics/models";
 import { runtimeContext } from "./src/mechanics/runtime-turn";
 import { streamedFields } from "./src/mechanics/streamed-fields";
 
 const events = FlightRecord.parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-record.json", "utf8")));
 const record = events.slice(0, events.findIndex((e) => e.step === "scene shown") + 1);
 const texts = loadAuthoredTexts();
-const { context, model } = runtimeContext(texts, modelsOf(texts), record, 1, 0);
+const { context, model } = runtimeContext(texts, loadModels(), record, 1, 0);
 const client = modelClient(loadModelSettings());
 const stream = await client.messages.create({ ...modelRequest(context, model, "Runtime", RuntimeTurn), stream: true });
 
