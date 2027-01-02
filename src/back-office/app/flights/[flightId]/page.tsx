@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { AnalysisView } from "../../../analysis-view";
 import { ANALYSIS_WORDS } from "../../../analysis-words";
 import { ConversationView } from "../../../conversation-view";
+import { entryId } from "../../../entry-address";
 import { FlightMap } from "../../../flight-map";
 import { closedFlightWords, OPEN_ANYWAY, startedInWords, storyInWords } from "../../../flight-words";
 import { FindInFlight, WhoWasGivenWhat } from "../../../given-and-found";
@@ -152,7 +153,14 @@ export default async function Flight({
         {notes.length === 0 ? (
           <p className="text-muted-foreground">{NOTE_WORDS.none}</p>
         ) : (
-          <NoteList notes={notes} hrefOf={hrefOf} />
+          <NoteList
+            notes={notes}
+            hrefOf={(on) =>
+              on.kind === "a step"
+                ? hrefOf(on.number)
+                : `${addressOf("analysis", { step: number, entry: on.key })}#${entryId(on.key)}`
+            }
+          />
         )}
         <details>
           <summary className="cursor-pointer text-primary">{NOTE_WORDS.write}</summary>
@@ -188,6 +196,17 @@ export default async function Flight({
           opened={openedEntry}
           hrefOf={(to) => addressOf("analysis", { step: number, entry: to })}
           hrefOfStep={(step) => addressOf("conversation", { step })}
+          noteForm={(to) => (
+            <NoteForm
+              flightId={flightId}
+              on={null}
+              entry={to}
+              number={nextNote}
+              openAnyway={openAnyway}
+              back={back}
+              label={NOTE_WORDS.writeOnEntry}
+            />
+          )}
         />
       ) : view === "conversation" ? (
         <ConversationView

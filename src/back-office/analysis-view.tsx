@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { FIRST_PICKED_LANGUAGE, FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import type {
   ConversationTurn,
@@ -13,7 +14,6 @@ import { quotedEntries } from "@/mechanics/back-office-reading";
 import {
   Entries,
   Entry,
-  entryId,
   None,
   Part,
   passageId,
@@ -34,6 +34,7 @@ import {
 import { ConversationPane, FollowOpenedEntry } from "./conversation-pane";
 import { TurnBubble, turnLabel } from "./conversation-view";
 import { ACROSS_FLIGHTS } from "./count-words";
+import { entryId } from "./entry-address";
 import { Fold } from "./fold";
 import { SingleTurns } from "./single-turns";
 
@@ -45,23 +46,36 @@ export function AnalysisView({
   opened,
   hrefOf,
   hrefOfStep,
+  noteForm,
 }: {
   flight: OpenedFlight;
   opened: string | null;
   hrefOf: (entry: EntryKey | null) => string;
   hrefOfStep: (number: number) => string;
+  noteForm: (entry: EntryKey) => ReactNode;
 }) {
   const { analysis, conversation, steps, story } = flight;
   if (analysis.stands !== "done") return <NoAnalysis analysis={analysis} />;
   // IF-32; IF-38
   const { lang, dir } = FLIGHT_LANGUAGES[conversation.language ?? FIRST_PICKED_LANGUAGE].page;
-  const shared: Shared = { opened, hrefOf, recorded: { lang, dir } };
-  const quoted = quotedEntries(analysis).find(({ key }) => key === opened);
+  const hrefOfTurn = (turnIndex: number) => {
+    const { key } = conversation.turns.find((t) => t.from !== "pilot" && t.turnIndex === turnIndex) ?? {};
+    return hrefOfStep(steps.findIndex((s) => s.key === key) + 1);
+  };
+  const shared: Shared = {
+    opened,
+    hrefOf,
+    recorded: { lang, dir },
+    notes: analysis.notes,
+    noteForm,
+    hrefOfTurn,
+  };
+  const quotes = quotedEntries(analysis).find(({ key }) => key === opened)?.quotes ?? [];
   const clientName = conversation.scene?.card.client.name ?? "The client";
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      {quoted === undefined ? null : (
-        <FollowOpenedEntry entryId={entryId(quoted.key)} passageIds={quoted.quotes.flatMap(passagesOfQuote)} />
+      {opened === null ? null : (
+        <FollowOpenedEntry entryId={entryId(opened)} passageIds={quotes.flatMap(passagesOfQuote)} />
       )}
       <section aria-label={ANALYSIS_WORDS.title} lang="en" dir="ltr" className="space-y-6">
         <WholeFlight analysis={analysis} shared={shared} />
@@ -173,56 +187,69 @@ function WholeFlight({ analysis, shared }: { analysis: FlightAnalysis; shared: S
       </Entries>
 
       <div className="space-y-3">
-        <Fold summary={`${ANALYSIS_WORDS.unknowable} (${String(unknowable.length)})`} open={false}>
-          <PlainList items={unknowable.map(({ key, text }) => ({ key, text }))} />
-        </Fold>
-        <Fold
-          summary={`${ANALYSIS_WORDS.transferTests} (${String(transferTests.length)})`}
-          open={transferTests.some(({ key }) => key === shared.opened)}
-        >
-          {transferTests.length === 0 ? (
-            <None />
-          ) : (
-            <ul className="space-y-2">
-              {transferTests.map(({ key, test, restsOn }) => (
-                <Entry key={key} entry={key} summary={test} shared={shared}>
-                  <Part title={ANALYSIS_WORDS.restsOn}>
-                    <ul className="space-y-1.5">
-                      {restsOn.map((on) => (
-                        <li key={on.key}>
-                          <Link
-                            href={`${shared.hrefOf(on.key)}#${entryId(on.key)}`}
-                            scroll={false}
-                            className="text-primary underline"
-                          >
-                            {on.statement}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </Part>
-                </Entry>
-              ))}
-            </ul>
-          )}
-        </Fold>
-        <Fold summary={`${ANALYSIS_WORDS.collinsResponses} (${String(collinsResponses.length)})`} open={false}>
-          <PlainList items={collinsResponses.map((r) => ({ key: r.key, text: responseInWords(r) }))} />
-        </Fold>
+        <FoldedEntries
+          title={ANALYSIS_WORDS.unknowable}
+          entries={unknowable.map(({ key, text }) => ({ key, summary: text }))}
+          shared={shared}
+        />
+        <FoldedEntries
+          title={ANALYSIS_WORDS.transferTests}
+          entries={transferTests.map(({ key, test, restsOn }) => ({
+            key,
+            summary: test,
+            rests: (
+              <Part title={ANALYSIS_WORDS.restsOn}>
+                <ul className="space-y-1.5">
+                  {restsOn.map((on) => (
+                    <li key={on.key}>
+                      <Link
+                        href={`${shared.hrefOf(on.key)}#${entryId(on.key)}`}
+                        scroll={false}
+                        className="text-primary underline"
+                      >
+                        {on.statement}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Part>
+            ),
+          }))}
+          shared={shared}
+        />
+        <FoldedEntries
+          title={ANALYSIS_WORDS.collinsResponses}
+          entries={collinsResponses.map((r) => ({ key: r.key, summary: responseInWords(r) }))}
+          shared={shared}
+        />
       </div>
     </div>
   );
 }
 
-function PlainList({ items }: { items: { key: EntryKey; text: string }[] }) {
-  return items.length === 0 ? (
-    <None />
-  ) : (
-    <ul className="list-disc space-y-1.5 ps-5">
-      {items.map(({ key, text }) => (
-        <li key={key}>{text}</li>
-      ))}
-    </ul>
+function FoldedEntries({
+  title,
+  entries,
+  shared,
+}: {
+  title: string;
+  entries: { key: EntryKey; summary: string; rests?: ReactNode }[];
+  shared: Shared;
+}) {
+  return (
+    <Fold summary={`${title} (${String(entries.length)})`} open={entries.some(({ key }) => key === shared.opened)}>
+      {entries.length === 0 ? (
+        <None />
+      ) : (
+        <ul className="space-y-2">
+          {entries.map(({ key, summary, rests }) => (
+            <Entry key={key} entry={key} summary={summary} shared={shared}>
+              {rests}
+            </Entry>
+          ))}
+        </ul>
+      )}
+    </Fold>
   );
 }
 

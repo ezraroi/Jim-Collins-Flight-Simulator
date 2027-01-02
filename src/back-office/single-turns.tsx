@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { FlightAnalysis, SingleTurnEntry } from "@/mechanics/back-office-reading";
 import { Entries, Entry, Part, QuoteList, type Recorded, type Shared } from "./analysis-entry";
 import {
@@ -26,6 +27,16 @@ export function SingleTurns({ singleTurns, shared }: { singleTurns: FlightAnalys
               entry={entry.key}
               summary={<Summary entry={entry} open={shared.opened === entry.key} recorded={shared.recorded} />}
               shared={shared}
+              noNoteHere={
+                entry.about === "help only the Evaluator found" ? (
+                  <p className="text-sm text-muted-foreground">
+                    {SINGLE_TURN_WORDS.noNote}{" "}
+                    <Link href={shared.hrefOfTurn(entry.turnIndex)} className="text-primary underline">
+                      {SINGLE_TURN_WORDS.noteOnItsStep}
+                    </Link>
+                  </p>
+                ) : null
+              }
             >
               <Opened entry={entry} recorded={shared.recorded} />
             </Entry>

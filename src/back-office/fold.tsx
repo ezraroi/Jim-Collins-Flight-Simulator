@@ -5,6 +5,12 @@ import { useState, type ReactNode } from "react";
 // #203
 export function Fold({ summary, open, children }: { summary: string; open: boolean; children: ReactNode }) {
   const [shown, setShown] = useState(open);
+  const [wasOpen, setWasOpen] = useState(open);
+  // #206
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setShown(true);
+  }
   return (
     <details
       open={shown}

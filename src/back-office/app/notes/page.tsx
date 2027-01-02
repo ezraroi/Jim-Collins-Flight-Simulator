@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { NOTE_WORDS, noteHeading, noteOnInWords } from "../../note-words";
+import { entryAddress } from "../../entry-address";
+import { NOTE_WORDS, noteHeading } from "../../note-words";
+import { NotePlace } from "../../notes";
 import { backOffice } from "../../services";
 
 export const dynamic = "force-dynamic";
 
-// #181
+// #181; #206
 export default async function EveryNote() {
   const notes = await backOffice().notes();
   return (
@@ -16,7 +18,7 @@ export default async function EveryNote() {
         <ul className="space-y-2">
           {notes.map((note) => (
             <li key={note.key} className="space-y-1 rounded-md border border-border bg-card p-3">
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
                 {noteHeading(note)}, flight{" "}
                 <Link href={`/flights/${note.flightId}`} className="font-mono text-primary underline">
                   {note.flightId}
@@ -25,16 +27,14 @@ export default async function EveryNote() {
                 {note.closed ? null : (
                   <>
                     {", "}
-                    {note.on.kind === "a step" ? (
-                      <Link
-                        href={`/flights/${note.flightId}?step=${String(note.on.number)}`}
-                        className="text-primary underline"
-                      >
-                        {noteOnInWords(note.on)}
-                      </Link>
-                    ) : (
-                      noteOnInWords(note.on)
-                    )}
+                    <NotePlace
+                      on={note.on}
+                      hrefOf={(on) =>
+                        on.kind === "a step"
+                          ? `/flights/${note.flightId}?step=${String(on.number)}`
+                          : entryAddress(note.flightId, on.key)
+                      }
+                    />
                   </>
                 )}
               </p>

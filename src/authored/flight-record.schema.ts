@@ -6,10 +6,11 @@ import { Acknowledgment, FeedbackOpened, PilotDisputeTurn } from "./feedback-rec
 import { FlightLanguage } from "./flight-languages";
 import { PracticeBrief } from "./practice-brief.schema";
 import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
+import type { SessionAnalyzerOutput } from "./session-analyzer-output.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.18";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.19";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -323,6 +324,28 @@ const producedWith = z
   .refine((v) => Object.keys(v).length > 0, { error: "names at least one version" })
   .describe("The versions code made this decision under. SC §5.4.");
 
+const eventKey = z
+  .object({
+    flightId: id,
+    preparationId: id.optional(),
+    step: Step,
+    attempt: z.string(),
+    turnIndex: z.number().int(),
+    retry: z.number().int(),
+  })
+  .strict();
+
+// DR-0027
+const LISTS_WITH_IDS = ["observations", "interpretations"] as const satisfies readonly (keyof SessionAnalyzerOutput)[];
+const LISTS_WITHOUT_IDS = [
+  "declaredScaffolds",
+  "detectedHelp",
+  "givenFacts",
+  "transferTests",
+  "unknowable",
+  "collinsResponses",
+] as const satisfies readonly (keyof SessionAnalyzerOutput)[];
+
 const DATA = {
   request: z
     .object({
@@ -445,23 +468,31 @@ const DATA = {
       on: z
         .union([
           z.literal("the flight"),
+          eventKey.describe("The five-part key of the one step of this flight the note is on."),
           z
             .object({
-              flightId: id,
-              preparationId: id.optional(),
-              step: Step,
-              attempt: z.string(),
-              turnIndex: z.number().int(),
-              retry: z.number().int(),
+              call: eventKey
+                .extend({ step: z.literal("session analyzer") })
+                .describe("The five-part key of the call whose used Session Analyzer Output holds the entry."),
+              entry: z
+                .union([
+                  z.object({ list: z.enum(LISTS_WITH_IDS), id }).strict(),
+                  z.object({ list: z.enum(LISTS_WITHOUT_IDS), position: z.number().int().min(1) }).strict(),
+                ])
+                .describe(
+                  "The entry: an observation or an interpretation by its ID, any other by its list and its position there, counted from 1.",
+                ),
             })
             .strict()
-            .describe("The five-part key of the one step of this flight the note is on."),
+            .describe("One entry of the flight's used Session Analyzer Output. DR-0027."),
         ])
-        .describe("What the note is on: the whole flight, or one step of it."),
+        .describe(
+          "What the note is on: the whole flight, one step of it, or one entry of its Session Analyzer Output.",
+        ),
     })
     .strict()
     .describe(
-      "A note the design team wrote from the design-team read, on the flight or on one step of it (MVP §1, §5 row 10). Its attempt is its number within the flight. Which pilot flew the flight is the event's pilotId (MVP §9).",
+      "A note the design team wrote from the design-team read, on the flight, on one step of it, or on one entry of its Session Analyzer Output (MVP §1, §5 row 10; DR-0027). Its attempt is its number within the flight. Which pilot flew the flight is the event's pilotId (MVP §9).",
     ),
 } satisfies Record<z.infer<typeof Step>, z.ZodType>;
 
@@ -646,12 +677,19 @@ export const FlightRecord = z.array(FlightEvent).check(
       if (seen.has(key)) ctx.addIssue({ code: "custom", path: [i], message: `key "${key}" is written twice` });
       if (e.step === "note" && e.data.on !== "the flight") {
         const on = e.data.on;
-        const before = events.slice(0, i).some((x) => x.step !== "note" && keyOf(x) === keyOf(on));
-        if (!before)
+        const before = events.slice(0, i);
+        const isThere =
+          "call" in on
+            ? before.some(
+                (x) => x.step === "session analyzer" && x.data.outcome === "accepted" && keyOf(x) === keyOf(on.call),
+              )
+            : before.some((x) => x.step !== "note" && keyOf(x) === keyOf(on));
+        if (!isThere)
           ctx.addIssue({
             code: "custom",
             path: [i, "data", "on"],
-            message: "a note is on a step of its own flight written before it, and never on a note",
+            message:
+              "a note is on a step of its own flight, or on an entry of its used Session Analyzer Output, written before it, and never on a note",
           });
       }
       seen.add(key);

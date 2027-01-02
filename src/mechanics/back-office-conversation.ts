@@ -2,6 +2,7 @@ import type { EvaluationReport } from "@/authored/evaluation-report.schema";
 import type { FlightLanguage } from "@/authored/flight-languages";
 import { keyOf, STEP_KINDS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import { RuntimeTurn, type RuntimeMove } from "@/authored/runtime-move.schema";
+import type { FlightNote } from "./back-office-notes";
 import { consolidationPilotView, consolidationStands, type ConsolidationPilotView } from "./consolidation";
 import { shownTurnEvents } from "./conversation";
 import {
@@ -42,15 +43,6 @@ export type TurnMark =
   | { kind: "proposed to end"; ground: NonNullable<RuntimeMove["endProposal"]>["ground"] }
   | { kind: "help not declared"; noticedBy: ("Evaluator" | "Session Analyzer")[] }
   | { kind: "note"; key: string; number: number; writtenBy: string; text: string };
-
-// back-office-reading.ts, `FlightNote`
-interface NoteOnAStep {
-  key: string;
-  number: number;
-  writtenBy: string;
-  text: string;
-  on: { kind: "the flight" } | { kind: "a step"; key: string };
-}
 
 export interface ConversationTurn {
   from: "client" | "simulator" | "pilot";
@@ -181,7 +173,7 @@ function correctedDebriefsOf(record: FlightRecord): CorrectedDebrief[] {
 }
 
 // #180
-export function conversationReading(record: FlightRecord, notes: readonly NoteOnAStep[] = []): ConversationReading {
+export function conversationReading(record: FlightRecord, notes: readonly FlightNote[] = []): ConversationReading {
   const shown = shownTurnEvents(record);
   const helpNoticedBy = noticedBy(record);
   const turns: ConversationTurn[] = shown.map(({ from, turnIndex, text, event }) => {
@@ -246,7 +238,7 @@ export function conversationReading(record: FlightRecord, notes: readonly NoteOn
     else places[key] = STEP_KINDS[e.step].afterTheFlight ?? "before the flight";
   });
   for (const note of notes) {
-    if (note.on.kind === "the flight") continue;
+    if (note.on.kind !== "a step") continue;
     const place = places[note.on.key];
     const mark: TurnMark = {
       kind: "note",

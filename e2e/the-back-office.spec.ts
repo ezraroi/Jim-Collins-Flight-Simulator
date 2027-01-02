@@ -12,6 +12,7 @@ const BACK_OFFICE_TITLE = "<title>Back office</title>";
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const NOTE_TEXT = "The reply asked the right question before the client gave the numbers.";
+const ENTRY_NOTE_TEXT = "I read that reply as a statement and not as a question.";
 const [FIRST_TURN, SECOND_TURN] = z
   .object({ turns: z.array(z.object({ message: z.string() })).min(2) })
   .parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-turns.json", "utf8")))
@@ -28,7 +29,7 @@ test("the pilots' web service serves no route of the back office, which serves e
   }
 });
 
-test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on its analysis, where an opened entry leads to its quote and every single turn is closed until it is opened and then shows the reason the Session Analyzer gave, and a note written on a step is beside it on the map after a reload (#177, #178, #181, #203, #204, #205; MVP §1; IF-04)", async ({
+test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on its analysis, where an opened entry leads to its quote and every single turn is closed until it is opened and then shows the reason the Session Analyzer gave, a note written on an entry is in it after a reload and leads back to it, and one written on a step is beside it on the map after a reload (#177, #178, #181, #203, #204, #205, #206; MVP §1; IF-04)", async ({
   page,
   request,
   context,
@@ -133,10 +134,41 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(analysis.getByRole("region", { name: "The Runtime, in this turn" })).toContainText("None.");
   await expect(beside.getByRole("link", { name: (FIRST_TURN ?? "").slice(0, 30) })).toBeInViewport();
   await scan(reader);
+
+  // #206
+  await expect(analysis.getByRole("form")).toHaveCount(0);
   // #205
   await analysis.getByRole("link", { name: "Turn 1. Fact given" }).click();
   await expect(analysis.getByText("The reason the Session Analyzer gave")).toBeVisible();
   await expect(analysis.getByText("The pilot had asked for it.")).toBeVisible();
+  // #206
+  await entry.click();
+  const entryNotes = analysis.getByRole("region", { name: "Notes on this entry" });
+  const entryNoteForm = entryNotes.getByRole("form", { name: "Write a note on this entry" });
+  await entryNoteForm.getByLabel("Who writes it").fill("Roi");
+  await entryNoteForm.getByLabel("The note").fill(ENTRY_NOTE_TEXT);
+  await entryNoteForm.getByRole("button", { name: "Write the note" }).click();
+  await expect(entryNotes.getByRole("listitem")).toContainText(ENTRY_NOTE_TEXT);
+  await expect(reader.getByRole("status").filter({ hasText: "Note 1 is written." })).toBeVisible();
+  await expect(entryNotes).toBeInViewport();
+  await reader.reload();
+  await expect(entryNotes.getByRole("listitem")).toContainText(ENTRY_NOTE_TEXT);
+  await scan(reader);
+  await entry.click();
+  await expect(entry).toHaveAttribute("aria-expanded", "false");
+  await expect(entry).toContainText("1 note");
+  const flightNotes = reader.getByRole("region", { name: "Notes", exact: true });
+  await expect(flightNotes).toContainText(ENTRY_NOTE_TEXT);
+  await flightNotes.getByRole("link", { name: "on the observation “The pilot spoke.”" }).click();
+  await expect(entry).toHaveAttribute("aria-expanded", "true");
+  await expect(entry).toBeInViewport();
+  await reader.goto(backOffice("/notes"));
+  const listedNote = reader.getByRole("listitem").filter({ hasText: ENTRY_NOTE_TEXT });
+  await listedNote.getByRole("link", { name: "on the observation “The pilot spoke.”" }).click();
+  await expect(reader).toHaveURL(new RegExp(`${flight}.*entry=`));
+  await expect(entry).toHaveAttribute("aria-expanded", "true");
+  await expect(entry).toBeInViewport();
+  await expect(entryNotes.getByRole("listitem")).toContainText(ENTRY_NOTE_TEXT);
   await reader.getByRole("link", { name: "The map" }).click();
 
   const map = reader.getByRole("group", { name: "The map of the flight" });
@@ -215,11 +247,11 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await noteForm.getByLabel("Who writes it").fill("Roi");
   await noteForm.getByLabel("The note").fill(NOTE_TEXT);
   await noteForm.getByRole("button", { name: "Write the note" }).click();
-  await expect(reader.getByRole("status").filter({ hasText: "Note 1 is written." })).toBeVisible();
+  await expect(reader.getByRole("status").filter({ hasText: "Note 2 is written." })).toBeVisible();
   await reader.reload();
   const notes = reader.getByRole("region", { name: "Notes", exact: true });
   await expect(notes).toContainText(NOTE_TEXT);
-  await expect(notes.getByRole("link", { name: /^step \d+$/ })).toBeVisible();
+  await expect(notes.getByRole("link", { name: /^on step \d+$/ })).toBeVisible();
   await expect(map.getByRole("button", { name: "The pilot replied to turn 1. (1 note)" })).toHaveAttribute(
     "aria-pressed",
     "true",

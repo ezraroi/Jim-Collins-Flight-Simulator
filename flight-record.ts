@@ -138,7 +138,11 @@ if (command.command === "usage") {
     const text = (await streamText(process.stdin)).trim();
     const note = await reading.addNote(
       command.flightId,
-      { writtenBy: CODING_AGENT, text, on: command.step },
+      {
+        writtenBy: CODING_AGENT,
+        text,
+        on: command.entry === undefined ? command.step : { entry: command.entry },
+      },
       { openAnyway: command.openAnyway },
     );
     process.stdout.write(

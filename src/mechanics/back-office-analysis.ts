@@ -10,6 +10,7 @@ import type {
   SessionEvidencePackage,
 } from "@/authored/session-evidence-package.schema";
 import type { TurnPlace } from "./back-office-conversation";
+import type { FlightNote } from "./back-office-notes";
 import { shownTurnEvents } from "./conversation";
 import {
   deliveredTurns,
@@ -151,6 +152,8 @@ export interface FlightAnalysis {
   collinsResponses: ({ key: EntryKey } & CollinsResponse)[];
   singleTurns: SingleTurns;
   passages: Partial<Record<TurnPlace, Passage[]>>;
+  // #206
+  notes: Partial<Record<EntryKey, FlightNote[]>>;
 }
 
 export type AnalysisReading =
@@ -239,7 +242,7 @@ function claimsIn(pkg: SessionEvidencePackage, entries: readonly BundleEntry[]):
       });
 }
 
-const entryKey = (list: EntryList, at: string | number): EntryKey => `${list}:${String(at)}`;
+export const entryKey = (list: EntryList, at: string | number): EntryKey => `${list}:${String(at)}`;
 
 const runtimeTurnsAt = (shown: readonly ShownTurn[], k: number) =>
   shown.filter((t) => t.turnIndex === k && t.from !== "pilot");
@@ -394,7 +397,14 @@ export const quotedEntries = ({
   })),
 ];
 
-function analysisOf(record: FlightRecord, pkg: SessionEvidencePackage): FlightAnalysis {
+function notesOnEntries(notes: readonly FlightNote[]): FlightAnalysis["notes"] {
+  const onEntries: FlightAnalysis["notes"] = {};
+  for (const note of notes)
+    if (note.on.kind === "an entry") onEntries[note.on.key] = [...(onEntries[note.on.key] ?? []), note];
+  return onEntries;
+}
+
+function analysisOf(record: FlightRecord, pkg: SessionEvidencePackage, notes: readonly FlightNote[]): FlightAnalysis {
   const shown = shownTurnEvents(record);
   const quoted = quoteIn(shown);
   const claimsOf = claimsIn(pkg, eventsOf(onStandingPreparation(record), "bundle")[0]?.data.entries ?? []);
@@ -434,6 +444,7 @@ function analysisOf(record: FlightRecord, pkg: SessionEvidencePackage): FlightAn
     collinsResponses: pkg.collinsResponses.map((r, i) => ({ key: entryKey("collinsResponses", i + 1), ...r })),
     singleTurns,
     passages: passagesOf(quotedEntries({ interpretations, observations, singleTurns })),
+    notes: notesOnEntries(notes),
   };
 }
 
@@ -449,9 +460,10 @@ export function analysisReading(
   services: Pick<SessionAnalyzerServices, "texts" | "models">,
   record: FlightRecord,
   pkg: SessionEvidencePackage | null,
+  notes: readonly FlightNote[],
   now: string,
 ): AnalysisReading {
-  if (pkg !== null) return analysisOf(record, pkg);
+  if (pkg !== null) return analysisOf(record, pkg, notes);
   if (NO_FLIGHT_STEPS.some((step) => hasStep(record, step)))
     return { stands: "none", because: "no flight was prepared" };
   if (!hasStep(record, "end flight")) return { stands: "none", because: "the flight has not ended" };

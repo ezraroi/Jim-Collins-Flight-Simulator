@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { packageInWords, PARTICIPANT_WORDS } from "./flight-words";
 import type { MapStep } from "./map-steps";
 import { Mark } from "./marks";
+import { notesCount } from "./note-words";
 
 const LABEL = 210;
 const UNIT = 26;
@@ -63,8 +64,6 @@ function placed(steps: readonly MapStep[], packages: readonly PreparedPackage[],
   const width = Math.max(LABEL + 24 + units * UNIT, ...packages.map((p) => spanOf(p.steps).left + PACKAGE_LABEL));
   return { xs, spanOf, width, folded, talk };
 }
-
-const notesCount = (n: number) => (n === 1 ? "1 note" : `${String(n)} notes`);
 
 const curve = (x1: number, y1: number, x2: number, y2: number) => {
   if (y1 === y2) {
