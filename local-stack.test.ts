@@ -2,18 +2,33 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod/v4";
-import { loadConfig } from "@/mechanics/config";
-import { commandOf, composeArgs, modelInWords, refusalToStart, stackFor, unpaidRefusal } from "./local-stack";
+import { loadConfig, paidByOf } from "@/mechanics/config";
+import {
+  commandOf,
+  composeArgs,
+  isShared,
+  modelInWords,
+  refusalToStart,
+  sharingRefusal,
+  stackFor,
+  unpaidRefusal,
+} from "./local-stack";
 
 describe("npm run stack -- <command> reads its command (MVP §11, *The local stack*)", () => {
   test("up starts the real stack, and up --fake the fake one", () => {
-    expect(commandOf(["up"])).toEqual({ command: "up", stack: "real", force: false });
-    expect(commandOf(["up", "--fake"])).toEqual({ command: "up", stack: "fake", force: false });
+    expect(commandOf(["up"])).toEqual({ command: "up", stack: "real", share: false, force: false });
+    expect(commandOf(["up", "--fake"])).toEqual({ command: "up", stack: "fake", share: false, force: false });
   });
 
   test("up --force starts with uncommitted changes, and no other command takes --force", () => {
-    expect(commandOf(["up", "--force"])).toEqual({ command: "up", stack: "real", force: true });
+    expect(commandOf(["up", "--force"])).toEqual({ command: "up", stack: "real", share: false, force: true });
     expect(commandOf(["down", "--force"])).toEqual({ command: "usage" });
+  });
+
+  test("up --share shares the real stack, and nothing else takes --share", () => {
+    expect(commandOf(["up", "--share"])).toEqual({ command: "up", stack: "real", share: true, force: false });
+    expect(commandOf(["up", "--share", "--fake"])).toEqual({ command: "usage" });
+    expect(commandOf(["status", "--share"])).toEqual({ command: "usage" });
   });
 
   test("status, down and wipe name no stack unless --fake is given", () => {
@@ -117,5 +132,87 @@ describe("the real stack says what pays for its model calls, and starts only wit
     expect(modelInWords("fake", { MODEL_API_URL: "http://fake-anthropic:8080" })).toBe(
       "fake (http://fake-anthropic:8080)",
     );
+  });
+});
+
+describe("up --share opens the web service alone, with Google sign-in only, on API credit (MVP §11, *The local stack*)", () => {
+  const { services } = z
+    .object({
+      services: z.record(
+        z.string(),
+        z.object({
+          environment: z.record(z.string(), z.string()).optional(),
+          networks: z.array(z.string()).optional(),
+          ports: z.array(z.string()).optional(),
+        }),
+      ),
+    })
+    .parse(parse(readFileSync("compose.share.yaml", "utf8")));
+
+  const inEnv = {
+    WEB_ORIGIN: "https://flight.planted-name.ts.net",
+    SIGN_IN_SECRET: "a-planted-sign-in-secret-of-thirty-two-characters",
+    GOOGLE_CLIENT_ID: "client",
+    GOOGLE_CLIENT_SECRET: "secret",
+  };
+
+  test.each(["web", "back-office", "worker"])("%s runs with them, whatever .env says", (service) => {
+    const config = loadConfig({
+      APPLICATION_DATABASE_URL: "postgres://application_login:throwaway-application-password@postgres:5432/flight",
+      PILOT_ADDRESSES: "pilot-one@example.test",
+      MODEL_API_KEY: "key",
+      CLAUDE_CODE_OAUTH_TOKEN: "planted-token",
+      MODEL_API_URL: "https://api.anthropic.com",
+      MODEL_CALL_TIMEOUT_SECONDS: "600",
+      MODEL_TRANSPORT_RETRIES: "2",
+      LOCAL_SIGN_IN: "on",
+      GOOGLE_SIGN_IN: "off",
+      MODEL_PAID_BY: "subscription",
+      ...services[service]?.environment,
+      ...inEnv,
+    });
+    expect(config.signIn.local).toBe(false);
+    expect(config.signIn.google?.origin).toBe(inEnv.WEB_ORIGIN);
+    expect(paidByOf(config.model)).toBe("api");
+  });
+
+  test("the tunnel is on a network that holds only it and the web service, and publishes no port", () => {
+    const onTunnel = Object.entries(services).flatMap(([name, s]) => (s.networks?.includes("tunnel") ? [name] : []));
+    expect(onTunnel.sort()).toEqual(["tunnel", "web"]);
+    expect(services.tunnel?.networks).toEqual(["tunnel"]);
+    expect(services.tunnel?.ports).toBeUndefined();
+  });
+
+  test("the tunnel sends the public address to the web service and nowhere else", () => {
+    const address = "${TS_CERT_DOMAIN}:443";
+    expect(JSON.parse(readFileSync("tunnel/serve.json", "utf8"))).toEqual({
+      TCP: { "443": { HTTPS: true } },
+      Web: { [address]: { Handlers: { "/": { Proxy: "http://web:3000" } } } },
+      AllowFunnel: { [address]: true },
+    });
+  });
+
+  test("it starts when .env sets all it needs", () => {
+    expect(sharingRefusal(inEnv)).toBeUndefined();
+  });
+
+  test.each(Object.keys(inEnv))("it refuses to start without %s, and names it", (name) => {
+    const refusal = sharingRefusal({ ...inEnv, [name]: "" });
+    expect(refusal).toContain(name);
+    expect(refusal?.split("\n")).toHaveLength(2);
+  });
+
+  test.each([
+    "http://localhost:3000",
+    "https://flight.planted-name.ts.net/sign-in",
+    "https://other.planted-name.ts.net",
+  ])("it refuses %s as the public address", (WEB_ORIGIN) => {
+    expect(sharingRefusal({ ...inEnv, WEB_ORIGIN })).toMatch(/WEB_ORIGIN/);
+  });
+
+  test("a stack is shared while it has a tunnel", () => {
+    const web = { service: "web", state: "running", status: "" };
+    expect(isShared([web])).toBe(false);
+    expect(isShared([web, { ...web, service: "tunnel" }])).toBe(true);
   });
 });
