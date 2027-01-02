@@ -22,6 +22,15 @@ import {
 } from "./back-office-across-flights";
 import { conversationReading, type ConversationReading } from "./back-office-conversation";
 import { analysisReading, type AnalysisReading } from "./back-office-analysis";
+import {
+  keyPartsOf,
+  nextNoteOf,
+  notesOf,
+  onTheEntry,
+  stepsAndNotes,
+  type FlightNote,
+  type NoteEvent,
+} from "./back-office-notes";
 import { callBefore, openedStep, type OpenedStep } from "./back-office-step";
 import { loadAuthoredTexts } from "./authored-texts";
 import { standsOf, type Stands } from "./flight-counts";
@@ -151,27 +160,17 @@ interface BuiltViews {
   sessionEvidencePackage: SessionEvidencePackage | null;
 }
 
-// #181
-export interface FlightNote {
-  key: string;
-  flightId: string;
-  number: number;
-  writtenBy: string;
-  text: string;
-  at: string;
-  on: { kind: "the flight" } | { kind: "a step"; key: string; number: number };
-}
-
 // #181; #177
 type ListedNote =
   | (FlightNote & { closed: false; pilot: string })
   | (Pick<FlightNote, "key" | "flightId" | "number" | "writtenBy" | "at"> & { closed: true; pilot: string });
 
-// #181
+// #181; #206
 interface NewNote {
   writtenBy: string;
   text: string;
-  on: number | string | null;
+  // #206
+  on: number | string | { entry: string } | null;
   number?: number;
 }
 
@@ -181,6 +180,7 @@ type NotOpened = { kind: "no such flight" } | { kind: "closed"; facts: KeyFacts 
 type NoteWriting =
   | NotOpened
   | { kind: "no such step" }
+  | { kind: "no such entry" }
   | { kind: "not written"; reasons: string[] }
   | { kind: "written"; note: FlightNote };
 
@@ -492,39 +492,19 @@ function listedFlight(record: FlightRecord, shown: ReadonlyMap<string, string>):
   };
 }
 
-type NoteEvent = Extract<FlightEvent, { step: "note" }>;
-const isNote = (e: FlightEvent): e is NoteEvent => e.step === "note";
-
-// #181
-const stepsAndNotes = (record: FlightRecord) => ({
-  steps: record.filter((e) => !isNote(e)),
-  notes: record.filter(isNote),
-});
-
-function notesOf(record: FlightRecord): FlightNote[] {
-  const { steps, notes } = stepsAndNotes(record);
-  const numberOf = new Map(steps.map((e, i) => [keyOf(e), i + 1]));
-  return notes
-    .map((e) => {
-      const { on } = e.data;
-      const key = on === "the flight" ? null : keyOf(on);
-      return {
-        key: keyOf(e),
-        flightId: e.flightId,
-        number: Number(e.attempt),
-        writtenBy: e.data.writtenBy,
-        text: e.data.text,
-        at: e.at,
-        on:
-          key === null
-            ? { kind: "the flight" as const }
-            : { kind: "a step" as const, key, number: numberOf.get(key) ?? 0 },
-      };
-    })
-    .sort((a, b) => a.number - b.number);
+function noteOn(
+  record: FlightRecord,
+  on: NewNote["on"],
+): { on: NoteEvent["data"]["on"] } | { kind: "no such step" } | { kind: "no such entry" } {
+  if (on === null) return { on: "the flight" };
+  if (typeof on === "object") {
+    const entry = onTheEntry(record, on.entry);
+    return entry === null ? { kind: "no such entry" } : { on: entry };
+  }
+  const { steps } = stepsAndNotes(record);
+  const step = typeof on === "number" ? steps[on - 1] : steps.find((e) => keyOf(e) === on);
+  return step === undefined ? { kind: "no such step" } : { on: keyPartsOf(step) };
 }
-
-const nextNoteOf = (record: FlightRecord) => Math.max(0, ...record.filter(isNote).map((e) => Number(e.attempt))) + 1;
 
 // ADR 0002; #176
 export function backOfficeReading({
@@ -572,11 +552,10 @@ export function backOfficeReading({
           unwritten.push({ kind: "closed", facts: { ...factsOf(record, new Map()), closed: true } });
           return notOk("closed");
         }
-        const { steps } = stepsAndNotes(record);
-        const step = on === null ? null : typeof on === "number" ? steps[on - 1] : steps.find((e) => keyOf(e) === on);
-        if (step === undefined) {
-          unwritten.push({ kind: "no such step" });
-          return notOk("no such step");
+        const place = noteOn(record, on);
+        if (!("on" in place)) {
+          unwritten.push(place);
+          return notOk(place.kind);
         }
         const next = nextNoteOf(record);
         if (number !== undefined && number !== next)
@@ -589,21 +568,7 @@ export function backOfficeReading({
           retry: 0,
           pilotId: first.pilotId,
           at: clockAndIds.now(),
-          data: {
-            writtenBy,
-            text,
-            on:
-              step === null
-                ? ("the flight" as const)
-                : {
-                    flightId,
-                    ...(step.preparationId === undefined ? {} : { preparationId: step.preparationId }),
-                    step: step.step,
-                    attempt: step.attempt,
-                    turnIndex: step.turnIndex,
-                    retry: step.retry,
-                  },
-          },
+          data: { writtenBy, text, on: place.on },
         });
       });
       const [why] = unwritten;
@@ -637,7 +602,7 @@ export function backOfficeReading({
           steps: stepsOf(steps),
           packages: packagesOf(steps),
           conversation: conversationReading(steps, notes),
-          analysis: analysisReading({ texts, models }, steps, views.sessionEvidencePackage, clockAndIds.now()),
+          analysis: analysisReading({ texts, models }, steps, views.sessionEvidencePackage, notes, clockAndIds.now()),
         },
       };
     },
@@ -684,6 +649,7 @@ export type {
   SingleTurnEntry,
 } from "./back-office-analysis";
 export { quotedEntries } from "./back-office-analysis";
+export type { FlightNote, NotedList } from "./back-office-notes";
 export type { ConversationReading, Ending, Fold, TurnMark, ConversationTurn, Place } from "./back-office-conversation";
 export type { ComparedPart, Link, OpenedStep } from "./back-office-step";
 export { foundIn, whoWasGivenWhat } from "./back-office-step";
