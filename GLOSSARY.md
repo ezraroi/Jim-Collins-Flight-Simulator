@@ -196,6 +196,16 @@ _See_: MVP §6
 **Flight Package**:
 "A concrete, versioned exercise definition produced before the flight begins." — SC §8.2
 
+**Package store**:
+Where each Flight Package is kept, apart from the flights flown on it, with the Practice Brief it was made for, its Collins Evidence Bundle, its Quality Gate Report and its stamps. It names no pilot.
+_Avoid_: library, catalog, inventory
+_See_: MVP §5, §8
+
+**Retired package**:
+A Flight Package in the package store that no new flight may use, because an authored text the Package Designer or the Package Quality Gate received for it has a new version since. It is never deleted.
+_Avoid_: invalid package, expired package, rejected package
+_See_: MVP §8
+
 **Designer Output**:
 What one run of the Package Designer produces: a Flight Package, and the list of Collins claims the Package Designer withheld or qualified.
 _See_: SC §12.1
@@ -351,7 +361,7 @@ The responsibility for conducting a flight.
 _See_: SC §14
 
 **Flight pipeline**:
-"The flight pipeline is every step from the pilot's request for a flight to the end of the Session Analyzer's work" — MVP §11
+"The flight pipeline is every step from the pilot's request for a flight, or from the preparation that comes before it, to the end of the Session Analyzer's work" — MVP §11
 
 **Sweep**:
 "the sweep is a job the worker runs every hour and when it starts, which reads the record and queues the job for whatever each ended flight still owes" — MVP §11

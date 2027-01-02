@@ -1,6 +1,6 @@
 # Package Designer Role Contract
 
-**Version:** 0.17 **Date:** 31 December 2026 **Owner:** Roi
+**Version:** 0.18 **Date:** 2 January 2027 **Owner:** Roi
 **Status:** First version, written before any generated flight. Revised from real flights; every revision is a new version, and each Flight Package and each flight-record event the Package Designer produces records the version it ran under (SC §5.4).
 **Kind:** An authored artifact (MVP §12) and a Role Contract (SC §6.5). Part 2 is the Package Designer LLM's stable prompt, read as each rule's ID, text and force words: the citations in *Force*, and the *Read from* column, are for people, as are Parts 1 and 3 (MVP §11, *How a request is built*).
 
@@ -105,7 +105,7 @@ Think the problem through before you answer.
 - **More than 1 in 3 turns of the Package Designer fail their schema at their first attempt**, over the first 5 flights: revise this contract's wording first; if the failures persist, the model.
 - **Either target above is missed**, over the first 10 flights: revise this contract and the rules it points to before the model.
 - **A package that depicts a real organization (SG-25) or makes naming a concept its arrival (VP-05) passes the Gate**: a rule in this contract or in the Rubric is badly written, or the Gate missed it. The design-team read decides which (MVP §1).
-- **Generation and Gate review together take longer than 5 minutes** for a pilot who is waiting: record it; if waiting hurts begin-ability (PC P7), that is the evidence for generating ahead (MVP §8).
+- **Generation and Gate review together take longer than 5 minutes** for a pilot who is waiting: record it; if waiting hurts begin-ability (PC P7), that is the evidence for a faster preparation, or for preparing a first flight ahead (MVP §8).
 
 **How compliance can be known** (SC §4.7). Some duties are enforced by structure: DC-01 by the schema, DC-21 by each turn's schema and the Designer Output's on their join, DC-03's VP-01 by the closed lists and VP-02 by code, DC-25's status of a separating fact by code, which refuses the first turn, DC-22 by code, which refuses a package that names one of its IDs or a rule ID where the pilot reads, DC-14 by what the Role Input Contract leaves out, and DC-19 by an output with no field for approving, changing an artifact or judging a pilot. Some are judged by the Package Quality Gate against the Rubric, by rule ID: DC-02, DC-03's VP-03 to VP-05, DC-04 to DC-12, DC-15, DC-18, DC-20, DC-24 and DC-25, and three in part: DC-16 (SG-22, RB-05); DC-23, whose new facts SG-24 judges, while nothing checks that a perturbation names every fact it states; and DC-26, whose contradictions SG-03 judges, while nothing checks the one unit or the facts as the only place of a date. DC-17 is read from the next report: a blocking reason that fails again was not answered. DC-13, DC-27, and whether the scene does the job *How a flight opens* gives it, are read only by the design-team read of a flight that went wrong (MVP §1); nothing checks them beforehand.
 
