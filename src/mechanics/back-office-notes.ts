@@ -1,5 +1,5 @@
 import { keyOf, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
-import type { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
+import type { RecordedSessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import { entryKey, type EntryKey } from "./back-office-analysis";
 import { eventsOf, sessionAnalyzerOutput } from "./flight-record-views";
 
@@ -51,7 +51,7 @@ interface OutputEntry {
 }
 
 // DR-0027
-function entriesOf(output: SessionAnalyzerOutput): OutputEntry[] {
+function entriesOf(output: RecordedSessionAnalyzerOutput): OutputEntry[] {
   const byId = (list: "interpretations" | "observations") =>
     output[list].map(({ id, statement }): OutputEntry => ({
       entry: { list, id },

@@ -22,3 +22,4 @@
 
 - **A turn where only the Evaluator found undeclared help cannot carry such a note**, since it is not in the Session Analyzer Output. A note on that turn's step still serves.
 - **DR-0026 names the two things a note could be on when it was adopted.** This record adds the third and changes nothing else in it.
+- **An upgrade of an older Session Analyzer Output keeps its entries and their order**, since a note names most entries by their place in the output.
