@@ -280,6 +280,14 @@ _See_: SC §12.4
 **Session Evidence Package**:
 "The structured post-flight evidence produced by an independent Session Analyzer context." — SC §8.10
 
+**Analysis**:
+What the Session Analyzer wrote about one ended flight, as the design team reads it: first the whole flight, then its single turns, beside the conversation. Code builds it from the flight record each time it is read, and never stores it.
+_See_: MVP §1
+
+**Analysis entry**:
+One thing an analysis lists and a reader opens: one item of the Session Analyzer Output, or one turn where only the Evaluator found undeclared help. A note can be on an entry of the first kind only. Called an entry where the analysis is already named.
+_See_: MVP §1; DR-0027
+
 **Assistance Profile**:
 "A structured account of what support the system supplied before a revised performance." — SC §8.15
 _See_: SC §8.15, §16.5
