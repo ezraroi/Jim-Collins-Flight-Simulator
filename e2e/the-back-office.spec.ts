@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { z } from "zod/v4";
 import { ENGLISH_WORDS } from "../src/authored/interface-words";
 import { backOffice, backOfficeRoutes } from "./back-office";
@@ -26,7 +26,7 @@ test("the pilots' web service serves no route of the back office, which serves e
   }
 });
 
-test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on the map, where a note written on a step is beside it after a reload (#177, #178, #181; MVP §1; IF-04)", async ({
+test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on its analysis, where an opened entry leads to its quote, and a note written on a step is beside it on the map after a reload (#177, #178, #181, #203; MVP §1; IF-04)", async ({
   page,
   request,
   context,
@@ -89,6 +89,35 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await scan(reader);
 
   await left.getByRole("link").click();
+  // #203
+  await expect(reader.getByRole("navigation", { name: "The flight's views" })).toBeVisible();
+  const flight = new URL(reader.url()).pathname;
+  const analysis = reader.getByRole("region", { name: "The analysis" });
+  await expect(async () => {
+    await reader.goto(backOffice(flight));
+    await expect(analysis.getByText("Only the Evaluator found it in turn 1.", { exact: false })).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: WITHIN });
+  await expect(analysis.getByRole("heading", { name: "The whole flight" })).toBeVisible();
+  const entry = analysis.getByRole("link", { name: "The pilot spoke." });
+  await expect(entry).toHaveAttribute("aria-expanded", "false");
+  await scan(reader);
+  await entry.click();
+  await expect(reader).toHaveURL(/entry=/);
+  await expect(analysis.getByRole("region", { name: "Evidence", exact: true })).toContainText("the pilot, turn 1");
+  const beside = reader.getByRole("region", { name: "The conversation" });
+  const passage = beside.getByRole("link", { name: "What changed in the last two y" });
+  await expect(passage).toBeInViewport();
+  await reader.reload();
+  await expect(entry).toHaveAttribute("aria-expanded", "true");
+  await scan(reader);
+  await entry.click();
+  await expect(entry).toHaveAttribute("aria-expanded", "false");
+  await passage.click();
+  await expect(entry).toHaveAttribute("aria-expanded", "true");
+  await reader.getByRole("link", { name: "The map" }).click();
+
   const map = reader.getByRole("group", { name: "The map of the flight" });
   await expect(map).toBeVisible();
   await expect(reader.getByRole("heading", { name: "This flight is active" })).toHaveCount(0);
@@ -140,6 +169,9 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(conversation.getByRole("region", { name: "How the conversation ended" })).toContainText(
     "A debrief came",
   );
+  const analyzed = conversation.getByRole("group").filter({ hasText: "The session analysis" });
+  await analyzed.getByText("The session analysis", { exact: true }).click();
+  await expect(analyzed.getByRole("link", { name: "The analysis" })).toHaveAttribute("href", /view=analysis/);
   await scan(reader);
 
   const reply = conversation.getByRole("article", { name: /, the pilot, turn 1$/ });
@@ -182,7 +214,7 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await scan(reader);
 });
 
-test("a Hebrew flight's recorded turns read right to left in the conversation (#180; IF-32, IF-38)", async ({
+test("a Hebrew flight's recorded turns read right to left in the conversation, and beside an analysis that reads left to right (#180, #203; IF-32, IF-38)", async ({
   page,
   request,
   context,
@@ -218,5 +250,25 @@ test("a Hebrew flight's recorded turns read right to left in the conversation (#
   expect(await direction((FIRST_TURN ?? "").slice(0, 40))).toBe("rtl");
   expect(await direction("מה השתנה בשנתיים האחרונות?")).toBe("rtl");
   await expect(conversation.getByRole("region", { name: "How the conversation ended" })).toContainText("still open");
+  await scan(reader);
+
+  // #203
+  await page.getByRole("button", { name: words["chat.end-flight"] }).click();
+  await page.getByRole("dialog").getByRole("button", { name: words["chat.end-flight"] }).click();
+  const flight = `${new URL(reader.url()).pathname}?open-anyway=yes`;
+  const analysis = reader.getByRole("region", { name: "The analysis" });
+  await expect(async () => {
+    await reader.goto(backOffice(flight));
+    await expect(analysis.getByRole("heading", { name: "The whole flight" })).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: WITHIN });
+  const entry = analysis.getByRole("link", { name: "The pilot spoke." });
+  await entry.click();
+  const quote = analysis.getByRole("region", { name: "Evidence", exact: true }).getByText("מה השתנה", { exact: false });
+  await expect(quote).toBeVisible();
+  const directionOf = (element: Locator) => element.evaluate((e) => getComputedStyle(e).direction);
+  expect(await directionOf(quote)).toBe("rtl");
+  expect(await directionOf(entry)).toBe("ltr");
+  expect(await direction("מה השתנה בשנתיים האחרונות?")).toBe("rtl");
+  expect(await direction((FIRST_TURN ?? "").slice(0, 40))).toBe("rtl");
   await scan(reader);
 });
