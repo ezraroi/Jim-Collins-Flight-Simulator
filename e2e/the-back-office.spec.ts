@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
 import { expect, test, type Locator } from "@playwright/test";
-import { z } from "zod/v4";
 import { ENGLISH_WORDS } from "../src/authored/interface-words";
 import { backOffice, backOfficeRoutes } from "./back-office";
+import { FIRST_TURN, SECOND_TURN } from "./fake-model";
 import { pilotIdOf, scan } from "./flight-record";
 import { FLIGHT_LANGUAGES } from "../src/authored/flight-languages";
 import { FOURTH_PILOT, setPassword, signIn, SIXTH_PILOT } from "./sign-in";
@@ -13,10 +12,6 @@ const MOVE_MARKER = "PLANTED-MOVE-MARKER";
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const NOTE_TEXT = "The reply asked the right question before the client gave the numbers.";
 const ENTRY_NOTE_TEXT = "I read that reply as a statement and not as a question.";
-const [FIRST_TURN, SECOND_TURN] = z
-  .object({ turns: z.array(z.object({ message: z.string() })).min(2) })
-  .parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-turns.json", "utf8")))
-  .turns.map((turn) => turn.message);
 
 test("the pilots' web service serves no route of the back office, which serves each of them on its own address (ADR 0002)", async ({
   request,
@@ -70,7 +65,7 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await page.getByRole("textbox", { name: ENGLISH_WORDS["chat.message"] }).fill("What changed in the last two years?");
   await expect(send).toBeEnabled({ timeout: WITHIN });
   await send.click();
-  await expect(page.getByText((SECOND_TURN ?? "").slice(-30))).toBeVisible({ timeout: WITHIN });
+  await expect(page.getByText(SECOND_TURN.slice(-30))).toBeVisible({ timeout: WITHIN });
   await expect(page.getByRole("status")).toHaveCount(0, { timeout: WITHIN });
   await page.getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
   await page.getByRole("dialog").getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
@@ -132,7 +127,7 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(missed).toHaveAttribute("aria-expanded", "true");
   await expect(analysis.getByRole("region", { name: "The Evaluator, in this turn" })).toContainText(REPORT_MARKER);
   await expect(analysis.getByRole("region", { name: "The Runtime, in this turn" })).toContainText("None.");
-  await expect(beside.getByRole("link", { name: (FIRST_TURN ?? "").slice(0, 30) })).toBeInViewport();
+  await expect(beside.getByRole("link", { name: FIRST_TURN.slice(0, 30) })).toBeInViewport();
   await scan(reader);
 
   // #206
@@ -143,6 +138,7 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(analysis.getByText("The pilot had asked for it.")).toBeVisible();
   // #206
   await entry.click();
+  await expect(entry).toHaveAttribute("aria-expanded", "true");
   const entryNotes = analysis.getByRole("region", { name: "Notes on this entry" });
   const entryNoteForm = entryNotes.getByRole("form", { name: "Write a note on this entry" });
   await entryNoteForm.getByLabel("Who writes it").fill("Roi");
@@ -202,9 +198,7 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   const detail = reader.getByRole("region", { name: "The step" });
   await expect(detail.getByRole("heading", { name: /Runtime, turn 1/ })).toBeVisible();
   await expect(detail.getByRole("region", { name: "The hidden Runtime Move" })).toContainText(MOVE_MARKER);
-  await expect(detail.getByRole("region", { name: "The words the pilot saw" })).toContainText(
-    (FIRST_TURN ?? "").slice(0, 60),
-  );
+  await expect(detail.getByRole("region", { name: "The words the pilot saw" })).toContainText(FIRST_TURN.slice(0, 60));
   await expect(detail.getByRole("region", { name: "Its assembled context" })).toBeVisible();
   await scan(reader);
 
@@ -215,7 +209,7 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   const conversation = reader.getByRole("region", { name: "The conversation" });
   const clientTurn = conversation.getByRole("article", { name: /, the client, turn 1$/ });
   await expect(clientTurn).toHaveAttribute("aria-current", "true");
-  await expect(clientTurn).toContainText((FIRST_TURN ?? "").slice(0, 60));
+  await expect(clientTurn).toContainText(FIRST_TURN.slice(0, 60));
   await expect(conversation.getByRole("article", { name: "The scene, as the pilot read it" })).toBeVisible();
   const stepPanel = reader.getByRole("complementary", { name: "The step panel" });
   await expect(stepPanel.getByRole("heading", { name: /Runtime, turn 1/ })).toBeVisible();
@@ -284,6 +278,7 @@ test("a Hebrew flight's recorded turns read right to left in the conversation, a
   await page.getByRole("textbox", { name: words["chat.message"] }).fill("מה השתנה בשנתיים האחרונות?");
   await expect(send).toBeEnabled({ timeout: WITHIN });
   await send.click();
+  await expect(page.getByText(SECOND_TURN.slice(-30))).toBeVisible({ timeout: WITHIN });
   await expect(page.getByRole("status")).toHaveCount(0, { timeout: WITHIN });
 
   const reader = await context.newPage();
@@ -300,7 +295,7 @@ test("a Hebrew flight's recorded turns read right to left in the conversation, a
   const conversation = reader.getByRole("region", { name: "The conversation" });
   const direction = (text: string) =>
     conversation.getByText(text).evaluate((element) => getComputedStyle(element).direction);
-  expect(await direction((FIRST_TURN ?? "").slice(0, 40))).toBe("rtl");
+  expect(await direction(FIRST_TURN.slice(0, 40))).toBe("rtl");
   expect(await direction("מה השתנה בשנתיים האחרונות?")).toBe("rtl");
   await expect(conversation.getByRole("region", { name: "How the conversation ended" })).toContainText("still open");
   await scan(reader);
@@ -322,6 +317,6 @@ test("a Hebrew flight's recorded turns read right to left in the conversation, a
   expect(await directionOf(quote)).toBe("rtl");
   expect(await directionOf(entry)).toBe("ltr");
   expect(await direction("מה השתנה בשנתיים האחרונות?")).toBe("rtl");
-  expect(await direction((FIRST_TURN ?? "").slice(0, 40))).toBe("rtl");
+  expect(await direction(FIRST_TURN.slice(0, 40))).toBe("rtl");
   await scan(reader);
 });
