@@ -12,9 +12,10 @@ const BACK_OFFICE_TITLE = "<title>Back office</title>";
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
 const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const NOTE_TEXT = "The reply asked the right question before the client gave the numbers.";
-const FIRST_TURN = z
-  .object({ turns: z.array(z.object({ message: z.string() })).min(1) })
-  .parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-turns.json", "utf8"))).turns[0]?.message;
+const [FIRST_TURN, SECOND_TURN] = z
+  .object({ turns: z.array(z.object({ message: z.string() })).min(2) })
+  .parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-turns.json", "utf8")))
+  .turns.map((turn) => turn.message);
 
 test("the pilots' web service serves no route of the back office, which serves each of them on its own address (ADR 0002)", async ({
   request,
@@ -27,7 +28,7 @@ test("the pilots' web service serves no route of the back office, which serves e
   }
 });
 
-test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on its analysis, where an opened entry leads to its quote and every single turn is closed until it is opened, and a note written on a step is beside it on the map after a reload (#177, #178, #181, #203, #204; MVP §1; IF-04)", async ({
+test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on its analysis, where an opened entry leads to its quote and every single turn is closed until it is opened and then shows the reason the Session Analyzer gave, and a note written on a step is beside it on the map after a reload (#177, #178, #181, #203, #204, #205; MVP §1; IF-04)", async ({
   page,
   request,
   context,
@@ -68,6 +69,7 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await page.getByRole("textbox", { name: ENGLISH_WORDS["chat.message"] }).fill("What changed in the last two years?");
   await expect(send).toBeEnabled({ timeout: WITHIN });
   await send.click();
+  await expect(page.getByText((SECOND_TURN ?? "").slice(-30))).toBeVisible({ timeout: WITHIN });
   await expect(page.getByRole("status")).toHaveCount(0, { timeout: WITHIN });
   await page.getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
   await page.getByRole("dialog").getByRole("button", { name: ENGLISH_WORDS["chat.end-flight"] }).click();
@@ -131,6 +133,10 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(analysis.getByRole("region", { name: "The Runtime, in this turn" })).toContainText("None.");
   await expect(beside.getByRole("link", { name: (FIRST_TURN ?? "").slice(0, 30) })).toBeInViewport();
   await scan(reader);
+  // #205
+  await analysis.getByRole("link", { name: "Turn 1. Fact given" }).click();
+  await expect(analysis.getByText("The reason the Session Analyzer gave")).toBeVisible();
+  await expect(analysis.getByText("The pilot had asked for it.")).toBeVisible();
   await reader.getByRole("link", { name: "The map" }).click();
 
   const map = reader.getByRole("group", { name: "The map of the flight" });
