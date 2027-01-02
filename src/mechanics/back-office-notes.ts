@@ -1,7 +1,8 @@
+import { z } from "zod/v4";
 import { keyOf, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
 import type { RecordedSessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
-import { entryKey, type EntryKey } from "./back-office-analysis";
-import { eventsOf, sessionAnalyzerOutput } from "./flight-record-views";
+import { entryKey, type EntryKey } from "./back-office-entry-key";
+import { hasUsedCall, sessionAnalyzerOutput, usedCall } from "./flight-record-views";
 
 export type NoteEvent = Extract<FlightEvent, { step: "note" }>;
 type NoteOn = NoteEvent["data"]["on"];
@@ -16,6 +17,14 @@ interface EntryPlace {
   statement: string | null;
   turnIndex: number | null;
 }
+
+// DR-0027
+export const NewNoteOn = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("the flight") }),
+  z.strictObject({ kind: z.literal("a step"), step: z.union([z.number(), z.string()]) }),
+  z.strictObject({ kind: z.literal("an entry"), entry: z.string() }),
+]);
+export type NewNoteOn = z.infer<typeof NewNoteOn>;
 
 // #181; #206
 export interface FlightNote {
@@ -79,12 +88,9 @@ function entriesOf(output: RecordedSessionAnalyzerOutput): OutputEntry[] {
   ];
 }
 
-const usedAnalysis = (record: FlightRecord) =>
-  eventsOf(record, "session analyzer").find((e) => e.data.outcome === "accepted");
-
 export function onTheEntry(record: FlightRecord, key: string): OnAnEntry | null {
-  const call = usedAnalysis(record);
-  if (call === undefined) return null;
+  if (!hasUsedCall(record, "session analyzer")) return null;
+  const call = usedCall(record, "session analyzer");
   const found = entriesOf(sessionAnalyzerOutput(record)).find(({ place }) => place.key === key);
   return found === undefined ? null : { call: { ...keyPartsOf(call), step: call.step }, entry: found.entry };
 }

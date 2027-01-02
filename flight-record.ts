@@ -141,7 +141,7 @@ if (command.command === "usage") {
       {
         writtenBy: CODING_AGENT,
         text,
-        on: command.entry === undefined ? command.step : { entry: command.entry },
+        on: command.on,
       },
       { openAnyway: command.openAnyway },
     );

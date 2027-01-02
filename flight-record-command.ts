@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import type { NewNoteOn } from "./src/mechanics/back-office-reading";
 
 export type FlightRecordCommand =
   | { command: "list"; json: boolean }
@@ -9,8 +10,7 @@ export type FlightRecordCommand =
   | {
       command: "note";
       flightId: string;
-      step: number | string | null;
-      entry?: string;
+      on: NewNoteOn;
       json: boolean;
       openAnyway: boolean;
     }
@@ -58,8 +58,12 @@ export function commandOf(argv: readonly string[]): FlightRecordCommand {
     return {
       command: "note",
       flightId,
-      step: step === undefined ? null : stepNamed(step),
-      ...(typeof entry === "string" ? { entry } : {}),
+      on:
+        entry !== undefined
+          ? { kind: "an entry", entry }
+          : step !== undefined
+            ? { kind: "a step", step: stepNamed(step) }
+            : { kind: "the flight" },
       json,
       openAnyway: parsed.values["open-anyway"] === true,
     };

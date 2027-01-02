@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { FlightNote } from "@/mechanics/back-office-reading";
+import type { FlightNote, NewNoteOn } from "@/mechanics/back-office-reading";
 import { Button } from "@/components/ui/button";
 import { NOTE_WORDS, noteHeading, noteOnInWords } from "./note-words";
 import { WhoAsks } from "./who-asks";
@@ -57,26 +57,23 @@ export function NoteList({ notes, hrefOf }: { notes: readonly FlightNote[]; href
 export function NoteForm({
   flightId,
   on,
-  entry,
   number,
   openAnyway,
   back,
   label,
 }: {
   flightId: string;
-  on: string | null;
-  entry?: string;
+  on: NewNoteOn;
   number: number;
   openAnyway: boolean;
   back: string;
   label: string;
 }) {
-  const id = `note-${entry !== undefined ? "entry" : on === null ? "flight" : "step"}`;
+  const id = `note-on-${on.kind.replace(" ", "-")}`;
   return (
     <form action={writeNote} aria-label={label} className="space-y-2">
       <input type="hidden" name="flightId" value={flightId} />
-      <input type="hidden" name="on" value={on ?? ""} />
-      <input type="hidden" name="entry" value={entry ?? ""} />
+      <input type="hidden" name="on" value={JSON.stringify(on)} />
       <input type="hidden" name="number" value={String(number)} />
       <input type="hidden" name="back" value={back} />
       {openAnyway ? <input type="hidden" name="open-anyway" value="yes" /> : null}

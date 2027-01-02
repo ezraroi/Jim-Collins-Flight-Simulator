@@ -3,13 +3,13 @@ import type { CollinsResponse } from "@/authored/collins-response.schema";
 import type { Evidence } from "@/authored/evaluation-report.schema";
 import type { FlightRecord } from "@/authored/flight-record.schema";
 import type { RuntimeMove } from "@/authored/runtime-move.schema";
-import type { RecordedSessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import type {
   AssistanceProfileEntry,
   FactFinding,
   SessionEvidencePackage,
 } from "@/authored/session-evidence-package.schema";
 import type { TurnPlace } from "./back-office-conversation";
+import { entryKey, type EntryKey } from "./back-office-entry-key";
 import type { FlightNote } from "./back-office-notes";
 import { shownTurnEvents } from "./conversation";
 import {
@@ -28,10 +28,6 @@ import { NO_FLIGHT_STEPS } from "./screen-state";
 import { stampNow, type SessionAnalyzerServices } from "./session-analyzer";
 import { sessionAnalyzerStands } from "./session-analyzer-stands";
 import { findingsOn, lastDeclaredIn, sectionNamed } from "./session-evidence-checks";
-
-// session-analyzer-output.schema.ts; `evaluatorOnly`, session-evidence-package.schema.ts
-type EntryList = Exclude<keyof RecordedSessionAnalyzerOutput, "collinsClaims"> | "evaluatorOnly";
-export type EntryKey = `${EntryList}:${string}`;
 
 interface QuotedTurn {
   place: TurnPlace;
@@ -241,8 +237,6 @@ function claimsIn(pkg: SessionEvidencePackage, entries: readonly BundleEntry[]):
         };
       });
 }
-
-export const entryKey = (list: EntryList, at: string | number): EntryKey => `${list}:${String(at)}`;
 
 const runtimeTurnsAt = (shown: readonly ShownTurn[], k: number) =>
   shown.filter((t) => t.turnIndex === k && t.from !== "pilot");

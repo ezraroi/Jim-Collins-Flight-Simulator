@@ -51,13 +51,16 @@ export const isUsed = (e: { data: { outcome: string } }) =>
 export const isModelCall = (e: FlightEvent): e is EventOf<ModelStep> => e.step in MODEL_CALL_STEPS;
 const flightIdOf = (record: FlightRecord) => only(record.slice(0, 1), "first event").flightId;
 
-function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = "", turnIndex = 0): EventOf<S> {
+export function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = "", turnIndex = 0): EventOf<S> {
   const found = record.filter(
     (e): e is EventOf<S> =>
       e.step === step && e.attempt === attempt && e.turnIndex === turnIndex && isModelCall(e) && isUsed(e),
   );
   return only(found, `used "${step}" call`);
 }
+
+export const hasUsedCall = (record: FlightRecord, step: ModelStep, attempt = "") =>
+  record.some((e) => e.step === step && e.attempt === attempt && isModelCall(e) && isUsed(e));
 
 /** IF-38 */
 export const languageOf = (record: FlightRecord): FlightLanguage => one(record, "request").data.language;

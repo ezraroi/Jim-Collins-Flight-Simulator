@@ -29,6 +29,7 @@ import {
   onTheEntry,
   stepsAndNotes,
   type FlightNote,
+  type NewNoteOn,
   type NoteEvent,
 } from "./back-office-notes";
 import { callBefore, openedStep, type OpenedStep } from "./back-office-step";
@@ -43,6 +44,7 @@ import {
   eventsOf,
   flownPackage,
   hasStep,
+  hasUsedCall,
   isModelCall,
   isUsed,
   onEachPreparation,
@@ -169,8 +171,7 @@ type ListedNote =
 interface NewNote {
   writtenBy: string;
   text: string;
-  // #206
-  on: number | string | { entry: string } | null;
+  on: NewNoteOn;
   number?: number;
 }
 
@@ -423,9 +424,6 @@ function packagesOf(record: FlightRecord): PreparedPackage[] {
   });
 }
 
-const usedCallAt = (record: FlightRecord, step: Step, attempt = "") =>
-  record.some((e) => isModelCall(e) && e.step === step && e.attempt === attempt && isUsed(e));
-
 function viewsOf(record: FlightRecord): BuiltViews {
   return {
     flightPackage: flownPackage(onStandingPreparation(record)),
@@ -433,14 +431,14 @@ function viewsOf(record: FlightRecord): BuiltViews {
       eventsOf(prepared, "quality gate report")
         .filter(
           (e) =>
-            usedCallAt(prepared, "package quality gate", e.attempt) &&
+            hasUsedCall(prepared, "package quality gate", e.attempt) &&
             prepared.some((c) => c.step === "code checks" && c.attempt === e.attempt),
         )
         .map((e) => qualityGateReport(prepared, e.attempt)),
     ),
     evaluationReports: hasUsedReport(record) ? evaluationReports(record) : [],
     sessionEvidencePackage:
-      hasStep(record, "session evidence package") && usedCallAt(record, "session analyzer")
+      hasStep(record, "session evidence package") && hasUsedCall(record, "session analyzer")
         ? sessionEvidencePackage(record)
         : null,
   };
@@ -494,15 +492,15 @@ function listedFlight(record: FlightRecord, shown: ReadonlyMap<string, string>):
 
 function noteOn(
   record: FlightRecord,
-  on: NewNote["on"],
+  on: NewNoteOn,
 ): { on: NoteEvent["data"]["on"] } | { kind: "no such step" } | { kind: "no such entry" } {
-  if (on === null) return { on: "the flight" };
-  if (typeof on === "object") {
+  if (on.kind === "the flight") return { on: "the flight" };
+  if (on.kind === "an entry") {
     const entry = onTheEntry(record, on.entry);
     return entry === null ? { kind: "no such entry" } : { on: entry };
   }
   const { steps } = stepsAndNotes(record);
-  const step = typeof on === "number" ? steps[on - 1] : steps.find((e) => keyOf(e) === on);
+  const step = typeof on.step === "number" ? steps[on.step - 1] : steps.find((e) => keyOf(e) === on.step);
   return step === undefined ? { kind: "no such step" } : { on: keyPartsOf(step) };
 }
 
@@ -640,7 +638,6 @@ export function backOfficeReading({
 export type { Count, CountGroup, CountRow, Outstanding, QuotedCriterion } from "./back-office-across-flights";
 export type {
   AnalysisReading,
-  EntryKey,
   FlightAnalysis,
   InterpretationEntry,
   ObservationEntry,
@@ -649,7 +646,8 @@ export type {
   SingleTurnEntry,
 } from "./back-office-analysis";
 export { quotedEntries } from "./back-office-analysis";
-export type { FlightNote, NotedList } from "./back-office-notes";
+export type { EntryKey } from "./back-office-entry-key";
+export { NewNoteOn, type FlightNote, type NotedList } from "./back-office-notes";
 export type { ConversationReading, Ending, Fold, TurnMark, ConversationTurn, Place } from "./back-office-conversation";
 export type { ComparedPart, Link, OpenedStep } from "./back-office-step";
 export { foundIn, whoWasGivenWhat } from "./back-office-step";

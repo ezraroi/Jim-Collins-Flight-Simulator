@@ -659,7 +659,7 @@ describe("the back office and a flight that waits for its pilot (MVP §1; ADR 00
     expect(opened.flight.facts.stands).toBe("waiting for its pilot");
     const noted = await reading().addNote(
       waiting.flightId,
-      { writtenBy: "the reader", text: "A note.", on: 1 },
+      { writtenBy: "the reader", text: "A note.", on: { kind: "a step", step: 1 } },
       { openAnyway: true },
     );
     expect(noted.kind).toBe("written");

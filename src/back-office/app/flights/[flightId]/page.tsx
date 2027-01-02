@@ -110,7 +110,7 @@ export default async function Flight({
             {stepNotes(opened.step.step.key).length === 0 ? null : <NoteList notes={stepNotes(opened.step.step.key)} />}
             <NoteForm
               flightId={flightId}
-              on={opened.step.step.key}
+              on={{ kind: "a step", step: opened.step.step.key }}
               number={nextNote}
               openAnyway={openAnyway}
               back={back}
@@ -167,7 +167,7 @@ export default async function Flight({
           <div className="pt-3">
             <NoteForm
               flightId={flightId}
-              on={null}
+              on={{ kind: "the flight" }}
               number={nextNote}
               openAnyway={openAnyway}
               back={back}
@@ -199,8 +199,7 @@ export default async function Flight({
           noteForm={(to) => (
             <NoteForm
               flightId={flightId}
-              on={null}
-              entry={to}
+              on={{ kind: "an entry", entry: to }}
               number={nextNote}
               openAnyway={openAnyway}
               back={back}

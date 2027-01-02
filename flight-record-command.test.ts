@@ -64,21 +64,21 @@ describe("npm run flight-record -- <command> reads its command (#177, #178, #182
     expect(commandOf(["note", "f-1"])).toEqual({
       command: "note",
       flightId: "f-1",
-      step: null,
+      on: { kind: "the flight" },
       json: false,
       openAnyway: false,
     });
     expect(commandOf(["note", "f-1", "7", "--open-anyway"])).toEqual({
       command: "note",
       flightId: "f-1",
-      step: 7,
+      on: { kind: "a step", step: 7 },
       json: false,
       openAnyway: true,
     });
     expect(commandOf(["note", "f-1", "f-1 | runtime |  | 3 | 0", "--json"])).toEqual({
       command: "note",
       flightId: "f-1",
-      step: "f-1 | runtime |  | 3 | 0",
+      on: { kind: "a step", step: "f-1 | runtime |  | 3 | 0" },
       json: true,
       openAnyway: false,
     });
@@ -91,13 +91,12 @@ describe("npm run flight-record -- <command> reads its command (#177, #178, #182
     expect(commandOf(["note", "f-1", "--entry", "detectedHelp:1", "--json"])).toEqual({
       command: "note",
       flightId: "f-1",
-      step: null,
-      entry: "detectedHelp:1",
+      on: { kind: "an entry", entry: "detectedHelp:1" },
       json: true,
       openAnyway: false,
     });
     expect(commandOf(["note", "f-1", "--entry=observations:o2", "--open-anyway"])).toMatchObject({
-      entry: "observations:o2",
+      on: { kind: "an entry", entry: "observations:o2" },
       openAnyway: true,
     });
     expect(commandOf(["note", "f-1", "7", "--entry", "detectedHelp:1"])).toEqual({ command: "usage" });
