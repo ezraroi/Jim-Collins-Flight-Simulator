@@ -1,8 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { EntryKey, Quote } from "@/mechanics/back-office-reading";
+import type { EntryKey, FlightAnalysis, Quote } from "@/mechanics/back-office-reading";
 import { ANALYSIS_WORDS, sourceInWords, spokenIn } from "./analysis-words";
 import { ToPassage } from "./conversation-pane";
+import { entryId, idOf } from "./entry-address";
+import { NOTE_WORDS, notesCount } from "./note-words";
+import { NoteList } from "./notes";
 
 export interface Recorded {
   lang: string;
@@ -13,11 +16,11 @@ export interface Shared {
   opened: string | null;
   hrefOf: (entry: EntryKey | null) => string;
   recorded: Recorded;
+  // #206
+  notes: FlightAnalysis["notes"];
+  noteForm: (entry: EntryKey) => ReactNode;
+  hrefOfTurn: (turnIndex: number) => string;
 }
-
-const idOf = (...names: (string | number)[]) => names.join("-").replaceAll(/[^\p{L}\p{N}]+/gu, "-");
-
-export const entryId = (key: EntryKey) => idOf("entry", key);
 
 export const passageId = (place: string, start: number) => idOf("passage", place, start);
 
@@ -39,14 +42,18 @@ export function Entry({
   entry,
   summary,
   shared,
-  children,
+  noNoteHere = null,
+  children = null,
 }: {
   entry: EntryKey;
   summary: ReactNode;
   shared: Shared;
-  children: ReactNode;
+  // #206
+  noNoteHere?: ReactNode;
+  children?: ReactNode;
 }) {
   const open = shared.opened === entry;
+  const notes = shared.notes[entry] ?? [];
   return (
     <li
       id={entryId(entry)}
@@ -62,8 +69,21 @@ export function Entry({
           {open ? "−" : "+"}
         </span>
         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{summary}</span>
+        {open || notes.length === 0 ? null : (
+          <span className="h-fit shrink-0 rounded-full bg-muted px-2 text-sm">{notesCount(notes.length)}</span>
+        )}
       </Link>
-      {open ? <div className="space-y-4 px-3 pt-2 pb-4 ps-9">{children}</div> : null}
+      {open ? (
+        <div className="space-y-4 px-3 pt-2 pb-4 ps-9">
+          {children}
+          {noNoteHere ?? (
+            <Part title={NOTE_WORDS.onEntry}>
+              {notes.length === 0 ? null : <NoteList notes={notes} />}
+              {shared.noteForm(entry)}
+            </Part>
+          )}
+        </div>
+      ) : null}
     </li>
   );
 }

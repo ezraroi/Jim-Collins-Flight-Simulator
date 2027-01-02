@@ -1,29 +1,39 @@
 import Link from "next/link";
 import type { FlightNote } from "@/mechanics/back-office-reading";
 import { Button } from "@/components/ui/button";
-import { NOTE_WORDS, noteHeading } from "./note-words";
+import { NOTE_WORDS, noteHeading, noteOnInWords } from "./note-words";
 import { WhoAsks } from "./who-asks";
 import { writeNote } from "./write-note";
 
-// #181
-function NoteItem({ note, hrefOf }: { note: FlightNote; hrefOf?: (number: number) => string }) {
+type PlaceOfNote = Exclude<FlightNote["on"], { kind: "the flight" }>;
+type HrefOfPlace = (on: PlaceOfNote) => string;
+
+// #181; #206
+export function NotePlace({ on, hrefOf }: { on: FlightNote["on"]; hrefOf: HrefOfPlace }) {
+  return on.kind === "the flight" ? (
+    noteOnInWords(on)
+  ) : (
+    <Link href={hrefOf(on)} scroll={on.kind === "an entry"} className="text-primary underline">
+      {noteOnInWords(on)}
+    </Link>
+  );
+}
+
+// #181; #206
+function NoteItem({ note, hrefOf }: { note: FlightNote; hrefOf?: HrefOfPlace }) {
   return (
     <li className="space-y-1 rounded-md border border-border bg-background p-3">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
         {noteHeading(note)}
-        {note.on.kind === "a step" ? (
-          <>
-            {", on "}
-            {hrefOf === undefined ? (
-              `step ${String(note.on.number)}`
-            ) : (
-              <Link href={hrefOf(note.on.number)} scroll={false} className="text-primary underline">
-                step {String(note.on.number)}
-              </Link>
-            )}
-          </>
+        {hrefOf === undefined ? (
+          note.on.kind === "an entry" ? null : (
+            `, ${noteOnInWords(note.on)}`
+          )
         ) : (
-          ", on the flight"
+          <>
+            {", "}
+            <NotePlace on={note.on} hrefOf={hrefOf} />
+          </>
         )}
       </p>
       <p dir="auto" className="whitespace-pre-wrap">
@@ -33,7 +43,7 @@ function NoteItem({ note, hrefOf }: { note: FlightNote; hrefOf?: (number: number
   );
 }
 
-export function NoteList({ notes, hrefOf }: { notes: readonly FlightNote[]; hrefOf?: (number: number) => string }) {
+export function NoteList({ notes, hrefOf }: { notes: readonly FlightNote[]; hrefOf?: HrefOfPlace }) {
   return (
     <ul className="space-y-2">
       {notes.map((note) => (
@@ -43,10 +53,11 @@ export function NoteList({ notes, hrefOf }: { notes: readonly FlightNote[]; href
   );
 }
 
-// #181
+// #181; #206
 export function NoteForm({
   flightId,
   on,
+  entry,
   number,
   openAnyway,
   back,
@@ -54,16 +65,18 @@ export function NoteForm({
 }: {
   flightId: string;
   on: string | null;
+  entry?: string;
   number: number;
   openAnyway: boolean;
   back: string;
   label: string;
 }) {
-  const id = `note-${on === null ? "flight" : "step"}`;
+  const id = `note-${entry !== undefined ? "entry" : on === null ? "flight" : "step"}`;
   return (
     <form action={writeNote} aria-label={label} className="space-y-2">
       <input type="hidden" name="flightId" value={flightId} />
       <input type="hidden" name="on" value={on ?? ""} />
+      <input type="hidden" name="entry" value={entry ?? ""} />
       <input type="hidden" name="number" value={String(number)} />
       <input type="hidden" name="back" value={back} />
       {openAnyway ? <input type="hidden" name="open-anyway" value="yes" /> : null}

@@ -9,6 +9,8 @@ export const SINGLE_TURN_WORDS = {
   words: "The Runtime's words",
   runtime: "The Runtime, in this turn",
   evaluator: "The Evaluator, in this turn",
+  noNote: "The Session Analyzer did not record this, so no note can be on this entry.",
+  noteOnItsStep: "Write one on the turn's step",
 };
 
 export const singleTurnGroups = ({
