@@ -213,10 +213,22 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
             : { contributed: "cannot tell", evidence: [{ from: "pilot", quote: reply }] },
       };
     });
+  const givenFacts = said
+    .filter((e) => get(e, "from") === "runtime")
+    .flatMap((e) => {
+      const turnIndex = get(e, "turnIndex");
+      const move = [parts.get("runtime-moves-view")].flat().find((m) => get(m, "turnIndex") === turnIndex);
+      return [get(move, "revealedFactIds") ?? []].flat().map((factId) => ({
+        turnIndex,
+        factId,
+        revealCondition: "met",
+        quote: [get(e, "text")].join("").slice(0, 30),
+      }));
+    });
   return JSON.stringify({
     declaredScaffolds,
     detectedHelp: [],
-    givenFacts: [],
+    givenFacts,
     observations: [
       {
         id: "o1",

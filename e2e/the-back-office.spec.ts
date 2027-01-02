@@ -10,6 +10,7 @@ import { FOURTH_PILOT, setPassword, signIn, SIXTH_PILOT } from "./sign-in";
 const WITHIN = 45_000;
 const BACK_OFFICE_TITLE = "<title>Back office</title>";
 const MOVE_MARKER = "PLANTED-MOVE-MARKER";
+const REPORT_MARKER = "PLANTED-REPORT-MARKER";
 const NOTE_TEXT = "The reply asked the right question before the client gave the numbers.";
 const FIRST_TURN = z
   .object({ turns: z.array(z.object({ message: z.string() })).min(1) })
@@ -26,7 +27,7 @@ test("the pilots' web service serves no route of the back office, which serves e
   }
 });
 
-test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on its analysis, where an opened entry leads to its quote, and a note written on a step is beside it on the map after a reload (#177, #178, #181, #203; MVP §1; IF-04)", async ({
+test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on its analysis, where an opened entry leads to its quote and every single turn is closed until it is opened, and a note written on a step is beside it on the map after a reload (#177, #178, #181, #203, #204; MVP §1; IF-04)", async ({
   page,
   request,
   context,
@@ -116,6 +117,20 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(entry).toHaveAttribute("aria-expanded", "false");
   await passage.click();
   await expect(entry).toHaveAttribute("aria-expanded", "true");
+
+  // #204
+  await reader.goto(backOffice(flight));
+  await expect(analysis.getByRole("heading", { name: "Single turns" })).toBeVisible();
+  const singleTurn = /^Turn \d+\./;
+  await expect(analysis.getByRole("link", { name: singleTurn, expanded: false })).toHaveCount(4);
+  await expect(analysis.getByRole("link", { name: singleTurn, expanded: true })).toHaveCount(0);
+  const missed = analysis.getByRole("link", { name: "Turn 1. Help not declared, found only by the Evaluator" });
+  await missed.click();
+  await expect(missed).toHaveAttribute("aria-expanded", "true");
+  await expect(analysis.getByRole("region", { name: "The Evaluator, in this turn" })).toContainText(REPORT_MARKER);
+  await expect(analysis.getByRole("region", { name: "The Runtime, in this turn" })).toContainText("None.");
+  await expect(beside.getByRole("link", { name: (FIRST_TURN ?? "").slice(0, 30) })).toBeInViewport();
+  await scan(reader);
   await reader.getByRole("link", { name: "The map" }).click();
 
   const map = reader.getByRole("group", { name: "The map of the flight" });
