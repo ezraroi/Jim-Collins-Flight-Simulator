@@ -207,6 +207,7 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
         source: "declared and confirmed",
         kind: "attention-directing support",
         supplied: "It pointed the pilot at the gap.",
+        judgmentReason: "Its words named the gap and no answer to it.",
         followingReply:
           reply === undefined
             ? { contributed: "no reply followed", evidence: [] }
@@ -223,6 +224,7 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
         factId,
         revealCondition: "met",
         quote: [get(e, "text")].join("").slice(0, 30),
+        judgmentReason: "The pilot had asked for it.",
       }));
     });
   return JSON.stringify({

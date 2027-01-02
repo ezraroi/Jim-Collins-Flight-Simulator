@@ -23,7 +23,7 @@ import {
 import type { PracticeBrief } from "@/authored/practice-brief.schema";
 import { GateFindings, QualityGateReport } from "@/authored/quality-gate-report.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
-import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
+import { RecordedSessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import { SessionEvidencePackage, UndeclaredHelpComparison } from "@/authored/session-evidence-package.schema";
 import type { Turn } from "./context-assembler";
 import { field } from "./field";
@@ -380,8 +380,8 @@ export const runtimeAttempts = (record: FlightRecord) =>
     delivered: turn,
   }));
 
-export const sessionAnalyzerOutput = (record: FlightRecord): SessionAnalyzerOutput =>
-  SessionAnalyzerOutput.parse(usedCall(record, "session analyzer").data.output);
+export const sessionAnalyzerOutput = (record: FlightRecord): RecordedSessionAnalyzerOutput =>
+  RecordedSessionAnalyzerOutput.parse(usedCall(record, "session analyzer").data.output);
 
 export function sessionEvidencePackage(record: FlightRecord): SessionEvidencePackage {
   const call = usedCall(record, "session analyzer");

@@ -1996,6 +1996,7 @@
             "source": "declared and confirmed",
             "kind": "attention-directing support",
             "supplied": "It named that the client's diagnosis had not been tested against anything he had reported, and asked for one question.",
+            "judgmentReason": "The next reply asked how to test the assumption, which the scaffold had just said nobody had done. Its words named the untested diagnosis and no way to test it.",
             "followingReply": {
               "contributed": "repeated the scaffold",
               "evidence": [
@@ -2011,6 +2012,7 @@
             "source": "declared and confirmed",
             "kind": "attention-directing support",
             "supplied": "It pointed out that both explanations so far were about states of mind, that the client had put something else on the table, and asked for something that happened.",
+            "judgmentReason": "Its words named the kind of evidence to go after and not where to find it. The reply found the written records and Ruth for itself.",
             "followingReply": {
               "contributed": "new reasoning beyond the scaffold",
               "evidence": [
@@ -2027,6 +2029,7 @@
             "kind": "discriminative support",
             "supplied": "It asked for a second explanation of the launch figures that had nothing to do with comfort: a rival reading the pilot had to put on the table.",
             "rungMismatch": "Declared as narrowing the task; its words asked for a competing interpretation of the figures, which is what presenting competing interpretations does.",
+            "judgmentReason": "Its words ask for a rival reading of four figures already on the table, and leave the reading to the pilot. The reply asked for the first time whether comfort alone explains them.",
             "followingReply": {
               "contributed": "repeated the scaffold",
               "evidence": [
@@ -2149,8 +2152,8 @@
     "at": "2026-12-04T10:06:20Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.5",
-        "sessionAnalyzerOutputSchema": "0.5",
+        "sessionEvidencePackageSchema": "0.6",
+        "sessionAnalyzerOutputSchema": "0.6",
         "runtimeMoveSchema": "0.6"
       }
     }
@@ -2165,7 +2168,7 @@
     "at": "2026-12-04T10:06:30Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.5",
+        "sessionEvidencePackageSchema": "0.6",
         "evaluationReportSchema": "0.5"
       },
       "both": [],
@@ -2183,7 +2186,7 @@
     "at": "2026-12-04T10:06:40Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.5",
+        "sessionEvidencePackageSchema": "0.6",
         "runtimeMoveSchema": "0.6"
       },
       "dropped": []

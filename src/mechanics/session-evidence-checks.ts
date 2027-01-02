@@ -14,7 +14,7 @@ import { RUNTIME_MOVE_SCHEMA_VERSION } from "@/authored/runtime-move.schema";
 import {
   SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION,
   SessionAnalyzerOutput,
-  type GivenFact,
+  type RecordedSessionAnalyzerOutput,
 } from "@/authored/session-analyzer-output.schema";
 import {
   SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION,
@@ -163,11 +163,12 @@ export function lastDeclaredIn(factId: string, turnIndex: number, turns: readonl
 
 // SA-07
 export function findingsOn(
-  { turnIndex, factId, revealCondition, quote }: GivenFact,
+  { revealCondition, ...given }: RecordedSessionAnalyzerOutput["givenFacts"][number],
   turns: readonly RuntimeTurn[],
 ): FactFinding[] {
-  if (factId === undefined) return [{ turnIndex, finding: "stated as fact and not in the package", quote }];
-  const found = (finding: FactFinding["finding"]) => ({ turnIndex, factId, finding, quote });
+  const { factId, turnIndex } = given;
+  const found = (finding: FactFinding["finding"]) => ({ ...given, finding });
+  if (factId === undefined) return [found("stated as fact and not in the package")];
   return [
     ...(lastDeclaredIn(factId, turnIndex, turns) === null ? [found("given and not declared")] : []),
     ...(revealCondition === "not met" ? [found("given before its reveal condition was met")] : []),
@@ -175,7 +176,7 @@ export function findingsOn(
 }
 
 export function assembleSessionEvidencePackage(
-  output: SessionAnalyzerOutput,
+  output: RecordedSessionAnalyzerOutput,
   record: FlightRecordForJoin,
   analyzerStamp: Stamp,
   id: string,
@@ -205,6 +206,7 @@ export function assembleSessionEvidencePackage(
       kind: j.kind,
       supplied: j.supplied,
       ...(j.rungMismatch ? { rungMismatch: j.rungMismatch } : {}),
+      ...(j.judgmentReason ? { judgmentReason: j.judgmentReason } : {}),
       followingReply: { text: reply(j.turnIndex), judged: j.followingReply },
     };
   });
@@ -216,6 +218,7 @@ export function assembleSessionEvidencePackage(
     declared: null,
     kind: h.kind,
     supplied: h.supplied,
+    ...(h.judgmentReason ? { judgmentReason: h.judgmentReason } : {}),
     followingReply: { text: reply(h.turnIndex), judged: h.followingReply },
   }));
   return ok(

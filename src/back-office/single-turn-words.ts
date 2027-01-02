@@ -45,7 +45,13 @@ export function typeInWords(entry: SingleTurnEntry): string {
   }
 }
 
-// SA-04, SA-05, SA-07
+// #205
+const reasonGiven = (judgmentReason: string | null): Detail => ({
+  title: "The reason the Session Analyzer gave",
+  says: [judgmentReason ?? "No reason recorded."],
+});
+
+// SA-04, SA-05, SA-06, SA-07
 export function judgedInWords(entry: SingleTurnEntry): Detail[] {
   switch (entry.about) {
     case "help":
@@ -56,6 +62,7 @@ export function judgedInWords(entry: SingleTurnEntry): Detail[] {
         { title: "Kind of help", says: [capitalized(entry.kind)] },
         { title: "What it supplied", says: [entry.supplied] },
         ...(entry.rungMismatch === null ? [] : [{ title: "Rung mismatch", says: [entry.rungMismatch] }]),
+        reasonGiven(entry.judgmentReason),
         {
           title: "What the pilot did with it",
           says: [capitalized(entry.followingReply.contributed)],
@@ -80,6 +87,7 @@ export function judgedInWords(entry: SingleTurnEntry): Detail[] {
               ? ["None: its condition was met, and it was declared."]
               : entry.findings.map(capitalized),
         },
+        reasonGiven(entry.judgmentReason),
       ];
   }
 }

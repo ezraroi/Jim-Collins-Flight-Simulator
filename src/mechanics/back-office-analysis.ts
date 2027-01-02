@@ -3,7 +3,7 @@ import type { CollinsResponse } from "@/authored/collins-response.schema";
 import type { Evidence } from "@/authored/evaluation-report.schema";
 import type { FlightRecord } from "@/authored/flight-record.schema";
 import type { RuntimeMove } from "@/authored/runtime-move.schema";
-import type { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
+import type { RecordedSessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import type {
   AssistanceProfileEntry,
   FactFinding,
@@ -29,7 +29,7 @@ import { sessionAnalyzerStands } from "./session-analyzer-stands";
 import { findingsOn, lastDeclaredIn, sectionNamed } from "./session-evidence-checks";
 
 // session-analyzer-output.schema.ts; `evaluatorOnly`, session-evidence-package.schema.ts
-type EntryList = Exclude<keyof SessionAnalyzerOutput, "collinsClaims"> | "evaluatorOnly";
+type EntryList = Exclude<keyof RecordedSessionAnalyzerOutput, "collinsClaims"> | "evaluatorOnly";
 export type EntryKey = `${EntryList}:${string}`;
 
 interface QuotedTurn {
@@ -96,6 +96,7 @@ interface AboutOneTurn {
 interface HelpEntry extends AboutOneTurn, Pick<AssistanceProfileEntry, "source" | "kind" | "supplied"> {
   about: "help";
   rungMismatch: string | null;
+  judgmentReason: string | null;
   followingReply: { contributed: AssistanceProfileEntry["followingReply"]["judged"]["contributed"]; evidence: Quote[] };
   evaluator: EvaluatorFinding;
 }
@@ -105,6 +106,7 @@ interface GivenFactEntry extends AboutOneTurn {
   about: "a given fact";
   fact: { statement: string; revealCondition: string | null } | null;
   findings: FactFinding["finding"][];
+  judgmentReason: string | null;
   declaredIn: number | null;
 }
 
@@ -286,7 +288,7 @@ function singleTurnsOf(record: FlightRecord, shown: readonly ShownTurn[], compar
   const said = (turnIndex: number, quote: string) =>
     quoteIn(runtimeTurnsAt(shown, turnIndex))({ from: "runtime", quote });
   const help = (
-    judged: Pick<HelpEntry, "key" | "turnIndex" | "source" | "kind" | "supplied">,
+    judged: Pick<HelpEntry, "key" | "turnIndex" | "source" | "kind" | "supplied" | "judgmentReason">,
     { contributed, evidence }: AssistanceProfileEntry["followingReply"]["judged"],
     words: string,
     rungMismatch: string | null = null,
@@ -300,12 +302,20 @@ function singleTurnsOf(record: FlightRecord, shown: readonly ShownTurn[], compar
     evaluator: evaluatorAt(judged.turnIndex),
   });
 
-  const detected = output.detectedHelp.map(({ turnIndex, quote, kind, supplied, followingReply }, i) =>
-    help(
-      { key: entryKey("detectedHelp", i + 1), turnIndex, source: "detected, not declared", kind, supplied },
-      followingReply,
-      quote,
-    ),
+  const detected = output.detectedHelp.map(
+    ({ turnIndex, quote, kind, supplied, judgmentReason = null, followingReply }, i) =>
+      help(
+        {
+          key: entryKey("detectedHelp", i + 1),
+          turnIndex,
+          source: "detected, not declared",
+          kind,
+          supplied,
+          judgmentReason,
+        },
+        followingReply,
+        quote,
+      ),
   );
   const evaluatorOnly = (comparison.state === "do not agree" ? comparison.evaluatorOnly : []).map(
     (turnIndex): EvaluatorOnlyEntry => {
@@ -320,9 +330,9 @@ function singleTurnsOf(record: FlightRecord, shown: readonly ShownTurn[], compar
     },
   );
   const declared = output.declaredScaffolds.map(
-    ({ turnIndex, source, kind, supplied, rungMismatch, followingReply }, i) =>
+    ({ turnIndex, source, kind, supplied, rungMismatch, judgmentReason = null, followingReply }, i) =>
       help(
-        { key: entryKey("declaredScaffolds", i + 1), turnIndex, source, kind, supplied },
+        { key: entryKey("declaredScaffolds", i + 1), turnIndex, source, kind, supplied, judgmentReason },
         followingReply,
         turns[turnIndex - 1]?.message ?? "",
         rungMismatch,
@@ -343,6 +353,7 @@ function singleTurnsOf(record: FlightRecord, shown: readonly ShownTurn[], compar
               revealCondition: fact.status === "revealable" ? (fact.revealCondition ?? null) : null,
             },
       findings: findingsOn(given, turns).map((f) => f.finding),
+      judgmentReason: given.judgmentReason ?? null,
       declaredIn: given.factId === undefined ? null : lastDeclaredIn(given.factId, given.turnIndex, turns),
     };
   });

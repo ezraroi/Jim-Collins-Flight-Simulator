@@ -305,6 +305,7 @@ function sessionAnalyzerOutputOf(
         source: "declared and confirmed",
         kind: "attention-directing support",
         supplied: "It pointed the pilot at the gap.",
+        judgmentReason: "Its words named the gap and no answer to it.",
         followingReply:
           followed === undefined
             ? { contributed: "no reply followed", evidence: [] }

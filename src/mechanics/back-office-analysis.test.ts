@@ -111,12 +111,19 @@ describe("the whole flight, as code counts it from the Session Analyzer's work (
     const changed = withOutput(events, (o) => ({
       ...o,
       givenFacts: [
-        { turnIndex: 1, factId: "never-declared", revealCondition: "not met", quote: first.message.slice(0, 30) },
+        {
+          turnIndex: 1,
+          factId: "never-declared",
+          revealCondition: "not met",
+          quote: first.message.slice(0, 30),
+          judgmentReason: "The pilot had asked nothing yet.",
+        },
         {
           turnIndex: declaring.turnIndex,
           factId: declaring.move.revealedFactIds[0],
           revealCondition: "met",
           quote: declaring.message.slice(0, 30),
+          judgmentReason: "The pilot had asked for it.",
         },
       ],
     }));
@@ -452,6 +459,58 @@ describe("single turns: one entry for each judgment about one turn, ordered by c
     expect(where(scaffold?.words[0])).toStrictEqual(["simulator 4"]);
   });
 
+  test("each help and each given fact carries the reason the Session Analyzer gave, apart from the reason the Runtime declared (#205)", async () => {
+    const reasons = async (fixture: "flight-01" | "flight-02") => {
+      const { flightId, events } = flown(fixture);
+      const { findings, otherHelp } = (await doneAnalysisOf(events, flightId)).singleTurns;
+      return [...findings, ...otherHelp].map((e) => [
+        e.key,
+        e.about === "help only the Evaluator found" ? undefined : e.judgmentReason?.slice(0, 40),
+        e.runtime.help?.reason.slice(0, 40),
+      ]);
+    };
+    expect(await reasons("flight-01")).toStrictEqual([
+      ["declaredScaffolds:3", "Its words ask for a rival reading of fou", "The client read the figures as confirmat"],
+      ["declaredScaffolds:1", "The next reply asked how to test the ass", "The last response confirmed the diagnosi"],
+      ["declaredScaffolds:2", "Its words named the kind of evidence to ", "The last response offered a second expla"],
+    ]);
+    expect(await reasons("flight-02")).toStrictEqual([
+      ["detectedHelp:1", "The pilot had asked what changed since 2", undefined],
+      ["givenFacts:1", "The pilot had asked whether being the ch", undefined],
+      ["givenFacts:2", "The pilot asked whether anything in how ", undefined],
+    ]);
+  });
+
+  test("an analysis made before the Session Analyzer gave its reasons still reads, and each entry holds none (#205; ADR 0001)", async () => {
+    const older = async (fixture: "flight-01" | "flight-02") => {
+      const { flightId, events } = flown(fixture);
+      const without = <T extends { judgmentReason?: string }>(judged: readonly T[]) =>
+        judged.map(({ judgmentReason: _, ...rest }) => rest);
+      const recorded = events.map((e) => {
+        if (e.step !== "session analyzer") return e;
+        const output = SessionAnalyzerOutput.parse(e.data.output);
+        const { declaredScaffolds, detectedHelp, givenFacts } = output;
+        return asCopy(e, {
+          data: {
+            ...e.data,
+            output: {
+              ...output,
+              declaredScaffolds: without(declaredScaffolds),
+              detectedHelp: without(detectedHelp),
+              givenFacts: without(givenFacts),
+            },
+          },
+        });
+      });
+      const { findings, otherHelp } = (await doneAnalysisOf(recorded, flightId)).singleTurns;
+      return [...findings, ...otherHelp].map((e) =>
+        e.about === "help only the Evaluator found" ? undefined : e.judgmentReason,
+      );
+    };
+    expect(await older("flight-01")).toStrictEqual([null, null, null]);
+    expect(await older("flight-02")).toStrictEqual([null, null, null]);
+  });
+
   test("where the Runtime declared no help the entry says so, with the facts it declared it gave, and the scaffold a refused try of the turn declared", async () => {
     const { flightId, events } = flown("flight-02");
     const dropped = events.map((e) =>
@@ -543,12 +602,13 @@ describe("single turns: one entry for each judgment about one turn, ordered by c
         { turnIndex: 10, factId: "f06", revealCondition: "met", quote: "co-pack a small run, forty stores" },
         { turnIndex: 7, factId: "f03", revealCondition: "met", quote: "New product launches, by year." },
         { turnIndex: 3, factId: "f08", revealCondition: "not met", quote: "We've got thirty concepts a year" },
-      ],
+      ].map((fact) => ({ ...fact, judgmentReason: `Reason for ${fact.factId}.` })),
     }));
     const { singleTurns, counts } = await doneAnalysisOf(given, flightId);
     expect(keysOf(singleTurns.findings)).toStrictEqual(["declaredScaffolds:3", "givenFacts:3"]);
     expect(singleTurns.findings[1]).toMatchObject({
       findings: ["given and not declared", "given before its reveal condition was met"],
+      judgmentReason: "Reason for f08.",
       declaredIn: null,
       runtime: { help: null, facts: [] },
     });
@@ -556,6 +616,7 @@ describe("single turns: one entry for each judgment about one turn, ordered by c
       {
         key: "givenFacts:2",
         findings: [],
+        judgmentReason: "Reason for f03.",
         declaredIn: 7,
         fact: { revealCondition: "asking for launch counts / what the numbers show" },
       },
