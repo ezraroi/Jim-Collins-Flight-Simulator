@@ -235,12 +235,19 @@ export function assembleSessionEvidencePackage(
   );
 }
 
-export function holdsSection(sections: readonly { heading: string | null }[], section: string): boolean {
-  const pos = /^position (\d+)$/.exec(section);
-  return pos
-    ? Number(pos[1]) >= 1 && Number(pos[1]) <= sections.length && sections[Number(pos[1]) - 1]?.heading === null
-    : sections.some((sec) => sec.heading === section);
+// CG-12
+export function sectionNamed<S extends { heading: string | null }>(
+  sections: readonly S[],
+  name: string,
+): S | undefined {
+  const position = /^position (\d+)$/.exec(name);
+  if (position === null) return sections.find((section) => section.heading === name);
+  const section = sections[Number(position[1]) - 1];
+  return section?.heading === null ? section : undefined;
 }
+
+export const holdsSection = (sections: readonly { heading: string | null }[], name: string): boolean =>
+  sectionNamed(sections, name) !== undefined;
 
 export function compareUndeclaredHelp(report: EvaluationReport, pkg: SessionEvidencePackage): UndeclaredHelpComparison {
   const ev = new Set(report.undeclaredHelp.map((h) => h.turnIndex));

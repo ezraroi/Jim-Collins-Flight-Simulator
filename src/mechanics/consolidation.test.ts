@@ -1443,7 +1443,13 @@ describe("no note reaches the pilot's consolidation or debrief (#181; MVP ยง1, ย
     const { pilotId, flightId, job, debrief } = await flownAndEnded();
     await writeConsolidation(servicesWith(fakeAnthropic()), job);
     await writeDebrief(servicesWith(fakeAnthropic()), debrief);
-    const reading = backOfficeReading({ store: store(), shownPilots: () => Promise.resolve(new Map()), clockAndIds });
+    const reading = backOfficeReading({
+      store: store(),
+      shownPilots: () => Promise.resolve(new Map()),
+      clockAndIds,
+      texts: loadAuthoredTexts(),
+      models: loadModels(),
+    });
     const screens = async () => ({
       consolidation: await consolidationScreenOf(store(), pilotId),
       debrief: await debriefOf(store(), pilotId),

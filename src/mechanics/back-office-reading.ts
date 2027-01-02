@@ -21,12 +21,12 @@ import {
   type AcrossFlightsServices,
 } from "./back-office-across-flights";
 import { conversationReading, type ConversationReading } from "./back-office-conversation";
+import { analysisReading, type AnalysisReading } from "./back-office-analysis";
 import { callBefore, openedStep, type OpenedStep } from "./back-office-step";
 import { loadAuthoredTexts } from "./authored-texts";
-import type { ClockAndIds } from "./clock-and-ids";
 import { standsOf, type Stands } from "./flight-counts";
 import type { Participant, Section } from "./flight-participants";
-import { flightRecordStore, type FlightRecordStore } from "./flight-record-store";
+import { flightRecordStore } from "./flight-record-store";
 import {
   deliveredTurns,
   endProposalOpenAtEnd,
@@ -195,6 +195,8 @@ interface OpenedFlight {
   packages: PreparedPackage[];
   // #180
   conversation: ConversationReading;
+  // #203
+  analysis: AnalysisReading;
 }
 
 export type FlightReading = NotOpened | { kind: "open"; flight: OpenedFlight };
@@ -529,11 +531,9 @@ export function backOfficeReading({
   store,
   shownPilots,
   clockAndIds,
-}: {
-  store: FlightRecordStore;
-  shownPilots: PilotsShown;
-  clockAndIds: ClockAndIds;
-}): BackOfficeReading {
+  texts,
+  models,
+}: Pick<AcrossFlightsServices, "store" | "shownPilots" | "clockAndIds" | "texts" | "models">): BackOfficeReading {
   return {
     flights: async () => {
       const shown = await shownPilots();
@@ -625,6 +625,7 @@ export function backOfficeReading({
       if (isClosedInTheBackOffice(record) && !openAnyway) return { kind: "closed", facts: { ...facts, closed: true } };
       const { steps } = stepsAndNotes(record);
       const notes = notesOf(record);
+      const views = viewsOf(steps);
       return {
         kind: "open",
         flight: {
@@ -632,10 +633,11 @@ export function backOfficeReading({
           notes,
           nextNote: nextNoteOf(record),
           story: storyOf(steps, facts.pilot),
-          views: viewsOf(steps),
+          views,
           steps: stepsOf(steps),
           packages: packagesOf(steps),
           conversation: conversationReading(steps, notes),
+          analysis: analysisReading({ texts, models }, steps, views.sessionEvidencePackage, clockAndIds.now()),
         },
       };
     },
@@ -671,6 +673,15 @@ export function backOfficeReading({
 }
 
 export type { Count, CountGroup, CountRow, Outstanding, QuotedCriterion } from "./back-office-across-flights";
+export type {
+  AnalysisReading,
+  EntryKey,
+  FlightAnalysis,
+  InterpretationEntry,
+  ObservationEntry,
+  Passage,
+  Quote,
+} from "./back-office-analysis";
 export type { ConversationReading, Ending, Fold, TurnMark, ConversationTurn, Place } from "./back-office-conversation";
 export type { ComparedPart, Link, OpenedStep } from "./back-office-step";
 export { foundIn, whoWasGivenWhat } from "./back-office-step";
@@ -689,13 +700,14 @@ export function backOfficeOf(
   const store = flightRecordStore(database);
   const shownPilots: PilotsShown = async () => pilotsShown(database, await accountNames(database));
   const texts = loadAuthoredTexts();
+  const models = loadModels();
   return {
-    ...backOfficeReading({ store, shownPilots, clockAndIds }),
+    ...backOfficeReading({ store, shownPilots, clockAndIds, texts, models }),
     ...acrossFlights({
       store,
       shownPilots,
       texts,
-      models: loadModels(),
+      models,
       clockAndIds,
       pilots: pilotDirectory(database, clockAndIds, pilotAddresses),
       queue,

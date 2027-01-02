@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { FlightRecord, keyOf, type FlightEvent, type Step } from "@/authored/flight-record.schema";
+import { loadAuthoredTexts } from "./authored-texts";
 import { backOfficeReading } from "./back-office-reading";
 import type { ClockAndIds } from "./clock-and-ids";
 import { consolidationScreenOf } from "./consolidation";
@@ -7,6 +8,7 @@ import { conversationOf } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
 import { debriefOf } from "./debrief";
 import { flightRecordStore } from "./flight-record-store";
+import { loadModels } from "./models";
 import { fixtureFlownBy } from "./preparation-test-kit";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
@@ -21,7 +23,14 @@ const clockAndIds: ClockAndIds = {
     throw new Error("a note creates no ID");
   },
 };
-const reading = () => backOfficeReading({ store: store(), shownPilots: () => Promise.resolve(new Map()), clockAndIds });
+const reading = () =>
+  backOfficeReading({
+    store: store(),
+    shownPilots: () => Promise.resolve(new Map()),
+    clockAndIds,
+    texts: loadAuthoredTexts(),
+    models: loadModels(),
+  });
 
 let ids = 0;
 const newId = (prefix: string) => `${prefix}-0000-4000-8000-${String(++ids).padStart(12, "0")}`;

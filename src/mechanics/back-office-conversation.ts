@@ -23,7 +23,7 @@ import { NO_FLIGHT_STEPS } from "./screen-state";
 const FOLDS = ["before the flight", "consolidation", "debrief", "session analysis", "disputes and feedback"] as const;
 export type Fold = (typeof FOLDS)[number];
 
-type TurnPlace = `${"runtime" | "pilot"} turn ${string}`;
+export type TurnPlace = `${"runtime" | "pilot"} turn ${string}`;
 
 export type Place = Fold | "the scene" | "the ending" | TurnPlace;
 

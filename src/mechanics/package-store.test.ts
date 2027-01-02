@@ -581,7 +581,13 @@ describe("a retired package: an authored text that shaped it has a new version (
 
 describe("the back office reads a flight on a package from the package store as the flight's own record, and counts the preparation once (ADR 0002, 0003; #165)", () => {
   test("a stored package's model calls and refusals are its first flight's, never counted again for a later one; each flight shows the package it flew", async () => {
-    const reading = backOfficeReading({ store: store(), clockAndIds, shownPilots: () => Promise.resolve(new Map()) });
+    const reading = backOfficeReading({
+      store: store(),
+      clockAndIds,
+      shownPilots: () => Promise.resolve(new Map()),
+      texts: loadAuthoredTexts(),
+      models: loadModels(),
+    });
     const [one, two] = [newPilot(), newPilot()];
     const first = world({ "designer turn 1": [{ text: "not json" }] }, { needs: [need(0)] });
     const a = await first.flown(one);
@@ -605,7 +611,13 @@ describe("the back office reads a flight on a package from the package store as 
   });
 
   test("a flight whose first package was set aside for its language shows both, each once, and only the second as flown", async () => {
-    const reading = backOfficeReading({ store: store(), clockAndIds, shownPilots: () => Promise.resolve(new Map()) });
+    const reading = backOfficeReading({
+      store: store(),
+      clockAndIds,
+      shownPilots: () => Promise.resolve(new Map()),
+      texts: loadAuthoredTexts(),
+      models: loadModels(),
+    });
     const pilotId = newPilot();
     const it = world({ "designer turn 1": [{ text: designerTurnTexts().first }, another, another] });
     await it.flown(pilotId);
@@ -624,7 +636,13 @@ describe("the back office reads a flight on a package from the package store as 
 
 describe("the back office and a flight that waits for its pilot (MVP §1; ADR 0002, 0003; #165)", () => {
   const reading = () =>
-    backOfficeReading({ store: store(), clockAndIds, shownPilots: () => Promise.resolve(new Map()) });
+    backOfficeReading({
+      store: store(),
+      clockAndIds,
+      shownPilots: () => Promise.resolve(new Map()),
+      texts: loadAuthoredTexts(),
+      models: loadModels(),
+    });
 
   test("it is closed until it is opened anyway, and opening it or writing a note on it changes nothing about what the pilot is given", async () => {
     const pilotId = newPilot();
