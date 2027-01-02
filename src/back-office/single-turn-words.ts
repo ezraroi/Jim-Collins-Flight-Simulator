@@ -27,6 +27,8 @@ export const singleTurnGroups = ({
 export interface Detail {
   title: string;
   says: string[];
+  // IF-38
+  fromThePackage?: true;
   quotes?: Quote[];
 }
 
@@ -72,10 +74,20 @@ export function judgedInWords(entry: SingleTurnEntry): Detail[] {
       return [{ title: "The Session Analyzer", says: ["It recorded no undeclared help in this turn."] }];
     case "a given fact":
       return [
-        { title: "The fact", says: [entry.fact?.statement ?? "No fact in the package holds it."] },
+        {
+          title: "The fact",
+          says: [entry.fact?.statement ?? "No fact in the package holds it."],
+          fromThePackage: true,
+        },
         ...(entry.fact === null
           ? []
-          : [{ title: "Its reveal condition", says: [entry.fact.revealCondition ?? "The package states none."] }]),
+          : [
+              {
+                title: "Its reveal condition",
+                says: [entry.fact.revealCondition ?? "The package states none."],
+                fromThePackage: true as const,
+              },
+            ]),
         ...(entry.declaredIn === null || entry.declaredIn === entry.turnIndex
           ? []
           : [{ title: "Declared before", says: [`By the Runtime, in turn ${String(entry.declaredIn)}`] }]),
@@ -110,7 +122,7 @@ export function runtimeInWords({ help, refusedRung, facts }: SingleTurnEntry["ru
           { title: "The gap it saw", says: [help.gap] },
           { title: "The reason it declared", says: [help.reason] },
         ]),
-    { title: "Facts it declared it gave", says: facts.length === 0 ? ["None."] : facts },
+    { title: "Facts it declared it gave", says: facts.length === 0 ? ["None."] : facts, fromThePackage: true },
   ];
 }
 

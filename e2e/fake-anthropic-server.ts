@@ -214,6 +214,7 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
             : { contributed: "cannot tell", evidence: [{ from: "pilot", quote: reply }] },
       };
     });
+  const firstAsked = [get(first, "text")].join("").slice(0, 30);
   const givenFacts = said
     .filter((e) => get(e, "from") === "runtime")
     .flatMap((e) => {
@@ -224,7 +225,7 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
         factId,
         revealCondition: "met",
         quote: [get(e, "text")].join("").slice(0, 30),
-        judgmentReason: "The pilot had asked for it.",
+        judgmentReason: `“${firstAsked}” came first. The pilot had asked for it.`,
       }));
     });
   return JSON.stringify({

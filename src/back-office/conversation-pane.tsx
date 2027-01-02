@@ -17,21 +17,29 @@ export function ConversationPane({ label, children }: { label: string; children:
   );
 }
 
-const scrollsAlone = (pane: HTMLElement) => pane.scrollHeight > pane.clientHeight;
+const isBeside = (pane: HTMLElement) => getComputedStyle(pane).position === "sticky";
 
-const isWithin = (element: Element, top: number, bottom: number) => {
-  const rect = element.getBoundingClientRect();
-  return rect.bottom > top && rect.top < bottom;
+const touchesWindow = (element: Element) => {
+  const { top, bottom } = element.getBoundingClientRect();
+  return bottom > 0 && top < window.innerHeight;
 };
 
-const isShown = (element: Element, pane: HTMLElement) => {
+const seenPartOf = (pane: HTMLElement) => {
   const { top, bottom } = pane.getBoundingClientRect();
-  return isWithin(element, top, bottom);
+  return { top: Math.max(top, 0), bottom: Math.min(bottom, window.innerHeight) };
 };
 
-function bringInto(pane: HTMLElement, element: Element) {
-  const space = (pane.clientHeight - element.getBoundingClientRect().height) / 2;
-  pane.scrollTop += element.getBoundingClientRect().top - pane.getBoundingClientRect().top - Math.max(0, space);
+const isShown = (passage: Element, pane: HTMLElement) => {
+  const seen = seenPartOf(pane);
+  const { top, bottom, height } = passage.getBoundingClientRect();
+  return Math.min(bottom, seen.bottom) - Math.max(top, seen.top) >= Math.min(height, pane.clientHeight) - 1;
+};
+
+function bringInto(pane: HTMLElement, passage: Element) {
+  const seen = seenPartOf(pane);
+  const { top, height } = passage.getBoundingClientRect();
+  pane.scrollTop += top - seen.top - Math.max(0, (seen.bottom - seen.top - height) / 2);
+  if (!isShown(passage, pane)) passage.scrollIntoView({ block: "nearest" });
 }
 
 // #202, *The view*
@@ -40,10 +48,9 @@ export function FollowOpenedEntry({ entryId, passageIds }: { entryId: string; pa
   useEffect(() => {
     const entry = document.getElementById(entryId);
     const pickedInConversation = window.location.hash === `#${entryId}`;
-    if (pickedInConversation && entry !== null && !isWithin(entry, 0, window.innerHeight))
-      entry.scrollIntoView({ block: "start" });
+    if (pickedInConversation && entry !== null && !touchesWindow(entry)) entry.scrollIntoView({ block: "start" });
     const pane = document.getElementById(PANE);
-    if (pane === null || !scrollsAlone(pane)) return;
+    if (pane === null || !isBeside(pane)) return;
     const quoted = passages.split(" ").flatMap((id) => document.getElementById(id) ?? []);
     const [first] = quoted;
     const shown = (pickedInConversation ? quoted : quoted.slice(0, 1)).some((passage) => isShown(passage, pane));
@@ -67,7 +74,7 @@ export function ToPassage({
     const passage = document.getElementById(passageId);
     if (pane === null || passage === null) return;
     event.preventDefault();
-    if (scrollsAlone(pane)) bringInto(pane, passage);
+    if (isBeside(pane)) bringInto(pane, passage);
     else passage.scrollIntoView({ block: "center" });
   };
   return (

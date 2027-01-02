@@ -99,13 +99,13 @@ function Beside({ title, details, recorded }: { title: string; details: Detail[]
 function Details({ details, recorded, row = "" }: { details: Detail[]; recorded: Recorded; row?: string }) {
   return (
     <dl className="space-y-3">
-      {details.map(({ title, says, quotes = [] }) => (
+      {details.map(({ title, says, fromThePackage = false, quotes = [] }) => (
         <div key={title} className={row}>
           <dt className="pb-1 text-sm leading-6 text-muted-foreground">{title}</dt>
           <dd className="space-y-1.5">
             <ul className={says.length > 1 ? "list-disc space-y-1.5 ps-5" : ""}>
               {says.map((words) => (
-                <li key={words} dir="auto" className="[overflow-wrap:anywhere]">
+                <li key={words} dir={fromThePackage ? "auto" : undefined} className="[overflow-wrap:anywhere]">
                   {words}
                 </li>
               ))}

@@ -127,7 +127,7 @@ function NoAnalysis({ analysis }: { analysis: Exclude<OpenedFlight["analysis"], 
           <h2 className="font-medium">{LAST_TRY}</h2>
           <ul className="list-disc space-y-1 ps-5">
             {reasons.map((reason) => (
-              <li key={reason} dir="auto" className="[overflow-wrap:anywhere]">
+              <li key={reason} className="[overflow-wrap:anywhere]">
                 {reason}
               </li>
             ))}

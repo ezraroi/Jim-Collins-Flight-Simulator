@@ -24,7 +24,7 @@ test("the pilots' web service serves no route of the back office, which serves e
   }
 });
 
-test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on its analysis, where an opened entry leads to its quote and every single turn is closed until it is opened and then shows the reason the Session Analyzer gave, a note written on an entry is in it after a reload and leads back to it, and one written on a step is beside it on the map after a reload (#177, #178, #181, #203, #204, #205, #206; MVP §1; IF-04)", async ({
+test("the back office lists a pilot's flight as Active and closed while the pilot is in it, opening it only through open anyway, and as debriefed once the pilot leaves the debrief, when it opens on its analysis, where an opened entry leads to its quote, visible in the window however far down the conversation it is, and every single turn is closed until it is opened and then shows the reason the Session Analyzer gave, a note written on an entry is in it after a reload and leads back to it, and one written on a step is beside it on the map after a reload (#177, #178, #181, #202, #203, #204, #205, #206; MVP §1; IF-04)", async ({
   page,
   request,
   context,
@@ -129,6 +129,30 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await expect(analysis.getByRole("region", { name: "The Runtime, in this turn" })).toContainText("None.");
   await expect(beside.getByRole("link", { name: FIRST_TURN.slice(0, 30) })).toBeInViewport();
   await scan(reader);
+
+  // #202, *The view*
+  const late = analysis.getByRole("link", { name: "Turn 2. Fact given" }).first();
+  const lateAddress = new URL((await late.getAttribute("href")) ?? "", reader.url()).toString();
+  const lateQuote = beside.getByRole("link", { name: SECOND_TURN.slice(0, 30) });
+  const scrolled = () => reader.evaluate(() => window.scrollY);
+  const desktop = { width: 1280, height: 720 };
+  await reader.goto(lateAddress);
+  await expect(late).toHaveAttribute("aria-expanded", "true");
+  await expect(lateQuote).toBeInViewport({ ratio: 1 });
+  expect(await scrolled()).toBe(0);
+  await reader.setViewportSize({ width: desktop.width, height: 450 });
+  await reader.goto(lateAddress);
+  await expect(late).toHaveAttribute("aria-expanded", "true");
+  await expect(lateQuote).toBeInViewport({ ratio: 1 });
+  await reader.setViewportSize({ width: 390, height: desktop.height });
+  await reader.goto(lateAddress);
+  await expect(late).toHaveAttribute("aria-expanded", "true");
+  await expect(lateQuote).not.toBeInViewport();
+  expect(await scrolled()).toBe(0);
+  await analysis.getByRole("region", { name: "The Runtime's words" }).getByRole("link").click();
+  await expect(lateQuote).toBeInViewport({ ratio: 1 });
+  await reader.setViewportSize(desktop);
+  await reader.goto(backOffice(flight));
 
   // #206
   await expect(analysis.getByRole("form")).toHaveCount(0);
@@ -316,6 +340,10 @@ test("a Hebrew flight's recorded turns read right to left in the conversation, a
   const directionOf = (element: Locator) => element.evaluate((e) => getComputedStyle(e).direction);
   expect(await directionOf(quote)).toBe("rtl");
   expect(await directionOf(entry)).toBe("ltr");
+  await analysis.getByRole("link", { name: "Turn 1. Fact given" }).click();
+  const reason = analysis.getByText("The pilot had asked for it.");
+  await expect(reason).toContainText("מה השתנה");
+  expect(await directionOf(reason)).toBe("ltr");
   expect(await direction("מה השתנה בשנתיים האחרונות?")).toBe("rtl");
   expect(await direction(FIRST_TURN.slice(0, 40))).toBe("rtl");
   await scan(reader);
