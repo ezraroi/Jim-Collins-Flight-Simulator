@@ -22,7 +22,7 @@ export default async function EveryNote() {
                   {note.flightId}
                 </Link>{" "}
                 of {note.pilot}
-                {note.active ? null : (
+                {note.closed ? null : (
                   <>
                     {", "}
                     {note.on.kind === "a step" ? (
@@ -38,7 +38,7 @@ export default async function EveryNote() {
                   </>
                 )}
               </p>
-              {note.active ? (
+              {note.closed ? (
                 <p aria-disabled="true" className="text-muted-foreground">
                   Active. {NOTE_WORDS.closed}
                 </p>

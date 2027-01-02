@@ -46,7 +46,9 @@ const newPilot = () => `30000000-0000-4000-8000-${String(++pilots).padStart(12, 
 const store = () => flightRecordStore(database().application);
 const policy = () => practiceSelectionPolicy(store(), collins, texts);
 const services = () => ({
-  pool: database().applicationPool,
+  store: store(),
+  texts,
+  collins,
   queue: jobQueue(queue()),
   clockAndIds: fakeClockAndIds,
 });
@@ -174,14 +176,22 @@ describe("a pilot presses entry.start: the request is written and the pilot wait
 });
 
 describe("the job writes the Practice Brief and the Collins Evidence Bundle (MVP §5, rows 1 and 4; MVP §11, *The Run Harness*)", () => {
-  test("the Brief draws its concept with the flight as seed, and the bundle is built from that concept", async () => {
+  test("the Brief draws its concept with a seed of its own, which names no flight, and the bundle is built from that concept", async () => {
     const pilotId = newPilot();
     const flightId = await asked(pilotId);
     await runJob();
     const record = await store().flight(pilotId, flightId);
-    expect(record.map((e) => e.step).slice(0, 3)).toEqual(["request", "practice brief", "bundle"]);
-    const [, brief, bundle] = record;
-    expect(brief?.step === "practice brief" && brief.data.collinsRetrievalDirection.seed).toBe(flightId);
+    expect(record.map((e) => e.step).slice(0, 6)).toEqual([
+      "request",
+      "practice brief",
+      "preparation chosen",
+      "preparation opened",
+      "practice brief",
+      "bundle",
+    ]);
+    const [, brief, , , askedFor, bundle] = record;
+    expect(askedFor?.data).toEqual(brief?.data);
+    expect(brief?.step === "practice brief" && brief.data.collinsRetrievalDirection.seed).not.toBe(flightId);
     expect(brief?.step === "practice brief" && bundle?.step === "bundle" && bundle.data.drawnConceptId).toBe(
       brief?.step === "practice brief" && brief.data.collinsRetrievalDirection.conceptId,
     );

@@ -33,7 +33,7 @@ export const ACROSS_FLIGHTS = {
 export const EVERY_FAILED = "every flight failed for good";
 
 export const standsInWords = (outstanding: Outstanding): string => {
-  if (outstanding.active) return `${outstanding.stands.stands}: ${CLOSED_WHILE_ACTIVE}`;
+  if (outstanding.closed) return `${outstanding.stands.stands}: ${CLOSED_WHILE_ACTIVE}`;
   const { stands } = outstanding;
   return stands.stands === "owed"
     ? `owed: next run due ${stands.due.slice(0, 16).replace("T", " ")} UTC, from retry ${String(stands.retry)}`

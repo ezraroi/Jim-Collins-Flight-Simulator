@@ -720,9 +720,40 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     });
   });
 
+  test("once the next flight is ready the entry no longer says how long a preparation takes, but says it for another language; entry.start then opens that flight with no waiting screen and no model call for its package (IF-02, IF-05; #165)", async ({
+    page,
+  }) => {
+    test.slow();
+    await signIn(page, SECOND_PILOT);
+    const { words } = FLIGHT_LANGUAGES["hebrew-feminine"];
+    await expect
+      .poll(
+        async () => {
+          await page.reload();
+          await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
+          return page.getByText(ENGLISH_WORDS["entry.preparation"]).count();
+        },
+        { timeout: PREPARED_WITHIN },
+      )
+      .toBe(0);
+    await scan(page);
+    await page.getByRole("radio", { name: words["language.hebrew"] }).check();
+    await page.getByRole("radio", { name: words["language.feminine"] }).check();
+    await expect(page.getByText(words["entry.preparation"])).toBeVisible();
+    await page.getByRole("radio", { name: words["language.english"] }).check();
+    await expect(page.getByText(ENGLISH_WORDS["entry.preparation"])).toHaveCount(0);
+    await whileHeld("package designer", async () => {
+      await page.getByRole("button", { name: ENGLISH_WORDS["entry.start"] }).click();
+      await expect(page).toHaveURL("/flight");
+      await expect(page.getByRole("article").getByText(ENGLISH_WORDS["card.simulated"])).toBeVisible();
+    });
+    expect(written("preparation chosen")).toBe(1);
+    await expect.poll(() => written("runtime", "delivered"), { timeout: TURN_WITHIN }).toBe(1);
+  });
+
   async function flownAndEnded(page: Page, message: string) {
     await signIn(page, SECOND_PILOT);
-    await page.getByRole("button", { name: ENGLISH_WORDS["entry.start"] }).click();
+    await page.getByRole("button").first().click();
     await expect(page).toHaveURL("/flight");
     const log = page.getByRole("log");
     await expect(log.getByText(firstLine(1).slice(0, 40))).toBeVisible({ timeout: PREPARED_WITHIN + TURN_WITHIN });
@@ -909,22 +940,23 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     page,
   }) => {
     await signIn(page, SECOND_PILOT);
-    await whileHeld("package designer", async () => {
-      await page.getByRole("button", { name: ENGLISH_WORDS["entry.start"] }).click();
-      await expect(page).toHaveURL("/flight");
-      await expect.poll(() => written("bundle"), { timeout: PREPARED_WITHIN }).toBe(1);
-      await refusePackagesFor(flightBundle(SECOND_PILOT).id);
-    });
-    await expect(page.getByRole("status")).toHaveText(ENGLISH_WORDS["wait.no-flight"], { timeout: PREPARED_WITHIN });
-    expect(written("preparation failed")).toBe(1);
-    await expect(page.getByText(ENGLISH_WORDS["entry.preparation"])).toBeVisible();
-    await expect(page.getByRole("button")).toHaveText([ENGLISH_WORDS["entry.start"]]);
-    await scan(page);
     const { words } = FLIGHT_LANGUAGES["hebrew-feminine"];
     await page.getByRole("radio", { name: words["language.hebrew"] }).check();
     await page.getByRole("radio", { name: words["language.feminine"] }).check();
-    await expect(page.getByRole("status")).toHaveText(words["wait.no-flight"]);
+    await whileHeld("package designer", async () => {
+      await page.getByRole("button", { name: words["entry.start"] }).click();
+      await expect(page).toHaveURL("/flight");
+      await expect.poll(() => written("preparation chosen"), { timeout: PREPARED_WITHIN }).toBe(2);
+      await refusePackagesFor(flightBundle(SECOND_PILOT).id);
+    });
+    await expect(page.getByRole("status")).toHaveText(words["wait.no-flight"], { timeout: PREPARED_WITHIN });
+    expect(written("preparation failed")).toBe(1);
     await expect(page.getByText(words["entry.preparation"])).toBeVisible();
+    await expect(page.getByRole("button")).toHaveText([words["entry.start"]]);
+    await scan(page);
+    await page.getByRole("radio", { name: words["language.english"] }).check();
+    await expect(page.getByRole("status")).toHaveText(ENGLISH_WORDS["wait.no-flight"]);
+    await expect(page.getByText(ENGLISH_WORDS["entry.preparation"])).toBeVisible();
     await scan(page);
   });
 
@@ -932,6 +964,7 @@ test.describe("the whole pilot path, leaving and returning at each screen", () =
     page,
   }) => {
     await signIn(page, SECOND_PILOT);
+    await page.getByRole("radio", { name: ENGLISH_WORDS["language.english"] }).check();
     const offered = page.getByRole("button");
     const preparation = page.getByText(ENGLISH_WORDS["entry.preparation"]);
     await whileHeld("package designer", async () => {

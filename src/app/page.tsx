@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import { Button } from "@/components/ui/button";
+import { readyLanguage } from "@/mechanics/package-store";
 import { SCREEN_STEPS, screenState } from "@/mechanics/screen-state";
 import { BeforeLanguage, InLanguage } from "./language";
 import { PaidByLine } from "./paid-by-line";
@@ -11,11 +12,14 @@ import { StartFlight } from "./start-flight";
 
 async function Entry() {
   const requestHeaders = await headers();
-  const { signIn, store, client } = services();
+  const { signIn, store, client, texts, collins } = services();
   const pilotId = await signIn.pilotOf(requestHeaders);
   if (pilotId === undefined) redirect("/sign-in");
   const { active, entry, language } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-  if (active === null) return <StartFlight last={language} word="entry.about" paidBy={client.paidBy} />;
+  if (active === null) {
+    const ready = await readyLanguage({ store, texts, collins }, pilotId);
+    return <StartFlight last={language} ready={ready} word="entry.about" paidBy={client.paidBy} />;
+  }
   const { words } = FLIGHT_LANGUAGES[language];
   return (
     <InLanguage language={language}>

@@ -14,6 +14,7 @@ const SHAPES: Readonly<Record<string, string>> = {
   "0.14": "46cabd5f682dc39a",
   "0.15": "d89ca72404e8a444",
   "0.16": "21f9f0536db543d8",
+  "0.17": "774f6400e0fa3898",
 };
 
 const ANY_ORDER = ["required", "enum"];

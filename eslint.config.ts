@@ -55,7 +55,7 @@ const envProperty = [
 // MVP §11, *The guardrails*
 const TABLE_WRITERS = [
   { module: "src/mechanics/pilot-directory.ts", tables: ["pilots", "signInIdentities"] },
-  { module: "src/mechanics/flight-record-store.ts", tables: ["flightEvents"] },
+  { module: "src/mechanics/flight-record-store.ts", tables: ["flightEvents", "packageEvents"] },
   {
     module: "src/mechanics/sign-in/better-auth-sign-in.ts",
     tables: ["betterAuthUser", "betterAuthSession", "betterAuthAccount", "betterAuthVerification"],

@@ -14,31 +14,47 @@ const Event = z.object({
 });
 type Event = z.infer<typeof Event>;
 
-const READ = `
+// ADR 0003
+const EVENTS = `
+WITH events AS (
+  SELECT sequence AS place, 0::bigint AS within, flight_id, pilot_id, step, attempt, turn_index, retry, data
+  FROM flight_events
+  UNION ALL
+  SELECT c.sequence, e.sequence, c.flight_id, c.pilot_id, e.step, e.attempt, e.turn_index, e.retry, e.data
+  FROM package_events e
+  JOIN flight_events c ON c.step = 'preparation chosen' AND c.data->>'preparationId' = e.preparation_id
+  WHERE NOT EXISTS (
+    SELECT 1 FROM flight_events later
+    WHERE later.flight_id = c.flight_id AND later.step = c.step AND later.sequence > c.sequence
+  )
+)
+`;
+
+const READ = `${EVENTS}
 SELECT coalesce(json_agg(json_build_object(
   'flightId', e.flight_id, 'step', e.step, 'attempt', e.attempt,
   'turnIndex', e.turn_index, 'retry', e.retry, 'outcome', e.data->>'outcome'
-) ORDER BY e.sequence), '[]')
-FROM flight_events e JOIN pilots p ON p.pilot_id::text = e.pilot_id
+) ORDER BY e.place, e.within), '[]')
+FROM events e JOIN pilots p ON p.pilot_id::text = e.pilot_id
 WHERE p.address = :'address';
 `;
 
-const FLOWN = `
+const FLOWN = `${EVENTS}
 SELECT coalesce((
   SELECT jsonb_set(
     ((first.data->'output')::jsonb || (second.data->'output')::jsonb) - 'collinsResponses',
     '{scenarioWorld,simulatedClient,name}',
     (brief.data->'scenarioVariationConstraints'->'simulatedClientName')::jsonb
   )
-  FROM flight_events f
-  JOIN flight_events brief ON brief.flight_id = f.flight_id AND brief.step = 'practice brief'
-  JOIN flight_events first ON first.flight_id = f.flight_id AND first.attempt = f.data->>'packageAttempt'
+  FROM events f
+  JOIN events brief ON brief.flight_id = f.flight_id AND brief.step = 'practice brief' AND brief.within = 0
+  JOIN events first ON first.flight_id = f.flight_id AND first.attempt = f.data->>'packageAttempt'
     AND first.step = 'package designer' AND first.turn_index = 1 AND first.data->>'outcome' = 'accepted'
-  JOIN flight_events second ON second.flight_id = f.flight_id AND second.attempt = f.data->>'packageAttempt'
+  JOIN events second ON second.flight_id = f.flight_id AND second.attempt = f.data->>'packageAttempt'
     AND second.step = 'package designer' AND second.turn_index = 2 AND second.data->>'outcome' = 'accepted'
   JOIN pilots p ON p.pilot_id::text = f.pilot_id
   WHERE p.address = :'address' AND f.step = 'package flown'
-  ORDER BY f.sequence DESC
+  ORDER BY f.place DESC
   LIMIT 1
 ), 'null')
 `;
@@ -90,12 +106,14 @@ export function clientOnScreen(address: string): string {
   return `${name}${jobTitle}, ${organization.name}`;
 }
 
-const BUNDLE = `
+const BUNDLE = `${EVENTS}
 SELECT coalesce((
   SELECT b.data
-  FROM flight_events b JOIN pilots p ON p.pilot_id::text = b.pilot_id
+  FROM events b
+  JOIN events r ON r.flight_id = b.flight_id AND r.step = 'request'
+  JOIN pilots p ON p.pilot_id::text = b.pilot_id
   WHERE p.address = :'address' AND b.step = 'bundle'
-  ORDER BY b.sequence DESC
+  ORDER BY r.place DESC
   LIMIT 1
 ), 'null')
 `;
@@ -138,7 +156,8 @@ export async function returnWritesNothing(
   const after = pilotEvents(address);
   const kept = new Set(before.map(keyOf));
   expect(after.filter((e) => kept.has(keyOf(e)))).toHaveLength(before.length);
-  const written = after.filter((e) => !kept.has(keyOf(e)));
+  const asked = new Set(after.filter((e) => e.step === "request").map((e) => e.flightId));
+  const written = after.filter((e) => !kept.has(keyOf(e)) && asked.has(e.flightId));
   expect(written.filter((e) => !jobSteps.includes(e.step)).map(keyOf)).toEqual([]);
 }
 
@@ -166,6 +185,8 @@ export async function holdsStillWhenAsked(page: Page, region: Locator): Promise<
 
 export const PREPARATION = [
   "practice brief",
+  "preparation chosen",
+  "preparation opened",
   "bundle",
   "package designer",
   "code checks",
@@ -188,7 +209,7 @@ export const AFTER_END = [
 ];
 export const DECIDING = ["dispute decision", "decision failed"];
 
-const LANGUAGE = `
+const LANGUAGE = `${EVENTS}
 SELECT coalesce(json_agg(json_build_object(
   'step', e.step,
   'chosen', e.data->>'language',
@@ -197,8 +218,8 @@ SELECT coalesce(json_agg(json_build_object(
     SELECT p->>'content' FROM json_array_elements((e.data->'context'->'parts')::json) p
     WHERE p->>'artifact' = 'flight-language-text'
   )
-) ORDER BY e.sequence), '[]')
-FROM flight_events e JOIN pilots p ON p.pilot_id::text = e.pilot_id
+) ORDER BY e.place, e.within), '[]')
+FROM events e JOIN pilots p ON p.pilot_id::text = e.pilot_id
 WHERE p.address = :'address' AND (e.step = 'request' OR e.data->'stamp' IS NOT NULL);
 `;
 

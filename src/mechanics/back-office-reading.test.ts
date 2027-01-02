@@ -41,7 +41,7 @@ const listed = async (flightId: string) => (await reading().flights()).find((f) 
 
 const readable = async (flightId: string) => {
   const flight = await listed(flightId);
-  if (flight?.active !== false) throw new Error("the flight is listed, and not active");
+  if (flight?.closed !== false) throw new Error("the flight is listed, and not active");
   return flight;
 };
 
@@ -67,7 +67,7 @@ describe("the back office lists every flight with where it stands; an active fli
         pilot: pilotId,
         startedAt: events[0]?.at,
         stands,
-        active: true,
+        closed: true,
       });
     },
   );
@@ -83,7 +83,7 @@ describe("the back office lists every flight with where it stands; an active fli
       pilot: pilotId,
       startedAt: events[0]?.at,
       stands: "debriefed",
-      active: false,
+      closed: false,
       aim: "PC §9.4 Investigation",
       clientName: "Daniel Okafor",
       turns: 10,
@@ -108,7 +108,7 @@ describe("the back office lists every flight with where it stands; an active fli
     expect(await listed(flightId)).toMatchObject({
       pilotId,
       stands: "no flight prepared",
-      active: false,
+      closed: false,
       aim: "PC §9.4 Investigation",
       clientName: "Daniel Okafor",
       turns: null,
@@ -184,7 +184,7 @@ describe("the back office lists every flight with where it stands; an active fli
       asCopy(last, { step: "debrief failed", at: at(), data: {} }),
       asCopy(last, { step: "debrief closed", at: at(), data: {} }),
     ]);
-    expect(await listed(flightId)).toMatchObject({ stands: "ended", active: false, flags: { missingDebrief: true } });
+    expect(await listed(flightId)).toMatchObject({ stands: "ended", closed: false, flags: { missingDebrief: true } });
   });
 
   test("help the Runtime did not declare is flagged by its turns", async () => {
@@ -274,12 +274,12 @@ describe("the back office opens a flight on the map: its built views and its ste
     const { pilotId, flightId, events } = flown();
     await appended(upTo(events, "pilot message"));
     expect(await reading().flight(flightId, { openAnyway: false })).toStrictEqual({
-      kind: "closed while active",
-      facts: { flightId, pilotId, pilot: pilotId, startedAt: events[0]?.at, stands: "open", active: true },
+      kind: "closed",
+      facts: { flightId, pilotId, pilot: pilotId, startedAt: events[0]?.at, stands: "open", closed: true },
     });
     const anyway = await reading().flight(flightId, { openAnyway: true });
     if (anyway.kind !== "open") throw new Error("opened anyway, the flight opens");
-    expect(anyway.flight.facts).toMatchObject({ active: true, stands: "open" });
+    expect(anyway.flight.facts).toMatchObject({ closed: true, stands: "open" });
     expect(anyway.flight.steps.map((s) => s.step)).toEqual(upTo(events, "pilot message").map((e) => e.step));
   });
 

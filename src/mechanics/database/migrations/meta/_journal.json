@@ -36,6 +36,20 @@
       "when": 1797692262406,
       "tag": "0004_flight_record_schema_version",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798891261762,
+      "tag": "0005_package_store",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798891262367,
+      "tag": "0006_package_store_privileges",
+      "breakpoints": true
     }
   ]
 }

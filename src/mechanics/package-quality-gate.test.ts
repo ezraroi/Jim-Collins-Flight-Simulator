@@ -1,5 +1,5 @@
 import { PgBoss } from "pg-boss";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
 import { FlightEvent, keyOf, type FlightRecord } from "@/authored/flight-record.schema";
 import { PACKAGE_DESIGNER_TURN_1_INPUT_CONTRACT } from "@/authored/package-designer-input-contract";
@@ -14,7 +14,7 @@ import { assembleContext } from "./context-assembler";
 import { migratedTestDatabase } from "./database/test-database";
 import { designerTurnTexts, fakeAnthropic, partsOf, type FakeAnthropic, type Script } from "./fake-anthropic";
 import { flightRecordStore } from "./flight-record-store";
-import { builtPackage, designerOutput, qualityGateReport } from "./flight-record-views";
+import { builtPackage, designerOutput, qualityGateReport, standingPreparation } from "./flight-record-views";
 import { jobQueue, queueSettings } from "./jobs";
 import { loadModels, type Models } from "./models";
 import { practiceSelectionPolicy } from "./practice-selection-policy";
@@ -49,6 +49,8 @@ afterAll(async () => {
   await boss?.stop({ graceful: false });
 });
 
+beforeEach(() => database().emptyFlightRecord());
+
 let ids = 0;
 let seconds = 0;
 const clockAndIds: ClockAndIds = {
@@ -73,7 +75,7 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS, models:
 
 const ask = async (pilotId: string) => {
   const asked = await askForFlight(
-    { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+    { store: store(), queue: jobQueue(queue()), clockAndIds, texts: TEXTS, collins },
     pilotId,
     "english",
   );
@@ -119,6 +121,9 @@ describe("each Flight Package is checked by code and by the Gate's LLM, and code
     const { record, pilotId } = await prepared();
     expect(stepsOf(record)).toEqual([
       "request  0",
+      "practice brief  0",
+      "preparation chosen 1 0",
+      "preparation opened  0",
       "practice brief  0",
       "bundle  0",
       "package designer turn 1 1 0",
@@ -307,8 +312,11 @@ describe("the package loop: three Flight Packages at most for one request (MVP Â
   });
 
   test("each package is a job of its own: preparing queues package 1, and each package the Gate sends back queues the next, by its key fields alone", async () => {
-    const { flightId, sent } = await prepared({}, AVOID_THE_FIXTURE);
-    expect(sent).toEqual(["1", "2", "3"].map((attempt) => ({ name: "package-attempt", data: { flightId, attempt } })));
+    const { flightId, sent, record } = await prepared({}, AVOID_THE_FIXTURE);
+    const preparationId = standingPreparation(record);
+    expect(sent).toEqual(
+      ["1", "2", "3"].map((attempt) => ({ name: "package-attempt", data: { flightId, preparationId, attempt } })),
+    );
   });
 
   test("each package job is queued in the transaction that writes the bundle or the Gate's verdict, and a re-run of either job queues nothing", async () => {
@@ -317,23 +325,25 @@ describe("the package loop: three Flight Packages at most for one request (MVP Â
     const { flightId, data } = await ask(pilotId);
     const first = servicesWith(fake);
     await prepareFlight(first, data);
-    await packageAttempt(first, { flightId, attempt: "1" });
+    const preparationId = standingPreparation(await store().flight(pilotId, flightId));
+    await packageAttempt(first, { flightId, preparationId, attempt: "1" });
     expect(first.queue.sent.map((j) => j.data)).toEqual([
-      { flightId, attempt: "1" },
-      { flightId, attempt: "2" },
+      { flightId, preparationId, attempt: "1" },
+      { flightId, preparationId, attempt: "2" },
     ]);
     expect(first.queue.inTransaction).toEqual([true, true]);
     const again = servicesWith(fake);
     await prepareFlight(again, data);
-    await packageAttempt(again, { flightId, attempt: "1" });
+    await packageAttempt(again, { flightId, preparationId, attempt: "1" });
     expect(again.queue.sent).toEqual([]);
   });
 
   test("a package attempt run after the request ended adds nothing and calls no model", async () => {
     const { pilotId, flightId, fake, record } = await prepared({ gate: [failSg01] });
     const calls = fake.requests.length;
-    await packageAttempt(servicesWith(fake), { flightId, attempt: "1" });
-    await packageAttempt(servicesWith(fake), { flightId, attempt: "3" });
+    const preparationId = standingPreparation(record);
+    await packageAttempt(servicesWith(fake), { flightId, preparationId, attempt: "1" });
+    await packageAttempt(servicesWith(fake), { flightId, preparationId, attempt: "3" });
     expect(fake.requests).toHaveLength(calls);
     expect(await store().flight(pilotId, flightId)).toEqual(record);
   });

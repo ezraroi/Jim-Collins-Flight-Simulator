@@ -78,10 +78,12 @@ function Choice({ picked, pick }: { picked: Picked; pick: (picked: Picked) => vo
 
 function Screen({
   word,
+  ready,
   picked,
   pick,
   paidBy,
 }: {
+  ready: FlightLanguage | undefined;
   word: "entry.about" | "wait.no-flight";
   picked: Picked;
   pick: (picked: Picked) => void;
@@ -96,7 +98,9 @@ function Screen({
       >
         {words[word]}
       </p>
-      <p className="text-sm leading-relaxed text-muted-foreground">{words["entry.preparation"]}</p>
+      {ready !== undefined && picked.language === ready ? null : (
+        <p className="text-sm leading-relaxed text-muted-foreground">{words["entry.preparation"]}</p>
+      )}
       <form method="post" action="/flights" className="flex w-full flex-col gap-5">
         <Choice picked={picked} pick={pick} />
         <input type="hidden" name="language" value={picked.language ?? ""} />
@@ -112,17 +116,19 @@ function Screen({
 // IF-01, IF-02, IF-06, IF-38, IF-39
 export function StartFlight({
   last,
+  ready,
   word,
   paidBy,
 }: {
   last: FlightLanguage;
+  ready: FlightLanguage | undefined;
   word: "entry.about" | "wait.no-flight";
   paidBy: PaidBy;
 }) {
   const [picked, setPicked] = useState<Picked>({ name: FLIGHT_LANGUAGES[last].name, language: last });
   return (
     <InLanguage language={picked.language ?? named(picked.name)[0] ?? last}>
-      <Screen word={word} picked={picked} pick={setPicked} paidBy={paidBy} />
+      <Screen word={word} ready={ready} picked={picked} pick={setPicked} paidBy={paidBy} />
     </InLanguage>
   );
 }

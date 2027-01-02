@@ -7,7 +7,7 @@ import { flightHistory } from "./flight-record-views";
 import { selectPractice, strategyOf } from "./select-practice";
 
 export interface PracticeSelectionPolicy {
-  briefFor(pilotId: string, flightId: string): Promise<PracticeBrief>;
+  briefFor(pilotId: string, seed: string): Promise<PracticeBrief>;
 }
 
 const HISTORY_STEPS = [
@@ -15,6 +15,7 @@ const HISTORY_STEPS = [
   "bundle",
   "package designer",
   "package flown",
+  "scene shown",
 ] as const satisfies readonly Step[];
 
 export function practiceSelectionPolicy(
@@ -24,9 +25,9 @@ export function practiceSelectionPolicy(
 ): PracticeSelectionPolicy {
   const strategy = strategyOf(texts);
   return {
-    async briefFor(pilotId, flightId) {
+    async briefFor(pilotId, seed) {
       const history = flightHistory(await store.pilotFlights(pilotId, HISTORY_STEPS), pilotId);
-      return selectPractice(collins, strategy, history, flightId);
+      return selectPractice(collins, strategy, history, seed);
     },
   };
 }

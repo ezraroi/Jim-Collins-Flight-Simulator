@@ -3,6 +3,7 @@ import { FlightEvent, MODEL_CALL_STEPS, type Step } from "@/authored/flight-reco
 import { loadAuthoredTexts, ROLE_CONTRACT_FILES } from "./authored-texts";
 import { fakeAnthropic } from "./fake-anthropic";
 import type { JobQueue } from "./jobs";
+import { loadCollins } from "./collins";
 import { loadModels } from "./models";
 import { sweep } from "./sweep";
 import { acrossFlights, type Count } from "./back-office-across-flights";
@@ -30,6 +31,7 @@ const services = () => ({
   shownPilots: () => Promise.resolve(PILOT_NAMES),
   texts: TEXTS,
   models: MODELS,
+  collins: loadCollins(),
   clockAndIds,
   pilots: { pilotIds: () => Promise.resolve([...PILOTS]) },
   queue: () => Promise.resolve(queue),
@@ -442,14 +444,14 @@ describe("the back office lists every ended flight whose Session Analyzer work i
         flightId: owed.flightId,
         pilotId,
         pilot: "Dana Levi",
-        active: false,
+        closed: false,
         stands: { stands: "owed", due: owing(owed.events).find((e) => e.step === "end flight")?.at, retry: 0 },
       },
       {
         flightId: failed.flightId,
         pilotId,
         pilot: "Dana Levi",
-        active: false,
+        closed: false,
         stands: { stands: "failed for good", reason: "BACK-OFFICE: the job expired" },
       },
     ]);
@@ -466,7 +468,7 @@ describe("the back office lists every ended flight whose Session Analyzer work i
     const failed = flown(pilotId);
     await appended(failedForGood(failed.events).filter((e) => e.step !== "debrief closed"));
     expect(await outstandingOf(pilotId)).toStrictEqual([
-      { flightId: failed.flightId, pilotId, pilot: pilotId, active: true, stands: { stands: "failed for good" } },
+      { flightId: failed.flightId, pilotId, pilot: pilotId, closed: true, stands: { stands: "failed for good" } },
     ]);
     sent.length = 0;
     expect(await across().reopenSessionAnalyzer({ flightId: failed.flightId }, "Roi")).toStrictEqual([

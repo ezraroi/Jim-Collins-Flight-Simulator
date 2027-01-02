@@ -1,43 +1,37 @@
 import type { FlightLanguage } from "@/authored/flight-languages";
-import { drizzle } from "drizzle-orm/node-postgres";
-import type { Pool } from "pg";
 import type { ClockAndIds } from "./clock-and-ids";
-import { flightRecordStore, keyAt, lockPilot } from "./flight-record-store";
+import { appendOrThrow, keyAt } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
+import { meets, nextFlight, type PackageStoreServices } from "./package-store";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
-interface Services {
-  pool: Pool;
+interface Services extends PackageStoreServices {
   queue: JobQueue;
   clockAndIds: ClockAndIds;
 }
 
 export type Asked = { kind: "asked"; flightId: string } | { kind: "active flight"; flightId: string };
 
-export async function askForFlight(
-  { pool, queue, clockAndIds }: Services,
-  pilotId: string,
-  language: FlightLanguage,
-): Promise<Asked> {
-  const client = await pool.connect();
-  return drizzle(client)
-    .transaction(async (tx): Promise<Asked> => {
-      await lockPilot(tx, pilotId);
-      const store = flightRecordStore(tx);
-      const { active } = screenState(await store.pilotFlights(pilotId, SCREEN_STEPS));
-      if (active !== null) return { kind: "active flight", flightId: active.flightId };
-      const flightId = clockAndIds.newId();
-      const written = await store.append({
-        ...keyAt(flightId, "request"),
+// MVP §8; MVP §11, *The Run Harness*; IF-04
+export async function askForFlight(services: Services, pilotId: string, language: FlightLanguage): Promise<Asked> {
+  const { queue, clockAndIds } = services;
+  return services.store.underPilotLock(pilotId, async (store, connection): Promise<Asked> => {
+    const flights = await store.pilotFlights(pilotId, SCREEN_STEPS);
+    const { active } = screenState(flights);
+    if (active !== null) return { kind: "active flight", flightId: active.flightId };
+    const next = await nextFlight({ ...services, store }, flights);
+    const flightId = next?.flightId ?? clockAndIds.newId();
+    const at = () => clockAndIds.now();
+    await appendOrThrow(store, { ...keyAt(flightId, "request"), pilotId, at: at(), data: { language } });
+    const standing = next?.standing ?? { stands: "none" };
+    if (!meets(standing, language)) await queue.send("prepare-flight", { flightId }, connection);
+    else if (standing.stands === "ready")
+      await appendOrThrow(store, {
+        ...keyAt(flightId, "package flown"),
         pilotId,
-        at: clockAndIds.now(),
-        data: { language },
+        at: at(),
+        data: { packageAttempt: standing.packageAttempt },
       });
-      if (!written.ok) throw new Error(`the record refused a new flight's request: ${written.reasons.join("; ")}`);
-      await queue.send("prepare-flight", { flightId }, { executeSql: (text, values) => client.query(text, values) });
-      return { kind: "asked", flightId };
-    })
-    .finally(() => {
-      client.release();
-    });
+    return { kind: "asked", flightId };
+  });
 }

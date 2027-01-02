@@ -163,7 +163,7 @@ describe("the design team writes a note on a whole flight or on one step of it, 
   test("an active flight is closed to a note unless the writer opens it anyway", async () => {
     const { flightId } = await flown("scene shown");
     expect(await reading().addNote(flightId, ON_FLIGHT, { openAnyway: false })).toMatchObject({
-      kind: "closed while active",
+      kind: "closed",
     });
     expect((await opened(flightId)).notes).toEqual([]);
     expect((await reading().addNote(flightId, ON_FLIGHT, { openAnyway: true })).kind).toBe("written");
@@ -256,9 +256,9 @@ describe("every note across flights, newest first, each linked to its flight and
     const third = await written(one.flightId, { ...ON_FLIGHT, text: "Later." }, { openAnyway: false });
     const notes = (await reading().notes()).filter((n) => [one.flightId, two.flightId].includes(n.flightId));
     expect(notes).toEqual([
-      { ...third, active: false, pilot: one.pilotId },
-      { ...second, active: false, pilot: two.pilotId },
-      { ...first, active: false, pilot: one.pilotId },
+      { ...third, closed: false, pilot: one.pilotId },
+      { ...second, closed: false, pilot: two.pilotId },
+      { ...first, closed: false, pilot: one.pilotId },
     ]);
   });
 
@@ -266,7 +266,7 @@ describe("every note across flights, newest first, each linked to its flight and
     const { pilotId, flightId } = await flown("scene shown");
     const note = await written(flightId, { ...ON_FLIGHT, on: 2 }, { openAnyway: true });
     expect((await reading().notes()).find((n) => n.flightId === flightId)).toStrictEqual({
-      active: true,
+      closed: true,
       flightId,
       pilot: pilotId,
       key: note.key,

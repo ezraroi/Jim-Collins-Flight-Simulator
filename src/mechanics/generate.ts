@@ -4,6 +4,7 @@ import type { z } from "zod/v4";
 import {
   FlightEvent,
   keyOf,
+  type Key,
   type MODEL_CALL_STEPS,
   type PaidBy,
   type Usage as UsageSchema,
@@ -14,7 +15,7 @@ import { CLAUDE_CODE_VERSION, claudeSubscription } from "./claude-subscription";
 import type { ClockAndIds } from "./clock-and-ids";
 import { paidByOf, type ModelSettings } from "./config";
 import { producedWithOf, type Context } from "./context-assembler";
-import { written, type AndThen, type FlightRecordStore, type Key } from "./flight-record-store";
+import { written, type AndThen, type FlightRecordStore } from "./flight-record-store";
 import type { Connection } from "./jobs";
 import { EFFORTS, type ModelChoice } from "./models";
 import { streamedFields } from "./streamed-fields";
