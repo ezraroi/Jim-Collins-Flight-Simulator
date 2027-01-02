@@ -1575,6 +1575,25 @@ describe("K26 The two hand-written Session Analyzer Outputs pass every check. Jo
     }
   });
 
+  test("K26 each entry and each fact finding carries the reason the Session Analyzer gave, apart from the reason the Runtime declared (SA-04, SA-06, SA-07; #205)", () => {
+    const given = (sep: typeof sep01) => sep.assistanceProfile.map((e) => e.judgmentReason?.slice(0, 40));
+    expect(given(sep01)).toEqual([
+      "The next reply asked how to test the ass",
+      "Its words named the kind of evidence to ",
+      "Its words ask for a rival reading of fou",
+    ]);
+    expect(sep01.assistanceProfile.map((e) => e.declared?.reason.slice(0, 40))).toEqual([
+      "The last response confirmed the diagnosi",
+      "The last response offered a second expla",
+      "The client read the figures as confirmat",
+    ]);
+    expect(given(sep02)).toEqual(["The pilot had asked what changed since 2"]);
+    expect(sep02.factFindings.map((f) => f.judgmentReason?.slice(0, 40))).toEqual([
+      "The pilot had asked whether being the ch",
+      "The pilot asked whether anything in how ",
+    ]);
+  });
+
   test("K26 flight 02's package holds turn 4 as detected, not declared", () => {
     expect(sep02.assistanceProfile.map((e) => [e.source, e.turnIndex, e.declared])).toEqual([
       ["detected, not declared", 4, null],
@@ -1701,6 +1720,7 @@ describe("K27 Bad outputs fail, each for its own rule: an invented quote, and a 
             quote: "Pausing the room for a moment.",
             kind: "procedural support",
             supplied: "It paused.",
+            judgmentReason: "The pilot had not asked for a pause.",
             followingReply: structuredClone(get(o, ["declaredScaffolds", 0, "followingReply"])),
           });
         }),
@@ -1768,6 +1788,43 @@ describe("K27 Bad outputs fail, each for its own rule: an invented quote, and a 
     expectFails(violations(), rule);
   });
 
+  describe.each<[string, string, AnalyzerSources, unknown]>([
+    ["a declared scaffold", "declaredScaffolds", as01, out01],
+    ["detected help", "detectedHelp", as02, out02],
+    ["a given fact", "givenFacts", as02, out02],
+  ])("K27 the reason for the judgment of %s (SA-04, SA-06, SA-07, SA-09; #205)", (_name, list, sources, base) => {
+    test("K27 fails on a planted output that lacks it, or leaves it empty", () => {
+      const lacking = bad(
+        (o) => {
+          const { judgmentReason: _, ...rest } = z.looseObject({}).parse(get(o, [list, 0]));
+          put(o, [list, 0], rest);
+        },
+        sources,
+        base,
+      );
+      expect(lacking).toEqual([expect.stringContaining(`schema: ${list}.0.judgmentReason`)]);
+      const empty = bad(
+        (o) => {
+          put(o, [list, 0, "judgmentReason"], "");
+        },
+        sources,
+        base,
+      );
+      expect(empty).toEqual([expect.stringContaining(`schema: ${list}.0.judgmentReason`)]);
+    });
+
+    test("K27 fails on a planted percentage in it", () => {
+      const violations = bad(
+        (o) => {
+          put(o, [list, 0, "judgmentReason"], "It carried about 60% of the reasoning.");
+        },
+        sources,
+        base,
+      );
+      expect(violations).toEqual([expect.stringContaining("SA-09")]);
+    });
+  });
+
   describe.each(BLANK_QUOTES)("K27 fails on a planted quote that is only %s (SA-03, SA-05)", (_name, blank) => {
     test.each<[string, (string | number)[]]>([
       ["SA-03: observation", ["observations", 0, "evidence", 0, "quote"]],
@@ -1813,6 +1870,7 @@ describe("K27b Code derives the fact findings from the facts the Session Analyze
     factId,
     revealCondition,
     quote: "The words.",
+    judgmentReason: "The pilot had asked for it.",
   });
   const UNDECLARED = "given and not declared";
   const TOO_EARLY = "given before its reveal condition was met";
@@ -1824,6 +1882,7 @@ describe("K27b Code derives the fact findings from the facts the Session Analyze
         factId,
         revealCondition: "met",
         quote: t.message.slice(0, 20),
+        judgmentReason: "The pilot had asked for it.",
       })),
     );
     expect(givenFacts.length).toBeGreaterThan(0);
@@ -1850,7 +1909,14 @@ describe("K27b Code derives the fact findings from the facts the Session Analyze
     ],
     [
       "a statement not in the package",
-      [{ turnIndex: 3, revealCondition: "not in the package", quote: "The words." }],
+      [
+        {
+          turnIndex: 3,
+          revealCondition: "not in the package",
+          quote: "The words.",
+          judgmentReason: "No fact comes near it.",
+        },
+      ],
       {},
       [[3, undefined, "stated as fact and not in the package"]],
     ],
@@ -1859,18 +1925,49 @@ describe("K27b Code derives the fact findings from the facts the Session Analyze
   });
 });
 
-describe("K27c An output accepted before the given facts were recorded still reads, and its package holds the findings code derives (SA-07; ADR 0001; #153)", () => {
-  test("K27c flight 02's record in its older shape gives the package it gives now", () => {
-    const { givenFacts: _, ...rest } = SessionAnalyzerOutput.parse(out02);
-    const factFindings = sessionEvidencePackage(record02).factFindings;
+describe("K27c An output accepted before the given facts were recorded, or before the Session Analyzer gave its reasons, still reads: its package holds the findings code derives, and no reason (SA-04, SA-06, SA-07; ADR 0001; #153, #205)", () => {
+  const withoutReasons = <T extends { judgmentReason?: string | undefined }>(judged: readonly T[]) =>
+    judged.map(({ judgmentReason: _, ...rest }) => rest);
+  const packageNow = sessionEvidencePackage(record02);
+  const withNoReason = {
+    ...packageNow,
+    assistanceProfile: withoutReasons(packageNow.assistanceProfile),
+    factFindings: withoutReasons(packageNow.factFindings),
+  };
+
+  test("K27c flight 02's record as it was before the reasons gives the package it gives now, with none", () => {
+    const output = SessionAnalyzerOutput.parse(out02);
+    const older = {
+      ...output,
+      detectedHelp: withoutReasons(output.detectedHelp),
+      givenFacts: withoutReasons(output.givenFacts),
+    };
+    const read = FlightRecord.parse(
+      record02.map((e) => {
+        if (e.step !== "session analyzer") return e;
+        const stored = { ...e, schemaVersion: "0.17", data: { ...e.data, output: older } };
+        expect(upgraded(stored)).toStrictEqual(stored);
+        return stored;
+      }),
+    );
+    expect(sessionEvidencePackage(read)).toStrictEqual(withNoReason);
+  });
+
+  test("K27c flight 02's record in its older shape gives the package it gives now, with none", () => {
+    const { givenFacts: _, detectedHelp, ...rest } = SessionAnalyzerOutput.parse(out02);
+    const factFindings = withNoReason.factFindings;
     expect(factFindings.length).toBeGreaterThan(0);
     const older = record02.map((e) =>
       e.step === "session analyzer"
-        ? { ...e, schemaVersion: "0.14", data: { ...e.data, output: { ...rest, factFindings } } }
+        ? {
+            ...e,
+            schemaVersion: "0.14",
+            data: { ...e.data, output: { ...rest, detectedHelp: withoutReasons(detectedHelp), factFindings } },
+          }
         : e,
     );
     const read = FlightRecord.parse(older.map((e) => ({ ...e, data: upgraded({ ...e, schemaVersion: "0.14" }).data })));
-    expect(sessionEvidencePackage(read)).toStrictEqual(sessionEvidencePackage(record02));
+    expect(sessionEvidencePackage(read)).toStrictEqual(withNoReason);
   });
 });
 
@@ -2897,7 +2994,7 @@ describe("K42 SA-09's own words are the output fields the Session Analyzer Role 
 
   test("K42 the list is read from SA-09", () => {
     expect([...ownWordFieldsOf(AUTHORED_TEXTS)].sort()).toEqual(
-      ["claim", "rationale", "rungMismatch", "statement", "supplied", "test", "unknowable"].sort(),
+      ["claim", "judgmentReason", "rationale", "rungMismatch", "statement", "supplied", "test", "unknowable"].sort(),
     );
   });
 

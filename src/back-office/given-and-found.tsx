@@ -43,12 +43,12 @@ export function WhoWasGivenWhat({ steps }: { steps: readonly FlightStep[] }) {
 export function FindInFlight({
   steps,
   find,
-  openAnyway,
+  kept,
   hrefOf,
 }: {
   steps: readonly FlightStep[];
   find: string;
-  openAnyway: string | null;
+  kept: Record<string, string>;
   hrefOf: (number: number) => string;
 }) {
   const found = foundIn(steps, find);
@@ -60,7 +60,9 @@ export function FindInFlight({
           Find in this flight
         </label>
         <Input id="find" name="find" defaultValue={find} className="max-w-md" dir="auto" />
-        {openAnyway === null ? null : <input type="hidden" name="open-anyway" value={openAnyway} />}
+        {Object.entries(kept).map(([name, value]) => (
+          <input key={name} type="hidden" name={name} value={value} />
+        ))}
         <Button type="submit" variant="outline">
           Find
         </Button>

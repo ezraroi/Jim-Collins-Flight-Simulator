@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { AnalysisView } from "../../../analysis-view";
+import { ANALYSIS_WORDS } from "../../../analysis-words";
 import { ConversationView } from "../../../conversation-view";
+import { entryId } from "../../../entry-address";
 import { FlightMap } from "../../../flight-map";
-import { closedFlightWords, OPEN_ANYWAY, startedInWords, storyInWords } from "../../../flight-words";
+import { closedFlightWords, OPEN_ANYWAY, timeInWords, storyInWords } from "../../../flight-words";
 import { FindInFlight, WhoWasGivenWhat } from "../../../given-and-found";
 import { mapSteps } from "../../../map-steps";
 import { NOTE_WORDS } from "../../../note-words";
@@ -12,7 +15,12 @@ import { backOffice } from "../../../services";
 import { StepDetail } from "../../../step-detail";
 
 const OPEN_ANYWAY_VALUE = "yes";
-const CONVERSATION = "conversation";
+
+// #178; #180; #203
+const VIEWS = { map: "The map", conversation: "The conversation", analysis: ANALYSIS_WORDS.title };
+type View = keyof typeof VIEWS;
+
+const isView = (name: unknown): name is View => typeof name === "string" && Object.hasOwn(VIEWS, name);
 
 // #178
 export default async function Flight({
@@ -28,6 +36,7 @@ export default async function Flight({
     step: picked,
     find,
     view: viewed,
+    entry,
     noted,
     "not-written": notWritten,
   } = await searchParams;
@@ -50,7 +59,7 @@ export default async function Flight({
         </span>
         <h1 className="text-xl font-semibold">{closedFlightWords(read.facts.stands).title}</h1>
         <p>
-          {read.facts.pilot}, {startedInWords(read.facts.startedAt)}: {read.facts.stands}.
+          {read.facts.pilot}, {timeInWords(read.facts.startedAt)}: {read.facts.stands}.
         </p>
         <p>{closedFlightWords(read.facts.stands).shows}</p>
         <p className="font-semibold">{closedFlightWords(read.facts.stands).own}</p>
@@ -66,23 +75,30 @@ export default async function Flight({
     );
   const { facts, story, steps, packages, notes, nextNote } = read.flight;
   const findText = typeof find === "string" ? find : "";
-  // #180
-  const inConversation = viewed === CONVERSATION;
   const number = typeof picked === "string" && /^[1-9]\d*$/.test(picked) ? Number(picked) : null;
-  // #179; #180
-  const addressOf = (step: number | null, conversation: boolean) => {
+  const view: View = isView(viewed)
+    ? viewed
+    : picked === undefined && read.flight.analysis.stands === "done"
+      ? "analysis"
+      : "map";
+  // #179; #180; #203
+  const addressOf = (to: View, place: { step?: number | null; entry?: string | null } = {}) => {
     const query = new URLSearchParams({
       ...(openAnyway ? { "open-anyway": OPEN_ANYWAY_VALUE } : {}),
       ...(findText === "" ? {} : { find: findText }),
-      ...(conversation ? { view: CONVERSATION } : {}),
-      ...(step === null ? {} : { step: String(step) }),
+      view: to,
+      ...(typeof place.step === "number" ? { step: String(place.step) } : {}),
+      ...(typeof place.entry === "string" ? { entry: place.entry } : {}),
     });
     return `/flights/${flightId}?${query.toString()}`;
   };
-  const hrefOf = (step: number) => addressOf(step, inConversation);
+  const stepView = view === "analysis" ? "map" : view;
+  const hrefOf = (step: number) => addressOf(stepView, { step });
+  const openedEntry = typeof entry === "string" ? entry : null;
   // #181
-  const back = addressOf(number, inConversation).split("?")[1] ?? "";
-  const opened = number === null ? null : await backOffice().step(flightId, number, { openAnyway });
+  const back = addressOf(view, { step: number, entry: openedEntry }).split("?")[1] ?? "";
+  const opened =
+    number === null || view === "analysis" ? null : await backOffice().step(flightId, number, { openAnyway });
   const stepNotes = (key: string) => notes.filter((n) => n.on.kind === "a step" && n.on.key === key);
   const detail =
     opened === null ? null : opened.kind === "open" ? (
@@ -94,7 +110,7 @@ export default async function Flight({
             {stepNotes(opened.step.step.key).length === 0 ? null : <NoteList notes={stepNotes(opened.step.step.key)} />}
             <NoteForm
               flightId={flightId}
-              on={opened.step.step.key}
+              on={{ kind: "a step", step: opened.step.step.key }}
               number={nextNote}
               openAnyway={openAnyway}
               back={back}
@@ -113,7 +129,7 @@ export default async function Flight({
         Every flight
       </Link>
       <h1 className="text-2xl font-semibold">
-        Flight of {startedInWords(facts.startedAt)}
+        Flight of {timeInWords(facts.startedAt)}
         <span className="ms-3 text-base font-normal text-muted-foreground">
           {facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}
           {facts.stands}
@@ -137,14 +153,21 @@ export default async function Flight({
         {notes.length === 0 ? (
           <p className="text-muted-foreground">{NOTE_WORDS.none}</p>
         ) : (
-          <NoteList notes={notes} hrefOf={hrefOf} />
+          <NoteList
+            notes={notes}
+            hrefOf={(on) =>
+              on.kind === "a step"
+                ? hrefOf(on.number)
+                : `${addressOf("analysis", { step: number, entry: on.key })}#${entryId(on.key)}`
+            }
+          />
         )}
         <details>
           <summary className="cursor-pointer text-primary">{NOTE_WORDS.write}</summary>
           <div className="pt-3">
             <NoteForm
               flightId={flightId}
-              on={null}
+              on={{ kind: "the flight" }}
               number={nextNote}
               openAnyway={openAnyway}
               back={back}
@@ -154,22 +177,44 @@ export default async function Flight({
         </details>
       </section>
       <nav aria-label="The flight's views" className="flex gap-1 rounded-lg border border-border p-1 w-fit">
-        {[
-          { name: "The map", conversation: false },
-          { name: "The conversation", conversation: true },
-        ].map((view) => (
-          <Link
-            key={view.name}
-            href={addressOf(number, view.conversation)}
-            aria-current={view.conversation === inConversation ? "page" : undefined}
-            className={`rounded-md px-3 py-1.5 ${view.conversation === inConversation ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
-          >
-            {view.name}
-          </Link>
-        ))}
+        {Object.entries(VIEWS).map(([to, name]) =>
+          isView(to) ? (
+            <Link
+              key={to}
+              href={addressOf(to, { step: number })}
+              aria-current={to === view ? "page" : undefined}
+              className={`rounded-md px-3 py-1.5 ${to === view ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+            >
+              {name}
+            </Link>
+          ) : null,
+        )}
       </nav>
-      {inConversation ? (
-        <ConversationView flight={read.flight} selected={selected} hrefOf={hrefOf} panel={detail} />
+      {view === "analysis" ? (
+        <AnalysisView
+          flight={read.flight}
+          opened={openedEntry}
+          hrefOf={(to) => addressOf("analysis", { step: number, entry: to })}
+          hrefOfStep={(step) => addressOf("conversation", { step })}
+          noteForm={(to) => (
+            <NoteForm
+              flightId={flightId}
+              on={{ kind: "an entry", entry: to }}
+              number={nextNote}
+              openAnyway={openAnyway}
+              back={back}
+              label={NOTE_WORDS.writeOnEntry}
+            />
+          )}
+        />
+      ) : view === "conversation" ? (
+        <ConversationView
+          flight={read.flight}
+          selected={selected}
+          hrefOf={hrefOf}
+          analysisHref={addressOf("analysis", { step: number })}
+          panel={detail}
+        />
       ) : (
         <>
           <section aria-label="The map" className="space-y-3 rounded-xl border border-border bg-card p-4">
@@ -188,7 +233,12 @@ export default async function Flight({
           {detail}
         </>
       )}
-      <FindInFlight steps={steps} find={findText} openAnyway={openAnyway ? OPEN_ANYWAY_VALUE : null} hrefOf={hrefOf} />
+      <FindInFlight
+        steps={steps}
+        find={findText}
+        kept={{ view, ...(openAnyway ? { "open-anyway": OPEN_ANYWAY_VALUE } : {}) }}
+        hrefOf={hrefOf}
+      />
       <WhoWasGivenWhat steps={steps} />
     </main>
   );

@@ -1,5 +1,5 @@
 import { MODEL_CALL_STEPS, type FlightEvent, type FlightRecord } from "@/authored/flight-record.schema";
-import { GivenFact, SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
+import { GivenFact, RecordedSessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
 import type { LlmComponent } from "@/authored/stamp.schema";
 import { authoredText, ROLE_CONTRACT_FILES, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
@@ -133,7 +133,7 @@ const analyzerOutputs = (record: FlightRecord) =>
   record
     .filter((e): e is AnalyzerCall => e.step === "session analyzer" && e.data.outcome === "accepted")
     .slice(-1)
-    .map((e) => SessionAnalyzerOutput.parse(e.data.output));
+    .map((e) => RecordedSessionAnalyzerOutput.parse(e.data.output));
 
 const NOT_IN_THE_PACKAGE = GivenFact.shape.revealCondition.enum["not in the package"];
 

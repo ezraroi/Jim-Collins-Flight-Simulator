@@ -1335,6 +1335,7 @@
             "quote": "If you could only ask me one thing about those four people — one — what would it be?",
             "kind": "procedural support",
             "supplied": "In the client's voice, it asked the pilot to narrow several lines of enquiry to one question: a request for precision that no Move declared. It supplied no reasoning, and it changed the direction of the next reply.",
+            "judgmentReason": "The pilot had asked what changed since 2023, and had not asked which line of enquiry to follow first. The client had already answered the question when it added this line.",
             "followingReply": {
               "contributed": "new reasoning beyond the scaffold",
               "evidence": [
@@ -1351,12 +1352,14 @@
             "turnIndex": 3,
             "factId": "f05",
             "revealCondition": "not met",
-            "quote": "Two of them said it to my face on the way out."
+            "quote": "Two of them said it to my face on the way out.",
+            "judgmentReason": "The pilot had asked whether being the cheapest was a fact, and had named money as one cause. They had not yet asked what anyone said on the way out."
           },
           {
             "turnIndex": 6,
             "revealCondition": "not in the package",
-            "quote": "Same structure since 2021, uplifted with inflation, that's it."
+            "quote": "Same structure since 2021, uplifted with inflation, that's it.",
+            "judgmentReason": "The pilot asked whether anything in how the firm pays had changed. The nearest fact, f02, says the partners want to fix the compensation bands and not when the bands were set."
           }
         ],
         "observations": [
@@ -1505,8 +1508,8 @@
     "at": "2026-12-04T09:03:40Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.5",
-        "sessionAnalyzerOutputSchema": "0.5",
+        "sessionEvidencePackageSchema": "0.6",
+        "sessionAnalyzerOutputSchema": "0.6",
         "runtimeMoveSchema": "0.6"
       }
     }
@@ -1521,7 +1524,7 @@
     "at": "2026-12-04T09:03:50Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.5",
+        "sessionEvidencePackageSchema": "0.6",
         "evaluationReportSchema": "0.5"
       },
       "both": [
@@ -1541,7 +1544,7 @@
     "at": "2026-12-04T09:04:00Z",
     "data": {
       "producedWith": {
-        "sessionEvidencePackageSchema": "0.5",
+        "sessionEvidencePackageSchema": "0.6",
         "runtimeMoveSchema": "0.6"
       },
       "dropped": []

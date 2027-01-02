@@ -10,7 +10,7 @@ import { DesignerPackageContent } from "@/authored/flight-package.schema";
 import { FlightEvent, keyOf, type FlightRecord, type Step } from "@/authored/flight-record.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { askForFlight } from "./ask-for-flight";
-import { backOfficeReading } from "./back-office-reading";
+import { backOfficeReading, type NewNoteOn } from "./back-office-reading";
 import { loadAuthoredTexts, type AuthoredTexts } from "./authored-texts";
 import type { ClockAndIds } from "./clock-and-ids";
 import { loadCollins } from "./collins";
@@ -1443,17 +1443,28 @@ describe("no note reaches the pilot's consolidation or debrief (#181; MVP ยง1, ย
     const { pilotId, flightId, job, debrief } = await flownAndEnded();
     await writeConsolidation(servicesWith(fakeAnthropic()), job);
     await writeDebrief(servicesWith(fakeAnthropic()), debrief);
-    const reading = backOfficeReading({ store: store(), shownPilots: () => Promise.resolve(new Map()), clockAndIds });
+    const reading = backOfficeReading({
+      store: store(),
+      shownPilots: () => Promise.resolve(new Map()),
+      clockAndIds,
+      texts: loadAuthoredTexts(),
+      models: loadModels(),
+    });
     const screens = async () => ({
       consolidation: await consolidationScreenOf(store(), pilotId),
       debrief: await debriefOf(store(), pilotId),
     });
     const noted = async () => {
       const record = await store().flight(pilotId, flightId);
-      const on = [null, ...record.filter((e) => e.step === "consolidator" || e.step === "evaluator").map(keyOf)];
-      for (const step of on)
+      const places: NewNoteOn[] = [
+        { kind: "the flight" },
+        ...record
+          .filter((e) => e.step === "consolidator" || e.step === "evaluator")
+          .map((e) => ({ kind: "a step" as const, step: keyOf(e) })),
+      ];
+      for (const on of places)
         expect(
-          (await reading.addNote(flightId, { writtenBy: "Roi", text: PLANTED, on: step }, { openAnyway: true })).kind,
+          (await reading.addNote(flightId, { writtenBy: "Roi", text: PLANTED, on }, { openAnyway: true })).kind,
         ).toBe("written");
     };
     const shown = await screens();

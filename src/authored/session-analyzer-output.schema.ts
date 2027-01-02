@@ -2,12 +2,15 @@ import { z } from "zod/v4";
 import { CollinsResponse } from "./collins-response.schema";
 import { Evidence } from "./evaluation-report.schema";
 
-export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.5";
+export const SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION = "0.6";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
 // MVP §4
 const turnIndex = z.number().int().min(1).describe("A Runtime turn, as the Runtime Move numbers it.");
+
+/** ADR 0001 */
+const asRecorded = { judgmentReason: text.optional() };
 
 /** SC §8.15; SA-04 */
 export const AssistanceKind = z.enum([
@@ -70,6 +73,9 @@ const ScaffoldJudgment = z
       .describe(
         "Where what the scaffold supplied goes past, or falls short of, the rung its Move declared: how. A finding about the Runtime (SA-04).",
       ),
+    judgmentReason: text.describe(
+      "Why you weighed the scaffold so and chose that kind, in your own words (SA-04). Never a percentage (SA-09).",
+    ),
     followingReply: FollowingReply,
   })
   .strict();
@@ -82,12 +88,12 @@ const DetectedHelp = z
     // SC §8.15
     kind: AssistanceKind,
     supplied: text.describe("What it supplied the pilot. Never a percentage (SA-09)."),
+    judgmentReason: text.describe("Why it is help, in your own words (SA-06). Never a percentage (SA-09)."),
     followingReply: FollowingReply,
   })
   .strict();
 
-/** SA-07; RC-03, RC-17 */
-export const GivenFact = z
+const GivenFactShape = z
   .object({
     turnIndex,
     factId: id
@@ -99,19 +105,25 @@ export const GivenFact = z
         "Whether the fact's reveal condition was met when the turn gave it; or that no fact of the package holds the statement.",
       ),
     quote: text.describe("The Runtime's words that gave it, copied exactly from that turn."),
+    judgmentReason: text.describe(
+      "Why its reveal condition was met or not met, or which fact comes nearest to a statement not in the package, in your own words (SA-07). Never a percentage (SA-09).",
+    ),
   })
-  .strict()
-  .check(
-    z.superRefine((f, ctx) => {
-      if ((f.revealCondition === "not in the package") !== (f.factId === undefined)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["factId"],
-          message: "an entry names the fact the turn gave, unless the statement is not in the package (SA-07)",
-        });
-      }
-    }),
-  );
+  .strict();
+
+// SA-07
+const namesItsFact = z.superRefine<Omit<z.infer<typeof GivenFactShape>, "judgmentReason">>((f, ctx) => {
+  if ((f.revealCondition === "not in the package") !== (f.factId === undefined)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["factId"],
+      message: "an entry names the fact the turn gave, unless the statement is not in the package (SA-07)",
+    });
+  }
+});
+
+/** SA-07; RC-03, RC-17 */
+export const GivenFact = GivenFactShape.check(namesItsFact);
 
 /** PC §18.4; SA-10 */
 export const Observation = z
@@ -158,7 +170,7 @@ export const CollinsClaim = z
   })
   .strict();
 
-export const SessionAnalyzerOutput = z
+const OutputShape = z
   .object({
     declaredScaffolds: z.array(ScaffoldJudgment).describe("One for each scaffold a Runtime Move declared (SA-04)."),
     // MVP §4
@@ -181,36 +193,45 @@ export const SessionAnalyzerOutput = z
         "Each Collins concept the bundle is silent on that this output withheld, deferred or qualified. CG-21 to CG-24; SA-15.",
       ),
   })
-  .strict()
-  .check(
-    z.superRefine((o, ctx) => {
-      const ids = new Set<string>();
-      for (const x of [...o.observations, ...o.interpretations]) {
-        if (ids.has(x.id))
-          ctx.addIssue({ code: "custom", path: ["observations"], message: `id "${x.id}" is not unique` });
-        ids.add(x.id);
-      }
-      o.transferTests.forEach((t, i) => {
-        t.restsOn.forEach((r) => {
-          if (!ids.has(r))
-            ctx.addIssue({
-              code: "custom",
-              path: ["transferTests", i, "restsOn"],
-              message: `"${r}" is no observation or interpretation`,
-            });
+  .strict();
+
+const namesItsEntries = z.superRefine<
+  Pick<z.infer<typeof OutputShape>, "observations" | "interpretations" | "transferTests" | "collinsClaims">
+>((o, ctx) => {
+  const ids = new Set<string>();
+  for (const x of [...o.observations, ...o.interpretations]) {
+    if (ids.has(x.id)) ctx.addIssue({ code: "custom", path: ["observations"], message: `id "${x.id}" is not unique` });
+    ids.add(x.id);
+  }
+  o.transferTests.forEach((t, i) => {
+    t.restsOn.forEach((r) => {
+      if (!ids.has(r))
+        ctx.addIssue({
+          code: "custom",
+          path: ["transferTests", i, "restsOn"],
+          message: `"${r}" is no observation or interpretation`,
         });
+    });
+  });
+  o.collinsClaims.forEach((c, i) => {
+    if (!ids.has(c.where))
+      ctx.addIssue({
+        code: "custom",
+        path: ["collinsClaims", i, "where"],
+        message: `"${c.where}" is no observation or interpretation`,
       });
-      o.collinsClaims.forEach((c, i) => {
-        if (!ids.has(c.where))
-          ctx.addIssue({
-            code: "custom",
-            path: ["collinsClaims", i, "where"],
-            message: `"${c.where}" is no observation or interpretation`,
-          });
-      });
-    }),
-  );
+  });
+});
+
+export const SessionAnalyzerOutput = OutputShape.check(namesItsEntries);
+
+/** MVP §4; ADR 0001 */
+export const RecordedSessionAnalyzerOutput = OutputShape.extend({
+  declaredScaffolds: z.array(ScaffoldJudgment.extend(asRecorded)),
+  detectedHelp: z.array(DetectedHelp.extend(asRecorded)),
+  givenFacts: z.array(GivenFactShape.extend(asRecorded).check(namesItsFact)),
+}).check(namesItsEntries);
 
 export type AssistanceKind = z.infer<typeof AssistanceKind>;
-export type GivenFact = z.infer<typeof GivenFact>;
 export type SessionAnalyzerOutput = z.infer<typeof SessionAnalyzerOutput>;
+export type RecordedSessionAnalyzerOutput = z.infer<typeof RecordedSessionAnalyzerOutput>;

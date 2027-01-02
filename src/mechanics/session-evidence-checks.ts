@@ -14,7 +14,7 @@ import { RUNTIME_MOVE_SCHEMA_VERSION } from "@/authored/runtime-move.schema";
 import {
   SESSION_ANALYZER_OUTPUT_SCHEMA_VERSION,
   SessionAnalyzerOutput,
-  type GivenFact,
+  type RecordedSessionAnalyzerOutput,
 } from "@/authored/session-analyzer-output.schema";
 import {
   SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION,
@@ -156,21 +156,27 @@ export interface FlightRecordForJoin {
 }
 
 // SA-07
-function factFindingsOf(given: readonly GivenFact[], turns: readonly RuntimeTurn[]): FactFinding[] {
-  const declaredBy = (turnIndex: number, factId: string) =>
-    turns.slice(0, turnIndex).some((t) => t.move.revealedFactIds.includes(factId));
-  return given.flatMap(({ turnIndex, factId, revealCondition, quote }): FactFinding[] => {
-    if (factId === undefined) return [{ turnIndex, finding: "stated as fact and not in the package", quote }];
-    const found = (finding: FactFinding["finding"]) => ({ turnIndex, factId, finding, quote });
-    return [
-      ...(declaredBy(turnIndex, factId) ? [] : [found("given and not declared")]),
-      ...(revealCondition === "not met" ? [found("given before its reveal condition was met")] : []),
-    ];
-  });
+export function lastDeclaredIn(factId: string, turnIndex: number, turns: readonly RuntimeTurn[]): number | null {
+  const at = turns.slice(0, turnIndex).findLastIndex((t) => t.move.revealedFactIds.includes(factId));
+  return at === -1 ? null : at + 1;
+}
+
+// SA-07
+export function findingsOn(
+  { revealCondition, ...given }: RecordedSessionAnalyzerOutput["givenFacts"][number],
+  turns: readonly RuntimeTurn[],
+): FactFinding[] {
+  const { factId, turnIndex } = given;
+  const found = (finding: FactFinding["finding"]) => ({ ...given, finding });
+  if (factId === undefined) return [found("stated as fact and not in the package")];
+  return [
+    ...(lastDeclaredIn(factId, turnIndex, turns) === null ? [found("given and not declared")] : []),
+    ...(revealCondition === "not met" ? [found("given before its reveal condition was met")] : []),
+  ];
 }
 
 export function assembleSessionEvidencePackage(
-  output: SessionAnalyzerOutput,
+  output: RecordedSessionAnalyzerOutput,
   record: FlightRecordForJoin,
   analyzerStamp: Stamp,
   id: string,
@@ -200,6 +206,7 @@ export function assembleSessionEvidencePackage(
       kind: j.kind,
       supplied: j.supplied,
       ...(j.rungMismatch ? { rungMismatch: j.rungMismatch } : {}),
+      ...(j.judgmentReason ? { judgmentReason: j.judgmentReason } : {}),
       followingReply: { text: reply(j.turnIndex), judged: j.followingReply },
     };
   });
@@ -211,6 +218,7 @@ export function assembleSessionEvidencePackage(
     declared: null,
     kind: h.kind,
     supplied: h.supplied,
+    ...(h.judgmentReason ? { judgmentReason: h.judgmentReason } : {}),
     followingReply: { text: reply(h.turnIndex), judged: h.followingReply },
   }));
   return ok(
@@ -224,7 +232,7 @@ export function assembleSessionEvidencePackage(
       },
       analyzerStamp,
       assistanceProfile: [...declared, ...detected].sort((a, b) => a.turnIndex - b.turnIndex),
-      factFindings: factFindingsOf(output.givenFacts, record.turns),
+      factFindings: output.givenFacts.flatMap((given) => findingsOn(given, record.turns)),
       observations: output.observations,
       interpretations: output.interpretations,
       transferTests: output.transferTests,
@@ -235,12 +243,19 @@ export function assembleSessionEvidencePackage(
   );
 }
 
-export function holdsSection(sections: readonly { heading: string | null }[], section: string): boolean {
-  const pos = /^position (\d+)$/.exec(section);
-  return pos
-    ? Number(pos[1]) >= 1 && Number(pos[1]) <= sections.length && sections[Number(pos[1]) - 1]?.heading === null
-    : sections.some((sec) => sec.heading === section);
+// CG-12
+export function sectionNamed<S extends { heading: string | null }>(
+  sections: readonly S[],
+  name: string,
+): S | undefined {
+  const position = /^position (\d+)$/.exec(name);
+  if (position === null) return sections.find((section) => section.heading === name);
+  const section = sections[Number(position[1]) - 1];
+  return section?.heading === null ? section : undefined;
 }
+
+export const holdsSection = (sections: readonly { heading: string | null }[], name: string): boolean =>
+  sectionNamed(sections, name) !== undefined;
 
 export function compareUndeclaredHelp(report: EvaluationReport, pkg: SessionEvidencePackage): UndeclaredHelpComparison {
   const ev = new Set(report.undeclaredHelp.map((h) => h.turnIndex));

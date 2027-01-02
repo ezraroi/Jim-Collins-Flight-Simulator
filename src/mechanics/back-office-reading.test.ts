@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { FlightEvent, keyOf, type Step } from "@/authored/flight-record.schema";
+import { loadAuthoredTexts } from "./authored-texts";
 import { backOfficeReading } from "./back-office-reading";
 import { systemClockAndIds } from "./clock-and-ids";
 import { migratedTestDatabase } from "./database/test-database";
 import { flightRecordStore } from "./flight-record-store";
+import { loadModels } from "./models";
 import { fixtureFlownBy } from "./preparation-test-kit";
 
 const database = migratedTestDatabase();
@@ -14,6 +16,8 @@ const reading = () =>
     store: store(),
     shownPilots: () => Promise.resolve(PILOT_NAMES),
     clockAndIds: systemClockAndIds,
+    texts: loadAuthoredTexts(),
+    models: loadModels(),
   });
 
 let ids = 0;

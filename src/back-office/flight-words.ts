@@ -13,7 +13,7 @@ export const flagsInWords = (flags: Flags): string[] => [
   ...(flags.feedback > 0 ? [`Feedback: ${String(flags.feedback)}`] : []),
 ];
 
-export const startedInWords = (at: string) => `${at.slice(0, 16).replace("T", " ")} UTC`;
+export const timeInWords = (at: string) => `${at.slice(0, 16).replace("T", " ")} UTC`;
 
 export const CLOSED_WHILE_ACTIVE = "closed while active";
 
@@ -57,7 +57,7 @@ const packageOf = (s: FlightStep) => String(s.packageNumber ?? s.attempt);
 
 const tryWords = (s: FlightStep) => (s.retry > 0 ? `, try ${String(s.retry + 1)}` : "");
 
-const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+export const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 const NAMES: Partial<Record<Step, (s: FlightStep) => string>> = {
   runtime: (s) => `Runtime, turn ${String(s.turnIndex)}${tryWords(s)}`,

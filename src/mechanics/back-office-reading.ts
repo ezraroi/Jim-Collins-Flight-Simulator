@@ -21,12 +21,22 @@ import {
   type AcrossFlightsServices,
 } from "./back-office-across-flights";
 import { conversationReading, type ConversationReading } from "./back-office-conversation";
+import { analysisReading, type AnalysisReading } from "./back-office-analysis";
+import {
+  keyPartsOf,
+  nextNoteOf,
+  notesOf,
+  onTheEntry,
+  stepsAndNotes,
+  type FlightNote,
+  type NewNoteOn,
+  type NoteEvent,
+} from "./back-office-notes";
 import { callBefore, openedStep, type OpenedStep } from "./back-office-step";
 import { loadAuthoredTexts } from "./authored-texts";
-import type { ClockAndIds } from "./clock-and-ids";
 import { standsOf, type Stands } from "./flight-counts";
 import type { Participant, Section } from "./flight-participants";
-import { flightRecordStore, type FlightRecordStore } from "./flight-record-store";
+import { flightRecordStore } from "./flight-record-store";
 import {
   deliveredTurns,
   endProposalOpenAtEnd,
@@ -34,6 +44,7 @@ import {
   eventsOf,
   flownPackage,
   hasStep,
+  hasUsedCall,
   isModelCall,
   isUsed,
   onEachPreparation,
@@ -151,27 +162,16 @@ interface BuiltViews {
   sessionEvidencePackage: SessionEvidencePackage | null;
 }
 
-// #181
-export interface FlightNote {
-  key: string;
-  flightId: string;
-  number: number;
-  writtenBy: string;
-  text: string;
-  at: string;
-  on: { kind: "the flight" } | { kind: "a step"; key: string; number: number };
-}
-
 // #181; #177
 type ListedNote =
   | (FlightNote & { closed: false; pilot: string })
   | (Pick<FlightNote, "key" | "flightId" | "number" | "writtenBy" | "at"> & { closed: true; pilot: string });
 
-// #181
+// #181; #206
 interface NewNote {
   writtenBy: string;
   text: string;
-  on: number | string | null;
+  on: NewNoteOn;
   number?: number;
 }
 
@@ -181,6 +181,7 @@ type NotOpened = { kind: "no such flight" } | { kind: "closed"; facts: KeyFacts 
 type NoteWriting =
   | NotOpened
   | { kind: "no such step" }
+  | { kind: "no such entry" }
   | { kind: "not written"; reasons: string[] }
   | { kind: "written"; note: FlightNote };
 
@@ -195,6 +196,8 @@ interface OpenedFlight {
   packages: PreparedPackage[];
   // #180
   conversation: ConversationReading;
+  // #203
+  analysis: AnalysisReading;
 }
 
 export type FlightReading = NotOpened | { kind: "open"; flight: OpenedFlight };
@@ -421,9 +424,6 @@ function packagesOf(record: FlightRecord): PreparedPackage[] {
   });
 }
 
-const usedCallAt = (record: FlightRecord, step: Step, attempt = "") =>
-  record.some((e) => isModelCall(e) && e.step === step && e.attempt === attempt && isUsed(e));
-
 function viewsOf(record: FlightRecord): BuiltViews {
   return {
     flightPackage: flownPackage(onStandingPreparation(record)),
@@ -431,14 +431,14 @@ function viewsOf(record: FlightRecord): BuiltViews {
       eventsOf(prepared, "quality gate report")
         .filter(
           (e) =>
-            usedCallAt(prepared, "package quality gate", e.attempt) &&
+            hasUsedCall(prepared, "package quality gate", e.attempt) &&
             prepared.some((c) => c.step === "code checks" && c.attempt === e.attempt),
         )
         .map((e) => qualityGateReport(prepared, e.attempt)),
     ),
     evaluationReports: hasUsedReport(record) ? evaluationReports(record) : [],
     sessionEvidencePackage:
-      hasStep(record, "session evidence package") && usedCallAt(record, "session analyzer")
+      hasStep(record, "session evidence package") && hasUsedCall(record, "session analyzer")
         ? sessionEvidencePackage(record)
         : null,
   };
@@ -490,50 +490,28 @@ function listedFlight(record: FlightRecord, shown: ReadonlyMap<string, string>):
   };
 }
 
-type NoteEvent = Extract<FlightEvent, { step: "note" }>;
-const isNote = (e: FlightEvent): e is NoteEvent => e.step === "note";
-
-// #181
-const stepsAndNotes = (record: FlightRecord) => ({
-  steps: record.filter((e) => !isNote(e)),
-  notes: record.filter(isNote),
-});
-
-function notesOf(record: FlightRecord): FlightNote[] {
-  const { steps, notes } = stepsAndNotes(record);
-  const numberOf = new Map(steps.map((e, i) => [keyOf(e), i + 1]));
-  return notes
-    .map((e) => {
-      const { on } = e.data;
-      const key = on === "the flight" ? null : keyOf(on);
-      return {
-        key: keyOf(e),
-        flightId: e.flightId,
-        number: Number(e.attempt),
-        writtenBy: e.data.writtenBy,
-        text: e.data.text,
-        at: e.at,
-        on:
-          key === null
-            ? { kind: "the flight" as const }
-            : { kind: "a step" as const, key, number: numberOf.get(key) ?? 0 },
-      };
-    })
-    .sort((a, b) => a.number - b.number);
+function noteOn(
+  record: FlightRecord,
+  on: NewNoteOn,
+): { on: NoteEvent["data"]["on"] } | { kind: "no such step" } | { kind: "no such entry" } {
+  if (on.kind === "the flight") return { on: "the flight" };
+  if (on.kind === "an entry") {
+    const entry = onTheEntry(record, on.entry);
+    return entry === null ? { kind: "no such entry" } : { on: entry };
+  }
+  const { steps } = stepsAndNotes(record);
+  const step = typeof on.step === "number" ? steps[on.step - 1] : steps.find((e) => keyOf(e) === on.step);
+  return step === undefined ? { kind: "no such step" } : { on: keyPartsOf(step) };
 }
-
-const nextNoteOf = (record: FlightRecord) => Math.max(0, ...record.filter(isNote).map((e) => Number(e.attempt))) + 1;
 
 // ADR 0002; #176
 export function backOfficeReading({
   store,
   shownPilots,
   clockAndIds,
-}: {
-  store: FlightRecordStore;
-  shownPilots: PilotsShown;
-  clockAndIds: ClockAndIds;
-}): BackOfficeReading {
+  texts,
+  models,
+}: Pick<AcrossFlightsServices, "store" | "shownPilots" | "clockAndIds" | "texts" | "models">): BackOfficeReading {
   return {
     flights: async () => {
       const shown = await shownPilots();
@@ -572,11 +550,10 @@ export function backOfficeReading({
           unwritten.push({ kind: "closed", facts: { ...factsOf(record, new Map()), closed: true } });
           return notOk("closed");
         }
-        const { steps } = stepsAndNotes(record);
-        const step = on === null ? null : typeof on === "number" ? steps[on - 1] : steps.find((e) => keyOf(e) === on);
-        if (step === undefined) {
-          unwritten.push({ kind: "no such step" });
-          return notOk("no such step");
+        const place = noteOn(record, on);
+        if (!("on" in place)) {
+          unwritten.push(place);
+          return notOk(place.kind);
         }
         const next = nextNoteOf(record);
         if (number !== undefined && number !== next)
@@ -589,21 +566,7 @@ export function backOfficeReading({
           retry: 0,
           pilotId: first.pilotId,
           at: clockAndIds.now(),
-          data: {
-            writtenBy,
-            text,
-            on:
-              step === null
-                ? ("the flight" as const)
-                : {
-                    flightId,
-                    ...(step.preparationId === undefined ? {} : { preparationId: step.preparationId }),
-                    step: step.step,
-                    attempt: step.attempt,
-                    turnIndex: step.turnIndex,
-                    retry: step.retry,
-                  },
-          },
+          data: { writtenBy, text, on: place.on },
         });
       });
       const [why] = unwritten;
@@ -625,6 +588,7 @@ export function backOfficeReading({
       if (isClosedInTheBackOffice(record) && !openAnyway) return { kind: "closed", facts: { ...facts, closed: true } };
       const { steps } = stepsAndNotes(record);
       const notes = notesOf(record);
+      const views = viewsOf(steps);
       return {
         kind: "open",
         flight: {
@@ -632,10 +596,11 @@ export function backOfficeReading({
           notes,
           nextNote: nextNoteOf(record),
           story: storyOf(steps, facts.pilot),
-          views: viewsOf(steps),
+          views,
           steps: stepsOf(steps),
           packages: packagesOf(steps),
           conversation: conversationReading(steps, notes),
+          analysis: analysisReading({ texts, models }, steps, views.sessionEvidencePackage, notes, clockAndIds.now()),
         },
       };
     },
@@ -671,6 +636,18 @@ export function backOfficeReading({
 }
 
 export type { Count, CountGroup, CountRow, Outstanding, QuotedCriterion } from "./back-office-across-flights";
+export type {
+  AnalysisReading,
+  FlightAnalysis,
+  InterpretationEntry,
+  ObservationEntry,
+  Passage,
+  Quote,
+  SingleTurnEntry,
+} from "./back-office-analysis";
+export { quotedEntries } from "./back-office-analysis";
+export type { EntryKey } from "./back-office-entry-key";
+export { NewNoteOn, type FlightNote, type NotedList } from "./back-office-notes";
 export type { ConversationReading, Ending, Fold, TurnMark, ConversationTurn, Place } from "./back-office-conversation";
 export type { ComparedPart, Link, OpenedStep } from "./back-office-step";
 export { foundIn, whoWasGivenWhat } from "./back-office-step";
@@ -689,13 +666,14 @@ export function backOfficeOf(
   const store = flightRecordStore(database);
   const shownPilots: PilotsShown = async () => pilotsShown(database, await accountNames(database));
   const texts = loadAuthoredTexts();
+  const models = loadModels();
   return {
-    ...backOfficeReading({ store, shownPilots, clockAndIds }),
+    ...backOfficeReading({ store, shownPilots, clockAndIds, texts, models }),
     ...acrossFlights({
       store,
       shownPilots,
       texts,
-      models: loadModels(),
+      models,
       clockAndIds,
       pilots: pilotDirectory(database, clockAndIds, pilotAddresses),
       queue,

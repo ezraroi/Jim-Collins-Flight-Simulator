@@ -11,10 +11,17 @@ import {
   TransferTest,
 } from "./session-analyzer-output.schema";
 
-export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.5";
+export const SESSION_EVIDENCE_PACKAGE_SCHEMA_VERSION = "0.6";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
+
+/** SA-04, SA-06, SA-07; ADR 0001 */
+const judgmentReason = text
+  .optional()
+  .describe(
+    "The reason the Session Analyzer gave for its judgment, never the reason the Runtime declared. Absent where the output was recorded before the Session Analyzer gave one.",
+  );
 
 /** MVP §4 */
 const AssistanceSource = z.enum(["declared and confirmed", "declared, judged light", "detected, not declared"]);
@@ -43,6 +50,7 @@ export const AssistanceProfileEntry = z
     kind: AssistanceKind.describe("The Session Analyzer's judgment. SC §8.15."),
     supplied: text.describe("The Session Analyzer's judgment of what the help supplied."),
     rungMismatch: text.optional(),
+    judgmentReason,
     followingReply: z
       .object({
         text: z
@@ -85,6 +93,7 @@ export const FactFinding = z
         "Code derives it: a fact is given and not declared where no delivered Runtime Move at that turn or before it declared it; the other two are the Session Analyzer's judgment.",
       ),
     quote: text.describe("The Runtime's words that gave it, as the Session Analyzer quoted them."),
+    judgmentReason,
   })
   .strict()
   .check(

@@ -10,6 +10,7 @@ import type {
   Place,
   TurnMark,
 } from "@/mechanics/back-office-reading";
+import { ANALYSIS_WORDS, standsWithoutAnalysis } from "./analysis-words";
 import { endingInWords, FOLD_WORDS, markInWords, packagesInWords } from "./conversation-words";
 import { stepName } from "./flight-words";
 import { Readable } from "./readable";
@@ -35,11 +36,13 @@ export function ConversationView({
   flight,
   selected,
   hrefOf,
+  analysisHref,
   panel,
 }: {
   flight: OpenedFlight;
   selected: string | null;
   hrefOf: (number: number) => string;
+  analysisHref: string;
   panel: ReactNode;
 }) {
   const { conversation, steps, views, story, notes } = flight;
@@ -80,12 +83,7 @@ export function ConversationView({
                 The scene, as the pilot read it
                 {conversation.scene.at === null ? ", not yet opened" : ` · ${clock(conversation.scene.at)}`}
               </p>
-              <p className="whitespace-pre-wrap leading-relaxed">{conversation.scene.card.scene}</p>
-              <p className="leading-relaxed">{conversation.scene.card.pilotRole}</p>
-              <p className="leading-relaxed">
-                {conversation.scene.card.requested}
-                {conversation.scene.card.constraint === undefined ? "" : ` ${conversation.scene.card.constraint}`}
-              </p>
+              <SceneText card={conversation.scene.card} />
             </div>
           </Row>
         )}
@@ -159,13 +157,13 @@ export function ConversationView({
         </FoldSection>
 
         <FoldSection fold="session analysis" conversation={conversation} here={here} shared={shared}>
-          {views.sessionEvidencePackage === null ? (
-            <p className="text-muted-foreground">No Session Evidence Package is recorded.</p>
-          ) : (
-            <div {...recorded}>
-              <Readable value={views.sessionEvidencePackage} />
-            </div>
-          )}
+          {/* #203 */}
+          {flight.analysis.stands === "done" ? null : <p>{standsWithoutAnalysis(flight.analysis).says}</p>}
+          <p>
+            <Link href={analysisHref} className="text-primary underline">
+              {ANALYSIS_WORDS.title}
+            </Link>
+          </p>
         </FoldSection>
 
         <FoldSection fold="disputes and feedback" conversation={conversation} here={here} shared={shared}>
@@ -217,34 +215,49 @@ export function ConversationView({
   );
 }
 
-const turnLabel = (turn: ConversationTurn, pilot: string, client: string) =>
+export const turnLabel = (turn: ConversationTurn, pilot: string, client: string) =>
   `${turn.from === "pilot" ? `${pilot}, the pilot` : turn.from === "simulator" ? "The simulator" : `${client}, the client`}, turn ${String(turn.turnIndex)}`;
 
-function TurnBubble({
+export function SceneText({ card }: { card: NonNullable<ConversationReading["scene"]>["card"] }) {
+  return (
+    <>
+      <p className="whitespace-pre-wrap leading-relaxed">{card.scene}</p>
+      <p className="leading-relaxed">{card.pilotRole}</p>
+      <p className="leading-relaxed">
+        {card.requested}
+        {card.constraint === undefined ? "" : ` ${card.constraint}`}
+      </p>
+    </>
+  );
+}
+
+export function TurnBubble({
   turn,
   recorded,
   label,
+  children,
 }: {
   turn: ConversationTurn;
   recorded: { lang: string; dir: "ltr" | "rtl" };
-  label: string;
+  label: ReactNode;
+  children?: ReactNode;
 }) {
   const look =
     turn.from === "pilot"
-      ? "ms-16 border border-primary/30 bg-background"
+      ? "ms-6 sm:ms-16 border border-primary/30 bg-background"
       : turn.from === "simulator"
-        ? "me-16 border-2 border-dashed border-primary/50 bg-card"
-        : "me-16 border border-border bg-card shadow-sm";
+        ? "me-6 sm:me-16 border-2 border-dashed border-primary/50 bg-card"
+        : "me-6 sm:me-16 border border-border bg-card shadow-sm";
   return (
     <div className={`rounded-xl px-4 py-3 ${look}`}>
-      <p className="mb-1 flex gap-2 text-sm text-muted-foreground">
+      <p className="mb-1 flex flex-wrap gap-x-2 text-sm text-muted-foreground">
         <span className={turn.from === "simulator" ? "font-semibold text-primary" : "font-medium text-foreground"}>
           {label}
         </span>
-        <span>{clock(turn.at)}</span>
+        <span className="whitespace-nowrap">{clock(turn.at)}</span>
       </p>
       <div {...recorded} className="whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">
-        {turn.from === "pilot" ? <span dir="auto">{turn.text}</span> : turn.text}
+        {children ?? (turn.from === "pilot" ? <span dir="auto">{turn.text}</span> : turn.text)}
       </div>
     </div>
   );

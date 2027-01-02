@@ -207,16 +207,31 @@ function sessionAnalyzerOutput(parts: Map<string, unknown>): string {
         source: "declared and confirmed",
         kind: "attention-directing support",
         supplied: "It pointed the pilot at the gap.",
+        judgmentReason: "Its words named the gap and no answer to it.",
         followingReply:
           reply === undefined
             ? { contributed: "no reply followed", evidence: [] }
             : { contributed: "cannot tell", evidence: [{ from: "pilot", quote: reply }] },
       };
     });
+  const firstAsked = [get(first, "text")].join("").slice(0, 30);
+  const givenFacts = said
+    .filter((e) => get(e, "from") === "runtime")
+    .flatMap((e) => {
+      const turnIndex = get(e, "turnIndex");
+      const move = [parts.get("runtime-moves-view")].flat().find((m) => get(m, "turnIndex") === turnIndex);
+      return [get(move, "revealedFactIds") ?? []].flat().map((factId) => ({
+        turnIndex,
+        factId,
+        revealCondition: "met",
+        quote: [get(e, "text")].join("").slice(0, 30),
+        judgmentReason: `“${firstAsked}” came first. The pilot had asked for it.`,
+      }));
+    });
   return JSON.stringify({
     declaredScaffolds,
     detectedHelp: [],
-    givenFacts: [],
+    givenFacts,
     observations: [
       {
         id: "o1",

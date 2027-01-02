@@ -1,6 +1,13 @@
+import { readFileSync } from "node:fs";
+import { z } from "zod/v4";
 import { run } from "../local-stack";
 import { CHECK_STACK } from "./check-stack";
 import type { Role } from "./fake-anthropic-server";
+
+export const [FIRST_TURN = "", SECOND_TURN = ""] = z
+  .object({ turns: z.array(z.object({ message: z.string() })).min(2) })
+  .parse(JSON.parse(readFileSync("src/mechanics/fixtures/flight-01-turns.json", "utf8")))
+  .turns.map((turn) => turn.message);
 
 let origin: string | undefined;
 

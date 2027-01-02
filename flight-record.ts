@@ -7,7 +7,7 @@ import {
   OPEN_ANYWAY,
   PARTICIPANT_WORDS,
   sizeInWords,
-  startedInWords,
+  timeInWords,
   stepName,
   stepSentence,
   storyInWords,
@@ -20,6 +20,7 @@ import {
   type ListedFlight,
 } from "./src/mechanics/back-office-reading";
 import { systemClockAndIds } from "./src/mechanics/clock-and-ids";
+import { analysisInWords } from "./src/back-office/analysis-words";
 import { openedStepInWords } from "./src/back-office/step-words";
 import { loadConfig } from "./src/mechanics/config";
 import { countInWords, criterionSource, criterionText, versionsInWords } from "./src/back-office/count-words";
@@ -29,7 +30,7 @@ import { commandOf, USAGE } from "./flight-record-command";
 const orDash = (value: string | number | null) => (value === null ? "-" : String(value));
 
 function listedInWords(flight: ListedFlight): string {
-  const head = `${flight.flightId}  ${flight.closed ? `${closedFlightWords(flight.stands).badge}, ` : ""}${flight.stands}  pilot ${flight.pilot}  started ${startedInWords(flight.startedAt)}`;
+  const head = `${flight.flightId}  ${flight.closed ? `${closedFlightWords(flight.stands).badge}, ` : ""}${flight.stands}  pilot ${flight.pilot}  started ${timeInWords(flight.startedAt)}`;
   if (flight.closed) return `${head}\n  ${closedFlightWords(flight.stands).closed}`;
   const flags = flagsInWords(flight.flags);
   return [
@@ -62,7 +63,7 @@ function stepInWords(s: FlightStep, n: number): string {
 
 const closedFlightInWords = (facts: Extract<FlightReading, { kind: "closed" }>["facts"]) =>
   [
-    `${facts.flightId}  ${closedFlightWords(facts.stands).badge}, ${facts.stands}  pilot ${facts.pilot}  started ${startedInWords(facts.startedAt)}`,
+    `${facts.flightId}  ${closedFlightWords(facts.stands).badge}, ${facts.stands}  pilot ${facts.pilot}  started ${timeInWords(facts.startedAt)}`,
     `  ${closedFlightWords(facts.stands).shows}`,
     `  ${closedFlightWords(facts.stands).own}`,
     "  To open it anyway, add --open-anyway.",
@@ -73,11 +74,23 @@ function flightInWords(read: FlightReading): string {
   if (read.kind === "closed") return closedFlightInWords(read.facts);
   const { facts, story, steps, notes } = read.flight;
   return [
-    `${facts.flightId}  ${facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  started ${startedInWords(facts.startedAt)}`,
+    `${facts.flightId}  ${facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  started ${timeInWords(facts.startedAt)}`,
     `  ${storyInWords(story).join("  |  ")}`,
     "",
     ...(notes.length === 0 ? [] : [...notes.map(noteInWords), ""]),
     ...steps.map(stepInWords),
+  ].join("\n");
+}
+
+// #203
+function analysisOfInWords(read: FlightReading): string {
+  if (read.kind === "no such flight") return read.kind;
+  if (read.kind === "closed") return closedFlightInWords(read.facts);
+  const { facts, analysis } = read.flight;
+  return [
+    `${facts.flightId}  ${facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  pilot ${facts.pilot}  started ${timeInWords(facts.startedAt)}`,
+    "",
+    analysisInWords(analysis),
   ].join("\n");
 }
 
@@ -125,7 +138,11 @@ if (command.command === "usage") {
     const text = (await streamText(process.stdin)).trim();
     const note = await reading.addNote(
       command.flightId,
-      { writtenBy: CODING_AGENT, text, on: command.step },
+      {
+        writtenBy: CODING_AGENT,
+        text,
+        on: command.on,
+      },
       { openAnyway: command.openAnyway },
     );
     process.stdout.write(
@@ -157,6 +174,14 @@ if (command.command === "usage") {
                 ? closedFlightInWords(read.facts)
                 : read.kind
           }\n`,
+    );
+    if (read.kind !== "open") process.exitCode = 1;
+  } else if (command.command === "analysis") {
+    const read = await reading.flight(command.flightId, { openAnyway: command.openAnyway });
+    process.stdout.write(
+      command.json
+        ? `${JSON.stringify(read.kind === "open" ? { kind: read.kind, facts: read.flight.facts, analysis: read.flight.analysis } : read, null, 2)}\n`
+        : `${analysisOfInWords(read)}\n`,
     );
     if (read.kind !== "open") process.exitCode = 1;
   } else {

@@ -17,6 +17,23 @@ describe("npm run flight-record -- <command> reads its command (#177, #178, #182
     });
   });
 
+  test("analysis prints the analysis of one flight, an active one only with --open-anyway (#203)", () => {
+    expect(commandOf(["analysis", "f-1"])).toEqual({
+      command: "analysis",
+      flightId: "f-1",
+      json: false,
+      openAnyway: false,
+    });
+    expect(commandOf(["analysis", "f-1", "--json", "--open-anyway"])).toEqual({
+      command: "analysis",
+      flightId: "f-1",
+      json: true,
+      openAnyway: true,
+    });
+    expect(commandOf(["analysis"])).toEqual({ command: "usage" });
+    expect(commandOf(["analysis", "f-1", "2"])).toEqual({ command: "usage" });
+  });
+
   test("counts prints the counts across flights with their flights, and with --json as JSON (#182)", () => {
     expect(commandOf(["counts"])).toEqual({ command: "counts", json: false });
     expect(commandOf(["counts", "--json"])).toEqual({ command: "counts", json: true });
@@ -47,27 +64,44 @@ describe("npm run flight-record -- <command> reads its command (#177, #178, #182
     expect(commandOf(["note", "f-1"])).toEqual({
       command: "note",
       flightId: "f-1",
-      step: null,
+      on: { kind: "the flight" },
       json: false,
       openAnyway: false,
     });
     expect(commandOf(["note", "f-1", "7", "--open-anyway"])).toEqual({
       command: "note",
       flightId: "f-1",
-      step: 7,
+      on: { kind: "a step", step: 7 },
       json: false,
       openAnyway: true,
     });
     expect(commandOf(["note", "f-1", "f-1 | runtime |  | 3 | 0", "--json"])).toEqual({
       command: "note",
       flightId: "f-1",
-      step: "f-1 | runtime |  | 3 | 0",
+      on: { kind: "a step", step: "f-1 | runtime |  | 3 | 0" },
       json: true,
       openAnyway: false,
     });
     expect(commandOf(["note"])).toEqual({ command: "usage" });
     expect(commandOf(["note", "f-1", "2", "3"])).toEqual({ command: "usage" });
     expect(commandOf(["note", "f-1", "--by", "Roi"])).toEqual({ command: "usage" });
+  });
+
+  test("note writes on one entry of the flight's analysis, named with --entry by the key analysis prints, and never on an entry and a step at once (#206)", () => {
+    expect(commandOf(["note", "f-1", "--entry", "detectedHelp:1", "--json"])).toEqual({
+      command: "note",
+      flightId: "f-1",
+      on: { kind: "an entry", entry: "detectedHelp:1" },
+      json: true,
+      openAnyway: false,
+    });
+    expect(commandOf(["note", "f-1", "--entry=observations:o2", "--open-anyway"])).toMatchObject({
+      on: { kind: "an entry", entry: "observations:o2" },
+      openAnyway: true,
+    });
+    expect(commandOf(["note", "f-1", "7", "--entry", "detectedHelp:1"])).toEqual({ command: "usage" });
+    expect(commandOf(["note", "f-1", "--entry"])).toEqual({ command: "usage" });
+    expect(commandOf(["analysis", "f-1", "--entry", "detectedHelp:1"])).toEqual({ command: "usage" });
   });
 
   test("anything else prints the usage", () => {

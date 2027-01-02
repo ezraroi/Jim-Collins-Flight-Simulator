@@ -1,12 +1,15 @@
 import { describe, expect, test } from "vitest";
-import { FlightRecord, keyOf, type FlightEvent, type Step } from "@/authored/flight-record.schema";
-import { backOfficeReading } from "./back-office-reading";
+import { FlightEvent, FlightRecord, keyOf, type Step } from "@/authored/flight-record.schema";
+import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
+import { loadAuthoredTexts } from "./authored-texts";
+import { backOfficeReading, type NewNoteOn } from "./back-office-reading";
 import type { ClockAndIds } from "./clock-and-ids";
 import { consolidationScreenOf } from "./consolidation";
 import { conversationOf } from "./conversation";
 import { migratedTestDatabase } from "./database/test-database";
 import { debriefOf } from "./debrief";
 import { flightRecordStore } from "./flight-record-store";
+import { loadModels } from "./models";
 import { fixtureFlownBy } from "./preparation-test-kit";
 import { SCREEN_STEPS, screenState } from "./screen-state";
 
@@ -21,7 +24,14 @@ const clockAndIds: ClockAndIds = {
     throw new Error("a note creates no ID");
   },
 };
-const reading = () => backOfficeReading({ store: store(), shownPilots: () => Promise.resolve(new Map()), clockAndIds });
+const reading = () =>
+  backOfficeReading({
+    store: store(),
+    shownPilots: () => Promise.resolve(new Map()),
+    clockAndIds,
+    texts: loadAuthoredTexts(),
+    models: loadModels(),
+  });
 
 let ids = 0;
 const newId = (prefix: string) => `${prefix}-0000-4000-8000-${String(++ids).padStart(12, "0")}`;
@@ -36,15 +46,23 @@ const appended = async (events: readonly FlightEvent[]) => {
 const upTo = (events: readonly FlightEvent[], step: Step) =>
   events.slice(0, events.findIndex((e) => e.step === step) + 1);
 
-const flown = async (last?: Step) => {
+const NOT_ANYWAY = { openAnyway: false };
+
+const flown = async (last?: Step, fixture: "flight-01" | "flight-02" = "flight-01") => {
   const pilotId = newId("52000000");
   const flightId = newId("42000000");
-  const events = fixtureFlownBy(pilotId, flightId, at, "flight-01");
+  const events = fixtureFlownBy(pilotId, flightId, at, fixture);
   await appended(last === undefined ? events : upTo(events, last));
   return { pilotId, flightId, events };
 };
 
-const ON_FLIGHT = { writtenBy: "Roi", text: "The temptation never tempted.", on: null };
+const ON_FLIGHT = {
+  writtenBy: "Roi",
+  text: "The temptation never tempted.",
+  on: { kind: "the flight" },
+} satisfies { writtenBy: string; text: string; on: NewNoteOn };
+const onStep = (step: number | string): NewNoteOn => ({ kind: "a step", step });
+const onEntry = (entry: string): NewNoteOn => ({ kind: "an entry", entry });
 
 const opened = async (flightId: string) => {
   const read = await reading().flight(flightId, { openAnyway: true });
@@ -90,10 +108,10 @@ describe("the design team writes a note on a whole flight or on one step of it, 
     const third = before.steps[2];
     const fifth = before.steps[4];
     if (third === undefined || fifth === undefined) throw new Error("the fixture has five steps");
-    const byNumber = await written(flightId, { ...ON_FLIGHT, on: 3 }, { openAnyway: false });
+    const byNumber = await written(flightId, { ...ON_FLIGHT, on: onStep(3) }, { openAnyway: false });
     const byKey = await written(
       flightId,
-      { ...ON_FLIGHT, text: "A second thought.", on: fifth.key },
+      { ...ON_FLIGHT, text: "A second thought.", on: onStep(fifth.key) },
       { openAnyway: false },
     );
     expect(byNumber.on).toEqual({ kind: "a step", key: third.key, number: 3 });
@@ -130,9 +148,11 @@ describe("the design team writes a note on a whole flight or on one step of it, 
   test.each<[string, number | string]>([
     ["a number past the flight's steps", 999],
     ["a key of another flight", "not-this-flight | request |  | 0 | 0"],
-  ])("a note on %s is not written, as no such step", async (_, on) => {
+  ])("a note on %s is not written, as no such step", async (_, step) => {
     const { flightId } = await flown();
-    expect((await reading().addNote(flightId, { ...ON_FLIGHT, on }, { openAnyway: false })).kind).toBe("no such step");
+    expect((await reading().addNote(flightId, { ...ON_FLIGHT, on: onStep(step) }, { openAnyway: false })).kind).toBe(
+      "no such step",
+    );
     expect((await opened(flightId)).notes).toEqual([]);
   });
 
@@ -141,9 +161,9 @@ describe("the design team writes a note on a whole flight or on one step of it, 
     await written(flightId, ON_FLIGHT, { openAnyway: false });
     const [note] = await store().flight(pilotId, flightId, ["note"]);
     if (note === undefined) throw new Error("the note is written");
-    expect((await reading().addNote(flightId, { ...ON_FLIGHT, on: keyOf(note) }, { openAnyway: false })).kind).toBe(
-      "no such step",
-    );
+    expect(
+      (await reading().addNote(flightId, { ...ON_FLIGHT, on: onStep(keyOf(note)) }, { openAnyway: false })).kind,
+    ).toBe("no such step");
   });
 
   test("a note with no writer or no text is not written", async () => {
@@ -178,8 +198,16 @@ describe("a note on a step shows beside it in the conversation: as a mark beside
     const scene = steps.find((s) => s.step === "scene shown");
     if (turn === undefined || scene === undefined) throw new Error("the fixture has a second turn and a scene");
     await written(flightId, ON_FLIGHT, { openAnyway: false });
-    const onTurn = await written(flightId, { ...ON_FLIGHT, text: "Too soft.", on: turn.key }, { openAnyway: false });
-    const onScene = await written(flightId, { ...ON_FLIGHT, text: "Long.", on: scene.key }, { openAnyway: false });
+    const onTurn = await written(
+      flightId,
+      { ...ON_FLIGHT, text: "Too soft.", on: onStep(turn.key) },
+      { openAnyway: false },
+    );
+    const onScene = await written(
+      flightId,
+      { ...ON_FLIGHT, text: "Long.", on: onStep(scene.key) },
+      { openAnyway: false },
+    );
     const { conversation } = await opened(flightId);
     const noteMark = (n: typeof onTurn) => ({
       kind: "note",
@@ -252,7 +280,7 @@ describe("every note across flights, newest first, each linked to its flight and
     const one = await flown();
     const two = await flown();
     const first = await written(one.flightId, ON_FLIGHT, { openAnyway: false });
-    const second = await written(two.flightId, { ...ON_FLIGHT, on: 2 }, { openAnyway: false });
+    const second = await written(two.flightId, { ...ON_FLIGHT, on: onStep(2) }, { openAnyway: false });
     const third = await written(one.flightId, { ...ON_FLIGHT, text: "Later." }, { openAnyway: false });
     const notes = (await reading().notes()).filter((n) => [one.flightId, two.flightId].includes(n.flightId));
     expect(notes).toEqual([
@@ -264,7 +292,7 @@ describe("every note across flights, newest first, each linked to its flight and
 
   test("a note on an active flight is listed without its text or its step", async () => {
     const { pilotId, flightId } = await flown("scene shown");
-    const note = await written(flightId, { ...ON_FLIGHT, on: 2 }, { openAnyway: true });
+    const note = await written(flightId, { ...ON_FLIGHT, on: onStep(2) }, { openAnyway: true });
     expect((await reading().notes()).find((n) => n.flightId === flightId)).toStrictEqual({
       closed: true,
       flightId,
@@ -274,6 +302,164 @@ describe("every note across flights, newest first, each linked to its flight and
       writtenBy: "Roi",
       at: note.at,
     });
+  });
+});
+
+describe("a note on one entry of the flight's used Session Analyzer Output, such as a disagreement with one judgment, stays with that entry and keeps every rule of a note (#206; DR-0027; MVP §1, §5 row 10)", () => {
+  const ON_ENTRY = { writtenBy: "Roi", text: "The pilot's question had earned it." };
+  const analysisOf = async (flightId: string) => {
+    const { analysis } = await opened(flightId);
+    if (analysis.stands !== "done") throw new Error(`the analysis stands ${analysis.stands}`);
+    return analysis;
+  };
+  const withOneMoreOfEach = (events: readonly FlightEvent[]) =>
+    events.map((e) => {
+      if (e.step !== "session analyzer") return e;
+      const output = SessionAnalyzerOutput.parse(e.data.output);
+      const collinsResponses = [{ conceptNamed: "The Flywheel", response: "defer", where: "Observation o1." }];
+      return FlightEvent.parse({ ...e, data: { ...e.data, output: { ...output, collinsResponses } } });
+    });
+
+  test("it is recorded on the key of the used call and on the entry inside its output: an observation by its ID, another entry by its list and its position", async () => {
+    const { pilotId, flightId, events } = await flown(undefined, "flight-02");
+    const call = events.find((e) => e.step === "session analyzer");
+    if (call === undefined) throw new Error("the fixture holds a session analyzer call");
+    const onObservation = await written(flightId, { ...ON_ENTRY, on: onEntry("observations:o2") }, NOT_ANYWAY);
+    const onHelp = await written(flightId, { ...ON_ENTRY, on: onEntry("detectedHelp:1") }, NOT_ANYWAY);
+    expect([onObservation.number, onHelp.number]).toEqual([1, 2]);
+    const recorded = await store().flight(pilotId, flightId, ["note"]);
+    expect(recorded.map((e) => e.step === "note" && e.data.on)).toEqual([
+      { call: keyParts(call), entry: { list: "observations", id: "o2" } },
+      { call: keyParts(call), entry: { list: "detectedHelp", position: 1 } },
+    ]);
+  });
+
+  test("it is on its entry in the analysis, in the flight's notes and in every note, each naming the entry; it is on no step and no turn", async () => {
+    const { pilotId, flightId } = await flown(undefined, "flight-02");
+    const onInterpretation = await written(flightId, { ...ON_ENTRY, on: onEntry("interpretations:i1") }, NOT_ANYWAY);
+    const onFact = await written(flightId, { ...ON_ENTRY, on: onEntry("givenFacts:2") }, NOT_ANYWAY);
+    await written(flightId, ON_FLIGHT, NOT_ANYWAY);
+    const { analysis, notes, conversation } = await opened(flightId);
+    if (analysis.stands !== "done") throw new Error("the fixture is analysed");
+    expect(onInterpretation.on).toEqual({
+      kind: "an entry",
+      key: "interpretations:i1",
+      list: "interpretations",
+      statement: analysis.interpretations[0]?.statement,
+      turnIndex: null,
+    });
+    const fact = analysis.singleTurns.findings.find((e) => e.key === "givenFacts:2");
+    expect(onFact.on).toEqual({
+      kind: "an entry",
+      key: "givenFacts:2",
+      list: "givenFacts",
+      statement: null,
+      turnIndex: fact?.turnIndex,
+    });
+    expect(analysis.notes).toEqual({ "interpretations:i1": [onInterpretation], "givenFacts:2": [onFact] });
+    expect(notes.slice(0, 2)).toEqual([onInterpretation, onFact]);
+    expect((await reading().notes()).filter((n) => n.flightId === flightId)).toContainEqual({
+      ...onFact,
+      closed: false,
+      pilot: pilotId,
+    });
+    expect(conversation.turns.flatMap((t) => t.marks).filter((m) => m.kind === "note")).toEqual([]);
+  });
+
+  test.each(["flight-01", "flight-02"] as const)(
+    "every entry of %s that comes from the output can carry a note",
+    async (fixture) => {
+      const flightId = newId("42000000");
+      await appended(withOneMoreOfEach(fixtureFlownBy(newId("52000000"), flightId, at, fixture)));
+      const { interpretations, observations, unknowable, transferTests, collinsResponses, singleTurns } =
+        await analysisOf(flightId);
+      const keys = [
+        ...[interpretations, observations, unknowable, transferTests, collinsResponses],
+        ...[singleTurns.findings, singleTurns.otherHelp, singleTurns.factsWithNoFinding],
+      ].flatMap((entries) => entries.map((e) => e.key));
+      expect(keys).toContain("collinsResponses:1");
+      for (const entry of keys) await written(flightId, { ...ON_ENTRY, on: onEntry(entry) }, NOT_ANYWAY);
+      expect(Object.keys((await analysisOf(flightId)).notes).sort()).toEqual([...keys].sort());
+    },
+  );
+
+  test.each([
+    "observations:o99",
+    "observations:1",
+    "detectedHelp:2",
+    "detectedHelp:0",
+    "declaredScaffolds:1",
+    "evaluatorOnly:2",
+    "no such list:1",
+    "",
+  ])("a note on %j, which flight 02's output does not hold, is not written, as no such entry", async (entry) => {
+    const { flightId } = await flown(undefined, "flight-02");
+    expect(await reading().addNote(flightId, { ...ON_ENTRY, on: onEntry(entry) }, NOT_ANYWAY)).toEqual({
+      kind: "no such entry",
+    });
+    expect((await opened(flightId)).notes).toEqual([]);
+  });
+
+  test("a note on an entry of a flight with no used output is not written: one not analysed, and one whose outputs were all refused", async () => {
+    const pilotId = newId("52000000");
+    const refusedFlight = newId("42000000");
+    const analysed = fixtureFlownBy(pilotId, refusedFlight, at, "flight-02").filter(
+      (e) => e.step !== "session evidence package" && e.step !== "undeclared-help comparison",
+    );
+    await appended(
+      analysed.map((e) =>
+        e.step === "session analyzer"
+          ? FlightEvent.parse({ ...e, data: { ...e.data, outcome: "refused", reasons: ["SA-03: planted"] } })
+          : e,
+      ),
+    );
+    const notYet = await flown("end flight", "flight-02");
+    for (const flightId of [refusedFlight, notYet.flightId])
+      expect(
+        await reading().addNote(flightId, { ...ON_ENTRY, on: onEntry("observations:o1") }, { openAnyway: true }),
+      ).toEqual({ kind: "no such entry" });
+  });
+
+  test("a double submit writes one note, and an active flight is closed to it unless the writer opens it anyway", async () => {
+    const on = onEntry("detectedHelp:1");
+    const { flightId } = await flown(undefined, "flight-02");
+    const { nextNote } = await opened(flightId);
+    const twice = await Promise.all(
+      [1, 2].map(() => reading().addNote(flightId, { ...ON_ENTRY, on, number: nextNote }, NOT_ANYWAY)),
+    );
+    expect(twice.map((n) => n.kind).sort()).toEqual(["not written", "written"]);
+
+    const active = newId("42000000");
+    const pilot = newId("52000000");
+    await appended(fixtureFlownBy(pilot, active, at, "flight-02").filter((e) => e.step !== "debrief closed"));
+    expect((await reading().addNote(active, { ...ON_ENTRY, on }, NOT_ANYWAY)).kind).toBe("closed");
+    expect((await opened(active)).notes).toEqual([]);
+    const note = await written(active, { ...ON_ENTRY, on }, { openAnyway: true });
+    expect((await reading().notes()).find((n) => n.flightId === active)).toStrictEqual({
+      closed: true,
+      flightId: active,
+      pilot,
+      key: note.key,
+      number: 1,
+      writtenBy: "Roi",
+      at: note.at,
+    });
+  });
+
+  test("the record refuses a note on an entry of a call that gave no used output", async () => {
+    const { pilotId, flightId, events } = await flown(undefined, "flight-02");
+    const call = events.find((e) => e.step === "session analyzer");
+    const runtime = events.find((e) => e.step === "runtime");
+    if (call === undefined || runtime === undefined) throw new Error("the fixture holds both calls");
+    const noteOn = (callKey: object) =>
+      FlightEvent.safeParse({
+        ...{ flightId, step: "note", attempt: "1", turnIndex: 0, retry: 0, pilotId, at: at() },
+        data: { writtenBy: "Roi", text: "Planted.", on: { call: callKey, entry: { list: "observations", id: "o1" } } },
+      });
+    expect(noteOn(keyParts(runtime)).success).toBe(false);
+    const another = noteOn({ ...keyParts(call), retry: 2 });
+    if (!another.success) throw new Error("a note on another try of the call has the shape of a note");
+    expect((await store().append(another.data)).ok).toBe(false);
   });
 });
 
@@ -294,19 +480,25 @@ describe("no note reaches a pilot: the screen state, the conversation, the conso
     ["ended, before its debrief", "end flight"],
     ["ended, its debrief shown", "debrief shown"],
     ["left by its pilot", undefined],
-  ])("a note on a flight %s, and on one of its steps, leaves every pilot view as it was", async (_, last) => {
-    const { pilotId, flightId } = await flown(last);
-    const before = await pilotViews(pilotId);
-    expect((await reading().addNote(flightId, { ...ON_FLIGHT, text: NOTE_TEXT }, { openAnyway: true })).kind).toBe(
-      "written",
-    );
-    expect(
-      (await reading().addNote(flightId, { ...ON_FLIGHT, text: NOTE_TEXT, on: 1 }, { openAnyway: true })).kind,
-    ).toBe("written");
-    const after = await pilotViews(pilotId);
-    expect(after).toEqual(before);
-    expect(JSON.stringify(after)).not.toContain(NOTE_TEXT);
-  });
+  ])(
+    "a note on a flight %s, on one of its steps, and on an entry of its analysis where it has one, leaves every pilot view as it was",
+    async (_, last) => {
+      const { pilotId, flightId } = await flown(last);
+      const before = await pilotViews(pilotId);
+      expect((await reading().addNote(flightId, { ...ON_FLIGHT, text: NOTE_TEXT }, { openAnyway: true })).kind).toBe(
+        "written",
+      );
+      expect(
+        (await reading().addNote(flightId, { ...ON_FLIGHT, text: NOTE_TEXT, on: onStep(1) }, { openAnyway: true }))
+          .kind,
+      ).toBe("written");
+      if (last === undefined)
+        await written(flightId, { ...ON_FLIGHT, text: NOTE_TEXT, on: onEntry("observations:o1") }, NOT_ANYWAY);
+      const after = await pilotViews(pilotId);
+      expect(after).toEqual(before);
+      expect(JSON.stringify(after)).not.toContain(NOTE_TEXT);
+    },
+  );
 
   test("a note on a closed past flight does not make it active again, nor change the flight under way", async () => {
     const past = await flown();

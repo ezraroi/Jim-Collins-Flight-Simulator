@@ -278,6 +278,7 @@ describe("End flight queues the Session Analyzer's job, whose output passes its 
             source: "declared, judged light",
             kind: "procedural support",
             supplied: "PLANTED-OVERWEIGHED",
+            judgmentReason: "PLANTED-REASON",
             followingReply: { contributed: "no reply followed", evidence: [] },
           },
         ],
