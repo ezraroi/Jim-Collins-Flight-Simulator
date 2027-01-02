@@ -1,5 +1,6 @@
 import type { FlightAnalysis, Quote, SingleTurnEntry } from "@/mechanics/back-office-reading";
 import { rungInWords } from "./conversation-words";
+import { capital } from "./flight-words";
 
 // #204
 
@@ -29,8 +30,6 @@ export interface Detail {
   quotes?: Quote[];
 }
 
-const capitalized = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
-
 // SA-04, SA-06, SA-07
 export function typeInWords(entry: SingleTurnEntry): string {
   switch (entry.about) {
@@ -41,7 +40,7 @@ export function typeInWords(entry: SingleTurnEntry): string {
       return "Help not declared, found only by the Evaluator";
     case "a given fact": {
       const findings = entry.findings.join(", and ");
-      if (entry.fact === null) return capitalized(findings);
+      if (entry.fact === null) return capital(findings);
       return entry.findings.length === 0 ? "Fact given" : `Fact ${findings}`;
     }
   }
@@ -58,16 +57,14 @@ export function judgedInWords(entry: SingleTurnEntry): Detail[] {
   switch (entry.about) {
     case "help":
       return [
-        ...(entry.source === "detected, not declared"
-          ? []
-          : [{ title: "Weighed as", says: [capitalized(entry.source)] }]),
-        { title: "Kind of help", says: [capitalized(entry.kind)] },
+        ...(entry.source === "detected, not declared" ? [] : [{ title: "Weighed as", says: [capital(entry.source)] }]),
+        { title: "Kind of help", says: [capital(entry.kind)] },
         { title: "What it supplied", says: [entry.supplied] },
         ...(entry.rungMismatch === null ? [] : [{ title: "Rung mismatch", says: [entry.rungMismatch] }]),
         reasonGiven(entry.judgmentReason),
         {
           title: "What the pilot did with it",
-          says: [capitalized(entry.followingReply.contributed)],
+          says: [capital(entry.followingReply.contributed)],
           quotes: entry.followingReply.evidence,
         },
       ];
@@ -87,7 +84,7 @@ export function judgedInWords(entry: SingleTurnEntry): Detail[] {
           says:
             entry.findings.length === 0
               ? ["None: its condition was met, and it was declared."]
-              : entry.findings.map(capitalized),
+              : entry.findings.map(capital),
         },
         reasonGiven(entry.judgmentReason),
       ];
@@ -109,7 +106,7 @@ export function runtimeInWords({ help, refusedRung, facts }: SingleTurnEntry["ru
           },
         ]
       : [
-          { title: "Help it declared", says: [capitalized(rungInWords(help.rung))] },
+          { title: "Help it declared", says: [capital(rungInWords(help.rung))] },
           { title: "The gap it saw", says: [help.gap] },
           { title: "The reason it declared", says: [help.reason] },
         ]),

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Flags, ListedFlight } from "@/mechanics/back-office-reading";
 import { Button } from "@/components/ui/button";
-import { closedFlightWords, flagsInWords, startedInWords } from "../flight-words";
+import { closedFlightWords, flagsInWords, timeInWords } from "../flight-words";
 import { backOffice } from "../services";
 import { SmallMap } from "../small-map";
 
@@ -50,7 +50,7 @@ function Row({ flight }: { flight: ListedFlight }) {
       <td className="px-3 py-2 align-top">{flight.pilot}</td>
       <td className="px-3 py-2 align-top whitespace-nowrap">
         <Link href={`/flights/${flight.flightId}`} className="text-primary underline">
-          {startedInWords(flight.startedAt)}
+          {timeInWords(flight.startedAt)}
         </Link>
       </td>
       <td className="px-3 py-2 align-top">

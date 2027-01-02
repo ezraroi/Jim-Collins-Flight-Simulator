@@ -5,7 +5,7 @@ import { ANALYSIS_WORDS } from "../../../analysis-words";
 import { ConversationView } from "../../../conversation-view";
 import { entryId } from "../../../entry-address";
 import { FlightMap } from "../../../flight-map";
-import { closedFlightWords, OPEN_ANYWAY, startedInWords, storyInWords } from "../../../flight-words";
+import { closedFlightWords, OPEN_ANYWAY, timeInWords, storyInWords } from "../../../flight-words";
 import { FindInFlight, WhoWasGivenWhat } from "../../../given-and-found";
 import { mapSteps } from "../../../map-steps";
 import { NOTE_WORDS } from "../../../note-words";
@@ -59,7 +59,7 @@ export default async function Flight({
         </span>
         <h1 className="text-xl font-semibold">{closedFlightWords(read.facts.stands).title}</h1>
         <p>
-          {read.facts.pilot}, {startedInWords(read.facts.startedAt)}: {read.facts.stands}.
+          {read.facts.pilot}, {timeInWords(read.facts.startedAt)}: {read.facts.stands}.
         </p>
         <p>{closedFlightWords(read.facts.stands).shows}</p>
         <p className="font-semibold">{closedFlightWords(read.facts.stands).own}</p>
@@ -129,7 +129,7 @@ export default async function Flight({
         Every flight
       </Link>
       <h1 className="text-2xl font-semibold">
-        Flight of {startedInWords(facts.startedAt)}
+        Flight of {timeInWords(facts.startedAt)}
         <span className="ms-3 text-base font-normal text-muted-foreground">
           {facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}
           {facts.stands}

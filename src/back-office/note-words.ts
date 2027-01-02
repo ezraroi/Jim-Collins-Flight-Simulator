@@ -1,4 +1,5 @@
 import type { FlightNote, NotedList } from "@/mechanics/back-office-reading";
+import { timeInWords } from "./flight-words";
 
 // #181; #176, *Who wrote it*
 export const CODING_AGENT = "the coding agent";
@@ -49,7 +50,7 @@ export function noteOnInWords(on: FlightNote["on"]): string {
 export const notesCount = (n: number) => (n === 1 ? "1 note" : `${String(n)} notes`);
 
 export const noteHeading = (note: Pick<FlightNote, "number" | "writtenBy" | "at">) =>
-  `Note ${String(note.number)}, by ${note.writtenBy}, ${note.at.slice(0, 16).replace("T", " ")} UTC`;
+  `Note ${String(note.number)}, by ${note.writtenBy}, ${timeInWords(note.at)}`;
 
 const headedText = (heading: string, { text }: FlightNote) => [heading, ...text.split("\n").map((line) => `  ${line}`)];
 

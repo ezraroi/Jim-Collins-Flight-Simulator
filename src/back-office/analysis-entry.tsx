@@ -100,7 +100,7 @@ export function Part({ title, children }: { title: string; children: ReactNode }
 export function Quotes({ title, quotes, recorded }: { title: string; quotes: Quote[]; recorded: Recorded }) {
   return (
     <Part title={title}>
-      {quotes.length === 0 ? <p>{ANALYSIS_WORDS.noneAgainst}</p> : <QuoteList quotes={quotes} recorded={recorded} />}
+      {quotes.length === 0 ? <p>{ANALYSIS_WORDS.none}</p> : <QuoteList quotes={quotes} recorded={recorded} />}
     </Part>
   );
 }

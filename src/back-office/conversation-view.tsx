@@ -83,12 +83,7 @@ export function ConversationView({
                 The scene, as the pilot read it
                 {conversation.scene.at === null ? ", not yet opened" : ` · ${clock(conversation.scene.at)}`}
               </p>
-              <p className="whitespace-pre-wrap leading-relaxed">{conversation.scene.card.scene}</p>
-              <p className="leading-relaxed">{conversation.scene.card.pilotRole}</p>
-              <p className="leading-relaxed">
-                {conversation.scene.card.requested}
-                {conversation.scene.card.constraint === undefined ? "" : ` ${conversation.scene.card.constraint}`}
-              </p>
+              <SceneText card={conversation.scene.card} />
             </div>
           </Row>
         )}
@@ -222,6 +217,19 @@ export function ConversationView({
 
 export const turnLabel = (turn: ConversationTurn, pilot: string, client: string) =>
   `${turn.from === "pilot" ? `${pilot}, the pilot` : turn.from === "simulator" ? "The simulator" : `${client}, the client`}, turn ${String(turn.turnIndex)}`;
+
+export function SceneText({ card }: { card: NonNullable<ConversationReading["scene"]>["card"] }) {
+  return (
+    <>
+      <p className="whitespace-pre-wrap leading-relaxed">{card.scene}</p>
+      <p className="leading-relaxed">{card.pilotRole}</p>
+      <p className="leading-relaxed">
+        {card.requested}
+        {card.constraint === undefined ? "" : ` ${card.constraint}`}
+      </p>
+    </>
+  );
+}
 
 export function TurnBubble({
   turn,

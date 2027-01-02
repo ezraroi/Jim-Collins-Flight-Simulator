@@ -1,5 +1,5 @@
 import type { CountRow, Outstanding, QuotedCriterion } from "@/mechanics/back-office-reading";
-import { CLOSED_WHILE_ACTIVE } from "./flight-words";
+import { CLOSED_WHILE_ACTIVE, timeInWords } from "./flight-words";
 
 // #182
 export const countInWords = (row: CountRow): string =>
@@ -36,6 +36,6 @@ export const standsInWords = (outstanding: Outstanding): string => {
   if (outstanding.closed) return `${outstanding.stands.stands}: ${CLOSED_WHILE_ACTIVE}`;
   const { stands } = outstanding;
   return stands.stands === "owed"
-    ? `owed: next run due ${stands.due.slice(0, 16).replace("T", " ")} UTC, from retry ${String(stands.retry)}`
+    ? `owed: next run due ${timeInWords(stands.due)}, from retry ${String(stands.retry)}`
     : `failed for good: ${stands.reason}`;
 };

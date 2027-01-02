@@ -32,7 +32,7 @@ import {
   standsWithoutAnalysis,
 } from "./analysis-words";
 import { ConversationPane, FollowOpenedEntry } from "./conversation-pane";
-import { TurnBubble, turnLabel } from "./conversation-view";
+import { SceneText, TurnBubble, turnLabel } from "./conversation-view";
 import { ACROSS_FLIGHTS } from "./count-words";
 import { entryId } from "./entry-address";
 import { Fold } from "./fold";
@@ -86,12 +86,7 @@ export function AnalysisView({
           <details className="rounded-xl bg-muted/60 px-4 py-3">
             <summary className="cursor-pointer text-sm text-muted-foreground">{ANALYSIS_WORDS.scene}</summary>
             <div {...shared.recorded} className="space-y-2 pt-2">
-              <p className="whitespace-pre-wrap leading-relaxed">{conversation.scene.card.scene}</p>
-              <p className="leading-relaxed">{conversation.scene.card.pilotRole}</p>
-              <p className="leading-relaxed">
-                {conversation.scene.card.requested}
-                {conversation.scene.card.constraint === undefined ? "" : ` ${conversation.scene.card.constraint}`}
-              </p>
+              <SceneText card={conversation.scene.card} />
             </div>
           </details>
         )}

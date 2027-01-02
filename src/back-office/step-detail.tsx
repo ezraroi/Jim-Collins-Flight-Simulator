@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ComparedPart, Link as StepLink, OpenedStep } from "@/mechanics/back-office-reading";
-import { PARTICIPANT_WORDS, sizeInWords, startedInWords, stepName, stepSentence } from "./flight-words";
+import { PARTICIPANT_WORDS, sizeInWords, timeInWords, stepName, stepSentence } from "./flight-words";
 import { paidByInWords } from "./paid-by-words";
 import { AsRecorded, Readable } from "./readable";
 import { LINK_WORDS, OUTCOME_HEADINGS, SINCE_WORDS, stepHeading } from "./step-words";
@@ -22,7 +22,7 @@ export function StepDetail({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">
-            {PARTICIPANT_WORDS[step.participant].name} · recorded {startedInWords(timing.at)}
+            {PARTICIPANT_WORDS[step.participant].name} · recorded {timeInWords(timing.at)}
           </p>
           <h2 className="text-xl font-semibold">{stepHeading(opened)}</h2>
           <p>{stepSentence(step)}</p>

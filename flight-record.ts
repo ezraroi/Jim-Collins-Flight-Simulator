@@ -7,7 +7,7 @@ import {
   OPEN_ANYWAY,
   PARTICIPANT_WORDS,
   sizeInWords,
-  startedInWords,
+  timeInWords,
   stepName,
   stepSentence,
   storyInWords,
@@ -30,7 +30,7 @@ import { commandOf, USAGE } from "./flight-record-command";
 const orDash = (value: string | number | null) => (value === null ? "-" : String(value));
 
 function listedInWords(flight: ListedFlight): string {
-  const head = `${flight.flightId}  ${flight.closed ? `${closedFlightWords(flight.stands).badge}, ` : ""}${flight.stands}  pilot ${flight.pilot}  started ${startedInWords(flight.startedAt)}`;
+  const head = `${flight.flightId}  ${flight.closed ? `${closedFlightWords(flight.stands).badge}, ` : ""}${flight.stands}  pilot ${flight.pilot}  started ${timeInWords(flight.startedAt)}`;
   if (flight.closed) return `${head}\n  ${closedFlightWords(flight.stands).closed}`;
   const flags = flagsInWords(flight.flags);
   return [
@@ -63,7 +63,7 @@ function stepInWords(s: FlightStep, n: number): string {
 
 const closedFlightInWords = (facts: Extract<FlightReading, { kind: "closed" }>["facts"]) =>
   [
-    `${facts.flightId}  ${closedFlightWords(facts.stands).badge}, ${facts.stands}  pilot ${facts.pilot}  started ${startedInWords(facts.startedAt)}`,
+    `${facts.flightId}  ${closedFlightWords(facts.stands).badge}, ${facts.stands}  pilot ${facts.pilot}  started ${timeInWords(facts.startedAt)}`,
     `  ${closedFlightWords(facts.stands).shows}`,
     `  ${closedFlightWords(facts.stands).own}`,
     "  To open it anyway, add --open-anyway.",
@@ -74,7 +74,7 @@ function flightInWords(read: FlightReading): string {
   if (read.kind === "closed") return closedFlightInWords(read.facts);
   const { facts, story, steps, notes } = read.flight;
   return [
-    `${facts.flightId}  ${facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  started ${startedInWords(facts.startedAt)}`,
+    `${facts.flightId}  ${facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  started ${timeInWords(facts.startedAt)}`,
     `  ${storyInWords(story).join("  |  ")}`,
     "",
     ...(notes.length === 0 ? [] : [...notes.map(noteInWords), ""]),
@@ -88,7 +88,7 @@ function analysisOfInWords(read: FlightReading): string {
   if (read.kind === "closed") return closedFlightInWords(read.facts);
   const { facts, analysis } = read.flight;
   return [
-    `${facts.flightId}  ${facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  pilot ${facts.pilot}  started ${startedInWords(facts.startedAt)}`,
+    `${facts.flightId}  ${facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  pilot ${facts.pilot}  started ${timeInWords(facts.startedAt)}`,
     "",
     analysisInWords(analysis),
   ].join("\n");

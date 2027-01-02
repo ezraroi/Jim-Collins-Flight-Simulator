@@ -7,6 +7,7 @@ import type {
   SingleTurnEntry,
 } from "@/mechanics/back-office-reading";
 import { ACROSS_FLIGHTS } from "./count-words";
+import { timeInWords } from "./flight-words";
 import { NOTE_WORDS, noteLinesOnEntry } from "./note-words";
 import {
   evaluatorInWords,
@@ -28,7 +29,6 @@ export const ANALYSIS_WORDS = {
   observations: "Observations",
   evidence: "Evidence",
   against: "Evidence against it",
-  noneAgainst: "None was recorded.",
   rationale: "Rationale",
   collinsClaims: "Collins claims it makes",
   restsOn: "Rests on",
@@ -108,8 +108,6 @@ export const claimSource = ({ nodeName, section }: CollinsClaim) =>
 export const responseInWords = ({ conceptNamed, response, where }: CollinsResponse) =>
   `${conceptNamed}: ${RESPONSE_WORDS[response]}. ${where}`;
 
-const dueInWords = (at: string) => `${at.slice(0, 16).replace("T", " ")} UTC`;
-
 // MVP §11, *The Run Harness*
 export function standsWithoutAnalysis(analysis: Exclude<AnalysisReading, FlightAnalysis>): {
   says: string;
@@ -121,7 +119,7 @@ export function standsWithoutAnalysis(analysis: Exclude<AnalysisReading, FlightA
       return { says: `This flight has no analysis: ${analysis.because}.`, reasons: [], listedIn: null };
     case "owed":
       return {
-        says: `The analysis of this flight is still owed. The Session Analyzer's next run is due ${dueInWords(analysis.due)}, from retry ${String(analysis.retry)}.`,
+        says: `The analysis of this flight is still owed. The Session Analyzer's next run is due ${timeInWords(analysis.due)}, from retry ${String(analysis.retry)}.`,
         reasons: analysis.reasons,
         listedIn: "It is listed in",
       };
@@ -204,7 +202,7 @@ export function analysisInWords(analysis: AnalysisReading): string {
         entryLines(i.key, i.statement, [
           `    ${ANALYSIS_WORDS.evidence}:`,
           ...quotedLines(i.evidence),
-          `    ${ANALYSIS_WORDS.against}:${i.against.length === 0 ? ` ${ANALYSIS_WORDS.noneAgainst}` : ""}`,
+          `    ${ANALYSIS_WORDS.against}:${i.against.length === 0 ? ` ${ANALYSIS_WORDS.none}` : ""}`,
           ...quotedLines(i.against),
           `    ${ANALYSIS_WORDS.rationale}: ${i.rationale}`,
           ...claimLines(i.collinsClaims),
