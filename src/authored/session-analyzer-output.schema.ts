@@ -225,7 +225,7 @@ const namesItsEntries = z.superRefine<
 
 export const SessionAnalyzerOutput = OutputShape.check(namesItsEntries);
 
-/** ADR 0001; flight-record-upgrades.ts */
+/** MVP §4; ADR 0001 */
 export const RecordedSessionAnalyzerOutput = OutputShape.extend({
   declaredScaffolds: z.array(ScaffoldJudgment.extend(asRecorded)),
   detectedHelp: z.array(DetectedHelp.extend(asRecorded)),
