@@ -61,7 +61,7 @@ afterAll(async () => {
   await boss?.stop({ graceful: false });
 });
 
-beforeEach(() => database().emptyPackageStore());
+beforeEach(() => database().emptyFlightRecord());
 
 let ids = 0;
 let seconds = 0;

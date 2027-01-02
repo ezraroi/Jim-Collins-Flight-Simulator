@@ -2,7 +2,7 @@ import { text as streamText } from "node:stream/consumers";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import {
-  CLOSED_WHILE_ACTIVE,
+  closedInWords,
   flagsInWords,
   closedBadge,
   OPEN_ANYWAY,
@@ -31,8 +31,8 @@ import { commandOf, USAGE } from "./flight-record-command";
 const orDash = (value: string | number | null) => (value === null ? "-" : String(value));
 
 function listedInWords(flight: ListedFlight): string {
-  const head = `${flight.flightId}  ${flight.active ? "Active, " : ""}${flight.stands}  pilot ${flight.pilot}  started ${startedInWords(flight.startedAt)}`;
-  if (flight.active) return `${head}\n  ${CLOSED_WHILE_ACTIVE}`;
+  const head = `${flight.flightId}  ${flight.active ? `${closedBadge(flight.stands)}, ` : ""}${flight.stands}  pilot ${flight.pilot}  started ${startedInWords(flight.startedAt)}`;
+  if (flight.active) return `${head}\n  ${closedInWords(flight.stands)}`;
   const flags = flagsInWords(flight.flags);
   return [
     head,
@@ -62,17 +62,17 @@ function stepInWords(s: FlightStep, n: number): string {
   ].join("\n");
 }
 
-const closedInWords = (facts: Extract<FlightReading, { kind: "closed while active" }>["facts"]) =>
+const closedFlightInWords = (facts: Extract<FlightReading, { kind: "closed while active" }>["facts"]) =>
   [
     `${facts.flightId}  ${closedBadge(facts.stands)}, ${facts.stands}  pilot ${facts.pilot}  started ${startedInWords(facts.startedAt)}`,
     `  ${openAnywayWords(facts.stands).shows}`,
-    `  ${OPEN_ANYWAY.own}`,
+    `  ${openAnywayWords(facts.stands).own}`,
     "  To open it anyway, add --open-anyway.",
   ].join("\n");
 
 function flightInWords(read: FlightReading): string {
   if (read.kind === "no such flight") return "no such flight";
-  if (read.kind === "closed while active") return closedInWords(read.facts);
+  if (read.kind === "closed while active") return closedFlightInWords(read.facts);
   const { facts, story, steps, notes } = read.flight;
   return [
     `${facts.flightId}  ${facts.active ? `${OPEN_ANYWAY.opened(facts.stands)}, ` : ""}${facts.stands}  started ${startedInWords(facts.startedAt)}`,
@@ -137,7 +137,7 @@ if (command.command === "usage") {
             note.kind === "written"
               ? noteInWords(note.note)
               : note.kind === "closed while active"
-                ? closedInWords(note.facts)
+                ? closedFlightInWords(note.facts)
                 : note.kind === "not written"
                   ? `not written: ${note.reasons.join("; ")}`
                   : note.kind
@@ -156,7 +156,7 @@ if (command.command === "usage") {
                   return linked === undefined ? key : `${String(linked.number)}. ${stepName(linked.step)}`;
                 })
               : read.kind === "closed while active"
-                ? closedInWords(read.facts)
+                ? closedFlightInWords(read.facts)
                 : read.kind
           }\n`,
     );

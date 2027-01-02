@@ -115,7 +115,7 @@ const summarized = (data: Data) => sql<unknown>`CASE WHEN ${data}::jsonb ? 'cont
 
 const whole = (data: Data) => sql<unknown>`${data}`;
 
-const flightColumns = (dataOf: (data: Data) => SQL<unknown>) => ({
+const flightColumns = (dataOf: (data: Data) => SQL) => ({
   flightId: flightEvents.flightId,
   step: flightEvents.step,
   attempt: flightEvents.attempt,
@@ -127,7 +127,7 @@ const flightColumns = (dataOf: (data: Data) => SQL<unknown>) => ({
   data: dataOf(flightEvents.data),
 });
 
-const packageColumns = (dataOf: (data: Data) => SQL<unknown>) => ({
+const packageColumns = (dataOf: (data: Data) => SQL) => ({
   preparationId: packageEvents.preparationId,
   step: packageEvents.step,
   attempt: packageEvents.attempt,
@@ -148,7 +148,7 @@ const isOfChosen = and(
 interface Reading {
   // ADR 0003
   preparations: "the one that stands" | "every one";
-  data: (data: Data) => SQL<unknown>;
+  data: (data: Data) => SQL;
 }
 
 // MVP §5; ADR 0003

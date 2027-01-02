@@ -29,7 +29,7 @@ const has = (record: FlightRecord, step: Step) => record.some((e) => e.step === 
 const endedWithNoFlight = (record: FlightRecord) => NO_FLIGHT_STEPS.some((step) => has(record, step));
 
 // IF-04
-export const isActiveFlight = (record: FlightRecord) =>
+const isActiveFlight = (record: FlightRecord) =>
   has(record, "request") && !endedWithNoFlight(record) && !has(record, "debrief closed");
 
 // MVP §8

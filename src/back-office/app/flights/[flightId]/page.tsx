@@ -53,7 +53,7 @@ export default async function Flight({
           {read.facts.pilot}, {startedInWords(read.facts.startedAt)}: {read.facts.stands}.
         </p>
         <p>{openAnywayWords(read.facts.stands).shows}</p>
-        <p className="font-semibold">{OPEN_ANYWAY.own}</p>
+        <p className="font-semibold">{openAnywayWords(read.facts.stands).own}</p>
         <form className="flex gap-2">
           <Link href="/" className="rounded-md border border-border px-3 py-1.5">
             {OPEN_ANYWAY.notNow}

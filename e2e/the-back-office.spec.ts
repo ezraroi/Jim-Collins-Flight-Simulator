@@ -35,19 +35,19 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await setPassword(request, FOURTH_PILOT);
   await signIn(page, FOURTH_PILOT);
   const reader = await context.newPage();
-  const listed = async () => {
+  const listed = async (flights: number) => {
     await reader.goto(backOffice());
     await reader.getByLabel("Pilot").selectOption(pilotIdOf(FOURTH_PILOT));
     await reader.getByRole("button", { name: "Show" }).click();
     await expect(reader).toHaveURL(/pilot=/);
     const rows = reader.getByRole("row");
-    await expect(rows).toHaveCount(2);
-    return rows.nth(1);
+    await expect(rows).toHaveCount(flights + 1);
+    return rows;
   };
 
   await page.getByRole("button", { name: ENGLISH_WORDS["entry.start"] }).click();
   await expect(page).toHaveURL("/flight");
-  const active = await listed();
+  const active = (await listed(1)).nth(1);
   await expect(active.getByText("Active", { exact: true })).toBeVisible();
   await expect(active.getByRole("cell")).toHaveCount(9);
   await expect(active.getByRole("cell", { name: "closed while active" })).toHaveCount(6);
@@ -76,7 +76,11 @@ test("the back office lists a pilot's flight as Active and closed while the pilo
   await panel.getByRole("button", { name: ENGLISH_WORDS["debrief.done"] }).click();
   await expect(page).toHaveURL("/");
 
-  const left = await listed();
+  const both = await listed(2);
+  const waiting = both.nth(1);
+  await expect(waiting.getByText("Waiting", { exact: true })).toBeVisible();
+  await expect(waiting.getByRole("cell", { name: "closed while it waits for its pilot" })).toHaveCount(6);
+  const left = both.nth(2);
   await expect(left.getByText("Active", { exact: true })).toHaveCount(0);
   await expect(left.getByRole("cell", { name: "debriefed" })).toBeVisible();
   await expect(left.getByRole("cell", { name: "closed while active" })).toHaveCount(0);

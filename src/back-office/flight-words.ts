@@ -17,7 +17,7 @@ export const startedInWords = (at: string) => `${at.slice(0, 16).replace("T", " 
 
 export const CLOSED_WHILE_ACTIVE = "closed while active";
 
-export const CLOSED_WHILE_WAITING = "closed while it waits for its pilot";
+const CLOSED_WHILE_WAITING = "closed while it waits for its pilot";
 
 const WAITING: Stands = "waiting for its pilot";
 
@@ -31,13 +31,14 @@ export const OPEN_ANYWAY = {
     title: "This flight is active",
     shows:
       "Its pilot is still in it: a flight stays active until its pilot leaves the debrief. Opening it now shows everything recorded so far, the Flight Package the pilot is flying included; what comes after the flight does not exist yet.",
+    own: "Never open your own active flight: reading a Flight Package before flying it spoils the flight (SC §14, DR-0013).",
   },
   waiting: {
     title: "This flight waits for its pilot",
     shows:
       "Its pilot has not asked for it yet. Opening it now shows the Flight Package prepared for that pilot. Opening it changes nothing in the application: the pilot may still be given this package.",
+    own: "Never open a flight that waits for you: reading a Flight Package before flying it spoils the flight (SC §14, DR-0013).",
   },
-  own: "Never open your own flight before you have flown it: reading a Flight Package before flying it spoils the flight (SC §14, DR-0013).",
   notNow: "Not now",
   open: "Open anyway",
   opened: (stands: Stands) => `${closedBadge(stands)}, opened anyway`,
