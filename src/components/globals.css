@@ -37,6 +37,8 @@
   --color-hero: var(--hero);
   --color-hero-foreground: var(--hero-foreground);
   --color-overlay: var(--overlay);
+  --color-passage: var(--passage);
+  --color-passage-opened: var(--passage-opened);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -75,6 +77,8 @@
   --hero-muted-foreground: oklch(0.82 0.015 80);
   --hero-border: oklch(0.5 0.025 65);
   --overlay: oklch(0.985 0.003 255);
+  --passage: oklch(0.96 0.045 95);
+  --passage-opened: oklch(0.88 0.12 90);
 
   --radius: 1rem;
   --overlay-radius: 2rem;

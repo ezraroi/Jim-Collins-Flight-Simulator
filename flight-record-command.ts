@@ -3,6 +3,7 @@ import { parseArgs } from "node:util";
 export type FlightRecordCommand =
   | { command: "list"; json: boolean }
   | { command: "show"; flightId: string; json: boolean; openAnyway: boolean }
+  | { command: "analysis"; flightId: string; json: boolean; openAnyway: boolean }
   | { command: "counts"; json: boolean }
   | { command: "step"; flightId: string; step: number | string; json: boolean; openAnyway: boolean }
   | { command: "note"; flightId: string; step: number | string | null; json: boolean; openAnyway: boolean }
@@ -12,6 +13,7 @@ export const USAGE = [
   "usage: npm run flight-record -- <command>",
   "  list [--json]                            every flight, newest first, with where it stands; an active flight shows only its key facts",
   "  show <flight> [--json] [--open-anyway]   one flight: its story and its steps; an active flight opens only with --open-anyway",
+  "  analysis <flight> [--json] [--open-anyway]   the Session Analyzer's analysis of one flight, as the back office shows it, or where its work stands",
   "  counts [--json]                          the counts across flights, each with the flights it counts, by pilot and Role Contract version",
   "  step <flight> <step> [--json] [--open-anyway]   one step whole, named by its number in show or by its key",
   "  note <flight> [<step>] [--json] [--open-anyway] < note.md   a note as the coding agent, on the flight or on one step; never edited",
@@ -29,8 +31,13 @@ export function commandOf(argv: readonly string[]): FlightRecordCommand {
   if (name === "list" && rest.length === 0 && options.every((o) => o === "json")) return { command: "list", json };
   if (name === "counts" && rest.length === 0 && options.every((o) => o === "json")) return { command: "counts", json };
   const [flightId, ...more] = rest;
-  if (name === "show" && flightId !== undefined && more.length === 0 && options.every((o) => o in OPTIONS))
-    return { command: "show", flightId, json, openAnyway: parsed.values["open-anyway"] === true };
+  if (
+    (name === "show" || name === "analysis") &&
+    flightId !== undefined &&
+    more.length === 0 &&
+    options.every((o) => o in OPTIONS)
+  )
+    return { command: name, flightId, json, openAnyway: parsed.values["open-anyway"] === true };
   const [step, ...extra] = more;
   if (name === "note" && flightId !== undefined && extra.length === 0 && options.every((o) => o in OPTIONS))
     return {

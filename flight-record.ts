@@ -20,6 +20,7 @@ import {
   type ListedFlight,
 } from "./src/mechanics/back-office-reading";
 import { systemClockAndIds } from "./src/mechanics/clock-and-ids";
+import { analysisInWords } from "./src/back-office/analysis-words";
 import { openedStepInWords } from "./src/back-office/step-words";
 import { loadConfig } from "./src/mechanics/config";
 import { countInWords, criterionSource, criterionText, versionsInWords } from "./src/back-office/count-words";
@@ -78,6 +79,18 @@ function flightInWords(read: FlightReading): string {
     "",
     ...(notes.length === 0 ? [] : [...notes.map(noteInWords), ""]),
     ...steps.map(stepInWords),
+  ].join("\n");
+}
+
+// #203
+function analysisOfInWords(read: FlightReading): string {
+  if (read.kind === "no such flight") return read.kind;
+  if (read.kind === "closed") return closedFlightInWords(read.facts);
+  const { facts, analysis } = read.flight;
+  return [
+    `${facts.flightId}  ${facts.closed ? `${closedFlightWords(facts.stands).badge}, ${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  pilot ${facts.pilot}  started ${startedInWords(facts.startedAt)}`,
+    "",
+    analysisInWords(analysis),
   ].join("\n");
 }
 
@@ -157,6 +170,14 @@ if (command.command === "usage") {
                 ? closedFlightInWords(read.facts)
                 : read.kind
           }\n`,
+    );
+    if (read.kind !== "open") process.exitCode = 1;
+  } else if (command.command === "analysis") {
+    const read = await reading.flight(command.flightId, { openAnyway: command.openAnyway });
+    process.stdout.write(
+      command.json
+        ? `${JSON.stringify(read.kind === "open" ? { kind: read.kind, facts: read.flight.facts, analysis: read.flight.analysis } : read, null, 2)}\n`
+        : `${analysisOfInWords(read)}\n`,
     );
     if (read.kind !== "open") process.exitCode = 1;
   } else {

@@ -17,6 +17,23 @@ describe("npm run flight-record -- <command> reads its command (#177, #178, #182
     });
   });
 
+  test("analysis prints the analysis of one flight, an active one only with --open-anyway (#203)", () => {
+    expect(commandOf(["analysis", "f-1"])).toEqual({
+      command: "analysis",
+      flightId: "f-1",
+      json: false,
+      openAnyway: false,
+    });
+    expect(commandOf(["analysis", "f-1", "--json", "--open-anyway"])).toEqual({
+      command: "analysis",
+      flightId: "f-1",
+      json: true,
+      openAnyway: true,
+    });
+    expect(commandOf(["analysis"])).toEqual({ command: "usage" });
+    expect(commandOf(["analysis", "f-1", "2"])).toEqual({ command: "usage" });
+  });
+
   test("counts prints the counts across flights with their flights, and with --json as JSON (#182)", () => {
     expect(commandOf(["counts"])).toEqual({ command: "counts", json: false });
     expect(commandOf(["counts", "--json"])).toEqual({ command: "counts", json: true });
