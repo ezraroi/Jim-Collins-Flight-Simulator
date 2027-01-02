@@ -2,20 +2,35 @@ import type { BundleEntry } from "@/authored/collins-evidence-bundle.schema";
 import type { CollinsResponse } from "@/authored/collins-response.schema";
 import type { Evidence } from "@/authored/evaluation-report.schema";
 import type { FlightRecord } from "@/authored/flight-record.schema";
-import type { FactFinding, SessionEvidencePackage } from "@/authored/session-evidence-package.schema";
+import type { RuntimeMove } from "@/authored/runtime-move.schema";
+import type { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
+import type {
+  AssistanceProfileEntry,
+  FactFinding,
+  SessionEvidencePackage,
+} from "@/authored/session-evidence-package.schema";
 import type { TurnPlace } from "./back-office-conversation";
 import { shownTurnEvents } from "./conversation";
-import { eventsOf, hasStep, onStandingPreparation, undeclaredHelpComparison } from "./flight-record-views";
+import {
+  deliveredTurns,
+  evaluationReports,
+  eventsOf,
+  flownPackage,
+  hasStep,
+  onStandingPreparation,
+  sessionAnalyzerOutput,
+  undeclaredHelpComparison,
+} from "./flight-record-views";
 import { hasUsedReport } from "./post-flight-job";
 import { quoteSpans, type Span } from "./quote-occurs-in";
 import { NO_FLIGHT_STEPS } from "./screen-state";
 import { stampNow, type SessionAnalyzerServices } from "./session-analyzer";
 import { sessionAnalyzerStands } from "./session-analyzer-stands";
-import { sectionNamed } from "./session-evidence-checks";
+import { findingsOn, lastDeclaredIn, sectionNamed } from "./session-evidence-checks";
 
-// session-analyzer-output.schema.ts
-export type EntryKey =
-  `${"interpretations" | "observations" | "unknowable" | "transferTests" | "collinsResponses"}:${string}`;
+// session-analyzer-output.schema.ts; `evaluatorOnly`, session-evidence-package.schema.ts
+type EntryList = Exclude<keyof SessionAnalyzerOutput, "collinsClaims"> | "evaluatorOnly";
+export type EntryKey = `${EntryList}:${string}`;
 
 interface QuotedTurn {
   place: TurnPlace;
@@ -57,6 +72,57 @@ interface TransferTestEntry {
   restsOn: Statement[];
 }
 
+// SC §8.15; MVP §4
+interface RuntimeDeclaration {
+  help: NonNullable<RuntimeMove["scaffold"]> | null;
+  refusedRung: string | null;
+  facts: string[];
+}
+
+// EV-05; #48
+interface EvaluatorFinding {
+  found: { what: string; words: Quote }[] | null;
+  comparison: Comparison["state"];
+}
+
+interface AboutOneTurn {
+  key: EntryKey;
+  turnIndex: number;
+  words: Quote[];
+  runtime: RuntimeDeclaration;
+}
+
+// SA-04, SA-05, SA-06
+interface HelpEntry extends AboutOneTurn, Pick<AssistanceProfileEntry, "source" | "kind" | "supplied"> {
+  about: "help";
+  rungMismatch: string | null;
+  followingReply: { contributed: AssistanceProfileEntry["followingReply"]["judged"]["contributed"]; evidence: Quote[] };
+  evaluator: EvaluatorFinding;
+}
+
+// SA-07
+interface GivenFactEntry extends AboutOneTurn {
+  about: "a given fact";
+  fact: { statement: string; revealCondition: string | null } | null;
+  findings: FactFinding["finding"][];
+  declaredIn: number | null;
+}
+
+// #204
+interface EvaluatorOnlyEntry extends AboutOneTurn {
+  about: "help only the Evaluator found";
+  evaluator: EvaluatorFinding;
+}
+
+export type SingleTurnEntry = HelpEntry | GivenFactEntry | EvaluatorOnlyEntry;
+
+// SA-04, SA-07; #202
+interface SingleTurns {
+  findings: SingleTurnEntry[];
+  otherHelp: SingleTurnEntry[];
+  factsWithNoFinding: SingleTurnEntry[];
+}
+
 export interface Passage extends Span {
   entries: EntryKey[];
 }
@@ -81,6 +147,7 @@ export interface FlightAnalysis {
   unknowable: { key: EntryKey; text: string }[];
   transferTests: TransferTestEntry[];
   collinsResponses: ({ key: EntryKey } & CollinsResponse)[];
+  singleTurns: SingleTurns;
   passages: Partial<Record<TurnPlace, Passage[]>>;
 }
 
@@ -138,15 +205,14 @@ function comparisonOf(record: FlightRecord): Comparison {
     : { state: "agree", both };
 }
 
-const sameFact = (a: FactFinding, b: FactFinding) =>
-  a.turnIndex === b.turnIndex && a.factId === b.factId && a.quote === b.quote;
+const isGivenWithAProblem = (entry: SingleTurnEntry) => entry.about === "a given fact" && entry.findings.length > 0;
 
-function countsOf({ assistanceProfile, factFindings }: SessionEvidencePackage): FlightAnalysis["counts"] {
+function countsOf({ assistanceProfile }: SessionEvidencePackage, { findings }: SingleTurns): FlightAnalysis["counts"] {
   const undeclaredHelp = assistanceProfile.filter((e) => e.source === "detected, not declared").length;
   return {
     declaredHelp: assistanceProfile.length - undeclaredHelp,
     undeclaredHelp,
-    factsGivenWithAProblem: factFindings.filter((f, i) => factFindings.findIndex((g) => sameFact(f, g)) === i).length,
+    factsGivenWithAProblem: findings.filter(isGivenWithAProblem).length,
     followedByNewReasoning: {
       count: assistanceProfile.filter(
         (e) => e.followingReply.judged.contributed === "new reasoning beyond the scaffold",
@@ -171,12 +237,159 @@ function claimsIn(pkg: SessionEvidencePackage, entries: readonly BundleEntry[]):
       });
 }
 
+const entryKey = (list: EntryList, at: string | number): EntryKey => `${list}:${String(at)}`;
+
+const runtimeTurnsAt = (shown: readonly ShownTurn[], k: number) =>
+  shown.filter((t) => t.turnIndex === k && t.from !== "pilot");
+const pilotReplyAt = (shown: readonly ShownTurn[], k: number) =>
+  shown.filter((t) => t.turnIndex === k && t.from === "pilot");
+
+function evaluatorFindings(
+  record: FlightRecord,
+  shown: readonly ShownTurn[],
+  comparison: Comparison,
+): (turnIndex: number) => EvaluatorFinding {
+  const [report] = hasUsedReport(record) ? evaluationReports(record) : [];
+  const disagreedOn =
+    comparison.state === "do not agree" ? [...comparison.evaluatorOnly, ...comparison.analyzerOnly] : [];
+  return (turnIndex) => ({
+    found:
+      report?.undeclaredHelp
+        .filter((h) => h.turnIndex === turnIndex)
+        .map(({ what, quote }) => ({
+          what,
+          words: quoteIn(runtimeTurnsAt(shown, turnIndex))({ from: "runtime", quote }),
+        })) ?? null,
+    comparison:
+      comparison.state === "not compared" ? "not compared" : disagreedOn.includes(turnIndex) ? "do not agree" : "agree",
+  });
+}
+
+// SA-04, SA-07; MVP §1
+function singleTurnsOf(record: FlightRecord, shown: readonly ShownTurn[], comparison: Comparison): SingleTurns {
+  const output = sessionAnalyzerOutput(record);
+  const turns = deliveredTurns(record).map((d) => d.turn);
+  const facts = flownPackage(onStandingPreparation(record))?.scenarioWorld.facts ?? [];
+  const dropped = eventsOf(record, "dropped declarations").flatMap((e) => e.data.dropped);
+  const evaluatorAt = evaluatorFindings(record, shown, comparison);
+  const at = (turnIndex: number) => {
+    const move = turns[turnIndex - 1]?.move;
+    return {
+      turnIndex,
+      runtime: {
+        help: move?.scaffold ?? null,
+        refusedRung: dropped.find((d) => d.turnIndex === turnIndex)?.refusedRung ?? null,
+        facts: (move?.revealedFactIds ?? []).map((id) => facts.find((f) => f.id === id)?.statement ?? id),
+      },
+    };
+  };
+  const said = (turnIndex: number, quote: string) =>
+    quoteIn(runtimeTurnsAt(shown, turnIndex))({ from: "runtime", quote });
+  const help = (
+    judged: Pick<HelpEntry, "key" | "turnIndex" | "source" | "kind" | "supplied">,
+    { contributed, evidence }: AssistanceProfileEntry["followingReply"]["judged"],
+    words: string,
+    rungMismatch: string | null = null,
+  ): HelpEntry => ({
+    about: "help",
+    ...judged,
+    ...at(judged.turnIndex),
+    words: [said(judged.turnIndex, words)],
+    rungMismatch,
+    followingReply: { contributed, evidence: evidence.map(quoteIn(pilotReplyAt(shown, judged.turnIndex))) },
+    evaluator: evaluatorAt(judged.turnIndex),
+  });
+
+  const detected = output.detectedHelp.map(({ turnIndex, quote, kind, supplied, followingReply }, i) =>
+    help(
+      { key: entryKey("detectedHelp", i + 1), turnIndex, source: "detected, not declared", kind, supplied },
+      followingReply,
+      quote,
+    ),
+  );
+  const evaluatorOnly = (comparison.state === "do not agree" ? comparison.evaluatorOnly : []).map(
+    (turnIndex): EvaluatorOnlyEntry => {
+      const evaluator = evaluatorAt(turnIndex);
+      return {
+        about: "help only the Evaluator found",
+        key: entryKey("evaluatorOnly", turnIndex),
+        ...at(turnIndex),
+        words: evaluator.found?.map((f) => f.words) ?? [],
+        evaluator,
+      };
+    },
+  );
+  const declared = output.declaredScaffolds.map(
+    ({ turnIndex, source, kind, supplied, rungMismatch, followingReply }, i) =>
+      help(
+        { key: entryKey("declaredScaffolds", i + 1), turnIndex, source, kind, supplied },
+        followingReply,
+        turns[turnIndex - 1]?.message ?? "",
+        rungMismatch,
+      ),
+  );
+  const givenFacts = output.givenFacts.map((given, i): GivenFactEntry => {
+    const fact = facts.find((f) => f.id === given.factId);
+    return {
+      about: "a given fact",
+      key: entryKey("givenFacts", i + 1),
+      ...at(given.turnIndex),
+      words: [said(given.turnIndex, given.quote)],
+      fact:
+        fact === undefined
+          ? null
+          : {
+              statement: fact.statement,
+              revealCondition: fact.status === "revealable" ? (fact.revealCondition ?? null) : null,
+            },
+      findings: findingsOn(given, turns).map((f) => f.finding),
+      declaredIn: given.factId === undefined ? null : lastDeclaredIn(given.factId, given.turnIndex, turns),
+    };
+  });
+
+  const byTurn = <E extends SingleTurnEntry>(entries: readonly E[]) =>
+    entries.toSorted((a, b) => a.turnIndex - b.turnIndex);
+  return {
+    findings: [
+      ...byTurn([...detected, ...evaluatorOnly]),
+      ...byTurn(declared.filter((h) => h.rungMismatch !== null)),
+      ...byTurn(givenFacts.filter(isGivenWithAProblem)),
+    ],
+    otherHelp: byTurn(declared.filter((h) => h.rungMismatch === null)),
+    factsWithNoFinding: byTurn(givenFacts.filter((f) => !isGivenWithAProblem(f))),
+  };
+}
+
+const quotesInOneTurn = (entry: SingleTurnEntry): Quote[] => [
+  ...entry.words,
+  ...(entry.about === "help" ? entry.followingReply.evidence : []),
+  ...(entry.about === "a given fact" ? [] : (entry.evaluator.found ?? []).map((f) => f.words)),
+];
+
+// #202, *The basis, in the conversation*
+export const quotedEntries = ({
+  interpretations,
+  observations,
+  singleTurns,
+}: Pick<FlightAnalysis, "interpretations" | "observations" | "singleTurns">): {
+  key: EntryKey;
+  quotes: Quote[];
+}[] => [
+  ...interpretations.map(({ key, evidence, against }) => ({ key, quotes: [...evidence, ...against] })),
+  ...observations.map(({ key, evidence }) => ({ key, quotes: evidence })),
+  ...[...singleTurns.findings, ...singleTurns.otherHelp, ...singleTurns.factsWithNoFinding].map((entry) => ({
+    key: entry.key,
+    quotes: quotesInOneTurn(entry),
+  })),
+];
+
 function analysisOf(record: FlightRecord, pkg: SessionEvidencePackage): FlightAnalysis {
-  const quoted = quoteIn(shownTurnEvents(record));
+  const shown = shownTurnEvents(record);
+  const quoted = quoteIn(shown);
   const claimsOf = claimsIn(pkg, eventsOf(onStandingPreparation(record), "bundle")[0]?.data.entries ?? []);
   const interpretations = pkg.interpretations.map(
     ({ id, statement, rationale, evidence, against }): InterpretationEntry => ({
-      key: `interpretations:${id}`,
+      key: entryKey("interpretations", id),
       statement,
       evidence: evidence.map(quoted),
       against: against.map(quoted),
@@ -185,31 +398,31 @@ function analysisOf(record: FlightRecord, pkg: SessionEvidencePackage): FlightAn
     }),
   );
   const observations = pkg.observations.map(({ id, statement, evidence }): ObservationEntry => ({
-    key: `observations:${id}`,
+    key: entryKey("observations", id),
     statement,
     evidence: evidence.map(quoted),
     collinsClaims: claimsOf(id),
   }));
   const restedOn = [...interpretations, ...observations].map(({ key, statement }) => ({ key, statement }));
+  const comparison = comparisonOf(record);
+  const singleTurns = singleTurnsOf(record, shown, comparison);
   return {
     stands: "done",
-    counts: countsOf(pkg),
-    comparison: comparisonOf(record),
+    counts: countsOf(pkg, singleTurns),
+    comparison,
     interpretations,
     observations,
-    unknowable: pkg.unknowable.map((text, i) => ({ key: `unknowable:${String(i + 1)}`, text })),
+    unknowable: pkg.unknowable.map((text, i) => ({ key: entryKey("unknowable", i + 1), text })),
     transferTests: pkg.transferTests.map(({ test, restsOn }, i) => ({
-      key: `transferTests:${String(i + 1)}`,
+      key: entryKey("transferTests", i + 1),
       test,
       restsOn: restsOn.flatMap((id) =>
-        restedOn.filter(({ key }) => key === `interpretations:${id}` || key === `observations:${id}`),
+        restedOn.filter(({ key }) => key === entryKey("interpretations", id) || key === entryKey("observations", id)),
       ),
     })),
-    collinsResponses: pkg.collinsResponses.map((r, i) => ({ key: `collinsResponses:${String(i + 1)}`, ...r })),
-    passages: passagesOf([
-      ...interpretations.map(({ key, evidence, against }) => ({ key, quotes: [...evidence, ...against] })),
-      ...observations.map(({ key, evidence }) => ({ key, quotes: evidence })),
-    ]),
+    collinsResponses: pkg.collinsResponses.map((r, i) => ({ key: entryKey("collinsResponses", i + 1), ...r })),
+    singleTurns,
+    passages: passagesOf(quotedEntries({ interpretations, observations, singleTurns })),
   };
 }
 

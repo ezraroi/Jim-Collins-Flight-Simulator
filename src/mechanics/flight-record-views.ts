@@ -380,12 +380,15 @@ export const runtimeAttempts = (record: FlightRecord) =>
     delivered: turn,
   }));
 
+export const sessionAnalyzerOutput = (record: FlightRecord): SessionAnalyzerOutput =>
+  SessionAnalyzerOutput.parse(usedCall(record, "session analyzer").data.output);
+
 export function sessionEvidencePackage(record: FlightRecord): SessionEvidencePackage {
   const call = usedCall(record, "session analyzer");
   const join = one(record, "session evidence package");
   const delivered = deliveredTurns(record);
   const joined = assembleSessionEvidencePackage(
-    SessionAnalyzerOutput.parse(call.data.output),
+    sessionAnalyzerOutput(record),
     {
       flightId: flightIdOf(record),
       turns: delivered.map((d) => d.turn),

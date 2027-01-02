@@ -156,17 +156,22 @@ export interface FlightRecordForJoin {
 }
 
 // SA-07
-function factFindingsOf(given: readonly GivenFact[], turns: readonly RuntimeTurn[]): FactFinding[] {
-  const declaredBy = (turnIndex: number, factId: string) =>
-    turns.slice(0, turnIndex).some((t) => t.move.revealedFactIds.includes(factId));
-  return given.flatMap(({ turnIndex, factId, revealCondition, quote }): FactFinding[] => {
-    if (factId === undefined) return [{ turnIndex, finding: "stated as fact and not in the package", quote }];
-    const found = (finding: FactFinding["finding"]) => ({ turnIndex, factId, finding, quote });
-    return [
-      ...(declaredBy(turnIndex, factId) ? [] : [found("given and not declared")]),
-      ...(revealCondition === "not met" ? [found("given before its reveal condition was met")] : []),
-    ];
-  });
+export function lastDeclaredIn(factId: string, turnIndex: number, turns: readonly RuntimeTurn[]): number | null {
+  const at = turns.slice(0, turnIndex).findLastIndex((t) => t.move.revealedFactIds.includes(factId));
+  return at === -1 ? null : at + 1;
+}
+
+// SA-07
+export function findingsOn(
+  { turnIndex, factId, revealCondition, quote }: GivenFact,
+  turns: readonly RuntimeTurn[],
+): FactFinding[] {
+  if (factId === undefined) return [{ turnIndex, finding: "stated as fact and not in the package", quote }];
+  const found = (finding: FactFinding["finding"]) => ({ turnIndex, factId, finding, quote });
+  return [
+    ...(lastDeclaredIn(factId, turnIndex, turns) === null ? [found("given and not declared")] : []),
+    ...(revealCondition === "not met" ? [found("given before its reveal condition was met")] : []),
+  ];
 }
 
 export function assembleSessionEvidencePackage(
@@ -224,7 +229,7 @@ export function assembleSessionEvidencePackage(
       },
       analyzerStamp,
       assistanceProfile: [...declared, ...detected].sort((a, b) => a.turnIndex - b.turnIndex),
-      factFindings: factFindingsOf(output.givenFacts, record.turns),
+      factFindings: output.givenFacts.flatMap((given) => findingsOn(given, record.turns)),
       observations: output.observations,
       interpretations: output.interpretations,
       transferTests: output.transferTests,

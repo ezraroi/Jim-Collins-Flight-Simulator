@@ -681,7 +681,9 @@ export type {
   ObservationEntry,
   Passage,
   Quote,
+  SingleTurnEntry,
 } from "./back-office-analysis";
+export { quotedEntries } from "./back-office-analysis";
 export type { ConversationReading, Ending, Fold, TurnMark, ConversationTurn, Place } from "./back-office-conversation";
 export type { ComparedPart, Link, OpenedStep } from "./back-office-step";
 export { foundIn, whoWasGivenWhat } from "./back-office-step";

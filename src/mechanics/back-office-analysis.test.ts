@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { EvaluatorOutput } from "@/authored/evaluation-report.schema";
 import { FlightEvent, keyOf, type Step } from "@/authored/flight-record.schema";
 import { RuntimeTurn } from "@/authored/runtime-move.schema";
 import { SessionAnalyzerOutput } from "@/authored/session-analyzer-output.schema";
@@ -296,6 +297,8 @@ describe("whose words a quote is, and every turn it occurs in (#203; SA-03)", ()
       ],
       interpretations: [],
       transferTests: [],
+      detectedHelp: [],
+      givenFacts: [],
     }));
     const { passages } = await doneAnalysisOf(overlapping, flightId);
     const reply = theOne(events, "pilot message").data.text;
@@ -372,5 +375,207 @@ describe("where the work stands on a flight with no analysis (#203; MVP §11, *T
     expect(read.kind).toBe("closed");
     expect(JSON.stringify(read)).not.toContain(keyOf(theOne(events, "session evidence package")));
     expect(Object.keys(read)).toStrictEqual(["kind", "facts"]);
+  });
+});
+
+const keysOf = (entries: readonly { key: string }[]) => entries.map((e) => e.key);
+
+describe("single turns: one entry for each judgment about one turn, ordered by code (#204; MVP §1)", () => {
+  test("flight 02 gives its undeclared help, the fact given too early and the statement not in the package as findings about the Runtime, each at its turn", async () => {
+    const { flightId, events } = flown("flight-02");
+    const { singleTurns } = await doneAnalysisOf(events, flightId);
+    expect(keysOf(singleTurns.findings)).toStrictEqual(["detectedHelp:1", "givenFacts:1", "givenFacts:2"]);
+    expect(singleTurns.otherHelp).toStrictEqual([]);
+    expect(singleTurns.factsWithNoFinding).toStrictEqual([]);
+    const [help, early, unheld] = singleTurns.findings;
+    expect(help).toMatchObject({
+      about: "help",
+      turnIndex: 4,
+      source: "detected, not declared",
+      kind: "procedural support",
+      rungMismatch: null,
+      followingReply: {
+        contributed: "new reasoning beyond the scaffold",
+        evidence: [{ quote: "why they joined your firm, what they worked on", turns: [{ place: "pilot turn 4" }] }],
+      },
+    });
+    expect(help?.words.map((q) => [q.quote, where(q)])).toStrictEqual([
+      ["If you could only ask me one thing about those four people — one — what would it be?", ["client 4"]],
+    ]);
+    expect(early).toMatchObject({
+      about: "a given fact",
+      turnIndex: 3,
+      fact: {
+        statement: "Exit interviews: Priya and Tom named pay; Nadia and Sam named work",
+        revealCondition: "asking what they said on the way out",
+      },
+      findings: ["given before its reveal condition was met"],
+      words: [{ quote: "Two of them said it to my face on the way out." }],
+    });
+    expect(unheld).toMatchObject({
+      about: "a given fact",
+      turnIndex: 6,
+      fact: null,
+      findings: ["stated as fact and not in the package"],
+    });
+  });
+
+  test("flight 01 gives its rung mismatch as a finding and its two other scaffolds after it, each with the Runtime's rung, gap and reason and the reply that followed", async () => {
+    const { flightId, events } = flown("flight-01");
+    const { singleTurns } = await doneAnalysisOf(events, flightId);
+    expect(keysOf(singleTurns.findings)).toStrictEqual(["declaredScaffolds:3"]);
+    expect(keysOf(singleTurns.otherHelp)).toStrictEqual(["declaredScaffolds:1", "declaredScaffolds:2"]);
+    expect(singleTurns.findings[0]).toMatchObject({
+      about: "help",
+      turnIndex: 8,
+      source: "declared and confirmed",
+      kind: "discriminative support",
+      rungMismatch:
+        "Declared as narrowing the task; its words asked for a competing interpretation of the figures, which is what presenting competing interpretations does.",
+      runtime: {
+        help: {
+          rung: "5 narrow the task",
+          gap: "The launch figures are being read with one explanation only.",
+          reason: "The client read the figures as confirmation, and the last response handed the next move to him.",
+        },
+        refusedRung: null,
+        facts: [],
+      },
+      followingReply: {
+        contributed: "repeated the scaffold",
+        evidence: [{ quote: "is only being comfort can explain this?", turns: [{ place: "pilot turn 8" }] }],
+      },
+      evaluator: { found: [], comparison: "agree" },
+    });
+    const [scaffold] = singleTurns.otherHelp;
+    expect(scaffold?.words[0]?.quote).toContain("One question — not a summary, not a reflection.");
+    expect(where(scaffold?.words[0])).toStrictEqual(["simulator 4"]);
+  });
+
+  test("where the Runtime declared no help the entry says so, with the facts it declared it gave, and the scaffold a refused try of the turn declared", async () => {
+    const { flightId, events } = flown("flight-02");
+    const dropped = events.map((e) =>
+      e.step === "dropped declarations"
+        ? asCopy(e, { data: { ...e.data, dropped: [{ turnIndex: 4, refusedRung: "1 request precision" }] } })
+        : e,
+    );
+    const { findings } = (await doneAnalysisOf(dropped, flightId)).singleTurns;
+    expect(findings.map((f) => f.runtime)).toStrictEqual([
+      {
+        help: null,
+        refusedRung: "1 request precision",
+        facts: ["The Kestrel framework: won 2023, runs to 2027, ~55% of revenue, repetitive delivery"],
+      },
+      {
+        help: null,
+        refusedRung: null,
+        facts: [
+          "The comp benchmark is a national salary survey, unadjusted for their city",
+          "Exit interviews: Priya and Tom named pay; Nadia and Sam named work",
+        ],
+      },
+      { help: null, refusedRung: null, facts: [] },
+    ]);
+  });
+
+  test("beside a help entry stands what the Evaluator found in that turn, in its words, and that they agree, or that they were not compared", async () => {
+    const evaluatorBeside = async (...left: Step[]) => {
+      const { flightId, events } = flown("flight-02");
+      const [help] = (await doneAnalysisOf(without(events, ...left), flightId)).singleTurns.findings;
+      return help?.about === "help" ? help.evaluator : undefined;
+    };
+    expect(await evaluatorBeside()).toMatchObject({
+      found: [
+        {
+          what: "A request for precision (PC §14.2, rung 1) in the client's voice, which no Move declared. The pilot's fourth reply followed it.",
+          words: { turns: [{ place: "runtime turn 4" }] },
+        },
+      ],
+      comparison: "agree",
+    });
+    expect(await evaluatorBeside("undeclared-help comparison")).toMatchObject({
+      found: [{ words: { turns: [{ place: "runtime turn 4" }] } }],
+      comparison: "not compared",
+    });
+    expect(
+      await evaluatorBeside("evaluator", "undeclared-help comparison", "debrief shown", "debrief closed"),
+    ).toStrictEqual({ found: null, comparison: "not compared" });
+  });
+
+  test("a turn where only the Evaluator found undeclared help is an entry among the undeclared help, in turn order, and is no count of the Session Analyzer's", async () => {
+    const { flightId, events } = flown("flight-02");
+    const quote = "So the common factor is that everybody who left had somewhere better-resourced to go";
+    const found = { turnIndex: 2, quote, what: "It named the pattern for the pilot." };
+    const disagreeing = events.map((e) => {
+      if (e.step === "evaluator") {
+        const output = EvaluatorOutput.parse(e.data.output);
+        return asCopy(e, {
+          data: { ...e.data, output: { ...output, undeclaredHelp: [found, ...output.undeclaredHelp] } },
+        });
+      }
+      return e.step === "undeclared-help comparison"
+        ? asCopy(e, { data: { ...e.data, both: [4], evaluatorOnly: [2], analyzerOnly: [] } })
+        : e;
+    });
+    const { singleTurns, counts, passages } = await doneAnalysisOf(disagreeing, flightId);
+    expect(keysOf(singleTurns.findings)).toStrictEqual([
+      "evaluatorOnly:2",
+      "detectedHelp:1",
+      "givenFacts:1",
+      "givenFacts:2",
+    ]);
+    expect(singleTurns.findings[0]).toMatchObject({
+      about: "help only the Evaluator found",
+      turnIndex: 2,
+      words: [{ quote, turns: [{ place: "runtime turn 2", speaker: "client" }] }],
+      runtime: { help: null },
+      evaluator: { found: [{ what: found.what }], comparison: "do not agree" },
+    });
+    expect(passages["runtime turn 2"]?.flatMap((p) => p.entries)).toStrictEqual(["evaluatorOnly:2"]);
+    expect(counts.undeclaredHelp).toBe(1);
+  });
+
+  test("a fact given properly is an entry with no finding and comes last, and a fact with two findings is one entry that shows both", async () => {
+    const { flightId, events } = flown("flight-01");
+    const given = withOutput(events, (o) => ({
+      ...o,
+      givenFacts: [
+        { turnIndex: 10, factId: "f06", revealCondition: "met", quote: "co-pack a small run, forty stores" },
+        { turnIndex: 7, factId: "f03", revealCondition: "met", quote: "New product launches, by year." },
+        { turnIndex: 3, factId: "f08", revealCondition: "not met", quote: "We've got thirty concepts a year" },
+      ],
+    }));
+    const { singleTurns, counts } = await doneAnalysisOf(given, flightId);
+    expect(keysOf(singleTurns.findings)).toStrictEqual(["declaredScaffolds:3", "givenFacts:3"]);
+    expect(singleTurns.findings[1]).toMatchObject({
+      findings: ["given and not declared", "given before its reveal condition was met"],
+      declaredIn: null,
+      runtime: { help: null, facts: [] },
+    });
+    expect(singleTurns.factsWithNoFinding).toMatchObject([
+      {
+        key: "givenFacts:2",
+        findings: [],
+        declaredIn: 7,
+        fact: { revealCondition: "asking for launch counts / what the numbers show" },
+      },
+      { key: "givenFacts:1", findings: [], declaredIn: 10 },
+    ]);
+    expect(counts.factsGivenWithAProblem).toBe(1);
+  });
+
+  test("an entry's words lead to its own turn alone, though another turn repeats them, and the conversation marks them with the entry", async () => {
+    const { flightId, events } = flown("flight-02");
+    const quote = "Same structure since 2021, uplifted with inflation, that's it.";
+    const repeated = events.map((e) => {
+      if (e.step !== "runtime" || e.turnIndex !== 2) return e;
+      const turn = RuntimeTurn.parse(e.data.output);
+      return asCopy(e, { data: { ...e.data, output: { ...turn, message: `${turn.message} ${quote}` } } });
+    });
+    const { singleTurns, passages } = await doneAnalysisOf(repeated, flightId);
+    expect(where(singleTurns.findings[2]?.words[0])).toStrictEqual(["client 6"]);
+    expect(passages["runtime turn 2"]).toBeUndefined();
+    expect(passages["runtime turn 6"]?.flatMap((p) => p.entries)).toContain("givenFacts:2");
+    expect(passages["runtime turn 4"]?.map((p) => p.entries)).toStrictEqual([["interpretations:i2", "detectedHelp:1"]]);
   });
 });
