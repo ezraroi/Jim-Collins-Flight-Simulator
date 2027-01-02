@@ -4,7 +4,9 @@ import { Pool } from "pg";
 import {
   CLOSED_WHILE_ACTIVE,
   flagsInWords,
+  closedBadge,
   OPEN_ANYWAY,
+  openAnywayWords,
   PARTICIPANT_WORDS,
   sizeInWords,
   startedInWords,
@@ -62,8 +64,8 @@ function stepInWords(s: FlightStep, n: number): string {
 
 const closedInWords = (facts: Extract<FlightReading, { kind: "closed while active" }>["facts"]) =>
   [
-    `${facts.flightId}  Active, ${facts.stands}  pilot ${facts.pilot}  started ${startedInWords(facts.startedAt)}`,
-    `  ${OPEN_ANYWAY.shows}`,
+    `${facts.flightId}  ${closedBadge(facts.stands)}, ${facts.stands}  pilot ${facts.pilot}  started ${startedInWords(facts.startedAt)}`,
+    `  ${openAnywayWords(facts.stands).shows}`,
     `  ${OPEN_ANYWAY.own}`,
     "  To open it anyway, add --open-anyway.",
   ].join("\n");
@@ -73,7 +75,7 @@ function flightInWords(read: FlightReading): string {
   if (read.kind === "closed while active") return closedInWords(read.facts);
   const { facts, story, steps, notes } = read.flight;
   return [
-    `${facts.flightId}  ${facts.active ? `${OPEN_ANYWAY.opened}, ` : ""}${facts.stands}  started ${startedInWords(facts.startedAt)}`,
+    `${facts.flightId}  ${facts.active ? `${OPEN_ANYWAY.opened(facts.stands)}, ` : ""}${facts.stands}  started ${startedInWords(facts.startedAt)}`,
     `  ${storyInWords(story).join("  |  ")}`,
     "",
     ...(notes.length === 0 ? [] : [...notes.map(noteInWords), ""]),

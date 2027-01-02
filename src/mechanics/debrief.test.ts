@@ -129,7 +129,7 @@ async function flownAndEnded(
   } = {},
 ): Promise<Flown> {
   const asked = await askForFlight(
-    { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+    { store: store(), queue: jobQueue(queue()), clockAndIds, texts: TEXTS, collins },
     pilotId,
     "english",
   );

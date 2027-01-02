@@ -9,7 +9,7 @@ import { CodeCheck, GateVerdict } from "./quality-gate-report.schema";
 import { DroppedDeclaration, SessionEvidenceJoin, UndeclaredHelpComparison } from "./session-evidence-package.schema";
 import { LlmComponent, Stamp } from "./stamp.schema";
 
-export const FLIGHT_RECORD_SCHEMA_VERSION = "0.16";
+export const FLIGHT_RECORD_SCHEMA_VERSION = "0.17";
 
 const id = z.string().min(1);
 const text = z.string().min(1);
@@ -18,6 +18,8 @@ const text = z.string().min(1);
 export const Step = z.enum([
   "request",
   "practice brief",
+  "preparation chosen",
+  "preparation opened",
   "bundle",
   "package designer",
   "code checks",
@@ -55,12 +57,14 @@ export const Step = z.enum([
 ]);
 
 /** MVP §11, *The Run Harness* */
-type AttemptPart = "none" | "package" | "dispute or first debrief" | "dispute" | "note";
+type AttemptPart = "none" | "package" | "preparation" | "dispute or first debrief" | "dispute" | "note";
 
 /** MVP §11, *The Run Harness* */
 export const KEY_PARTS: Record<z.infer<typeof Step>, { attempt: AttemptPart; turnIndex: boolean; retry: boolean }> = {
   request: { attempt: "none", turnIndex: false, retry: false },
   "practice brief": { attempt: "none", turnIndex: false, retry: false },
+  "preparation chosen": { attempt: "preparation", turnIndex: false, retry: false },
+  "preparation opened": { attempt: "none", turnIndex: false, retry: false },
   bundle: { attempt: "none", turnIndex: false, retry: false },
   "package designer": { attempt: "package", turnIndex: true, retry: true },
   "code checks": { attempt: "package", turnIndex: false, retry: false },
@@ -108,6 +112,8 @@ type StepKind = {
 export const STEP_KINDS: Record<z.infer<typeof Step>, StepKind> = {
   request: { by: "the pilot" },
   "practice brief": { by: "our code" },
+  "preparation chosen": { by: "our code" },
+  "preparation opened": { by: "our code" },
   bundle: { by: "our code" },
   "package designer": { by: "a model" },
   "code checks": { by: "our code" },
@@ -324,7 +330,24 @@ const DATA = {
     })
     .strict()
     .describe("The pilot asked for a flight. Each request is its own flight (PS-03)."),
-  "practice brief": PracticeBrief,
+  "practice brief": PracticeBrief.describe(
+    "In a flight's own events, what the pilot needs next. In a preparation's, what the Package Designer was asked for. MVP §5; ADR 0003.",
+  ),
+  "preparation chosen": z
+    .object({
+      preparationId: id,
+      from: z
+        .enum(["the package store", "generation"])
+        .describe("Whether a stored package met the need, or this flight's need opened the preparation."),
+    })
+    .strict()
+    .describe(
+      "The preparation whose package is to meet the flight's need. Its attempt is its number within the flight, and the last one stands (MVP §8; MVP §11, *The Run Harness*).",
+    ),
+  "preparation opened": z
+    .object({ language: FlightLanguage.describe("The language the package is written in (IF-38).") })
+    .strict()
+    .describe("The first event of a preparation in the package store (MVP §5)."),
   bundle: CollinsEvidenceBundle.describe("Stored whole, once (CG-10, CG-11)."),
   "package designer": modelCall("Package Designer"),
   "code checks": z
@@ -425,6 +448,7 @@ const DATA = {
           z
             .object({
               flightId: id,
+              preparationId: id.optional(),
               step: Step,
               attempt: z.string(),
               turnIndex: z.number().int(),
@@ -443,6 +467,11 @@ const DATA = {
 
 const base = {
   flightId: id,
+  preparationId: id
+    .optional()
+    .describe(
+      "On an event of the package store only: the preparation it belongs to, which takes the flight's place in its key. The flight and the pilot beside it are those of the record it is read into, and the package store holds neither. MVP §5; ADR 0003.",
+    ),
   attempt: z.string().describe('Which package, dispute or note; "" where the step uses none.'),
   turnIndex: z
     .number()
@@ -468,6 +497,8 @@ const eventFor = <S extends z.infer<typeof Step>>(step: S) =>
 const EVENT_SCHEMAS = {
   request: eventFor("request"),
   "practice brief": eventFor("practice brief"),
+  "preparation chosen": eventFor("preparation chosen"),
+  "preparation opened": eventFor("preparation opened"),
   bundle: eventFor("bundle"),
   "package designer": eventFor("package designer"),
   "code checks": eventFor("code checks"),
@@ -512,6 +543,7 @@ export const FlightEvent = z.discriminatedUnion("step", [firstEventSchema, ...ot
     const attemptOk = {
       none: e.attempt === "",
       package: ["1", "2", "3"].includes(e.attempt),
+      preparation: /^[1-9]\d*$/.test(e.attempt),
       "dispute or first debrief": true,
       dispute: e.attempt !== "",
       note: /^[1-9]\d*$/.test(e.attempt),
@@ -521,6 +553,16 @@ export const FlightEvent = z.discriminatedUnion("step", [firstEventSchema, ...ot
         code: "custom",
         path: ["attempt"],
         message: `"${e.step}" takes attempt of kind ${parts.attempt}`,
+      });
+    if (
+      e.preparationId === undefined
+        ? e.step === "preparation opened"
+        : !PREPARATION_STEPS.some((step) => step === e.step)
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["preparationId"],
+        message: `"${e.step}" ${e.preparationId === undefined ? "belongs to a preparation" : "belongs to no preparation"}`,
       });
     if (parts.turnIndex !== e.turnIndex > 0)
       ctx.addIssue({
@@ -552,6 +594,17 @@ export const FlightEvent = z.discriminatedUnion("step", [firstEventSchema, ...ot
   }),
 );
 
+/** MVP §5; ADR 0003 */
+export const PREPARATION_STEPS = [
+  "preparation opened",
+  "practice brief",
+  "bundle",
+  "package designer",
+  "code checks",
+  "package quality gate",
+  "quality gate report",
+] as const satisfies readonly Step[];
+
 /** MVP §11, *The Run Harness* */
 export const ENDINGS = [
   "package flown",
@@ -560,8 +613,12 @@ export const ENDINGS = [
 ] as const satisfies readonly Step[];
 
 /** MVP §11, *The Run Harness* */
-export const keyOf = (e: Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry">) =>
-  [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
+export type Key = Pick<FlightEvent, "flightId" | "step" | "attempt" | "turnIndex" | "retry"> & {
+  preparationId?: string | undefined;
+};
+
+/** MVP §11, *The Run Harness*; ADR 0003 */
+export const keyOf = (e: Key) => [e.preparationId ?? e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
 /** MVP §11, *The Run Harness*; IF-14, IF-17, IF-19, IF-25, IF-35, IF-36 */
 export const FlightRecord = z.array(FlightEvent).check(

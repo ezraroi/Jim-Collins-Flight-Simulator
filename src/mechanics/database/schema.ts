@@ -50,6 +50,25 @@ export const flightEvents = pgTable(
   ],
 );
 
+// MVP §5; ADR 0003
+export const packageEvents = pgTable(
+  "package_events",
+  {
+    sequence: bigint("sequence", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    preparationId: text("preparation_id").notNull(),
+    step: text("step").notNull(),
+    attempt: text("attempt").notNull(),
+    turnIndex: integer("turn_index").notNull(),
+    retry: integer("retry").notNull(),
+    at: text("at").notNull(),
+    data: json("data").notNull(),
+    schemaVersion: text("schema_version").notNull(),
+  },
+  (table) => [
+    unique("package_events_key").on(table.preparationId, table.step, table.attempt, table.turnIndex, table.retry),
+  ],
+);
+
 export const betterAuthUser = pgTable("better_auth_user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),

@@ -8,6 +8,7 @@ export interface TestDatabase {
   applicationPool: Pool;
   applicationUrl: string;
   ownerPool: Pool;
+  emptyPackageStore: () => Promise<void>;
 }
 
 const COPYING = 7_919;
@@ -55,6 +56,9 @@ export function migratedTestDatabase(): () => TestDatabase {
       applicationPool,
       applicationUrl: application.href,
       ownerPool,
+      emptyPackageStore: async () => {
+        await ownerPool.query("TRUNCATE package_events");
+      },
     };
   });
 

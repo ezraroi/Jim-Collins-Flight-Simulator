@@ -1,5 +1,5 @@
 import { PgBoss } from "pg-boss";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod/v4";
 import { DesignerOutput, DesignerTurn1Output, DesignerTurn2Output } from "@/authored/designer-output.schema";
 import { FlightEvent, FlightRecord, keyOf } from "@/authored/flight-record.schema";
@@ -24,7 +24,7 @@ import {
 import { field } from "./field";
 import { flightRecordStore } from "./flight-record-store";
 import { upgraded } from "./flight-record-upgrades";
-import { builtPackage, designerOutput } from "./flight-record-views";
+import { builtPackage, designerOutput, standingPreparation } from "./flight-record-views";
 import { modelClient, outputFormatOf } from "./generate";
 import { jobQueue, queueSettings } from "./jobs";
 import { loadModels } from "./models";
@@ -61,6 +61,8 @@ afterAll(async () => {
   await boss?.stop({ graceful: false });
 });
 
+beforeEach(() => database().emptyPackageStore());
+
 let ids = 0;
 let seconds = 0;
 const clockAndIds: ClockAndIds = {
@@ -84,7 +86,7 @@ const servicesWith = (fake: FakeAnthropic, texts: AuthoredTexts = TEXTS) => ({
 
 const ask = async (pilotId: string) => {
   const asked = await askForFlight(
-    { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+    { store: store(), queue: jobQueue(queue()), clockAndIds, texts: TEXTS, collins },
     pilotId,
     "english",
   );
@@ -113,8 +115,11 @@ const CHOICE = loadModels()["Package Designer"];
 describe("the preparation job calls the Package Designer through generate(), and the record holds its context, its whole output and its stamp (MVP §5, rows 2 and 5; MVP §11, *The model*)", () => {
   test("an accepted Designer Output is written once, at package 1, retry 0, stamped with the model and effort the config file gives it", async () => {
     const { record } = await prepared();
-    expect(record.map((e) => e.step).slice(0, 5)).toEqual([
+    expect(record.map((e) => e.step).slice(0, 8)).toEqual([
       "request",
+      "practice brief",
+      "preparation chosen",
+      "preparation opened",
       "practice brief",
       "bundle",
       "package designer",
@@ -473,7 +478,11 @@ describe("the Package Designer writes one package in two turns of one conversati
     const { flightId, data } = await ask(pilotId);
     await expect(runPreparation(crashing(fake), data)).rejects.toThrow("planted crash");
     expect(turnCalls(await store().flight(pilotId, flightId), 1)).toHaveLength(1);
-    await packageAttempt(crashing(fake), { flightId, attempt: "1" });
+    await packageAttempt(crashing(fake), {
+      flightId,
+      preparationId: standingPreparation(await store().flight(pilotId, flightId)),
+      attempt: "1",
+    });
     const record = await store().flight(pilotId, flightId);
     expect(turnCalls(record, 1)).toHaveLength(1);
     expect(designerRequests(fake)).toHaveLength(1);
@@ -491,6 +500,9 @@ describe("the retry function: two retries for a call that fails or an output tha
     expect(designerRequests(fake)).toHaveLength(3);
     expect(record.map((e) => e.step)).toEqual([
       "request",
+      "practice brief",
+      "preparation chosen",
+      "preparation opened",
       "practice brief",
       "bundle",
       "package designer",
@@ -604,7 +616,11 @@ describe("the Package Designer's context holds exactly what its Role Input Contr
   test('a generated artifact "as recorded" is read from the record, at the version the record names: its event\'s key', async () => {
     const { call, brief, record } = await run();
     const parts = partsOf(call);
-    expect(parts.find((p) => p.artifact === "practice-brief")?.version).toBe(keyOf(brief));
+    const askedFor = record.find((e) => e.step === "practice brief" && e.preparationId !== undefined);
+    expect(askedFor?.data).toEqual(brief.data);
+    expect(parts.find((p) => p.artifact === "practice-brief")?.version).toBe(
+      askedFor === undefined ? null : keyOf(askedFor),
+    );
     const bundle = record.find((e) => e.step === "bundle");
     expect(parts.find((p) => p.artifact === "collins-evidence-bundle")).toMatchObject({
       version: bundle === undefined ? null : keyOf(bundle),

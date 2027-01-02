@@ -7,6 +7,7 @@ export const NO_FLIGHT_STEPS = ["package loop exhausted", "preparation failed"] 
 
 export const SCREEN_STEPS = [
   "request",
+  "practice brief",
   ...NO_FLIGHT_STEPS,
   "package flown",
   "scene shown",
@@ -31,11 +32,18 @@ const endedWithNoFlight = (record: FlightRecord) => NO_FLIGHT_STEPS.some((step) 
 export const isActiveFlight = (record: FlightRecord) =>
   has(record, "request") && !endedWithNoFlight(record) && !has(record, "debrief closed");
 
+// MVP §8
+export const isNextFlight = (record: FlightRecord) =>
+  !has(record, "request") && has(record, "practice brief") && !endedWithNoFlight(record);
+
+// MVP §1; ADR 0002
+export const isClosedInTheBackOffice = (record: FlightRecord) => isActiveFlight(record) || isNextFlight(record);
+
 const standsOf = (record: FlightRecord): Stands =>
   has(record, "scene shown") ? "begun" : has(record, "package flown") ? "ready" : "preparing";
 
 export function screenState(pilotFlights: readonly FlightRecord[]): ScreenState {
-  const last = pilotFlights.at(-1);
+  const last = pilotFlights.filter((record) => has(record, "request")).at(-1);
   const record = pilotFlights.filter(isActiveFlight).at(-1);
   const recorded = record ?? last;
   const language = recorded === undefined ? FIRST_PICKED_LANGUAGE : languageOf(recorded);

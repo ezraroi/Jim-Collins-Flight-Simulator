@@ -9,10 +9,17 @@ import type { Models } from "./models";
 import type { PilotDirectory, PilotsShown } from "./pilot-directory";
 import { notOk, type Result } from "./result";
 import { reopenSessionAnalyzer, sessionAnalyzerOwing, type Owing } from "./sweep";
-import { evaluationReports, eventsOf, feedbackRecord, isModelCall, type ModelCallEvent } from "./flight-record-views";
+import {
+  evaluationReports,
+  eventsOf,
+  feedbackRecord,
+  isModelCall,
+  onItsOwnPreparations,
+  type ModelCallEvent,
+} from "./flight-record-views";
 import { hasUsedReport } from "./post-flight-job";
 import { MODEL_CALL_ATTEMPTS, PACKAGE_ATTEMPTS } from "./retry";
-import { isActiveFlight } from "./screen-state";
+import { isClosedInTheBackOffice } from "./screen-state";
 import { SHARED_QUOTES } from "./shared-quotes";
 
 // #182, *No verdict*
@@ -378,7 +385,7 @@ function countOf(
   for (const record of records) {
     const first = record[0];
     if (first === undefined) continue;
-    for (const tally of definition.tallies(record)) {
+    for (const tally of definition.tallies(onItsOwnPreparations(record))) {
       const rows = groups.get(tally.what) ?? new Map<string, CountRow>();
       groups.set(tally.what, rows);
       const key = rowKey(first.pilotId, tally.versions);
@@ -423,7 +430,7 @@ export function acrossFlights(services: AcrossFlightsServices): AcrossFlights {
       const record = records[at]?.[0] ?? [];
       const pilotId = record[0]?.pilotId ?? "";
       const facts = { flightId, pilotId, pilot: shown.get(pilotId) ?? pilotId };
-      return isActiveFlight(record)
+      return isClosedInTheBackOffice(record)
         ? { ...facts, active: true, stands: { stands: stands.stands } }
         : { ...facts, active: false, stands };
     });
@@ -431,7 +438,7 @@ export function acrossFlights(services: AcrossFlightsServices): AcrossFlights {
   return {
     counts: async () => {
       const shown = await shownPilots();
-      const records = (await store.summarizedFlights()).filter((record) => !isActiveFlight(record));
+      const records = (await store.summarizedFlights()).filter((record) => !isClosedInTheBackOffice(record));
       return DEFINITIONS.map((definition) => countOf(definition, records, shown, texts));
     },
     sessionAnalyzerOutstanding: outstanding,

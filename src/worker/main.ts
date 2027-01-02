@@ -24,7 +24,7 @@ import { log } from "@/mechanics/log";
 import { loadModels } from "@/mechanics/models";
 import { pilotDirectory } from "@/mechanics/pilot-directory";
 import { practiceSelectionPolicy } from "@/mechanics/practice-selection-policy";
-import { packageAttempt, preparationFailed, prepareFlight } from "@/mechanics/prepare-flight";
+import { packageAttempt, preparationFailed, prepareFlight, prepareNextFlight } from "@/mechanics/prepare-flight";
 import { analyzeSession, sessionAnalyzerFailed } from "@/mechanics/session-analyzer";
 import { sweep } from "@/mechanics/sweep";
 import { jobHandler } from "./job-handler";
@@ -58,6 +58,10 @@ boss.on("error", () => {
   log({ level: "error", event: "queue-error" });
 });
 await boss.start();
+await boss.work(
+  "prepare-next-flight",
+  jobHandler("prepare-next-flight", (data) => prepareNextFlight(services, data)),
+);
 await boss.work(
   "prepare-flight",
   jobHandler("prepare-flight", (data) => prepareFlight(services, data)),

@@ -175,7 +175,7 @@ async function debriefed(
   { texts = TEXTS, marker = "BRIEF", script = {} }: { texts?: AuthoredTexts; marker?: string; script?: Script } = {},
 ): Promise<Debriefed> {
   const asked = await askForFlight(
-    { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+    { store: store(), queue: jobQueue(queue()), clockAndIds, texts: TEXTS, collins },
     pilotId,
     "english",
   );

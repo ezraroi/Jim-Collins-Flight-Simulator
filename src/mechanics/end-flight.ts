@@ -36,6 +36,7 @@ export async function endFlight(
       await queue.send("consolidation", { flightId: view.flightId, retry: 0 }, inTransaction);
       await queue.send("debrief", { flightId: view.flightId, retry: 0 }, inTransaction);
       await queue.send("session-analyzer", { flightId: view.flightId, retry: 0 }, inTransaction);
+      await queue.send("prepare-next-flight", { flightId: view.flightId }, inTransaction);
       return ok({ flightId: view.flightId });
     })
     .finally(() => {

@@ -27,6 +27,9 @@ describe("the application's role adds to the pilot directory and never rewrites 
     "UPDATE flight_events SET data = data",
     "DELETE FROM flight_events",
     "TRUNCATE flight_events",
+    "UPDATE package_events SET data = data",
+    "DELETE FROM package_events",
+    "TRUNCATE package_events",
   ])("the database refuses the application's role: %s", async (statement) => {
     await expect(database().applicationPool.query(statement)).rejects.toThrow(/permission denied/);
   });
@@ -36,6 +39,7 @@ describe("the application's role adds to the pilot directory and never rewrites 
     "DROP TABLE pilots",
     "ALTER TABLE pilots ADD COLUMN planted int",
     "DROP TABLE flight_events",
+    "DROP TABLE package_events",
     "ALTER TABLE flight_events DROP CONSTRAINT flight_events_key",
   ])("only the owner role changes the tables: %s", async (statement) => {
     await expect(database().applicationPool.query(statement)).rejects.toThrow(/permission denied|must be owner/);

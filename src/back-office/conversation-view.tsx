@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { FLIGHT_LANGUAGES } from "@/authored/flight-languages";
+import { FIRST_PICKED_LANGUAGE, FLIGHT_LANGUAGES } from "@/authored/flight-languages";
 import type {
   ConversationReading,
   ConversationTurn,
@@ -55,7 +55,7 @@ export function ConversationView({
   };
   const here = selected === null ? null : (conversation.places[selected] ?? null);
   // IF-32; IF-38
-  const { lang, dir } = FLIGHT_LANGUAGES[conversation.language].page;
+  const { lang, dir } = FLIGHT_LANGUAGES[conversation.language ?? FIRST_PICKED_LANGUAGE].page;
   const recorded = { lang, dir };
   const report = views.evaluationReports[0];
   return (

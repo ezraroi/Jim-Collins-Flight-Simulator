@@ -49,7 +49,7 @@ const store = () => flightRecordStore(database().application);
 
 const flown = async (pilotId: string) => {
   const asked = await askForFlight(
-    { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+    { store: store(), queue: jobQueue(queue()), clockAndIds, texts, collins },
     pilotId,
     "english",
   );
@@ -172,7 +172,7 @@ describe("beginning the conversation records *scene shown* once, and the flight 
     expect(await store().pilotFlights(pilotId)).toEqual([]);
 
     const asked = await askForFlight(
-      { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+      { store: store(), queue: jobQueue(queue()), clockAndIds, texts, collins },
       pilotId,
       "english",
     );

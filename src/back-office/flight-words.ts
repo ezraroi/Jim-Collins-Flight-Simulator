@@ -1,5 +1,6 @@
 import type { Step } from "@/authored/flight-record.schema";
 import type { Flags, FlightStep, FlightStory, PreparedPackage } from "@/mechanics/back-office-reading";
+import type { Stands } from "@/mechanics/flight-counts";
 import type { Participant } from "@/mechanics/flight-participants";
 
 export const flagsInWords = (flags: Flags): string[] => [
@@ -16,16 +17,33 @@ export const startedInWords = (at: string) => `${at.slice(0, 16).replace("T", " 
 
 export const CLOSED_WHILE_ACTIVE = "closed while active";
 
-// #178; MVP §1; DR-0026
+export const CLOSED_WHILE_WAITING = "closed while it waits for its pilot";
+
+const WAITING: Stands = "waiting for its pilot";
+
+export const closedInWords = (stands: Stands) => (stands === WAITING ? CLOSED_WHILE_WAITING : CLOSED_WHILE_ACTIVE);
+
+export const closedBadge = (stands: Stands) => (stands === WAITING ? "Waiting" : "Active");
+
+// #178; #165; MVP §1; DR-0026
 export const OPEN_ANYWAY = {
-  title: "This flight is active",
-  shows:
-    "Its pilot is still in it: a flight stays active until its pilot leaves the debrief. Opening it now shows everything recorded so far, the Flight Package the pilot is flying included; what comes after the flight does not exist yet.",
-  own: "Never open your own active flight: reading a Flight Package before flying it spoils the flight (SC §14, DR-0013).",
+  active: {
+    title: "This flight is active",
+    shows:
+      "Its pilot is still in it: a flight stays active until its pilot leaves the debrief. Opening it now shows everything recorded so far, the Flight Package the pilot is flying included; what comes after the flight does not exist yet.",
+  },
+  waiting: {
+    title: "This flight waits for its pilot",
+    shows:
+      "Its pilot has not asked for it yet. Opening it now shows the Flight Package prepared for that pilot. Opening it changes nothing in the application: the pilot may still be given this package.",
+  },
+  own: "Never open your own flight before you have flown it: reading a Flight Package before flying it spoils the flight (SC §14, DR-0013).",
   notNow: "Not now",
   open: "Open anyway",
-  opened: "Active, opened anyway",
+  opened: (stands: Stands) => `${closedBadge(stands)}, opened anyway`,
 };
+
+export const openAnywayWords = (stands: Stands) => (stands === WAITING ? OPEN_ANYWAY.waiting : OPEN_ANYWAY.active);
 
 export const PARTICIPANT_WORDS: Record<Participant, { name: string; does: string }> = {
   pilot: { name: "Pilot", does: "flies the conversation" },
@@ -40,6 +58,8 @@ export const PARTICIPANT_WORDS: Record<Participant, { name: string; does: string
 
 export const packageInWords = (p: PreparedPackage) => `Package ${String(p.number)}: ${p.result}`;
 
+const packageOf = (s: FlightStep) => String(s.packageNumber ?? s.attempt);
+
 const tryWords = (s: FlightStep) => (s.retry > 0 ? `, try ${String(s.retry + 1)}` : "");
 
 const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -47,10 +67,10 @@ const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1
 const NAMES: Partial<Record<Step, (s: FlightStep) => string>> = {
   runtime: (s) => `Runtime, turn ${String(s.turnIndex)}${tryWords(s)}`,
   "pilot message": (s) => `Pilot, reply ${String(s.turnIndex)}`,
-  "package designer": (s) => `Package Designer, package ${s.attempt}, turn ${String(s.turnIndex)}${tryWords(s)}`,
-  "package quality gate": (s) => `Package Quality Gate, package ${s.attempt}${tryWords(s)}`,
-  "quality gate report": (s) => `Verdict on package ${s.attempt}`,
-  "code checks": (s) => `Code checks of package ${s.attempt}`,
+  "package designer": (s) => `Package Designer, package ${packageOf(s)}, turn ${String(s.turnIndex)}${tryWords(s)}`,
+  "package quality gate": (s) => `Package Quality Gate, package ${packageOf(s)}${tryWords(s)}`,
+  "quality gate report": (s) => `Verdict on package ${packageOf(s)}`,
+  "code checks": (s) => `Code checks of package ${packageOf(s)}`,
 };
 
 export const stepName = (s: FlightStep): string =>
@@ -79,10 +99,11 @@ const again = (s: FlightStep) => (s.retry > 0 ? ` (try ${String(s.retry + 1)})` 
 const SENTENCES: Partial<Record<Step, string | ((s: FlightStep) => string)>> = {
   request: "The pilot asked for a flight.",
   "practice brief": "Our code drew the aim, the Collins concept and the client's name.",
+  "preparation opened": "Our code opened a new preparation in the package store.",
   bundle: "Our code composed the Collins Evidence Bundle.",
   "package designer": (s) =>
-    `The Package Designer wrote ${s.turnIndex === 1 ? "the scene, the client and the facts" : "how the flight will be judged"} for package ${s.attempt}${again(s)}.`,
-  "package quality gate": (s) => `The Package Quality Gate gave its findings on package ${s.attempt}${again(s)}.`,
+    `The Package Designer wrote ${s.turnIndex === 1 ? "the scene, the client and the facts" : "how the flight will be judged"} for package ${packageOf(s)}${again(s)}.`,
+  "package quality gate": (s) => `The Package Quality Gate gave its findings on package ${packageOf(s)}${again(s)}.`,
   "package loop exhausted": "The Gate sent the third package back too, so no flight was prepared.",
   "preparation failed": "The preparation failed for good, so no flight was prepared.",
   "scene shown": "The pilot opened the flight and saw the scene.",
@@ -103,14 +124,20 @@ function eventSentence(s: FlightStep): string | undefined {
   const e = s.event;
   if (e.step === "code checks") {
     const failed = e.data.checks.filter((c) => !c.passed).length;
-    return `Our code checked package ${e.attempt}: ${failed === 0 ? "every check passed" : `${String(failed)} failed`}.`;
+    return `Our code checked package ${packageOf(s)}: ${failed === 0 ? "every check passed" : `${String(failed)} failed`}.`;
   }
   if (e.step === "quality gate report") {
     const reasons = e.data.blockingReasons.length;
     return e.data.verdict === "approve"
-      ? `Package ${e.attempt} was approved.`
-      : `Package ${e.attempt} was sent back, for ${String(reasons)} reason${reasons === 1 ? "" : "s"}.`;
+      ? `Package ${packageOf(s)} was approved.`
+      : `Package ${packageOf(s)} was sent back, for ${String(reasons)} reason${reasons === 1 ? "" : "s"}.`;
   }
+  if (e.step === "practice brief" && e.preparationId !== undefined)
+    return "The Practice Brief the package was made for.";
+  if (e.step === "preparation chosen")
+    return e.data.from === "generation"
+      ? "No stored package met the need, so our code had one generated."
+      : "A package in the package store met the need, so nothing was generated.";
   if (e.step === "package flown") return `Package ${e.data.packageAttempt} became the flight.`;
   return undefined;
 }

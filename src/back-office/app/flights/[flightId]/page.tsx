@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ConversationView } from "../../../conversation-view";
 import { FlightMap } from "../../../flight-map";
-import { OPEN_ANYWAY, startedInWords, storyInWords } from "../../../flight-words";
+import { closedBadge, openAnywayWords, OPEN_ANYWAY, startedInWords, storyInWords } from "../../../flight-words";
 import { FindInFlight, WhoWasGivenWhat } from "../../../given-and-found";
 import { mapSteps } from "../../../map-steps";
 import { NOTE_WORDS } from "../../../note-words";
@@ -45,12 +45,14 @@ export default async function Flight({
   if (read.kind === "closed while active")
     return (
       <main className="mx-auto mt-16 max-w-xl space-y-4 rounded-xl border border-border bg-card p-8">
-        <span className="rounded-full bg-primary px-2 py-0.5 text-sm text-primary-foreground">Active</span>
-        <h1 className="text-xl font-semibold">{OPEN_ANYWAY.title}</h1>
+        <span className="rounded-full bg-primary px-2 py-0.5 text-sm text-primary-foreground">
+          {closedBadge(read.facts.stands)}
+        </span>
+        <h1 className="text-xl font-semibold">{openAnywayWords(read.facts.stands).title}</h1>
         <p>
-          {read.facts.pilot} started it {startedInWords(read.facts.startedAt)}; it stands {read.facts.stands}.
+          {read.facts.pilot}, {startedInWords(read.facts.startedAt)}: {read.facts.stands}.
         </p>
-        <p>{OPEN_ANYWAY.shows}</p>
+        <p>{openAnywayWords(read.facts.stands).shows}</p>
         <p className="font-semibold">{OPEN_ANYWAY.own}</p>
         <form className="flex gap-2">
           <Link href="/" className="rounded-md border border-border px-3 py-1.5">
@@ -111,9 +113,9 @@ export default async function Flight({
         Every flight
       </Link>
       <h1 className="text-2xl font-semibold">
-        Flight started {startedInWords(facts.startedAt)}
+        Flight of {startedInWords(facts.startedAt)}
         <span className="ms-3 text-base font-normal text-muted-foreground">
-          {facts.active ? `${OPEN_ANYWAY.opened}, ` : ""}
+          {facts.active ? `${OPEN_ANYWAY.opened(facts.stands)}, ` : ""}
           {facts.stands}
         </span>
       </h1>

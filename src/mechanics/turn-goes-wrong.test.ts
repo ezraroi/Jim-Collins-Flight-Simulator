@@ -70,7 +70,7 @@ const badFact = (k: number): ScriptedReply => ({ text: textOf(badTurn(k)) });
 const flown = async () => {
   const pilotId = newPilot();
   const asked = await askForFlight(
-    { pool: database().applicationPool, queue: jobQueue(queue()), clockAndIds },
+    { store: store(), queue: jobQueue(queue()), clockAndIds, texts: TEXTS, collins },
     pilotId,
     "english",
   );

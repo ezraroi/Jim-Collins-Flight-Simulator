@@ -2,14 +2,16 @@ import { FlightEvent, type FlightRecord, type Step } from "@/authored/flight-rec
 import { jobFlight, keyAt, written } from "./flight-record-store";
 import type { JobQueue } from "./jobs";
 import { log, type WriteLine } from "./log";
+import { nextFlight, type PackageStoreServices } from "./package-store";
 import type { PilotDirectory } from "./pilot-directory";
 import { notOk, ok, type Result } from "./result";
+import { SCREEN_STEPS } from "./screen-state";
 import { stampNow, type SessionAnalyzerServices } from "./session-analyzer";
 import { nextRunRetry, sessionAnalyzerStands, type SessionAnalyzerStands } from "./session-analyzer-stands";
 import { hasUsedReport } from "./post-flight-job";
 import { OWES_SHARED_QUOTES_STEPS, owesSharedQuotes, SHARED_QUOTES } from "./shared-quotes";
 
-export interface SweepServices extends SessionAnalyzerServices {
+export interface SweepServices extends SessionAnalyzerServices, PackageStoreServices {
   queue: JobQueue;
   pilots: Pick<PilotDirectory, "pilotIds">;
 }
@@ -25,6 +27,7 @@ const OWED_AFTER_THE_FLIGHT = [
 
 // MVP §11, *The Run Harness*
 const LIGHT_STEPS = [
+  ...SCREEN_STEPS,
   "end flight",
   SHARED_QUOTES,
   ...OWED_AFTER_THE_FLIGHT,
@@ -76,9 +79,14 @@ async function flightStanding(
   };
 }
 
-async function pilotStanding(services: ReadServices, pilotId: string, now: string): Promise<Standing[]> {
+async function pilotStanding(
+  services: ReadServices,
+  pilotId: string,
+  flights: readonly FlightRecord[],
+  now: string,
+): Promise<Standing[]> {
   const standing: Standing[] = [];
-  for (const [flightId, steps] of byFlight(await services.store.pilotFlights(pilotId, LIGHT_STEPS))) {
+  for (const [flightId, steps] of byFlight(flights)) {
     if (!has(steps, "end flight")) continue;
     const flight = await flightStanding(services, pilotId, flightId, steps, now);
     if (flight !== undefined) standing.push(flight);
@@ -89,14 +97,18 @@ async function pilotStanding(services: ReadServices, pilotId: string, now: strin
 async function endedFlightsStanding(services: ReadServices) {
   const now = services.clockAndIds.now();
   const standing: Standing[] = [];
-  for (const pilotId of await services.pilots.pilotIds())
-    standing.push(...(await pilotStanding(services, pilotId, now)));
-  return { now, standing };
+  const pilots: FlightRecord[][] = [];
+  for (const pilotId of await services.pilots.pilotIds()) {
+    const flights = await services.store.pilotFlights(pilotId, LIGHT_STEPS);
+    pilots.push(flights);
+    standing.push(...(await pilotStanding(services, pilotId, flights, now)));
+  }
+  return { now, standing, pilots };
 }
 
 // MVP §11, *The Run Harness*
 export async function sweep(services: SweepServices, write?: WriteLine): Promise<void> {
-  const { now, standing } = await endedFlightsStanding(services);
+  const { now, standing, pilots } = await endedFlightsStanding(services);
   let due = 0;
   for (const flight of standing) {
     // MVP §11, *The Run Harness*
@@ -107,6 +119,13 @@ export async function sweep(services: SweepServices, write?: WriteLine): Promise
     const retry = owedJob(flight, now);
     if (retry === undefined) continue;
     await services.queue.send("session-analyzer", { flightId: flight.flightId, retry });
+    due++;
+  }
+  // MVP §8
+  for (const flights of pilots) {
+    const next = await nextFlight(services, flights);
+    if (next?.standing.stands !== "retired") continue;
+    await services.queue.send("prepare-flight", { flightId: next.flightId });
     due++;
   }
   log({ level: "info", event: "sweep", flights: standing.length, due }, write);

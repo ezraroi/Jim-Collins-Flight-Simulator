@@ -13,6 +13,7 @@ import { DisputeTalkOutput, FeedbackRecord, RecordedDisputeDecisionOutput } from
 import type { FlightLanguage } from "@/authored/flight-languages";
 import { FlightPackage, RecordedPackageContent } from "@/authored/flight-package.schema";
 import {
+  KEY_PARTS,
   keyOf,
   MODEL_CALL_STEPS,
   type FlightEvent,
@@ -61,7 +62,32 @@ function usedCall<S extends ModelStep>(record: FlightRecord, step: S, attempt = 
 /** IF-38 */
 export const languageOf = (record: FlightRecord): FlightLanguage => one(record, "request").data.language;
 
-const brief = (record: FlightRecord): PracticeBrief => one(record, "practice brief").data;
+/** MVP §11, *The Run Harness*; ADR 0003 */
+export const standingPreparation = (record: FlightRecord): string | undefined =>
+  eventsOf(record, "preparation chosen").at(-1)?.data.preparationId;
+
+/** ADR 0003 */
+export function onStandingPreparation(record: FlightRecord): FlightRecord {
+  const standing = standingPreparation(record);
+  return record.filter((e) => e.preparationId === undefined || e.preparationId === standing);
+}
+
+/** ADR 0003 */
+export function onItsOwnPreparations(record: FlightRecord): FlightRecord {
+  const stored = eventsOf(record, "preparation chosen").filter((e) => e.data.from === "the package store");
+  return record.filter((e) => !stored.some((chosen) => chosen.data.preparationId === e.preparationId));
+}
+
+/** ADR 0003 */
+export const onEachPreparation = (record: FlightRecord): FlightRecord[] =>
+  [...new Set(record.filter((e) => KEY_PARTS[e.step].attempt === "package").map((e) => e.preparationId))].map((id) =>
+    record.filter((e) => e.preparationId === undefined || e.preparationId === id),
+  );
+
+/** MVP §5; ADR 0003 */
+const madeFor = (record: FlightRecord): PracticeBrief =>
+  eventsOf(record, "practice brief").find((e) => e.preparationId !== undefined)?.data ??
+  one(record, "practice brief").data;
 const bundle = (record: FlightRecord): CollinsEvidenceBundle => one(record, "bundle").data;
 
 export const usedDesignerTurn = (record: FlightRecord, attempt: string, turn: 1 | 2) =>
@@ -84,7 +110,7 @@ const WrittenPart = z
 export function builtPackage(record: FlightRecord, attempt: string): FlightPackage {
   const first = usedDesignerTurn(record, attempt, 1);
   const second = usedDesignerTurn(record, attempt, 2);
-  const b = brief(record);
+  const b = madeFor(record);
   const content = RecordedPackageContent.parse({
     ...WrittenPart.parse(first.data.output),
     ...WrittenPart.parse(second.data.output),
@@ -208,6 +234,8 @@ export function feedbackRecord(record: FlightRecord): FeedbackRecord {
         return [{ kind: "acknowledgment", ...base, text: e.data.text }];
       case "request":
       case "practice brief":
+      case "preparation chosen":
+      case "preparation opened":
       case "bundle":
       case "package designer":
       case "code checks":
@@ -454,14 +482,17 @@ export function waits(record: FlightRecord): { from: string; to: string; seconds
   return out;
 }
 
+/** PS-03 */
+const reachedTheRuntime = (record: FlightRecord) => hasStep(record, "scene shown") && hasStep(record, "package flown");
+
 export function flightHistory(records: readonly FlightRecord[], pilotId: string): FlightHistoryEntry[] {
   return records
-    .filter((r) => r[0]?.pilotId === pilotId && eventsOf(r, "package flown").length > 0)
-    .sort((a, b) => Date.parse(one(a, "package flown").at) - Date.parse(one(b, "package flown").at))
+    .filter((r) => r[0]?.pilotId === pilotId && reachedTheRuntime(r))
+    .sort((a, b) => Date.parse(one(a, "scene shown").at) - Date.parse(one(b, "scene shown").at))
     .map((r) => {
       const pkg = flownPackage(r);
       assert(pkg !== null);
-      const b = brief(r);
+      const b = madeFor(r);
       return {
         aim: b.aim,
         conceptId: b.collinsRetrievalDirection.conceptId,
@@ -477,11 +508,11 @@ export function lastFlownPackageOnAim(
   aim: string,
 ): FlightPackage | null {
   const flown = records
-    .filter((r) => r[0]?.pilotId === pilotId && eventsOf(r, "package flown").length > 0)
+    .filter((r) => r[0]?.pilotId === pilotId && reachedTheRuntime(r))
     .map((r) => {
       const pkg = flownPackage(r);
       assert(pkg !== null);
-      return { at: Date.parse(one(r, "package flown").at), pkg };
+      return { at: Date.parse(one(r, "scene shown").at), pkg };
     })
     .filter((x) => x.pkg.references.capability === aim)
     .sort((a, b) => a.at - b.at);

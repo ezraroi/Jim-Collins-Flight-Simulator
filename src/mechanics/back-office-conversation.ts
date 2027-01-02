@@ -12,6 +12,7 @@ import {
   flownPackage,
   hasStep,
   languageOf,
+  onStandingPreparation,
   undeclaredHelpComparison,
 } from "./flight-record-views";
 import { openingCard, type OpeningCard } from "./opening-card";
@@ -86,7 +87,7 @@ interface CorrectedDebrief {
 }
 
 export interface ConversationReading {
-  language: FlightLanguage;
+  language: FlightLanguage | null;
   // IF-07
   scene: { card: OpeningCard; key: string | null; at: string | null; marks: TurnMark[] } | null;
   turns: ConversationTurn[];
@@ -199,7 +200,8 @@ export function conversationReading(record: FlightRecord, notes: readonly NoteOn
       ],
     };
   });
-  const pkg = flownPackage(record);
+  const standing = onStandingPreparation(record);
+  const pkg = flownPackage(standing);
   const sceneShown = record.find((e) => e.step === "scene shown");
   const sceneMarks: TurnMark[] = [];
   const scene =
@@ -267,16 +269,16 @@ export function conversationReading(record: FlightRecord, notes: readonly NoteOn
     const fold = FOLDS.find((f) => f === places[keyOf(e)]);
     if (fold !== undefined) folds[fold].push(keyOf(e));
   }
-  const consolidation = hasStep(record, "end flight") ? consolidationStands(record[0]?.flightId ?? "", record) : null;
+  const consolidation = hasStep(record, "end flight") ? consolidationStands(record[0]?.flightId ?? "", standing) : null;
   return {
-    language: languageOf(record),
+    language: hasStep(record, "request") ? languageOf(record) : null,
     scene,
     turns,
     ending: endingOf(record, turns.filter((t) => t.from === "pilot").length),
     places,
     folds,
     packages: {
-      written: new Set(record.filter((e) => e.step === "package designer").map((e) => e.attempt)).size,
+      written: new Set(eventsOf(record, "package designer").map((e) => keyOf({ ...e, turnIndex: 0, retry: 0 }))).size,
       sentBack: record.filter((e) => e.step === "quality gate report" && e.data.verdict !== "approve").length,
     },
     consolidation: consolidation?.stands === "shown" ? consolidationPilotView(consolidation.consolidation) : null,

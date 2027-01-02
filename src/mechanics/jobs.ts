@@ -9,9 +9,15 @@ const firstRetry = z.number().int().min(0).multipleOf(MODEL_CALL_ATTEMPTS);
 
 // L4
 const SCHEMAS = {
-  "preparation-failed": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS).optional() }).strict(),
+  "preparation-failed": z
+    .object({ flightId: id, preparationId: id.optional(), attempt: z.enum(PACKAGE_ATTEMPTS).optional() })
+    .strict(),
+  "prepare-next-flight": z.object({ flightId: id }).strict(),
   "prepare-flight": z.object({ flightId: id }).strict(),
-  "package-attempt": z.object({ flightId: id, attempt: z.enum(PACKAGE_ATTEMPTS) }).strict(),
+  // L8
+  "package-attempt": z
+    .object({ flightId: id, preparationId: id.optional(), attempt: z.enum(PACKAGE_ATTEMPTS) })
+    .strict(),
   "consolidation-failed": z.object({ flightId: id, retry: firstRetry.optional() }).strict(),
   consolidation: z.object({ flightId: id, retry: firstRetry }).strict(),
   "debrief-failed": z.object({ flightId: id, retry: firstRetry.optional() }).strict(),
@@ -46,6 +52,7 @@ const QUEUE_OPTIONS = { retryLimit: 2, retryDelay: 5, retryBackoff: true, expire
 
 export const QUEUES: Record<JobName, typeof QUEUE_OPTIONS & { deadLetter?: JobName; policy?: "exclusive" }> = {
   "preparation-failed": QUEUE_OPTIONS,
+  "prepare-next-flight": QUEUE_OPTIONS,
   "prepare-flight": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   "package-attempt": { ...QUEUE_OPTIONS, deadLetter: "preparation-failed" },
   "consolidation-failed": QUEUE_OPTIONS,

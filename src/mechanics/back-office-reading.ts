@@ -36,8 +36,12 @@ import {
   hasStep,
   isModelCall,
   isUsed,
+  onEachPreparation,
+  onItsOwnPreparations,
+  onStandingPreparation,
   qualityGateReport,
   sessionEvidencePackage,
+  standingPreparation,
   undeclaredHelpComparison,
   waits,
 } from "./flight-record-views";
@@ -45,7 +49,7 @@ import { loadModels } from "./models";
 import { pilotDirectory, pilotsShown, type PilotsShown } from "./pilot-directory";
 import { hasUsedReport } from "./post-flight-job";
 import { notOk, notOkWith, ok } from "./result";
-import { isActiveFlight } from "./screen-state";
+import { isClosedInTheBackOffice } from "./screen-state";
 import { accountNames } from "./sign-in/better-auth-sign-in";
 
 export interface Flags {
@@ -112,6 +116,8 @@ export interface FlightStep extends Mark {
   declaredHelp: boolean;
   undeclaredHelp: boolean;
   retryOf: string | null;
+  // ADR 0003
+  packageNumber: number | null;
   given: string[];
   follows: string[];
   passedTo: string[];
@@ -121,7 +127,7 @@ export interface FlightStep extends Mark {
 // #178; MVP §11, *The Run Harness*
 export interface PreparedPackage {
   number: number;
-  result: "flown" | "sent back" | "not finished";
+  result: "flown" | "approved" | "sent back" | "not finished";
   steps: string[];
   designerTurns: { turnIndex: number; tries: string[] }[];
 }
@@ -231,11 +237,12 @@ const undeclaredTurns = (record: FlightRecord): number[] => {
 };
 
 function flagsOf(record: FlightRecord): Flags {
+  const own = onItsOwnPreparations(record);
   const opened = eventsOf(record, "feedback opened");
   const disputes = opened.filter((e) => e.data.target.kind !== "flight").length;
   return {
-    refusals: refusalsOf(record),
-    sentBack: eventsOf(record, "quality gate report").filter((e) => e.data.verdict !== "approve").length,
+    refusals: refusalsOf(own),
+    sentBack: eventsOf(own, "quality gate report").filter((e) => e.data.verdict !== "approve").length,
     missingDebrief: hasStep(record, "end flight") && !hasStep(record, "debrief shown"),
     undeclaredHelp: undeclaredTurns(record),
     packageProblem: packageProblemRecorded(record),
@@ -276,7 +283,10 @@ function sectionsOf(record: FlightRecord): (at: number) => Section {
 }
 
 const FOLLOWS: Partial<Record<Step, Step[][]>> = {
+  request: [],
   "practice brief": [["request"]],
+  "preparation chosen": [["practice brief"]],
+  "preparation opened": [["preparation chosen"]],
   bundle: [["practice brief"]],
   "code checks": [["package designer"]],
   "quality gate report": [["package quality gate"], ["code checks"]],
@@ -295,37 +305,55 @@ const FOLLOWS: Partial<Record<Step, Step[][]>> = {
   "debrief closed": [["debrief shown", "consolidation closed"]],
 };
 
+const FOLLOWS_IN_A_PREPARATION: Step[][] = [["preparation opened"]];
+
+const samePlace = (a: FlightEvent, b: FlightEvent) => a.preparationId === b.preparationId && a.attempt === b.attempt;
+
 function followsOf(record: FlightRecord, at: number): FlightEvent[] {
   const e = record[at];
   if (e === undefined) return [];
   const before = record.slice(0, at);
   const done = (x: FlightEvent) => !isModelCall(x) || isUsed(x);
-  const rules = FOLLOWS[e.step];
+  const ofItsPreparation = e.step === "practice brief" && e.preparationId !== undefined;
+  const rules = ofItsPreparation ? FOLLOWS_IN_A_PREPARATION : FOLLOWS[e.step];
   if (rules === undefined) {
-    const previous = before.findLast((x) => e.attempt !== "" && x.attempt === e.attempt) ?? before.at(-1);
+    const previous = before.findLast((x) => e.attempt !== "" && samePlace(x, e)) ?? before.at(-1);
     return previous === undefined ? [] : [previous];
   }
   const samePackage = KEY_PARTS[e.step].attempt === "package";
   return rules.flatMap((after) => {
-    const found = before.findLast(
-      (x) => after.includes(x.step) && done(x) && (!samePackage || x.attempt === e.attempt),
-    );
+    const found = before.findLast((x) => after.includes(x.step) && done(x) && (!samePackage || samePlace(x, e)));
     return found === undefined ? [] : [found];
   });
+}
+
+type PackagePlace = Pick<FlightEvent, "preparationId" | "attempt">;
+
+function packagePlaces(record: FlightRecord): PackagePlace[] {
+  const places: PackagePlace[] = [];
+  for (const e of record)
+    if (KEY_PARTS[e.step].attempt === "package" && packageNumberOf(places, e) === null)
+      places.push({ preparationId: e.preparationId, attempt: e.attempt });
+  return places;
+}
+
+function packageNumberOf(places: readonly PackagePlace[], e: FlightEvent): number | null {
+  if (KEY_PARTS[e.step].attempt !== "package") return null;
+  const at = places.findIndex((p) => p.preparationId === e.preparationId && p.attempt === e.attempt);
+  return at === -1 ? null : at + 1;
 }
 
 function stepOf(record: FlightRecord) {
   const sectionOf = sectionsOf(record);
   const undeclared = new Set(undeclaredTurns(record));
   const keys = new Set(record.map(keyOf));
+  const packages = packagePlaces(record);
   return (e: FlightEvent, at: number): FlightStep => {
     const model = isModelCall(e);
     const parts = model ? LightContext.parse(e.data.context).parts : null;
     const previous =
       model && e.retry > 0
-        ? record
-            .slice(0, at)
-            .findLast((x) => x.step === e.step && x.attempt === e.attempt && x.turnIndex === e.turnIndex)
+        ? record.slice(0, at).findLast((x) => x.step === e.step && samePlace(x, e) && x.turnIndex === e.turnIndex)
         : undefined;
     const turn = e.step === "runtime" ? RuntimeTurn.safeParse(e.data.output) : undefined;
     const move = turn?.success === true ? turn.data.move : null;
@@ -343,6 +371,7 @@ function stepOf(record: FlightRecord) {
       voice: move?.voice ?? null,
       declaredHelp: move !== null && move.scaffold !== null,
       undeclaredHelp: e.step === "runtime" && e.data.outcome === "delivered" && undeclared.has(e.turnIndex),
+      packageNumber: packageNumberOf(packages, e),
       retryOf: previous === undefined ? null : keyOf(previous),
       given: parts === null ? [] : [...new Set(parts.map((p) => p.version).filter((v) => keys.has(v)))],
       follows: model ? [] : followsOf(record, at).map(keyOf),
@@ -366,14 +395,23 @@ function stepsOf(record: FlightRecord): FlightStep[] {
 
 function packagesOf(record: FlightRecord): PreparedPackage[] {
   const flown = eventsOf(record, "package flown")[0]?.data.packageAttempt;
-  const ofPackages = record.filter((e) => KEY_PARTS[e.step].attempt === "package");
-  return [...new Set(ofPackages.map((e) => e.attempt))].map((attempt) => {
-    const events = ofPackages.filter((e) => e.attempt === attempt);
+  const standing = standingPreparation(record);
+  return packagePlaces(record).map(({ preparationId, attempt }, at) => {
+    const events = record.filter(
+      (e) => KEY_PARTS[e.step].attempt === "package" && e.preparationId === preparationId && e.attempt === attempt,
+    );
     const turns = eventsOf(events, "package designer");
-    const sentBack = eventsOf(events, "quality gate report").some((e) => e.data.verdict !== "approve");
+    const [report] = eventsOf(events, "quality gate report");
+    const isFlown = preparationId === standing && attempt === flown;
     return {
-      number: Number(attempt),
-      result: attempt === flown ? "flown" : sentBack ? "sent back" : "not finished",
+      number: at + 1,
+      result: isFlown
+        ? "flown"
+        : report === undefined
+          ? "not finished"
+          : report.data.verdict === "approve"
+            ? "approved"
+            : "sent back",
       steps: events.map(keyOf),
       designerTurns: [...new Set(turns.map((e) => e.turnIndex))].map((turnIndex) => ({
         turnIndex,
@@ -388,14 +426,16 @@ const usedCallAt = (record: FlightRecord, step: Step, attempt = "") =>
 
 function viewsOf(record: FlightRecord): BuiltViews {
   return {
-    flightPackage: flownPackage(record),
-    qualityGateReports: eventsOf(record, "quality gate report")
-      .filter(
-        (e) =>
-          usedCallAt(record, "package quality gate", e.attempt) &&
-          record.some((c) => c.step === "code checks" && c.attempt === e.attempt),
-      )
-      .map((e) => qualityGateReport(record, e.attempt)),
+    flightPackage: flownPackage(onStandingPreparation(record)),
+    qualityGateReports: onEachPreparation(record).flatMap((prepared) =>
+      eventsOf(prepared, "quality gate report")
+        .filter(
+          (e) =>
+            usedCallAt(prepared, "package quality gate", e.attempt) &&
+            prepared.some((c) => c.step === "code checks" && c.attempt === e.attempt),
+        )
+        .map((e) => qualityGateReport(prepared, e.attempt)),
+    ),
     evaluationReports: hasUsedReport(record) ? evaluationReports(record) : [],
     sessionEvidencePackage:
       hasStep(record, "session evidence package") && usedCallAt(record, "session analyzer")
@@ -405,7 +445,7 @@ function viewsOf(record: FlightRecord): BuiltViews {
 }
 
 function flightAtAGlance(record: FlightRecord): Pick<FlightStory, "aim" | "clientName" | "turns"> {
-  const brief = eventsOf(record, "practice brief")[0]?.data;
+  const brief = eventsOf(onStandingPreparation(record), "practice brief").at(-1)?.data;
   return {
     aim: brief?.aim ?? null,
     clientName: brief?.scenarioVariationConstraints.simulatedClientName ?? null,
@@ -426,25 +466,25 @@ function storyOf(record: FlightRecord, pilot: string): FlightStory {
 }
 
 function factsOf(record: FlightRecord, shown: ReadonlyMap<string, string>): KeyFacts {
-  const request = eventsOf(record, "request")[0];
-  if (request === undefined) throw new Error("a flight in the record has no request");
+  const began = eventsOf(record, "request")[0] ?? record[0];
+  if (began === undefined) throw new Error("a flight in the record has no event");
   return {
-    flightId: request.flightId,
-    pilotId: request.pilotId,
-    pilot: pilotShown(shown, request.pilotId),
-    startedAt: request.at,
+    flightId: began.flightId,
+    pilotId: began.pilotId,
+    pilot: pilotShown(shown, began.pilotId),
+    startedAt: began.at,
     stands: standsOf(new Set(record.map((e) => e.step))),
   };
 }
 
 function listedFlight(record: FlightRecord, shown: ReadonlyMap<string, string>): ListedFlight {
   const facts = factsOf(record, shown);
-  if (isActiveFlight(record)) return { ...facts, active: true };
+  if (isClosedInTheBackOffice(record)) return { ...facts, active: true };
   return {
     ...facts,
     active: false,
     ...flightAtAGlance(record),
-    modelCalls: record.filter(isModelCall).length,
+    modelCalls: onItsOwnPreparations(record).filter(isModelCall).length,
     flags: flagsOf(record),
     shape: stepsAndNotes(record).steps.map(markOf),
   };
@@ -505,7 +545,7 @@ export function backOfficeReading({
         .flatMap((record): ListedNote[] => {
           const pilot = factsOf(record, shown).pilot;
           return notesOf(record).map((note) =>
-            isActiveFlight(record)
+            isClosedInTheBackOffice(record)
               ? {
                   active: true,
                   pilot,
@@ -523,12 +563,12 @@ export function backOfficeReading({
     addNote: async (flightId, { writtenBy, text, on, number }, { openAnyway }) => {
       const unwritten: Exclude<NoteWriting, { kind: "written" } | { kind: "not written" }>[] = [];
       const written = await store.appendTo(flightId, (record) => {
-        const request = eventsOf(record, "request")[0];
-        if (request === undefined) {
+        const [first] = record;
+        if (first === undefined) {
           unwritten.push({ kind: "no such flight" });
           return notOk("no such flight");
         }
-        if (isActiveFlight(record) && !openAnyway) {
+        if (isClosedInTheBackOffice(record) && !openAnyway) {
           unwritten.push({ kind: "closed while active", facts: { ...factsOf(record, new Map()), active: true } });
           return notOk("closed while active");
         }
@@ -547,7 +587,7 @@ export function backOfficeReading({
           attempt: String(next),
           turnIndex: 0,
           retry: 0,
-          pilotId: request.pilotId,
+          pilotId: first.pilotId,
           at: clockAndIds.now(),
           data: {
             writtenBy,
@@ -557,6 +597,7 @@ export function backOfficeReading({
                 ? ("the flight" as const)
                 : {
                     flightId,
+                    ...(step.preparationId === undefined ? {} : { preparationId: step.preparationId }),
                     step: step.step,
                     attempt: step.attempt,
                     turnIndex: step.turnIndex,
@@ -581,14 +622,14 @@ export function backOfficeReading({
       const [record] = await store.summarizedFlights({ flightId });
       if (record === undefined) return { kind: "no such flight" };
       const facts = factsOf(record, await shownPilots());
-      if (isActiveFlight(record) && !openAnyway)
+      if (isClosedInTheBackOffice(record) && !openAnyway)
         return { kind: "closed while active", facts: { ...facts, active: true } };
       const { steps } = stepsAndNotes(record);
       const notes = notesOf(record);
       return {
         kind: "open",
         flight: {
-          facts: { ...facts, active: isActiveFlight(record) },
+          facts: { ...facts, active: isClosedInTheBackOffice(record) },
           notes,
           nextNote: nextNoteOf(record),
           story: storyOf(steps, facts.pilot),
@@ -603,7 +644,7 @@ export function backOfficeReading({
       const [record] = await store.summarizedFlights({ flightId });
       if (record === undefined) return { kind: "no such flight" };
       const facts = factsOf(record, await shownPilots());
-      if (isActiveFlight(record) && !openAnyway)
+      if (isClosedInTheBackOffice(record) && !openAnyway)
         return { kind: "closed while active", facts: { ...facts, active: true } };
       const { steps: events } = stepsAndNotes(record);
       const steps = stepsOf(events);
@@ -619,7 +660,7 @@ export function backOfficeReading({
       return {
         kind: "open",
         step: openedStep({
-          record: events,
+          record: onStandingPreparation(events),
           steps,
           at,
           event: await readWhole(found.event),

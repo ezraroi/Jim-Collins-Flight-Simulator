@@ -48,7 +48,14 @@ const clockAndIds: ClockAndIds = {
 let pilots = 0;
 const newPilot = () => `f0000000-0000-4000-8000-${String(++pilots).padStart(12, "0")}`;
 const store = () => flightRecordStore(database().application);
-const acts = () => ({ store: store(), clockAndIds, pool: database().applicationPool, queue: jobQueue(queue()) });
+const acts = () => ({
+  store: store(),
+  clockAndIds,
+  texts,
+  collins,
+  pool: database().applicationPool,
+  queue: jobQueue(queue()),
+});
 const silent: TurnSink = { voice: () => undefined, words: () => undefined, restart: () => undefined };
 
 async function flownTo(step: "end flight" | "debrief shown") {

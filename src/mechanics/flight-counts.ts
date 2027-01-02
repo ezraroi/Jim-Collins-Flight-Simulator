@@ -13,20 +13,23 @@ export interface FlightCounts {
 }
 
 // #177
-export type Stands = "preparing" | "open" | "ended" | "debriefed" | "no flight prepared";
+export type Stands = "waiting for its pilot" | "preparing" | "open" | "ended" | "debriefed" | "no flight prepared";
 
 export const standsOf = (steps: ReadonlySet<Step>): Stands =>
   NO_FLIGHT_STEPS.some((step) => steps.has(step))
     ? "no flight prepared"
-    : steps.has("debrief shown")
-      ? "debriefed"
-      : steps.has("end flight")
-        ? "ended"
-        : steps.has("package flown")
-          ? "open"
-          : "preparing";
+    : !steps.has("request")
+      ? "waiting for its pilot"
+      : steps.has("debrief shown")
+        ? "debriefed"
+        : steps.has("end flight")
+          ? "ended"
+          : steps.has("package flown")
+            ? "open"
+            : "preparing";
 
 const COUNTED: Record<Stands, keyof FlightCounts | undefined> = {
+  "waiting for its pilot": undefined,
   preparing: "running",
   open: "running",
   ended: "ended",

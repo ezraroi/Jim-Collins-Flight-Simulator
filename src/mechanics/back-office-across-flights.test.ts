@@ -3,6 +3,7 @@ import { FlightEvent, MODEL_CALL_STEPS, type Step } from "@/authored/flight-reco
 import { loadAuthoredTexts, ROLE_CONTRACT_FILES } from "./authored-texts";
 import { fakeAnthropic } from "./fake-anthropic";
 import type { JobQueue } from "./jobs";
+import { loadCollins } from "./collins";
 import { loadModels } from "./models";
 import { sweep } from "./sweep";
 import { acrossFlights, type Count } from "./back-office-across-flights";
@@ -30,6 +31,7 @@ const services = () => ({
   shownPilots: () => Promise.resolve(PILOT_NAMES),
   texts: TEXTS,
   models: MODELS,
+  collins: loadCollins(),
   clockAndIds,
   pilots: { pilotIds: () => Promise.resolve([...PILOTS]) },
   queue: () => Promise.resolve(queue),
