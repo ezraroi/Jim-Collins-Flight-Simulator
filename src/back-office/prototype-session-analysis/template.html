@@ -33,6 +33,7 @@ mark{background:var(--hi);color:inherit;border-radius:3px;cursor:pointer;padding
 .mv{font-size:14px;display:grid;gap:4px;padding:10px 14px;background:var(--mut);border-radius:14px}
 /* A */ .row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}.side{display:grid;gap:10px}.pair{display:grid;gap:14px}
 /* B */ .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}.pane{position:sticky;top:12px;max-height:calc(100vh - 110px);overflow:auto;display:grid;gap:12px;padding:4px}.item{display:block;width:100%;text-align:start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px}.item small{display:block;color:var(--dim);font-size:13px}.grp{display:grid;gap:7px}
+.lvl{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}.gl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.gl p{font-size:13px;line-height:1.35;color:var(--dim)}.gl b{display:block;font-size:24px;line-height:1.3;color:var(--ink)}.item{display:flex;gap:10px}.item i{font-style:normal;color:var(--pri);width:12px;flex:none}.item.on{background:var(--mut)}.item .flag{color:var(--bad)}.ln{display:grid;gap:7px}.fold summary{cursor:pointer;font-weight:600;padding:6px 0}.fold h3:empty{display:none}@media(max-width:860px){.gl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* C */ .strip{display:flex;gap:6px;flex-wrap:wrap}.strip button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:7px 13px;text-align:start;min-width:104px;font-size:14px}.strip button small{display:block;font-size:13px;color:var(--dim)}.strip .has{border-color:var(--pri)}.strip .on{background:var(--pri);color:#fff}.strip .on small{color:#fff}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}.three>section{display:grid;gap:10px}.half{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 #bar{position:fixed;bottom:16px;inset-inline:0;margin:auto;width:fit-content;max-width:94vw;display:flex;align-items:center;gap:4px;background:#111827;color:#fff;border-radius:99px;padding:5px;z-index:9}#bar button{background:none;border:0;color:#fff;min-width:44px;height:44px;border-radius:99px;font-size:18px}#bar button:hover{background:#374151}#bar span{padding:0 8px;font-weight:600;font-size:14px}
@@ -51,7 +52,7 @@ mark{background:var(--hi);color:inherit;border-radius:3px;cursor:pointer;padding
 <script>
 {
 const DATA=/*DATA*/;
-const V=[['margin','A: judgments beside the turns'],['list','B: list of judgments, conversation beside it'],['step','C: one turn at a time, three voices']];
+const V=[['margin','A: judgments beside the turns'],['list','B (chosen): whole flight first, then single turns'],['step','C: one turn at a time, three voices']];
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let v=0,F='02',on=null,cur=null,writing=null;const notes={};
 const rx=q=>new RegExp(q.trim().split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'));
@@ -91,9 +92,13 @@ const unknow=d=>`<ul style="margin:0;padding-inline-start:20px">${d.sa.unknowabl
 const of=(C,t)=>C.filter(c=>c.type===t);
 const sum=(d,C)=>`<div class="box"><div class="sum"><section><h2>What the pilot did</h2>${of(C,'Observation').map(c=>card(c,C)).join('')}</section><section><h2>How it reads that</h2>${of(C,'Interpretation').map(c=>card(c,C)).join('')}<h2>What this flight cannot show</h2>${unknow(d)}<h2>Tests for a later flight</h2>${of(C,'Test for a later flight').map(c=>card(c,C)).join('')}</section></div></div>`;
 function A(d,C){return sum(d,C)+d.turns.map((t,i)=>{const k=i+1,m=move(t,k,d),cs=C.filter(c=>c.turn===k),ag=agree(k,C,m);return `<div class="row"><div class="pair">${turn('r',k,d,C)}${turn('p',k,d,C)}</div><div class="side">${cs.map(c=>card(c,C)).join('')}<div class="mv"><h3>The Runtime</h3>${m.r}${m.f}${cs.some(c=>/help/i.test(c.type))||m.ev?`<h3>The Evaluator</h3>${m.e}${ag?`<p>${ag}</p>`:''}`:''}</div></div></div>`}).join('')}
-function B(d,C){const sel=C.find(c=>c.id===on)||C.find(c=>c.flag)||C[0];on=sel.id;const G=[['Findings about the Runtime',C.filter(c=>c.flag)],['Declared help',C.filter(c=>c.type==='Declared help'&&!c.flag)],['Interpretations',of(C,'Interpretation')],['Observations',of(C,'Observation')],['Tests for a later flight',of(C,'Test for a later flight')]];
- const extra=sel.turn?(()=>{const m=move(d.turns[sel.turn-1],sel.turn,d),h=/help/i.test(sel.type);return `<div class="mv"><h3>The Runtime, same turn</h3>${m.r}${m.f}${h?`<h3>The Evaluator, same turn</h3>${m.e}<p>${agree(sel.turn,C,m)}</p>`:''}</div>`})():'';
- return `<div class="two"><div class="pane">${G.filter(g=>g[1].length).map(([n,cs])=>`<div class="grp"><h2>${n}</h2>${cs.map(c=>c.id===on?card(c,C)+extra:`<button class="item" data-pick="${c.id}">${c.turn?`<small>Turn ${c.turn}, ${esc(c.type.charAt(0).toLowerCase()+c.type.slice(1))}</small>`:''}${esc(c.title)}</button>`).join('')}</div>`).join('')}<div class="grp"><h2>What this flight cannot show</h2>${unknow(d)}</div></div><div class="pane" id="talk">${d.turns.map((t,i)=>turn('r',i+1,d,C)+turn('p',i+1,d,C)).join('')}</div></div>`}
+function B(d,C){const row=c=>{const o=c.id===on;let x='';if(o&&c.turn){const m=move(d.turns[c.turn-1],c.turn,d),h=/help/i.test(c.type);x=`<div class="mv"><h3>The Runtime, same turn</h3>${m.r}${m.f}${h?`<h3>The Evaluator, same turn</h3>${m.e}<p>${agree(c.turn,C,m)}</p>`:''}</div>`}
+ return `<div class="ln"><button class="item ${o?'on':''}" aria-expanded="${o}" data-pick="${c.id}"><i>${o?'−':'+'}</i><span>${c.turn?`<small class="${c.flag?'flag':''}">Turn ${c.turn}, ${esc(c.type.charAt(0).toLowerCase()+c.type.slice(1))}</small>`:''}${esc(c.turn?(c.quote?`“${c.quote.quote}”`:c.supplied):c.title)}</span></button>${o?card(c,C)+x:''}</div>`};
+ const H=C.filter(c=>/help/i.test(c.type)),und=H.filter(c=>c.id[0]==='h'),n=(k,a,b)=>k?`${k} ${k===1?a:b}`:`no ${b}`,facts=C.filter(c=>c.id[0]==='f'&&c.flag),dis=d.turns.filter((t,i)=>/disagree/.test(agree(i+1,C,move(t,i+1,d)))).length;
+ const T=C.filter(c=>c.turn),grp=(h,cs)=>cs.length?`<div class="grp"><h3>${h}</h3>${cs.map(row).join('')}</div>`:'';
+ const glance=[[H.length-und.length,'declared help'],[und.length,'undeclared help'],[facts.length,facts.length===1?'problem with a fact given':'problems with facts given'],[H.filter(c=>/^new/.test(c.reply)).length+' of '+H.length,'helps followed by new reasoning']];
+ return `<div class="two"><div class="pane"><section class="lvl"><h2>The whole flight</h2><div class="gl">${glance.map(g=>`<p><b>${g[0]}</b>${g[1]}</p>`).join('')}</div><p class="sm dim">${dis?`The Session Analyzer and the Evaluator disagree on undeclared help in ${dis} ${dis===1?'turn':'turns'}.`:'The Session Analyzer and the Evaluator agree on undeclared help.'} Counted by code.</p>${grp('How it reads the flight',of(C,'Interpretation'))}${grp('What the pilot did',of(C,'Observation'))}<details class="fold"><summary>What this flight cannot show (${d.sa.unknowable.length})</summary>${unknow(d)}</details><details class="fold" ${of(C,'Test for a later flight').some(c=>c.id===on)?'open':''}><summary>Tests for a later flight (${of(C,'Test for a later flight').length})</summary>${grp('',of(C,'Test for a later flight'))}</details></section>
+ <section class="lvl"><h2>Single turns</h2>${grp('Findings about the Runtime',T.filter(c=>c.flag))}${grp('Other help',T.filter(c=>!c.flag))}</section></div><div class="pane" id="talk">${d.turns.map((t,i)=>turn('r',i+1,d,C)+turn('p',i+1,d,C)).join('')}</div></div>`}
 function Cc(d,C){const touch=k=>C.filter(c=>c.turn===k),whole=k=>C.filter(c=>!c.turn&&(c.ev||[]).concat(c.against||[]).some(e=>e.at.includes(k)));
  cur??=C.find(c=>c.flag)?.turn??1;const k=cur,t=d.turns[k-1],m=move(t,k,d),cs=touch(k),w=whole(k),ag=agree(k,C,m);
  return `<div class="strip">${d.turns.map((x,i)=>{const n=touch(i+1),f=n.filter(c=>c.flag).length;return `<button class="${n.length?'has':''} ${i+1===k?'on':''}" data-turn="${i+1}">Turn ${i+1}<small>${f?`${f} ${f>1?'findings':'finding'}`:n.length?'declared help':x.move.scaffold?'help':'nothing judged'}</small></button>`}).join('')}</div>
@@ -102,7 +107,7 @@ function Cc(d,C){const touch=k=>C.filter(c=>c.turn===k),whole=k=>C.filter(c=>!c.
  ${w.length?`<h2>Said about the whole flight, resting on this exchange</h2><div class="half">${w.map(c=>card(c,C)).join('')}</div>`:''}
  <details class="box"><summary><b>Everything said about the whole flight</b></summary><div style="padding-top:14px">${sum(d,C).replace('class="box"','')}</div></details>`}
 let st;
-function draw(){st=load();const {d,C}=st;$('title').textContent=d.title;const fl=C.filter(c=>c.flag).length;$('sub').textContent=`${d.turns.length} turns. ${C.length} entries in the analysis, ${fl} of them ${fl===1?'a finding':'findings'} about the Runtime.`;const was=[...document.querySelectorAll('.pane')].map(p=>p.scrollTop);$('view').innerHTML=[A,B,Cc][v](d,C);document.querySelectorAll('.pane').forEach((p,i)=>{p.scrollTop=was[i]??0});if(v===1&&!was.length)place();$('vn').textContent=V[v][1]}
+function draw(){st=load();const {d,C}=st;$('title').textContent=d.title;const fl=C.filter(c=>c.flag).length;$('sub').textContent=`${d.turns.length} turns. ${C.length} entries in the analysis, ${fl} of them ${fl===1?'a finding':'findings'} about the Runtime.`;const was=[...document.querySelectorAll('.pane')].map(p=>p.scrollTop);$('view').innerHTML=[A,B,Cc][v](d,C);document.querySelectorAll('.pane').forEach((p,i)=>{p.scrollTop=was[i]??0});$('vn').textContent=V[v][1]}
 function place(){const q=firstQuote(on),e=q&&$(q),t=$('talk');if(e&&t)t.scrollTop=e.offsetTop-t.offsetTop-12}
 function go(id){const e=$(id);if(!e)return;e.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});e.classList.add('flash');setTimeout(()=>e.classList.remove('flash'),1500)}
 function firstQuote(id){const c=st.C.find(c=>c.id===id),q=c&&quotes(c)[0];return q&&q.at.length?(q.from==='pilot'?'p':'r')+q.at[0]:null}
@@ -111,13 +116,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-
  if(x.save){const t=$('nt').value.trim();if(t)(notes[F+x.save]??=[]).push(t);writing=null;draw();return}
  if(x.turn){cur=+x.turn;on=null;draw();return}
  if(x.go){on=x.c;if(v===2)cur=+x.go.slice(1)||cur;draw();go(x.go);return}
- on=x.pick;const inTalk=b.tagName==='MARK',c=st.C.find(c=>c.id===on);if(v===2&&c.turn)cur=c.turn;draw();const q=firstQuote(on);if(v===1&&!inTalk&&q)go(q);else go('c-'+on)});
+ if(v===1&&b.classList.contains('item')&&on===x.pick){on=null;draw();return}
+ on=x.pick;const inTalk=b.tagName==='MARK',c=st.C.find(c=>c.id===on);if(v===2&&c.turn)cur=c.turn;draw();const q=firstQuote(on);if(v===1&&!inTalk&&q)place();else go('c-'+on)});
 const set=(n,h=1)=>{v=(n+3)%3;on=null;writing=null;draw();if(h)location.hash=V[v][0];scrollTo(0,0)};
 $('prev').onclick=()=>set(v-1);$('next').onclick=()=>set(v+1);
-$('flight').onchange=e=>{F=e.target.value;on=cur=writing=null;draw();if(v===1)place()};
+$('flight').onchange=e=>{F=e.target.value;on=cur=writing=null;draw()};
 addEventListener('keydown',e=>{if(/TEXTAREA|SELECT|INPUT/.test(e.target.tagName))return;if(e.key==='ArrowLeft')set(v-1);if(e.key==='ArrowRight')set(v+1)});
 addEventListener('hashchange',()=>{const i=V.findIndex(x=>'#'+x[0]===location.hash);if(i>=0&&i!==v)set(i,0)});
-const i0=V.findIndex(x=>'#'+x[0]===location.hash);set(i0<0?0:i0,0);
+const i0=V.findIndex(x=>'#'+x[0]===location.hash);set(i0<0?1:i0,0);
 }
 </script>
 </body>
