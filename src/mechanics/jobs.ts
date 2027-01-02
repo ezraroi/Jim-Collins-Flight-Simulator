@@ -71,6 +71,9 @@ const SINGLETON_KEYS: { [N in JobName]?: (data: JobData<N>) => string } = {
   "session-analyzer": (data) => data.flightId,
 };
 
+// MVP §11, *The Run Harness*; #165
+export const PACKAGES_AT_ONCE = 3;
+
 // #106
 const MODEL_STEPS_IN_A_PACKAGE_ATTEMPT = 3;
 const MODEL_STEPS_IN_A_CONSOLIDATION = 1;

@@ -16,6 +16,7 @@ import {
   disputeDecisionExpiry,
   jobQueue,
   packageAttemptExpiry,
+  PACKAGES_AT_ONCE,
   queueSettings,
   sessionAnalyzerExpiry,
   SWEEP_SCHEDULE,
@@ -68,6 +69,7 @@ await boss.work(
 );
 await boss.work(
   "package-attempt",
+  { localConcurrency: PACKAGES_AT_ONCE },
   jobHandler("package-attempt", (data) => packageAttempt(services, data)),
 );
 await boss.work(

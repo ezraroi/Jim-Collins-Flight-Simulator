@@ -23,6 +23,11 @@ A pilot's flight from its request until the pilot leaves the debrief, or until n
 _Avoid_: current flight, in IF-04's sense
 _See_: interface specification, IF-04; MVP §1
 
+**Next flight**:
+A pilot's flight that has a Practice Brief, drawn when the flight before it ended, and no request yet. It is not active.
+_Avoid_: waiting flight, upcoming flight
+_See_: MVP §8
+
 **Flight language**:
 The language the pilot chose for a flight, with the form of address where that language needs one. It sets the words the pilot reads and writes, never what the flight demands or how it is judged.
 _See_: MVP §8; IF-38
@@ -197,9 +202,13 @@ _See_: MVP §6
 "A concrete, versioned exercise definition produced before the flight begins." — SC §8.2
 
 **Package store**:
-Where each Flight Package is kept, apart from the flights flown on it, with the Practice Brief it was made for, its Collins Evidence Bundle, its Quality Gate Report and its stamps. It names no pilot.
+Where each Flight Package is kept, apart from the flights flown on it, with the Practice Brief it was made for, its Collins Evidence Bundle, its Quality Gate Report and its stamps. It carries no pilot's ID.
 _Avoid_: library, catalog, inventory
 _See_: MVP §5, §8
+
+**Preparation**:
+One run of the package loop for one Practice Brief in one language, up to three Flight Packages, kept in the package store. A flight names the preparation it uses.
+_See_: MVP §5, §8, §11
 
 **Retired package**:
 A Flight Package in the package store that no new flight may use, because an authored text the Package Designer or the Package Quality Gate received for it has a new version since. It is never deleted.

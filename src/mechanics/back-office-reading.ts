@@ -84,9 +84,9 @@ interface KeyFacts {
 
 // #177; MVP §1; IF-04
 export type ListedFlight =
-  | (KeyFacts & { active: true })
+  | (KeyFacts & { closed: true })
   | (KeyFacts & {
-      active: false;
+      closed: false;
       aim: string | null;
       clientName: string | null;
       turns: number | null;
@@ -164,8 +164,8 @@ export interface FlightNote {
 
 // #181; #177
 type ListedNote =
-  | (FlightNote & { active: false; pilot: string })
-  | (Pick<FlightNote, "key" | "flightId" | "number" | "writtenBy" | "at"> & { active: true; pilot: string });
+  | (FlightNote & { closed: false; pilot: string })
+  | (Pick<FlightNote, "key" | "flightId" | "number" | "writtenBy" | "at"> & { closed: true; pilot: string });
 
 // #181
 interface NewNote {
@@ -176,7 +176,7 @@ interface NewNote {
 }
 
 // #178; MVP §1; DR-0026
-type NotOpened = { kind: "no such flight" } | { kind: "closed while active"; facts: KeyFacts & { active: true } };
+type NotOpened = { kind: "no such flight" } | { kind: "closed"; facts: KeyFacts & { closed: true } };
 
 type NoteWriting =
   | NotOpened
@@ -185,7 +185,7 @@ type NoteWriting =
   | { kind: "written"; note: FlightNote };
 
 interface OpenedFlight {
-  facts: KeyFacts & { active: boolean };
+  facts: KeyFacts & { closed: boolean };
   // #181
   notes: FlightNote[];
   nextNote: number;
@@ -307,7 +307,9 @@ const FOLLOWS: Partial<Record<Step, Step[][]>> = {
 
 const FOLLOWS_IN_A_PREPARATION: Step[][] = [["preparation opened"]];
 
-const samePlace = (a: FlightEvent, b: FlightEvent) => a.preparationId === b.preparationId && a.attempt === b.attempt;
+type PackagePlace = Pick<FlightEvent, "preparationId" | "attempt">;
+
+const samePlace = (a: PackagePlace, b: PackagePlace) => a.preparationId === b.preparationId && a.attempt === b.attempt;
 
 function followsOf(record: FlightRecord, at: number): FlightEvent[] {
   const e = record[at];
@@ -327,8 +329,6 @@ function followsOf(record: FlightRecord, at: number): FlightEvent[] {
   });
 }
 
-type PackagePlace = Pick<FlightEvent, "preparationId" | "attempt">;
-
 function packagePlaces(record: FlightRecord): PackagePlace[] {
   const places: PackagePlace[] = [];
   for (const e of record)
@@ -339,7 +339,7 @@ function packagePlaces(record: FlightRecord): PackagePlace[] {
 
 function packageNumberOf(places: readonly PackagePlace[], e: FlightEvent): number | null {
   if (KEY_PARTS[e.step].attempt !== "package") return null;
-  const at = places.findIndex((p) => p.preparationId === e.preparationId && p.attempt === e.attempt);
+  const at = places.findIndex((p) => samePlace(p, e));
   return at === -1 ? null : at + 1;
 }
 
@@ -398,7 +398,7 @@ function packagesOf(record: FlightRecord): PreparedPackage[] {
   const standing = standingPreparation(record);
   return packagePlaces(record).map(({ preparationId, attempt }, at) => {
     const events = record.filter(
-      (e) => KEY_PARTS[e.step].attempt === "package" && e.preparationId === preparationId && e.attempt === attempt,
+      (e) => KEY_PARTS[e.step].attempt === "package" && samePlace(e, { preparationId, attempt }),
     );
     const turns = eventsOf(events, "package designer");
     const [report] = eventsOf(events, "quality gate report");
@@ -479,10 +479,10 @@ function factsOf(record: FlightRecord, shown: ReadonlyMap<string, string>): KeyF
 
 function listedFlight(record: FlightRecord, shown: ReadonlyMap<string, string>): ListedFlight {
   const facts = factsOf(record, shown);
-  if (isClosedInTheBackOffice(record)) return { ...facts, active: true };
+  if (isClosedInTheBackOffice(record)) return { ...facts, closed: true };
   return {
     ...facts,
-    active: false,
+    closed: false,
     ...flightAtAGlance(record),
     modelCalls: onItsOwnPreparations(record).filter(isModelCall).length,
     flags: flagsOf(record),
@@ -547,7 +547,7 @@ export function backOfficeReading({
           return notesOf(record).map((note) =>
             isClosedInTheBackOffice(record)
               ? {
-                  active: true,
+                  closed: true,
                   pilot,
                   key: note.key,
                   flightId: note.flightId,
@@ -555,7 +555,7 @@ export function backOfficeReading({
                   writtenBy: note.writtenBy,
                   at: note.at,
                 }
-              : { ...note, active: false, pilot },
+              : { ...note, closed: false, pilot },
           );
         })
         .sort((a, b) => (a.at === b.at ? b.number - a.number : a.at < b.at ? 1 : -1));
@@ -569,8 +569,8 @@ export function backOfficeReading({
           return notOk("no such flight");
         }
         if (isClosedInTheBackOffice(record) && !openAnyway) {
-          unwritten.push({ kind: "closed while active", facts: { ...factsOf(record, new Map()), active: true } });
-          return notOk("closed while active");
+          unwritten.push({ kind: "closed", facts: { ...factsOf(record, new Map()), closed: true } });
+          return notOk("closed");
         }
         const { steps } = stepsAndNotes(record);
         const step = on === null ? null : typeof on === "number" ? steps[on - 1] : steps.find((e) => keyOf(e) === on);
@@ -608,7 +608,7 @@ export function backOfficeReading({
       });
       const [why] = unwritten;
       if (why !== undefined) {
-        if (why.kind !== "closed while active") return why;
+        if (why.kind !== "closed") return why;
         const shown = await shownPilots();
         return { ...why, facts: { ...why.facts, pilot: pilotShown(shown, why.facts.pilotId) } };
       }
@@ -622,14 +622,13 @@ export function backOfficeReading({
       const [record] = await store.summarizedFlights({ flightId });
       if (record === undefined) return { kind: "no such flight" };
       const facts = factsOf(record, await shownPilots());
-      if (isClosedInTheBackOffice(record) && !openAnyway)
-        return { kind: "closed while active", facts: { ...facts, active: true } };
+      if (isClosedInTheBackOffice(record) && !openAnyway) return { kind: "closed", facts: { ...facts, closed: true } };
       const { steps } = stepsAndNotes(record);
       const notes = notesOf(record);
       return {
         kind: "open",
         flight: {
-          facts: { ...facts, active: isClosedInTheBackOffice(record) },
+          facts: { ...facts, closed: isClosedInTheBackOffice(record) },
           notes,
           nextNote: nextNoteOf(record),
           story: storyOf(steps, facts.pilot),
@@ -644,8 +643,7 @@ export function backOfficeReading({
       const [record] = await store.summarizedFlights({ flightId });
       if (record === undefined) return { kind: "no such flight" };
       const facts = factsOf(record, await shownPilots());
-      if (isClosedInTheBackOffice(record) && !openAnyway)
-        return { kind: "closed while active", facts: { ...facts, active: true } };
+      if (isClosedInTheBackOffice(record) && !openAnyway) return { kind: "closed", facts: { ...facts, closed: true } };
       const { steps: events } = stepsAndNotes(record);
       const steps = stepsOf(events);
       const at = typeof which === "number" ? which - 1 : steps.findIndex((s) => s.key === which);

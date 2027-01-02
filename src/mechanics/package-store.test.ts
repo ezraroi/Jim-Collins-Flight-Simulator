@@ -138,6 +138,7 @@ const ANOTHER_ORGANIZATION = {
   industry: "professional services",
   organizationalForm: "professional partnership",
 };
+const BAD = { text: "not json" };
 const another = { text: designerTurnTexts((p) => ({ ...p, organization: ANOTHER_ORGANIZATION })).first };
 
 describe("the next flight is prepared in the background when a flight ends, from that pilot's flights alone (MVP §8; ADR 0003; #165)", () => {
@@ -163,7 +164,9 @@ describe("the next flight is prepared in the background when a flight ends, from
     await it.flown(pilotId);
     const policy = practiceSelectionPolicy(store(), collins, TEXTS);
     const before = await policy.briefFor(pilotId, "a-seed");
-    for (let other = 0; other < 3; other++) await world({}, { needs: [need(0)] }).flown(newPilot());
+    for (const aim of ["PC §9.2 Conceptual accuracy", "PC §9.3 Discrimination", AIM] as const)
+      await world({}, { needs: [need(0, { aim })] }).flown(newPilot());
+    await world({}, { needs: [before] }).ask(newPilot());
     expect(await policy.briefFor(pilotId, "a-seed")).toEqual(before);
   });
 
@@ -254,6 +257,39 @@ describe("the next flight is prepared in the background when a flight ends, from
     const record = await recordOf(pilotId, flightId);
     expect(eventsOf(record, "preparation opened")[0]?.data.language).toBe("hebrew-masculine");
     expect(record.at(-1)?.step).toBe("package flown");
+  });
+
+  test.each([
+    ["approved", [another]],
+    ["failed", [BAD, BAD, BAD]],
+  ])(
+    "a background preparation %s after the pilot asked in another language, and before code met the need again, neither gives the pilot its package nor ends the request",
+    async (_how, replies) => {
+      const pilotId = newPilot();
+      const first = { text: designerTurnTexts().first };
+      const it = world({ "designer turn 1": [first, ...replies, another] });
+      const last = await it.flown(pilotId);
+      await prepareNextFlight(it.services(), { flightId: last });
+      await prepareFlight(it.services(), it.take("prepare-flight")?.data);
+      const attempt = it.take("package-attempt");
+      const { flightId } = await it.ask(pilotId, "hebrew-feminine");
+      await packageAttempt(it.services(), attempt?.data);
+      expect(screenState(await store().pilotFlights(pilotId)).active?.stands).toBe("preparing");
+      await it.prepare();
+      const record = await recordOf(pilotId, flightId);
+      expect(eventsOf(record, "preparation opened")[0]?.data.language).toBe("hebrew-feminine");
+      expect(record.at(-1)?.step).toBe("package flown");
+    },
+  );
+
+  test("a late failure of the job that prepares a flight ends no preparation that another run of it began", async () => {
+    const pilotId = newPilot();
+    const it = world();
+    const { flightId } = await it.ask(pilotId);
+    await prepareFlight(it.services(), it.take("prepare-flight")?.data);
+    await preparationFailed(it.services(), { flightId });
+    await it.prepare();
+    expect((await recordOf(pilotId, flightId)).at(-1)?.step).toBe("package flown");
   });
 
   test("a background preparation that fails shows the pilot nothing, and the next request is prepared as a first one is", async () => {
@@ -390,7 +426,7 @@ describe("a stored package is used only when it meets the whole need; else one i
     expect(new Set(flown.map((r) => flownPackage(r)?.id)).size).toBe(2);
   });
 
-  test("a package prepared for one pilot and never opened is flown by another; each flight keeps its own record, and no role's context holds the other pilot's flight", async () => {
+  test("two pilots fly the same package; each flight keeps its own record, and no role's context holds the other pilot's flight", async () => {
     const MARKER = "PLANTED-OTHER-PILOT";
     const one = newPilot();
     const two = newPilot();
@@ -416,6 +452,13 @@ describe("a stored package is used only when it meets the whole need; else one i
       expect(sent).not.toContain(planted);
       expect(JSON.stringify(ofTwo)).not.toContain(planted);
     }
+  });
+
+  test("a package prepared for one pilot, who never opened it, is flown by another", async () => {
+    const unopened = await stocked();
+    const { record } = await askedFor(need(0));
+    expect((await recordOf(unopened.pilotId, unopened.flightId)).some((e) => e.step === "scene shown")).toBe(false);
+    expect(standingPreparation(record)).toBe(unopened.preparationId);
   });
 
   test("a flight recorded before the package store stays readable and counts in its pilot's history, and its package is offered to nobody", async () => {
@@ -553,7 +596,7 @@ describe("the back office reads a flight on a package from the package store as 
     const listed = await reading.flights();
     const at = (flightId: string) => {
       const found = listed.find((f) => f.flightId === flightId);
-      if (found === undefined || found.active) throw new Error("a left flight is listed as closed");
+      if (found === undefined || found.closed) throw new Error("a left flight is listed as closed");
       return found;
     };
     expect(at(a).modelCalls - at(b).modelCalls).toBe(4);
@@ -592,7 +635,7 @@ describe("the back office and a flight that waits for its pilot (MVP §1; ADR 00
     const given = async () => [await it.next(pilotId), await readyLanguage(it.services(), pilotId)];
     const before = await given();
     const closed = await reading().flight(waiting.flightId, { openAnyway: false });
-    expect(closed.kind).toBe("closed while active");
+    expect(closed.kind).toBe("closed");
     const opened = await reading().flight(waiting.flightId, { openAnyway: true });
     if (opened.kind !== "open") throw new Error("the flight did not open");
     expect(opened.flight.facts.stands).toBe("waiting for its pilot");

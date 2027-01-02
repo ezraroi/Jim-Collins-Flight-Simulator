@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Flags, ListedFlight } from "@/mechanics/back-office-reading";
 import { Button } from "@/components/ui/button";
-import { closedBadge, closedInWords, flagsInWords, startedInWords } from "../flight-words";
+import { closedFlightWords, flagsInWords, startedInWords } from "../flight-words";
 import { backOffice } from "../services";
 import { SmallMap } from "../small-map";
 
@@ -54,15 +54,17 @@ function Row({ flight }: { flight: ListedFlight }) {
         </Link>
       </td>
       <td className="px-3 py-2 align-top">
-        {flight.active ? (
+        {flight.closed ? (
           <span className="me-2 rounded-full bg-primary px-2 py-0.5 text-sm text-primary-foreground">
-            {closedBadge(flight.stands)}
+            {closedFlightWords(flight.stands).badge}
           </span>
         ) : null}
         {flight.stands}
       </td>
-      {flight.active ? (
-        COLUMNS.slice(3).map((column) => <Unrecorded key={column}>{closedInWords(flight.stands)}</Unrecorded>)
+      {flight.closed ? (
+        COLUMNS.slice(3).map((column) => (
+          <Unrecorded key={column}>{closedFlightWords(flight.stands).closed}</Unrecorded>
+        ))
       ) : (
         <>
           <Field value={flight.aim} />

@@ -51,7 +51,7 @@ export interface Count {
 
 // sweep.ts, `sessionAnalyzerOwing`
 export type Outstanding = { flightId: string; pilotId: string; pilot: string } & (
-  { active: false; stands: Owing["stands"] } | { active: true; stands: Pick<Owing["stands"], "stands"> }
+  { closed: false; stands: Owing["stands"] } | { closed: true; stands: Pick<Owing["stands"], "stands"> }
 );
 
 type Reopen = { flightId: string } | { everyFailedForGood: true };
@@ -431,8 +431,8 @@ export function acrossFlights(services: AcrossFlightsServices): AcrossFlights {
       const pilotId = record[0]?.pilotId ?? "";
       const facts = { flightId, pilotId, pilot: shown.get(pilotId) ?? pilotId };
       return isClosedInTheBackOffice(record)
-        ? { ...facts, active: true, stands: { stands: stands.stands } }
-        : { ...facts, active: false, stands };
+        ? { ...facts, closed: true, stands: { stands: stands.stands } }
+        : { ...facts, closed: false, stands };
     });
   };
   return {

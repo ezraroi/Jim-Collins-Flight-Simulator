@@ -444,14 +444,14 @@ describe("the back office lists every ended flight whose Session Analyzer work i
         flightId: owed.flightId,
         pilotId,
         pilot: "Dana Levi",
-        active: false,
+        closed: false,
         stands: { stands: "owed", due: owing(owed.events).find((e) => e.step === "end flight")?.at, retry: 0 },
       },
       {
         flightId: failed.flightId,
         pilotId,
         pilot: "Dana Levi",
-        active: false,
+        closed: false,
         stands: { stands: "failed for good", reason: "BACK-OFFICE: the job expired" },
       },
     ]);
@@ -468,7 +468,7 @@ describe("the back office lists every ended flight whose Session Analyzer work i
     const failed = flown(pilotId);
     await appended(failedForGood(failed.events).filter((e) => e.step !== "debrief closed"));
     expect(await outstandingOf(pilotId)).toStrictEqual([
-      { flightId: failed.flightId, pilotId, pilot: pilotId, active: true, stands: { stands: "failed for good" } },
+      { flightId: failed.flightId, pilotId, pilot: pilotId, closed: true, stands: { stands: "failed for good" } },
     ]);
     sent.length = 0;
     expect(await across().reopenSessionAnalyzer({ flightId: failed.flightId }, "Roi")).toStrictEqual([

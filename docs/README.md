@@ -139,7 +139,7 @@ Files are numbered and slugged — `0001-the-pilot-seat.md` — so the sequence 
 
 - **[0001 — Older flight records are upgraded on read](adr/0001-older-flight-records-are-upgraded-on-read.md)** — why stored flights are never rewritten, and how an older event reaches the present shape: read before changing the shape of anything the flight record holds.
 - **[0002 — The back office is a service of its own](adr/0002-the-back-office-is-a-service-of-its-own.md)** — why the design team reads flights in a web service separate from the pilots', and what the two may share: read before building or changing either service's boundary.
-- **[ADR 0003 — A Flight Package is stored apart from the flight](adr/0003-a-flight-package-is-stored-apart-from-the-flight.md)** — why a package names no pilot, why the package store never decides what a pilot needs, and how a retired package is known: read before changing how a flight is prepared, or how its package is read.
+- **[0003 — A Flight Package is stored apart from the flight](adr/0003-a-flight-package-is-stored-apart-from-the-flight.md)** — why a package names no pilot, why the package store never decides what a pilot needs, and how a retired package is known: read before changing how a flight is prepared, or how its package is read.
 
 ## Un-kinded
 

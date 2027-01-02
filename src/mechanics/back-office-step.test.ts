@@ -203,8 +203,8 @@ describe("the back office opens one step of a flight whole: what went in, the ca
     const { pilotId, flightId, events } = flown();
     await appended(upTo(events, "pilot message"));
     expect(await reading().step(flightId, 1, { openAnyway: false })).toStrictEqual({
-      kind: "closed while active",
-      facts: { flightId, pilotId, pilot: pilotId, startedAt: events[0]?.at, stands: "open", active: true },
+      kind: "closed",
+      facts: { flightId, pilotId, pilot: pilotId, startedAt: events[0]?.at, stands: "open", closed: true },
     });
     expect((await reading().step(flightId, 1, { openAnyway: true })).kind).toBe("open");
   });

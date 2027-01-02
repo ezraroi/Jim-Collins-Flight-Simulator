@@ -60,7 +60,7 @@ export default async function SessionAnalyzerOutstanding({
                 </td>
                 <td className="px-3 py-2 align-top">{o.pilot}</td>
                 <td className="px-3 py-2 align-top">
-                  {o.active ? (
+                  {o.closed ? (
                     <span className="me-2 rounded-full bg-primary px-2 py-0.5 text-sm text-primary-foreground">
                       Active
                     </span>

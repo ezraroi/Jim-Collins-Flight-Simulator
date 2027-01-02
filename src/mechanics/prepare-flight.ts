@@ -13,7 +13,7 @@ import { appendOrThrow, keyAt, type AndThen, type FlightRecordStore } from "./fl
 import { runCodeChecks } from "./gate-code-checks";
 import { gateVerdictOf } from "./gate-verdict";
 import { jobDataOf, type Connection, type JobQueue } from "./jobs";
-import { neededBy, preparationStands, storedPackageFor, type PackageStoreServices } from "./package-store";
+import { meets, neededBy, preparationStands, storedPackageFor, type PackageStoreServices } from "./package-store";
 import type { PracticeSelectionPolicy } from "./practice-selection-policy";
 import type { BriefEvent } from "./preparation-sources";
 import { PACKAGE_ATTEMPTS } from "./retry";
@@ -55,10 +55,24 @@ async function pilotOf(services: Services, flightId: string, job: string): Promi
 
 const isOver = (flight: FlightRecord) => ENDINGS.some((step) => hasStep(flight, step));
 
+// MVP §8; ADR 0003
+async function isSetAside(
+  services: Services,
+  store: FlightRecordStore,
+  flight: FlightRecord,
+  { pilotId, preparationId }: Preparing,
+): Promise<boolean> {
+  const standing = preparationStands(services, flight);
+  if (standing.stands === "none") return false;
+  const language = await neededLanguage(store, pilotId, flight);
+  if (preparationId === undefined) return meets(standing, language);
+  return standingPreparation(flight) !== preparationId || standing.language !== language;
+}
+
 async function end(services: Services, { pilotId, flightId, preparationId }: Preparing, step: Ending, data: unknown) {
   await services.store.underPilotLock(pilotId, async (store) => {
     const flight = await store.flight(pilotId, flightId);
-    if (isOver(flight) || (preparationId !== undefined && standingPreparation(flight) !== preparationId)) return;
+    if (isOver(flight) || (await isSetAside(services, store, flight, { pilotId, flightId, preparationId }))) return;
     if (step === "package flown" && !hasStep(flight, "request")) return;
     await appendOrThrow(store, { ...keyAt(flightId, step), pilotId, at: services.clockAndIds.now(), data });
   });
@@ -105,12 +119,11 @@ async function meetNeed(
   if (isOver(flight) || underWay) return;
   const language = await neededLanguage(store, pilotId, flight);
   const standing = preparationStands(services, flight);
-  const meets = standing.stands !== "none" && standing.stands !== "retired" && standing.language === language;
   const fly = (packageAttempt: string) =>
     hasStep(flight, "request")
       ? appendOrThrow(store, { ...keyAt(flightId, "package flown"), pilotId, at: at(), data: { packageAttempt } })
       : undefined;
-  if (meets) {
+  if (meets(standing, language)) {
     if (standing.stands === "ready") await fly(standing.packageAttempt);
     return;
   }

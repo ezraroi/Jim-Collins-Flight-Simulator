@@ -76,6 +76,10 @@ export type Standing =
   | { stands: "ready"; language: FlightLanguage; packageAttempt: string };
 
 // MVP §8
+export const meets = (standing: Standing, language: FlightLanguage) =>
+  (standing.stands === "ready" || standing.stands === "in preparation") && standing.language === language;
+
+// MVP §8
 export function preparationStands(services: Texts, flight: FlightRecord): Standing {
   const language = eventsOf(flight, "preparation opened")[0]?.data.language;
   if (language === undefined) return { stands: "none" };

@@ -14,7 +14,7 @@ export const NOTE_WORDS = {
   save: "Write the note",
   never: "A note is never edited: a second thought is a new note.",
   every: "Every note",
-  closed: "Closed while active: the note's text and step are not shown.",
+  closed: "Closed until its pilot leaves it: the note's text and step are not shown.",
 };
 
 export const noteOnInWords = (on: FlightNote["on"]) =>

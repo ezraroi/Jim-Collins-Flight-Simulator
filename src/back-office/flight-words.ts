@@ -17,34 +17,28 @@ export const startedInWords = (at: string) => `${at.slice(0, 16).replace("T", " 
 
 export const CLOSED_WHILE_ACTIVE = "closed while active";
 
-const CLOSED_WHILE_WAITING = "closed while it waits for its pilot";
-
-const WAITING: Stands = "waiting for its pilot";
-
-export const closedInWords = (stands: Stands) => (stands === WAITING ? CLOSED_WHILE_WAITING : CLOSED_WHILE_ACTIVE);
-
-export const closedBadge = (stands: Stands) => (stands === WAITING ? "Waiting" : "Active");
-
 // #178; #165; MVP §1; DR-0026
-export const OPEN_ANYWAY = {
-  active: {
-    title: "This flight is active",
-    shows:
-      "Its pilot is still in it: a flight stays active until its pilot leaves the debrief. Opening it now shows everything recorded so far, the Flight Package the pilot is flying included; what comes after the flight does not exist yet.",
-    own: "Never open your own active flight: reading a Flight Package before flying it spoils the flight (SC §14, DR-0013).",
-  },
-  waiting: {
-    title: "This flight waits for its pilot",
-    shows:
-      "Its pilot has not asked for it yet. Opening it now shows the Flight Package prepared for that pilot. Opening it changes nothing in the application: the pilot may still be given this package.",
-    own: "Never open a flight that waits for you: reading a Flight Package before flying it spoils the flight (SC §14, DR-0013).",
-  },
-  notNow: "Not now",
-  open: "Open anyway",
-  opened: (stands: Stands) => `${closedBadge(stands)}, opened anyway`,
+const ACTIVE = {
+  badge: "Active",
+  closed: CLOSED_WHILE_ACTIVE,
+  title: "This flight is active",
+  shows:
+    "Its pilot is still in it: a flight stays active until its pilot leaves the debrief. Opening it now shows everything recorded so far, the Flight Package the pilot is flying included; what comes after the flight does not exist yet.",
+  own: "Never open your own active flight: reading a Flight Package before flying it spoils the flight (SC §14, DR-0013).",
 };
 
-export const openAnywayWords = (stands: Stands) => (stands === WAITING ? OPEN_ANYWAY.waiting : OPEN_ANYWAY.active);
+const WAITING: typeof ACTIVE = {
+  badge: "Waiting",
+  closed: "closed while it waits for its pilot",
+  title: "This flight waits for its pilot",
+  shows:
+    "Its pilot has not asked for it yet. Opening it now shows the Flight Package prepared for that pilot. Opening it changes nothing in the application: the pilot may still be given this package.",
+  own: "Never open a flight that waits for you: reading a Flight Package before flying it spoils the flight (SC §14, DR-0013).",
+};
+
+export const closedFlightWords = (stands: Stands) => (stands === "waiting for its pilot" ? WAITING : ACTIVE);
+
+export const OPEN_ANYWAY = { notNow: "Not now", open: "Open anyway", opened: "opened anyway" };
 
 export const PARTICIPANT_WORDS: Record<Participant, { name: string; does: string }> = {
   pilot: { name: "Pilot", does: "flies the conversation" },
