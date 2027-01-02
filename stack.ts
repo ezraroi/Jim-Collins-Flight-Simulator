@@ -7,11 +7,13 @@ import {
   backOfficeUrl,
   commandOf,
   composeArgs,
+  isShared,
   modelInWords,
   refusalToStart,
   run,
   runs,
   services,
+  sharingRefusal,
   stackFor,
   stackName,
   unpaidRefusal,
@@ -21,6 +23,9 @@ import {
 } from "./local-stack";
 
 type PilotStack = "real" | "fake";
+
+const openAt = (shared: boolean, environment: Record<string, string>, args: string[]) =>
+  (shared ? environment.WEB_ORIGIN : webUrl(args)) ?? "no URL";
 
 const isRunning = (args: string[]) => services(args).some((s) => s.state === "running");
 
@@ -58,10 +63,12 @@ function flights(args: string[]): string {
 
 function status(stack: PilotStack, args: string[], name: string): void {
   const all = services(args);
+  const shared = stack === "real" && isShared(all);
+  const environment = webEnvironment(shared ? "shared" : stack);
   const lines = [
     `stack: ${name}`,
-    `model: ${modelInWords(stack, webEnvironment(stack))}`,
-    `url: ${webUrl(args) ?? "not running"}`,
+    `model: ${modelInWords(stack, environment)}`,
+    `url: ${webUrl(args) === undefined ? "not running" : openAt(shared, environment, args)}`,
     `back office: ${backOfficeUrl(args) ?? "not running"}`,
     "services:",
     ...(all.length === 0 ? ["  none"] : all.map((s) => `  ${s.service.padEnd(16)}${s.state.padEnd(10)}${s.status}`)),
@@ -75,7 +82,7 @@ function refuse(reason: string): void {
   process.exitCode = 1;
 }
 
-function upRefusal(stack: PilotStack, force: boolean): string | undefined {
+function upRefusal(stack: PilotStack, share: boolean, force: boolean): string | undefined {
   const porcelain = spawnSync("git", ["status", "--porcelain"], { encoding: "utf8" });
   if (porcelain.status !== 0) return "git status failed: the stack starts only from a git working tree";
   const refusal = refusalToStart(porcelain.stdout, force);
@@ -83,19 +90,23 @@ function upRefusal(stack: PilotStack, force: boolean): string | undefined {
   const other: PilotStack = stack === "real" ? "fake" : "real";
   if (isRunning(composeArgs(other)))
     return `the ${other} stack is running on the same port: stop it first with npm run stack -- down${other === "fake" ? " --fake" : ""}`;
-  return stack === "real" ? unpaidRefusal(webEnvironment("real")) : undefined;
+  if (stack === "fake") return undefined;
+  const environment = webEnvironment(share ? "shared" : "real");
+  return (share ? sharingRefusal(environment) : undefined) ?? unpaidRefusal(environment);
 }
 
-function up(stack: PilotStack, force: boolean): void {
-  const refusal = upRefusal(stack, force);
+function up(stack: PilotStack, share: boolean, force: boolean): void {
+  const refusal = upRefusal(stack, share, force);
   if (refusal !== undefined) {
     refuse(refusal);
     return;
   }
-  const args = composeArgs(stack);
+  const files = share ? "shared" : stack;
+  const args = composeArgs(files);
+  const environment = webEnvironment(files);
   if (runs([...args, "up", "--detach", "--build", "--wait", "--remove-orphans"]))
     process.stdout.write(
-      `the ${stack} stack is up, on the model ${modelInWords(stack, webEnvironment(stack))}: ${webUrl(args) ?? "no URL"}, and its back office: ${backOfficeUrl(args) ?? "no URL"}\n`,
+      `the ${stack} stack is up, on the model ${modelInWords(stack, environment)}: ${openAt(share, environment, args)}, and its back office: ${backOfficeUrl(args) ?? "no URL"}\n`,
     );
   else refuse(`the ${stack} stack did not become healthy: npm run stack -- logs${stack === "fake" ? " --fake" : ""}`);
 }
@@ -114,7 +125,7 @@ async function wipe(args: string[], name: string): Promise<void> {
 
 const command = commandOf(process.argv.slice(2));
 if (command.command === "usage") refuse(USAGE);
-else if (command.command === "up") up(command.stack, command.force);
+else if (command.command === "up") up(command.stack, command.share, command.force);
 else {
   const stack = stackFor(command.stack, {
     real: isRunning(composeArgs("real")),
@@ -127,7 +138,12 @@ else {
       status(stack, args, name);
       break;
     case "logs":
-      runs([...args, "logs", "--follow", ...(command.service === undefined ? [] : [command.service])]);
+      runs([
+        ...(stack === "real" && isShared(services(args)) ? composeArgs("shared", name) : args),
+        "logs",
+        "--follow",
+        ...(command.service === undefined ? [] : [command.service]),
+      ]);
       break;
     case "down":
       run([...args, "down", "--remove-orphans"]);

@@ -169,9 +169,9 @@ describe(".env.example lists every setting the config module or Compose reads, a
     .filter((line) => line.trim() !== "" && !line.startsWith("#"));
   const COMPOSE_OWN = ["COMPOSE_PROJECT_NAME"];
   const READ_BY_THE_CODING_AGENT = ["CODING_AGENT_PASSWORD"];
-  const composeReads = [
-    ...readFileSync(join(process.cwd(), "compose.yaml"), "utf8").matchAll(/\$\{([A-Z_]+)/g),
-  ].flatMap(([, name]) => (name === undefined || COMPOSE_OWN.includes(name) ? [] : [name]));
+  const composeReads = ["compose.yaml", "compose.share.yaml"]
+    .flatMap((file) => [...readFileSync(join(process.cwd(), file), "utf8").matchAll(/\$\{([A-Z_]+)/g)])
+    .flatMap(([, name]) => (name === undefined || COMPOSE_OWN.includes(name) ? [] : [name]));
 
   test("every setting is listed, and nothing else", () => {
     expect(lines.map((line) => line.split("=")[0]).sort()).toEqual(

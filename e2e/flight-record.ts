@@ -6,6 +6,7 @@ import { CHECK_STACK } from "./check-stack";
 
 const Event = z.object({
   flightId: z.string(),
+  preparationId: z.string().nullable(),
   step: z.string(),
   attempt: z.string(),
   turnIndex: z.number(),
@@ -17,10 +18,10 @@ type Event = z.infer<typeof Event>;
 // ADR 0003
 const EVENTS = `
 WITH events AS (
-  SELECT sequence AS place, 0::bigint AS within, flight_id, pilot_id, step, attempt, turn_index, retry, data
+  SELECT sequence AS place, 0::bigint AS within, NULL::text AS preparation_id, flight_id, pilot_id, step, attempt, turn_index, retry, data
   FROM flight_events
   UNION ALL
-  SELECT c.sequence, e.sequence, c.flight_id, c.pilot_id, e.step, e.attempt, e.turn_index, e.retry, e.data
+  SELECT c.sequence, e.sequence, e.preparation_id, c.flight_id, c.pilot_id, e.step, e.attempt, e.turn_index, e.retry, e.data
   FROM package_events e
   JOIN flight_events c ON c.step = 'preparation chosen' AND c.data->>'preparationId' = e.preparation_id
   WHERE NOT EXISTS (
@@ -32,7 +33,7 @@ WITH events AS (
 
 const READ = `${EVENTS}
 SELECT coalesce(json_agg(json_build_object(
-  'flightId', e.flight_id, 'step', e.step, 'attempt', e.attempt,
+  'flightId', e.flight_id, 'preparationId', e.preparation_id, 'step', e.step, 'attempt', e.attempt,
   'turnIndex', e.turn_index, 'retry', e.retry, 'outcome', e.data->>'outcome'
 ) ORDER BY e.place, e.within), '[]')
 FROM events e JOIN pilots p ON p.pilot_id::text = e.pilot_id
@@ -138,7 +139,8 @@ const Bundle = z.object({
 
 export const flightBundle = (address: string): z.infer<typeof Bundle> => Bundle.parse(query(address, BUNDLE));
 
-const keyOf = (e: Event) => [e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
+// MVP §11, *The Run Harness*; ADR 0003
+const keyOf = (e: Event) => [e.preparationId ?? e.flightId, e.step, e.attempt, e.turnIndex, e.retry].join(" | ");
 
 export function activeFlight(address: string): Event[] {
   const events = pilotEvents(address);

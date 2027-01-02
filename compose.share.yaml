@@ -1,0 +1,46 @@
+x-share: &share
+  WEB_ORIGIN: ${WEB_ORIGIN:-}
+  SIGN_IN_SECRET: ${SIGN_IN_SECRET:-}
+  LOCAL_SIGN_IN: "off"
+  GOOGLE_SIGN_IN: "on"
+  MODEL_PAID_BY: api
+
+services:
+  web:
+    environment: *share
+    networks: [default, tunnel]
+
+  back-office:
+    environment: *share
+
+  worker:
+    environment: *share
+
+  tunnel:
+    image: tailscale/tailscale:v1.106.6
+    restart: unless-stopped
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_AUTH_ONCE: "true"
+      TS_HOSTNAME: flight
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /config/serve.json
+      TS_ENABLE_HEALTH_CHECK: "true"
+      TS_LOCAL_ADDR_PORT: 127.0.0.1:9002
+    networks: [tunnel]
+    volumes:
+      - ./tunnel:/config:ro
+      - tunnel-state:/var/lib/tailscale
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9002/readyz"]
+      interval: 2s
+      retries: 90
+
+networks:
+  tunnel:
+
+volumes:
+  tunnel-state:
