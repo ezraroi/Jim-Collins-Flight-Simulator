@@ -2,13 +2,15 @@ import type { ConversationReading, Ending, Fold, TurnMark } from "@/mechanics/ba
 
 const plural = (n: number, one: string, many = `${one}s`) => `${String(n)} ${n === 1 ? one : many}`;
 
+export const rungInWords = (rung: string) => `rung ${rung.replace(/^(\d) /, "$1, ")}`;
+
 // #180
 export function markInWords(mark: TurnMark): string {
   switch (mark.kind) {
     case "try not delivered":
       return `Turn ${String(mark.turnIndex)}, try ${String(mark.retry + 1)} ${mark.outcome}`;
     case "help":
-      return `Help: rung ${mark.rung.replace(/^(\d) /, "$1, ")}`;
+      return `Help: ${rungInWords(mark.rung)}`;
     case "facts revealed":
       return `${plural(mark.factIds.length, "fact")} revealed`;
     case "pressure added":

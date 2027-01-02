@@ -1,5 +1,20 @@
-import type { AnalysisReading, FlightAnalysis, ObservationEntry, Quote } from "@/mechanics/back-office-reading";
+import type {
+  AnalysisReading,
+  FlightAnalysis,
+  ObservationEntry,
+  Quote,
+  SingleTurnEntry,
+} from "@/mechanics/back-office-reading";
 import { ACROSS_FLIGHTS } from "./count-words";
+import {
+  evaluatorInWords,
+  judgedInWords,
+  runtimeInWords,
+  SINGLE_TURN_WORDS,
+  singleTurnGroups,
+  typeInWords,
+  type Detail,
+} from "./single-turn-words";
 
 // #203
 
@@ -138,6 +153,21 @@ const section = (title: string, lines: readonly string[]) => [
   ...(lines.length === 0 ? [`  ${ANALYSIS_WORDS.none}`] : lines),
 ];
 
+const detailLines = (details: readonly Detail[], indent: string) =>
+  details.flatMap(({ title, says, quotes = [] }) => [`${indent}${title}: ${says.join(" ")}`, ...quotedLines(quotes)]);
+
+function singleTurnLines(entry: SingleTurnEntry): string[] {
+  const evaluator = evaluatorInWords(entry);
+  return entryLines(entry.key, `Turn ${String(entry.turnIndex)}. ${typeInWords(entry)}`, [
+    `    ${SINGLE_TURN_WORDS.words}:`,
+    ...quotedLines(entry.words),
+    ...detailLines(judgedInWords(entry), "    "),
+    `    ${SINGLE_TURN_WORDS.runtime}:`,
+    ...detailLines(runtimeInWords(entry.runtime), "      "),
+    ...(evaluator === null ? [] : [`    ${SINGLE_TURN_WORDS.evaluator}:`, ...detailLines(evaluator, "      ")]),
+  ]);
+}
+
 const numbered = (title: string, count: number) => `${title} (${String(count)})`;
 
 export function analysisInWords(analysis: AnalysisReading): string {
@@ -149,7 +179,7 @@ export function analysisInWords(analysis: AnalysisReading): string {
       ...(listedIn === null ? [] : [`${listedIn} the back office: ${ACROSS_FLIGHTS.outstanding}.`]),
     ].join("\n");
   }
-  const { interpretations, observations, unknowable, transferTests, collinsResponses } = analysis;
+  const { interpretations, observations, unknowable, transferTests, collinsResponses, singleTurns } = analysis;
   return [
     ANALYSIS_WORDS.wholeFlight,
     ...countsInWords(analysis).map(({ count, what }) => `  ${count} ${what}`),
@@ -195,5 +225,8 @@ export function analysisInWords(analysis: AnalysisReading): string {
       numbered(ANALYSIS_WORDS.collinsResponses, collinsResponses.length),
       collinsResponses.flatMap((r) => entryLines(r.key, responseInWords(r))),
     ),
+    "",
+    SINGLE_TURN_WORDS.title,
+    ...singleTurnGroups(singleTurns).flatMap(({ title, entries }) => section(title, entries.flatMap(singleTurnLines))),
   ].join("\n");
 }
